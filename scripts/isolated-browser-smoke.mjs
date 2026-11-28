@@ -63,6 +63,19 @@ try{
    const width=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8);assert.ok(width,'Unexpected page-level horizontal overflow.');
    const snapshot=await context.request.get(origin+'/api/progress');assert.equal(snapshot.status(),200);
    const other=await browser.newContext({viewport,ignoreHTTPSErrors:true});const second=await other.request.get(origin+'/api/progress');assert.equal(second.status(),401);await other.close();
+   // Renal TBL 1 must open in every engine (Safari/WebKit regression, 2026-11-28).
+   {
+    await page.evaluate(()=>{location.hash='learning'});await delay(1200);
+    const tbl=await page.evaluate(async()=>{
+     try{await window.reviewEnsureCourses?.(['REN']);window.chooseLesson?.('REN-TBL1','lesson');await new Promise(r=>setTimeout(r,2500));
+      const item=(globalThis.DATA?.items||[]).some(x=>x.id==='REN-TBL1');
+      const text=document.querySelector('#content')?.innerText||'';
+      return {item,shown:/Renal TBL 1/.test(text),topics:document.querySelectorAll('#content [data-guide-topic],#content .guide-topic,#content select option').length,error:''};
+     }catch(error){return {error:String(error?.stack||error)}}
+    });
+    console.log('INFO',label,'REN-TBL1',JSON.stringify(tbl));
+    assert.equal(tbl.error,'','REN-TBL1 threw');assert.ok(tbl.item,'REN-TBL1 missing from the lesson catalog');assert.ok(tbl.shown,'REN-TBL1 lesson did not render');
+   }
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});
     for(const theme of ['light','amoled']){
