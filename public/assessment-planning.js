@@ -19,6 +19,9 @@
   const matches=(value,x)=>{if(globalThis.reviewLessonVisible?.(x.id)===false||x.course==='REN'&&!globalThis.reviewCvpArchived?.()||scope&&x.course!==scope)return false;const p=value.startsWith('priority:')?groups.find(a=>a.course===value.slice(9)):null;return (value==='today'?todayIds.has(x.id):value==='overdue'?overdueIds.has(x.id):value==='all'?true:p?p.lectureIds.includes(x.id):x.course===value)&&(!lessonSearch||(title(x)+' '+x.code).toLowerCase().includes(lessonSearch.toLowerCase()))};
   const all=DATA.items.filter(x=>matches(lessonCourse,x)&&(!globalThis.reviewCvpArchived?.()||scope==='CVP'||x.course!=='CVP'))
    .sort((a,b)=>Number(b.id==='REN-TBL1')-Number(a.id==='REN-TBL1'));
+  // REN-TBL1 has no scheduled dates, so date filters (the default "Today's lessons" when opening Learn) would hide it.
+  const pinnedTbl=DATA.items.find(x=>x.id==='REN-TBL1');
+  if(pinnedTbl&&!all.includes(pinnedTbl)&&!lessonSearch&&['today','overdue','all','REN'].includes(lessonCourse)&&globalThis.reviewCvpArchived?.()&&(!scope||scope==='REN')&&globalThis.reviewLessonVisible?.(pinnedTbl.id)!==false)all.unshift(pinnedTbl);
   const option=(value,label)=>{const count=DATA.items.filter(x=>matches(value,x)).length;return `<option value="${esc(value)}" ${lessonCourse===value?'selected':''}>${esc(label)} · ${count}</option>`};
   const renalOption=globalThis.reviewCvpArchived?.()?option('REN','REN 123'):'';
   const menu=renalOption+option('today','Today’s lessons')+option('overdue','Overdue lessons')+option('all','All courses')+['MOL','CVP'].filter(c=>c!=='CVP'||!globalThis.reviewCvpArchived?.()).map(c=>{const a=groups.find(a=>a.course===c);return `<optgroup label="${c} ${c==='CVP'?'112':'114'}">${option(c,'All '+c+' lessons')}${a?option('priority:'+c,a.label+' · '+(daysLeft(a)===0?'Today':daysLeft(a)+' days')):''}</optgroup>`}).join('');

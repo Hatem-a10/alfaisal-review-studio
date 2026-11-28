@@ -68,8 +68,9 @@ test('cancel refuses to discard current answers until saved cancellation succeed
 });
 test('original grading rejects invalid choices and incomplete deferred banks cannot trigger low-score deletion',()=>{
  const s=read('original-exams.js'),a=s.split('\n').find(l=>l.startsWith('function originalGrade(')),b=s.split('\n').find(l=>l.startsWith('function originalLowScore('));
- const q={...question('valid'),type:'mcq'},ctx={ORIGINAL_EXAMS:{questions:[q,{...question('invalid'),type:'mcq',answer:99}]}};
- const funcs=runInNewContext(a+'\n'+b+'\n({originalGrade,originalLowScore})',ctx);
+ const q={...question('valid'),type:'mcq'},ctx={ExamEngine:engine,ORIGINAL_EXAMS:{questions:[q,{...question('invalid'),type:'mcq',answer:99}]}};
+ const helper=s.split('\n').find(l=>l.startsWith('function originalQuestionForRun('));
+ const funcs=runInNewContext(helper+'\n'+a+'\n'+b+'\n({originalGrade,originalLowScore})',ctx);
  const run={ids:['valid','invalid','deferred'],answers:{valid:99,invalid:99},finishedAt:'2026-11-24T00:00:00Z'};
  const grade=funcs.originalGrade(run);assert.equal(grade.keyed,1);assert.equal(grade.answered,0);assert.equal(grade.correct,0);assert.equal(funcs.originalLowScore(run),false);
  assert.equal(funcs.originalLowScore({...run,ids:['valid','invalid']}),true);

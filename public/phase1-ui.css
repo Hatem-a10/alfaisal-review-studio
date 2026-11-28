@@ -75,7 +75,6 @@ dialog textarea{resize:vertical}
 .student-progress-row>strong{overflow-wrap:anywhere}
 .student-progress-row>label{display:flex;align-items:center;gap:7px;margin:0;white-space:nowrap}
 .student-progress-row input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--accent)}
-.student-wizard-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0 22px}
 .student-wizard-progress :is(button,[data-step-indicator]){min-width:0;min-height:36px;padding:6px;border:1px solid var(--line);border-radius:999px;background:var(--white,#fff);color:var(--muted);text-align:center}
 .student-wizard-progress :is([aria-current=step],.current,.complete){background:var(--accent-selected);border-color:var(--accent-border);color:var(--accent-text,var(--accent));font-weight:700}
 .target-solver{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
@@ -116,7 +115,6 @@ dialog textarea{resize:vertical}
   :is(.dialog-actions,.modal-actions)>button{flex:1 1 130px}
   .student-progress-row{grid-template-columns:minmax(0,1fr);gap:8px}
   .student-progress-row>label{min-height:44px}
-  .student-wizard-progress{gap:4px}
   .student-wizard-progress :is(button,[data-step-indicator]){padding:5px 2px;font-size:11px}
   .target-solver{grid-template-columns:minmax(0,1fr)}
   .target-solver>h2,.target-solver>[data-result]{grid-column:auto}
