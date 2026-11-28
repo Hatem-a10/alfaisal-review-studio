@@ -63,6 +63,16 @@ try{
    const width=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8);assert.ok(width,'Unexpected page-level horizontal overflow.');
    const snapshot=await context.request.get(origin+'/api/progress');assert.equal(snapshot.status(),200);
    const other=await browser.newContext({viewport,ignoreHTTPSErrors:true});const second=await other.request.get(origin+'/api/progress');assert.equal(second.status(),401);await other.close();
+   // The Renal lesson modules (including TBL 1) must build in every engine (Safari/WebKit check, 2026-11-28).
+   {
+    const tbl=await page.evaluate(async()=>{
+     try{const m=await import('/renal-lessons.mjs');const pack=m.renalTeachingPack();
+      return {items:pack.items.length,tbl:pack.items.some(x=>x.id==='REN-TBL1'),guide:!!pack.guides['REN-TBL1'],questions:pack.questions.filter(q=>q.lectureIds?.includes('REN-TBL1')).length,error:''};
+     }catch(error){return {error:String(error?.stack||error)}}
+    });
+    console.log('INFO',label,'Renal pack',JSON.stringify(tbl));
+    assert.equal(tbl.error,'','Renal lesson modules threw');assert.ok(tbl.tbl&&tbl.guide&&tbl.questions>0,'REN-TBL1 missing from the Renal pack');
+   }
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});
     for(const theme of ['light','amoled']){

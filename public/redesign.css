@@ -10,7 +10,6 @@
 html:root body:not(.xp-exam-active){
   --rs-display:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
   --rs-text:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
-  --rs-r-sm:7px;--rs-r-md:11px;--rs-r-lg:16px;
   --rs-canvas:#f1f3f6;--rs-surface:#ffffff;--rs-sunken:#e9edf2;--rs-raised:#ffffff;
   --rs-ink:#11151b;--rs-ink-2:#363f4b;--rs-muted:#5b6574;--rs-line:#dce1e8;--rs-line-strong:#c3cad4;
   --rs-hema:#3a2f86;--rs-hema-deep:#221b57;--rs-eosin:#d9547f;--rs-eosin-soft:#f6d9e3;
@@ -277,7 +276,6 @@ html:root:not([data-theme=amoled]) body:not(.xp-exam-active){
   --rs-ink:#14161b;--rs-ink-2:#30363f;--rs-muted:#59606c;--rs-late:#9a4518;
 }
 html:root[data-theme=amoled] body:not(.xp-exam-active){--rs-late:#f0a36b}
-html:root body:not(.xp-exam-active){--rs-r-sec:18px;--rs-r-item:12px;--rs-r-ctl:10px}
 
 /* Type scale: 13 / 15 / 17 / 21 / 28 / 44. Counts use aligned digits. */
 html:root body:not(.xp-exam-active) :is(.home-focus-value,.mastery-number,.stat .value,.home-focus-meta dd,.pill,.readiness-number){font-variant-numeric:tabular-nums}
@@ -319,7 +317,7 @@ html:root body:not(.xp-exam-active) .home-summary{font-size:1.1875rem;line-heigh
 html:root body:not(.xp-exam-active) .home-focus-card{display:flex;flex-direction:column;gap:14px;box-shadow:none;border:1px solid var(--rs-line);border-radius:var(--rs-r-sec)}
 html:root body:not(.xp-exam-active) .home-focus-card .home-card-label{font-size:.9375rem;font-weight:650;color:var(--rs-ink-2);margin:0;letter-spacing:0;text-transform:none}
 html:root body:not(.xp-exam-active) .home-focus-value{font-size:3.5rem;line-height:1;letter-spacing:-.04em;display:flex;flex-direction:column;gap:6px}
-html:root body:not(.xp-exam-active) .home-focus-value small{font-size:1rem;letter-spacing:0;font-weight:600;color:var(--rs-ink-2)}
+html:root body:not(.xp-exam-active) .home-focus-value small{font-size:1rem;letter-spacing:0;font-weight:600}
 html:root body:not(.xp-exam-active) .home-focus-card.late .home-focus-value{color:var(--rs-late)}
 html:root body:not(.xp-exam-active) .home-focus-meta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:auto 0 0;border-top:1px solid var(--rs-line);padding-top:12px}
 html:root body:not(.xp-exam-active) .home-focus-meta div{display:flex;flex-direction:column;gap:2px}
@@ -357,7 +355,7 @@ html:root body:not(.xp-exam-active) .dated-review-actions .ui-task-more>summary:
 /* A group name repeated above its own tabs adds nothing; the sidebar already says where you are. */
 html:root body:not(.xp-exam-active) #content .phase3-tabs > span:not([class]):first-child{display:none}
 
-body:not(.xp-exam-active) .mobile-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+body:not(.xp-exam-active) .mobile-tools-grid{display:grid;gap:10px}
 body:not(.xp-exam-active) .mobile-tools-grid button{min-height:48px;text-align:left}
 body:not(.xp-exam-active) #etMockCustomize{margin-block:14px}
 body:not(.xp-exam-active) #etMockCustomize>summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
@@ -384,7 +382,7 @@ body:not(.xp-exam-active) .practice-start .practice-tool-card{flex:0 0 calc((100
 body:not(.xp-exam-active) .practice-start .practice-tool-card>span:not([class]){display:flex;flex-direction:column;align-items:center}
 body:not(.xp-exam-active) .practice-card-icon{display:grid;place-items:center;flex:none;width:clamp(64px,7vw,84px);aspect-ratio:1;margin-bottom:clamp(14px,1.8vw,20px);border-radius:24%;background:var(--rs-accent-tint,var(--accent-selected));color:var(--accent-text,var(--accent));transition:background-color .16s ease,color .16s ease}
 body:not(.xp-exam-active) .practice-card-icon svg{width:52%;height:52%;margin:0;stroke-width:1.7}
-body:not(.xp-exam-active) .practice-tool-card strong{display:block;margin:0 0 6px;font-size:clamp(1.08rem,1.7vw,1.3rem);font-weight:700;line-height:1.2;text-wrap:balance}
+body:not(.xp-exam-active) .practice-tool-card strong{display:block;margin:0 0 6px;font-weight:700;line-height:1.2;text-wrap:balance}
 body:not(.xp-exam-active) .practice-tool-card small{display:block;max-width:30ch;font-size:.88rem;line-height:1.45;color:var(--rs-muted,var(--muted));text-wrap:pretty}
 body:not(.xp-exam-active) .practice-start .practice-card-arrow{display:none}
 body:not(.xp-exam-active) .practice-start .practice-tool-card:is(:hover,:focus-visible){border-color:var(--accent-border,var(--accent));box-shadow:var(--rs-shadow-pop);transform:translateY(-2px)}
@@ -531,7 +529,7 @@ html:root body:not(.xp-exam-active) #mainSidebar .sidebar-toggle,html:root body:
 html:root body:not(.xp-exam-active) :is(.question-kind,.et-question-kind).question-kind-foot{display:block;margin:12px 0 0;text-align:center;font-size:.8rem;font-weight:500;letter-spacing:.01em;color:var(--rs-muted)}
 
 
-html:root body:not(.xp-exam-active) .booklet-question-meta{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-block:12px}
+html:root body:not(.xp-exam-active) .booklet-question-meta{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
 html:root body:not(.xp-exam-active) .booklet-question-meta p{flex:1 1 9rem;min-width:0;margin:0}
 html:root body:not(.xp-exam-active) .booklet-question-meta .rs-report-trigger{margin:0 0 0 auto;white-space:nowrap;min-height:44px}
 html:root body:not(.xp-exam-active) .booklet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:14px 8px}
@@ -569,9 +567,9 @@ html:root body:not(.xp-exam-active) .booklet-toolbar .workspace-course-select{or
 :where(body:not(.xp-exam-active)) .countdown-card[data-assessment-type="starts"]{--count-accent:#9c6be8}
 :where(body:not(.xp-exam-active)) .countdown-card[data-assessment-type="other"]{--count-accent:#5b8ee4}
 html:root body:not(.xp-exam-active) #content .countdown-card[class*=stain-][data-assessment-type]{
- --dusk-light:color-mix(in srgb,var(--count-accent) 54%,#4a246f);
- --dusk-border:color-mix(in srgb,var(--count-accent) 48%,#9c89b4);
- background:radial-gradient(ellipse at 101% -15%,var(--dusk-light),transparent 73%),linear-gradient(140deg,#2b1f47,#452861);
+ --dusk-light:color-mix(in srgb,var(--count-accent) 42%,#1c1e23);
+ --dusk-border:color-mix(in srgb,var(--count-accent) 42%,#50535c);
+ background:radial-gradient(ellipse at 101% -15%,var(--dusk-light),transparent 73%),linear-gradient(140deg,#16171b,#212328);
  position:relative;overflow:hidden;border:1px solid var(--dusk-border);outline:0;color:#f8f5ff;
 }
 html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type]::before{content:none}
@@ -581,29 +579,35 @@ html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-typ
  background:#e9e6ed;color:#332b41;border:1px solid #e9e6ed;font-size:.72rem;
 }
 html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-card-top>span:last-child{
- background:#241e33;color:color-mix(in srgb,var(--count-accent) 29%,#fff);border:1px solid var(--dusk-border);
+ background:#1d1f24;color:color-mix(in srgb,var(--count-accent) 29%,#fff);border:1px solid var(--dusk-border);
  padding:.3em .65em;border-radius:7px;
 }
 html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-digits{
  margin:16px 0;max-width:none;gap:clamp(4px,1vw,10px);
 }
 html:root body:not(.xp-exam-active) #content .countdown-card[class*=stain-][data-assessment-type] .countdown-unit{
- padding:9px 3px;background:#282839;border:1px solid #79718d;backdrop-filter:none;
+ padding:9px 3px;background:#25272d;border:1px solid #5d6069;backdrop-filter:none;
 }
 html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-unit small{font-size:clamp(.55rem,1.5vw,.67rem);letter-spacing:normal;text-transform:none;margin-top:4px}
 html:root body:not(.xp-exam-active) #content .countdown-card.countdown-featured[class*=stain-][data-assessment-type]{
  padding:clamp(16px,3vw,30px);border-inline-start:4px solid var(--dusk-border);
 }
-/* The soonest upcoming event gets its own gold accent, distinct from every category tint. */
-html:root body:not(.xp-exam-active) #content .countdown-priority .countdown-card.countdown-featured[class*=stain-][data-assessment-type]{
- --count-accent:#f4c542;
- background:radial-gradient(ellipse at 100% -12%,color-mix(in srgb,#f4c542 52%,#5b3d0f),transparent 72%),linear-gradient(140deg,#2a2113,#47321a);
- border-color:#d8a93a;border-inline-start-color:#f4c542;
- box-shadow:0 0 0 1px #f4c54240,0 14px 34px -16px #f4c54299;
+/* The soonest upcoming event is deep crimson with a slow pulsing red glow; every other card stays neutral. */
+@keyframes rs-crimson-pulse{
+ 0%,100%{box-shadow:0 0 0 1px #e0213f55,0 12px 30px -14px #e0213f80}
+ 50%{box-shadow:0 0 0 1px #ff3b55aa,0 0 30px 3px #e0213f8c}
 }
-html:root body:not(.xp-exam-active) #content .countdown-priority .countdown-featured[class*=stain-][data-assessment-type] .countdown-unit{background:#2f2718;border-color:#a8894c}
-html:root body:not(.xp-exam-active) #content .countdown-priority-label{color:#8a6100}
-html:root[data-theme=amoled] body:not(.xp-exam-active) #content .countdown-priority-label{color:#f4c542}
+html:root body:not(.xp-exam-active) #content .countdown-priority .countdown-card.countdown-featured[class*=stain-][data-assessment-type]{
+ --count-accent:#d11a35;--dusk-border:#a3182c;
+ background:radial-gradient(ellipse at 100% -12%,color-mix(in srgb,#e0213f 46%,#3d0710),transparent 72%),linear-gradient(140deg,#2a070d,#4a0b16);
+ border-color:#a3182c;border-inline-start-color:#e0213f;
+ box-shadow:0 0 0 1px #e0213f55,0 12px 30px -14px #e0213f80;
+ animation:rs-crimson-pulse 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) #content .countdown-priority .countdown-card.countdown-featured[class*=stain-][data-assessment-type]{animation:none}}
+html:root body:not(.xp-exam-active) #content .countdown-priority .countdown-featured[class*=stain-][data-assessment-type] .countdown-unit{background:#300a11;border-color:#8a2a36}
+html:root body:not(.xp-exam-active) #content .countdown-priority-label{color:#a3122a}
+html:root[data-theme=amoled] body:not(.xp-exam-active) #content .countdown-priority-label{color:#ff5a6e}
 html:root body:not(.xp-exam-active) #content .countdown-filters{
  display:flex;gap:4px;flex-wrap:wrap;width:fit-content;max-width:100%;
  padding:4px;border:1px solid var(--rs-line);border-radius:14px;background:var(--rs-sunken);
@@ -619,7 +623,7 @@ html:root body:not(.xp-exam-active) #content .countdown-priority-label{letter-sp
 html:root body:not(.xp-exam-active) #content .countdown-featured :is(h2,.countdown-date){text-align:start}
 html:root body:not(.xp-exam-active) #content .countdown-featured h2{margin-top:14px}
 html:root body:not(.xp-exam-active) #content .countdown-featured .countdown-unit b{font-size:clamp(1.7rem,4vw,2.8rem)}
-html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-card-bottom{border-top-color:#aea2c166;padding-top:10px}
+html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-card-bottom{border-top-color:#ffffff24;padding-top:10px}
 html:root[data-accent=auto] body:not(.xp-exam-active) .home-spotlight[class*=assessment-theme]{background:var(--rs-grad)}
 
 /* Learn and Booklet readers share the site's surface and accent tokens. */

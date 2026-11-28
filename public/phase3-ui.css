@@ -100,13 +100,10 @@ html[data-theme=amoled] .admin-crown{color:#f0c75e}
 
 /* Compact feedback states: transitions never animate dimensions or page position. */
 :is(.phase3-dropdown,.phase3-modal,.phase3-sidebar,.phase3-tabs,.phase3-completion){--phase3-motion:160ms ease-out}
-.phase3-dropdown[hidden],.phase3-modal[hidden]{display:none!important}
-.phase3-dropdown,.phase3-modal,.phase3-sidebar,.phase3-tabs :is(button,[role=tab]),.phase3-completion{
+.phase3-modal[hidden]{display:none!important}
+.phase3-modal,.phase3-sidebar,.phase3-tabs :is(button,[role=tab]),.phase3-completion{
   transition:opacity var(--phase3-motion),transform var(--phase3-motion),background-color var(--phase3-motion),border-color var(--phase3-motion),color var(--phase3-motion);
 }
-.phase3-dropdown{transform-origin:top center}
-.phase3-dropdown[aria-hidden=true]{opacity:0;transform:translateY(-3px)}
-.phase3-dropdown[aria-hidden=false]{opacity:1;transform:translateY(0)}
 .phase3-modal[open]{animation:phase3-enter 160ms ease-out both}
 .phase3-sidebar[aria-hidden=true]{opacity:.82;transform:translateX(-3px)}
 .phase3-sidebar[aria-hidden=false]{opacity:1;transform:translateX(0)}
@@ -114,15 +111,7 @@ html[data-theme=amoled] .admin-crown{color:#f0c75e}
 .phase3-completion[data-state=complete],.phase3-completion[aria-live=polite]{animation:phase3-complete 220ms ease-out both}
 @keyframes phase3-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @keyframes phase3-complete{from{opacity:.82;transform:scale(.99)}to{opacity:1;transform:scale(1)}}
-
-.phase3-progress{display:grid;gap:6px;min-width:0}
 .phase3-progress :is(progress,[role=progressbar]){width:100%;min-height:8px;accent-color:var(--accent)}
-.phase3-progress progress{height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--line)}
-.phase3-progress progress::-webkit-progress-bar{border-radius:99px;background:var(--line)}
-.phase3-progress progress::-webkit-progress-value{border-radius:99px;background:var(--accent)}
-.phase3-progress progress::-moz-progress-bar{border-radius:99px;background:var(--accent)}
-.phase3-loading{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
-.phase3-loading::before{content:"";width:14px;height:14px;flex:none;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:phase3-spin 800ms linear infinite}
 @keyframes phase3-spin{to{transform:rotate(360deg)}}
 
 html[data-theme=amoled] :is(.phase3-anki-controls,.phase3-shared-decks>:is(article,li,.deck-card,[data-deck])){background:#101211}

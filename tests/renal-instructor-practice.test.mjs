@@ -49,7 +49,7 @@ test('Question visuals stay visible in an attempt and explanation visuals appear
  const source = readFileSync(new URL('../public/original-exams.js', import.meta.url), 'utf8');
  const markup = source.slice(source.indexOf('function originalOptionLabel'), source.indexOf('const assessmentLoads'));
  const originalRun = {setId:'synthetic', answers:{q:0}};
- const context = vm.createContext({originalRun, esc:String, window:{}, repeatBadge:()=>'', decorateOptions:x=>x,
+ const context = vm.createContext({ExamEngine:vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+'\nExamEngine'),originalRun, esc:String, window:{}, repeatBadge:()=>'', decorateOptions:x=>x,
   ORIGINAL_EXAMS:{sources:[{id:'source', web:true, url:'https://example.test/practice', linkLabel:'Moodle practice set'}]}});
  vm.runInContext(markup, context);
  assert.equal(context.originalOptionLabel({source:'ren-19-anzhelika-123'},'proximal tubule'),'Proximal tubule');
