@@ -13,7 +13,9 @@ function fixture(source,n=1000){
  const questions=Array.from({length:n},(_,i)=>({id:'q'+i,number:i+1,source:i%13===0?'source700':'source'+((i*37)%1200),type:'mcq',question:'Question '+i,options:['Option A','Option B'],letters:['A','B'],answer:0,printedAnswer:'A',figures:[],page:i%400+1,sourceRefs:null}));
  const run={finishedAt:null,answers:Object.fromEntries(questions.map(q=>[q.id,0]))};
  const ctx=vm.createContext({ExamEngine:vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+'\nExamEngine'),window:{},ORIGINAL_EXAMS:{sources},originalRun:run,repeatBadge:()=>'',decorateOptions:(html)=>html,esc:String});
- vm.runInContext(source+'\nthis.markup=originalQuestionMarkup',ctx);
+ const format=readFileSync(new URL('../public/original-question-format.js',import.meta.url),'utf8');
+ const label=sourceContent.split('\n').find(line=>line.startsWith('function originalOptionLabel('));
+ vm.runInContext(format+'\n'+label+'\n'+source+'\nthis.markup=originalQuestionMarkup',ctx);
  const lookup=new Map();for(const s of sources)if(!lookup.has(s.id))lookup.set(s.id,s);
  return {questions,run,markup:ctx.markup,lookup,reads:()=>sourceIdReads};
 }
@@ -25,7 +27,7 @@ test('A5-156 first-match source precedence, answer status and markup match origi
   assert.equal(b.markup(b.questions[0],0),a.markup(a.questions[0],0));
  }}
  assert.match(sourceContent,/sourceLookup=qs\.length>=12\?new Map\(\):null/);
- assert.match(sourceContent,/qs\.map\(\(q,i\)=>originalQuestionMarkup\(q,i,sourceLookup\)\)/);
+ assert.match(sourceContent,/originalQuestionMarkup\(q,i,sourceLookup\)/);
 });
 test('A5-156 large original exam source lookups benchmark',()=>{
  const a=fixture(baseline),b=fixture(candidate);

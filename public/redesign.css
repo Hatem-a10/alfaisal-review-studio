@@ -870,4 +870,10 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
 @media (min-width: 1050px) {
  html:root body:not(.xp-exam-active) { --studio-zoom: 1.1; zoom: var(--studio-zoom); }
  html:root body:not(.xp-exam-active) #mainSidebar { max-height: 100%; }
+ /* WebKit's body zoom offsets fixed overlays and viewport-sized scroll areas. */
+ @supports (font: -apple-system-body) {
+  html:root:not(:has(.xp-exam-active)) { font-size: 110%; }
+  html:root body:not(.xp-exam-active) { --studio-zoom: 1; zoom: 1; }
+ }
+
 }

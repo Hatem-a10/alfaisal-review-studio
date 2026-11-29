@@ -18,7 +18,7 @@ export function catalogKind(set){
 }
 export function isBookletSet(set){return /^cvp19-(?!tbl)/.test(set.id||'')||/corrected\s+booklet/i.test(set.title||'')||set.source==='cvp19-corrected'}
 export function catalogCourse(set){return Object.hasOwn(courses,set.course)?set.course:/^ren(?:al)?[-_]/i.test(set.id||'')?'REN':/\bMOL\b|^mol[-_]/i.test((set.id||'')+' '+(set.title||''))?'MOL':'CVP'}
-export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>!isBookletSet(set)&&catalogCourse(set)===course&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
+export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>!isBookletSet(set)&&catalogCourse(set)===course&&!(course==='REN'&&catalogKind(set)==='tbl'&&assessmentFamily(set,'tbl').number===3)&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
 export function catalogGroups(set){return /corrected\s+booklet/i.test(set.title||'')||/^cvp19-(?!tbl)/.test(set.id||'')?['topics','19']:[batchFor(set)]}
 export function batchFor(set) {
  if(/shams/i.test(set.id+' '+set.title))return '19';
