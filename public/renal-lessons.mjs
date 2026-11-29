@@ -7,6 +7,7 @@ import {anatomyChecks} from './renal-anatomy-checks.mjs';
 import {renalPhysiology} from './renal-physiology.mjs';
 import {courses} from './course-registry.mjs';
 import {renalTopicFigures} from './renal-topic-figures.mjs';
+import {renalVisceralAnatomy} from './renal-visceral-anatomy.mjs';
 import {renalTranscriptReview} from './renal-transcript-review.mjs';
 
 // Authored study aids. Page and slide numbers refer to the private REN 123 source decks.
@@ -109,7 +110,7 @@ const renalAnatomy = [
   ]},
 ];
 
-export const renalLessons=[...renalAnatomy,renalReleasedLessons[0],...renalPhysiology,...renalReleasedLessons.slice(1)];
+export const renalLessons=[...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalPhysiology,...renalReleasedLessons.slice(1)];
 const lessonChecks=(entry,topic)=>[...topic.checks,...(anatomyChecks[entry.code+'-'+topic.key]||[])];
 const bookletSource={
  id:'ren123-booklet-source',name:'REN 123 Past Paper Booklet.pdf',kind:'Past questions',
@@ -147,6 +148,8 @@ const transcripts={
  A3:'kidney-anatomy-1-transcript',A4:'kidney-anatomy-2-transcript',A5:'kidney-histology-1-transcript',
  A6:'kidney-histology-2-transcript',P1:'kidney-functions-transcript',P2:'mass-balance-transcript'
 };
+const renalAssetURL=file=>'/api/site-assets/materials/ren123/'+file;
+
 export function renalTeachingPack(entries=renalLessons) {
  validateRenalLessons(entries);
  const items=[], sources=[bookletSource], lessons=[], guides={}, questions=[];
@@ -155,24 +158,25 @@ export function renalTeachingPack(entries=renalLessons) {
   const cite=page=>({source,page});
   const start=entry.code==='A4'?19:entry.code==='A5'?1:2;
   items.push({id,code:entry.code,course:'REN',title:entry.title,group:entry.group,dates:[]});
-  sources.push({id:source,name:entry.title+' · REN 123',kind:'Original lecture',unit:entry.unit,url:'/api/site-assets/materials/ren123/'+entry.file,lectureIds:[id],...(entry.source==='kidneys'?{lectureRanges:[{lectureId:id,start,end:entry.code==='A4'?31:18}]}:{}),pages:[]});
+  sources.push({id:source,name:entry.title+' · '+(entry.instructor||'REN 123'),kind:'Original lecture',unit:entry.unit,url:renalAssetURL(entry.file),lectureIds:[id],...(entry.source==='kidneys'?{lectureRanges:[{lectureId:id,start,end:entry.code==='A4'?31:18}]}:{}),pages:[]});
   const transcript=transcripts[entry.code];
   let sections=entry.topics.map(topic=>{
    const key=entry.code+'-'+topic.key,concept='REN-'+key,references=topic.pages.map(cite);
    const illustration=renalTopicFigures[key],transcriptReview=renalTranscriptReview[key];
-   const figure=illustration?{...cite(illustration.page),image:'/api/site-assets/materials/ren123/'+illustration.path,caption:illustration.caption}:null;
+   const figure=illustration?{...cite(illustration.page),image:renalAssetURL(illustration.path),caption:illustration.caption}:null;
    lessonChecks(entry,topic).forEach(([question,...choices],i)=>{
     const original=Array.isArray(choices[0]);
     const pairs=original?choices[0].map((choice,n)=>[choice,choices[1][n]]):choices.slice(0,4).map(choice=>choice.split('|'));
+    const authored=original?choices[2]:null;
     const fromBooklet=original?null:choices[4], sourcePage=fromBooklet?.match(/-p(\d+)-/)?.[1];
     const order=pairs.map((_,n)=>(n+i+topic.key.length)%pairs.length), answer=order.indexOf(0);
     const questionConcept=topic.concepts?.[questionConcepts[entry.code]?.[i]];
-    const specificRefs=questionConcept?questionConcept.pages.map(cite):references;
+    const specificRefs=authored?.page?[cite(authored.page)]:questionConcept?questionConcept.pages.map(cite):references;
     const citations=sourcePage?[{source:bookletSource.id,page:Number(sourcePage)},...specificRefs]:specificRefs;
     questions.push({id:concept+'-check-'+(i+1),lectureIds:[id],
      kind:sourcePage?'Past paper · adapted from Renal Booklet':'Application check · authored from slides',
      ...(sourcePage?{adaptedFromBookletId:fromBooklet,adaptationNote:'Adapted for guided practice from the Renal booklet, page '+sourcePage+'. The booklet retains the original item.'}:{}),
-     difficulty:'medium',concept,...(questionConcept?{objectiveTitle:entry.objectives[questionConcept.objective]}:{}),question,options:order.map(n=>pairs[n][0]),answer,explanation:pairs[0][1],reasons:order.map(n=>pairs[n][1]),references:citations});
+     difficulty:'medium',concept,...(questionConcept?{objectiveTitle:entry.objectives[questionConcept.objective]}:{}),question,...(authored?.figure?{image:renalAssetURL(authored.figure+'.jpg'),imageAlt:'Source figure for structure identification'}:{}),options:order.map(n=>pairs[n][0]),answer,explanation:pairs[0][1],reasons:order.map(n=>pairs[n][1]),references:citations});
    });
    const concepts=(topic.concepts||renalConcepts[entry.code]?.filter(part=>part.key===topic.key)||[]).map(part=>({
     title:part.title,objective:entry.objectives[part.objective],text:part.text,references:part.pages.map(cite),

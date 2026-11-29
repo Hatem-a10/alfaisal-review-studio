@@ -38,7 +38,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  const {bookletSections}=await import('../public/renal-study.mjs');
  const {renalLessons,renalTeachingPack}=await import('../public/renal-lessons.mjs');
  const resources=JSON.parse(read('public/renal-materials.json'));
- assert.equal(resources.length,29);
+ assert.equal(resources.length,35);
  assert.equal(new Set(resources.map(resource=>resource.sha)).size,resources.length);
  const figures=new Set(JSON.parse(read('lib/renal-lesson-figures.json')).map(figure=>'/api/site-assets/'+figure.path));
  for(const source of resources){
@@ -47,7 +47,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   assert.ok(source.size>0&&source.units>0);
  }
  const pack=renalTeachingPack();
- assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-TBL1']);
+ assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A11','REN-A12','REN-A13','REN-A15','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-TBL1']);
  assert.equal(new Set(pack.questions.map(q=>q.id)).size,pack.questions.length);
  for(const lesson of renalLessons){
   const asset=resources.find(item=>item.id===lesson.source),id='REN-'+lesson.code;
@@ -72,6 +72,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   }
  }
  for(const q of pack.questions){
+  if(q.image)assert.ok(figures.has(q.image),q.id);
   assert.equal(q.options.length,4);
   assert.equal(new Set(q.options).size,4);
   assert.equal(q.options.length,q.reasons.length);
@@ -82,7 +83,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   assert.equal(q.references[0].source,'ren123-booklet-source');
   assert.equal(q.references[0].page,Number(q.adaptedFromBookletId.match(/-p(\d+)-/)[1]));
  }
- assert.equal(Object.values(pack.guides).flatMap(guide=>guide.sections).filter(topic=>topic.figure).length,36);
+ assert.equal(Object.values(pack.guides).flatMap(guide=>guide.sections).filter(topic=>topic.figure).length,47);
  assert.equal(Object.values(pack.guides).flatMap(guide=>guide.sections).filter(topic=>topic.transcriptReview).length,16);
  const booklet=resources.find(source=>source.kind==='booklet');
  assert.equal(booklet.units,294);
@@ -150,7 +151,7 @@ test('Renal practicals reuse cited topics without sharing lecture question or pr
  const labs=renalLabs(guides,questions);
  const originalById=new Map(questions.map(q=>[q.id,q]));
  const ids=new Set();
- assert.deepEqual(labs.modules.map(m=>m.category),['dry','histology']);
+ assert.deepEqual(labs.modules.map(m=>m.category),['dry','dry','histology']);
  for(const lab of labs.modules){
   assert.equal(lab.course,'REN');
   assert.ok(labs.sources.some(s=>s.id===lab.source&&s.url.startsWith('/api/site-assets/')));
@@ -166,6 +167,7 @@ test('Renal practicals reuse cited topics without sharing lecture question or pr
     assert.equal(q.reasons[q.answer],q.explanation);
     assert.equal(q.answer,original.answer);
     assert.equal(q.question,original.question);
+    if(original.image)assert.equal(q.figure?.image,original.image);
    }
   }
  }

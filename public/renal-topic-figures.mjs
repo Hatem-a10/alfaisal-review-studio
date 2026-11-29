@@ -138,5 +138,60 @@ export const renalTopicFigures={
     "page": 23,
     "path": "kidney-histology-1-p23.jpg",
     "caption": "Source micrograph of structures in the renal papilla"
+  },
+  "A7-ureter": {
+    "page": 10,
+    "path": "a7-ureter-constrictions.jpg",
+    "caption": "Three classic ureteric constrictions on a posterior abdominal specimen"
+  },
+  "A7-bladder": {
+    "page": 21,
+    "path": "a7-bladder-trigone.jpg",
+    "caption": "Opened bladder showing the two ureteric openings and internal urethral opening"
+  },
+  "A11-prostate": {
+    "page": 9,
+    "path": "a11-prostate-zones.jpg",
+    "caption": "Prostate zones in relation to the urethra and ejaculatory ducts"
+  },
+  "A11-urethra": {
+    "page": 20,
+    "path": "a11-urethral-sphincters.jpg",
+    "caption": "Sagittal view of the male bladder outlet and urethra"
+  },
+  "A12-axial-abdomen": {
+    "page": 4,
+    "path": "a12-renal-hilum.jpg",
+    "caption": "Axial cadaver section through the renal hila"
+  },
+  "A12-axial-pelvis": {
+    "page": 9,
+    "path": "a12-male-axial-pelvis.jpg",
+    "caption": "Axial cadaver section through the male pelvis and prostate"
+  },
+  "A12-axial-ct": {
+    "page": 13,
+    "path": "a12-renal-axial-ct.jpg",
+    "caption": "Axial CT at L1 showing the kidneys, great vessels and abdominal landmarks"
+  },
+  "A13-renal-clinical": {
+    "page": 12,
+    "path": "a13-nutcracker-anatomy.jpg",
+    "caption": "Left renal vein crossing between the aorta and superior mesenteric artery"
+  },
+  "A13-pelvic-clinical": {
+    "page": 18,
+    "path": "a13-uterine-artery-crossing.jpg",
+    "caption": "Pelvic view of the ureter passing below the uterine artery near the cervix"
+  },
+  "A15-plexuses": {
+    "page": 7,
+    "path": "a15-pelvic-pain-line.jpg",
+    "caption": "Sagittal view illustrating the pelvic pain line"
+  },
+  "A15-storage-voiding": {
+    "page": 15,
+    "path": "a15-storage-voiding.jpg",
+    "caption": "Neural pathways to the bladder and urethral sphincters"
   }
 };
