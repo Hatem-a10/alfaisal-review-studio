@@ -27,6 +27,8 @@ jobs:
       - name: Report test results
         if: always()
         run: test ! -f existing-tests.log || tail -40 existing-tests.log
+      - name: Staging deploy tests (same set Cloudflare Workers Builds runs before deploying staging)
+        run: npm run check:staging > staging-deploy-tests.log 2>&1 || { tail -80 staging-deploy-tests.log; exit 1; }
       - name: Independent staging build
         run: npm run build:staging
       - name: Build isolated production candidate
