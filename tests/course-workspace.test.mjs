@@ -167,6 +167,7 @@ test('Renal practicals reuse cited topics without sharing lecture question or pr
     assert.equal(q.reasons[q.answer],q.explanation);
     assert.equal(q.answer,original.answer);
     assert.equal(q.question,original.question);
+    if(original.image)assert.equal(q.figure?.image,original.image);
    }
   }
  }

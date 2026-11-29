@@ -29,7 +29,8 @@ export function renalLabs(guides, questions) {
    const suffix=id.replace(/^REN-[A-Z]\d+-/,'');
    return {...section,id:lab.id+':'+suffix,
     ...(lab.source===urinary.id&&id==='REN-A15-storage-voiding'?{figure:urinaryFigure}:{}),
-    questions:questions.filter(q=>q.concept===id).map(q=>({...q,id:lab.id+':'+q.id})),
+    questions:questions.filter(q=>q.concept===id).map(q=>({...q,id:lab.id+':'+q.id,
+     ...(q.image?{figure:{...q.references[0],image:q.image,caption:q.imageAlt}}:{})})),
     activities:[],furtherReading:[
      {title:source.displayName,url:source.url},
      ...(lab.category==='histology'?[{title:'OlyVIA microscope slide links',url:'/api/site-assets/materials/ren123/olyvia-slides.docx'}]:[]),
