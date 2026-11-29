@@ -23,7 +23,10 @@
     "id": "posterior-wall-atf-lab",
     "title": "Posterior abdominal wall lab · Dr. Atif",
     "kind": "lab",
-    "sessions": [],
+    "sessions": [
+      "A1",
+      "A2"
+    ],
     "units": 13,
     "path": "materials/ren123/posterior-wall-atf-lab.pdf",
     "size": 3600148,
@@ -336,5 +339,77 @@
     "path": "materials/ren123/tbl1-objectives.docx",
     "size": 308961,
     "sha": "af059ad9afc6ea76d22f5dc8f2fe5d0803b5a6e6969cf59c054cab65dde3c43d"
+  },
+  {
+    "id": "ureter-bladder-atf-lab",
+    "title": "Ureter and urinary bladder lab · Dr. Atif",
+    "kind": "lab",
+    "sessions": [
+      "A7"
+    ],
+    "units": 12,
+    "path": "materials/ren123/ureter-bladder-atf-lab.pdf",
+    "size": 2116216,
+    "sha": "0f5edf3dc7202cba2d11333b0144edae5d3c00ab96d0ea96c124580d9f3ff14f"
+  },
+  {
+    "id": "ureters-urinary-bladder",
+    "title": "Ureters and urinary bladder · Dr. Olena",
+    "kind": "lecture",
+    "sessions": [
+      "A7"
+    ],
+    "units": 27,
+    "path": "materials/ren123/ureters-urinary-bladder.pdf",
+    "size": 2017631,
+    "sha": "babd3f637a4c65bf31f3f8a56f203cd21a3a4d00c8330216b7932daee1fd6d86"
+  },
+  {
+    "id": "prostate-gland-urethra",
+    "title": "Prostate gland and urethra · Dr. Olena",
+    "kind": "lecture",
+    "sessions": [
+      "A11"
+    ],
+    "units": 25,
+    "path": "materials/ren123/prostate-gland-urethra.pdf",
+    "size": 1654749,
+    "sha": "18700bbdebabfaf1da1e4aac288e6d9d806d32ce09812b9ebfad7e420b40f292"
+  },
+  {
+    "id": "renal-cross-sectional-anatomy",
+    "title": "Cross-sectional anatomy of the renal system · Dr. Olena",
+    "kind": "lecture",
+    "sessions": [
+      "A12"
+    ],
+    "units": 22,
+    "path": "materials/ren123/renal-cross-sectional-anatomy.pdf",
+    "size": 1627133,
+    "sha": "49ae9443aad4167bf87842f2b2d684446a2e791bb702a7c50ead439618d2a3a2"
+  },
+  {
+    "id": "renal-clinical-anatomy",
+    "title": "Clinical anatomy of the renal system · Dr. Vlad",
+    "kind": "lecture",
+    "sessions": [
+      "A13"
+    ],
+    "units": 26,
+    "path": "materials/ren123/renal-clinical-anatomy.pdf",
+    "size": 1755036,
+    "sha": "590f33f3d51f0e3eb7ac75bb3ea398c0ea904001e03189229cd40110cbae30ba"
+  },
+  {
+    "id": "renal-visceral-innervation",
+    "title": "Innervation of the urinary system organs · Dr. Vlad",
+    "kind": "lecture",
+    "sessions": [
+      "A15"
+    ],
+    "units": 23,
+    "path": "materials/ren123/renal-visceral-innervation.pdf",
+    "size": 1037773,
+    "sha": "b690d3d6348a59eec0fe1f5056ede7a384392ccbec42d9e624d4aea127581fdb"
   }
 ]

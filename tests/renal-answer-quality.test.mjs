@@ -6,10 +6,10 @@ import {renalPhysiology} from '../public/renal-physiology.mjs';
 
 test('every current Renal practice check has a unique ID, checked answer, and four useful option rationales',()=>{
  const pack=renalTeachingPack();
- assert.equal(renalLessons.length,14);
+ assert.equal(renalLessons.length,19);
  assert.equal(renalPhysiology.length,4);
- assert.equal(pack.questions.length,269);
- assert.equal(new Set(pack.questions.map(question=>question.id)).size,269);
+ assert.equal(pack.questions.length,324);
+ assert.equal(new Set(pack.questions.map(question=>question.id)).size,324);
  for(const q of pack.questions){
   assert.equal(q.options.length,4,q.id);
   assert.equal(q.reasons.length,q.options.length,q.id);
@@ -38,7 +38,7 @@ test('the validator fails closed for incomplete distractor explanations',()=>{
 test('Renal teaching concepts cover every objective and identify lecturer-confirmed scope',()=>{
  const {guides,sources}=renalTeachingPack();
  const knownSources=new Set(sources.map(source=>source.id));
- assert.equal(Object.keys(guides).length,15);
+ assert.equal(Object.keys(guides).length,20);
  assert.equal(guides['REN-A4'].underDevelopment,false);
  assert.deepEqual(guides['REN-A4'].sections.map(section=>section.id),['REN-A4-section','REN-A4-segments','REN-A4-clinical']);
  assert.equal(guides['REN-A3'].underDevelopment,false);
@@ -77,5 +77,5 @@ test('Renal TBL 1 is a standalone lesson with a figured topic and ten or more ch
   assert.equal(new Set(questions.map(q=>q.question)).size,questions.length);
   assert.ok(questions.every(q=>q.references.length&&q.lectureIds[0]==='REN-TBL1'));
  }
- assert.deepEqual(Object.entries(pack.guides).filter(([,item])=>item.underDevelopment).map(([id])=>id),['REN-P5','REN-P6','REN-P7','REN-P8']);
+ assert.deepEqual(Object.entries(pack.guides).filter(([,item])=>item.underDevelopment).map(([id])=>id),['REN-A7','REN-A11','REN-A12','REN-A13','REN-A15','REN-P5','REN-P6','REN-P7','REN-P8']);
 });
