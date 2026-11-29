@@ -17,11 +17,18 @@
   const date=today(),savedTasks=tasks().filter(t=>!t.done&&t.date<=date&&!(t.p===2&&state[t.x.id]?.skipThird)&&!learningStatus(t.x.id).passed),todayIds=new Set(HubDomain.lessonIdsForDay(savedTasks,date)),overdueIds=new Set(HubDomain.lessonIdsForDay(savedTasks,date,true));
   const scope=globalThis.reviewCourseScope;
   const matches=(value,x)=>{if(globalThis.reviewLessonVisible?.(x.id)===false||x.course==='REN'&&!globalThis.reviewCvpArchived?.()||scope&&x.course!==scope)return false;const p=value.startsWith('priority:')?groups.find(a=>a.course===value.slice(9)):null;return (value==='today'?todayIds.has(x.id):value==='overdue'?overdueIds.has(x.id):value==='all'?true:p?p.lectureIds.includes(x.id):x.course===value)&&(!lessonSearch||(title(x)+' '+x.code).toLowerCase().includes(lessonSearch.toLowerCase()))};
-  const all=DATA.items.filter(x=>matches(lessonCourse,x)&&(!globalThis.reviewCvpArchived?.()||scope==='CVP'||x.course!=='CVP'))
-   .sort((a,b)=>Number(b.id==='REN-TBL1')-Number(a.id==='REN-TBL1'));
-  // REN-TBL1 has no scheduled dates, so date filters (the default "Today's lessons" when opening Learn) would hide it.
-  const pinnedTbl=DATA.items.find(x=>x.id==='REN-TBL1');
-  if(pinnedTbl&&!all.includes(pinnedTbl)&&!lessonSearch&&['today','overdue','all','REN'].includes(lessonCourse)&&globalThis.reviewCvpArchived?.()&&(!scope||scope==='REN')&&globalThis.reviewLessonVisible?.(pinnedTbl.id)!==false)all.unshift(pinnedTbl);
+  const assessmentDates=new Map(AssessmentPlan.catalog(DATA.events,DATA.items).filter(event=>event.course==='REN'&&event.kind==='tbl'&&!event.hubCustom).map(event=>[event.number,event.date]));
+  const assessmentDay=assessmentClock().date;
+  const tblRank=x=>{
+   const number=/^REN-TBL(\d+)$/.exec(x.id)?.[1];
+   if(!number)return 0;
+   return (assessmentDates.get(Number(number))||'9999-12-31')>=assessmentDay?-1:1;
+  };
+  const all=DATA.items.filter(x=>matches(lessonCourse,x)&&(!globalThis.reviewCvpArchived?.()||scope==='CVP'||x.course!=='CVP'));
+  if(!lessonSearch&&['today','overdue','all','REN'].includes(lessonCourse)&&globalThis.reviewCvpArchived?.()&&(!scope||scope==='REN')){
+   for(const item of DATA.items.filter(x=>tblRank(x)<0&&globalThis.reviewLessonVisible?.(x.id)!==false))if(!all.includes(item))all.push(item);
+  }
+  all.sort((a,b)=>tblRank(a)-tblRank(b));
   const option=(value,label)=>{const count=DATA.items.filter(x=>matches(value,x)).length;return `<option value="${esc(value)}" ${lessonCourse===value?'selected':''}>${esc(label)} · ${count}</option>`};
   const renalOption=globalThis.reviewCvpArchived?.()?option('REN','REN 123'):'';
   const menu=renalOption+option('today','Today’s lessons')+option('overdue','Overdue lessons')+option('all','All courses')+['MOL','CVP'].filter(c=>c!=='CVP'||!globalThis.reviewCvpArchived?.()).map(c=>{const a=groups.find(a=>a.course===c);return `<optgroup label="${c} ${c==='CVP'?'112':'114'}">${option(c,'All '+c+' lessons')}${a?option('priority:'+c,a.label+' · '+(daysLeft(a)===0?'Today':daysLeft(a)+' days')):''}</optgroup>`}).join('');
@@ -40,6 +47,7 @@
   }
   return result;
  };
- let previous=JSON.stringify(priorities().map(a=>a.id));setInterval(()=>{const current=JSON.stringify(priorities().map(a=>a.id));if(current!==previous){previous=current;if(view==='learning'||view==='dashboard')render()}},60000);
+ const prioritySignature=()=>JSON.stringify([assessmentClock().date,...priorities().map(a=>a.id)]);
+ let previous=prioritySignature();setInterval(()=>{const current=prioritySignature();if(current!==previous){previous=current;if(view==='learning'||view==='dashboard')render()}},60000);
  render();
 })();

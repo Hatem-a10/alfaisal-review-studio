@@ -41,3 +41,10 @@ test('assessment families keep matching TBLs together and promote only the next 
  assert.deepEqual(after.map(group=>group.title),['Other','TBL 2','Final Exam','TBL 1','TBL 3','OSPE','SAQs']);
  assert.equal(after[1].date,'2026-12-06');
 });
+
+test('Renal TBL 3 is hidden in Previous Assessments without affecting other TBL 3 papers',()=>{
+ const paper=(id,title,course)=>({id,title,course,category:'tbl',batch:17});
+ const sets=[paper('ren-17-tbl-3','Renal TBL 3','REN'),paper('ren-17-tbl-2','Renal TBL 2','REN'),paper('cvp19-tbl-3','CVP TBL 3','CVP')];
+ assert.deepEqual(visibleCatalogSets(sets,'all','REN').map(set=>set.id),['ren-17-tbl-2']);
+ assert.deepEqual(visibleCatalogSets(sets,'tbl','CVP').map(set=>set.id),['cvp19-tbl-3']);
+});
