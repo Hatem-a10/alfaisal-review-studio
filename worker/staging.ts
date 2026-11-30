@@ -8,6 +8,8 @@ import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {assetFor,serveAsset,integrityAssets} from '../lib/site-assets';
+// Lets Admin → Storage compare the served course files with what R2 actually holds.
+(globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
 import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
 import {stampOfflineAccount} from '../lib/offline-account.mjs';
