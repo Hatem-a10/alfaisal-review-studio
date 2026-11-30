@@ -877,3 +877,11 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
  }
 
 }
+
+/* Completed practice attempts */
+.attempt-history article{border-top:1px solid var(--line);padding-block:16px}
+.attempt-history article:last-child{padding-bottom:0}
+.attempt-history article h2{font-size:1rem;margin:0}
+.attempt-history [data-attempt-star]{font-size:1.35rem;line-height:1}
+.attempt-history [data-attempt-star][aria-pressed=true]{color:var(--accent);border-color:var(--accent-border)}
+.attempt-history-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}

@@ -1,3 +1,5 @@
+import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
+import {catalogCourse,catalogKind} from './original-catalog.mjs?v=11';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
 import {bookletAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';
@@ -8,6 +10,7 @@ import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
 import {bookletEntry,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
+export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
 export function bookletAnswerDetails(q,state){if(!state.completed||q.type!=='mcq'||!Array.isArray(q.options))return '';const accepted=(q.acceptedAnswers||[q.answer]).filter(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);if(!accepted.length)return '';const answers=accepted.map(i=>`${String.fromCharCode(65+i)}. ${escapeHTML(q.options[i])}`).join(' / '),label=q.answer===null?'Accepted source alternatives (self-check):':'Correct answer:';const reasons=Array.isArray(q.reasons)&&q.reasons.some(Boolean)?`<details class="booklet-option-reasons"><summary>Why each option fits or fails</summary>${q.options.map((o,i)=>`<p><b>${String.fromCharCode(65+i)}. ${escapeHTML(o)}</b><br>${escapeHTML(q.reasons[i]||'')}</p>`).join('')}</details>`:'';return `<p><strong>${label} ${answers}</strong></p>${reasons}`}
 export function bookletCheckResult(q,answer,at=new Date().toISOString()){if(!Array.isArray(q?.options)||!Number.isInteger(answer)||answer<0||answer>=q.options.length)throw Error('Invalid booklet selection');const choice=q.choiceRevision?{answer,choiceRevision:q.choiceRevision}:{answer};return q.answer===null?{...choice,revealed:true,at}:{...choice,correct:(q.acceptedAnswers||[q.answer]).includes(answer),completed:true,at}}
@@ -133,7 +136,67 @@ function repeatedSourceMarkup(q,pdf){
  return `<details><summary>Booklet appearances (${locations.length})</summary><ul>${locations.map(loc=>`<li><a href="${pdf}#page=${loc.page}" target="_blank" rel="noopener">${escapeHTML(loc.section)}${loc.number!=null?' · Q'+escapeHTML(loc.number):''} · p. ${loc.page}</a></li>`).join('')}</ul></details>`;
 }
 function filters(d){const mol=bookletCourse()==='MOL',subjects=mol?[...(activeBooklets.MOL?.chapters||[]).map(chapter=>'MOL '+chapter.number),'Written cases','Lab']:['Physiology','Anatomy','Histology','Embryology'];return `<div class="booklet-filters"><div class="booklet-modes">${[['bookletIncludeMCQ','Include MCQs',d.bookletIncludeMCQ!==false],['bookletIncludeSAQ','Include SAQs',d.bookletIncludeSAQ!==false],...(mol?[]:[['bookletIncludeOSPE','Include OSPE',d.bookletIncludeOSPE!==false]]),['bookletRandom','Random order',!!d.bookletRandom]].map(([key,label,on])=>`<label><input type="checkbox" data-booklet-mode="${key}" ${on?'checked':''}><span>${label}</span></label>`).join('')}</div><label>Show <select id="p2filter">${[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']].map(([v,l])=>`<option value="${v}" ${d.filter===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Subject <select id="bookletDiscipline">${['all',...subjects].map(v=>`<option value="${v}" ${(d.bookletDiscipline||'all')===v?'selected':''}>${v==='all'?'All subjects':v}</option>`).join('')}</select></label></div>`}
-function previousMarkup(){const d=read();return `<section class="panel"><h2>Previous mocks</h2><p>Exact question and option snapshots, saved with your account. Saved attempts are retained within your account storage limit. Export a backup before explicitly deleting an attempt.</p>${(d.mocks||[]).filter(m=>!globalThis.reviewArchivedStudyItem?.(m.snapshot)||globalThis.reviewCourseScope==='CVP').map(m=>{const s=m.snapshot,answered=s.questions.filter((q,i)=>Number.isInteger(s.answers?.[i])&&s.answers[i]>=0&&s.answers[i]<q.options.length).length,correct=s.questions.reduce((n,q,i)=>n+(s.answers?.[i]===q.answer),0);return `<article><h3>${escapeHTML(m.name)}</h3><p>${escapeHTML(m.createdAt)} · ${s.cancelled?'Cancelled · no result recorded':s.finishedAt?(s.excludedLowScore?'Below 15% · excluded from scores':correct+' / '+answered+' correct'):'In progress'}</p><p>${(m.attempts||[s]).filter(x=>x.finishedAt&&!x.cancelled).map((x,i)=>{const n=x.questions.filter((q,i)=>Number.isInteger(x.answers?.[i])&&x.answers[i]>=0&&x.answers[i]<q.options.length).length,c=x.questions.reduce((v,q,j)=>v+(x.answers?.[j]===q.answer),0);return `Attempt ${i+1}: ${x.excludedLowScore?'below 15% · excluded':c+' / '+n}`}).join(' · ')}</p><button data-p2-retry="${escapeHTML(m.id)}">Retry same questions</button> <button data-p2-export="${escapeHTML(m.id)}">Export saved mock</button> <button data-p2-delete="${escapeHTML(m.id)}">Delete saved mock</button></article>`}).join('')||'<p>No saved mocks yet.</p>'}</section>`}
+const visibleAttemptCourse=course=>course!=='CVP'||window.reviewCourseScope==='CVP'||!window.reviewCvpArchived?.();
+function attemptRows(options){
+ const rows=[],known=new Set();
+ for(const mock of options.phase2Practice?.mocks||[]){
+  for(const run of mock.attempts||[mock.snapshot]){
+   if(!run?.finishedAt||run.cancelled||window.reviewArchivedStudyItem?.(run)&&!visibleAttemptCourse('CVP'))continue;
+   rows.push({id:'mock:'+run.id,at:run.finishedAt,title:mock.name,kind:'Timed mock',run,mock});
+  }
+ }
+ for(const [id,saved] of Object.entries(options.originalAttemptHistory||{})){
+  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===saved.run.setId)||{id:saved.run.setId,title:saved.title};
+  if(visibleAttemptCourse(catalogCourse(set)))rows.push({...saved,id,title:settings.examNames?.[set.id]||saved.title,kind:'Previous paper'});
+  known.add(id);
+ }
+ for(const run of Object.values(originalRuns)){
+  if(!run?.finishedAt)continue;
+  const id=originalAttemptId(run);
+  if(known.has(id))continue;
+  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===run.setId);
+  if(set&&(!visibleAttemptCourse(catalogCourse(set))||!['past','tbl'].includes(catalogKind(set))))continue;
+  if(!set&&!visibleAttemptCourse(catalogCourse({id:run.setId})))continue;
+  const grade=originalGrade(run);
+  rows.push({id,at:run.finishedAt,title:set?examSetTitle(set):run.setId,kind:'Previous paper',run,grade:grade.total===run.ids.length?grade:null});
+  known.add(id);
+ }
+ for(const receipt of options.answerReceipts||[]){
+  if(receipt.kind!=='original'||known.has(receipt.id)||!StudioReliability.validReceipt(receipt))continue;
+  const [,setId,startedAt]=/^original:([^:]+):(.+)$/.exec(receipt.id)||[];
+  if(!setId)continue;
+  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===setId);
+  if(!visibleAttemptCourse(catalogCourse(set||{id:setId})))continue;
+  if(set?!['past','tbl'].includes(catalogKind(set)):!/(?:tbl|exam|final|midterm|collection)/i.test(setId)||/(?:ospe|saq|mock)/i.test(setId))continue;
+  rows.push({id:receipt.id,at:receipt.at,title:set?examSetTitle(set):setId,kind:'Previous paper',
+   grade:{correct:receipt.correct,answered:receipt.scored??receipt.questions.filter(q=>q.key!==null&&Number.isInteger(q.selected)).length},
+   run:{setId,startedAt,finishedAt:receipt.at,receipt,ids:receipt.questions.map(q=>q.id)}});
+ }
+ return rows;
+}
+let attemptDetails=null,attemptReviewLoading=false;
+function attemptAnswerReview(row){
+ const receipt=row.run.receipt;
+ const qs=receipt?.questions|| (row.mock?row.run.questions:row.run.ids.map(id=>{
+  const q=row.run.questionSnapshots?.[id]||ORIGINAL_EXAMS.questions.find(item=>item.id===id);
+  return originalQuestionForRun(q,row.run);
+ }));
+ if(qs.some(q=>!q))return '<p role="status">'+(attemptReviewLoading?'Loading the paper…':'The original question bank could not be loaded. Close and reopen the review to retry.')+'</p>';
+ return '<ol>'+qs.map((q,i)=>{
+  const choice=receipt?q.selected:row.run.answers?.[row.mock?i:q.id],selected=Number.isInteger(choice)?q.options?.[choice]:choice;
+  const key=receipt?q.key:q.answer,accepted=receipt?q.acceptedKeys:q.acceptedAnswers;
+  return '<li><strong>'+escapeHTML(q.question)+'</strong><p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(Number.isInteger(key)?'<p>Correct answer · '+escapeHTML((accepted||[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+'</li>';
+ }).join('')+'</ol>';
+}
+function previousMarkup(){
+ const options=storeOptions(),rows=recentAttempts(attemptRows(options),options.attemptStars);
+ return `<section class="panel attempt-history"><p class="muted">Your five most recent attempts and any older attempts you’ve starred.</p>${rows.map(row=>{
+  const starred=options.attemptStars?.[row.id]?.starred===true,id=escapeHTML(row.id),show=attemptDetails===row.id;
+  const grade=row.mock?ExamEngine.grade(row.run):row.grade;
+  const result=row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+(row.mock?grade.total:grade.answered)+' correct':row.run.ids.length+' questions';
+  return `<article><div class="section-head"><h2>${escapeHTML(row.title)}</h2><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p class="muted">${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><div class="attempt-history-actions"><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}</div>${show?attemptAnswerReview(row):''}</article>`;
+ }).join('')||'<p>No completed attempts yet.</p>'}</section>`;
+}
 function weakMarkup(){const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
  if(archive&&!pack){load();return '<section class="panel">Loading analytics…</section>'}
  const d=read(),rows=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),
@@ -143,12 +206,12 @@ function weakPreview(){const d=read();const archive=globalThis.reviewCourseScope
  const rows=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),
   archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items.filter(x=>archive||x.course!=='CVP')).filter(x=>!x.id.startsWith('Discipline: ')).slice(0,3);if(!rows.length)return '';return `<section class="panel"><h2>Weakest lectures</h2>${rows.map(r=>`<p>${escapeHTML(r.id)} · ${Math.round(r.accuracy*100)}% (${r.correct}/${r.total})</p>`).join('')}<button id="p2weak" class="primary">Practice weakest lectures</button></section>`}
 const practiceCards=[
- ['smart','Smart Review','A timed mix of missed, weak and new questions picked for you.','methods'],
  ['mock','Timed mock','Generate an exam and practice against the clock.','timer'],
  ['original','Previous exams & TBLs','Attempt previous papers in their original sets.','exam'],
+ ['smart','Smart Review','A timed mix of missed, weak and new questions picked for you.','methods'],
  ['sets','Practice a topic','Answer a set from one lecture or topic.','book'],
  ['wrong','Wrong answers','Retry questions you missed.','practice'],
- ['previous','Previous mocks','Review or retake your saved mocks.','calendar',true],
+ ['previous','Your Attempts','Review and star your completed mocks and previous papers.','calendar',true],
  ['formulas','Formulas','Practice calculations and worked examples.','grades',true],
  ['weak','Weak areas','Review weak topics and build a targeted mock.','weakness',true],
 ];
@@ -254,6 +317,39 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   }
  },true);
  loadCapabilities();window.addEventListener('review-admin-role',e=>{if(typeof e.detail?.admin==='boolean'){admin=e.detail.admin;if(!admin&&selected==='weak')selected='main';if(view==='practice')render()}});window.addEventListener('focus',()=>{if(admin===null)loadCapabilities()});window.Phase2Practice={booklet:()=>'<div class="phase2-booklet"><div class="booklet-toolbar">'+practiceBack()+(window.reviewCourseSelector?.('booklet')||'')+'</div>'+bookMarkup()+'</div>',startRetry(snapshot){selected='main';window.Phase2Exam.start(snapshot.questions,snapshot.questions.length,snapshot.minutes||60,{scope:'Retry · '+(snapshot.scope||'Mock'),accurate:snapshot.accurate,selectedLessons:snapshot.selectedLessons,parentMockId:snapshot.parentMockId||snapshot.id},true)},startWeighted(pool){if(window.reviewAdmin!==true)return;const course=etMockScope;pool=pool.filter(q=>q.lectureIds?.length&&q.lectureIds.every(id=>id.startsWith(course+'-')));selected='main';const count=Math.min(100,pool.length);if(!count){toast('No eligible questions found.');return}window.Phase2Exam.start(pool.slice(0,count),count,Math.max(1,count),{scope:'Weak areas'})},cancelMock(exam){try{const d=read(),parent=exam.parentMockId||exam.id;if(!(d.mocks||[]).some(m=>m.id===parent&&(m.attempts||[m.snapshot]).some(a=>a?.id===exam.id)))return true;const cancelled={...exam,answers:{},flags:{},xp:{},finishedAt:new Date().toISOString(),reason:'cancelled',excludedLowScore:true,cancelled:true,trackerRecorded:true};delete cancelled.receipt;d.mocks=updateSnapshot(d.mocks,cancelled,true).list;return write(d,false)}catch{return false}},recordMock(exam){if(admin===null)loadCapabilities();try{const d=read(),result=updateSnapshot(d.mocks,exam,true);d.mocks=result.list;const ok=write(d);if(!ok)toast('Full mock snapshot was not saved. Export this exam before starting another.');return ok}catch(e){toast('Could not save mock snapshot: '+e.message);return false}},deduplicateQuestions};
+ document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-attempt-star],[data-attempt-review],[data-attempt-retry]');
+  if(!button)return;
+  const {attemptStar,attemptReview,attemptRetry}=button.dataset;
+  const options=storeOptions(),row=attemptRows(options).find(item=>item.id===(attemptStar||attemptReview||attemptRetry));
+  if(!row)return;
+  if(attemptStar){
+   const current=options.attemptStars?.[row.id]?.starred===true;
+   try{
+    const next={...options,attemptStars:{...options.attemptStars,[row.id]:{starred:!current,at:new Date().toISOString()}}};
+    if(!current&&!row.mock&&!options.originalAttemptHistory?.[row.id]){
+     next.originalAttemptHistory={...options.originalAttemptHistory,[row.id]:{at:row.at,title:row.title,run:row.run,grade:row.grade}};
+    }
+    if(JSON.stringify(next).length>6900000)throw Error('Account storage limit reached');
+    saveOptions(next);render();
+    [...document.querySelectorAll('[data-attempt-star]')].find(control=>control.dataset.attemptStar===row.id)?.focus({preventScroll:true});
+   }catch{toast('Could not save the star.');}
+   return;
+  }
+  if(attemptRetry){try{window.Phase2Practice.startRetry(clone(row.run))}catch(error){toast(error.message)}return;}
+  attemptDetails=attemptDetails===row.id?null:row.id;
+  if(!attemptDetails||row.mock||row.run.receipt){render();return;}
+  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===row.run.setId)||{id:row.run.setId,title:row.title};
+  attemptReviewLoading=true;render();
+  const course=catalogCourse(set);
+  if(course==='CVP'){
+   try{const [mock,papers]=await Promise.all([import('./cvp-final-mock-data.mjs'),import('./cvp-past-papers.mjs')]);
+    mock.registerCvpMock(ORIGINAL_EXAMS);papers.registerCvpPapers(ORIGINAL_EXAMS);
+   }catch(error){console.error(error);}
+  }else await loadCourseAssessments(course);
+  attemptReviewLoading=false;
+  if(view==='practice'&&selected==='previous')render();
+ });
  document.addEventListener('keydown',handleBookletKey);
  document.addEventListener('input',e=>{if(e.target.id!=='p2written'||!bookletPack())return;const d=readBooklet(),{q}=current(d);if(!q)return;d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:e.target.value,at:new Date().toISOString()};writeBooklet(d)});
  document.addEventListener('change',e=>{if(e.target.name==='p2answer'&&bookletPack()){const q=displayedBookletQuestion;if(q?.id===e.target.closest('[data-question-id]')?.dataset.questionId){const d=readBooklet();d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:Number(e.target.value),...(q.choiceRevision?{choiceRevision:q.choiceRevision}:{}),at:new Date().toISOString()};writeBooklet(d)}}if(e.target.dataset.bookletMode&&bookletPack()){const d=readBooklet(),key=e.target.dataset.bookletMode;if(!['bookletRandom','bookletIncludeSAQ','bookletIncludeOSPE','bookletIncludeMCQ'].includes(key))return;d[key]=e.target.checked;if(key==='bookletRandom'&&d[key])randomizeBooklet(bookletPack().questions,d);delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletHistory=[];d.bookletForward=[];d.bookletQueue=[];d.position=0;writeBooklet(d);render();return}if(e.target.id==='p2filter'||e.target.id==='bookletDiscipline'){const d=readBooklet();delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletForward=[];d.bookletHistory=[];if(e.target.id==='bookletDiscipline')d.bookletDiscipline=e.target.value;else d.filter=e.target.value;d.position=0;writeBooklet(d);render()}});

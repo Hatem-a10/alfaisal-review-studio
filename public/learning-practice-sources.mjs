@@ -1,0 +1,51 @@
+// Instructor activity labels identify the lecture or paired lecture. Paired
+// activities are split by the topic taught in each lecture, using stable IDs.
+const instructorParts = {
+ '635616': {
+  P3: '018ac149c0196457 459083692c17388a f17f0c30556e6919 b661fb8bd63cafda 42e80977cd8132ab edf1958a408a9507 c80e1eecbe43c0a9 3c652e7bf54489b1',
+  P4: '9caa39091bf70b38 f2baf1ff6dda4943 8a13e9a1a15a9750 0932ab49212e0ed8 2e0a2429c27768ca 7d48f5ad3376d347 d3008982f3db5f33 7edb828ba16092be 58f59bbbbd13d7e1 0c9876ef8a08fae3 88113a1852c1a689 eacdfb723abb9134',
+ },
+ '636142': {
+  P5: '07d205e971f99a36 e541e59094446f2f b091830e3b2cbb58 6a42463623d9f50a a08cea271eaa321e d6cc5f7f4b20b650 52857d55e4c3718c 4dddaf714253fcab 0dad248d6939cd3b 34bc45fa29fc5513 51c9bfe7087f710a 739c91984a213ee1 29fafdae5ff3f58d 4fa321c5b45c1188 73bb56a89a701439 476841dd8e84a43c 78557fcd2b7bef41 061ceb560e178447',
+  P6: '8ee60731dada8edc aef0a47139c02457 ab5ba3d9b4aa96fe f73b8a676a784db6 ff37977e16cd17a9 59766c46e4b58cec bb1f5660c3eb6652 9910a7c11d4442b0 38b10d0efcbc34d7 12ab8ef3b472af15',
+ },
+ '635618': {
+  P7: '38de49095552cbb9 5efc6bd70ea9ba8f a7dbcab397fef6c6',
+  P8: '3cfe8457362a8fd1 5fcb522e54c11f90 278f025c47df91b3 5efc6bd70ea9ba8f 386f4599c0f3155c dcf19d4d21319893 a1976f75ed7afd05 a5a9ae046c08fbf7 6a7eb93b78bdbc4f',
+ },
+};
+const instructorSingles = {'635612':'P1','636164':'P1','635615':'P2'};
+
+export function instructorLectureIds(question) {
+ const match=/^ren-19-anzhelika-(\d+)-([a-f0-9]+)$/.exec(question.id);
+ if(!match||question.source!=='ren-19-anzhelika-'+match[1])return [];
+ const [,activity,id]=match;
+ const lecture=instructorSingles[activity];
+ const codes=lecture?[lecture]:Object.entries(instructorParts[activity]||{})
+  .filter(([,ids])=>ids.split(' ').includes(id)).map(([code])=>code);
+ return codes.map(code=>'REN-'+code);
+}
+
+export function bookletMatchesLecture(question, lectureId) {
+ if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
+ const [course,code]=lectureId.split('-');
+ if(course!=='MOL'&&course!=='REN')return false;
+ const groups=[question.group,...(question.sourceLocations||[]).map(location=>location.section)];
+ return groups.some(group=>{
+  const title=String(group||'').trim();
+  if(course==='MOL')return title.match(/^MOL[ -](\d+)\b/i)?.[1]===code;
+  // The older booklet numbers kidney anatomy and histology differently.
+  if(/histological organization of the kidney|histology of the nephron|renal and nephron histology/i.test(title))return code==='A5'||code==='A6';
+  if(/(?:anatomy of the kidney|kidney anatomy)\s+II\b/i.test(title)||/^A6$/i.test(title))return code==='A4';
+  if(/^A[45]$/i.test(title))return code==='A5'||code==='A6';
+  return title.match(/\b[AP]\d+\b/gi)?.some(number=>number.toUpperCase()===code);
+ });
+}
+
+export function sourcePracticeQuestion(question, lectureId, source) {
+ return {
+  ...question,lectureIds:[lectureId],kind:source, preserveOptionOrder:true,
+  explanation:question.explanation||question.sourceExplanation||question.printedAnswer||'',
+  reasons:question.options?.map((_,index)=>question.reasons?.[index]||'')||[],
+ };
+}
