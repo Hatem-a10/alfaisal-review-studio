@@ -50,7 +50,7 @@ const units=[
  {
   key:'aorta-ivc', title:'Abdominal aorta and inferior vena cava', objective:vessels,
   references:refs(['posterior-wall-1',8,10,11,12,13,14,15,16,21,22,23,24,25]),
-  figure:fig('posterior-wall-1',24,'posterior-wall-1-p24.jpg','Compare the entry of left and right gonadal and suprarenal veins.'),
+  figure:fig('posterior-wall-1',24,'posterior-wall-1-p24.jpg','The left suprarenal (3) and left gonadal (4) veins join the left renal vein (2).'),
   body:[
    'On an anterior view, find the aorta anterior to the vertebral bodies and the IVC to its right. The aorta enters through the aortic hiatus at T12 and divides at L4 into common iliac arteries. The common iliac veins unite around L5 to form the IVC, which reaches the thorax through the caval opening at T8. The esophagus passes through at about T10.',
    'Learn branches by destination. The celiac trunk is a foregut vessel near T12, the SMA is a midgut vessel near L1, and the IMA is a hindgut vessel near L3. Paired renal, gonadal and middle suprarenal branches supply viscera. Lumbar arteries supply the wall. The right renal artery takes a longer path and passes behind the IVC. The left renal vein crosses in front of the aorta and beneath the SMA.',
@@ -125,7 +125,7 @@ const units=[
  {
   key:'vasoactive-factors', title:'Vasoactive factors and renal arterioles', objective:mediators,
   references:refs(['kidney-functions',7,9,10,13,16,17,18,19,20,21],['p4-gfr-renal-blood-flow',14,15,16,18],['p8-urine-concentration',19,20,21]),
-  figure:fig('p4-gfr-renal-blood-flow',15,'gfr-renal-blood-flow-p15.jpg','Compare an inlet restriction with an outlet restriction and predict glomerular pressure in each.'),
+  figure:fig('p4-gfr-renal-blood-flow',15,'gfr-renal-blood-flow-p15.jpg','Trace how moderate efferent constriction raises glomerular capillary pressure while reducing renal plasma flow.'),
   body:[
    calculations.body[0],
    'Compare vasoactive factors at their site of action. Stress-related noradrenaline constricts both arterioles through α₁ receptors, with particularly strong afferent effects. β₁ receptors on granular cells support renin secretion. Angiotensin II acts preferentially on the efferent arteriole at modest levels. At higher levels it can narrow both resistance vessels. Afferent constriction tends to lower tuft pressure. Moderate efferent constriction tends to increase it until flow limitation dominates.',
