@@ -1,23 +1,23 @@
 [
   {
     "path": "materials/ren123/tubular-17.jpg",
-    "size": 64509,
-    "sha": "0c77f838c23293f11f8e52f0e19bc89cc0204857c5677dcdfaf4adfb7e595e71"
+    "size": 230125,
+    "sha": "f5863fa0be9a7078324dbb04b381c0f60dc016f6905c47337a97c9da2357a575"
   },
   {
     "path": "materials/ren123/tubular-28.jpg",
-    "size": 62741,
-    "sha": "147cd04f3ca2a40b844cf9ac0ec01c7a12055372ed2a4f172165b93584365d99"
+    "size": 158603,
+    "sha": "e7510d38c5b88be76ecba8951a335d63f7a5ffb756889cfc255aa6fd00fa5229"
   },
   {
     "path": "materials/ren123/urine-12.jpg",
-    "size": 58525,
-    "sha": "b606d2b8a144f3567c12f9d5d84547904140f2b37dd705041437af0210b6b680"
+    "size": 312560,
+    "sha": "2b51ad1ba6717d729d4a953a29e733960210b5dfe4083a78e3b15984d98f41b7"
   },
   {
     "path": "materials/ren123/urine-13.jpg",
-    "size": 120658,
-    "sha": "b762ef3be395ec627501e1f643062d1ec46d577eb6cf89f28120f4a4b4e382a0"
+    "size": 410310,
+    "sha": "34c949ec29c2c639577451bf67cd3a5d0649dce4b9e9cf6cd6f1d5ace2e0d497"
   },
   {
     "path": "materials/ren123/nephron-10.jpg",
@@ -31,8 +31,8 @@
   },
   {
     "path": "materials/ren123/posterior-wall-1-p8.jpg",
-    "size": 117472,
-    "sha": "4f6a14d4d2ff69d3dfabf4ad18871efaa7aeb65c6d45e0b544de0a03e6fcdbf8"
+    "size": 159996,
+    "sha": "352ae45edd226253bdbb1dd16e731670bbadb66236c469631629297e061085a2"
   },
   {
     "path": "materials/ren123/posterior-wall-1-p16.jpg",
@@ -41,13 +41,13 @@
   },
   {
     "path": "materials/ren123/posterior-wall-1-p24.jpg",
-    "size": 218110,
-    "sha": "add1ac2a2f90c62c6f3d58f1aec886a9c4924ae8158fe018a3ec24df27916848"
+    "size": 148120,
+    "sha": "835444263cf178d3053018f3069622de84fe85e43704ae7754a5fab9388a4b7f"
   },
   {
     "path": "materials/ren123/posterior-wall-2-p4.jpg",
-    "size": 169983,
-    "sha": "63550f76b35d941623c81935d6a7dfb6f9a1397c84f12c74c2af2eb1a4cae6ad"
+    "size": 249032,
+    "sha": "74a9b1f17e53fdd5c406a2de614fda3218e4798dcdabe149dc1722298f9be2a7"
   },
   {
     "path": "materials/ren123/posterior-wall-2-p9.jpg",
@@ -71,8 +71,8 @@
   },
   {
     "path": "materials/ren123/kidneys-p24.jpg",
-    "size": 166747,
-    "sha": "be9ddd860958a9b6e4a06393cc7a965cfeff56d5c5a5ebdeb5ccf4d1d6ad13e0"
+    "size": 141049,
+    "sha": "071c6952e63dcf7aaa60a34fba9da355050a26ce4ec2d225eb682a127125a1f5"
   },
   {
     "path": "materials/ren123/kidneys-p22.jpg",
@@ -81,53 +81,53 @@
   },
   {
     "path": "materials/ren123/kidney-functions-p8.jpg",
-    "size": 142724,
-    "sha": "b9423a91d6f468c5b1de0b53fa5fcf8f34831738620b5cc6bd9ac30db57030da"
+    "size": 181770,
+    "sha": "09c8b538f1096eae6c72be61a0c85654170bed32befe02d4af0d848004f47ac7"
   },
   {
     "path": "materials/ren123/kidney-functions-p9.jpg",
-    "size": 127884,
-    "sha": "b24b81722256d55ef47f71bc04df5e12bca4e70a0caf9fa893ee844631f95e8a"
+    "size": 123606,
+    "sha": "a331abf061b82c26dd6e22b0d0dfedf1e144505a36cf00c81edc8a2444421560"
   },
   {
     "path": "materials/ren123/kidney-functions-p16.jpg",
-    "size": 109931,
-    "sha": "c29936031a4ea9cc424379bb24a8be8b32c20a7464a0a2e28370517015b52a0b"
+    "size": 28476,
+    "sha": "9bb6b88009b229f17cfabcc9267b7aa2d8c9d1a92cc1fc6a548e62cfd786ac6e"
   },
   {
     "path": "materials/ren123/renal-clearance-p5.jpg",
-    "size": 96103,
-    "sha": "37f19bbf59993aba92fe51e877ab3c71abb35c7b05ce6268adbee05fdd5d98c4"
+    "size": 112548,
+    "sha": "8c02afd0c6e6b8804f258171b4cb33a7776d9778b410215a9ea222101a0d5a3d"
   },
   {
     "path": "materials/ren123/renal-clearance-p8.jpg",
-    "size": 91592,
-    "sha": "27ea567370412b46e3db932096ab2df2852217e7beb0b14798fb9857a3c9d370"
+    "size": 64883,
+    "sha": "0c3ba3317069a5847cc0134b629377ca6d48748dec8b4992cf6b09afa7c3ca91"
   },
   {
     "path": "materials/ren123/renal-clearance-p13.jpg",
-    "size": 132426,
-    "sha": "1a250c257f6916d5412800f8f93e5dcea908490adb61565397b29042ea90f2aa"
+    "size": 51338,
+    "sha": "d43216c75c0c7e7f5d2ed98b1580f2d99af9b8788c3071590ded58d949ba92da"
   },
   {
     "path": "materials/ren123/gfr-renal-blood-flow-p4.jpg",
-    "size": 105710,
-    "sha": "686e2491f586270e84cc1e79a13b2a173eff21a6be6e6d5903043b42d2fff2a4"
+    "size": 143056,
+    "sha": "d69ad954d652722e6f06124a36dcda7ff292294c963e931ee2495ad176ddaafd"
   },
   {
     "path": "materials/ren123/gfr-renal-blood-flow-p10.jpg",
-    "size": 89982,
-    "sha": "2e41fd0d403a114b97ec24ab7ba805803c88fd98b467838a18c1c97cb604c627"
+    "size": 58824,
+    "sha": "c0f7ba170f5dc3189ed467644818a3c645e9de2780891e6ea7af35c87ab2a47c"
   },
   {
     "path": "materials/ren123/gfr-renal-blood-flow-p15.jpg",
-    "size": 109959,
-    "sha": "cd3a4600c61de4d9747f295e4614d4532b1886745b54265890c44d29c7ad6322"
+    "size": 37926,
+    "sha": "044abed520ba86f77e9ef7e57a302d86d54051a885b9960a85d7f958b833e7fe"
   },
   {
     "path": "materials/ren123/gfr-renal-blood-flow-p25.jpg",
-    "size": 152208,
-    "sha": "f699c39b3b717e825e4ba3d462a956fd16c098ff6365c7b3a4db14798b40488d"
+    "size": 146649,
+    "sha": "09769a670656cf93f6c7fda621e19bb8e00b0069248263e1bded1e3e29798eed"
   },
   {
     "path": "materials/ren123/kidney-histology-1-p3.jpg",
@@ -171,8 +171,8 @@
   },
   {
     "path": "materials/ren123/kidney-functions-p15.jpg",
-    "size": 157085,
-    "sha": "feeb47f19995e8f299d6bf7d1b20262af916174d90159886100a72bed77c0b3f"
+    "size": 123982,
+    "sha": "d50a63199942c8d749b3993ef3c61209178914f81443ef1fd653a3b479d2c745"
   },
   {
     "path": "materials/ren123/a7-ureter-constrictions.jpg",
@@ -216,8 +216,8 @@
   },
   {
     "path": "materials/ren123/a13-nutcracker-anatomy.jpg",
-    "size": 105840,
-    "sha": "90692d6a34abe02f6817f2e581f1f2ede417f82e99d807dc4275a53c1bffd044"
+    "size": 451832,
+    "sha": "cb1fd91107259366e45344cfd50429ec16dcdaf1746e34ab720adbdf3c661bef"
   },
   {
     "path": "materials/ren123/a13-uterine-artery-crossing.jpg",
@@ -236,7 +236,7 @@
   },
   {
     "path": "materials/ren123/atf-bladder-innervation.jpg",
-    "size": 119336,
-    "sha": "b3137467c93a77ceb969231539a905a25b5f0b1f0b300b4973d5908fd66285f3"
+    "size": 155668,
+    "sha": "3b04778906873db94335c77589f05807228d1e99dc435d07b38a3d3d63900479"
   }
 ]

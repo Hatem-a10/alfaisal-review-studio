@@ -17,7 +17,7 @@ export const renalTopicFigures={
   "A1-ivc": {
     "page": 24,
     "path": "posterior-wall-1-p24.jpg",
-    "caption": "Asymmetric tributaries of the inferior vena cava"
+    "caption": "Renal veins (1 right, 2 left), left suprarenal vein (3), and left gonadal vein (4)"
   },
   "A2-landmarks": {
     "page": 4,
@@ -82,7 +82,7 @@ export const renalTopicFigures={
   "P1-signals": {
     "page": 16,
     "path": "kidney-functions-p16.jpg",
-    "caption": "Sympathetic regulation of afferent and efferent tone"
+    "caption": "The blue arrow marks the afferent arteriole, where sympathetic constriction is strongest"
   },
   "P2-balance": {
     "page": 5,
@@ -112,7 +112,7 @@ export const renalTopicFigures={
   "P4-tone": {
     "page": 15,
     "path": "gfr-renal-blood-flow-p15.jpg",
-    "caption": "Capillary-pressure changes with arteriolar constriction"
+    "caption": "Moderate efferent constriction raises glomerular capillary pressure"
   },
   "P4-feedback": {
     "page": 25,
