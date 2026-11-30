@@ -114,6 +114,11 @@ jobs:
       - name: Dry run
         run: npx --no-install wrangler deploy --dry-run --config "$CONFIG"
 
+      - name: Check every private asset is in production storage
+        run: |
+          BUCKET=$(node -e 'console.log(require(process.argv[1]).r2_buckets[0].bucket_name)' "$PWD/$CONFIG")
+          node scripts/check-production-assets.mjs --bucket "$BUCKET"
+
       - name: Record the current live version
         id: previous
         run: |

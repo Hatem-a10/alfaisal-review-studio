@@ -672,7 +672,12 @@ export async function openAdminCenter(){
  async function storage(version){
   const data=await request('storage/summary');
   if(version!==viewVersion)return;
-  const details=node('div');renderMetrics(details,{...data,backups:undefined});
+  const details=node('div');renderMetrics(details,{...data,backups:undefined,courseFiles:undefined});
+  const files=data.courseFiles||{available:false},fileCard=node('section',null,{class:'acc-card'});
+  fileCard.append(node('h4','Course files'));
+  if(!files.available)fileCard.append(node('p','Course file check is unavailable right now.',{class:'acc-empty'}));
+  else if(!files.missing&&!files.sizeMismatches)fileCard.append(node('p','All '+files.expected+' course files the site uses are in storage.',{class:'acc-empty'}));
+  else{fileCard.append(node('p',files.missing+' missing and '+files.sizeMismatches+' wrong-size file(s) out of '+files.expected+'. Students see these as broken figures or failed loads until they are imported.'));fileCard.append(table(['File','Problem','Expected size'],(files.problems||[]).map(p=>[String(p.path),p.issue==='missing'?'Missing':'Wrong size',bytes(p.size)]),'No problems.'))}
   const backup=data.backups||{configured:false,status:'not_configured',receipts:[]},receipts=Array.isArray(backup.receipts)?backup.receipts:[];
   const section=node('section',null,{class:'acc-card'});
   section.append(node('h4','Backup verification receipts'),node('p','Receipt status: '+String(backup.status)+' · showing the most recent 10 receipts only. A historical receipt does not prove hosted restore readiness.',{class:'acc-empty'}));
@@ -688,7 +693,7 @@ export async function openAdminCenter(){
    a.href=url;a.download='review-studio-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
-  panel.append(section,details);
+  panel.append(fileCard,section,details);
  }
  async function overview(version){
   const data=await request('overview');
