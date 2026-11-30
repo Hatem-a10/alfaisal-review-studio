@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mergeAttemptEntries, originalAttemptId, recentAttempts} from '../public/attempt-history.mjs';
+import {bookletMatchesLecture, instructorLectureIds, sourcePracticeQuestion} from '../public/learning-practice-sources.mjs';
+
+test('completed mocks and past papers share a five-attempt list with older starred exceptions',()=>{
+ const rows=Array.from({length:7},(_,i)=>({
+  id:i%2===0?'mock:'+i:originalAttemptId({setId:'paper-1',startedAt:'start-'+i}),
+  at:new Date(2026,10,i+1).toISOString(),
+ }));
+ const stars={[rows[0].id]:{starred:true,at:'2026-11-08'},[rows[4].id]:{starred:true,at:'2026-11-08'}};
+ assert.deepEqual(recentAttempts([rows[4],...rows],stars),[...rows.slice(2).reverse(),rows[0]]);
+ const unstarred=mergeAttemptEntries(stars,{[rows[0].id]:{starred:false,at:'2026-11-09'}});
+ assert.deepEqual(recentAttempts(rows,unstarred),rows.slice(2).reverse());
+ assert.equal(mergeAttemptEntries(unstarred,stars)[rows[0].id].starred,false);
+});
+
+test('booklet mapping uses explicit lecture and repeated-source associations',()=>{
+ assert.equal(bookletMatchesLecture({lectureIds:['CVP-P1']},'CVP-P1'),true);
+ const renal={group:'P3 & P4: Glomerular filtration',sourceLocations:[{section:'P2: Clearance'}]};
+ for(const id of ['REN-P2','REN-P3','REN-P4'])assert.equal(bookletMatchesLecture(renal,id),true);
+ assert.equal(bookletMatchesLecture(renal,'REN-P1'),false);
+ assert.equal(bookletMatchesLecture({group:'P3: Glomerular filtration I & P4: Glomerular filtration II'},'REN-P4'),true);
+ assert.equal(bookletMatchesLecture({group:'A6: The Anatomy of the Kidney II'},'REN-A4'),true);
+ assert.equal(bookletMatchesLecture({group:'A6: The Anatomy of the Kidney II'},'REN-A6'),false);
+ assert.equal(bookletMatchesLecture({group:'A4: Histological organization of the Kidney & A5: Histology of the Nephron'},'REN-A6'),true);
+ assert.equal(bookletMatchesLecture({group:'MOL 10: Cell membranes'},'MOL-1'),false);
+ assert.equal(bookletMatchesLecture({group:'MOL 10: Cell membranes'},'MOL-10'),true);
+});
+
+test('instructor questions follow their own verified lecture mappings and preserve source keys',()=>{
+ const first={id:'ren-19-anzhelika-635616-018ac149c0196457',source:'ren-19-anzhelika-635616',answer:1,acceptedAnswers:[0,1],options:['A','B'],figures:[{image:'/figure.jpg'}]};
+ const second={id:'ren-19-anzhelika-635616-88113a1852c1a689',source:first.source};
+ assert.deepEqual(instructorLectureIds(first),['REN-P3']);
+ assert.deepEqual(instructorLectureIds(second),['REN-P4']);
+ assert.deepEqual(instructorLectureIds({...first,source:'other'}),[]);
+ const converted=sourcePracticeQuestion(first,'REN-P3','Anzhelika’s Questions');
+ assert.equal(converted.id,first.id);
+ assert.equal(converted.answer,1);
+ assert.deepEqual(converted.acceptedAnswers,[0,1]);
+ assert.equal(converted.figures,first.figures);
+ assert.equal(converted.preserveOptionOrder,true);
+ assert.deepEqual(converted.reasons,['','']);
+});

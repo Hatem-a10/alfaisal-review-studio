@@ -39,7 +39,9 @@ function activeAttempt(){
  return null;
 }
 function resumeCard(){
- const saved=options(),entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
+ const saved=options();
+ if(saved.dashboardContinueStudying!==true)return;
+ const entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
  const booklet=saved.studyNextBooklet;if(booklet)entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
  const lesson=saved.studyNextLesson;
  if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
@@ -417,3 +419,24 @@ const deviceTiming=()=>{
  note.textContent=(safari?'iPhone Safari':'This browser')+' · Home usable in '+(mark.startTime/1000).toFixed(2)+' s';host.append(note);
 };
 document.addEventListener('click',e=>{if(e.target.closest('#openSiteAdmin'))queueMicrotask(deviceTiming);});
+
+function dashboardResumeSetting(){
+ const frame=document.querySelector('#siteAdmin .admin-frame');
+ if(!frame)return;
+ let input=frame.querySelector('#dashboardContinueStudying');
+ if(!input){
+  const panel=document.createElement('section');
+  panel.className='panel';
+  panel.innerHTML='<h2>Dashboard</h2><label><input type="checkbox" id="dashboardContinueStudying"> Show Continue studying</label>';
+  frame.append(panel);
+  input=panel.querySelector('input');
+  input.addEventListener('change',()=>{
+   saveOption('dashboardContinueStudying',input.checked);
+   if(view==='dashboard')render();
+  });
+ }
+ input.checked=options().dashboardContinueStudying===true;
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('#openSiteAdmin'))queueMicrotask(dashboardResumeSetting);
+});

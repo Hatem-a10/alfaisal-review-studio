@@ -5,8 +5,27 @@ import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';
 import {snapshotDay,dayCompletion,mergeDaily} from './phase2-daily.mjs';
 import {mergePractice} from './phase2-practice-core.mjs';
+import {catalogKind} from './original-catalog.mjs?v=11';
+import {mergeAttemptEntries,originalAttemptId} from './attempt-history.mjs';
 let practiceReady=false,practicePending,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false;
-window.mergePhase2Options=(older,recent,merged)=>({...merged,dailyBaselines:mergeDaily(older.dailyBaselines,recent.dailyBaselines),...((older.phase2Practice||recent.phase2Practice)?{phase2Practice:mergePractice(older.phase2Practice,recent.phase2Practice)}:{})});
+window.mergePhase2Options=(older,recent,merged)=>({...merged,...((older.originalAttemptHistory||recent.originalAttemptHistory)?{originalAttemptHistory:mergeAttemptEntries(older.originalAttemptHistory,recent.originalAttemptHistory)}:{}),...((older.attemptStars||recent.attemptStars)?{attemptStars:mergeAttemptEntries(older.attemptStars,recent.attemptStars)}:{}),dailyBaselines:mergeDaily(older.dailyBaselines,recent.dailyBaselines),...((older.phase2Practice||recent.phase2Practice)?{phase2Practice:mergePractice(older.phase2Practice,recent.phase2Practice)}:{})});
+window.reviewRecordOriginalAttempt=(run)=>{
+ const set=ORIGINAL_EXAMS.sets.find(item=>item.id===run.setId);
+ if(!set||!['past','tbl'].includes(catalogKind(set)))return;
+ const id=originalAttemptId(run),options=storeOptions(),history=options.originalAttemptHistory||{};
+ if(history[id])return;
+ const grade=originalGrade(run);
+ if(grade.total!==run.ids.length)return;
+ const {setId,startedAt,finishedAt,ids,answers,excludedLowScore}=run;
+ try{
+  const questions=new Map(ORIGINAL_EXAMS.questions.map(question=>[question.id,question]));
+  const frozen=run.receipt||StudioReliability.receipt(id,'original',ids.map(id=>originalQuestionForRun(questions.get(id),run)),answers,finishedAt);
+  const saved={setId,startedAt,finishedAt,ids,excludedLowScore,receipt:frozen};
+  const next={...options,originalAttemptHistory:{...history,[id]:{at:finishedAt,title:examSetTitle(set),grade,run:saved}}};
+  if(JSON.stringify(next).length>6900000)throw Error('Account storage limit reached');
+  saveOptions(next);
+ }catch{toast('The attempt could not be added to Your Attempts.');}
+};
 function requiredToday(date){const selected=day;let required;try{day=date;required=tasks()}finally{day=selected}return required.filter(t=>t.date===date).map(t=>({id:t.x.id+':'+t.p,lectureId:t.x.id,pass:t.p,title:(typeof title==='function'?title(t.x):t.x.title)+' · Review '+(t.p+1),completedAt:state[t.x.id]?.done?.[t.p]||null,optional:t.optional===true,required:t.required!==false})).concat((storeOptions().requiredPlannerTasks||[]).filter(t=>!t.deleted&&t.date===date).map(t=>({id:'planner:'+t.id,title:t.title||t.name,completedAt:t.completedAt||null,optional:t.optional===true,required:t.required!==false})))}
 function capture(){const date=today(),options=storeOptions(),previous=options.dailyBaselines?.[date],next=snapshotDay(date,requiredToday(date),previous);if(JSON.stringify(previous?.required)===JSON.stringify(next.required))return;saveOptions({...options,dailyBaselines:{...options.dailyBaselines,[date]:next}})}
 let activityMetric='completion',activityAll=true;
