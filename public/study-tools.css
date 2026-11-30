@@ -38,3 +38,24 @@ html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-colu
 .lesson-resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--rs-line,#8884);border-radius:14px}
 .lesson-resume span{flex:1 1 220px}
 .lesson-resume [data-lesson-resume-dismiss]{padding:4px 10px}
+.home-today-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:0 0 32px}
+.home-goal,.home-tomorrow{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--rs-line,#8884);border-radius:18px}
+.home-tomorrow{display:block}
+.home-goal h3,.home-tomorrow h3{margin:0 0 4px;font-size:16px}
+.home-goal p{margin:2px 0}
+.home-tomorrow h3 small{font-weight:500;opacity:.65;margin-left:6px}
+.home-tomorrow ul{margin:6px 0 0;padding-left:18px;line-height:1.7}
+.home-tomorrow .tm-exam{color:#e0607e}
+.goal-ring{position:relative;flex:0 0 64px;height:64px}
+.goal-ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px}
+.goal-edit{position:relative;display:inline-block;font-weight:700;text-decoration:underline dotted;cursor:pointer}
+.goal-edit select{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+@media(max-width:700px){.home-today-strip{grid-template-columns:1fr;margin-bottom:24px}}
+#calendarExport{max-width:520px;width:calc(100% - 32px);border-radius:16px;padding:20px 24px}
+#calendarExport::backdrop{background:#0008}
+#calendarExport fieldset{border:0;padding:0;margin:12px 0;display:grid;gap:10px}
+#calendarExport legend{font-weight:700;margin-bottom:6px}
+#calendarExport label{display:flex;gap:12px;align-items:center;justify-content:flex-start;font-size:15px;text-align:left}
+#calendarExport input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;min-height:0;margin:0;padding:0}
+#calendarExport label span{flex:1}
+.cal-actions{display:flex;justify-content:flex-end}
