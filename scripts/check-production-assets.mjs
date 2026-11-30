@@ -33,7 +33,7 @@ export function expectedAssets(){
  return [...found.values()].sort((a,b)=>a.path.localeCompare(b.path));
 }
 
-async function storedObjects(account,bucket,token){
+export async function storedObjects(account,bucket,token){
  const sizes=new Map();let cursor='';
  do{
   const url=new URL(`https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects`);
