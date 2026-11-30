@@ -32,11 +32,12 @@ export function bookletMatchesLecture(question, lectureId) {
  if(course!=='MOL'&&course!=='REN')return false;
  const groups=[question.group,...(question.sourceLocations||[]).map(location=>location.section)];
  return groups.some(group=>{
-  const title=String(group||'');
+  const title=String(group||'').trim();
   if(course==='MOL')return title.match(/^MOL[ -](\d+)\b/i)?.[1]===code;
   // The older booklet numbers kidney anatomy and histology differently.
   if(/histological organization of the kidney|histology of the nephron|renal and nephron histology/i.test(title))return code==='A5'||code==='A6';
-  if(/(?:anatomy of the kidney|kidney anatomy)\s+II\b/i.test(title))return code==='A4';
+  if(/(?:anatomy of the kidney|kidney anatomy)\s+II\b/i.test(title)||/^A6$/i.test(title))return code==='A4';
+  if(/^A[45]$/i.test(title))return code==='A5'||code==='A6';
   return title.match(/\b[AP]\d+\b/gi)?.some(number=>number.toUpperCase()===code);
  });
 }

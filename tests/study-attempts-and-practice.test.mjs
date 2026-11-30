@@ -22,7 +22,7 @@ test('booklet mapping uses explicit lecture and repeated-source associations',()
  assert.equal(bookletMatchesLecture(renal,'REN-P1'),false);
  assert.equal(bookletMatchesLecture({group:'P3: Glomerular filtration I & P4: Glomerular filtration II'},'REN-P4'),true);
  assert.equal(bookletMatchesLecture({group:'A6: The Anatomy of the Kidney II'},'REN-A4'),true);
- assert.equal(bookletMatchesLecture({group:'A6: The Anatomy of the Kidney II'},'REN-A6'),false);
+ assert.equal(bookletMatchesLecture({group:'A6: The Anatomy of the Kidney II',sourceLocations:[{section:'A6'}]},'REN-A6'),false);
  assert.equal(bookletMatchesLecture({group:'A4: Histological organization of the Kidney & A5: Histology of the Nephron'},'REN-A6'),true);
  assert.equal(bookletMatchesLecture({group:'MOL 10: Cell membranes'},'MOL-1'),false);
  assert.equal(bookletMatchesLecture({group:'MOL 10: Cell membranes'},'MOL-10'),true);
