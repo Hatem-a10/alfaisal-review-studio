@@ -49,12 +49,12 @@ test('Question visuals stay visible in an attempt and explanation visuals appear
  const source = readFileSync(new URL('../public/original-exams.js', import.meta.url), 'utf8');
  const markup = source.slice(source.indexOf('function originalOptionLabel'), source.indexOf('const assessmentLoads'));
  const originalRun = {setId:'synthetic', answers:{q:0}};
- const context = vm.createContext({ExamEngine:vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+'\nExamEngine'),originalRun, esc:String, window:{}, repeatBadge:()=>'', decorateOptions:x=>x,
+ const context = vm.createContext({OriginalQuestionFormat:vm.runInNewContext(readFileSync(new URL('../public/original-question-format.js',import.meta.url),'utf8')+'\nOriginalQuestionFormat'),ExamEngine:vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+'\nExamEngine'),originalRun, esc:String, window:{}, repeatBadge:()=>'', decorateOptions:x=>x,
   ORIGINAL_EXAMS:{sources:[{id:'source', web:true, url:'https://example.test/practice', linkLabel:'Moodle practice set'}]}});
  vm.runInContext(markup, context);
  assert.equal(context.originalOptionLabel({source:'ren-19-anzhelika-123'},'proximal tubule'),'Proximal tubule');
  assert.equal(context.originalOptionLabel({source:'ren-19-anzhelika-123'},'pH is lower'),'pH is lower');
- assert.equal(context.originalOptionLabel({source:'unrelated'},'proximal tubule'),'proximal tubule');
+ assert.equal(context.originalOptionLabel({source:'unrelated'},'proximal tubule'),'Proximal tubule','past-paper options share one display format (#367)');
  const q = {id:'q', type:'mcq', source:'source', page:2, question:'Fixture', options:['A','B'], letters:['A','B'], answer:0,
   figures:[{image:'/question.png', caption:'Question figure'}],
   reviewFigures:[{image:'/review.png', caption:'Explanation figure'}]};

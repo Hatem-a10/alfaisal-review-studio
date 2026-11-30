@@ -1,0 +1,61 @@
+.smart-review .sr-sizes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.smart-review .sr-sizes button{min-width:88px}
+.smart-review .sr-sizes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.smart-review .sr-mix{margin:0 0 16px;padding-left:20px;line-height:1.7}
+.smart-review .sr-focus{margin:0 0 10px}
+.sr-summary{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sr-summary p{margin:0}
+.sr-summary p button{margin-left:8px}
+html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:1fr 1fr}html:root body:not(.xp-exam-active) .home-shortcuts.has-smart .home-shortcut:last-child{grid-column:auto}}
+@media(max-width:520px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:1fr}}
+.q-annot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
+.q-annot>button,.q-annot summary{font-size:13px;padding:6px 12px;min-height:34px}
+.q-annot .q-flag[aria-pressed=true]{border-color:#d9547f;color:#d9547f}
+.q-annot .q-note{flex:1 1 220px}
+.q-annot .q-note summary{display:inline-flex;align-items:center;border:1px solid var(--rs-line,#8884);border-radius:9px;cursor:pointer;list-style:none}
+.q-annot .q-note summary::-webkit-details-marker{display:none}
+.q-annot .q-note[data-saved] summary{border-color:var(--accent)}
+.q-annot .q-note[open] label{display:block;margin:8px 0}
+.q-annot .q-note textarea{width:100%;box-sizing:border-box}
+.q-pacing{margin:12px 0 16px}.q-pacing p{margin:4px 0}
+.q-anki-row{margin:8px 0 16px}
+#shortcutHelp{max-width:520px;width:calc(100% - 32px);border-radius:16px;padding:20px 24px}
+#shortcutHelp::backdrop{background:#0008}
+#shortcutHelp h3{margin:18px 0 6px;font-size:14px}
+#shortcutHelp dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 14px;margin:0}
+#shortcutHelp dt,#shortcutHelp dd{margin:0}
+#shortcutHelp kbd{font:600 12px/1.6 ui-monospace,monospace;padding:1px 6px;border:1px solid #8886;border-radius:5px;white-space:nowrap}
+.high-yield .hy-summary{margin-bottom:18px}
+.high-yield .hy-topic{padding:16px 0;border-top:1px solid var(--rs-line,#8884)}
+.high-yield .hy-topic h3{margin:0 0 6px}
+.high-yield .hy-open{all:unset;cursor:pointer;font:inherit}
+.high-yield .hy-open:hover,.high-yield .hy-open:focus-visible{text-decoration:underline;outline:none}
+.high-yield h4{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.high-yield ul{margin:0;padding-left:20px;line-height:1.6}
+.high-yield .hy-topic .hy-traps h4{color:#d9a441;opacity:1}
+.high-yield .hy-topic .hy-focus h4{color:var(--accent-text,var(--accent));opacity:1}
+.lesson-resume{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--rs-line,#8884);border-radius:14px}
+.lesson-resume span{flex:1 1 220px}
+.lesson-resume [data-lesson-resume-dismiss]{padding:4px 10px}
+.home-today-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:0 0 32px}
+.home-goal,.home-tomorrow{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--rs-line,#8884);border-radius:18px}
+.home-tomorrow{display:block}
+.home-goal h3,.home-tomorrow h3{margin:0 0 4px;font-size:16px}
+.home-goal p{margin:2px 0}
+.home-tomorrow h3 small{font-weight:500;opacity:.65;margin-left:6px}
+.home-tomorrow ul{margin:6px 0 0;padding-left:18px;line-height:1.7}
+.home-tomorrow .tm-exam{color:#e0607e}
+.goal-ring{position:relative;flex:0 0 64px;height:64px}
+.goal-ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px}
+.goal-edit{position:relative;display:inline-block;font-weight:700;text-decoration:underline dotted;cursor:pointer}
+.goal-edit select{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+@media(max-width:700px){.home-today-strip{grid-template-columns:1fr;margin-bottom:24px}}
+#calendarExport{max-width:520px;width:calc(100% - 32px);border-radius:16px;padding:20px 24px}
+#calendarExport::backdrop{background:#0008}
+#calendarExport fieldset{border:0;padding:0;margin:12px 0;display:grid;gap:10px}
+#calendarExport legend{font-weight:700;margin-bottom:6px}
+#calendarExport label{display:flex;gap:12px;align-items:center;justify-content:flex-start;font-size:15px;text-align:left}
+#calendarExport input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;min-height:0;margin:0;padding:0}
+#calendarExport label span{flex:1}
+.cal-actions{display:flex;justify-content:flex-end}

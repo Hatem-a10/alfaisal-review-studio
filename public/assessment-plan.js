@@ -47,4 +47,6 @@ const AssessmentPlan=(()=>{
  }
  return {classify,cvpFinalDate,endMinute,release,catalog,upcoming,nextByCourse,target,spread};
 })();
-function assessmentClock(now=new Date()){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(v=>[v.type,v.value]));return {date:p.year+'-'+p.month+'-'+p.day,minute:+p.hour*60+ +p.minute}}
+/* Creating the formatter is the expensive part, and the planner asks for the clock once per review pass, so reuse both the formatter and the answer within the same minute. */
+let assessmentClockFormat=null,assessmentClockCache=null;
+function assessmentClock(now=new Date()){const minute=Math.floor(now.getTime()/60000);if(assessmentClockCache?.minute===minute)return {...assessmentClockCache.value};assessmentClockFormat??=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});const p=Object.fromEntries(assessmentClockFormat.formatToParts(now).map(v=>[v.type,v.value]));const value={date:p.year+'-'+p.month+'-'+p.day,minute:+p.hour*60+ +p.minute};assessmentClockCache={minute,value};return {...value}}
