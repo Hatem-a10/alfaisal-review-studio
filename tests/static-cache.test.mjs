@@ -14,7 +14,9 @@ test('only content-hashed build files are cached for a year, fonts for a week, e
 test('the header is only replaced on a 200, keeping the body and other headers',async()=>{
  const ok=withStaticCache('/_studio/client-0f5916871cdada42.js',new Response('x',{status:200,headers:{etag:'"a"','cache-control':'public, max-age=0, must-revalidate'}}));
  assert.equal(ok.headers.get('cache-control'),'private, max-age=31536000, immutable');assert.equal(ok.headers.get('etag'),'"a"');assert.equal(await ok.text(),'x');
- const notModified=new Response(null,{status:304});assert.equal(withStaticCache('/_studio/client-0f5916871cdada42.js',notModified),notModified);
+ const notModified=withStaticCache('/_studio/client-0f5916871cdada42.js',new Response(null,{status:304,headers:{etag:'"a"','cache-control':'public, max-age=0, must-revalidate'}}));
+ assert.equal(notModified.status,304);assert.equal(notModified.headers.get('cache-control'),'private, max-age=31536000, immutable','304s refresh the stored freshness');assert.equal(notModified.headers.get('etag'),'"a"');
+ const missing=new Response('x',{status:404});assert.equal(withStaticCache('/_studio/client-0f5916871cdada42.js',missing),missing);
  const page=new Response('p',{status:200});assert.equal(withStaticCache('/index.html',page),page);
 });
 
