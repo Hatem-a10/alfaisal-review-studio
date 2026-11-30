@@ -14,6 +14,7 @@ import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
 import {stampOfflineAccount} from '../lib/offline-account.mjs';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
+import {withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
 // A5-043: only Control Center requests load their academic/content/resource
 // handler modules; ordinary student boot, assets and progress routes avoid eagerly
@@ -77,7 +78,7 @@ const stagingWorker = {
   const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(Boolean)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
-   if(!await isProductionDatabase(env.DB))return finish(adminResponse({error:'Production database verification unavailable.'},503));
+   if(!await productionDatabase(env.DB))return finish(adminResponse({error:'Production database verification unavailable.'},503));
   }
   return finish(await (async()=>{
 
@@ -97,7 +98,8 @@ const stagingWorker = {
   if(managed){
    let row:Record<string,unknown>|null=null;
    const owner=request.headers.get('x-review-studio-owner')==='1';
-   if(auth.user){
+   // App code, styles and fonts carry no personal data: skip the account lookup for them (sign-in is still required).
+   if(auth.user&&!isStaticFile(path,request.method,assetFor)){
     try{
      row=await env.DB.prepare('SELECT * FROM review_accounts WHERE id=?').bind(auth.user.id).first();
      if(row?.disabled&&!owner)return adminResponse({error:'This account is suspended.'},403);
@@ -166,12 +168,12 @@ const stagingWorker = {
   }
   if(production && !auth.user)return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
   if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?'clerk':'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
-  if((request.method==='GET'||request.method==='HEAD')&&PUBLISHER_PACKS.some(a=>a.path===path)){const served=await servePack(request);if(served.status!==503)return served;if(!PUBLISHER_PACKS.find(a=>a.path===path)?.private||request.headers.has('oai-authenticated-user-id'))return env.ASSETS.fetch(request);return served;}
+  if((request.method==='GET'||request.method==='HEAD')&&PUBLISHER_PACKS.some(a=>a.path===path)){const served=await servePack(request);if(served.status!==503)return served;const pack=PUBLISHER_PACKS.find(a=>a.path===path);if(!pack?.private||request.headers.has('oai-authenticated-user-id')){const fallback=await env.ASSETS.fetch(request);return pack?.private?fallback:withStaticCache('/'+path,fallback)}return served;}
   if(PRIVATE_MEDIA.some(a=>a.path===path)&&!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});
   const media=await readPrivateMedia(request,env.BUCKET);if(media)return media;
   // Post-build bundles/styles are not in vinext's build-time route snapshot.
   const assetResponse=!path.startsWith('api/')&&['GET','HEAD'].includes(request.method)?await env.ASSETS.fetch(request):null;
-  const response=assetResponse&&assetResponse.status!==404?assetResponse:await handler.fetch(request,env,ctx);
+  const response=assetResponse&&assetResponse.status!==404?withStaticCache('/'+path,assetResponse):await handler.fetch(request,env,ctx);
   observe?.(response);
   if(legacyAudit)await legacyAudit.mutate([],response.ok?'legacy.write-completed':'legacy.write-failed',path);
   if(response.headers.get('content-type')?.includes('text/html')&&['','index.html'].includes(path)){
@@ -183,5 +185,8 @@ const stagingWorker = {
   })());
  }
 };
+
+// One positive production-database check per isolate instead of one query per request.
+const productionDatabase=productionDatabaseCheck(isProductionDatabase);
 
 export default stagingWorker;
