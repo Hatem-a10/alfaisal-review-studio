@@ -88,11 +88,11 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
   const focus=srFocus();
   return {focus,picks:SmartReviewCore.build({pool:srPool(),records:state,now:Date.now(),count:minutes,dueMisses:typeof dueWrongEntries==='function'?dueWrongEntries():[],focusLectures:focus?.event.lectureIds||[],taught:srTaught()})};
  }
- const SR_LABELS={missed:'missed questions due again',weak:'from weak objectives',lecture:'from lectures you haven’t practised lately',new:'new questions',mix:'mixed review'};
+ const SR_LABELS={missed:n=>n===1?'missed question due again':'missed questions due again',weak:()=>'from weak objectives',lecture:()=>'from lectures you haven’t practised lately',new:n=>n===1?'new question':'new questions',mix:()=>'mixed review'};
  function srFlagged(){const n=globalThis.reviewQuestionNotes?.()||{},ids=Object.keys(n).filter(id=>n[id].flagged);if(!ids.length)return [];const pool=new Map(srPool().map(q=>[q.id,q]));return ids.map(id=>pool.get(id)).filter(Boolean)}
  function srBuilder(){
   const {focus,picks}=srPlan(srMinutes),c=SmartReviewCore.counts(picks),flagged=srFlagged();
-  const parts=Object.entries(c).filter(([,n])=>n).map(([k,n])=>`<li><strong>${n}</strong> ${SR_LABELS[k]}</li>`).join('');
+  const parts=Object.entries(c).filter(([,n])=>n).map(([k,n])=>`<li><strong>${n}</strong> ${SR_LABELS[k](n)}</li>`).join('');
   return `<section class="panel smart-review" aria-label="Smart Review">
   <p class="section-sub">One mixed set picked for you: questions you missed come back after 1, 3 and 7 days, then weak objectives, lectures you haven’t practised lately, and a few new questions.</p>
   <div class="sr-sizes" role="group" aria-label="How long do you have?">${SR_SIZES.map(([m,l])=>`<button type="button" data-sr-size="${m}" aria-pressed="${m===srMinutes}">${l}</button>`).join('')}</div>
