@@ -115,8 +115,15 @@ jobs:
         run: npx --no-install wrangler deploy --dry-run --config "$CONFIG"
 
       - name: Check every private asset is in production storage
+        # Missing course files are copied from the staging bucket when the production environment has a
+        # production-bucket-only R2 token (R2_SYNC_*). Without it the release stops and lists them.
+        env:
+          R2_SYNC_ACCESS_KEY_ID: ${{ secrets.R2_SYNC_ACCESS_KEY_ID }}
+          R2_SYNC_SECRET_ACCESS_KEY: ${{ secrets.R2_SYNC_SECRET_ACCESS_KEY }}
         run: |
           BUCKET=$(node -e 'console.log(require(process.argv[1]).r2_buckets[0].bucket_name)' "$PWD/$CONFIG")
+          STAGING_BUCKET=$(node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");console.log(/"bucket_name":\s*"([^"]+)"/.exec(t)[1])' "$PWD/wrangler.staging.jsonc")
+          node scripts/sync-production-assets.mjs --bucket "$BUCKET" --from "$STAGING_BUCKET"
           node scripts/check-production-assets.mjs --bucket "$BUCKET"
 
       - name: Record the current live version
