@@ -1,7 +1,7 @@
 'use strict';
 const KEY='alfaisal-review-studio-v1', $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}),today=()=>todayFormat.format(new Date());
-const add=(d,n)=>{let v=new Date(d+'T12:00:00Z');v.setUTCDate(v.getUTCDate()+n);return v.toISOString().slice(0,10)}, fmt=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Riyadh'}):'Unscheduled', stamp=d=>new Date(d).toLocaleString('en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const add=(d,n)=>{let v=new Date(d+'T12:00:00Z');v.setUTCDate(v.getUTCDate()+n);return v.toISOString().slice(0,10)}, fmtFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Riyadh'}),fmtCache=new Map(),fmt=d=>{if(!d)return 'Unscheduled';let v=fmtCache.get(d);if(v===undefined){v=fmtFormat.format(new Date(d+'T12:00:00Z'));if(fmtCache.size>2000)fmtCache.clear();fmtCache.set(d,v)}return v}, stampFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),stamp=d=>stampFormat.format(new Date(d));
 let saved={},view='dashboard',tab='all',editing=null, filters={q:'',course:'all',status:'all',due:'all'},storageOK=true;
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={}}catch{storageOK=false}
 let state=saved.records||{},settings={budget:180,catchup:true,...saved.settings,theme:saved.settings?.theme==='light'?'light':'amoled'},day=today();$('#day').value=day;

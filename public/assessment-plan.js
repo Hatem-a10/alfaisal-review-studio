@@ -3,7 +3,13 @@
 const AssessmentPlan=(()=>{
  const plus=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)},gap=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
  function classify(e){if(e.type==='CVP PDF plan')return null;const t=(e.title||'').replace(/\s+/g,' ').trim(),ren=/^REN(?:AL)?\b/i.test(t)||e.course==='REN',mol=/^MOL\b/i.test(t)||e.hubCustom&&e.course==='MOL',cvp=e.hubCustom&&e.course==='CVP'||/^CVP\b/i.test(t)||/^TBL[-\s]*\d+/i.test(t)&&/CVP/i.test(e.source||'');if(!mol&&!cvp&&!ren)return null;const n=t.match(/\bTBL[-\s]*(\d+)/i);let kind=n?'tbl':/mid\s*term/i.test(t)?'midterm':/final/i.test(t)?'final':/ospe/i.test(t)?'ospe':null;if(!kind&&e.hubCustom)kind=/tbl/i.test(e.type)?'tbl':/exam|midterm/i.test(e.type)?'final':/practical/i.test(e.type)?'ospe':null;if(!kind)return null;return {course:ren?'REN':mol?'MOL':'CVP',kind,number:n?+n[1]:null}}
+ /* Source events are immutable, so the answer only changes when the list itself does. */
+ const finalCache=new WeakMap();
  function cvpFinalDate(events){
+  const hit=finalCache.get(events);if(hit&&hit.length===events.length&&hit.last===events[events.length-1])return hit.value;
+  const value=cvpFinalDateUncached(events);finalCache.set(events,{length:events.length,last:events[events.length-1],value});return value;
+ }
+ function cvpFinalDateUncached(events){
   const finals=events.filter(e=>!e.hubCustom&&classify(e)?.course==='CVP'&&classify(e)?.kind==='final');
   return (finals.length?finals:events.filter(e=>e.type==='CVP PDF plan'&&/^CVP FINAL\b/i.test(e.title||'')))
    .map(e=>e.date).sort()[0]||null;
