@@ -1,0 +1,106 @@
+'use strict';
+/* Question tools shared by every practice screen:
+   - a personal flag and note on any question outside an active timed exam (synced with study options);
+   - time spent on each question after a mock;
+   - copying a missed question as an Anki card, or downloading a set's misses as an Anki import file;
+   - a "?" overlay listing the keyboard shortcuts that work on the current screen. */
+const QuestionToolsCore=(()=>{
+ const text=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/[ \t]+/g,' ').trim();
+ const html=v=>text(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,'<br>').replace(/\t/g,' ');
+ const letter=i=>String.fromCharCode(65+i);
+ function answerIndexes(q){return (Array.isArray(q.answer)?q.answer:[q.answer]).filter(Number.isInteger)}
+ /** Front: stem and lettered options. Back: correct answer and explanation. Anki “Basic” note, HTML fields. */
+ function ankiCard(q){
+  const options=(q.options||[]).map((o,i)=>`${letter(i)}. ${html(o)}`).join('<br>');
+  const right=answerIndexes(q).map(i=>`${letter(i)}. ${html(q.options?.[i])}`).join('<br>');
+  const front=html(q.question)+(options?'<br><br>'+options:'');
+  const back=(right?'<b>'+right+'</b>':'')+(q.explanation?'<br><br>'+html(q.explanation):'');
+  return {front,back};
+ }
+ function ankiFile(questions,deck='Review Studio · missed questions'){
+  const rows=questions.map(ankiCard).filter(c=>c.front&&c.back).map(c=>c.front+'\t'+c.back);
+  return ['#separator:tab','#html:true','#deck:'+deck.replace(/[\t\r\n]/g,' '),'#notetype:Basic',...rows].join('\n')+'\n';
+ }
+ function ankiPlain(q){const c=ankiCard(q);return text(c.front.replace(/<br>/g,'\n'))+'\n\n'+text(c.back.replace(/<br>/g,'\n'))}
+ /** Seconds per question with the set's average, and the questions that were slow and wrong. */
+ function timing(exam,isCorrect){
+  const ms=exam?.xp?.activeMs||{},rows=(exam?.questions||[]).map((q,i)=>({i,ms:Math.max(0,Number(ms[i])||0),ok:isCorrect(q,exam.answers?.[i]),answered:Number.isInteger(exam.answers?.[i])}));
+  const timed=rows.filter(r=>r.ms>0),avg=timed.length?timed.reduce((n,r)=>n+r.ms,0)/timed.length:0;
+  return {avg,rows,slowWrong:timed.filter(r=>r.answered&&!r.ok&&r.ms>avg*1.5).sort((a,b)=>b.ms-a.ms),quickWrong:timed.filter(r=>r.answered&&!r.ok&&r.ms<avg*0.5)};
+ }
+ const seconds=ms=>ms>=60000?Math.floor(ms/60000)+' min '+String(Math.round(ms%60000/1000)).padStart(2,'0')+' s':Math.round(ms/1000)+' s';
+ /** Merge two annotation maps keeping the newer note and the newer flag for each question. */
+ function mergeNotes(a={},b={}){
+  const out={...a};for(const [id,v] of Object.entries(b||{})){const o=out[id]||{},n={...o};
+   if(Date.parse(v?.noteAt||0)>=Date.parse(o.noteAt||0)&&'note' in (v||{})){n.note=v.note;n.noteAt=v.noteAt}
+   if(Date.parse(v?.flagAt||0)>=Date.parse(o.flagAt||0)&&'flagged' in (v||{})){n.flagged=v.flagged;n.flagAt=v.flagAt}
+   if(n.note||n.flagged)out[id]=n;else delete out[id]}
+  return out;
+ }
+ return {ankiCard,ankiFile,ankiPlain,timing,seconds,mergeNotes,text};
+})();
+globalThis.QuestionToolsCore=QuestionToolsCore;
+
+if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
+ const notes=()=>typeof storeOptions==='function'?storeOptions().questionNotes||{}:{};
+ function saveNote(id,patch){const o=storeOptions();o.questionNotes=QuestionToolsCore.mergeNotes(o.questionNotes,{[id]:patch});saveOptions(o)}
+ globalThis.reviewQuestionNotes=notes;
+ const qtEsc=v=>typeof esc==='function'?esc(v):String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ const missedCards=new Map();
+ function tools(q,finished,wrong){
+  const n=notes()[q.id]||{},id=qtEsc(q.id);
+  return `<div class="q-annot" data-q-tools="${id}"><button type="button" class="q-flag" data-q-flag="${id}" aria-pressed="${n.flagged===true}">${n.flagged?'Flagged':'Flag'}</button><details class="q-note"${n.note?' data-saved':''}><summary>${n.note?'Your note':'Add note'}</summary><label>Private note<textarea data-q-note-input="${id}" rows="3" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></details>${finished&&wrong?`<button type="button" class="q-anki" data-q-anki="${id}">Copy as Anki card</button>`:''}</div>`;
+ }
+ const markupBeforeTools=etQuestionMarkup;
+ etQuestionMarkup=function(q,i,answers,finished,prefix,...rest){
+  const html=markupBeforeTools.call(this,q,i,answers,finished,prefix,...rest);
+  if(!html||prefix==='mock'&&!finished)return html;
+  const wrong=finished&&!ExamEngine.isCorrect(q,answers?.[i]);if(wrong)missedCards.set(q.id,q);
+  let out=html.replace('</article>',tools(q,finished,wrong)+'</article>');
+  const ms=prefix==='mockresult'?Number(etExam?.xp?.activeMs?.[i])||0:0;
+  if(ms>0)out=out.replace(/(<div class="section-head"><span class="pill">[^<]*<\/span>)/,`$1<span class="pill q-time" title="Active time on this question">${QuestionToolsCore.seconds(ms)}</span>`);
+  return out;
+ };
+ const resultsBeforeTiming=etMockResults;
+ etMockResults=function(){
+  const html=resultsBeforeTiming.apply(this,arguments);if(!etExam)return html;
+  const t=QuestionToolsCore.timing(etExam,ExamEngine.isCorrect),missed=etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i]));
+  const list=rows=>rows.slice(0,8).map(r=>`<a href="#mockresult-question-${r.i}">Q${r.i+1}</a> · ${QuestionToolsCore.seconds(r.ms)}`).join(' · ');
+  const pacing=t.avg?`<div class="q-pacing"><p><strong>${QuestionToolsCore.seconds(t.avg)}</strong> average per question. Each question below shows its own time.</p>${t.slowWrong.length?`<p>Slow and wrong (worth reviewing first): ${list(t.slowWrong)}</p>`:''}${t.quickWrong.length?`<p>Quick and wrong (possible rushing): ${list(t.quickWrong)}</p>`:''}</div>`:'';
+  const anki=missed.length?`<button type="button" data-q-anki-file="mock">Download ${missed.length} missed as Anki cards</button>`:'';
+  return html.replace('<h3>Review every explanation</h3>',pacing+'<h3>Review every explanation</h3>'+(anki?`<div class="q-anki-row">${anki}</div>`:''));
+ };
+ function download(name,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+ function setMissed(){if(!etSet?.finished)return [];return etSet.questions.filter((q,i)=>Number.isInteger(etSet.answers?.[i])&&!ExamEngine.isCorrect(q,etSet.answers[i]))}
+ const setBeforeAnki=etSetMarkup;
+ etSetMarkup=function(){const html=setBeforeAnki.apply(this,arguments),m=setMissed();return m.length?html.replace('<button id="etResetSet">',`<button type="button" data-q-anki-file="set">Download ${m.length} missed as Anki cards</button><button id="etResetSet">`):html};
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest?.('button');if(!b)return;
+  if(b.dataset.qFlag){const now=!(b.getAttribute('aria-pressed')==='true');saveNote(b.dataset.qFlag,{flagged:now,flagAt:new Date().toISOString()});document.querySelectorAll(`[data-q-flag="${CSS.escape(b.dataset.qFlag)}"]`).forEach(x=>{x.setAttribute('aria-pressed',String(now));x.textContent=now?'Flagged':'Flag'});return}
+  if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary');if(s)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
+  if(b.dataset.qAnki){const q=missedCards.get(b.dataset.qAnki);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='Copied';if(typeof toast==='function')toast('Card copied. Paste the front and back into Anki.')}catch{download('anki-card.txt',QuestionToolsCore.ankiFile([q]))}return}
+  if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('review-studio-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
+ });
+
+ /* Keyboard shortcuts overlay. */
+ const SHORTCUTS=[
+  ['Everywhere',[['?','Show this list'],['⌘K / Ctrl+K','Search lectures, objectives and questions'],['Esc','Close a dialog']]],
+  ['Practice sets and mocks',[['← / →  or  Enter','Previous / next question'],['F','Flag the question (timed mock and previous papers)']],v=>v==='practice'],
+  ['Booklet',[['A–E  or  1–5','Choose an answer'],['↑ / ↓','Move between answers'],['Enter  or  →','Check, then next question'],['←','Previous question']],v=>v==='booklet'],
+  ['Lessons on a phone',[['Swipe left / right','Next / previous topic']],v=>v==='learning'],
+  ['Enlarged figures',[['+ / −','Zoom in / out'],['Home','Fit to screen']]],
+ ];
+ function overlay(){
+  let d=document.getElementById('shortcutHelp');
+  if(!d){d=document.createElement('dialog');d.id='shortcutHelp';d.setAttribute('aria-labelledby','shortcutHelpTitle');document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-shortcut-close]'))d.close()})}
+  const v=typeof view==='string'?view:'';
+  d.innerHTML=`<div class="section-head"><h2 id="shortcutHelpTitle">Keyboard shortcuts</h2><button type="button" data-shortcut-close aria-label="Close">✕</button></div>${SHORTCUTS.filter(([, ,when])=>!when||when(v)).map(([title,rows])=>`<h3>${title}</h3><dl>${rows.map(([k,l])=>`<dt><kbd>${k}</kbd></dt><dd>${l}</dd>`).join('')}</dl>`).join('')}<p class="muted">The exam screen has its own list under Tool Kit › Shortcuts.</p>`;
+  d.showModal();d.querySelector('[data-shortcut-close]')?.focus();
+ }
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||document.querySelector('dialog[open]')||document.body.classList.contains('xp-exam-active'))return;
+  e.preventDefault();overlay();
+ });
+ globalThis.reviewShowShortcuts=overlay;
+}

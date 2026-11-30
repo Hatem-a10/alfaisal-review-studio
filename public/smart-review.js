@@ -89,14 +89,15 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
   return {focus,picks:SmartReviewCore.build({pool:srPool(),records:state,now:Date.now(),count:minutes,dueMisses:typeof dueWrongEntries==='function'?dueWrongEntries():[],focusLectures:focus?.event.lectureIds||[],taught:srTaught()})};
  }
  const SR_LABELS={missed:'missed questions due again',weak:'from weak objectives',lecture:'from lectures you haven’t practised lately',new:'new questions',mix:'mixed review'};
+ function srFlagged(){const n=globalThis.reviewQuestionNotes?.()||{},ids=Object.keys(n).filter(id=>n[id].flagged);if(!ids.length)return [];const pool=new Map(srPool().map(q=>[q.id,q]));return ids.map(id=>pool.get(id)).filter(Boolean)}
  function srBuilder(){
-  const {focus,picks}=srPlan(srMinutes),c=SmartReviewCore.counts(picks);
+  const {focus,picks}=srPlan(srMinutes),c=SmartReviewCore.counts(picks),flagged=srFlagged();
   const parts=Object.entries(c).filter(([,n])=>n).map(([k,n])=>`<li><strong>${n}</strong> ${SR_LABELS[k]}</li>`).join('');
   return `<section class="panel smart-review" aria-label="Smart Review">
   <p class="section-sub">One mixed set picked for you: questions you missed come back after 1, 3 and 7 days, then weak objectives, lectures you haven’t practised lately, and a few new questions.</p>
   <div class="sr-sizes" role="group" aria-label="How long do you have?">${SR_SIZES.map(([m,l])=>`<button type="button" data-sr-size="${m}" aria-pressed="${m===srMinutes}">${l}</button>`).join('')}</div>
   ${focus?`<p class="sr-focus">Leaning towards <strong>${esc(focus.event.title||focus.event.kind||'your next assessment')}</strong> · ${focus.days===0?'today':focus.days===1?'tomorrow':'in '+focus.days+' days'}</p>`:''}
-  ${picks.length?`<ul class="sr-mix">${parts}</ul><button type="button" class="primary" data-sr-start>Start ${picks.length} questions</button>`:'<p class="notice">Nothing to review yet. Answer a few lesson checks or practice questions first.</p>'}</section>`;
+  ${picks.length?`<ul class="sr-mix">${parts}</ul><button type="button" class="primary" data-sr-start>Start ${picks.length} questions</button>`:'<p class="notice">Nothing to review yet. Answer a few lesson checks or practice questions first.</p>'}${flagged.length?`<p class="sr-flagged">You have flagged ${flagged.length} question${flagged.length===1?'':'s'}. <button type="button" data-sr-flagged>Practice flagged</button></p>`:''}</section>`;
  }
  function srSummary(){
   const s=etSet,grade=ExamEngine.grade(s),wrong=s.questions.filter((q,i)=>!ExamEngine.isCorrect(q,s.answers[i]));
@@ -115,6 +116,7 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
  document.addEventListener('click',async e=>{
   const b=e.target.closest?.('button');if(!b)return;
   if(b.dataset.srSize){srMinutes=Number(b.dataset.srSize)||20;render();return}
+  if(b.hasAttribute('data-sr-flagged')){const qs=srFlagged();if(!qs.length)return;etSet={questions:qs.slice(0,60).map(etShuffleQuestion),answers:{},finished:false,smartReview:{minutes:0,flagged:true,startedAt:new Date().toISOString()}};etPracticeTab='smart';if(typeof savePracticeDraft==='function')savePracticeDraft();render();return}
   if(b.hasAttribute('data-sr-start')||b.hasAttribute('data-sr-again')){
    if(b.hasAttribute('data-sr-again')){etSet=null;render();return}
    const {picks}=srPlan(srMinutes);if(!picks.length)return;
