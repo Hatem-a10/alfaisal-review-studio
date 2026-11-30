@@ -38,3 +38,11 @@ test('the worker applies these only after sign-in, and production still refuses 
  assert.match(w,/productionDatabase\(env\.DB\)/);
  assert.match(w,/return pack\?\.private\?fallback:withStaticCache\('\/'\+path,fallback\)/,'build files served from the asset fallback get the long cache, private packs do not');
 });
+
+test('only static files use the light sign-in check, and the signed-in page carries the account key',()=>{
+ const w=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8'),html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ assert.match(w,/const staticRequest=isStaticFile\(authPath\.replace\(\/\^\\\/\/,''\),incoming\.method,assetFor\);/);
+ assert.match(w,/authenticateManaged\(incoming,config,\{\},\{light:staticRequest\}\)/);
+ assert.match(w,/window\.REVIEW_STUDIO_ACCOUNT_KEY=/);
+ assert.match(html,/const pageAccount=window\.REVIEW_STUDIO_ACCOUNT_KEY;\n\s+if\(validAccount\(pageAccount\)\)verifiedAccount=pageAccount;\n\s+else try\{/);
+});

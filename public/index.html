@@ -15,7 +15,10 @@
     throw Error('Reconnect and sign in to open your study space.');
    }
   }else{
-   try{
+   // The signed-in page carries the account key; fall back to asking the server if it is missing.
+   const pageAccount=window.REVIEW_STUDIO_ACCOUNT_KEY;
+   if(validAccount(pageAccount))verifiedAccount=pageAccount;
+   else try{
     const controller=typeof AbortController==='function'&&typeof setTimeout==='function'?new AbortController():null;
     const timer=controller?setTimeout(()=>controller.abort(),15000):null;
     let r,value;try{
