@@ -1,0 +1,33 @@
+# Dispatchable entry point for production rollbacks. GitHub only dispatches workflows on the
+# default branch, so main keeps this thin caller. The logic (rehearsal, target choice, rollback,
+# health check) lives in production-rollback.yml on cloudflare-staging. Change it there, not here.
+name: Production rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Rehearse only (read-only). Untick to actually roll back.
+        required: true
+        default: true
+        type: boolean
+      target_version:
+        description: Version id to restore (blank = the previous full deployment)
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-rollback
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    uses: Hatem-a10/alfaisal-review-studio/.github/workflows/production-rollback.yml@cloudflare-staging
+    with:
+      rehearse: ${{ inputs.rehearse }}
+      target_version: ${{ inputs.target_version }}
+    secrets: inherit
