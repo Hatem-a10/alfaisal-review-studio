@@ -30,7 +30,7 @@ html[data-theme=amoled]{
   --focus-ring:var(--accent-ring);
 }
 html{min-width:320px;scroll-padding-top:72px}
-body{min-width:320px;overflow-x:hidden;overflow-x:clip}
+body{overflow-x:hidden;overflow-x:clip}
 body,body *{min-width:0}
 img,video,svg,canvas{max-width:100%}
 button,input,select,textarea{max-width:100%}

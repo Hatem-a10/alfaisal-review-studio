@@ -1,17 +1,8 @@
 /* Phase 3 visual polish. Component scoped; uses the Phase 1 appearance tokens. */
 .admin-crown{
-  display:inline-block;
-  width:1em;
-  height:1em;
-  flex:none;
   margin-inline-start:.32em;
-  vertical-align:-.1em;
-  color:#c99528;
-  fill:currentColor;
-  stroke:currentColor;
   filter:drop-shadow(0 1px 1px #0002);
 }
-html[data-theme=amoled] .admin-crown{color:#f0c75e}
 
 :is(.phase3-anki-controls,.phase3-anki-background,.phase3-shared-decks,.phase3-context-links){
   min-width:0;
