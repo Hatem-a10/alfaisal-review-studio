@@ -110,7 +110,7 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
  const srBase=etPracticeWorkspace;
  etPracticeWorkspace=function(){
   if(etPracticeTab!=='smart')return srBase.apply(this,arguments);
-  const body=etSet?.smartReview?(etSet.finished?srSummary():'')+`<section class="panel et-workspace">${etSetMarkup()}</section>`:srBuilder();
+  let body;try{body=etSet?.smartReview?(etSet.finished?srSummary():'')+`<section class="panel et-workspace">${etSetMarkup()}</section>`:srBuilder()}catch(error){console.warn('Smart Review unavailable',error);body='<section class="panel"><p class="notice">Smart Review could not be prepared. Your answers and history are safe; try again from Practice Home.</p></section>'}
   return '<div class="et-practice-tabs"></div>'+body;
  };
  document.addEventListener('click',async e=>{

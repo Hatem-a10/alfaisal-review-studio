@@ -44,3 +44,18 @@ test('the goal ring fills in proportion and caps at full',()=>{
  assert.ok(Math.abs(dash(core.ring(90,40))-full)<0.01);
  assert.equal(dash(core.ring(0,40)),0);
 });
+
+test('the assessment clock reuses its formatter and answer within a minute and stays correct across minutes',()=>{
+ const s=readFileSync(new URL('../public/assessment-plan.js',import.meta.url),'utf8');
+ const c={Intl,Date,Object,Math};vm.createContext(c);vm.runInContext(s+';globalThis.clock=assessmentClock;',c);
+ const at=iso=>c.clock(new Date(iso));
+ assert.equal(JSON.stringify(at('2026-12-06T05:00:10Z')),'{"date":"2026-12-06","minute":480}');
+ const a=at('2026-12-06T05:00:50Z');a.minute=0;
+ assert.equal(at('2026-12-06T05:00:59Z').minute,480,'callers cannot change the cached answer');
+ assert.equal(JSON.stringify(at('2026-12-06T21:01:00Z')),'{"date":"2026-12-07","minute":1}');
+ assert.match(readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),/const todayFormat=new Intl\.DateTimeFormat/);
+});
+
+test('Home and Learn additions fall back to the existing screen if they fail',()=>{
+ for(const f of ['planning-tools.js','question-tools.js','learn-tools.js','smart-review.js'])assert.match(readFileSync(new URL('../public/'+f,import.meta.url),'utf8'),/catch\(error\)\{console\.warn\(/,f);
+});

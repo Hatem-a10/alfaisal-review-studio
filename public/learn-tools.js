@@ -44,11 +44,13 @@ if(typeof document!=='undefined'&&typeof lessonReader==='function'){
   if(!guide||customLesson)return readerBeforeTools.call(this,x,l,s);
   const hy=deepMode==='highyield',realMode=deepMode;if(hy)deepMode='guide';
   let html=readerBeforeTools.call(this,x,l,s);deepMode=realMode;
+  const base=html;try{
   html=html.replace(/(<section class="panel guide-toolbar"><div class="segmented">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+`<button data-deep-mode="highyield" class="${hy?'selected':''}">High-yield</button>`+b);
   if(hy){html=html.replace('data-deep-mode="guide" class="selected"','data-deep-mode="guide" class=""');const end=html.indexOf('</section>',html.indexOf('guide-toolbar'))+10;html=html.slice(0,end)+highYield(x,guide)}
   if(resumeOffer&&deepMode==='guide'){const s=guide.sections[resumeOffer.topic];html=html.replace('<section class="panel complete-guide">',`<p class="lesson-resume" role="status"><span>You were reading <strong>${resumeOffer.topic+1}. ${esc(s?.title||'')}</strong></span><button type="button" data-lesson-resume>Continue there</button><button type="button" data-lesson-resume-dismiss aria-label="Dismiss">✕</button></p><section class="panel complete-guide">`)}
   if(pendingScroll?.lesson===x.id){const p=pendingScroll;pendingScroll=null;if(p.y>300)setTimeout(()=>requestAnimationFrame(()=>{if(view==='learning'&&lessonId===p.lesson&&guideTopic===p.topic){scrollTo({top:p.y,behavior:'instant'});if(typeof toast==='function')toast('Back where you left off in this topic')}}),60)}
   return html;
+  }catch(error){console.warn('Learn tools unavailable',error);return base}
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;

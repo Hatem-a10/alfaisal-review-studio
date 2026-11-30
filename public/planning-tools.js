@@ -64,21 +64,21 @@ if(typeof document!=='undefined'&&typeof calendar==='function'){
  /* Home: daily goal and tomorrow. */
  const goalOf=()=>{const g=Number(storeOptions().dailyQuestionGoal);return Number.isInteger(g)&&g>=5&&g<=300?g:40};
  function questionsToday(){try{return globalThis.reviewQuestionsOn?.(today())??0}catch{return 0}}
- function tomorrowPreview(){
+ function tomorrowPreview(all){
   const t=PlanningToolsCore.nextDay(today());let classes=[];
   try{classes=campusWeekEvents(campusWeekStart(t),false).filter(e=>e.date===t&&e.kind!=='break').sort((a,b)=>a.start-b.start)}catch{}
-  const reviews=tasks().filter(x=>x.date===t&&!x.done&&globalThis.reviewStudyItemVisible?.(x.x)!==false).length;
+  const reviews=all.filter(x=>x.date===t&&!x.done&&globalThis.reviewStudyItemVisible?.(x.x)!==false).length;
   const exam=(()=>{try{const a=nextAssessment(DATA.events,today());return a?.date===t?a:null}catch{return null}})();
   const first=classes[0],time=m=>typeof campusTime==='function'?campusTime(m):`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
   const lines=[exam?`<li class="tm-exam"><strong>${esc(exam.label||exam.title)}</strong>${exam.detail?' · '+esc(exam.detail):''}</li>`:'',classes.length?`<li>${classes.length} class${classes.length===1?'':'es'}, first at <strong>${time(first.start)}</strong> · ${esc(campusEventTitle(first).title)}</li>`:'<li>No classes</li>',`<li>${reviews?`${reviews} review pass${reviews===1?'':'es'} due`:'No review passes due'}</li>`].join('');
   return `<section class="home-tomorrow" aria-labelledby="tomorrowTitle"><h3 id="tomorrowTitle">Tomorrow <small>${typeof fmt==='function'?esc(fmt(t)):t}</small></h3><ul>${lines}</ul></section>`;
  }
- function goalCard(){
-  const n=questionsToday(),goal=goalOf(),due=tasks().filter(x=>x.date<=today()&&!x.done&&globalThis.reviewStudyItemVisible?.(x.x)!==false).length,doneToday=tasks().filter(x=>x.done&&String(x.done).slice(0,10)===today()).length;
+ function goalCard(all){
+  const n=questionsToday(),goal=goalOf(),due=all.filter(x=>x.date<=today()&&!x.done&&globalThis.reviewStudyItemVisible?.(x.x)!==false).length,doneToday=all.filter(x=>x.done&&String(x.done).slice(0,10)===today()).length;
   return `<section class="home-goal" aria-label="Daily goal"><div class="goal-ring">${PlanningToolsCore.ring(n,goal)}<span>${Math.min(999,n)}</span></div><div><h3>${n>=goal?'Daily goal reached':'Daily goal'}</h3><p>${n} of <label class="goal-edit">${goal}<select data-daily-goal aria-label="Daily question goal">${[10,20,30,40,50,60,80,100,150].map(v=>`<option value="${v}" ${v===goal?'selected':''}>${v}</option>`).join('')}</select></label> questions today</p><p class="muted">${doneToday?`${doneToday} review pass${doneToday===1?'':'es'} done today · `:''}${due?`${due} review pass${due===1?"":"es"} still due`:'No review passes due'}</p></div></section>`;
  }
  const dashboardBeforeGoal=dashboard;
- dashboard=function(){const html=dashboardBeforeGoal.apply(this,arguments);if(!html.includes('home-shortcuts'))return html;return html.replace(/(<nav class="home-shortcuts[\s\S]*?<\/nav>)/,`$1<div class="home-today-strip">${goalCard()}${tomorrowPreview()}</div>`)};
+ dashboard=function(){const html=dashboardBeforeGoal.apply(this,arguments);if(!html.includes('home-shortcuts'))return html;let strip='';try{const all=tasks();strip=`<div class="home-today-strip">${goalCard(all)}${tomorrowPreview(all)}</div>`}catch(error){console.warn('Home goal unavailable',error)}return strip?html.replace(/(<nav class="home-shortcuts[\s\S]*?<\/nav>)/,m=>m+strip):html};
 
  document.addEventListener('change',e=>{const s=e.target.closest?.('[data-daily-goal]');if(!s)return;const o=storeOptions();o.dailyQuestionGoal=Number(s.value);saveOptions(o);render()});
  document.addEventListener('click',e=>{

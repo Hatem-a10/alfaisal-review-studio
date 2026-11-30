@@ -55,20 +55,24 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  etQuestionMarkup=function(q,i,answers,finished,prefix,...rest){
   const html=markupBeforeTools.call(this,q,i,answers,finished,prefix,...rest);
   if(!html||prefix==='mock'&&!finished)return html;
+  try{
   const wrong=finished&&!ExamEngine.isCorrect(q,answers?.[i]);if(wrong)missedCards.set(q.id,q);
   let out=html.replace('</article>',tools(q,finished,wrong)+'</article>');
   const ms=prefix==='mockresult'?Number(etExam?.xp?.activeMs?.[i])||0:0;
   if(ms>0)out=out.replace(/(<div class="section-head"><span class="pill">[^<]*<\/span>)/,`$1<span class="pill q-time" title="Active time on this question">${QuestionToolsCore.seconds(ms)}</span>`);
   return out;
+  }catch(error){console.warn('Question tools unavailable',error);return html}
  };
  const resultsBeforeTiming=etMockResults;
  etMockResults=function(){
   const html=resultsBeforeTiming.apply(this,arguments);if(!etExam)return html;
+  try{
   const t=QuestionToolsCore.timing(etExam,ExamEngine.isCorrect),missed=etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i]));
   const list=rows=>rows.slice(0,8).map(r=>`<a href="#mockresult-question-${r.i}">Q${r.i+1}</a> · ${QuestionToolsCore.seconds(r.ms)}`).join(' · ');
   const pacing=t.avg?`<div class="q-pacing"><p><strong>${QuestionToolsCore.seconds(t.avg)}</strong> average per question. Each question below shows its own time.</p>${t.slowWrong.length?`<p>Slow and wrong (worth reviewing first): ${list(t.slowWrong)}</p>`:''}${t.quickWrong.length?`<p>Quick and wrong (possible rushing): ${list(t.quickWrong)}</p>`:''}</div>`:'';
   const anki=missed.length?`<button type="button" data-q-anki-file="mock">Download ${missed.length} missed as Anki cards</button>`:'';
   return html.replace('<h3>Review every explanation</h3>',pacing+'<h3>Review every explanation</h3>'+(anki?`<div class="q-anki-row">${anki}</div>`:''));
+  }catch(error){console.warn('Mock timing unavailable',error);return html}
  };
  function download(name,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
  function setMissed(){if(!etSet?.finished)return [];return etSet.questions.filter((q,i)=>Number.isInteger(etSet.answers?.[i])&&!ExamEngine.isCorrect(q,etSet.answers[i]))}
