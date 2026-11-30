@@ -123,3 +123,16 @@ test('production rejects development credentials and accepts only the configured
  const staging = await authenticateManaged(req(),env,fixtures().deps);
  assert.notEqual(authorized.user.id,staging.user.id);
 });
+test('light checks (code, style and font files) still verify the token but skip the Clerk session and user lookups',async()=>{
+ let lookups=0;const f=fixtures();const original=f.deps.createClerkClient;
+ f.deps.createClerkClient=()=>{const c=original();c.sessions.getSession=async()=>{lookups++;return null};c.users.getUser=async()=>{lookups++;return null};return c};
+ const light=await authenticateManaged(req('/phase1-runtime.mjs'),env,f.deps,{light:true});
+ assert.equal(lookups,0);assert.match(light.user.id,/^clerk:[0-9a-f]{64}:user_owner$/);assert.equal(light.user.light,true);
+ assert.equal(light.request.headers.get('oai-authenticated-user-email'),null);assert.equal(light.request.headers.get('x-review-studio-owner'),null);
+ // The full check is untouched: the same lookups failing still sign the request out.
+ assert.equal((await authenticateManaged(req('/'),env,f.deps)).user,undefined);
+ for (const override of [{auth:{sessionClaims:{...claims,iss:'https://evil.example'}}},{auth:{userId:'user_other'}},{state:{tokenType:'api_key'}},{state:{status:'signed-out'}}]) {
+  const bad=await authenticateManaged(req('/phase1-runtime.mjs'),env,fixtures(override).deps,{light:true});
+  assert.equal(bad.user,undefined,JSON.stringify(override));assert.equal(bad.request.headers.get('oai-authenticated-user-id'),null);
+ }
+});

@@ -29,5 +29,5 @@ test('actual Clerk mount options use a fragment-free absolute root after both si
 test('worker repairs the legacy path before Clerk can handle it as a server route',()=>{
  const source=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8');
  assert.ok(source.indexOf('managedDashboardLanding(incoming)')>0);
- assert.ok(source.indexOf('managedDashboardLanding(incoming)')<source.indexOf('await authenticateManaged(incoming,config)'));
+ assert.ok(source.indexOf('managedDashboardLanding(incoming)')<source.indexOf('await authenticateManaged(incoming,config'));
 });
