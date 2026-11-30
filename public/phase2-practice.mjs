@@ -189,11 +189,11 @@ function attemptAnswerReview(row){
 }
 function previousMarkup(){
  const options=storeOptions(),rows=recentAttempts(attemptRows(options),options.attemptStars);
- return `<section class="panel"><h2>Your Attempts</h2><p>Your five most recent attempts and any older attempts you’ve starred.</p>${rows.map(row=>{
+ return `<section class="panel attempt-history"><p class="muted">Your five most recent attempts and any older attempts you’ve starred.</p>${rows.map(row=>{
   const starred=options.attemptStars?.[row.id]?.starred===true,id=escapeHTML(row.id),show=attemptDetails===row.id;
   const grade=row.mock?ExamEngine.grade(row.run):row.grade;
   const result=row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+(row.mock?grade.total:grade.answered)+' correct':row.run.ids.length+' questions';
-  return `<article><div class="section-head"><h3>${escapeHTML(row.title)}</h3><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p>${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}${show?attemptAnswerReview(row):''}</article>`;
+  return `<article><div class="section-head"><h2>${escapeHTML(row.title)}</h2><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p class="muted">${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><div class="attempt-history-actions"><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}</div>${show?attemptAnswerReview(row):''}</article>`;
  }).join('')||'<p>No completed attempts yet.</p>'}</section>`;
 }
 function weakMarkup(){const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
