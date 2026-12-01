@@ -81,15 +81,25 @@ function renderer(){
 // Frame the stained tissue. Bare glass, black margins and grey slide edges have almost no colour,
 // and isolated specks are ignored.
 export function tissueFrame(pixels,width,height){
- const rows=new Uint16Array(height),columns=new Uint16Array(width);
+ const rows=new Uint16Array(height),columns=new Uint16Array(width),stained=new Uint8Array(width*height);
+ for(let i=0;i<width*height;i++){
+  const j=4*i,high=Math.max(pixels[j],pixels[j+1],pixels[j+2]);
+  stained[i]=pixels[j+3]>=128&&high>=44&&high-Math.min(pixels[j],pixels[j+1],pixels[j+2])>=24?1:0;
+ }
+ // Coverslip outlines and slide edges can show a thin coloured fringe; an erosion removes such lines.
+ const r=Math.max(1,Math.round(Math.max(width,height)/700));
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const i=4*(y*width+x),high=Math.max(pixels[i],pixels[i+1],pixels[i+2]);
-  if(pixels[i+3]<128||high<44||high-Math.min(pixels[i],pixels[i+1],pixels[i+2])<24)continue;
-  rows[y]++;columns[x]++;
+  if(!stained[y*width+x])continue;
+  let solid=true;
+  for(let dy=-r;dy<=r&&solid;dy++)for(let dx=-r;dx<=r;dx++){
+   const xx=x+dx,yy=y+dy;
+   if(xx<0||yy<0||xx>=width||yy>=height||!stained[yy*width+xx]){solid=false;break}
+  }
+  if(solid){rows[y]++;columns[x]++}
  }
  const span=(counts,cross)=>{
   const threshold=Math.max(2,Math.ceil(cross*.025)),start=counts.findIndex(n=>n>=threshold),end=counts.findLastIndex(n=>n>=threshold)+1;
-  if(start<0||end-start<counts.length*.12)return null;
+  if(start<0||end-start<counts.length*.03)return null;
   const margin=Math.ceil((end-start)*.04);
   return [Math.max(0,start-margin)/counts.length,Math.min(counts.length,end+margin)/counts.length];
  };
@@ -120,20 +130,27 @@ export async function slideSource(read,size){
  // The margin mask is built once from the level that fits in about 1024 pixels.
  const maskLevel=Math.max(0,maxLevel-Math.max(0,Math.ceil(Math.log2(Math.max(width,height)/1024))));
  let maskRequest;
- const margins=()=>maskRequest??=(async()=>{
-  const scale=2**(maxLevel-maskLevel),w=Math.ceil(width/scale),h=Math.ceil(height/scale);
+ // Draws a whole pyramid level (at most about 1.1 megapixels) to a canvas.
+ async function raster(level){
+  const scale=2**(maxLevel-level),w=Math.ceil(width/scale),h=Math.ceil(height/scale);
   if(typeof document==='undefined'||w*h>1100000)return null;
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.fillStyle='#fff';context.fillRect(0,0,w,h);
   for(let ty=0;ty*tileSize<h;ty++)for(let tx=0;tx*tileSize<w;tx++){
-   const entry=tiles[maskLevel+'/'+tx+'_'+ty];
+   const entry=tiles[level+'/'+tx+'_'+ty];
    if(!validEntry(entry))return null;
    const bitmap=await createImageBitmap(new Blob([await read(start+entry[0],entry[1])],{type:'image/jpeg'}));
    context.drawImage(bitmap,tx*tileSize-(tx?overlap:0),ty*tileSize-(ty?overlap:0));bitmap.close();
   }
-  const data=marginMask(context.getImageData(0,0,w,h).data,w,h);
-  return data&&{data,w,h};
- })().catch(()=>null);
+  return canvas;
+ }
+ const levelFor=side=>Math.max(0,maxLevel-Math.max(0,Math.ceil(Math.log2(Math.max(width,height)/side))));
+ const margins=()=>maskRequest??=raster(maskLevel).then(canvas=>{
+  if(!canvas)return null;
+  const data=marginMask(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+  return data&&{data,w:canvas.width,h:canvas.height};
+ }).catch(()=>null);
  function whiten(image,level,x,y,mask){
   // Tile pixel (px,py) maps to mask pixel by the level ratio; only dark pixels inside the mask change.
   const ratio=2**(maskLevel-level),left=x*tileSize-(x?overlap:0),top=y*tileSize-(y?overlap:0);
@@ -161,7 +178,7 @@ export async function slideSource(read,size){
   positive(thumbnail[1],2*1024*1024)&&start+thumbnail[0]+thumbnail[1]<=size
   ?read(start+thumbnail[0],thumbnail[1]).then(thumbnailFrame).catch(()=>null):Promise.resolve(null);
  return {
-  frame,margins,
+  frame,margins,preview:side=>raster(levelFor(side)),
   width,height,tileSize,tileOverlap:overlap,minLevel:0,maxLevel,
   getTileUrl(level,x,y){return level+'/'+x+'_'+y},
   tileExists(level,x,y){return Object.hasOwn(tiles,this.getTileUrl(level,x,y))},
@@ -202,9 +219,9 @@ function sharedSlide(slide){
  const valid=url=>/^[/]api[/]site-assets[/]materials[/]ren123[/]microscope[/][a-z0-9-]+[.]rslide$/.test(url);
  if(valid(slide.url))return slideSource((offset,length,signal)=>readRange(slide.url,offset,length,signal),slide.size);
  let total=0;
- if(!Array.isArray(slide.parts)||!slide.parts.length||slide.parts.some(part=>!valid(part.url)||!Number.isSafeInteger(part.size)||part.size<1))throw Error('Invalid shared slide.');
+ if(!Array.isArray(slide.parts)||!slide.parts.length||slide.parts.some(part=>!valid(part.url)||!Number.isSafeInteger(part.size)||part.size<1))return Promise.reject(Error('Invalid shared slide.'));
  const parts=slide.parts.map(part=>{const start=total;total+=part.size;return {...part,start,end:total}});
- if(total!==slide.size)throw Error('Incomplete shared slide.');
+ if(total!==slide.size)return Promise.reject(Error('Incomplete shared slide.'));
  return slideSource(async(offset,length,signal)=>{
   const end=offset+length;
   const chunks=parts.filter(part=>part.start<end&&part.end>offset);
@@ -215,6 +232,58 @@ function sharedSlide(slide){
   }));
   return result.buffer;
  },total);
+}
+
+// Bare glass in the scans is grey-yellow. Scale each channel so the glass becomes white and keep the
+// stain colours in proportion.
+export function whiteBalance(pixels){
+ const histograms=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];let count=0;
+ for(let i=0;i<pixels.length;i+=4){
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2],high=Math.max(r,g,b);
+  if(high>150&&high-Math.min(r,g,b)<30){histograms[0][r]++;histograms[1][g]++;histograms[2][b]++;count++}
+ }
+ if(count<64)return pixels;
+ const median=histogram=>{let seen=0;for(let v=255;v>=0;v--){seen+=histogram[v];if(seen>=count/2)return Math.max(v,1)}return 255};
+ const gain=histograms.map(histogram=>255/median(histogram));
+ for(let i=0;i<pixels.length;i+=4)for(let k=0;k<3;k++){const v=Math.min(255,pixels[i+k]*gain[k]);pixels[i+k]=v>246?255:v}
+ return pixels;
+}
+// Label photos: divide by a blurred copy (flat field) to remove shadows and the paper's yellow cast,
+// then mute the colour and stretch contrast so the label reads as black print on white.
+export function cleanLabel(pixels,background){
+ for(let i=0;i<pixels.length;i+=4){
+  const v=[0,1,2].map(k=>Math.min(255,pixels[i+k]/Math.max(1,background[i+k])*262));
+  const grey=.3*v[0]+.59*v[1]+.11*v[2];
+  for(let k=0;k<3;k++){const muted=grey+(v[k]-grey)*.35;pixels[i+k]=Math.max(0,Math.min(255,(muted-55)*255/185))}
+ }
+ return pixels;
+}
+
+// After cleaning, remove what is not print: straight rules from the sticker outline and slide edge
+// (dark runs longer than a third of the photo, which letters never make), then the grey shadows
+// that reach the photo border. The shadow fill stops at dark print, so letters touching a rule stay.
+export function stripEdgeInk(pixels,width,height){
+ const lum=i=>.3*pixels[4*i]+.59*pixels[4*i+1]+.11*pixels[4*i+2];
+ const clear=new Uint8Array(width*height);
+ const rule=(count,length,index)=>{
+  for(let a=0;a<count;a++){
+   let run=0,best=0;
+   for(let b=0;b<length;b++){if(lum(index(a,b))<200){run++;if(run>best)best=run}else run=0}
+   if(best>length/3)for(let b=0;b<length;b++){const i=index(a,b);if(lum(i)<235)clear[i]=1}
+  }
+ };
+ rule(width,height,(x,y)=>y*width+x);
+ rule(height,width,(y,x)=>y*width+x);
+ const queue=[],seen=new Uint8Array(width*height);
+ const push=i=>{const v=lum(i);if(!seen[i]&&v>=140&&v<245){seen[i]=1;queue.push(i)}};
+ for(let x=0;x<width;x++){push(x);push((height-1)*width+x)}
+ for(let y=0;y<height;y++){push(y*width);push(y*width+width-1)}
+ while(queue.length){
+  const i=queue.pop(),x=i%width,y=(i-x)/width;clear[i]=1;
+  if(x>0)push(i-1);if(x<width-1)push(i+1);if(y>0)push(i-width);if(y<height-1)push(i+width);
+ }
+ for(let i=0;i<clear.length;i++)if(clear[i])pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=255;
+ return pixels;
 }
 
 const isLabelScan=slide=>/-scan-1$/i.test(slide.id)||/\bScan\s+1\s*$/i.test(slide.name);
@@ -231,8 +300,9 @@ export function microscopeCards(group){
   const [first]=scans;
   const [primary,...otherScans]=scans.filter(slide=>!isLabelScan(slide));
   const title=first.specimen||first.name;
-  const cover=/^\/api\/site-assets\/materials\/ren123\/microscope\/[a-z0-9-]+-cover\.jpg$/.test(first.cover||'')
-   ?'<img src="'+escape(first.cover)+'" alt="Original slide label and specimen" loading="lazy" decoding="async">':'';
+  const fallback=/^\/api\/site-assets\/materials\/ren123\/microscope\/[a-z0-9-]+-cover\.jpg$/.test(first.cover||'')?first.cover:'';
+  // The cleaned cover is drawn from the scans once the card is near the screen; the original is a fallback.
+  const cover='<img data-cover="'+escape(first.sourceSlide||first.id)+'"'+(fallback?' data-fallback="'+escape(fallback)+'"':'')+' src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Slide label and specimen" decoding="async">';
   const detail=first.name.replace(/ · Scan \d+$/,'');
   const copy=`${cover}<span class="microscope-card-copy"><strong>${escape(title)}</strong>
    <small>${[first.accession,detail].filter(Boolean).map(escape).join(' · ')}</small></span>`;
@@ -241,6 +311,75 @@ export function microscopeCards(group){
    :`<div class="microscope-card-cover">${copy}<small class="microscope-card-copy">No tissue scan available</small></div>`}
    ${otherScans.length?`<div class="microscope-scan-options" aria-label="More scans of ${escape(title)}">${otherScans.map(slide=>`<button type="button" data-slide="${escape(slide.id)}" aria-pressed="false">${escape(slide.name.match(/Scan \d+$/i)?.[0]||slide.name)}</button>`).join('')}</div>`:''}</article>`;
  }).join('')+'</div>';
+}
+
+const coverCache=new Map();
+async function coverFor(scans,title,detail){
+ const key=scans[0].sourceSlide||scans[0].id;
+ if(coverCache.has(key))return coverCache.get(key);
+ // Finished covers are kept for this browser session so returning to the library is instant.
+ const storageKey='microscope-cover-v1:'+key+':'+scans.map(slide=>slide.size).join('-');
+ try{const saved=sessionStorage.getItem(storageKey);if(saved?.startsWith('data:image/jpeg')){coverCache.set(key,Promise.resolve(saved));return saved}}catch{}
+ const result=(async()=>{
+  const sources=await Promise.all(scans.map(slide=>sharedSlide(slide).then(source=>({slide,source})).catch(()=>null)));
+  const usable=sources.filter(Boolean);
+  // A square-ish Scan 1 is the photographed paper label. Wide scans show the glass slide and tissue.
+  const label=usable.find(({slide,source})=>isLabelScan(slide)&&source.width<9000&&source.width/source.height>.7&&source.width/source.height<1.4);
+  const tissue=usable.filter(item=>item!==label).sort((a,b)=>a.source.width-b.source.width)[0];
+  if(!tissue)return null;
+  const W=960,H=320,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,W,H);
+  const fit=(image,x,y,w,h)=>{const scale=Math.min(w/image.width,h/image.height),dw=image.width*scale,dh=image.height*scale;context.drawImage(image,x+(w-dw)/2,y+(h-dh)/2,dw,dh)};
+  // Left panel: the cleaned label photo, or a typeset label when the slide has no paper label.
+  const panel={x:14,y:14,w:H-28,h:H-28};
+  const labelImage=label&&await label.source.preview(700);
+  if(labelImage){
+   const c=labelImage.getContext('2d',{willReadFrequently:true}),data=c.getImageData(0,0,labelImage.width,labelImage.height);
+   const blur=document.createElement('canvas');blur.width=Math.max(1,labelImage.width>>4);blur.height=Math.max(1,labelImage.height>>4);
+   const b=blur.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(labelImage,0,0,blur.width,blur.height);
+   const wide=document.createElement('canvas');wide.width=labelImage.width;wide.height=labelImage.height;
+   const w=wide.getContext('2d',{willReadFrequently:true});w.imageSmoothingQuality='high';w.drawImage(blur,0,0,wide.width,wide.height);
+   cleanLabel(data.data,w.getImageData(0,0,wide.width,wide.height).data);
+   stripEdgeInk(data.data,labelImage.width,labelImage.height);c.putImageData(data,0,0);
+   fit(labelImage,panel.x,panel.y,panel.w,panel.h);
+  }else{
+   // Typeset in the manner of the printed labels: centred dark print on white.
+   const wrap=(text,font,max)=>{context.font=font;const lines=[];let line='';
+    for(const word of String(text||'').split(/\s+/).filter(Boolean)){const next=line?line+' '+word:word;if(context.measureText(next).width>max&&line){lines.push(line);line=word}else line=next}
+    if(line)lines.push(line);return lines};
+   const heading=wrap(title,'500 38px system-ui,-apple-system,Segoe UI,sans-serif',panel.w-40).slice(0,3);
+   const small=wrap(detail,'400 26px system-ui,-apple-system,Segoe UI,sans-serif',panel.w-40).slice(0,2);
+   const height=heading.length*46+(small.length?14+small.length*34:0);
+   let y=panel.y+(panel.h-height)/2;
+   context.textAlign='center';context.textBaseline='top';context.fillStyle='#1f2a44';
+   context.font='500 38px system-ui,-apple-system,Segoe UI,sans-serif';
+   for(const text of heading){context.fillText(text,panel.x+panel.w/2,y);y+=46}
+   y+=14;context.fillStyle='#4b5563';context.font='400 26px system-ui,-apple-system,Segoe UI,sans-serif';
+   for(const text of small){context.fillText(text,panel.x+panel.w/2,y);y+=34}
+   context.textAlign='start';
+  }
+  context.fillStyle='#e5e7eb';context.fillRect(H,24,2,H-48);
+  // Right panel: the tissue with black margins removed, glass balanced to white and cropped to the stain.
+  const tissueImage=await tissue.source.preview(1400);
+  if(tissueImage){
+   const c=tissueImage.getContext('2d',{willReadFrequently:true}),data=c.getImageData(0,0,tissueImage.width,tissueImage.height),px=data.data;
+   const mask=marginMask(px,tissueImage.width,tissueImage.height);
+   if(mask)for(let i=0;i<mask.length;i++)if(mask[i])px[4*i]=px[4*i+1]=px[4*i+2]=255;
+   whiteBalance(px);c.putImageData(data,0,0);
+   const frame=tissueFrame(px,tissueImage.width,tissueImage.height)||{x:0,y:0,width:1,height:1};
+   const crop=document.createElement('canvas');
+   crop.width=Math.max(1,Math.round(frame.width*tissueImage.width));crop.height=Math.max(1,Math.round(frame.height*tissueImage.height));
+   crop.getContext('2d').drawImage(tissueImage,-frame.x*tissueImage.width,-frame.y*tissueImage.height);
+   fit(crop,H+18,14,W-H-32,H-28);
+  }
+  const url=canvas.toDataURL('image/jpeg',.88);
+  try{sessionStorage.setItem(storageKey,url)}catch{}
+  return url;
+ })().catch(()=>null);
+ coverCache.set(key,result);
+ const url=await result;
+ if(!url)coverCache.delete(key);
+ return url;
 }
 
 export function mount(host){
@@ -347,7 +486,7 @@ export function mount(host){
    const {frame:readFrame,...sourceOptions}=tileSource;
    const framePromise=readFrame?.();
    viewer=create({element:stage,tileSources:sourceOptions,drawer:'canvas',showNavigationControl:false,showNavigator:true,
-    minZoomImageRatio:1,visibilityRatio:1,maxZoomPixelRatio:2,animationTime:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35,
+    minZoomImageRatio:1,visibilityRatio:1,maxZoomPixelRatio:2,minPixelRatio:1,constrainDuringPan:true,animationTime:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35,
     maxImageCacheCount:120,imageLoaderLimit:5,gestureSettingsTouch:{pinchToZoom:true},navigatorBackground:'#fff'});
    const updateZoomOut=()=>{
     const viewport=viewer?.viewport;
@@ -358,23 +497,19 @@ export function mount(host){
     const frame=await framePromise;
     if(revision!==generation||!viewer)return;
     const viewport=viewer.viewport;
-    fitSlide=()=>{
+    // The tissue frame is the whole world: tiles outside it are clipped, and panning and zooming
+    // are held to it, so students cannot drift onto empty glass or past the slide edge.
+    const aspect=sourceOptions.height/sourceOptions.width,item=viewer.world.getItemAt(0);
+    const bounds=frame&&Number.isFinite(aspect)?new create.Rect(frame.x,frame.y*aspect,frame.width,frame.height*aspect):item.getBounds();
+    if(frame&&Number.isFinite(aspect)&&item?.setClip)item.setClip(new create.Rect(frame.x*sourceOptions.width,frame.y*sourceOptions.height,frame.width*sourceOptions.width,frame.height*sourceOptions.height));
+    if(typeof viewport._setContentBounds==='function')viewport._setContentBounds(bounds,viewer.world.getContentFactor?.()??1);
+    const floor=()=>{
      viewport.minZoomLevel=null;
-     if(!frame){viewport.goHome(true);return}
-     const aspect=sourceOptions.height/sourceOptions.width,rect=new create.Rect(frame.x,frame.y*aspect,frame.width,frame.height*aspect);
-     viewport.fitBounds(rect,true);
-     // The fit is the floor for wheel, pinch, and button zoom.
-     viewport.minZoomLevel=Math.max(viewport.getHomeZoom(),viewport.getZoom());
-     viewport.applyConstraints(true);
+     viewport.minZoomLevel=Math.min(1/bounds.width,1/(bounds.height*viewport.getAspectRatio()));
     };
+    fitSlide=()=>{floor();viewport.fitBounds(bounds,true);viewport.applyConstraints(true)};
     fitSlide();
-    viewer.addHandler('resize',()=>{
-     if(!frame)return;
-     const aspect=sourceOptions.height/sourceOptions.width;
-     viewport.minZoomLevel=Math.max(viewport.getHomeZoom(),Math.min(1/frame.width,1/(frame.height*aspect*viewport.getAspectRatio())));
-     viewport.applyConstraints(true);
-     updateZoomOut();
-    });
+    viewer.addHandler('resize',()=>{floor();viewport.applyConstraints(true);updateZoomOut()});
     status.textContent='Drag to move. Pinch or use + and − to zoom.';
     for(const button of controls)button.disabled=false;
     updateZoomOut();
@@ -402,6 +537,24 @@ export function mount(host){
    if(controller.signal.aborted)return;
    groups=libraryGroups(groups);
    list.innerHTML=groups.map(microscopeCards).join('');
+   const specimens=new Map();
+   for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
+   const draw=image=>{
+    const scans=specimens.get(image.dataset.cover);
+    if(!scans||image.dataset.drawn)return;
+    image.dataset.drawn='1';
+    coverFor(scans,scans[0].specimen||scans[0].name,scans[0].name.replace(/ · Scan \d+$/,'')).then(url=>{
+     if(controller.signal.aborted)return;
+     if(url)image.src=url;else if(image.dataset.fallback)image.src=image.dataset.fallback;
+     image.dataset.ready='1';
+    });
+   };
+   const images=[...list.querySelectorAll('img[data-cover]')];
+   if('IntersectionObserver' in globalThis){
+    const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);draw(entry.target)}},{rootMargin:'300px'});
+    for(const image of images)observer.observe(image);
+    controller.signal.addEventListener('abort',()=>observer.disconnect());
+   }else images.forEach(draw);
    list.onclick=event=>{
     const button=event.target.closest('[data-slide]');
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);

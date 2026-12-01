@@ -558,11 +558,12 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-stage .navigator{background:#fff!important}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected{z-index:2}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover img[data-cover]:not([data-ready]){background:linear-gradient(90deg,#f1f2f4,#f8f9fa,#f1f2f4)}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-library h3{margin:.9rem 0 .45rem}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));gap:10px}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card{min-width:0;overflow:hidden;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-surface)}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover{width:100%;padding:0;border:0;border-radius:0;text-align:start;background:transparent}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover img{display:block;width:100%;height:auto;aspect-ratio:3 / 1;object-fit:contain;background:#e3e0df}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover img{display:block;width:100%;height:auto;aspect-ratio:3 / 1;object-fit:contain;background:#fff}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-copy{display:grid;gap:.25rem;padding:.65rem .8rem}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-copy small{color:var(--muted);white-space:normal}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-scan-options{display:flex;gap:.35rem;flex-wrap:wrap;padding:0 .8rem .65rem}
