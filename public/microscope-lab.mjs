@@ -1,7 +1,7 @@
 import {escapeHTML as escape} from './html-escape.mjs';
 
 const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
-const labelsPath='/microscope-labels.json?v=1';
+const labelsPath='/microscope-labels.json?v=2';
 let libraryRequest,viewerRequest,labelsRequest;
 
 // Hide duplicate catalog entries. The Purple Kidney no-label entry duplicates the labeled specimen,
@@ -130,10 +130,10 @@ export async function slideSource(read,size){
  // The margin mask is built once from the level that fits in about 1024 pixels.
  const maskLevel=Math.max(0,maxLevel-Math.max(0,Math.ceil(Math.log2(Math.max(width,height)/1024))));
  let maskRequest;
- // Draws a whole pyramid level (at most about 1.1 megapixels) to a canvas.
+ // Draws a whole pyramid level (at most about 2.2 megapixels) to a canvas.
  async function raster(level){
   const scale=2**(maxLevel-level),w=Math.ceil(width/scale),h=Math.ceil(height/scale);
-  if(typeof document==='undefined'||w*h>1100000)return null;
+  if(typeof document==='undefined'||w*h>2200000)return null;
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const context=canvas.getContext('2d',{willReadFrequently:true});
   context.fillStyle='#fff';context.fillRect(0,0,w,h);

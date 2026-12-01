@@ -1,7 +1,7 @@
 {
- "version": 1,
+ "version": 2,
  "status": "draft",
- "note": "Draft labels placed by Review Studio from the scans. Coordinates are full-resolution image pixels. A label is reviewed only when it carries \"reviewed\": true.",
+ "note": "Draft labels placed by Review Studio on the native 40x scans (catalog v4). Coordinates are full-resolution image pixels. A label is reviewed only when it carries \"reviewed\": true.",
  "slides": {
   "capillaries-of-kidney-40x-scan-2": {
    "width": 63625,
@@ -122,175 +122,203 @@
    ]
   },
   "purple-kidney-40x-scan-2": {
-   "width": 13423,
-   "height": 6675,
+   "width": 62249,
+   "height": 37890,
    "labels": [
     {
      "id": "renal-capsule",
      "name": "Renal capsule",
-     "x": 3157,
-     "y": 2905,
-     "zoom": 900
+     "x": 1841,
+     "y": 14830,
+     "zoom": 17820
     },
     {
      "id": "cortex",
      "name": "Renal cortex",
-     "x": 5956,
-     "y": 3068,
-     "zoom": 1800
+     "x": 57262,
+     "y": 18058,
+     "zoom": 35640
     },
     {
-     "id": "glomeruli",
-     "name": "Glomeruli (dark dots in the cortex)",
-     "x": 3276,
-     "y": 2541,
-     "zoom": 700
+     "id": "glomerulus",
+     "name": "Glomerulus (renal corpuscle)",
+     "x": 4441,
+     "y": 7555,
+     "zoom": 1400
     },
     {
      "id": "medullary-ray",
      "name": "Medullary ray",
-     "x": 3309,
-     "y": 2777,
-     "zoom": 800
+     "x": 4851,
+     "y": 12296,
+     "zoom": 15840
     },
     {
      "id": "arcuate-vessels",
      "name": "Arcuate vessels",
-     "x": 3492,
-     "y": 2671,
-     "zoom": 800
+     "x": 8935,
+     "y": 10374,
+     "zoom": 5000
     },
     {
      "id": "outer-medulla",
      "name": "Outer medulla",
-     "x": 3715,
-     "y": 2905,
-     "zoom": 1400
+     "x": 12890,
+     "y": 14830,
+     "zoom": 27720
     },
     {
      "id": "inner-medulla",
      "name": "Inner medulla (collecting ducts)",
-     "x": 4386,
-     "y": 3000,
-     "zoom": 1400
+     "x": 26176,
+     "y": 16711,
+     "zoom": 27720
     },
     {
      "id": "renal-papilla",
      "name": "Renal papilla",
-     "x": 4386,
-     "y": 2491,
-     "zoom": 1200
+     "x": 26176,
+     "y": 6633,
+     "zoom": 23760
     },
     {
      "id": "renal-pelvis",
      "name": "Renal pelvis (space around the papilla)",
-     "x": 4027,
-     "y": 2639,
-     "zoom": 1000
+     "x": 18449,
+     "y": 9890,
+     "zoom": 19800
     },
     {
      "id": "hilar-vessel",
      "name": "Vessel in hilar connective tissue",
-     "x": 4686,
-     "y": 2294,
-     "zoom": 700
+     "x": 32116,
+     "y": 2732,
+     "zoom": 13860
+    },
+    {
+     "id": "bowmans-space",
+     "name": "Bowman's (urinary) space",
+     "x": 4561,
+     "y": 7643,
+     "zoom": 900
+    },
+    {
+     "id": "pct",
+     "name": "Proximal convoluted tubule",
+     "x": 4798,
+     "y": 7905,
+     "zoom": 1000
+    },
+    {
+     "id": "dct",
+     "name": "Distal convoluted tubule",
+     "x": 4108,
+     "y": 7779,
+     "zoom": 1000
+    },
+    {
+     "id": "peritubular-capillary",
+     "name": "Peritubular capillary",
+     "x": 4296,
+     "y": 7928,
+     "zoom": 900
+    },
+    {
+     "id": "papillary-ducts",
+     "name": "Papillary collecting ducts",
+     "x": 23671,
+     "y": 9289,
+     "zoom": 3500
     }
    ]
   },
   "first-transitional-epi-in-minor-calyx-kidney-scan-2": {
-   "width": 13423,
-   "height": 6675,
+   "width": 34661,
+   "height": 54335,
    "labels": [
     {
      "id": "renal-papilla",
      "name": "Renal papilla",
-     "x": 5543,
-     "y": 2521,
-     "zoom": 500
+     "x": 26512,
+     "y": 24703,
+     "zoom": 10050
     },
     {
      "id": "minor-calyx",
      "name": "Minor calyx lumen",
-     "x": 5628,
-     "y": 2549,
-     "zoom": 450
+     "x": 29618,
+     "y": 23869,
+     "zoom": 6000
     },
     {
      "id": "transitional-epithelium",
      "name": "Transitional epithelium (urothelium) of the calyx",
-     "x": 5726,
-     "y": 2570,
-     "zoom": 350
+     "x": 30505,
+     "y": 24579,
+     "zoom": 3500
     },
     {
      "id": "sinus-artery",
      "name": "Artery in the renal sinus",
-     "x": 5734,
-     "y": 2786,
-     "zoom": 400
+     "x": 30351,
+     "y": 30029,
+     "zoom": 8040
     },
     {
      "id": "renal-sinus",
      "name": "Renal sinus connective tissue",
-     "x": 5665,
-     "y": 2721,
-     "zoom": 500
+     "x": 28964,
+     "y": 28723,
+     "zoom": 10050
     },
     {
      "id": "collecting-ducts",
      "name": "Medullary collecting ducts",
-     "x": 5330,
-     "y": 2590,
-     "zoom": 500
+     "x": 22231,
+     "y": 26090,
+     "zoom": 10050
     },
     {
      "id": "renal-capsule",
      "name": "Renal capsule",
-     "x": 4372,
-     "y": 2736,
-     "zoom": 500
+     "x": 2975,
+     "y": 29024,
+     "zoom": 10050
     },
     {
      "id": "cortex",
      "name": "Renal cortex",
-     "x": 4533,
-     "y": 3014,
-     "zoom": 900
+     "x": 6211,
+     "y": 34612,
+     "zoom": 18090
     },
     {
      "id": "medulla",
      "name": "Renal medulla (pyramid)",
-     "x": 5043,
-     "y": 2681,
-     "zoom": 1400
+     "x": 16462,
+     "y": 27919,
+     "zoom": 28140
     },
     {
      "id": "arcuate-vessel",
      "name": "Arcuate vessel",
-     "x": 4987,
-     "y": 1766,
-     "zoom": 500
+     "x": 15336,
+     "y": 9527,
+     "zoom": 10050
     },
     {
-     "id": "hilum",
-     "name": "Renal hilum",
-     "x": 5764,
-     "y": 2542,
-     "zoom": 1000
-    },
-    {
-     "id": "glomeruli",
-     "name": "Glomeruli (dark dots in the cortex)",
-     "x": 4851,
-     "y": 1580,
-     "zoom": 400
+     "id": "glomerulus",
+     "name": "Glomerulus (renal corpuscle)",
+     "x": 12774,
+     "y": 5883,
+     "zoom": 1600
     },
     {
      "id": "medullary-rays",
      "name": "Medullary rays",
-     "x": 5108,
-     "y": 1609,
-     "zoom": 500
+     "x": 17768,
+     "y": 6372,
+     "zoom": 10050
     }
    ]
   },
@@ -364,194 +392,243 @@
    ]
   },
   "urinary-vesicle-2-40x-scan-2": {
-   "width": 13423,
-   "height": 6675,
+   "width": 73413,
+   "height": 41679,
    "labels": [
     {
      "id": "urothelium",
      "name": "Transitional epithelium (urothelium)",
-     "x": 4069,
-     "y": 3156,
-     "zoom": 500
+     "x": 28747,
+     "y": 28179,
+     "zoom": 3000
     },
     {
      "id": "rugae",
      "name": "Mucosal folds (rugae)",
-     "x": 4903,
-     "y": 3588,
-     "zoom": 1200
+     "x": 45023,
+     "y": 33782,
+     "zoom": 24480
     },
     {
      "id": "lamina-propria",
      "name": "Lamina propria",
-     "x": 4448,
-     "y": 3338,
-     "zoom": 900
+     "x": 28386,
+     "y": 25972,
+     "zoom": 5000
     },
     {
      "id": "detrusor",
      "name": "Detrusor muscle (smooth muscle bundles)",
-     "x": 4664,
-     "y": 2619,
-     "zoom": 2500
+     "x": 40147,
+     "y": 14015,
+     "zoom": 51000
     },
     {
      "id": "outer-layer",
      "name": "Serosa / adventitia",
-     "x": 4712,
-     "y": 2178,
-     "zoom": 1200
+     "x": 41126,
+     "y": 5018,
+     "zoom": 24480
     },
     {
      "id": "vessel",
      "name": "Blood vessel in the outer wall",
-     "x": 5541,
-     "y": 2389,
-     "zoom": 600
+     "x": 58038,
+     "y": 9323,
+     "zoom": 12240
+    },
+    {
+     "id": "umbrella-cells",
+     "name": "Umbrella (dome) cells at the luminal surface",
+     "x": 28229,
+     "y": 28352,
+     "zoom": 1600
+    },
+    {
+     "id": "basal-layer",
+     "name": "Basal layer of the urothelium",
+     "x": 28161,
+     "y": 28082,
+     "zoom": 1600
     }
    ]
   },
   "prostate-young-40x-he-scan-2": {
-   "width": 8673,
-   "height": 4722,
+   "width": 86822,
+   "height": 54414,
    "labels": [
     {
      "id": "papillary-infoldings",
      "name": "Gland with papillary infoldings",
-     "x": 7406,
-     "y": 909,
-     "zoom": 700
+     "x": 71355,
+     "y": 17628,
+     "zoom": 14070
     },
     {
      "id": "gland-epithelium",
      "name": "Glandular epithelium (columnar)",
-     "x": 7829,
-     "y": 826,
-     "zoom": 350
+     "x": 76141,
+     "y": 12717,
+     "zoom": 2400
     },
     {
      "id": "secretion",
      "name": "Prostatic secretion in a gland lumen",
-     "x": 7631,
-     "y": 627,
-     "zoom": 350
+     "x": 75878,
+     "y": 11960,
+     "zoom": 2600
     },
     {
      "id": "fibromuscular-stroma",
      "name": "Fibromuscular stroma",
-     "x": 8015,
-     "y": 751,
-     "zoom": 700
+     "x": 83596,
+     "y": 14452,
+     "zoom": 14070
     },
     {
      "id": "glands",
      "name": "Tubuloalveolar glands",
-     "x": 7453,
-     "y": 1024,
-     "zoom": 2200
+     "x": 72300,
+     "y": 19939,
+     "zoom": 44220
     },
     {
      "id": "ducts",
      "name": "Prostatic ducts",
-     "x": 6640,
-     "y": 572,
-     "zoom": 1500
+     "x": 55958,
+     "y": 10854,
+     "zoom": 30150
     },
     {
      "id": "capsule",
      "name": "Fibromuscular capsule",
-     "x": 5887,
-     "y": 2379,
-     "zoom": 1800
+     "x": 40823,
+     "y": 47175,
+     "zoom": 36180
+    },
+    {
+     "id": "stroma-smooth-muscle",
+     "name": "Smooth muscle in the fibromuscular stroma",
+     "x": 74641,
+     "y": 12755,
+     "zoom": 2600
     }
    ]
   },
   "prostate-old-40x-scan-2": {
-   "width": 8673,
-   "height": 4722,
+   "width": 92385,
+   "height": 58525,
    "labels": [
     {
      "id": "corpora-amylacea",
      "name": "Corpus amylaceum (prostatic concretion)",
-     "x": 6311,
-     "y": 2055,
-     "zoom": 300
+     "x": 62933,
+     "y": 38974,
+     "zoom": 3500
     },
     {
      "id": "corpora-amylacea-2",
      "name": "Corpora amylacea (several)",
-     "x": 6214,
-     "y": 1703,
-     "zoom": 400
+     "x": 60983,
+     "y": 31899,
+     "zoom": 8040
     },
     {
      "id": "papillary-infoldings",
      "name": "Gland with papillary infoldings",
-     "x": 6522,
-     "y": 1864,
-     "zoom": 450
+     "x": 67174,
+     "y": 35135,
+     "zoom": 9045
     },
     {
      "id": "glands",
      "name": "Tubuloalveolar glands",
-     "x": 6657,
-     "y": 1740,
-     "zoom": 2000
+     "x": 69888,
+     "y": 32642,
+     "zoom": 40200
     },
     {
      "id": "periprostatic",
      "name": "Periprostatic connective tissue and vessels",
-     "x": 3733,
-     "y": 1172,
-     "zoom": 1500
+     "x": 11115,
+     "y": 21226,
+     "zoom": 30150
     },
     {
      "id": "fibromuscular-stroma",
      "name": "Fibromuscular stroma",
-     "x": 5124,
-     "y": 1229,
-     "zoom": 2000
+     "x": 39074,
+     "y": 22371,
+     "zoom": 40200
+    },
+    {
+     "id": "gland-epithelium",
+     "name": "Glandular epithelium (columnar)",
+     "x": 62576,
+     "y": 38368,
+     "zoom": 2500
+    },
+    {
+     "id": "stroma-smooth-muscle",
+     "name": "Smooth muscle in the fibromuscular stroma",
+     "x": 62576,
+     "y": 37609,
+     "zoom": 3000
     }
    ]
   },
   "penis-rabbit-40x-scan-2": {
-   "width": 8673,
-   "height": 4722,
+   "width": 52158,
+   "height": 38453,
    "labels": [
     {
      "id": "urethra",
      "name": "Urethral lumen",
-     "x": 3825,
-     "y": 1602,
-     "zoom": 700
+     "x": 37567,
+     "y": 21507,
+     "zoom": 14070
     },
     {
      "id": "urethral-epithelium",
      "name": "Urethral epithelium",
-     "x": 3684,
-     "y": 1529,
-     "zoom": 400
+     "x": 35074,
+     "y": 19755,
+     "zoom": 3500
     },
     {
      "id": "vascular-spaces",
      "name": "Blood-filled vascular spaces",
-     "x": 3961,
-     "y": 1415,
-     "zoom": 500
+     "x": 40301,
+     "y": 17748,
+     "zoom": 10050
     },
     {
      "id": "surface-epithelium",
      "name": "Stratified squamous surface epithelium",
-     "x": 4302,
-     "y": 1466,
-     "zoom": 400
+     "x": 47155,
+     "y": 18773,
+     "zoom": 8040
     },
     {
      "id": "connective-tissue",
      "name": "Dense connective tissue",
-     "x": 4004,
-     "y": 1287,
-     "zoom": 600
+     "x": 41165,
+     "y": 15176,
+     "zoom": 12060
+    },
+    {
+     "id": "urethral-lamina-propria",
+     "name": "Lamina propria under the urethral epithelium",
+     "x": 34433,
+     "y": 19570,
+     "zoom": 3500
+    },
+    {
+     "id": "lamina-propria-capillaries",
+     "name": "Capillaries in the lamina propria",
+     "x": 34770,
+     "y": 19324,
+     "zoom": 2500
     }
    ]
   }

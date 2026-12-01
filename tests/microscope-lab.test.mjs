@@ -191,3 +191,15 @@ test('a small section on a large slide is still framed',async()=>{
  const frame=tissueFrame(pixels,width,height);
  assert.ok(frame&&frame.width<.15&&frame.x>.35);
 });
+
+test('labels are recorded against the native 40x scans in catalog v4',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const doc=JSON.parse(readFileSync(new URL('../public/microscope-labels.json',import.meta.url),'utf8'));
+ // Sizes read from each scan's index. A replaced scan with stale labels fails here instead of
+ // silently showing no labels in the viewer.
+ const native={'purple-kidney-40x-scan-2':[62249,37890],'first-transitional-epi-in-minor-calyx-kidney-scan-2':[34661,54335],
+  'penis-rabbit-40x-scan-2':[52158,38453],'prostate-old-40x-scan-2':[92385,58525],'prostate-young-40x-he-scan-2':[86822,54414],
+  'urinary-vesicle-2-40x-scan-2':[73413,41679],'capillaries-of-kidney-40x-scan-2':[63625,38857],'ureter-40x-scan-3':[12333,12617]};
+ assert.deepEqual(Object.keys(doc.slides).sort(),Object.keys(native).sort());
+ for(const [id,[width,height]] of Object.entries(native))assert.deepEqual([doc.slides[id].width,doc.slides[id].height],[width,height],id);
+});
