@@ -96,7 +96,8 @@ test('hiding selected structures keeps independent hidden structures until resto
 
 test('complete model registers every specimen once and groups the combined structures',()=>{
  const layout=JSON.parse(readModel('complete.json'));
- assert.deepEqual(Object.keys(layout).sort(),[...Object.keys(labels).filter(id=>!atlas.isRenal(id)),'heart'].sort());
+ // The intercostal space is a stand-alone schematic in its own frame, so it stays out of the composite.
+ assert.deepEqual(Object.keys(layout).sort(),[...Object.keys(labels).filter(id=>!atlas.isRenal(id)&&id!=='intercostal-space'),'heart'].sort());
  const composite=[];
  for(const [key,placement] of Object.entries(layout)){
   assert.ok(placement.scale>0);
@@ -109,4 +110,33 @@ test('complete model registers every specimen once and groups the combined struc
  assert.equal(composite.filter(key=>key.endsWith('/trachea')||key.endsWith('/FMA7394')).length,1);
  assert.ok(composite.length>140);
  assert.ok(atlas.groupParts('complete',composite).every(([name])=>name!=='Other structures'));
+});
+
+const bounds=(id,name)=>{
+ const bytes=gunzipSync(readModel(id+'.glb.gz'));
+ const doc=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+ const node=doc.nodes.find(row=>row.name===name);
+ const accessor=doc.accessors[doc.meshes[node.mesh].primitives[0].attributes.POSITION];
+ return {min:accessor.min,max:accessor.max,mid:accessor.min.map((value,axis)=>(value+accessor.max[axis])/2)};
+};
+
+test('lecture models cover the mediastinal nerves, kidney relations and the intercostal bundle',()=>{
+ for(const part of ['heart','thymus','left-phrenic-nerve','right-phrenic-nerve','left-vagus-nerve','right-vagus-nerve',
+  'left-recurrent-laryngeal-nerve','right-recurrent-laryngeal-nerve','hemiazygos-vein','thoracic-duct'])assert.ok(labels.mediastinum[part],part);
+ assert.match(labels.mediastinum['right-phrenic-nerve'],/schematic/);
+ assert.match(labels.mediastinum['thoracic-duct'],/schematic/);
+ assert.ok(JSON.parse(readModel('complete.json')).mediastinum.omit.includes('heart'));
+ for(const part of ['left-gonadal-vein','right-gonadal-vein','left-suprarenal-vein','superior-mesenteric-artery'])assert.ok(labels['renal-vessels'][part],part);
+ for(const part of ['liver','duodenum','spleen','pancreas','stomach','right-psoas-major','left-twelfth-rib'])assert.ok(labels['renal-relations'][part],part);
+ // Atlas axes: +x patient left, +y superior, +z anterior.
+ assert.ok(bounds('renal-relations','spleen').mid[0]>0);
+ assert.ok(bounds('renal-relations','liver').mid[0]<bounds('renal-relations','spleen').mid[0]);
+ assert.ok(bounds('renal-vessels','inferior-vena-cava').mid[0]<bounds('renal-vessels','descending-aorta').mid[0]);
+ // Vein, artery, nerve from superior to inferior, with the safe path below the main bundle.
+ const [vein,artery,nerve,needle]=['posterior-intercostal-vein','posterior-intercostal-artery','intercostal-nerve','safe-needle-path'].map(part=>bounds('intercostal-space',part).mid[1]);
+ assert.ok(vein>artery&&artery>nerve&&nerve>needle);
+ assert.ok(bounds('intercostal-space','safe-needle-path').mid[1]>bounds('intercostal-space','rib-below').max[1]);
+ assert.match(atlas.page('intercostal-space'),/teaching schematic/);
+ assert.match(atlas.page('mediastinum'),/mediastinum-credits\.txt/);
+ for(const file of ['mediastinum-credits.txt','intercostal-space-credits.txt'])assert.ok(readModel(file).length>200);
 });

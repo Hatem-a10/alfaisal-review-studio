@@ -12,9 +12,7 @@ scaled the complete scenes, assigned illustrative colors, and converted them
 to GLB. The derivative meshes and their preview renders share the same license.
 
 Urinary tract source meshes: FJ3129–3130, FJ3144–3149.
-Vascular source meshes: FJ3145, FJ3147, FJ3427, FJ3441, FJ3659,
-FJ3476–3477, FJ3576–3577. The descending aorta is supplied as a continuous mesh.
-Only the main renal arterial and venous trunks are shown.
+Vascular source meshes: see "Renal vessels" below.
 
 The organ surfaces show exterior relationships. They do not depict the
 internal collecting system, renal fascia or sex-specific variants.
@@ -37,6 +35,17 @@ Additional REN 123 models
 - Kidney section: original Review Studio schematic based on the REN 123 kidney
   deck (pp. 19–22). The illustration uses selected pyramids and calyces to show
   the connections. It is not a patient scan, and the geometry is not to scale.
+
+- Renal vessels (rebuilt 2026-12): FJ3145, FJ3147, FJ3129–3130, FJ3144, FJ3146, FJ3421,
+  FJ3427, FJ3441–3442, FJ3464–3465, FJ3476–3478, FJ3480, FJ3532–3533, FJ3565–3566,
+  FJ3576–3578, FJ3580, FJ3617–3618 and FJ3644. The aorta and gonadal vessels are cut
+  cleanly to the abdominal region. Gonadal vessels follow the male source body.
+- Kidney relations: FJ3145, FJ3147, FJ3129–3130, liver FJ1858, FJ2409 and FJ2816–2824,
+  gallbladder FJ2817, stomach FJ2564, spleen FJ2561, pancreas FJ2629, duodenum FJ2573,
+  colon FJ2566, FJ2567 and FJ2572, diaphragm FJ3131, psoas FJ1431/1431M, twelfth ribs
+  FJ3227 and FJ3332, aorta FJ3427 and inferior vena cava FJ3441 and FJ3659. Quadratus
+  lumborum, transversus abdominis, the renal fascia and the jejunal loops are not in the
+  source set and are not shown. Dense surfaces were simplified.
 
 The additional BodyParts3D model and preview derivatives share the license above.
 Meshes were assembled in the source coordinate system. Some dense surfaces were

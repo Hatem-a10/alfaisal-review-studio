@@ -84,3 +84,11 @@ Source units are centimetres with Y up, +Z anterior and the patient's left at +X
 bun run prepare:model   # downloads missing FBX files into .asset-cache/fbx, verifies, carves the maxillary sinus, writes the GLB and manifest
 bun run verify:model    # checks the GLB hash, structure IDs, source objects and geometry
 ```
+
+## Review Studio surface cleanup (2026-12)
+
+`scripts/build-lecture-models.py nose` rewrites two dense surfaces in the shipped GLB.
+The illustrative maxillary sinus surface is welded, smoothed with Taubin smoothing and simplified to
+about 9,000 triangles so the voxel staircase no longer shows. The olfactory nerve surface is simplified
+to about 12,000 triangles. All other meshes, names, materials and coordinates are unchanged, so the
+complete composite stays aligned. The adapted surfaces remain under the licence above.

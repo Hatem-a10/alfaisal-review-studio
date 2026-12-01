@@ -6,7 +6,8 @@ const AnatomyAtlas=(()=>{
   heart:['Heart & coronary circulation','Cardiovascular','Chambers, valves, coronary vessels and practical labeling.','A4 A5 A6','#9c5363'],
   ribcage:['Ribs & thoracic cage','Thoracic wall','Compare ribs, costal cartilage, intercostal layers and individual C1–C7 and T1–T12 vertebrae.','A2 A8 A15','#927250'],
   diaphragm:['Diaphragm','Thoracic wall','Compare the domes and trace the aorta, esophagus and inferior vena cava.','A15 A20','#9a5664'],
-  mediastinum:['Mediastinum & great vessels','Cardiovascular','Trace the aortic arch and its branches alongside the great veins, trachea and esophagus.','A11 A14','#6669a2'],
+  mediastinum:['Mediastinum, nerves & great vessels','Cardiovascular','Trace the phrenic, vagus and recurrent laryngeal nerves past the heart, aortic arch, azygos system, thoracic duct, trachea and esophagus.','A11 A14','#6669a2'],
+  'intercostal-space':['Intercostal space & safe needle path','Thoracic wall','Peel back the three intercostal layers, find the vein, artery and nerve under the rib above, then follow the safe needle path. This model is schematic.','A2 A8 A15','#a0674f'],
   nose:['Nasal cavity & sinuses','Upper airway','Locate the nasal septum, conchae and paranasal sinuses.','A12 A13','#957344'],
   pharynx:['Pharynx','Upper airway','Explore the constrictors, soft palate muscles and their neighbors.','A12','#8c5d88'],
   larynx:['Larynx & vocal folds','Upper airway','Identify the laryngeal cartilages, vocal ligaments and intrinsic muscles.','A12 A13','#497b79'],
@@ -16,7 +17,8 @@ const AnatomyAtlas=(()=>{
  const renalModels={
   'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the cut surface to trace the cortex, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
-  'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Compare renal arteries and veins against the aorta and inferior vena cava.','A1 A3 A4','#695d94'],
+  'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
+  'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
   'renal-nephron':['Nephron & collecting duct','Renal histology','Follow filtrate from the glomerular capsule through the nephron into the collecting duct.','A5 A6','#457e78'],
   'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine, ribs, psoas major and iliacus.','A1 A2 A3','#a05c71'],
   'renal-lumbar-spine':['Lumbar vertebrae & landmarks','Skeletal anatomy','Compare lumbar levels and find the twelfth ribs and sacrum used to orient practical specimens.','A1 A2 A3','#947056'],
@@ -24,6 +26,8 @@ const AnatomyAtlas=(()=>{
   'renal-iliac-bed':['Iliac vessels & renal graft bed','Clinical anatomy','Trace the iliac branches and locate the iliac fossa on a native pelvis.','A1 A4','#596a9a'],
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
+ // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -35,7 +39,10 @@ const AnatomyAtlas=(()=>{
    'External intercostals':/^external/,'Internal intercostals':/^internal/,'Innermost intercostals':/^innermost/},
   diaphragm:{'Diaphragm':/hemidiaphragm/,'Structures crossing the diaphragm':/esophagus|vena-cava|aorta/,
    'Thoracic organs':/heart|lung/,'Abdominal organs':/liver|stomach|spleen/,'Psoas muscles':/psoas/},
-  mediastinum:{'Arteries':/aort|artery|pulmonary-trunk/,'Veins':/vein|vena-cava/,'Airway':/trachea/,'Esophagus':/esophagus/},
+  mediastinum:{'Heart & thymus':/^heart$|thymus/,'Nerves':/nerve/,'Arteries':/aort|arter|pulmonary-trunk/,'Veins':/vein|vena-cava/,
+   'Thoracic duct':/thoracic-duct/,'Airway':/trachea/,'Esophagus':/esophagus/},
+  'intercostal-space':{'Ribs':/^rib-/,'External intercostal':/^external/,'Internal intercostal':/^internal/,'Innermost intercostal':/^innermost/,
+   'Neurovascular bundle':/intercostal-(vein|artery|nerve)$|collateral|cutaneous/,'Pleura & needle path':/pleura|needle/},
   nose:{'Paranasal sinuses':/sinus|ethmoid-cells/,'Nasal cavity & conchae':/nasal-cavity|conchae|nasopharynx/,
    'Cartilages & septum':/cartilage|vomer/,'Bones':/bone|maxillae|^ethmoid$/,'Nerves & pituitary':/nerves|pituitary/},
   pharynx:{'Constrictors & raphe':/constrictor|raphe/,'Longitudinal muscles':/pharyngeus/,
@@ -49,7 +56,10 @@ const AnatomyAtlas=(()=>{
    'Left lower lobe segments':/^FMA73(76|78|79|80)$/,'Trachea & bronchial trees':/^FMA(7394|26661|26662)$/},
  };
  layers['renal-urinary']={Kidneys:/-kidney$/, 'Ureters & bladder':/ureter|bladder|urethra/, 'Adrenal glands':/adrenal/};
- layers['renal-vessels']={Kidneys:/-kidney$/, Arteries:/artery|aorta/, Veins:/vein|vena-cava/};
+ layers['renal-vessels']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, Arteries:/artery|aorta|celiac/, Veins:/vein|vena-cava/, Ureters:/ureter/};
+ layers['renal-relations']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, 'Liver & gallbladder':/liver|gallbladder/,
+  'Stomach, spleen & pancreas':/stomach|spleen|pancreas/, 'Duodenum & colon':/duodenum|colon/,
+  'Posterior wall':/diaphragm|psoas|rib/, 'Great vessels':/aorta|vena-cava/};
  layers['renal-nephron']={'Renal corpuscle':/^glomerular/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, Bones:/rib|vertebra/};
@@ -68,7 +78,6 @@ const AnatomyAtlas=(()=>{
   'left-kidney':'Find the medial hilum, then compare its level with the right kidney.',
   'right-ureter':'Trace the ureter from the kidney down to the bladder.',
   'left-ureter':'Trace the ureter from the kidney down to the bladder.',
-  'left-renal-vein':'The left renal vein crosses anterior to the aorta to reach the inferior vena cava.',
   'right-renal-artery':'Trace it posterior to the inferior vena cava toward the right kidney.',
   'glomerular-capsule':'Filtrate enters the capsular space and then the proximal tubule.',
   'ascending-limb':'Follow the ascending limb back toward the cortex.',
@@ -86,6 +95,26 @@ const AnatomyAtlas=(()=>{
   'descending-aorta':'The aortic hiatus is classically at T12, posterior to the diaphragm.',
   'arch-of-aorta':'Follow the arch branches in order: brachiocephalic trunk, left common carotid, then left subclavian.',
   'azygos-vein':'Its arch passes over the right lung root before joining the superior vena cava.',
+  'right-phrenic-nerve':'Schematic course. It descends on the right brachiocephalic vein, superior vena cava and right atrium, anterior to the lung root, to the caval opening.',
+  'left-phrenic-nerve':'It crosses the aortic arch anterior to the vagus nerve and descends over the pericardium of the left ventricle, anterior to the lung root.',
+  'right-vagus-nerve':'It descends posterior to the right lung root and gives the right recurrent laryngeal nerve around the subclavian artery.',
+  'left-vagus-nerve':'It crosses the aortic arch and passes posterior to the left lung root. Its recurrent branch hooks under the arch.',
+  'left-recurrent-laryngeal-nerve':'It hooks under the aortic arch beside the ligamentum arteriosum, then ascends in the tracheo-esophageal groove.',
+  'right-recurrent-laryngeal-nerve':'It hooks under the right subclavian artery and ascends beside the trachea.',
+  'thoracic-duct':'Schematic course. It enters through the aortic hiatus between the aorta and azygos vein, crosses to the left near T4–T5, then drains near the left jugulo-subclavian junction.',
+  'hemiazygos-vein':'It crosses behind the aorta, usually near T8–T9, to join the azygos vein.',
+  'posterior-intercostal-vein':'Vein, artery, nerve from superior to inferior: the vein lies highest in the costal groove.',
+  'intercostal-nerve':'The nerve lies lowest in the bundle and is the least protected by the costal groove.',
+  'safe-needle-path':'Pass the needle just above the upper border of the rib below to avoid the main neurovascular bundle.',
+  'collateral-vessels':'Collateral branches run along the upper border of the rib below, so stay close to the rib without hugging it.',
+  'left-renal-vein':'The left renal vein crosses anterior to the aorta, under the superior mesenteric artery, to reach the inferior vena cava. It receives the left gonadal and suprarenal veins.',
+  'right-gonadal-vein':'The right gonadal vein drains directly into the inferior vena cava.',
+  'left-gonadal-vein':'The left gonadal vein drains into the left renal vein.',
+  'superior-mesenteric-artery':'The left renal vein passes in the angle between this artery and the aorta.',
+  duodenum:'The second part of the duodenum lies anterior to the right kidney hilum.',
+  spleen:'The spleen relates to the upper lateral part of the left kidney.',
+  'right-twelfth-rib':'The twelfth rib crosses the posterior surface of the right kidney.',
+  'left-twelfth-rib':'The left kidney sits higher, so the eleventh and twelfth ribs both cross its posterior surface.',
   'inferior-conchae':'The inferior conchae are separate bones. The nasolacrimal duct drains into the inferior meatus.',
   'maxillary-sinuses':'The maxillary sinus drains to the middle meatus. Its opening is high on the medial wall.',
   'sphenoid-sinus':'The sphenoid sinus opens into the sphenoethmoidal recess.',
@@ -131,7 +160,7 @@ const AnatomyAtlas=(()=>{
   return intro((course==='REN'?'REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${id==='complete'?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
-    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=3" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=4" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">↗</span></span></span>
    </button>`).join('')+'</section>';
@@ -168,8 +197,9 @@ const AnatomyAtlas=(()=>{
  }
  function page(id){
   const [title,group,note,lessons,,shared]=models[id];
-  const asset=shared||id, official=['ribcage','mediastinum'].includes(asset);
-  const credit=['renal-nephron','renal-kidney-section'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
+  const asset=shared||id, official=asset==='ribcage';
+  const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
+   asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
    isRenal(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
@@ -207,8 +237,8 @@ const AnatomyAtlas=(()=>{
       ${id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
-      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a> ·
-      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}</details>
+      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
+      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>
     </aside>
    </div>`;
  }
@@ -218,7 +248,7 @@ const AnatomyAtlas=(()=>{
   const signal=request.signal, asset=models[id][5]||id;
   const status=get('atlasStatus'), list=get('atlasParts'), label=get('atlasSelected');
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
-  const defaultView=id==='diaphragm'?'superior':id==='pharynx'?'posterior':'anterior';
+  const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
   const activity=get('atlasActivity');
   const quizModes=[...shell.querySelectorAll('[data-atlas-mode]')];
   const orderedIds=()=>Object.keys(labels);
@@ -391,13 +421,13 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse]=await Promise.all([
-     fetch(root+'structures.json?v=5',{signal}),loadViewer(),
-     id==='complete'?fetch(root+'complete.json?v=1',{signal}):null
+     fetch(root+'structures.json?v=6',{signal}),loadViewer(),
+     id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');
     const all=await response.json();
     let components;
-    const modelURL=key=>key==='heart'?'/api/study-assets/heart-advanced-v1':root+key+'.glb.gz'+(key==='ribcage'?'?v=3':'');
+    const modelURL=key=>key==='heart'?'/api/study-assets/heart-advanced-v1':root+key+'.glb.gz'+(modelVersions[key]?'?v='+modelVersions[key]:'');
     if(layoutResponse){
      if(!layoutResponse.ok)throw Error('The complete model layout could not be loaded.');
      const layout=await layoutResponse.json();
