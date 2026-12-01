@@ -27,7 +27,7 @@ const AnatomyAtlas=(()=>{
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -59,7 +59,7 @@ const AnatomyAtlas=(()=>{
  layers['renal-vessels']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, Arteries:/artery|aorta|celiac/, Veins:/vein|vena-cava/, Ureters:/ureter/};
  layers['renal-relations']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, 'Liver & gallbladder':/liver|gallbladder/,
   'Stomach, spleen & pancreas':/stomach|spleen|pancreas/, 'Duodenum & colon':/duodenum|colon/,
-  'Posterior wall':/diaphragm|psoas|rib/, 'Great vessels':/aorta|vena-cava/};
+  'Psoas, ribs & vertebrae':/psoas|rib|vertebra/, 'Great vessels':/aorta|vena-cava/, Diaphragm:/diaphragm/};
  layers['renal-nephron']={'Renal corpuscle':/^glomerular/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, Bones:/rib|vertebra/};
@@ -139,7 +139,7 @@ const AnatomyAtlas=(()=>{
   'Nasal cavity & sinuses':/^nose\//,Pharynx:/^pharynx\//,Larynx:/^larynx\//,
  };
  const defaultLayer=(id,name)=>id==='complete'?name!=='Intercostal muscles':
-  id==='renal-lower-tract'?name!=='Bony pelvis':id!=='ribcage'||!name.endsWith('intercostals');
+  id==='renal-lower-tract'?name!=='Bony pelvis':id==='renal-relations'?name!=='Diaphragm':id!=='ribcage'||!name.endsWith('intercostals');
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
   const groups=Object.entries(id==='complete'?completeLayers:layers[id]).map(([name,match])=>[name,ids.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
@@ -160,7 +160,7 @@ const AnatomyAtlas=(()=>{
   return intro((course==='REN'?'REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${id==='complete'?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
-    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=4" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=5" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">↗</span></span></span>
    </button>`).join('')+'</section>';
@@ -421,7 +421,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse]=await Promise.all([
-     fetch(root+'structures.json?v=6',{signal}),loadViewer(),
+     fetch(root+'structures.json?v=7',{signal}),loadViewer(),
      id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');

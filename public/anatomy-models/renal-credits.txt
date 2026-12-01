@@ -43,9 +43,10 @@ Additional REN 123 models
 - Kidney relations: FJ3145, FJ3147, FJ3129–3130, liver FJ1858, FJ2409 and FJ2816–2824,
   gallbladder FJ2817, stomach FJ2564, spleen FJ2561, pancreas FJ2629, duodenum FJ2573,
   colon FJ2566, FJ2567 and FJ2572, diaphragm FJ3131, psoas FJ1431/1431M, twelfth ribs
-  FJ3227 and FJ3332, aorta FJ3427 and inferior vena cava FJ3441 and FJ3659. Quadratus
+  FJ3227 and FJ3332, L1–L3 vertebrae FJ3157, FJ3159 and FJ3162, aorta FJ3427 and inferior vena cava FJ3441 and FJ3659. Quadratus
   lumborum, transversus abdominis, the renal fascia and the jejunal loops are not in the
-  source set and are not shown. Dense surfaces were simplified.
+  source set and are not shown. The diaphragm layer starts hidden so the kidneys stay
+  visible from behind. Dense surfaces were simplified.
 
 The additional BodyParts3D model and preview derivatives share the license above.
 Meshes were assembled in the source coordinate system. Some dense surfaces were
