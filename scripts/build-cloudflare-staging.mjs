@@ -24,7 +24,7 @@ if(!production && (cfg.name!=='review-studio-staging-20261117'||cfg.vars.REVIEW_
 if (production && (cfg.name !== 'review-studio-production' ||
     cfg.vars.REVIEW_STUDIO_DEPLOYMENT !== 'production' || cfg.vars.REVIEW_STUDIO_AUTH_PROVIDER !== 'clerk' ||
     cfg.vars.REVIEW_STUDIO_ACCESS !== 'restricted' || cfg.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' ||
-    cfg.workers_dev !== false || cfg.preview_urls !== false || cfg.routes?.length ||
+    cfg.workers_dev !== false || cfg.preview_urls !== false || cfg.routes?.length || cfg.services?.length ||
     cfg.d1_databases.length !== 1 || cfg.d1_databases[0].database_name !== 'review-studio-production' ||
     cfg.d1_databases[0].database_id !== '00000000-0000-4000-8000-000000000000' ||
     cfg.r2_buckets.length !== 1 || cfg.r2_buckets[0].bucket_name !== 'review-studio-production')) {
@@ -42,5 +42,8 @@ if(built.vars.REVIEW_STUDIO_DEPLOYMENT!==environment||built.name!==cfg.name||bui
 if (production && (built.vars.REVIEW_STUDIO_ACCESS !== 'restricted' || built.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' || built.workers_dev !== false || built.preview_urls !== false || built.routes?.length)) {
  throw Error('Production candidate unexpectedly exposes routes');
 }
+const courseService=built.services?.find(service=>service.binding==='PUBLISHED_COURSE_FILES');
+if(!production&&courseService?.service!=='review-studio-published-course-files')throw Error('Staging course reader binding was lost during build');
+if(production&&built.services?.length)throw Error('Production unexpectedly contains a service binding');
 if(!production&&built.placement?.mode!=='smart')throw Error('Staging Smart Placement was lost during build');
 console.log('Cloudflare '+environment+' build complete.');

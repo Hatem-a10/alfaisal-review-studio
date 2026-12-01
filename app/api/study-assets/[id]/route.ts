@@ -1,5 +1,6 @@
 import {readBounded,RequestTooLarge} from '../../../../lib/bounded-request';
 import {env} from 'cloudflare:workers';
+import {courseStorage} from '../../../../lib/published-course-reader.mjs';
 import {STUDY_ASSETS} from '../../../../lib/study-asset-registry';
 export const dynamic='force-dynamic';
 const byId=new Map<string,(typeof STUDY_ASSETS)[number]>();
@@ -24,7 +25,8 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string}>}
    status=206;
   }
   const rangeOptions=status===206?{range:{offset:start,length:end-start+1}}:undefined;
-  let obj=await env.BUCKET.get(key,rangeOptions);
+  const bucket=courseStorage(env.BUCKET,env.REVIEW_STUDIO_DEPLOYMENT==='staging'?env.PUBLISHED_COURSE_FILES:undefined);
+  let obj=await bucket.get(key,rangeOptions);
   if(!obj&&asset.id==='heart-v1'){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
    try{

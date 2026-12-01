@@ -18,7 +18,7 @@ const secret=randomBytes(32).toString('hex'),password=randomBytes(16).toString('
 const hash='pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+pbkdf2Sync(password,salt,100000,32,'sha256').toString('hex');
 const accounts=['one','two'].map(n=>({id:'staging-'+n,email:n+'@example.test',name:'Synthetic '+n,passwordHash:hash}));
 const cfg={...base,name:'review-studio-browser-fixture',workers_dev:false,preview_urls:false,routes:[],vars:{REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_STAGING_SESSION_SECRET:secret,REVIEW_STUDIO_STAGING_ACCOUNTS:JSON.stringify(accounts)},d1_databases:[{binding:'DB',database_name:'browser-synthetic',database_id:randomUUID()}],r2_buckets:[{binding:'BUCKET',bucket_name:'browser-synthetic'}]};
-delete cfg.account_id;delete cfg.observability;writeFileSync(config,JSON.stringify(cfg),{mode:0o600});
+delete cfg.account_id;delete cfg.observability;delete cfg.services;writeFileSync(config,JSON.stringify(cfg),{mode:0o600});
 const wrangler=resolve('node_modules/wrangler/bin/wrangler.js'),origin='https://localhost:8787',local=['--config',config,'--local','--persist-to',temp];
 let server;
 try{

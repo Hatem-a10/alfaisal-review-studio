@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {performance} from 'node:perf_hooks';
+import {courseStorage} from '../lib/published-course-reader.mjs';
 const paths=["app/api/progress/route.ts","app/api/study-assets/[id]/route.ts","lib/publisher-packs.ts","app/api/study-assets/route.ts"];
 const sources=paths.map(path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 // Frozen relevant source sections from staging blobs 867bb6875103f2d05fc617206d42ff1328074d42, 23cee29ebed498f2e57159cc19ab609efe0942ad, 49289320a052b4fa1dcb8fabe5e292313d80447e, 547c526a7cba254f5d5a2be66bb9d616f37f996b.
@@ -10,7 +11,7 @@ const baselines=["const json=(body:unknown,status=200)=>Response.json(body,{stat
 function load(i,env,assets=[],old=false){
  const code=ts.transpileModule(old?baselines[i]:sources[i],{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const m={exports:{}};
- new Function('require','module','exports','env','STUDY_ASSETS',code)(n=>n==='cloudflare:workers'?{env}:n.includes('study-asset-registry')?{STUDY_ASSETS:assets}:n.includes('publisher-packs-manifest')?{PUBLISHER_PACKS:assets}:n.includes('course-registry')?{lectureCourses:new Map()}:n.includes('progress-delta')?{ProgressDelta:{}}:{},m,m.exports,env,assets);
+ new Function('require','module','exports','env','STUDY_ASSETS',code)(n=>n==='cloudflare:workers'?{env}:n.includes('study-asset-registry')?{STUDY_ASSETS:assets}:n.includes('publisher-packs-manifest')?{PUBLISHER_PACKS:assets}:n.includes('course-registry')?{lectureCourses:new Map()}:n.includes('progress-delta')?{ProgressDelta:{}}:n.includes('published-course-reader')?{courseStorage}:{},m,m.exports,env,assets);
  return m.exports;
 }
 const origin='https://synthetic.example',auth={'oai-authenticated-user-id':'synthetic-student'};

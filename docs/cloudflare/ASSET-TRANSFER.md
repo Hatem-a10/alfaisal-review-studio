@@ -30,3 +30,9 @@ For a future authorized transfer, pass `--prepare-root` with a new directory und
 4. Record bucket identity, manifest commit, counts, sizes, mismatches and representative end-to-end downloads. The source verification supports this transfer. The destination is pending provisioning and readback.
 
 Use the asset run independently from routine application releases and database schema changes.
+
+## Shared reads in staging
+
+Staging can read approved immutable course and legacy study objects through the internal `review-studio-published-course-files` Worker. The helper has no public routes and its only object operations are reads of manifest-listed hashes. Its catalog inventory is restricted to the same hashes. The staging bucket takes precedence so new and revised assets can still be tested in isolation. Staging D1, personal uploads, progress, and backup storage remain separate.
+
+Deploy the reader from the reviewed repository source before deploying staging with its service binding. Verify an authenticated full read and byte-range read against staging with a missing local copy, and verify blocked anonymous requests. Keep production bindings independent. Before pruning an identical staging copy, verify the exact production object, preserve a recovery source, and confirm the older staging deployments that require a local copy can be restored.
