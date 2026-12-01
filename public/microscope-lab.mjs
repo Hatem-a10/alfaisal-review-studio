@@ -81,11 +81,21 @@ function renderer(){
 // Frame the stained tissue. Bare glass, black margins and grey slide edges have almost no colour,
 // and isolated specks are ignored.
 export function tissueFrame(pixels,width,height){
- const rows=new Uint16Array(height),columns=new Uint16Array(width);
+ const rows=new Uint16Array(height),columns=new Uint16Array(width),stained=new Uint8Array(width*height);
+ for(let i=0;i<width*height;i++){
+  const j=4*i,high=Math.max(pixels[j],pixels[j+1],pixels[j+2]);
+  stained[i]=pixels[j+3]>=128&&high>=44&&high-Math.min(pixels[j],pixels[j+1],pixels[j+2])>=24?1:0;
+ }
+ // Coverslip outlines and slide edges can show a thin coloured fringe; an erosion removes such lines.
+ const r=Math.max(1,Math.round(Math.max(width,height)/700));
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const i=4*(y*width+x),high=Math.max(pixels[i],pixels[i+1],pixels[i+2]);
-  if(pixels[i+3]<128||high<44||high-Math.min(pixels[i],pixels[i+1],pixels[i+2])<24)continue;
-  rows[y]++;columns[x]++;
+  if(!stained[y*width+x])continue;
+  let solid=true;
+  for(let dy=-r;dy<=r&&solid;dy++)for(let dx=-r;dx<=r;dx++){
+   const xx=x+dx,yy=y+dy;
+   if(xx<0||yy<0||xx>=width||yy>=height||!stained[yy*width+xx]){solid=false;break}
+  }
+  if(solid){rows[y]++;columns[x]++}
  }
  const span=(counts,cross)=>{
   const threshold=Math.max(2,Math.ceil(cross*.025)),start=counts.findIndex(n=>n>=threshold),end=counts.findLastIndex(n=>n>=threshold)+1;
@@ -249,6 +259,25 @@ export function cleanLabel(pixels,background){
  return pixels;
 }
 
+// After cleaning, remove ink that touches the photo edge: the sticker outline, the slide edge and the
+// curved shadows at the photo border. Printed text inside the label is not connected to the edge.
+export function stripEdgeInk(pixels,width,height){
+ const seen=new Uint8Array(width*height),queue=[];
+ const dark=i=>.3*pixels[4*i]+.59*pixels[4*i+1]+.11*pixels[4*i+2]<225;
+ const push=i=>{if(!seen[i]&&dark(i)){seen[i]=1;queue.push(i)}};
+ for(let x=0;x<width;x++){push(x);push((height-1)*width+x)}
+ for(let y=0;y<height;y++){push(y*width);push(y*width+width-1)}
+ while(queue.length){
+  const i=queue.pop(),x=i%width,y=(i-x)/width;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const xx=x+dx,yy=y+dy;
+   if(xx>=0&&yy>=0&&xx<width&&yy<height)push(yy*width+xx);
+  }
+ }
+ for(let i=0;i<seen.length;i++)if(seen[i])pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=255;
+ return pixels;
+}
+
 const isLabelScan=slide=>/-scan-1$/i.test(slide.id)||/\bScan\s+1\s*$/i.test(slide.name);
 export function microscopeCards(group){
  const specimens=new Map();
@@ -277,7 +306,7 @@ export function microscopeCards(group){
 }
 
 const coverCache=new Map();
-async function coverFor(scans,title){
+async function coverFor(scans,title,detail){
  const key=scans[0].sourceSlide||scans[0].id;
  if(coverCache.has(key))return coverCache.get(key);
  const result=(async()=>{
@@ -299,16 +328,24 @@ async function coverFor(scans,title){
    const b=blur.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(labelImage,0,0,blur.width,blur.height);
    const wide=document.createElement('canvas');wide.width=labelImage.width;wide.height=labelImage.height;
    const w=wide.getContext('2d',{willReadFrequently:true});w.imageSmoothingQuality='high';w.drawImage(blur,0,0,wide.width,wide.height);
-   cleanLabel(data.data,w.getImageData(0,0,wide.width,wide.height).data);c.putImageData(data,0,0);
+   cleanLabel(data.data,w.getImageData(0,0,wide.width,wide.height).data);
+   stripEdgeInk(data.data,labelImage.width,labelImage.height);c.putImageData(data,0,0);
    fit(labelImage,panel.x,panel.y,panel.w,panel.h);
   }else{
-   context.strokeStyle='#cfd3da';context.lineWidth=2;context.strokeRect(panel.x+18,panel.y+40,panel.w-36,panel.h-80);
-   context.fillStyle='#111827';context.textBaseline='top';
-   const words=String(title||'').split(/\s+/),lines=[];let line='';
-   context.font='600 34px system-ui,-apple-system,Segoe UI,sans-serif';
-   for(const word of words){const next=line?line+' '+word:word;if(context.measureText(next).width>panel.w-76&&line){lines.push(line);line=word}else line=next}
-   if(line)lines.push(line);
-   lines.slice(0,4).forEach((text,i)=>context.fillText(text,panel.x+38,panel.y+62+i*42));
+   // Typeset in the manner of the printed labels: centred dark print on white.
+   const wrap=(text,font,max)=>{context.font=font;const lines=[];let line='';
+    for(const word of String(text||'').split(/\s+/).filter(Boolean)){const next=line?line+' '+word:word;if(context.measureText(next).width>max&&line){lines.push(line);line=word}else line=next}
+    if(line)lines.push(line);return lines};
+   const heading=wrap(title,'500 38px system-ui,-apple-system,Segoe UI,sans-serif',panel.w-40).slice(0,3);
+   const small=wrap(detail,'400 26px system-ui,-apple-system,Segoe UI,sans-serif',panel.w-40).slice(0,2);
+   const height=heading.length*46+(small.length?14+small.length*34:0);
+   let y=panel.y+(panel.h-height)/2;
+   context.textAlign='center';context.textBaseline='top';context.fillStyle='#1f2a44';
+   context.font='500 38px system-ui,-apple-system,Segoe UI,sans-serif';
+   for(const text of heading){context.fillText(text,panel.x+panel.w/2,y);y+=46}
+   y+=14;context.fillStyle='#4b5563';context.font='400 26px system-ui,-apple-system,Segoe UI,sans-serif';
+   for(const text of small){context.fillText(text,panel.x+panel.w/2,y);y+=34}
+   context.textAlign='start';
   }
   context.fillStyle='#e5e7eb';context.fillRect(H,24,2,H-48);
   // Right panel: the tissue with black margins removed, glass balanced to white and cropped to the stain.
@@ -493,7 +530,7 @@ export function mount(host){
     const scans=specimens.get(image.dataset.cover);
     if(!scans||image.dataset.drawn)return;
     image.dataset.drawn='1';
-    coverFor(scans,scans[0].specimen||scans[0].name).then(url=>{
+    coverFor(scans,scans[0].specimen||scans[0].name,scans[0].name.replace(/ · Scan \d+$/,'')).then(url=>{
      if(controller.signal.aborted)return;
      if(url)image.src=url;else if(image.dataset.fallback)image.src=image.dataset.fallback;
     });

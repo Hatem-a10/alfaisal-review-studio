@@ -133,8 +133,8 @@ test('tissue framing ignores bare glass and grey slide edges',async()=>{
  for(let x=0;x<width;x++)pixels.set([40,40,40,255],4*(10*width+x));
  for(let y=40;y<60;y++)for(let x=40;x<70;x++)pixels.set([190,120,200,255],4*(y*width+x));
  const frame=tissueFrame(pixels,width,height);
- assert.ok(frame.x>.35&&frame.x<.4&&frame.x+frame.width<.75);
- assert.ok(frame.y>.35&&frame.y<.4&&frame.y+frame.height<.65);
+ assert.ok(frame.x>.35&&frame.x<=.42&&frame.x+frame.width<.75);
+ assert.ok(frame.y>.35&&frame.y<=.42&&frame.y+frame.height<.65);
 });
 
 test('white balance turns yellow-grey glass white and keeps stain proportions',async()=>{
@@ -158,4 +158,25 @@ test('label cleaning removes the paper cast and shadow but keeps the print dark'
  assert.ok(pixels[4]>245&&pixels[6]>245);
  assert.ok(Math.max(pixels[8],pixels[9],pixels[10])<40);
  assert.ok(Math.abs(pixels[8]-pixels[10])<10);
+});
+
+test('edge ink is removed from label photos but printed text stays',async()=>{
+ const {stripEdgeInk}=await import('../public/microscope-lab.mjs');
+ const width=40,height=30,pixels=new Uint8ClampedArray(width*height*4).fill(255);
+ const ink=(x,y)=>pixels.set([20,20,20,255],4*(y*width+x));
+ for(let y=0;y<height;y++)ink(2,y);ink(1,5);ink(0,5);                // sticker outline reaching the edge
+ for(let x=15;x<25;x++)ink(x,15);                                   // a printed stroke
+ stripEdgeInk(pixels,width,height);
+ assert.equal(pixels[4*(10*width+2)],255);
+ assert.equal(pixels[4*(15*width+20)],20);
+});
+
+test('tissue framing skips thin coloured coverslip outlines',async()=>{
+ const {tissueFrame}=await import('../public/microscope-lab.mjs');
+ const width=200,height=100,pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++)pixels.set([235,235,235,255],4*i);
+ for(let x=10;x<190;x++)pixels.set([200,150,230,255],4*(5*width+x));  // fringe line along the top
+ for(let y=40;y<70;y++)for(let x=80;x<120;x++)pixels.set([190,120,200,255],4*(y*width+x));
+ const frame=tissueFrame(pixels,width,height);
+ assert.ok(frame.y>.3,'frame starts at the tissue, not the outline');
 });
