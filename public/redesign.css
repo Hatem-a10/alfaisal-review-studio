@@ -556,6 +556,8 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-editor p{margin:0}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-editor form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-stage .navigator{background:#fff!important}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected{z-index:2}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-library h3{margin:.9rem 0 .45rem}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));gap:10px}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card{min-width:0;overflow:hidden;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-surface)}
