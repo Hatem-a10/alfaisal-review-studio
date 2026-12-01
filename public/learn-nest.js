@@ -17,7 +17,13 @@
   Lectures:{hue:250,icon:svg('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-4a3 3 0 0 0-3 3M13 18a4 4 0 0 1 4-1h3V4"/>')}
  };
  const ORDER=Object.keys(SUBJECTS);
- let mode='browse',course=null,subject=null,browseIntent=false,todayMode=false;
+ // Owner's choice (2026-12-01): no TBL card for now.
+ const HIDDEN=new Set(['Team-based learning']);
+ const OSPE_ICON=svg('<path d="M7 3h5v8H7zM9 11v3M15 7a7 7 0 0 1 0 14H4m0-7h9"/>');
+ // OSPE sits with the subjects for courses that have one (not MOL).
+ const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
+ function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practical exam stations and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
+ let mode='browse',course=null,subject=null,browseIntent=false,todayMode=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const items=()=>(DATA.items||[]).filter(visible);
  function courses(){
@@ -45,7 +51,7 @@
  const meta=name=>SUBJECTS[name]||SUBJECTS.Lectures;
  function subjects(c){
   const groups=new Map();
-  for(const x of items().filter(x=>x.course===c)){const s=subjectOf(x);if(!groups.has(s))groups.set(s,[]);groups.get(s).push(x)}
+  for(const x of items().filter(x=>x.course===c)){const s=subjectOf(x);if(HIDDEN.has(s))continue;if(!groups.has(s))groups.set(s,[]);groups.get(s).push(x)}
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
@@ -80,7 +86,7 @@
   if(!c)return '<section class="ln-browser"><p class="muted">No lectures are available yet.</p></section>';
   const map=lookup(),list=subjects(c);
   return '<section class="ln-browser" data-ln-where="'+where+'"><div class="ln-band"><h2>'+(where==='home'?'Learn':esc(COURSE_TITLES[c]||c))+'</h2>'+pills(c)+'</div>'
-   +'<div class="ln-subjects">'+list.map(s=>subjectCard(c,s,map)).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+list.map(s=>subjectCard(c,s,map)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
  }
  function lectureRow(x,map){
   const s=statusOf(x,map),p=passesOf(x),code=x.course==='CVP'?'CVP '+x.code:x.code;
@@ -98,7 +104,8 @@
    +'<section class="ln-subject-page" style="--ln-h:'+m.hue+'"><div class="ln-subject-head"><span class="ln-icon">'+m.icon+'</span><div><h2>'+esc(name)+'</h2><p>'+plural(st.total,'lecture','lectures')+' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered</p></div></div>'
    +blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+'<ol class="ln-lectures">'+list.map(x=>lectureRow(x,map)).join('')+'</ol>').join('')+'</section>';
  }
- function areaTabs(){const keep=window.reviewCourseSelector;try{window.reviewCourseSelector=null;return typeof learningAreaTabs==='function'?learningAreaTabs('learning'):''}finally{window.reviewCourseSelector=keep}}
+ const dropOspe=html=>html.replace(/<button data-view="ospe"[^>]*>[\s\S]*?<\/button>/,'');
+ function areaTabs(){const keep=window.reviewCourseSelector;try{window.reviewCourseSelector=null;return typeof learningAreaTabs==='function'?dropOspe(learningAreaTabs('learning')):''}finally{window.reviewCourseSelector=keep}}
  function readerCrumbs(){
   const x=DATA.items.find(x=>x.id===lessonId);if(!x)return '';
   const name=subjectOf(x),list=subjects(x.course).find(s=>s.name===name)?.list||[],i=list.findIndex(y=>y.id===x.id);
@@ -111,7 +118,7 @@
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
    if(mode==='browse'){const c=currentCourse();return '<h1 class="study-reader-title">Learn</h1>'+areaTabs()+(subject&&c?subjectPage(c,subject):browser('learn'))}
-   const html=learnBase.apply(this,arguments).replace('<h1 class="study-reader-title">Learn</h1>',''),at=html.indexOf('<div class="learning-layout">');
+   const html=dropOspe(learnBase.apply(this,arguments).replace('<h1 class="study-reader-title">Learn</h1>','')),at=html.indexOf('<div class="learning-layout">');
    return at<0?readerCrumbs()+html:html.slice(0,at)+readerCrumbs()+html.slice(at);
   }}
   if(dashboard!==myDashboard){homeBase=dashboard;myDashboard=dashboard=function(){
@@ -147,6 +154,7 @@
   install();
   // Course workspaces can route a Learn click without going through go(); honour the click here too.
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}
+  if(scopedForOspe&&view!=='ospe'){scopedForOspe=false;window.reviewCourseScope=null}
   document.body.classList.toggle('ln-reading',view==='learning'&&mode==='reader');
   if(view!=='today')return baseRender.apply(this,arguments);
   todayMode=true;view='dashboard';let result;
@@ -158,6 +166,12 @@
  };
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
+  if(b.dataset.lnOspe){
+   e.preventDefault();const c=b.dataset.lnOspe;chooseCourse(c);
+   // Outside course workspaces the OSPE screen follows reviewCourseScope; set it for this visit only.
+   if(window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewCourseScope!==c){window.reviewCourseScope=c;scopedForOspe=true}
+   go('ospe');scrollTo({top:0});return;
+  }
   if(b.matches('.ln-subject')){
    e.preventDefault();chooseCourse(b.dataset.lnCourse);subject=b.dataset.lnSubject;mode='browse';
    if(view==='learning'){render();scrollTo({top:0})}else{baseGo('learning');scrollTo({top:0})}

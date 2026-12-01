@@ -46,6 +46,8 @@ body:not(.xp-exam-active) .ln-bar i{display:block;height:100%;min-width:0;border
 body:not(.xp-exam-active) .ln-count{display:grid;justify-items:center;padding:0 6px 0 18px;border-left:1px solid var(--rs-line,#e3e6eb);color:var(--rs-muted,#667)}
 body:not(.xp-exam-active) .ln-count b{font:750 1.35rem/1 var(--rs-display,inherit);color:var(--rs-ink,#111)}
 body:not(.xp-exam-active) .ln-count small{font-size:.75rem;margin-top:3px}
+body:not(.xp-exam-active) .ln-ospe .ln-count{border-left-color:transparent}
+body:not(.xp-exam-active) .ln-ospe .ln-main{gap:4px}
 body:not(.xp-exam-active) .ln-chev{font-size:1.6rem;line-height:1;color:var(--rs-muted,#999)}
 body:not(.xp-exam-active) .ln-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 16px;color:var(--rs-muted,#667);font-size:.92rem}
 body:not(.xp-exam-active) .ln-crumbs button{min-height:34px;padding:5px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--accent-text,var(--accent));font-weight:650;cursor:pointer;box-shadow:none}
