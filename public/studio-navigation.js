@@ -43,9 +43,10 @@
    tabs=document.createElement('nav');tabs.id='otherToolsTabs';tabs.setAttribute('aria-label','Other study tools');
    tabs.innerHTML='<button type="button" data-open-more>← More tools</button>';content.prepend(tabs);
   }
-  if(profile){if(view==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
+  // Lessons, labs and OSPE live under Home since Learn was merged into it.
+  const primaryView=['learning','labs','ospe'].includes(view)?'dashboard':view;
+  if(profile){if(primaryView==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
   const mobileNav=document.querySelector('.ui-mobile-nav');
-  const primaryView=['labs','ospe'].includes(view)?'learning':view;
   function markCurrent(rail,selected){
    if(!rail)return;
    for(const button of rail.querySelectorAll(':scope > button')){

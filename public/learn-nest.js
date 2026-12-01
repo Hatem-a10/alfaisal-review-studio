@@ -22,6 +22,8 @@
  const OSPE_ICON=svg('<path d="M7 3h5v8H7zM9 11v3M15 7a7 7 0 0 1 0 14H4m0-7h9"/>');
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
+ const LABS_ICON=svg('<path d="M9 3h6m-5 0v7L4 20h16l-6-10V3M8 15h8"/>');
+ function labsCard(){return '<button type="button" class="ln-subject ln-ospe ln-labs" data-view="labs" style="--ln-h:150"><span class="ln-icon">'+LABS_ICON+'</span><span class="ln-main"><strong>Labs &amp; practicals</strong><span class="ln-sub">Lab sessions, specimens and practical guides</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
  function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practical exam stations and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
  let mode='browse',course=null,subject=null,browseIntent=false,todayMode=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
@@ -86,7 +88,7 @@
   if(!c)return '<section class="ln-browser"><p class="muted">No lectures are available yet.</p></section>';
   const map=lookup(),list=subjects(c);
   return '<section class="ln-browser" data-ln-where="'+where+'"><div class="ln-band"><h2>'+(where==='home'?'Learn':esc(COURSE_TITLES[c]||c))+'</h2>'+pills(c)+'</div>'
-   +'<div class="ln-subjects">'+list.map(s=>subjectCard(c,s,map)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
+   +'<div class="ln-subjects">'+list.map(s=>subjectCard(c,s,map)).join('')+(hasOspe(c)?ospeCard(c):'')+labsCard()+'</div></section>';
  }
  function lectureRow(x,map){
   const s=statusOf(x,map),p=passesOf(x),code=x.course==='CVP'?'CVP '+x.code:x.code;
@@ -129,9 +131,12 @@
     if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('beforebegin','<span class="home-kicker ln-today-kicker">Today</span>');top.querySelector('[data-profile-group]')?.remove()}
     return (top?top.outerHTML:'<h1>Today</h1>')+(today.map(n=>n.outerHTML).join('')||'<p class="muted">Nothing planned for today.</p>');
    }
-   today.forEach(n=>n.remove());
+   // Owner (2026-12-02): Learn is merged into Home. Home keeps its daily goal, tomorrow, reviews and schedule
+   // widgets where they were, with the course browser after them.
+   const more=t.content.querySelector(':scope > details.home-more');
+   if(more)more.insertAdjacentHTML('beforebegin',browser('home'));
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
-   return box.innerHTML+browser('home');
+   return box.innerHTML+(more?'':browser('home'));
   }}
  }
  install();
@@ -146,14 +151,18 @@
  };
  // Clicking any "Learn" or "Lessons" link opens the browser; other code that opens a lesson keeps the reader.
  addEventListener('click',e=>{if(e.target.closest?.('[data-view="learning"]')){browseIntent=true;setTimeout(()=>{browseIntent=false})}},true);
+ const toBrowser=()=>{requestAnimationFrame(()=>document.querySelector('#content .ln-browser')?.scrollIntoView({block:'start',behavior:'smooth'}))};
  const baseGo=go;go=function(v){
   if(v==='learning'){if(browseIntent){mode='browse';subject=null}else mode='reader'}
-  browseIntent=false;return baseGo.apply(this,arguments);
+  browseIntent=false;
+  if(v==='learning'&&mode==='browse'&&!subject){const r=baseGo.call(this,'dashboard');toBrowser();return r}
+  return baseGo.apply(this,arguments);
  };
  const baseRender=render;render=function(){
   install();
   // Course workspaces can route a Learn click without going through go(); honour the click here too.
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}
+  if(view==='learning'&&mode==='browse'&&!subject){view='dashboard';try{history.replaceState(null,'','#dashboard')}catch{}toBrowser()}
   if(scopedForOspe&&view!=='ospe'){scopedForOspe=false;window.reviewCourseScope=null}
   document.body.classList.toggle('ln-reading',view==='learning'&&mode==='reader');
   if(view!=='today')return baseRender.apply(this,arguments);
@@ -181,10 +190,13 @@
   if(b.dataset.lnUp){
    e.preventDefault();if(b.dataset.lnFor)course=b.dataset.lnFor;
    subject=b.dataset.lnUp==='subject'?b.dataset.lnSubjectName:null;mode='browse';
+   if(!subject){baseGo('dashboard');toBrowser();return}
    if(view!=='learning')baseGo('learning');else render();scrollTo({top:0});
   }
  });
- // Today tab in the sidebar, right after Learn.
+ // Learn is part of Home now: drop its own sidebar and phone-bar items.
+ for(const b of document.querySelectorAll('#mainSidebar nav > button[data-view="learning"],.ui-mobile-nav > button[data-view="learning"]'))b.remove();
+ // Today tab in the sidebar.
  const nav=document.querySelector('#mainSidebar nav');
  if(nav&&!nav.querySelector('[data-view="today"]')){
   const today=document.createElement('button');today.type='button';today.dataset.view='today';
