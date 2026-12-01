@@ -71,3 +71,68 @@ test('kidney capillaries slide is listed last in its group',async()=>{
  const html=microscopeCards({title:'Kidney',slides:['capillaries-of-kidney-40x','kidney-2','kidney-22'].map(slide)});
  assert.ok(html.indexOf('capillaries-of-kidney-40x')>html.indexOf('kidney-22-scan-2'));
 });
+
+test('duplicate and lower-detail scans are hidden from the slide library',async()=>{
+ const {libraryGroups,supersededSlides}=await import('../public/microscope-lab.mjs');
+ const slide=id=>({id,name:id});
+ const groups=libraryGroups([
+  {title:'Kidney',slides:['purple-kidney-40x-scan-2','purple-kidney-40x-no-label-scan-2','kidney-22-scan-2','kidney-2-scan-2','first-transitional-epi-in-minor-calyx-kidney-scan-2'].map(slide)},
+  {title:'Lower urinary tract',slides:['ureter-40x-scan-2','ureter-40x-scan-3'].map(slide)},
+  {title:'Empty',slides:[slide('kidney-2-scan-1')]}]);
+ assert.deepEqual(groups.map(group=>group.slides.map(item=>item.id)),[
+  ['purple-kidney-40x-scan-2','first-transitional-epi-in-minor-calyx-kidney-scan-2'],['ureter-40x-scan-3']]);
+ assert.ok(supersededSlides.has('kidney-22-scan-2'));
+});
+
+test('slide labels apply only to a scan of the recorded size and drop malformed rows',async()=>{
+ const {slideLabels}=await import('../public/microscope-lab.mjs');
+ const doc={slides:{a:{width:100,height:50,labels:[{id:'g',name:'Glomerulus',x:10,y:20,zoom:30},{id:'bad',name:'',x:1,y:1,zoom:5},
+  {id:'out',name:'Outside',x:101,y:1,zoom:5},{id:'r',name:'Reviewed',x:5,y:5,zoom:5,reviewed:true}]}}};
+ assert.deepEqual(slideLabels(doc,'a',100,50).map(label=>[label.id,label.reviewed]),[['g',false],['r',true]]);
+ assert.deepEqual(slideLabels(doc,'a',100,51),[]);
+ assert.deepEqual(slideLabels(doc,'missing',100,50),[]);
+ assert.deepEqual(slideLabels(null,'a',100,50),[]);
+});
+
+test('every shipped label is inside its slide, named, unique and still marked as a draft',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {slideLabels,supersededSlides}=await import('../public/microscope-lab.mjs');
+ const doc=JSON.parse(readFileSync(new URL('../public/microscope-labels.json',import.meta.url),'utf8'));
+ assert.equal(doc.status,'draft');
+ let total=0;
+ for(const [id,slide] of Object.entries(doc.slides)){
+  assert.ok(!supersededSlides.has(id),id+' is hidden from the library');
+  assert.equal(slideLabels(doc,id,slide.width,slide.height).length,slide.labels.length,id);
+  assert.equal(new Set(slide.labels.map(label=>label.id)).size,slide.labels.length,id);
+  assert.equal(new Set(slide.labels.map(label=>label.name)).size,slide.labels.length,id);
+  assert.ok(slide.labels.every(label=>label.reviewed!==true));
+  total+=slide.labels.length;
+ }
+ assert.ok(total>=60);
+});
+
+test('margin mask whitens black border regions but not tissue or thin dark lines',async()=>{
+ const {marginMask}=await import('../public/microscope-lab.mjs');
+ const width=120,height=80,pixels=new Uint8ClampedArray(width*height*4).fill(235);
+ const set=(x,y,v)=>pixels.set([v,v,v,255],(y*width+x)*4);
+ for(let y=0;y<height;y++)for(let x=90;x<width;x++)set(x,y,10);       // black label block on the right edge
+ for(let x=0;x<90;x++)set(x,0,20);                                   // thin slide-edge line along the top
+ for(let y=30;y<50;y++)for(let x=30;x<50;x++)set(x,y,40);             // dark tissue in the middle
+ const mask=marginMask(pixels,width,height);
+ assert.equal(mask[40*width+110],1);
+ assert.equal(mask[40*width+40],0);
+ assert.equal(mask[0*width+20],0);
+ assert.equal(mask[40*width+10],0);
+ assert.equal(marginMask(new Uint8ClampedArray(width*height*4).fill(235),width,height),null);
+});
+
+test('tissue framing ignores bare glass and grey slide edges',async()=>{
+ const {tissueFrame}=await import('../public/microscope-lab.mjs');
+ const width=100,height=100,pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++)pixels.set([228,228,226,255],4*i);
+ for(let x=0;x<width;x++)pixels.set([40,40,40,255],4*(10*width+x));
+ for(let y=40;y<60;y++)for(let x=40;x<70;x++)pixels.set([190,120,200,255],4*(y*width+x));
+ const frame=tissueFrame(pixels,width,height);
+ assert.ok(frame.x>.35&&frame.x<.4&&frame.x+frame.width<.75);
+ assert.ok(frame.y>.35&&frame.y<.4&&frame.y+frame.height<.65);
+});
