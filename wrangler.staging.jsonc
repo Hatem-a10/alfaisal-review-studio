@@ -31,6 +31,9 @@
       "bucket_name": "review-studio-staging-20261117"
     }
   ],
+  "services": [
+    { "binding": "PUBLISHED_COURSE_FILES", "service": "review-studio-published-course-files" }
+  ],
   "observability": {
     "enabled": true
   },

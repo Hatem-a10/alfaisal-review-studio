@@ -7,6 +7,7 @@ import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-p
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
+import {courseStorage} from '../lib/published-course-reader.mjs';
 import {assetFor,serveAsset,integrityAssets} from '../lib/site-assets';
 // Lets Admin → Storage compare the served course files with what R2 actually holds.
 (globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
@@ -41,7 +42,7 @@ const stagingWorker = {
  async scheduled(controller:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){
   // No production schedule or writes; this is a staging-only audit of academic objects.
   if(env.REVIEW_STUDIO_DEPLOYMENT!=='staging'||!env.BUCKET)return;
-  ctx.waitUntil((async()=>{const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(env.BUCKET,integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment:'staging',...report}));const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment:'staging',...retention}))})());
+  ctx.waitUntil((async()=>{const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment:'staging',...report}));const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment:'staging',...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
   const environment = env.REVIEW_STUDIO_DEPLOYMENT as string;
@@ -162,7 +163,7 @@ const stagingWorker = {
    }
    if(canonical==='api/capabilities')return adminResponse({admin:owner,adminSettingsUnlocked:owner&&row?.admin_panel_unlocked===1});
   }
-  if(path.startsWith('materials/')||assetFor(path)){if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});if(assetFor(path)){const stored=await serveAsset(request,env.BUCKET,path,request.method==='HEAD');if(stored.status!==404)return stored;}return env.ASSETS.fetch(request);}
+  if(path.startsWith('materials/')||assetFor(path)){if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});if(assetFor(path)){const stored=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),path,request.method==='HEAD');if(stored.status!==404)return stored;}return env.ASSETS.fetch(request);}
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);
   if(production && path==='health'){
    if(!auth.user)return adminResponse({error:'Sign in required.'},401);

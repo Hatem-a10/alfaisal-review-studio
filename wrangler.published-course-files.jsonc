@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "review-studio-published-course-files",
+  "main": "worker/published-course-files.ts",
+  "account_id": "972d1bab075877244042a87880a774a0",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [
+    {
+      "binding": "PUBLISHED",
+      "bucket_name": "review-studio-production"
+    }
+  ]
+}
