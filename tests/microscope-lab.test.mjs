@@ -125,3 +125,14 @@ test('margin mask whitens black border regions but not tissue or thin dark lines
  assert.equal(mask[40*width+10],0);
  assert.equal(marginMask(new Uint8ClampedArray(width*height*4).fill(235),width,height),null);
 });
+
+test('tissue framing ignores bare glass and grey slide edges',async()=>{
+ const {tissueFrame}=await import('../public/microscope-lab.mjs');
+ const width=100,height=100,pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++)pixels.set([228,228,226,255],4*i);
+ for(let x=0;x<width;x++)pixels.set([40,40,40,255],4*(10*width+x));
+ for(let y=40;y<60;y++)for(let x=40;x<70;x++)pixels.set([190,120,200,255],4*(y*width+x));
+ const frame=tissueFrame(pixels,width,height);
+ assert.ok(frame.x>.35&&frame.x<.4&&frame.x+frame.width<.75);
+ assert.ok(frame.y>.35&&frame.y<.4&&frame.y+frame.height<.65);
+});

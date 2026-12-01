@@ -78,12 +78,13 @@ function renderer(){
  }).catch(error=>{viewerRequest=null;throw error});
 }
 
-// Ignore isolated bright specks near the edges of otherwise black scan margins.
+// Frame the stained tissue. Bare glass, black margins and grey slide edges have almost no colour,
+// and isolated specks are ignored.
 export function tissueFrame(pixels,width,height){
  const rows=new Uint16Array(height),columns=new Uint16Array(width);
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const i=4*(y*width+x);
-  if(pixels[i+3]<128||Math.max(pixels[i],pixels[i+1],pixels[i+2])<44)continue;
+  const i=4*(y*width+x),high=Math.max(pixels[i],pixels[i+1],pixels[i+2]);
+  if(pixels[i+3]<128||high<44||high-Math.min(pixels[i],pixels[i+1],pixels[i+2])<24)continue;
   rows[y]++;columns[x]++;
  }
  const span=(counts,cross)=>{
