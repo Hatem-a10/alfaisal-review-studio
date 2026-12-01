@@ -1,11 +1,11 @@
 import {escapeHTML as escape} from './html-escape.mjs';
 
-const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v3.json';
+const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
 const labelsPath='/microscope-labels.json?v=1';
 let libraryRequest,viewerRequest,labelsRequest;
 
-// Scans that repeat another specimen in the library. Purple Kidney "no label" and Kidney 22 are
-// byte-identical copies of Purple Kidney 40x and First Transitional Epi; Kidney 2 is a smaller
+// Hide duplicate catalog entries. The Purple Kidney no-label entry duplicates the labeled specimen,
+// and the Kidney 22 full scan is listed under the corresponding mammal-kidney specimen. Kidney 2 is a smaller
 // section of the same catalog slide (31-5776); Ureter Scan 2 is a low-power overview of Scan 3.
 export const supersededSlides=new Set(['purple-kidney-40x-no-label-scan-1','purple-kidney-40x-no-label-scan-2',
  'kidney-22-scan-1','kidney-22-scan-2','kidney-2-scan-1','kidney-2-scan-2','ureter-40x-scan-2']);

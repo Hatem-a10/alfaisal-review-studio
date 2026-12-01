@@ -65,6 +65,11 @@
     "sha": "d580a7223f32134d1c8553c9f5e8f13f5c532805c289caeb3b90c56db884bdd3"
   },
   {
+    "path": "materials/ren123/microscope/catalog-v4.json",
+    "sha": "4259acc91a169fd96c0a06d0bd38ae8b558b4bdaa25a74aa39bef9f15a1f68f6",
+    "size": 16245
+  },
+  {
     "path": "materials/ren123/microscope/catalog.json",
     "size": 3966,
     "sha": "499e7ce72b07ab9720c5e9b58385e3dd5e76ae55cc552dbe9fa9617ce2a6ec61"
@@ -78,6 +83,26 @@
     "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-1.rslide",
     "size": 13979966,
     "sha": "016d69e9f692ebce23e3bcb782966f6716c1a0a3f07498142d127f08d7e0e304"
+  },
+  {
+    "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-2-full-part-01.rslide",
+    "sha": "19a9b6064316f48cc673e8ffa243d6577a2d549d5eb32e1aab354e701854f551",
+    "size": 134217728
+  },
+  {
+    "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-2-full-part-02.rslide",
+    "sha": "f3ed599575ade8fd30f2f5f47d5e7441c194544841da7d8cb7bbe4b64e755895",
+    "size": 134217728
+  },
+  {
+    "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-2-full-part-03.rslide",
+    "sha": "62d0ea3ce5c2f2c6144069873ac5b29f8e48f5ee0de4e28570595861166612cc",
+    "size": 134217728
+  },
+  {
+    "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-2-full-part-04.rslide",
+    "sha": "7c17c28d0173e92cd70c9ab50b2392236a1e1b87538100f66ee047e9f34d7525",
+    "size": 35077276
   },
   {
     "path": "materials/ren123/microscope/first-transitional-epi-in-minor-calyx-kidney-scan-2.rslide",
@@ -125,6 +150,41 @@
     "sha": "6bef294d4603020aade9f313e016cb6a24c14e754e5a1c647405f2f270dc7f73"
   },
   {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-01.rslide",
+    "sha": "14f14bf1c678be683c94be053e8f32cf3330305b0acda59645d69bbb5579cdfd",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-02.rslide",
+    "sha": "14bd5eb69c213469d0289bccfc281a2534e07f557606e39a069601d95566fcbc",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-03.rslide",
+    "sha": "fc4e84757ae6da56c04a8548fffea2782636e0dbf3e9c75d78e07ca8f6639d27",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-04.rslide",
+    "sha": "7ca0398b29e904c814013ef290d8b8d6c21ece464d5fa3969646987fdc233e8b",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-05.rslide",
+    "sha": "6cecd31df6b7c234316bda3c5d856cdb90f5cfa9474c80842c2c617bd826252a",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-06.rslide",
+    "sha": "a7469f78bf6e17d4691120b612b1dab0548b6d14ab96f521d30e9c784de5d6f5",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2-full-part-07.rslide",
+    "sha": "fc146766eef69a4375c37db9930a50a90795e6bff5ace2d56dcf6fafceac55e1",
+    "size": 8681824
+  },
+  {
     "path": "materials/ren123/microscope/penis-rabbit-40x-scan-2.rslide",
     "size": 10025821,
     "sha": "53f15c98cd0c72947033f2fba71bf3fdc720f302fee4d85a5898caae95c18894"
@@ -140,6 +200,91 @@
     "sha": "a3590da376ff6a96b351e8b58d4a3d57a135e20e5382a2a0d0f5b196d25720bb"
   },
   {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-01.rslide",
+    "sha": "54bbadc19e1739afa36d99a04448e20040cdf23efe4a7e94c997d91f733ede11",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-02.rslide",
+    "sha": "2307e11a02a6c5e53068c94c17ce727e3b3ed5b95216088728c1fd989d930b9e",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-03.rslide",
+    "sha": "718bbc23dec671f450b38d32cdb055570ef1f136f3eca026d2076b5e05be7e2f",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-04.rslide",
+    "sha": "17e9c1161390797b7de6b326773ede60be998f2ed426472e5d43dc9f48fb617a",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-05.rslide",
+    "sha": "68315a93d257c577f158fdc12e6decf51bf0ee020a4f1e7af6e98a77c22dab47",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-06.rslide",
+    "sha": "98e40c27ace99a867905b13f9a6573714d3199122209d1dbde9e1c954d09ecc8",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-07.rslide",
+    "sha": "e3ac263d403654f69c4ed9ed087e5b00b5677a0591bb02dce7aa4ad40ef4747c",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-08.rslide",
+    "sha": "4abe77ba20d2ea70a44adef6688a46b0cdaf861c60b92a6daa504c7a05b5f9bf",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-09.rslide",
+    "sha": "f8efd2424343505851bb4ce7ddb4fb983cea672564cc7143e4fc928e05135cae",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-10.rslide",
+    "sha": "df3bfd720de88ecf6f4ac745f9a0824321b9df3ce270fde1a873437e7453ae51",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-11.rslide",
+    "sha": "cf51462fa729cff17d5802b0df9eed29991b5e7ad7da1b8f2c91c5ffed692dbc",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-12.rslide",
+    "sha": "0f5dc854296d1bfb68924995256404884f0d753a6c54ee1140f79765df66d58c",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-13.rslide",
+    "sha": "f042fea8bbffcaac407f054a1ba12c781f31ac01bef747da0491a38347e067e3",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-14.rslide",
+    "sha": "c93392370f075b403a17a36b0ec38ef4329c3de0e2049724cf8114c88c2fb311",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-15.rslide",
+    "sha": "205eac8bb00434015b3fa2277474b5cfb2109196efcf1ffc1592b75a4af98d7a",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-16.rslide",
+    "sha": "0fcb21bb5da32cd1a5ec44e9a66ca30510c25a2fc47bef8de966ec70576eb514",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-old-40x-scan-2-full-part-17.rslide",
+    "sha": "4a8e10ab90b9f5102dd7b588c85107468264ab076182fe9f1c73274599149554",
+    "size": 33608453
+  },
+  {
     "path": "materials/ren123/microscope/prostate-old-40x-scan-2.rslide",
     "size": 9094931,
     "sha": "452292c0e354b554795b73b36be6cf2ff6ff02aca63aaf3eed56a77fd4e1adec"
@@ -153,6 +298,86 @@
     "path": "materials/ren123/microscope/prostate-young-40x-he-scan-1.rslide",
     "size": 10919603,
     "sha": "ba7b0f6fa0c1bbdf9759dfce168b02bf6f32da1ad3af546361a5659438bb0c0c"
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-01.rslide",
+    "sha": "2d8ec80e2fceb4f324f86f699acb79d298a0eb5d9b357724f49647c572818261",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-02.rslide",
+    "sha": "0adbc20a187e99c593522688c9db84be263f833ff73b617e69d9e1d6a45baafe",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-03.rslide",
+    "sha": "24afc59227fb0de7f2ff66971efe8ef27097e170bb7181dade27ef849ca084e0",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-04.rslide",
+    "sha": "a8fa9c7ffa5f94eeccce928893a28fbccbaad692c99126c0a64049e3a856533a",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-05.rslide",
+    "sha": "1048c8cb45150458b35d006aa6016e2b12b24888faca26c8a35bc56e736e307d",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-06.rslide",
+    "sha": "42d5371490bc47fb35211f53689c538287ffc999cb0eec6f31b51f3d312fc696",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-07.rslide",
+    "sha": "8028535eb5bd9b662d9fe1ca9c684993d091a0a84d483b88ccf0c35e6e537e56",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-08.rslide",
+    "sha": "af032384c79582123d4a2867e28ed2a7789ed0b4006f5b319a6bd0a4c65dc9df",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-09.rslide",
+    "sha": "0a9cbaa35416dd6e4e75be5833d9b566292f87ada631e6eeae54eb442bb3a8e1",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-10.rslide",
+    "sha": "adb8020ecc005d41e0260a5d044106b12015c6bb0bec55aa1ca0f758cb7ba4af",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-11.rslide",
+    "sha": "4d1ecb169db1e5e88f8aacce1de67317bd55dc881bca98b1ede1f5b2b91e7587",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-12.rslide",
+    "sha": "f0b54f0fbc6346ec2051f314429419705a72123603129bca6de1f4dabc8c5513",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-13.rslide",
+    "sha": "6744040fbe46de70c6fbbb6e987462e0a77cdb7cd4149fd0b71bc015f8490fa3",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-14.rslide",
+    "sha": "773b9a05aa402432bc384fa91abda4901c39b63de333f6ea2c1e27a309a8241c",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-15.rslide",
+    "sha": "4f640cf75cc6841a436d0c0335fb1c97ae79ca128f886aeb0f3031d9fd19e25b",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2-full-part-16.rslide",
+    "sha": "c1ac14358e80123e3d732123e7e4d1a70ad7c26b428913b8efd3a8cae6cbcb4c",
+    "size": 24985956
   },
   {
     "path": "materials/ren123/microscope/prostate-young-40x-he-scan-2.rslide",
@@ -183,6 +408,56 @@
     "path": "materials/ren123/microscope/purple-kidney-40x-scan-1.rslide",
     "size": 12965886,
     "sha": "2c212cfc15cbda247d02bb6530756cb8669c87c573c057a6a8999cb96ebd4c7c"
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-01.rslide",
+    "sha": "c20386c63b6a684216f9a19535b9f0cceef4b3d23318c1c8827e06d7121a338e",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-02.rslide",
+    "sha": "29b7c08d9480f1b7f2eab4637cdbee7c1c69794cfd2c494a3236966caba8dbd2",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-03.rslide",
+    "sha": "d8ac1a6afb254f6e060a7ec1770b56a9c57d42b9b6ed1ce6a6d40760fc96953e",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-04.rslide",
+    "sha": "53f90edfb8f3045e82a5b34718a495610438eb3501f3b6b3a5bc0ed6189a7b22",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-05.rslide",
+    "sha": "af2ba0deb8080515f17456b2dd14a6911415e58d5be229f2b46bc40cb99bfe66",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-06.rslide",
+    "sha": "0e1f3fcb1909a9b275e6e9b2f74ae5761e31fdddc1669889e224f1499c649003",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-07.rslide",
+    "sha": "6f89f0b2f71b606ad32a0975d79b3259a8c88efd14ace5688c911476b8b7f920",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-08.rslide",
+    "sha": "e9978c3b644c8b3ddfd33a038f5bd651906170c99682069798d0611e1b7e642f",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-09.rslide",
+    "sha": "2305f90deb13b2ab8791716c9b8bc80863f0ff4d29bf208d1c809c19261188b4",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/purple-kidney-40x-scan-2-full-part-10.rslide",
+    "sha": "08b7f900c163e74d23b72cee79fa9a65f29848f8bbed65ee7c3e08560578d944",
+    "size": 21605031
   },
   {
     "path": "materials/ren123/microscope/purple-kidney-40x-scan-2.rslide",
@@ -218,6 +493,41 @@
     "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-1.rslide",
     "size": 12064426,
     "sha": "749e389d8178ad7e6d8796ffc2a20305cf439cd795dd18c355cb40d90f567a89"
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-01.rslide",
+    "sha": "7060a8268712c4e40a12ab5d99a51a966c237f6e873c66cf552aa4bc9c670b23",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-02.rslide",
+    "sha": "cca368e9ab5974a456c8ab83fae25e59b2cfb3890e5ddf30b632430f57242ccd",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-03.rslide",
+    "sha": "c8ca5ff7904554c6835266dbe18e297c68501ec8a476633abc8d79e051818b02",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-04.rslide",
+    "sha": "a07085bafc9898269180a4b75515e957f0ee56a82667da7ab2727191f6effa0d",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-05.rslide",
+    "sha": "1fbd6ad56c77cceef47fe93e53b5ac0af615a239dc1c567585f785d0478608ea",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-06.rslide",
+    "sha": "5b852aa7c8d2f5476ddcbd9090fb88c9f9b03652974f4a86c1fc2a094d9c011f",
+    "size": 67108864
+  },
+  {
+    "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2-full-part-07.rslide",
+    "sha": "f55994a1ecae5827f1131ba90d7ef81c883037376c3bb73a4b2ae49fceb9675b",
+    "size": 47157381
   },
   {
     "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2.rslide",
