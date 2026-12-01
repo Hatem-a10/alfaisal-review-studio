@@ -25,7 +25,7 @@ const server=createServer((req,res)=>{
  const {pathname}=new URL(req.url,'http://localhost');
  let data;
  if(pathname==='/'){res.writeHead(200,{'content-type':'text/html'});res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{--text:#fefefe;--ink:#fefefe;--surface:#141414;--line:#444;--accent:#64e691;--muted:#bbb}html[data-theme=light]{--ink:#173021;--surface:#fafafa;--line:#aaa;--muted:#444}*{box-sizing:border-box}</style><main><button id="launch">Admin settings</button></main><script type="module">import {openAdminCenter} from "/admin-control-center.mjs";launch.onclick=openAdminCenter;</script>');return;}
- if(['/admin-control-center.mjs','/admin-control-center.css','/admin-storage-chart.mjs'].includes(pathname)){res.writeHead(200,{'content-type':pathname.endsWith('.css')?'text/css':'application/javascript'});res.end(readFileSync('public'+pathname));return;}
+ if(['/admin-control-center.mjs','/admin-control-center.css','/admin-storage-chart.mjs','/admin-csv.mjs'].includes(pathname)){res.writeHead(200,{'content-type':pathname.endsWith('.css')?'text/css':'application/javascript'});res.end(readFileSync('public'+pathname));return;}
  if(pathname==='/api/academic-config')data={groups:[{studentGroup:'M2',studentSection:'A',labGroups:['2.1']}]};
  if(pathname==='/site-build-info.json')data={displayVersion:'v1.66',releases:[]};
  if(pathname.startsWith('/api/control-center/')){
