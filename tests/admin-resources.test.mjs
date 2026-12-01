@@ -165,13 +165,15 @@ test('student library exposes active shared items and streams only an active cat
   assert.equal(unauthenticated.status, 401);
 });
 
-test('storage summary scopes R2 listing to shared academic resources and reports unconfigured backups honestly', async () => {
+test('storage summary uses one bucket inventory and reports unconfigured backups honestly', async () => {
   const { env, log } = mockEnv();
   const response = await resourceAdmin({ request: new Request('https://staging.example/api/admin/storage'), env, user: 'owner-1', role: 'owner', section: 'storage', action: 'summary' });
   assert.equal(response.status, 200);
   const value = await response.json();
   assert.equal(value.environment, 'staging');
-  assert.deepEqual(log.lists, ['admin/shared/']);
+  assert.deepEqual(log.lists, [undefined]);
+  assert.equal(value.bucketStorage.complete, true);
+  assert.ok(value.bucketStorage.bytes >= value.sharedResources.r2Bytes);
   assert.equal(value.personalStudentStorage.files, 3);
   assert.equal(value.personalStudentStorage.bytes, 400);
   assert.equal(value.progressDatabase.records, 7);

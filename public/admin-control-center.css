@@ -232,3 +232,18 @@ html:root body dialog.acc-center .acc-close:hover{background:rgb(255 255 255 / .
 .acc-profile-revision{margin-block:1rem}
 .acc-profile-revision h4{margin-block:.6rem}
 .acc-history-photo{width:54px;height:54px;object-fit:cover;border-radius:50%;vertical-align:middle}
+
+.acc-card.acc-storage-chart {
+ padding:clamp(1rem,3vw,1.5rem);
+ background:var(--surface,var(--white,#fff));
+ border-radius:1rem;
+}
+.acc-storage-total {display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.acc-storage-total strong {font-size:clamp(1.6rem,4.5vw,2.5rem);font-weight:670;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.1}
+.acc-storage-total span,.acc-storage-note {color:var(--muted,#687281);font-size:.88rem}
+.acc-storage-bar {display:flex;height:1.2rem;border-radius:.36rem;overflow:hidden;background:var(--line,#e5e8ef)}
+.acc-storage-bar span {flex-basis:0;min-width:0}
+.acc-storage-legend {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem 1.4rem;padding:0;margin:1.1rem 0 0}
+.acc-storage-legend li {display:grid;grid-template-columns:.58rem minmax(0,1fr) auto;align-items:baseline;gap:.52rem;font-size:.86rem}
+.acc-storage-legend i {width:.58rem;height:.58rem;border-radius:50%}
+.acc-storage-legend strong {font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}

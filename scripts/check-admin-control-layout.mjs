@@ -17,7 +17,7 @@ const fixtures={
  'reports/list':{reports:[]},
  'announcements/list':{announcements:[]},
  analytics:{summary:{registered:1,active7:1,active30:1,onboarded:1,sharing:0},problems:[],registrations:[],activity:[]},
- 'storage/summary':{backups:{state:'not_configured'}},
+ 'storage/summary':{environment:'staging',bucketStorage:{complete:true,bytes:230000000,files:3,categories:[{category:'microscope',bytes:150000000,files:2},{category:'documents',bytes:80000000,files:1}]},backups:{state:'not_configured'}},
  audit:{entries:[],more:false},
  site:{flags:{readOnly:false,resourceLibrary:true,reports:true,sharedUploads:true,maintenance:''},environment:'staging',database:true,storage:true},
 };
@@ -25,7 +25,7 @@ const server=createServer((req,res)=>{
  const {pathname}=new URL(req.url,'http://localhost');
  let data;
  if(pathname==='/'){res.writeHead(200,{'content-type':'text/html'});res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{--text:#fefefe;--ink:#fefefe;--surface:#141414;--line:#444;--accent:#64e691;--muted:#bbb}html[data-theme=light]{--ink:#173021;--surface:#fafafa;--line:#aaa;--muted:#444}*{box-sizing:border-box}</style><main><button id="launch">Admin settings</button></main><script type="module">import {openAdminCenter} from "/admin-control-center.mjs";launch.onclick=openAdminCenter;</script>');return;}
- if(pathname==='/admin-control-center.mjs'||pathname==='/admin-control-center.css'){res.writeHead(200,{'content-type':pathname.endsWith('.css')?'text/css':'application/javascript'});res.end(readFileSync('public'+pathname));return;}
+ if(['/admin-control-center.mjs','/admin-control-center.css','/admin-storage-chart.mjs','/admin-csv.mjs'].includes(pathname)){res.writeHead(200,{'content-type':pathname.endsWith('.css')?'text/css':'application/javascript'});res.end(readFileSync('public'+pathname));return;}
  if(pathname==='/api/academic-config')data={groups:[{studentGroup:'M2',studentSection:'A',labGroups:['2.1']}]};
  if(pathname==='/site-build-info.json')data={displayVersion:'v1.66',releases:[]};
  if(pathname.startsWith('/api/control-center/')){
@@ -85,6 +85,12 @@ try{
    await page.locator('nav').getByRole('button',{name,exact:true}).click();
    await page.getByRole('heading',{name,exact:true}).waitFor();
    await page.waitForFunction(()=>!document.querySelector('.acc-content>.acc-status')?.textContent);
+   if(name==='Storage & Backups'){
+    const chart=page.locator('.acc-storage-chart');
+    await chart.getByText('Microscope scans',{exact:true}).waitFor();
+    assert.equal(await chart.locator('.acc-storage-bar span').count(),2);
+    assert.ok((await chart.boundingBox()).width<=width);
+   }
   }
   assert.deepEqual(errors,[]);
   console.log('Admin views and layout passed at',width+'×'+height,theme);
