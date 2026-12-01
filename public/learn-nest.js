@@ -23,7 +23,7 @@
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
  function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practical exam stations and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
- let mode='browse',course=null,subject=null,browseIntent=false,todayMode=false,scopedForOspe=false;
+ let mode='browse',course=null,subject=null,lecture=null,browseIntent=false,todayMode=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const items=()=>(DATA.items||[]).filter(visible);
  function courses(){
@@ -92,7 +92,7 @@
   const s=statusOf(x,map),p=passesOf(x),code=x.course==='CVP'?'CVP '+x.code:x.code;
   const detail=(typeof guideFor==='function'&&guideFor(x.id)?.underDevelopment?'Under development · ':'')+(s.pending?'Not started':s.passed?'Mastered':s.known+' of '+s.total+' topics stable');
   const dots=[0,1,2].map(i=>'<i class="'+(i<p?'on':'')+'"></i>').join('');
-  return '<li><button type="button" data-lesson="'+esc(x.id)+'" class="ln-lecture'+(s.passed?' mastered':'')+'"><span class="ln-code">'+esc(code)+'</span><span class="ln-lecture-main"><strong>'+esc(typeof title==='function'?title(x):x.title)+'</strong><small>'+esc(detail)+'</small></span><span class="ln-passes" title="'+p+' of 3 review passes" aria-label="'+p+' of 3 review passes">'+dots+'</span><span class="ln-chev" aria-hidden="true">›</span></button></li>';
+  return '<li><button type="button" data-ln-lecture="'+esc(x.id)+'" class="ln-lecture'+(s.passed?' mastered':'')+'"><span class="ln-code">'+esc(code)+'</span><span class="ln-lecture-main"><strong>'+esc(typeof title==='function'?title(x):x.title)+'</strong><small>'+esc(detail)+'</small></span><span class="ln-passes" title="'+p+' of 3 review passes" aria-label="'+p+' of 3 review passes">'+dots+'</span><span class="ln-chev" aria-hidden="true">›</span></button></li>';
  }
  function subjectPage(c,name){
   const s=subjects(c).find(s=>s.name===name);
@@ -104,20 +104,58 @@
    +'<section class="ln-subject-page" style="--ln-h:'+m.hue+'"><div class="ln-subject-head"><span class="ln-icon">'+m.icon+'</span><div><h2>'+esc(name)+'</h2><p>'+plural(st.total,'lecture','lectures')+' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered</p></div></div>'
    +blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+'<ol class="ln-lectures">'+list.map(x=>lectureRow(x,map)).join('')+'</ol>').join('')+'</section>';
  }
+
+ // ---- Lecture level: topics (and the other ways to study it) as one list, like the levels above ----
+ function topicRows(x,l){
+  const g=typeof guideFor==='function'?guideFor(x.id):null,sections=g?.sections||[];
+  let groups=[];try{groups=inlineGroups(l).groups||[]}catch{}
+  const titles=sections.length?sections.map(v=>v.title):(()=>{try{return inlineTopicsFor(l).map(t=>t.title)}catch{return []}})();
+  return titles.map((t,i)=>{
+   const qs=(groups[i]||[]).filter(q=>!q.duplicateOf);let sc=null;try{sc=inlineTopicScore(l,groups[i]||[])}catch{}
+   const detail=!qs.length?'Reading':sc?.complete?'Complete · '+Math.round(sc.fullPercent)+'%':sc?.total?sc.correct+' of '+qs.length+' correct':plural(qs.length,'question','questions')+' · not started';
+   return '<li><button type="button" data-ln-topic="'+i+'" data-ln-lecture-id="'+esc(x.id)+'" class="ln-lecture'+(sc?.complete?' mastered':'')+'"><span class="ln-code">'+(i+1)+'</span><span class="ln-lecture-main"><strong>'+esc(t)+'</strong><small>'+esc(detail)+'</small></span><span></span><span class="ln-chev" aria-hidden="true">›</span></button></li>';
+  }).join('');
+ }
+ function toolRow(x,tool,label,detail,icon){return '<li><button type="button" data-ln-tool="'+tool+'" data-ln-lecture-id="'+esc(x.id)+'" class="ln-lecture ln-tool"><span class="ln-code ln-tool-icon">'+icon+'</span><span class="ln-lecture-main"><strong>'+esc(label)+'</strong><small>'+esc(detail)+'</small></span><span></span><span class="ln-chev" aria-hidden="true">›</span></button></li>'}
+ function lecturePage(id){
+  const x=DATA.items.find(x=>x.id===id);if(!x){mode='browse';return browser('learn')}
+  const name=subjectOf(x),m=meta(name),l=typeof lessonById==='function'?lessonById(id):null,list=subjects(x.course).find(s=>s.name===name)?.list||[],i=list.findIndex(y=>y.id===id);
+  const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null,code=x.course==='CVP'?'CVP '+x.code:x.code;
+  const crumbs='<nav class="ln-crumbs" aria-label="Learn location"><button type="button" data-ln-up="course" data-ln-for="'+esc(x.course)+'">'+esc(COURSE_TITLES[x.course]||x.course)+'</button><span aria-hidden="true">›</span><button type="button" data-ln-up="subject" data-ln-for="'+esc(x.course)+'" data-ln-subject-name="'+esc(name)+'">'+esc(name)+'</button><span aria-hidden="true">›</span><span aria-current="page">'+esc(x.code)+'</span>'
+   +'<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(prev.title)+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(next.title)+'">Next ›</button>':'')+'</span></nav>';
+  if(!l)return crumbs+'<section class="ln-subject-page" style="--ln-h:'+m.hue+'"><div class="ln-subject-head"><span class="ln-code">'+esc(code)+'</span><div><h2>'+esc(typeof title==='function'?title(x):x.title)+'</h2><p>Opening the lecture…</p></div></div></section>';
+  let st={known:0,total:0};try{st=Learn.status(l,rec(x),today())}catch{}
+  const g=typeof guideFor==='function'?guideFor(id):null,p=passesOf(x);
+  let cards=0;try{cards=g?.sections?objectiveCards(g.sections).length||g.sections.length:(l.facts||[]).length}catch{cards=(l.facts||[]).length}
+  const objectives=g&&(g.objectives?.length||g.overview)?'<details class="ln-objectives"><summary>Lecture overview & learning objectives</summary>'+(typeof guideParagraphs==='function'?guideParagraphs(g.overview):'')+(typeof guideList==='function'?guideList(g.objectives):'')+'</details>':'';
+  const tools=[
+   cards?toolRow(x,'cards','Concept cards',plural(cards,'card','cards')+' · one idea at a time',svg('<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>')):'',
+   g?toolRow(x,'highyield','High-yield summary','Key points and exam traps from every topic',svg('<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/>')):'',
+   toolRow(x,'quiz','Practice','Adaptive questions across the lecture',svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')),
+   toolRow(x,'checkpoint','Checkpoint','A short check on the whole lecture',svg('<path d="M5 13l4 4L19 7"/>'))
+  ].join('');
+  return crumbs+'<section class="ln-subject-page ln-lecture-page" style="--ln-h:'+m.hue+'"><div class="ln-subject-head"><span class="ln-code ln-head-code">'+esc(code)+'</span><div><h2>'+esc(typeof title==='function'?title(x):x.title)+'</h2><p>'+(cards?plural(cards,'concept','concepts')+' · ':'')+st.known+' of '+st.total+' topics at 85% or higher · '+p+' of 3 review passes</p></div></div>'
+   +objectives+'<h3 class="ln-block">Topics</h3><ol class="ln-lectures">'+(topicRows(x,l)||'<li class="ln-empty">This lecture has no topic guide yet.</li>')+'</ol>'
+   +'<h3 class="ln-block">More ways to study</h3><ol class="ln-lectures">'+tools+'</ol></section>';
+ }
+ // Open the reader for one topic or tool; chooseLesson may wait for a course pack first.
+ function openReader(id,apply,tab){
+  const r=chooseLesson(id,tab||'lesson');
+  Promise.resolve(r).then(()=>{if(lessonId!==id)return;mode='reader';apply();render();scrollTo({top:0})});
+ }
  const dropOspe=html=>html.replace(/<button data-view="ospe"[^>]*>[\s\S]*?<\/button>/,'');
  function areaTabs(){const keep=window.reviewCourseSelector;try{window.reviewCourseSelector=null;return typeof learningAreaTabs==='function'?dropOspe(learningAreaTabs('learning')):''}finally{window.reviewCourseSelector=keep}}
  function readerCrumbs(){
   const x=DATA.items.find(x=>x.id===lessonId);if(!x)return '';
-  const name=subjectOf(x),list=subjects(x.course).find(s=>s.name===name)?.list||[],i=list.findIndex(y=>y.id===x.id);
-  const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null;
-  return '<nav class="ln-crumbs ln-reader-crumbs" aria-label="Learn location"><button type="button" data-ln-up="course" data-ln-for="'+esc(x.course)+'">'+esc(COURSE_TITLES[x.course]||x.course)+'</button><span aria-hidden="true">›</span><button type="button" data-ln-up="subject" data-ln-for="'+esc(x.course)+'" data-ln-subject-name="'+esc(name)+'">'+esc(name)+'</button>'
-   +'<span class="ln-step">'+(prev?'<button type="button" data-lesson="'+esc(prev.id)+'" title="'+esc(prev.title)+'">‹ Previous</button>':'')+(next?'<button type="button" data-lesson="'+esc(next.id)+'" title="'+esc(next.title)+'">Next ›</button>':'')+'</span></nav>';
+  const name=subjectOf(x);
+  return '<nav class="ln-crumbs ln-reader-crumbs" aria-label="Learn location"><button type="button" data-ln-up="course" data-ln-for="'+esc(x.course)+'">'+esc(COURSE_TITLES[x.course]||x.course)+'</button><span aria-hidden="true">›</span><button type="button" data-ln-up="subject" data-ln-for="'+esc(x.course)+'" data-ln-subject-name="'+esc(name)+'">'+esc(name)+'</button><span aria-hidden="true">›</span><button type="button" data-ln-lecture="'+esc(x.id)+'">'+esc(x.code)+' · '+esc(typeof title==='function'?title(x):x.title)+'</button>'+(learnTab==='lesson'&&typeof guideFor==='function'&&guideFor(x.id)?'<span class="ln-step"><button type="button" data-print-lesson aria-label="Print study sheet">Print</button></span>':'')+'</nav>';
  }
  // Wrappers stay outermost even if a course pack wraps learning/dashboard later.
  let learnBase,homeBase,myLearning,myDashboard;
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
    if(mode==='browse'){const c=currentCourse();return '<h1 class="study-reader-title">Learn</h1>'+areaTabs()+(subject&&c?subjectPage(c,subject):browser('learn'))}
+   if(mode==='lecture'&&lecture)return '<h1 class="study-reader-title">Learn</h1>'+areaTabs()+lecturePage(lecture);
    const html=dropOspe(learnBase.apply(this,arguments).replace('<h1 class="study-reader-title">Learn</h1>','')),at=html.indexOf('<div class="learning-layout">');
    return at<0?readerCrumbs()+html:html.slice(0,at)+readerCrumbs()+html.slice(at);
   }}
@@ -178,6 +216,24 @@
    return;
   }
   if(b.dataset.lnCourse&&b.closest('.ln-pills')){e.preventDefault();chooseCourse(b.dataset.lnCourse);render();return}
+  if(b.dataset.lnLecture){
+   e.preventDefault();const x=DATA.items.find(y=>y.id===b.dataset.lnLecture);if(!x)return;
+   lecture=x.id;course=x.course;subject=subjectOf(x);mode='lecture';
+   const c=x.course,ready=typeof lessonById==='function'&&lessonById(x.id);
+   if(view!=='learning')baseGo('learning');else render();scrollTo({top:0});
+   if(!ready&&typeof window.reviewEnsureCourses==='function'&&window.reviewCourseLoaded?.(c)===false)Promise.resolve(window.reviewEnsureCourses([c])).then(()=>{if(mode==='lecture'&&lecture===x.id)render()},()=>{});
+   return;
+  }
+  if(b.dataset.lnTopic!==undefined){
+   e.preventDefault();const i=Number(b.dataset.lnTopic)||0;
+   openReader(b.dataset.lnLectureId,()=>{deepMode='guide';learnTab='lesson';guideTopic=cardIndex=i;guideTopicLesson=lessonId});return;
+  }
+  if(b.dataset.lnTool){
+   e.preventDefault();const t=b.dataset.lnTool;
+   if(t==='quiz'||t==='checkpoint')openReader(b.dataset.lnLectureId,()=>{learnTab=t},t);
+   else openReader(b.dataset.lnLectureId,()=>{learnTab='lesson';deepMode=t==='cards'?'cards':'highyield'});
+   return;
+  }
   if(b.dataset.lnUp){
    e.preventDefault();if(b.dataset.lnFor)course=b.dataset.lnFor;
    subject=b.dataset.lnUp==='subject'?b.dataset.lnSubjectName:null;mode='browse';
