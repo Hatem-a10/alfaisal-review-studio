@@ -160,15 +160,17 @@ test('label cleaning removes the paper cast and shadow but keeps the print dark'
  assert.ok(Math.abs(pixels[8]-pixels[10])<10);
 });
 
-test('edge ink is removed from label photos but printed text stays',async()=>{
+test('label cleanup removes rules and edge shadows but keeps letters that touch a rule',async()=>{
  const {stripEdgeInk}=await import('../public/microscope-lab.mjs');
  const width=40,height=30,pixels=new Uint8ClampedArray(width*height*4).fill(255);
- const ink=(x,y)=>pixels.set([20,20,20,255],4*(y*width+x));
- for(let y=0;y<height;y++)ink(2,y);ink(1,5);ink(0,5);                // sticker outline reaching the edge
- for(let x=15;x<25;x++)ink(x,15);                                   // a printed stroke
+ const paint=(x,y,v)=>pixels.set([v,v,v,255],4*(y*width+x));
+ for(let y=0;y<height;y++)paint(2,y,20);                             // sticker outline
+ for(let x=3;x<9;x++)paint(x,12,20);                                 // a letter stroke touching the outline
+ for(let y=0;y<6;y++)for(let x=30;x<40;x++)paint(x,y,190);           // grey shadow in the corner
  stripEdgeInk(pixels,width,height);
- assert.equal(pixels[4*(10*width+2)],255);
- assert.equal(pixels[4*(15*width+20)],20);
+ assert.equal(pixels[4*(20*width+2)],255);
+ assert.equal(pixels[4*(12*width+6)],20);
+ assert.equal(pixels[4*(2*width+35)],255);
 });
 
 test('tissue framing skips thin coloured coverslip outlines',async()=>{

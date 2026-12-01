@@ -259,22 +259,30 @@ export function cleanLabel(pixels,background){
  return pixels;
 }
 
-// After cleaning, remove ink that touches the photo edge: the sticker outline, the slide edge and the
-// curved shadows at the photo border. Printed text inside the label is not connected to the edge.
+// After cleaning, remove what is not print: straight rules from the sticker outline and slide edge
+// (dark runs longer than a third of the photo, which letters never make), then the grey shadows
+// that reach the photo border. The shadow fill stops at dark print, so letters touching a rule stay.
 export function stripEdgeInk(pixels,width,height){
- const seen=new Uint8Array(width*height),queue=[];
- const dark=i=>.3*pixels[4*i]+.59*pixels[4*i+1]+.11*pixels[4*i+2]<225;
- const push=i=>{if(!seen[i]&&dark(i)){seen[i]=1;queue.push(i)}};
+ const lum=i=>.3*pixels[4*i]+.59*pixels[4*i+1]+.11*pixels[4*i+2];
+ const clear=new Uint8Array(width*height);
+ const rule=(count,length,index)=>{
+  for(let a=0;a<count;a++){
+   let run=0,best=0;
+   for(let b=0;b<length;b++){if(lum(index(a,b))<200){run++;if(run>best)best=run}else run=0}
+   if(best>length/3)for(let b=0;b<length;b++){const i=index(a,b);if(lum(i)<235)clear[i]=1}
+  }
+ };
+ rule(width,height,(x,y)=>y*width+x);
+ rule(height,width,(y,x)=>y*width+x);
+ const queue=[],seen=new Uint8Array(width*height);
+ const push=i=>{const v=lum(i);if(!seen[i]&&v>=140&&v<245){seen[i]=1;queue.push(i)}};
  for(let x=0;x<width;x++){push(x);push((height-1)*width+x)}
  for(let y=0;y<height;y++){push(y*width);push(y*width+width-1)}
  while(queue.length){
-  const i=queue.pop(),x=i%width,y=(i-x)/width;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-   const xx=x+dx,yy=y+dy;
-   if(xx>=0&&yy>=0&&xx<width&&yy<height)push(yy*width+xx);
-  }
+  const i=queue.pop(),x=i%width,y=(i-x)/width;clear[i]=1;
+  if(x>0)push(i-1);if(x<width-1)push(i+1);if(y>0)push(i-width);if(y<height-1)push(i+width);
  }
- for(let i=0;i<seen.length;i++)if(seen[i])pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=255;
+ for(let i=0;i<clear.length;i++)if(clear[i])pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=255;
  return pixels;
 }
 
