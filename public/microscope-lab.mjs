@@ -99,7 +99,7 @@ export function tissueFrame(pixels,width,height){
  }
  const span=(counts,cross)=>{
   const threshold=Math.max(2,Math.ceil(cross*.025)),start=counts.findIndex(n=>n>=threshold),end=counts.findLastIndex(n=>n>=threshold)+1;
-  if(start<0||end-start<counts.length*.12)return null;
+  if(start<0||end-start<counts.length*.03)return null;
   const margin=Math.ceil((end-start)*.04);
   return [Math.max(0,start-margin)/counts.length,Math.min(counts.length,end+margin)/counts.length];
  };

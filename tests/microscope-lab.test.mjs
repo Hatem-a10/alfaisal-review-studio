@@ -182,3 +182,12 @@ test('tissue framing skips thin coloured coverslip outlines',async()=>{
  const frame=tissueFrame(pixels,width,height);
  assert.ok(frame.y>.3,'frame starts at the tissue, not the outline');
 });
+
+test('a small section on a large slide is still framed',async()=>{
+ const {tissueFrame}=await import('../public/microscope-lab.mjs');
+ const width=800,height=400,pixels=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<width*height;i++)pixels.set([236,236,236,255],4*i);
+ for(let y=90;y<240;y++)for(let x=300;x<385;x++)pixels.set([200,120,190,255],4*(y*width+x));
+ const frame=tissueFrame(pixels,width,height);
+ assert.ok(frame&&frame.width<.15&&frame.x>.35);
+});
