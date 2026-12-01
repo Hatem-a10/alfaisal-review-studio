@@ -92,3 +92,14 @@ body:not(.xp-exam-active) .ln-reader-crumbs{margin:0 0 12px}
  body:not(.xp-exam-active) .ln-step{margin-left:0;width:100%}
 }
 @media(prefers-reduced-motion:reduce){body:not(.xp-exam-active) .ln-subject{transition:none}body:not(.xp-exam-active) .ln-subject:hover{transform:none}}
+/* Lecture level: topics and other ways to study, in the same list style. */
+body:not(.xp-exam-active) .ln-head-code{padding:8px 12px;font-size:1rem;border-radius:12px}
+body:not(.xp-exam-active) .ln-tool-icon{display:grid;place-items:center;width:34px;height:30px;padding:0}
+body:not(.xp-exam-active) .ln-tool-icon svg{width:18px;height:18px}
+body:not(.xp-exam-active) .ln-objectives{margin:14px 24px 2px;padding:12px 16px;border:1px solid var(--rs-line,#e3e6eb);border-radius:14px;background:var(--rs-sunken,#f6f7f9)}
+body:not(.xp-exam-active) .ln-objectives>summary{cursor:pointer;font-weight:650;color:var(--rs-ink,#111)}
+body:not(.xp-exam-active) .ln-objectives :is(p,li){color:var(--rs-ink-2,#333);line-height:1.55}
+body:not(.xp-exam-active) .ln-empty{padding:14px 12px;color:var(--rs-muted,#667)}
+/* Reading a topic: the lecture page already lists topics and study modes, so the reader drops its own switches. */
+body.ln-reading:not(.xp-exam-active) .learning-heading:not(:has(button:not([data-learn-tab]))),body.ln-reading:not(.xp-exam-active) .learning-heading .learning-tabs,body.ln-reading:not(.xp-exam-active) .guide-toolbar,body.ln-reading:not(.xp-exam-active) .complete-guide>.topic-overview,body.ln-reading:not(.xp-exam-active) .complete-guide>.topic-controls{display:none!important}
+body.ln-reading:not(.xp-exam-active) .ln-reader-crumbs [data-ln-lecture]{max-width:min(60vw,520px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
