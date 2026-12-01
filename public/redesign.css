@@ -541,7 +541,7 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools [role=group]{display:flex;gap:6px}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin{position:relative;width:14px;height:14px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin{position:relative;width:14px;height:14px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin[hidden]{display:none!important}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin-dot{position:absolute;inset:0;border-radius:50%;background:#1d4ed8;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected .microscope-pin-dot{background:#d9480f;box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}
