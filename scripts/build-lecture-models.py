@@ -493,6 +493,7 @@ def renal_relations(src):
         ('ascending-colon', ['FJ2566'], GUT, 2500), ('transverse-colon', ['FJ2572'], GUT, 2500), ('descending-colon', ['FJ2567'], GUT, 3000),
         ('diaphragm', ['FJ3131'], MUSCLE_3, 9000), ('right-psoas-major', ['FJ1431'], MUSCLE, 2500), ('left-psoas-major', ['FJ1431M'], MUSCLE, 2500),
         ('right-twelfth-rib', ['FJ3332'], BONE, 800), ('left-twelfth-rib', ['FJ3227'], BONE, 800),
+        ('l1-vertebra', ['FJ3157'], BONE, 2000), ('l2-vertebra', ['FJ3159'], BONE, 2000), ('l3-vertebra', ['FJ3162'], BONE, 2000),
         ('abdominal-aorta', ['FJ3427'], RED, 2500), ('inferior-vena-cava', ['FJ3441', 'FJ3659'], BLUE, 2500),
     ]
     parts = [(name, *src.part(fjs, limit), colour) for name, fjs, colour, limit in spec]
@@ -507,7 +508,8 @@ def renal_relations(src):
         'spleen': 'Spleen', 'pancreas': 'Pancreas', 'duodenum': 'Duodenum', 'ascending-colon': 'Ascending colon and right colic flexure',
         'transverse-colon': 'Transverse colon', 'descending-colon': 'Descending colon and left colic flexure', 'diaphragm': 'Diaphragm',
         'right-psoas-major': 'Right psoas major', 'left-psoas-major': 'Left psoas major', 'right-twelfth-rib': 'Right twelfth rib',
-        'left-twelfth-rib': 'Left twelfth rib', 'abdominal-aorta': 'Abdominal aorta', 'inferior-vena-cava': 'Inferior vena cava'}
+        'left-twelfth-rib': 'Left twelfth rib', 'l1-vertebra': 'L1 vertebra', 'l2-vertebra': 'L2 vertebra',
+        'l3-vertebra': 'L3 vertebra', 'abdominal-aorta': 'Abdominal aorta', 'inferior-vena-cava': 'Inferior vena cava'}
     write('renal-relations', fit(parts), BP3D_CREDIT, labels,
           dict(yaw=math.pi - .25, pitch=.12, only={n for n, *_ in parts if n != 'diaphragm'}))
 
