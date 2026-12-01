@@ -317,6 +317,9 @@ const coverCache=new Map();
 async function coverFor(scans,title,detail){
  const key=scans[0].sourceSlide||scans[0].id;
  if(coverCache.has(key))return coverCache.get(key);
+ // Finished covers are kept for this browser session so returning to the library is instant.
+ const storageKey='microscope-cover-v1:'+key+':'+scans.map(slide=>slide.size).join('-');
+ try{const saved=sessionStorage.getItem(storageKey);if(saved?.startsWith('data:image/jpeg')){coverCache.set(key,Promise.resolve(saved));return saved}}catch{}
  const result=(async()=>{
   const sources=await Promise.all(scans.map(slide=>sharedSlide(slide).then(source=>({slide,source})).catch(()=>null)));
   const usable=sources.filter(Boolean);
@@ -369,7 +372,9 @@ async function coverFor(scans,title,detail){
    crop.getContext('2d').drawImage(tissueImage,-frame.x*tissueImage.width,-frame.y*tissueImage.height);
    fit(crop,H+18,14,W-H-32,H-28);
   }
-  return new Promise(resolve=>canvas.toBlob(blob=>resolve(blob&&URL.createObjectURL(blob)),'image/jpeg',.9));
+  const url=canvas.toDataURL('image/jpeg',.88);
+  try{sessionStorage.setItem(storageKey,url)}catch{}
+  return url;
  })().catch(()=>null);
  coverCache.set(key,result);
  const url=await result;
@@ -541,6 +546,7 @@ export function mount(host){
     coverFor(scans,scans[0].specimen||scans[0].name,scans[0].name.replace(/ · Scan \d+$/,'')).then(url=>{
      if(controller.signal.aborted)return;
      if(url)image.src=url;else if(image.dataset.fallback)image.src=image.dataset.fallback;
+     image.dataset.ready='1';
     });
    };
    const images=[...list.querySelectorAll('img[data-cover]')];
