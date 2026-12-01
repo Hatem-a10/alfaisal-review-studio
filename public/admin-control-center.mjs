@@ -1,3 +1,4 @@
+import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
 const apiRoot = '/api/control-center/';
 const tabs = {
@@ -672,7 +673,7 @@ export async function openAdminCenter(){
  async function storage(version){
   const data=await request('storage/summary');
   if(version!==viewVersion)return;
-  const details=node('div');renderMetrics(details,{...data,backups:undefined,courseFiles:undefined});
+  const details=node('div');renderMetrics(details,{...data,backups:undefined,courseFiles:undefined,bucketStorage:undefined});
   const files=data.courseFiles||{available:false},fileCard=node('section',null,{class:'acc-card'});
   fileCard.append(node('h4','Course files'));
   if(!files.available)fileCard.append(node('p','Course file check is unavailable right now.',{class:'acc-empty'}));
@@ -693,7 +694,7 @@ export async function openAdminCenter(){
    a.href=url;a.download='review-studio-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
-  panel.append(fileCard,section,details);
+  panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
  }
  async function overview(version){
   const data=await request('overview');
@@ -831,6 +832,7 @@ function localTime(value){
 function iso(value){return value?new Date(value).toISOString():null;}
 function renderMetrics(container,data){
  for(const [key,value] of Object.entries(data)){
+  if(value===undefined)continue;
   const label=key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,first=>first.toUpperCase());
   const group=node('section',null,{class:'acc-card'});
   group.append(node('h4',label));
