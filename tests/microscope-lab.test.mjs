@@ -136,3 +136,26 @@ test('tissue framing ignores bare glass and grey slide edges',async()=>{
  assert.ok(frame.x>.35&&frame.x<.4&&frame.x+frame.width<.75);
  assert.ok(frame.y>.35&&frame.y<.4&&frame.y+frame.height<.65);
 });
+
+test('white balance turns yellow-grey glass white and keeps stain proportions',async()=>{
+ const {whiteBalance}=await import('../public/microscope-lab.mjs');
+ const pixels=new Uint8ClampedArray(4*200);
+ for(let i=0;i<150;i++)pixels.set([230,226,204,255],4*i);           // tinted glass
+ for(let i=150;i<200;i++)pixels.set([180,110,170,255],4*i);         // H&E stain
+ whiteBalance(pixels);
+ assert.deepEqual([...pixels.slice(0,3)],[255,255,255]);
+ const stain=[...pixels.slice(4*160,4*160+3)];
+ assert.ok(stain[0]>stain[1]&&stain[2]>stain[1]&&stain[1]<150);
+});
+
+test('label cleaning removes the paper cast and shadow but keeps the print dark',async()=>{
+ const {cleanLabel}=await import('../public/microscope-lab.mjs');
+ const paper=[200,190,150,255],shadowPaper=[120,114,90,255],print=[60,58,50,255];
+ const pixels=new Uint8ClampedArray([...paper,...shadowPaper,...print]);
+ const background=new Uint8ClampedArray([...paper,...shadowPaper,...paper]);
+ cleanLabel(pixels,background);
+ assert.ok(pixels[0]>245&&pixels[1]>245&&pixels[2]>245);
+ assert.ok(pixels[4]>245&&pixels[6]>245);
+ assert.ok(Math.max(pixels[8],pixels[9],pixels[10])<40);
+ assert.ok(Math.abs(pixels[8]-pixels[10])<10);
+});
