@@ -161,3 +161,10 @@ body.doc-panel-resizing>main,body.doc-panel-resizing>.doc-panel{transition:none!
 @media(min-width:1100px){html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage][data-doc-panel=open]>main{width:auto!important;margin-right:var(--rs-doc-w,560px)!important}}
 @media(max-width:760px){.doc-panel{z-index:130;width:100vw;border-left:0;padding-top:env(safe-area-inset-top)}.doc-panel-edge{display:none}.doc-panel-tab{top:auto;bottom:110px;transform:rotate(180deg)}}
 body.xp-exam-active .doc-panel,body.xp-exam-active .doc-panel-tab{display:none!important}
+/* Own slide viewer (trial on Posterior abdominal wall I): only the slides, full panel width. */
+.doc-panel-body:has(.slide-viewer){background:var(--rs-sunken,#eef0f3)}
+.slide-viewer{height:100%;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:12px;padding:12px;outline:none;scroll-padding-top:12px}
+.slide-viewer-page{margin:0;width:100%;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35)}
+.slide-viewer-page canvas{display:block;width:100%;height:100%}
+.slide-viewer-status{margin:0;padding:24px;color:var(--rs-muted,#667)}
+@media(max-width:760px){.slide-viewer{padding:8px;gap:8px}}
