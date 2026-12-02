@@ -13,7 +13,14 @@
   Embryology:{hue:168,icon:svg('<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="2.2"/><circle cx="14.5" cy="10" r="2.2"/><circle cx="12" cy="14.6" r="2.2"/>')},
   Physiology:{hue:212,icon:svg('<path d="M3 12h4l2-5 4 10 2-5h6"/>')},
   'Team-based learning':{hue:42,icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
-  'Molecular Medicine':{hue:268,icon:svg('<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6M8 7h8M8 17h8"/>')},
+  // MOL topic groups (owner, 2026-12-02), in teaching order.
+  'DNA, RNA & genes':{hue:268,icon:svg('<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6M8 7h8M8 17h8"/>')},
+  'Amino acids & proteins':{hue:22,icon:svg('<circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="m6.8 10.8 3.4-2.6m3.6 0 3.4 2.6m-.1 2.4-3.5 2.9m-3.2 0-3.5-2.9"/>')},
+  Carbohydrates:{hue:42,icon:svg('<path d="m12 3 7.5 4.5v9L12 21l-7.5-4.5v-9z"/><path d="M12 8v4m0 0 3.5 2M12 12l-3.5 2"/>')},
+  'Metabolism & energy':{hue:168,icon:svg('<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>')},
+  Lipids:{hue:330,icon:svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>')},
+  Vitamins:{hue:118,icon:svg('<rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="m9.7 8.6 4.6 6.8"/>')},
+  'Foundations & review':{hue:212,icon:svg('<path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zM8 8h6M8 12h6"/>')},
   Lectures:{hue:250,icon:svg('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-4a3 3 0 0 0-3 3M13 18a4 4 0 0 1 4-1h3V4"/>')}
  };
  const ORDER=Object.keys(SUBJECTS);
@@ -37,7 +44,9 @@
  function courses(){
   const all=items(),present=new Set(all.map(x=>x.course));
   const listed=(globalThis.reviewLessonCourseOptions?.()||[]).map(o=>o[0]).filter(id=>present.has(id));
-  return [...new Set([...listed,...all.map(x=>x.course)])].filter(Boolean);
+  // Renal leads, then the other courses in their usual order (owner, 2026-12-02).
+  const order=[...new Set([...listed,...all.map(x=>x.course)])].filter(Boolean);
+  return order.sort((a,b)=>(b==='REN')-(a==='REN'));
  }
  function currentCourse(){
   const list=courses();
@@ -48,8 +57,19 @@
   return course=list.includes(next)?next:list[0]||null;
  }
  function chooseCourse(c){course=c;subject=null;try{localStorage.setItem(COURSE_KEY,c)}catch{}}
+ // MOL has no anatomy-style subjects, so its lectures are grouped by topic from their titles.
+ function molTopic(x){
+  const t=String(x.title||'');
+  if(/vitamin/i.test(t))return 'Vitamins';
+  if(/review session|course introduction/i.test(t))return 'Foundations & review';
+  if(/nucleic|\bDNA\b|\bRNA\b|transcription|replication|translation|protein synthesis|gene expression/i.test(t))return 'DNA, RNA & genes';
+  if(/carbohydrate|glyco|gluco|pentose|fructose|galactose|sugar/i.test(t))return 'Carbohydrates';
+  if(/amino acid|protein|peptide|enzyme|collagen|hemoglobin|haemoglobin/i.test(t))return 'Amino acids & proteins';
+  if(/lipid|fatty|cholesterol|ketone|lipoprotein|triacylglycerol/i.test(t))return 'Lipids';
+  return 'Metabolism & energy';
+ }
  function subjectOf(x){
-  if(x.course==='MOL')return 'Molecular Medicine';
+  if(x.course==='MOL')return molTopic(x);
   const g=String(x.group||'').trim(),t=String(x.title||'');
   if(/^team-based|^tbl\b/i.test(g)||/^TBL/i.test(x.code||''))return 'Team-based learning';
   if(g.includes('/')){if(/histolog/i.test(t))return 'Histology';if(/embryolog|formation|development|defects/i.test(t))return 'Embryology';return 'Anatomy'}
@@ -80,7 +100,7 @@
   }).join('')+'</div>';
  }
  function subjectCard(c,s,map){
-  const m=meta(s.name),st=stats(s.list,map),single=s.name==='Molecular Medicine';
+  const m=meta(s.name),st=stats(s.list,map),single=false;
   return '<button type="button" class="ln-subject" data-ln-course="'+esc(c)+'" data-ln-subject="'+esc(s.name)+'" style="--ln-h:'+m.hue+'">'
    +'<span class="ln-icon">'+m.icon+'</span>'
    +'<span class="ln-main"><strong>'+esc(s.name)+'</strong>'+(single?'<span class="ln-sub">'+esc(window.reviewCourseConfig?.(c)?.label||c)+' · all lectures</span>':'')
@@ -123,8 +143,7 @@
   const s=subjects(c).find(s=>s.name===name);
   if(!s){subject=null;return browser('learn')}
   const map=lookup(),st=stats(s.list,map);
-  // MOL keeps its TBL blocks as headings, because it has no sub-subjects.
-  const blocks=name==='Molecular Medicine'?[...s.list.reduce((g,x)=>{const k=x.group||'Lectures';if(!g.has(k))g.set(k,[]);g.get(k).push(x);return g},new Map())]:[[null,s.list]];
+  const blocks=[[null,s.list]];
   return crumbs(subjects(c).length===1?[homeCrumb,{label:COURSE_TITLES[c]||c}]:[homeCrumb,courseCrumb(c),{label:name}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
    +band(name,plural(st.total,'lecture','lectures')+(st.real?' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered':''))
    +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>lectureCard(x,map)).join('')).join('')+'</div></section>';
@@ -304,10 +323,12 @@
   }}
   if(dashboard!==myDashboard){homeBase=dashboard;myDashboard=dashboard=function(){
    const html=homeBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;
-   // Owner (2026-12-02): Home keeps only its header, Next assessment, today's schedule, tomorrow's classes
+   // Owner (2026-12-02): Home keeps only Next assessment, today's schedule, tomorrow's classes
    // and Learn; the shortcuts, daily goal, reviews, progress and readiness live in My Study Plan.
    const kids=[...t.content.children];
    kids.filter(n=>n.matches(PLAN_PARTS)).forEach(n=>n.remove());
+   // The date, group and summary header goes too (owner, 2026-12-02): Home opens on Next assessment.
+   kids.filter(n=>n.matches('.home-top')).forEach(n=>n.remove());
    const grid=kids.find(n=>n.matches('.home-tomorrow-classes'))||kids.find(n=>n.matches('.home-feature-grid'));
    if(grid)grid.insertAdjacentHTML('afterend',browser('home'));
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
@@ -319,6 +340,8 @@
    const parts=[...t.content.children].filter(n=>n.matches(PLAN_PARTS));
    if(!parts.length)return planBase.apply(this,arguments);
    parts.forEach(n=>n.querySelectorAll('[data-view="planner"]').forEach(b=>b.remove()));
+   // Today's schedule stays on Home only (owner, 2026-12-02).
+   parts.forEach(n=>n.querySelectorAll('.home-agenda').forEach(b=>b.remove()));
    // Learn sits on Home, so the Lessons shortcut goes.
    parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
    return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
