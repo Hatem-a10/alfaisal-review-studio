@@ -56,8 +56,20 @@ test('lecture nests: Summary first, Questions groups the question sets, no bite-
 });
 test('lecture recordings from the batch channel are well-formed YouTube IDs on known lectures',()=>{
  const block=nest.match(/const RECORDINGS=\{([\s\S]*?)\n \};/)[1];
- const pairs=[...block.matchAll(/'([A-Z]+-[A-Z]?\d+)':\[\['([^']+)','([^']+)'\]\]/g)];
+ const pairs=[...block.matchAll(/'([A-Z]+-(?:LAB-[\w-]+|[A-Z]?\d+))':\[\['([^']+)','([^']+)'\]\]/g)];
  assert.ok(pairs.length>=40);
- for(const [,lecture,id] of pairs){assert.match(lecture,/^(REN-[AP]\d+|MOL-\d+)$/);assert.match(id,/^[\w-]{11}$/)}
+ for(const [,lecture,id] of pairs){assert.match(lecture,/^(REN-[AP]\d+|MOL-\d+|REN-LAB-[\w-]+)$/);assert.match(id,/^[\w-]{11}$/)}
  assert.match(nest,/return mergeVideos\(listed,linkedVideos\(x,raw\)\);/);
+});
+test('Anzhelika’s questions show only on REN physiology lectures and open her practice set',()=>{
+ assert.match(nest,/const hasAnzhelika=x=>x\?\.course==='REN'&&\/\^REN-P\[1-8\]\$\/\.test\(x\.id\|\|''\);/);
+ assert.match(nest,/const concept=k==='booklet'\?'__booklet':'__instructor';/);
+ assert.match(nest,/cls\.toggle\('ln-booklet',view==='learning'&&mode==='reader'&&QUESTION_SETS\.includes\(readerNest\)\);/);
+});
+test('PowerPoint and Word files open in the document panel',()=>{
+ const panel=read('doc-panel.js'),viewer=read('../public/office-viewer.mjs'.replace('../public/',''));
+ assert.doesNotMatch(panel,/can’t be shown inside the page yet/);
+ assert.match(panel,/import\('\/office-viewer\.mjs\?v=1'\)/);
+ assert.match(viewer,/export async function renderOffice\(host,/);
+ assert.match(viewer,/docx-preview-0\.4\.1\.min\.js/);
 });

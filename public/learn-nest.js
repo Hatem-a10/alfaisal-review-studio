@@ -163,6 +163,9 @@
  const NEST_ORDER=['summary','questions','videos','slides'];
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
  const QUESTION_SETS=['booklet','lectureq','anzhelika'];
+ // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
+ const hasAnzhelika=x=>x?.course==='REN'&&/^REN-P[1-8]$/.test(x.id||'');
+ const questionSets=x=>QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x));
  const fmtTime=s=>{s=Number(s)||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
  // Lecture recordings from the batch's YouTube channel (@batch19au), matched to lectures by title (owner, 2026-12-02).
  // MOL 21 is listed on YouTube without a title; it is matched by number (Pentose Phosphate Pathway).
@@ -187,10 +190,12 @@
   'MOL-20':[['vH7ikgiFpxw','Glycogen Metabolism · Dr Hanaa']],'MOL-21':[['wTFrvjvBSSs','MOL 21 recording']],
   'MOL-22':[['Q3mLjRy2hd8','Reactive Oxygen Species · Dr Aljada']],'MOL-23':[['QhRBj7XZKoE','Alternative Pathways of Carbohydrate Metabolism · Dr Aljada']],
   'MOL-24':[['ufSICGdH9gA','Alcohol Metabolism · Dr Aljada']],
+  // Practicals use their lab module ID. Dr Ani's "Microscopic Anatomy" recording is the kidney histology lab.
+  'REN-LAB-kidney-histology-1':[['gezC-MVQTB0','Microscopic Anatomy · Dr Ani']],
   'MOL-25':[['68Otg-UAChc','MOL 25 & 26: Vitamins I & II · Dr Rajaa']],'MOL-26':[['68Otg-UAChc','MOL 25 & 26: Vitamins I & II · Dr Rajaa']]
  };
  function videosFor(x,raw){
-  const listed=x&&RECORDINGS[x.id]?RECORDINGS[x.id].map(([id,title])=>({id,title,times:[]})):[];
+  const key=x?.id||raw?.id,listed=key&&RECORDINGS[key]?RECORDINGS[key].map(([id,title])=>({id,title,times:[]})):[];
   return mergeVideos(listed,linkedVideos(x,raw));
  }
  function mergeVideos(listed,linked){
@@ -224,7 +229,7 @@
  const fileRow=(r,kindLabel)=>'<a class="ln-subject ln-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(r.file)+'" data-doc="'+esc(r.url)+'" data-doc-title="'+esc(r.label)+'" data-doc-label="'+esc(kindLabel)+'"><span class="ln-icon">'+(kindLabel==='Transcript'?NESTS.summary.icon:NESTS.slides.icon)+'</span><span class="ln-main"><strong>'+esc(r.label)+'</strong><span class="ln-sub">'+esc(kindLabel)+' · '+esc(((/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(r.url)||[])[1]||'file').toUpperCase())+'</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>';
  function nestCards(x){
   const m=meta(subjectOf(x)),g=!x.placeholder&&typeof guideFor==='function'?guideFor(x.id):null,topics=g?.sections?.length||0,v=videosFor(x),sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.placeholder?'Not linked yet':'Booklet, lecture questions and Anzhelika’s questions',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.placeholder?'Not linked yet':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'All of the lecture’s teaching text on one page':'No summary yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
@@ -246,8 +251,8 @@
   const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div></section>';
   if(kind==='questions'){
-   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':'The lecture’s own topic questions',anzhelika:'Not added yet'};
-   return head+open+'<div class="ln-subjects">'+QUESTION_SETS.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:(k==='anzhelika'||x.placeholder)?'ln-empty-nest':''})).join('')+'</div></section>';
+   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':'The lecture’s own topic questions',anzhelika:'Dr Anzhelika’s practice questions for this lecture'};
+   return head+open+'<div class="ln-subjects">'+questionSets(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:x.placeholder?'ln-empty-nest':''})).join('')+'</div></section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
   if(kind==='lectureq')return head+empty('Questions for this lecture haven’t been added yet.');
@@ -421,7 +426,8 @@
   const cls=document.body.classList;
   cls.toggle('ln-reading',view==='learning'&&mode==='reader');
   cls.toggle('ln-nest-reader',view==='learning'&&mode==='reader'&&!!readerNest);
-  cls.toggle('ln-booklet',view==='learning'&&mode==='reader'&&readerNest==='booklet');
+  // A chosen question set hides the reader's own set picker and recall switch (owner, 2026-12-02).
+  cls.toggle('ln-booklet',view==='learning'&&mode==='reader'&&QUESTION_SETS.includes(readerNest));
   cls.toggle('ln-learn-area',['learning','labs','ospe'].includes(view));
   if(!['labs','ospe'].includes(view)){labNest=null;stationsFor=null}
   cls.toggle('ln-lab-nest',view==='labs'&&!!labNest);
@@ -488,8 +494,9 @@
    lecture=id;course=x.course;subject=subjectOf(x);
    if(x.placeholder){mode='nest';nest=k;toLearn();return}
    if(k==='lectureq'){openLecture(id,()=>{mode='reader';readerNest='lectureq';learnTab='quiz';conceptBatch=null},'quiz');return}
-   if(k==='booklet'){
-    openLecture(id,()=>{mode='reader';readerNest='booklet';learnTab='quiz';const l=lessonById(id);if(l&&typeof makeConceptBatch==='function')conceptBatch=makeConceptBatch(x,l,'__booklet')},'quiz');
+   if(k==='booklet'||k==='anzhelika'){
+    const concept=k==='booklet'?'__booklet':'__instructor';
+    openLecture(id,()=>{mode='reader';readerNest=k;learnTab='quiz';const l=lessonById(id);if(l&&typeof makeConceptBatch==='function')conceptBatch=makeConceptBatch(x,l,concept)},'quiz');
    }else openLecture(id,()=>{mode='nest';nest=k});
    return;
   }
