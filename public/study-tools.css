@@ -82,3 +82,10 @@ html:root body:not(.xp-exam-active) .home-tomorrow-classes>.home-text-link{margi
 @media(max-width:700px){.home-tomorrow-classes{display:grid;grid-template-columns:1fr auto;grid-template-areas:'head link' 'list list';align-items:center;gap:6px 10px}.home-tmr-head{grid-area:head;flex-direction:row;gap:8px;align-items:baseline}.home-tmr-list{grid-area:list}.home-tomorrow-classes>.home-text-link{grid-area:link}}
 /* My Study Plan carries the widgets that left Home. */
 .ln-plan>*+*{margin-top:18px}
+/* Home's feature cards stack when the page is narrow (a side panel open, a tablet in portrait). */
+html:root body:not(.xp-exam-active) .home-feature-grid.home-feature-schedule{display:flex;flex-wrap:wrap;align-items:stretch}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-spotlight{flex:1.7 1 420px;min-width:0}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:.8 1 260px;min-width:0}
+html[data-ui=modern] .home-tmr-chip{white-space:nowrap;overflow:hidden}
+.home-tmr-chip .home-tmr-time{flex:none}
+.home-tmr-chip .home-tmr-title{min-width:0}

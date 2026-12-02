@@ -32,17 +32,37 @@
  }
  function content(doc){
   const k=doc.kind||kindOf(doc.url);
-  if(k==='office'){
-   const dl=doc.download||doc.url;
-   return '<div class="doc-panel-empty"><p>PowerPoint and Word files can’t be shown inside the page yet.</p><a class="doc-panel-download" href="'+esc(dl)+'" target="_blank" rel="noopener noreferrer">Download '+esc(doc.title)+'</a></div>';
-  }
+  // PowerPoint and Word files are drawn in the page by office-viewer.mjs (owner, 2026-12-02).
+  if(k==='office')return '<div class="office-viewer slide-viewer" role="region" aria-label="'+esc(doc.title||'File')+'" tabindex="0"><p class="slide-viewer-status" role="status">Opening '+esc(doc.title||'file')+'…</p></div>';
   if(k==='slides')return '<div class="slide-viewer" role="region" aria-label="Slides" tabindex="0"><p class="slide-viewer-status" role="status">Opening slides…</p></div>';
   const allow=k==='video'?' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"':'';
   return '<iframe class="doc-panel-frame doc-panel-'+k+'" src="'+esc(doc.url)+'" title="'+esc(doc.title)+'"'+allow+'></iframe>';
  }
  // ---- Own slide viewer: every page of the PDF drawn to a canvas, stacked, fitted to the panel's width ----
  let slides=null;
- function stopSlides(){if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();try{slides.pdf?.destroy()}catch{}slides=null;setCounter('')}
+ let office=null;
+ function stopOffice(){try{office?.destroy?.()}catch{}office=null}
+ async function startOffice(doc){
+  const host=bodyEl.querySelector('.office-viewer'),token={};office=token;
+  const url=doc.download||doc.url;
+  try{
+   const m=await import('/office-viewer.mjs?v=1');
+   if(office!==token)return;
+   const view=await m.renderOffice(host,{url});
+   if(office!==token){view.destroy();return}
+   office=view;
+   if(view.figures?.length){
+    const figs=view.figures,visible=()=>{const top=host.getBoundingClientRect().top,probe=top+Math.min(host.clientHeight,figs[0].getBoundingClientRect().height)*0.5;for(const f of figs)if(f.getBoundingClientRect().bottom>probe)return Number(f.dataset.page);return figs.length};
+    const count=()=>setCounter('Slide '+visible()+' of '+figs.length);
+    host.addEventListener('scroll',()=>requestAnimationFrame(count),{passive:true});count();
+    host.addEventListener('keydown',e=>{const n=visible();if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)){e.preventDefault();figs[Math.min(figs.length-1,n)]?.scrollIntoView({block:'start',behavior:'smooth'})}else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();figs[Math.max(0,n-2)]?.scrollIntoView({block:'start',behavior:'smooth'})}});
+   }
+  }catch(err){
+   if(office!==token)return;console.error(err);office=null;
+   host.innerHTML='<div class="doc-panel-empty"><p>This file could not be shown here.</p><a class="doc-panel-download" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Download '+esc(doc.title||'file')+'</a></div>';
+  }
+ }
+ function stopSlides(){stopOffice();if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();try{slides.pdf?.destroy()}catch{}slides=null;setCounter('')}
  function setCounter(text){const el=panel.querySelector('.doc-panel-title small');if(el&&current)el.textContent=text||current.label||'Slides'}
  async function startSlides(doc){
   const box=bodyEl.querySelector('.slide-viewer'),state=slides={dead:false,rendered:new Map(),width:0};
@@ -85,12 +105,13 @@
  function open(doc){
   if(!doc?.url)return;
   current={...doc,kind:doc.kind||kindOf(doc.url)};
-  panel.querySelector('.doc-panel-title small').textContent=doc.label||({pdf:'Slides',slides:'Slides',text:'Transcript',video:'Video',office:'File'}[current.kind]||'Document');
+  panel.querySelector('.doc-panel-title small').textContent=doc.label||({pdf:'Slides',slides:'Slides',text:'Transcript',video:'Video',office:/\.pptx?(?:[?#]|$)/i.test(doc.url)?'Slides':'Document'}[current.kind]||'Document');
   panel.querySelector('.doc-panel-title strong').textContent=doc.title||'Document';
   const link=panel.querySelector('[data-doc-new]');link.href=doc.external||doc.url;
   stopSlides();
   bodyEl.innerHTML=content(current);
   if(current.kind==='slides')startSlides(current);
+  else if(current.kind==='office')startOffice(current);
   tab.innerHTML='<span aria-hidden="true">▸</span><span>'+esc(doc.title||'Document')+'</span>';tab.setAttribute('aria-label','Show '+(doc.title||'document'));
   setWidth(width,false);setState('open');
   panel.querySelector('[data-doc-close]').focus({preventScroll:true});

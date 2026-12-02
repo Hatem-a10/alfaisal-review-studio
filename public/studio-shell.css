@@ -175,3 +175,20 @@ body.xp-exam-active .doc-panel,body.xp-exam-active .doc-panel-tab{display:none!i
 .slide-viewer-page canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .slide-viewer-status{margin:0;padding:24px;color:var(--rs-muted,#667)}
 @media(max-width:760px){.slide-viewer{padding:8px}.slide-viewer-page{margin-bottom:8px}}
+/* PowerPoint and Word files in the document panel (office-viewer.mjs). */
+.office-viewer{--office-font:Calibri,Carlito,'Segoe UI',Arial,sans-serif}
+.office-slide{position:relative;margin:0 0 12px;width:100%;min-width:0;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35);contain:layout paint}
+.office-slide-inner{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:#000;font-family:var(--office-font);line-height:1.15;text-align:left;-webkit-font-smoothing:antialiased}
+.office-slide-inner :is(.office-bg,.office-pic,.office-sp,.office-line,.office-table){position:absolute;box-sizing:border-box}
+.office-bg{inset:0}
+.office-pic{overflow:hidden}.office-pic img{position:absolute;max-width:none;user-select:none}
+.office-sp{display:flex;flex-direction:column;overflow:visible;word-wrap:break-word}
+.office-sp p,.office-table p{margin:0;white-space:pre-wrap}
+.office-bullet{display:inline-block;text-indent:0}
+.office-line{height:0;transform-origin:0 0}
+.office-table table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}.office-table td{border:1px solid #9aa3ad;padding:4px 6px;vertical-align:top}
+.office-slide-error{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#667;font:500 28px/1.3 system-ui}
+.office-docx{min-height:100%}
+.office-viewer .office-docx-page-wrapper{padding:0!important;background:transparent!important}
+.office-viewer .office-docx-page-wrapper>section.office-docx-page{margin:0 auto 12px!important;max-width:100%;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35);border-radius:6px}
+@media(max-width:760px){.office-slide{margin-bottom:8px}}
