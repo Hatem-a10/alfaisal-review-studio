@@ -62,3 +62,23 @@ html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-colu
 html[data-theme=amoled]:root body:not(.xp-exam-active) .guide-toolbar .segmented button.selected{background:color-mix(in srgb,var(--green) 24%,transparent);border-color:var(--green);color:inherit}
 /* Learn moved onto Home, so the Lessons tile is gone: three tiles share the row. */
 @media(min-width:1101px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart:not(:has(> :nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Home (owner, 2026-12-02): today's schedule sits beside Next assessment; tomorrow's classes form one compact row under them. */
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{margin:0;display:flex;flex-direction:column;min-width:0}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda .home-agenda-heading{margin-top:0}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda .home-agenda-list{flex:1;max-height:300px;overflow:auto}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda>.home-text-link{margin-top:12px;align-self:flex-start}
+.home-tomorrow-classes{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 16px;border:1px solid var(--rs-line,var(--line));border-radius:16px;background:var(--white)}
+.home-tmr-head{display:flex;flex-direction:column;flex:none;min-width:112px}
+.home-tmr-head h2{margin:0;font-size:13px;letter-spacing:0}.home-tmr-head>span{font-size:11px;color:var(--muted)}
+.home-tmr-list{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.home-tmr-list .home-agenda-empty{margin:0;font-size:12px;color:var(--muted)}
+html[data-ui=modern] .home-tmr-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px;border:1px solid var(--rs-line,var(--line));border-radius:999px;background:transparent;font-size:12px;text-align:left}
+html[data-ui=modern] .home-tmr-chip:hover{background:var(--light)}
+.home-tmr-chip .agenda-dot{flex:none}.home-tmr-time{color:var(--muted);font-variant-numeric:tabular-nums}
+.home-tmr-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22ch;font-weight:600}
+.home-tmr-more{align-self:center;font-size:11px;color:var(--muted)}
+.home-tomorrow-classes>.home-text-link{flex:none}
+html:root body:not(.xp-exam-active) .home-tomorrow-classes>.home-text-link{margin:0}
+@media(max-width:700px){.home-tomorrow-classes{display:grid;grid-template-columns:1fr auto;grid-template-areas:'head link' 'list list';align-items:center;gap:6px 10px}.home-tmr-head{grid-area:head;flex-direction:row;gap:8px;align-items:baseline}.home-tmr-list{grid-area:list}.home-tomorrow-classes>.home-text-link{grid-area:link}}
+/* My Study Plan carries the widgets that left Home. */
+.ln-plan>*+*{margin-top:18px}
