@@ -101,5 +101,26 @@ body:not(.xp-exam-active) .ln-objectives>summary{cursor:pointer;font-weight:650;
 body:not(.xp-exam-active) .ln-objectives :is(p,li){color:var(--rs-ink-2,#333);line-height:1.55}
 body:not(.xp-exam-active) .ln-empty{padding:14px 12px;color:var(--rs-muted,#667)}
 /* Reading a topic: the lecture page already lists topics and study modes, so the reader drops its own switches. */
-body.ln-reading:not(.xp-exam-active) .learning-heading:not(:has(button:not([data-learn-tab]))),body.ln-reading:not(.xp-exam-active) .learning-heading .learning-tabs,body.ln-reading:not(.xp-exam-active) .guide-toolbar,body.ln-reading:not(.xp-exam-active) .complete-guide>.topic-overview,body.ln-reading:not(.xp-exam-active) .complete-guide>.topic-controls{display:none!important}
+body.ln-nest-reader:not(.xp-exam-active) .learning-heading:not(:has(button:not([data-learn-tab]))),body.ln-nest-reader:not(.xp-exam-active) .learning-heading .learning-tabs,body.ln-nest-reader:not(.xp-exam-active) .guide-toolbar,body.ln-nest-reader:not(.xp-exam-active) .complete-guide>.topic-overview,body.ln-nest-reader:not(.xp-exam-active) .complete-guide>.topic-controls,body.ln-booklet:not(.xp-exam-active) .practice-library{display:none!important}
 body.ln-reading:not(.xp-exam-active) .ln-reader-crumbs [data-ln-lecture]{max-width:min(60vw,520px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Uniform levels: every level is a band plus cards; lecture nests and their pages. */
+body:not(.xp-exam-active) .ln-band-text{display:grid;gap:4px;min-width:0}
+body:not(.xp-exam-active) .ln-band-text p{margin:0;color:rgb(255 255 255/.82);font-size:.95rem}
+body:not(.xp-exam-active) .ln-level{margin-top:0}
+body:not(.xp-exam-active) .ln-icon-code{font:750 .95rem/1 var(--rs-display,inherit);letter-spacing:-.01em}
+body:not(.xp-exam-active) .ln-subject.mastered .ln-icon-code::after{content:"✓";margin-left:2px;font-size:.8em}
+body:not(.xp-exam-active) .ln-empty-nest{opacity:.72}
+body:not(.xp-exam-active) .ln-empty-nest:hover{opacity:1}
+body:not(.xp-exam-active) a.ln-link{text-decoration:none}
+body:not(.xp-exam-active) .ln-subjects>.ln-block{padding:10px 8px 0}
+body:not(.xp-exam-active) .ln-panel{margin:14px;padding:22px 24px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff)}
+body:not(.xp-exam-active) .ln-empty-state{display:grid;justify-items:center;gap:12px;padding:44px 24px;text-align:center;color:var(--rs-muted,#667)}
+body:not(.xp-exam-active) .ln-empty-state p{margin:0;font-size:1rem}
+body:not(.xp-exam-active) .ln-time-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 4px 0;color:var(--rs-muted,#667);font-size:.9rem}
+body:not(.xp-exam-active) .ln-time-links a{padding:6px 12px;border:1px solid var(--rs-line,#e3e6eb);border-radius:999px;color:var(--accent-text,var(--accent));text-decoration:none;font-weight:650}
+body:not(.xp-exam-active) .ln-summary{display:grid;gap:18px}
+body:not(.xp-exam-active) .ln-summary .ln-objectives{margin:0}
+body:not(.xp-exam-active) .ln-summary>.guide-section+.guide-section{padding-top:18px;border-top:1px solid var(--rs-line,#e3e6eb)}
+body:not(.xp-exam-active) .ln-summary [data-guide-read]{display:none}
+@media(max-width:760px){body:not(.xp-exam-active) .ln-panel{margin:10px;padding:16px}}
+body:not(.xp-exam-active) .ln-band-only{margin-bottom:18px}
