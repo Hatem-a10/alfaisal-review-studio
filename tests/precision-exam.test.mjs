@@ -31,3 +31,23 @@ test('Examplify calculator evaluates keyboard-mode roots and powers',()=>{
  assert.throws(()=>calculate('√(-1)'),/Invalid calculation/);
  assert.throws(()=>calculate('√(9'),/Close parentheses/);
 });
+
+test('an incomplete set asks before submission and names the unanswered count',()=>{
+ const script=fs.readFileSync(new URL('../public/exam-tools.js',import.meta.url),'utf8');
+ const start=script.indexOf('function confirmStudySetSubmission');
+ const end=script.indexOf('const ExamTools=',start);
+ assert.ok(start>=0&&end>start);
+ let confirmed=false;
+ const messages=[];
+ const canSubmit=vm.runInNewContext('('+script.slice(start,end).trim()+')',{
+  window:{confirm:message=>{messages.push(message);return confirmed}},
+ });
+ const questions=Array.from({length:3},()=>({options:['A','B']}));
+ assert.equal(canSubmit(questions,[0,1,0]),true);
+ assert.deepEqual(messages,[]);
+ assert.equal(canSubmit(questions,[0,1]),false);
+ assert.match(messages.pop(),/1 unanswered question\./);
+ confirmed=true;
+ assert.equal(canSubmit(questions,[0,undefined,-1]),true);
+ assert.match(messages.pop(),/2 unanswered questions/);
+});

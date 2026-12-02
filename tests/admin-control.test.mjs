@@ -91,6 +91,26 @@ test('owner changes need the verified session challenge, respect origin, protect
  assert.doesNotMatch(JSON.stringify(body),new RegExp(phrase+'|owner-session|student@example'));
 });
 
+test('a delegated Admin can operate course sections but cannot change roles, site controls or staff accounts',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ assert.equal((await h.call('roles/set',owner,{id:editor.id,role:'admin'})).status,428);
+ assert.equal((await h.challenge()).status,200);
+ assert.equal((await h.call('roles/set',owner,{id:editor.id,role:'admin'})).status,200);
+ const access=await (await h.call('access',editor)).json();
+ assert.equal(access.role,'admin');
+ for(const section of ['coverage','students','academics','resources','reports','announcements','analytics','storage'])assert.ok(access.sections.includes(section));
+ for(const section of ['roles','site','audit'])assert.equal((await h.call(section,editor)).status,403);
+ const list=await (await h.call('students/list',owner)).json();
+ assert.equal(list.students.find(row=>row.id===editor.id).role,'admin');
+ assert.equal((await h.call('students/details?id='+student.id,editor)).status,200);
+ assert.equal((await h.call('students/details?id='+owner.id,editor)).status,403);
+ assert.equal((await h.call('students/suspend',editor,{id:student.id,suspended:true})).status,403);
+ assert.equal((await h.call('students/reset',editor,{id:moderator.id,confirm:'RESET ONBOARDING'})).status,403);
+ assert.equal((await h.call('students/reset',editor,{id:student.id,confirm:'RESET ONBOARDING'})).status,200);
+ assert.equal((await h.call('roles/set',owner,{id:editor.id,role:'student'})).status,200);
+ assert.equal((await h.call('access',editor)).status,403);
+ assert.equal((await h.call('students/list',editor)).status,403);
+});
 test('production owner step-up requires recent first-factor reauthentication, not MFA at sign-in',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  h.env.REVIEW_STUDIO_OWNER_REAUTH='1';
@@ -323,7 +343,8 @@ test('owner audit filters are parameterized and preserve last-90-day boundary',a
  assert.deepEqual(await list('role=owner&action=student.&q=student-one'),['audit-1']);
  assert.deepEqual(await list('role=moderator'),['audit-2']);
  assert.deepEqual(await list('q=student-old'),[]);
- assert.equal((await h.call('audit?role=admin',owner)).status,400);
+ assert.deepEqual(await list('role=admin'),[]);
+ assert.equal((await h.call('audit?role=unknown',owner)).status,400);
  assert.equal((await h.call('audit?from=2026-11-25&to=2026-11-20',owner)).status,400);
  assert.equal((await h.call('audit?action=student.%27%20OR%201%3D1',owner)).status,400);
  assert.equal((await h.call('audit?q=student-one',student)).status,403);

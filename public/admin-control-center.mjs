@@ -1,8 +1,10 @@
 import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
+import {courses as courseRegistry} from './course-registry.mjs';
+const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'Moderator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
- overview:'Overview', students:'Students', roles:'Roles & Permissions', academics:'Academic Management',
+ overview:'Overview', students:'Students', roles:'Roles & Permissions', academics:'Academic Management',coverage:'Course Coverage',
  resources:'Resource Library', reports:'Question Bank & Reports', announcements:'Announcements',
  analytics:'Analytics', storage:'Storage & Backups', audit:'Security & Audit Logs', site:'Site Controls',
 };
@@ -12,6 +14,7 @@ const sectionIcons={
  students:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M17 11a3 3 0 1 0 0-6 M22 21a6 6 0 0 0-5-6',
  roles:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
  academics:'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z M8 2v4 M16 2v4 M3 10h18 M8 14h3 M8 17h6',
+ coverage:'M3 4h18v16H3z M7 9l1 1 2-2 M7 15l1 1 2-2 M13 9h4 M13 15h4',
  resources:'M3 4h4v16H3z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z',
  reports:'M4 4h16v12H8l-4 4z M12 7v4 M12 13.5h.01',
  announcements:'M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14',
@@ -21,8 +24,8 @@ const sectionIcons={
  site:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4',
 };
 // Navigation groups: Overview, then people, content, insights and site settings.
-const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','resources','reports','announcements'],['Insights','analytics','storage','audit'],['Site','site']];
-const sectionHints={students:'Find accounts and edit profiles',roles:'Editors, moderators and permissions',academics:'Groups, schedules and revisions',resources:'Shared files and their integrity',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Opt-in study activity',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
+const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','reports','announcements'],['Insights','analytics','storage','audit'],['Site','site']];
+const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Opt-in study activity',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',sectionIcons[section]||sectionIcons.overview);svg.append(path);return svg;
@@ -205,7 +208,7 @@ export async function openAdminCenter(){
  active=dialog;
  const header=node('header',null,{class:'acc-head'});
  const title=node('div');
- title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',({owner:'Owner',editor:'Content editor',moderator:'Moderator'})[access.role],{class:'acc-role'}));
+ title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}));
  const close=button('',()=>dialog.close(),'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
@@ -325,7 +328,7 @@ export async function openAdminCenter(){
   if(!result.revisions?.length)history.append(node('p',result.revisions?'No profile changes recorded yet.':'Profile history is unavailable on this deployment.'));
   details.append(history);
   const note=node('p',null,{role:'status',class:'acc-status'});
-  if(person.role!=='owner'){
+  if(canManageStudent(person)){
    const edit=button('Edit information',async()=>{
     edit.disabled=true;note.textContent='';
     try{
@@ -354,6 +357,7 @@ export async function openAdminCenter(){
   if(!confirmed)return null;
   return mutation('students/group-import-apply',{rows,token:result.token});
  }
+ const canManageStudent=person=>person.role!=='owner'&&(access.role==='owner'||person.role==='student');
  async function students(roleOnly=false, params=new URLSearchParams(), page=0,version=viewVersion,cursors=[null]){
   const values=Object.fromEntries(params);
   const data=await request((roleOnly?'roles':'students')+'/list'+query({...values,page,...(cursors[page]?{cursor:cursors[page]}:{})}));
@@ -370,18 +374,22 @@ export async function openAdminCenter(){
    const name=studentIdentity(person);
    if(roleOnly){
     const controls=person.role==='owner'?node('span','Protected'):rowAction('Change role',()=>openForm('Change role',[
-     field('role','Role',{choices:[['student','Student'],['editor','Content Editor'],['moderator','Moderator']],value:person.role}),
+     field('role','Role',{choices:Object.entries(roleNames).filter(([role])=>role!=='owner'),value:person.role}),
     ],'Save role',values=>mutation('roles/set',{id:person.id,...values})));
-    return [name,person.role,controls];
+    return [name,roleNames[person.role],controls];
    }
-   const options=[rowAction('Storage totals',()=>showStudentStorage(person),{reload:false})];
-   if(person.role!=='owner'){
+   const options=access.role==='owner'||person.role==='student'?[rowAction('Storage totals',()=>showStudentStorage(person),{reload:false})]:[];
+   if(access.role==='owner'&&canManageStudent(person)){
     options.push(
      rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
      rowAction('Revoke sessions',async()=>{
       const result=await put('students','revoke',{id:person.id},'Revoke Clerk sessions?','The student will need to sign in again.');
       return result&&{message:result.revoked+' sessions revoked.'+(result.partial?' Some sessions may remain.':'')};
      }),
+    );
+   }
+   if(canManageStudent(person)){
+    options.push(
      rowAction('Clear group correction',()=>put('students','clear-assignment',{id:person.id},'Clear group correction?','The student’s own group selection will apply.')),
      rowAction('Clear profile corrections',()=>put('students','clear-profile',{id:person.id},'Clear profile corrections?','The student’s own profile and schedule settings will apply.')),
      rowAction('Reset onboarding',()=>put('students','reset',{id:person.id,confirm:'RESET ONBOARDING'},'Request onboarding again?','The student will be asked to complete profile setup. Existing study progress is preserved.')),
@@ -394,7 +402,8 @@ export async function openAdminCenter(){
    chips.append(node('span',person.suspended?'Suspended':'Active',{'data-suspended':person.suspended}),node('span',group||'Group unset'),
     node('span',person.onboarding==='complete'?'Onboarded':person.onboarding==='reset requested'?'Profile reset requested':'Onboarding pending'));
    const identity=node('div');identity.append(name,chips);
-   const controls=actions(rowAction('View account',()=>studentDetails(person),{reload:false}),menu);
+   const canView=access.role==='owner'||person.role==='student';
+   const controls=canView?actions(rowAction('View account',()=>studentDetails(person),{reload:false}),menu):node('span',roleNames[person.role]);
    const dates=node('small','Joined '+formatDate(person.createdAt)+' · Last active '+formatDate(person.lastActive));
    card.append(identity,controls,dates);
    return card;
@@ -602,7 +611,7 @@ export async function openAdminCenter(){
   const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^clerk:[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
-   field('role','Role',{choices:[['','All roles'],'owner','editor','moderator'],value:params.get('role')}),
+   field('role','Role',{choices:[['','All roles'],'owner','admin','editor','moderator'],value:params.get('role')}),
    field('action','Action prefix',{value:params.get('action'),maxLength:80}),
    field('from','From (UTC)',{type:'date',value:params.get('from')}),
    field('to','To (UTC)',{type:'date',value:params.get('to')}),
@@ -662,12 +671,7 @@ export async function openAdminCenter(){
    catch(error){status.textContent=error.message;}
    finally{event.submitter.disabled=false;}
   });
-  const localChangeLog=field('lectureChangeLog','Lecture change log',{type:'checkbox',value:document.getElementById('adminLectureChanges')?.checked!==false});
-  localChangeLog.addEventListener('change',event=>{
-   const existing=document.getElementById('adminLectureChanges');
-   if(existing){existing.checked=event.target.checked;existing.dispatchEvent(new Event('change'));}
-  });
-  panel.append(cards([['Environment',data.environment],['Deployed version',info.displayVersion],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable']]),form,localChangeLog,
+  panel.append(cards([['Environment',data.environment],['Deployed version',info.displayVersion],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
    node('h4','Recent source revisions'),table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.'));
  }
  async function storage(version){
@@ -696,11 +700,88 @@ export async function openAdminCenter(){
   exportButton.disabled=!rows.length;section.append(exportButton);
   panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
  }
+ async function coverage(version){
+  const course=field('course','Course',{choices:['REN','MOL','CVP'].map(id=>[id,courseRegistry[id].label]),value:'REN'});
+  const gaps=field('gaps','Show gaps only',{type:'checkbox'});
+  const results=node('div',null,{'aria-live':'polite'});
+  const note=node('p','Coverage counts mapped materials and usable topic questions. Reviewed answers count booklet MCQs marked as reviewed.');
+  panel.append(actions(course,gaps),note,results);
+  const select=course.querySelector('select'),onlyGaps=gaps.querySelector('input');
+  let generation=0,rows=[],reviewAvailable=false;
+  function jump(row,label,nest){
+   if(row.placeholder)return node('span',label);
+   const control=button(label,()=>{dialog.close();document.getElementById('siteAdmin')?.close()});
+   if(nest){control.dataset.lnNest=nest;control.dataset.lnLectureId=row.id;}
+   else control.dataset.lnLecture=row.id;
+   return control;
+  }
+  function paint(){
+   const keyGaps=row=>!row.slides||!row.transcripts||!row.recordings||!row.questions||row.emptyTopics.length||reviewAvailable&&(!row.bookletTotal||row.reviewed<row.bookletTotal);
+   const withGaps=rows.filter(keyGaps);
+   results.replaceChildren(cards([['Lectures',rows.length],['With gaps',withGaps.length],['With slides',rows.filter(row=>row.slides).length],['With practice',rows.filter(row=>row.questions).length]]));
+   if(!reviewAvailable)results.append(node('p','Reviewed-answer coverage is unavailable for this course.'));
+   const topicCoverage=row=>{
+    if(!row.topics)return 'No topics';
+    if(!row.emptyTopics.length)return jump(row,row.questions+' questions','lectureq');
+    const list=node('details');
+    list.append(node('summary',row.emptyTopics.length+' of '+row.topics+' topics missing questions'));
+    const missing=node('ul');
+    for(const topic of row.emptyTopics)missing.append(node('li',topic));
+    list.append(missing,jump(row,'Open lecture questions','lectureq'));
+    return list;
+   };
+   results.append(table(['Lecture','Slides','Transcripts','Recordings','Topic practice','Reviewed answers'],
+    (onlyGaps.checked?withGaps:rows).map(row=>[
+     jump(row,row.code+' · '+row.title),
+     jump(row,row.slides?String(row.slides):'Missing','slides'),
+     jump(row,row.transcripts?String(row.transcripts):'Missing','slides'),
+     jump(row,row.recordings?String(row.recordings):'Missing','videos'),
+     topicCoverage(row),
+     reviewAvailable?jump(row,row.bookletTotal?row.reviewed+' / '+row.bookletTotal:'No MCQs','booklet'):'Unavailable',
+    ]),onlyGaps.checked?'No coverage gaps in this course.':'No lectures are registered for this course.'));
+  }
+  async function refresh(){
+   const run=++generation,id=select.value;
+   const current=()=>run===generation&&version===viewVersion&&dialog.open;
+   results.replaceChildren(node('p','Loading course coverage…',{role:'status'}));
+   onlyGaps.disabled=true;
+   try{
+    const readCoverage=window.reviewLearnNest?.coverage;
+    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Review Studio and try again.');
+    const {reviewedAnswerCoverage}=await import('./admin-course-coverage.mjs');
+    const [inventory,answers]=await Promise.all([readCoverage(id),reviewedAnswerCoverage(id)]);
+    if(!current())return;
+    reviewAvailable=answers!==null;
+    rows=inventory.map(row=>({...row,...answers?.(row.id)}));
+    paint();
+   }catch(error){
+    if(current())results.replaceChildren(node('p',error.message),button('Retry',refresh));
+   }finally{if(current())onlyGaps.disabled=false;}
+  }
+  select.addEventListener('change',refresh);
+  onlyGaps.addEventListener('change',paint);
+  await refresh();
+ }
+ function studyPreferences(){
+  const section=node('section',null,{class:'acc-card'});
+  section.append(node('h4','My study tools'));
+  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas']]){
+   const existing=document.getElementById(id);
+   const choice=field(id,label,{type:'checkbox',value:existing?.checked===true});
+   choice.querySelector('input').disabled=!existing;
+   choice.addEventListener('change',event=>{
+    existing.checked=event.target.checked;
+    existing.dispatchEvent(new Event('change'));
+   });
+   section.append(choice);
+  }
+  return section;
+ }
  async function overview(version){
   const data=await request('overview');
   if(version!==viewVersion)return;
   const info=data.summary;
-  panel.append(cards([['Environment',data.environment],['Access',({owner:'Owner',editor:'Content Editor',moderator:'Moderator'})[data.role]],...(info?[['Registered accounts',info.registered],['Active in 7 days',info.active7],['Onboarded',info.onboarded]]:[])]));
+  panel.append(cards([['Environment',data.environment],['Access',roleNames[data.role]],...(info?[['Registered accounts',info.registered],['Active in 7 days',info.active7],['Onboarded',info.onboarded]]:[])]));
   if(data.flags.maintenance)panel.append(node('p',data.flags.maintenance,{class:'acc-empty'}));
   const tiles=node('div',null,{class:'acc-tiles'});
   for(const section of access.sections.filter(section=>section!=='overview')){
@@ -709,6 +790,7 @@ export async function openAdminCenter(){
    tile.append(sectionIcon(section),text);tiles.append(tile);
   }
   panel.append(tiles);
+  if(['owner','admin'].includes(access.role))panel.append(studyPreferences());
  }
  async function within(work){
   status.textContent='Loading…';
@@ -716,7 +798,7 @@ export async function openAdminCenter(){
   catch(error){status.textContent=error.message;}
  }
  const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
-  academics,resources:v=>resources(new URLSearchParams(),0,v),reports:v=>reports(v),announcements:v=>announcements(v),
+  academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),reports:v=>reports(v),announcements:v=>announcements(v),
   analytics,storage,audit:v=>audit(0,v),site};
  async function load(section){
   selected=section;const version=++viewVersion;
@@ -759,7 +841,7 @@ export async function openAdminCenter(){
     if(values.answer!=='')patch.answer=Number(values.answer);
     return mutation('reports/propose',{reportId:id,patch,source:values.source});
    })));
-   if(access.role==='owner'&&report.revisionStatus==='proposed')controls.push(
+   if(['owner','admin'].includes(access.role)&&report.revisionStatus==='proposed')controls.push(
     rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
     rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
    );

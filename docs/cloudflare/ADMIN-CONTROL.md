@@ -7,6 +7,7 @@ The control center runs on independent Cloudflare deployments. Use synthetic acc
 | Role | Access |
 | --- | --- |
 | Owner | All sections, student account operations, grants, revision approval, site controls |
+| Admin | Course coverage, academic revisions, shared resources, reports and corrections, announcements, analytics, storage, and routine student profile management |
 | Content Editor | Shared resources, report review, correction proposals |
 | Moderator | Report triage, announcements |
 | Student | Own study account, approved resources and notices, own reports |
@@ -14,6 +15,12 @@ The control center runs on independent Cloudflare deployments. Use synthetic acc
 Clerk verifies the session and subject. The deployment's immutable owner subject determines ownership. D1 assigns and revokes staff roles. The Admin phrase unlocks owner settings and provides a ten-minute, current-session challenge for owner writes. The challenge supports recent second-factor enforcement through `REVIEW_STUDIO_OWNER_REQUIRE_MFA=1` after the owner enrolls with Clerk. Site controls use same-origin POSTs. Changing the owner subject, the phrase verifier or MFA policy requires normal secret management outside the browser.
 
 The older account-directory endpoint is retired in managed deployments. Account views show identity, assignment, dates, onboarding, status and storage totals. They do not return private document listings, snapshots, individual answers or Anki content. Suspension blocks server access, including previously signed-in sessions. Session revocation uses Clerk's session API. Restoring access is independent from restoring a revoked session. An onboarding reset asks the student to revisit their profile and leaves academic results and existing files intact.
+
+Only the owner grants staff roles and manages site controls, security and account access. Admins can edit student profile information and request onboarding again. Staff accounts, account suspension and session revocation, and student sign-in and profile history remain owner-controlled. Select **Admin** in **Roles & Permissions** to grant the role. Its star appears where the owner profile shows a crown.
+
+**Course Coverage** opens on REN 123. It compares shared slides, transcripts, recordings, usable topic questions and reviewed booklet MCQs by lecture. Use **Show gaps only** to narrow the list and open the corresponding lesson section. The view shows catalog coverage. Use **Storage & Backups** to check the stored files.
+
+Lecture change log and Weak areas are off by default. Owners and Admins can enable either under **Overview → My study tools**.
 
 ## Academic publishing and moderation
 

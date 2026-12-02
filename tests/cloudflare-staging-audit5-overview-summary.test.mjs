@@ -23,7 +23,7 @@ function makeDb(sharing=8){
  };
  return {db,calls};
 }
-test('A5-251 lightweight owner overview only reads aggregate count, not optional analytics tables',async()=>{
+test('A5-251 lightweight owner and Admin overview only reads aggregate count, not optional analytics tables',async()=>{
  const x=makeDb(9),summary=await context.api.overviewSummary(x.db);
  assert.equal(summary.registered,27);
  assert.equal(summary.active7,12);
@@ -33,7 +33,7 @@ test('A5-251 lightweight owner overview only reads aggregate count, not optional
  assert.equal(x.calls.sql.length,1);
  assert.match(x.calls.sql[0],/FROM review_accounts a LEFT JOIN control_students/);
  assert.doesNotMatch(x.calls.sql[0],/review_question_reports|admin_shared_resources/);
- assert.match(source,/const summary=role==='owner'\?await overviewSummary\(db\):undefined/);
+ assert.match(source,/const summary=\['owner','admin'\]\.includes\(role\)\?await overviewSummary\(db\):undefined/);
  console.log(JSON.stringify({label:'A5-251 owner overview D1 request budget',queriesBefore:5,queriesAfter:1,optionalBreakdownsLoaded:false}));
 });
 test('A5-251 overview and detailed analytics have identical privacy-filtered summary fields',async()=>{
@@ -46,9 +46,9 @@ test('A5-251 overview and detailed analytics have identical privacy-filtered sum
   assert.equal(a.calls.all,1);assert.equal(b.calls.batch,1);
  }
 });
-test('A5-251 non-owner overview preserves original no-summary behavior without database aggregation',()=>{
+test('A5-251 overview avoids aggregation for editors and moderators',()=>{
  const start=source.indexOf("if(section==='overview'");
  const overviewRoute=source.slice(start,source.indexOf("if(section==='students'",start));
- assert.match(overviewRoute,/role==='owner'\?await overviewSummary\(db\):undefined/);
+ assert.match(overviewRoute,/\['owner','admin'\]\.includes\(role\)\?await overviewSummary\(db\):undefined/);
  assert.doesNotMatch(overviewRoute,/usageAnalytics\(db\)/);
 });

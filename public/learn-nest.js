@@ -212,13 +212,13 @@
   }
   return [...found].map(([id,times])=>({id,times:[...times].sort((a,b)=>a-b)}));
  }
- function slidesFor(x){
+ function slidesFor(x,catalog){
   if(typeof libraryMaterials!=='function'||typeof libraryLookup!=='function'||typeof libraryDocuments!=='function')return {ready:true,slides:[],transcripts:[]};
   if(x.course==='REN'&&typeof renalLibraryReady!=='undefined'&&!renalLibraryReady){
    if(typeof loadRenalLibrary==='function'&&!renalLibraryError){loadRenalLibrary();Promise.resolve(renalLibraryRequest).then(()=>{if(view==='learning'&&(mode==='lecture'||mode==='nest'))render()},()=>{})}
    if(!renalLibraryError)return {ready:false,slides:[],transcripts:[]};
   }
-  const snap=libraryLookup(x.course),docs=libraryDocuments(snap),picked=libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
+  const snap=catalog?.snapshot??libraryLookup(x.course),docs=catalog?.documents??libraryDocuments(snap),picked=libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
   const rows=list=>{const seen=new Set();return list.map(e=>({label:e.source.displayName||e.source.name,file:e.source.name,url:libraryDocumentURL(e.source,e.page,snap.lookup)})).filter(r=>r.url&&!seen.has(r.url)&&seen.add(r.url))};
   return {ready:true,slides:rows(picked.slides),transcripts:rows(picked.transcripts||picked.transcript||[])};
  }
@@ -521,6 +521,27 @@
  // The Today tab is gone (owner, 2026-12-02): its widgets live in My Study Plan; old #today links land on Home.
  document.querySelector('#mainSidebar nav > [data-view="learning"]')?.setAttribute('hidden','');
  if(location.hash==='#today')history.replaceState(null,'','#dashboard');
- window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,get mode(){return mode},get subject(){return subject}};
+ async function coverage(courseId){
+  if(window.reviewAdmin!==true&&window.reviewAdminRole!=='admin')throw Error('Administrator access required.');
+  await window.reviewEnsureCourses?.([courseId]);
+  if(courseId==='REN'&&!renalLibraryReady){
+   loadRenalLibrary();
+   await renalLibraryRequest;
+   if(!renalLibraryReady)throw Error('Renal source index could not load. Try again.');
+  }
+  // Coverage is for the shared curriculum. Personal uploads do not fill its gaps.
+  const snapshot=libraryLookup(courseId),sources=new Set(LEARNING.sources);
+  const documents=libraryDocuments(snapshot).filter(source=>sources.has(source));
+  return [...DATA.items.filter(item=>item.course===courseId),...placeholders(courseId)].map(item=>{
+   const lesson=lessonById(item.id);
+   const topics=lesson?practiceTopics(lesson):[];
+   const files=slidesFor(item,{snapshot,documents});
+   return {id:item.id,code:item.code,title:lectureTitle(item),placeholder:!!item.placeholder,
+    slides:files.slides.length,transcripts:files.transcripts.length,recordings:videosFor(item).length,
+    topics:topics.length,questions:new Set(topics.flatMap(topic=>topic.questions.map(q=>q.id))).size,
+    emptyTopics:topics.filter(topic=>!topic.questions.length).map(topic=>topic.title)};
+  });
+ }
+ window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
 })();

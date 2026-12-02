@@ -27,15 +27,38 @@
   dialog.querySelector('.admin-frame').append(backup,dialog.querySelector('.admin-recovery'));
  }
  let managedRole='student';
- const changeLogLabel=document.createElement('label');changeLogLabel.className='admin-changelog-toggle';const changeLogToggle=document.createElement('input');changeLogToggle.type='checkbox';changeLogToggle.id='adminLectureChanges';changeLogLabel.append(changeLogToggle,document.createTextNode('Lecture change log'));adminContent.prepend(changeLogLabel);changeLogToggle.onchange=()=>{if(!unlocked)return;saveOptions({...storeOptions(),adminLectureChanges:changeLogToggle.checked});window.dispatchEvent(new CustomEvent('lecture-changelog-preference'))};
+ function addStudyToggle(id,label){
+  const wrapper=document.createElement('label'),input=document.createElement('input');
+  wrapper.className='admin-changelog-toggle';input.type='checkbox';input.id=id;
+  wrapper.append(input,document.createTextNode(label));adminContent.append(wrapper);
+  return input;
+ }
+ const changeLogToggle=addStudyToggle('adminLectureChanges','Lecture change log');
+ const weakToggle=addStudyToggle('adminWeakAreas','Weak areas');
+ const canUseAdminStudyTools=()=>unlocked||managedRole==='admin';
+ function applyPreference(input,key,event){
+  input.addEventListener('change',()=>{
+   if(!canUseAdminStudyTools())return;
+   saveOptions({...storeOptions(),[key]:input.checked});window.dispatchEvent(new Event(event));
+  });
+ }
+ applyPreference(changeLogToggle,'adminLectureChanges','lecture-changelog-preference');
+ applyPreference(weakToggle,'adminWeakAreas','weak-areas-preference');
  let unlocked=false;
- function announce(){changeLogToggle.checked=storeOptions().adminLectureChanges!==false;window.reviewAdmin=unlocked;window.dispatchEvent(new CustomEvent('review-admin-role',{detail:{admin:unlocked}}))}
+ function announce(){
+  const options=storeOptions();
+  changeLogToggle.checked=options.adminLectureChanges===true;
+  weakToggle.checked=options.adminWeakAreas===true;
+  window.reviewAdmin=unlocked;
+  window.reviewAdminRole=managedRole;
+  window.dispatchEvent(new CustomEvent('review-admin-role',{detail:{admin:unlocked,role:managedRole}}));
+ }
  function expandAdmin(){const opened=adminToggle.getAttribute('aria-expanded')==='true';adminToggle.setAttribute('aria-expanded',String(!opened));adminContent.hidden=opened;unlockForm.hidden=true;if(!opened)read()}
  async function refreshAdminAuthorization(){
   try {
    const r=await fetch(managed?'/api/control-center/access':'/api/capabilities',{cache:'no-store',credentials:'same-origin'});
    if(!r.ok){
-    if(managed){admin.hidden=true;admin.style.display='none';managedRole='student';unlocked=false;unlockForm.hidden=true;if(r.status===401||r.status===403)window.reviewAdmin=false}
+    if(managed){admin.hidden=true;admin.style.display='none';managedRole='student';unlocked=false;unlockForm.hidden=true;announce()}
     return;
    }
    const value=await r.json();
@@ -48,7 +71,7 @@
    }
    announce();
   } catch {
-   if(managed){admin.hidden=true;admin.style.display='none';managedRole='student';unlocked=false}
+   if(managed){admin.hidden=true;admin.style.display='none';managedRole='student';unlocked=false;announce()}
   }
  }
  window.refreshAdminAuthorization=refreshAdminAuthorization;
@@ -57,7 +80,7 @@
   catch {const status=admin.querySelector('#adminUnlockStatus');unlockForm.hidden=false;status.textContent='The Control Center could not open. Reconnect and try again.';}
  }
  adminToggle.onclick=()=>{
-  if(managed && (unlocked||['editor','moderator'].includes(managedRole))) {openControlCenter();return;}
+  if(managed && (unlocked||['admin','editor','moderator'].includes(managedRole))) {openControlCenter();return;}
   if(unlocked)expandAdmin();
   else{unlockForm.hidden=!unlockForm.hidden;if(!unlockForm.hidden)admin.querySelector('input').focus()}
  };

@@ -5,7 +5,7 @@ import {authenticateStaging} from '../lib/staging-auth.mjs';
 import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
-import {accountControl,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
+import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
 import {assetFor,serveAsset,integrityAssets} from '../lib/site-assets';
@@ -122,6 +122,14 @@ const stagingWorker = {
     const download=/^api\/control-center\/student\/resources\/([a-f0-9-]{36})\/download$/i.exec(canonical);
     if(response?.ok&&download)ctx.waitUntil(countControlEvent(env.DB,'resource-open:'+download[1]).catch(()=>{}));
     return response;
+   }
+   if(canonical==='api/lecture-changelog'&&request.method==='GET'&&auth.user&&row&&!owner){
+    try{
+     if(await adminRole(env.DB,auth.user,row,false)==='admin'){
+      const {default:log}=await import('../lib/lecture-changelog-runtime.json');
+      return adminResponse(log);
+     }
+    }catch{return adminResponse({error:'Lecture change log unavailable.'},503);}
    }
    if(canonical==='auth/admin/accounts'){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
