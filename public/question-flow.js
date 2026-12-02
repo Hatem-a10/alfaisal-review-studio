@@ -33,18 +33,26 @@
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-step" data-qf-step="-1" aria-label="Previous question">‹ Back</button>'
-   +'<div class="qf-where"><strong data-qf-count></strong><div class="qf-strip">'+strip+'</div></div>'
-   +'<button type="button" class="qf-step qf-next" data-qf-step="1" aria-label="Next question">Next ›</button></div>'
-   +'<div class="qf-sub">'+toggle(b)+'<p class="qf-keys">Keys: <kbd>A</kbd>–<kbd>E</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Enter</kbd> next</p></div>';
+   +'<div class="qf-where"><strong data-qf-count></strong><div class="qf-strip">'+strip+'</div><p class="qf-keys"><kbd>A</kbd>–<kbd>E</kbd> answer · <kbd>←</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> next</p></div>'
+   +toggle(b)
+   +'<button type="button" class="qf-step qf-next" data-qf-step="1" aria-label="Next question">Next ›</button></div>';
  }
  function toggle(b){
   const locked=b.submitted;
-  return '<div class="qf-reveal" role="radiogroup" aria-label="When to show the answers"><span class="qf-reveal-label">Show answers</span>'
-   +'<button type="button" role="radio" data-qf-reveal="now" aria-checked="'+(reveal==='now')+'"'+(locked?' disabled':'')+'>Right after each question</button>'
-   +'<button type="button" role="radio" data-qf-reveal="end" aria-checked="'+(reveal==='end')+'"'+(locked?' disabled':'')+'>At the end of the set</button></div>';
+  return '<div class="qf-reveal"><span class="qf-reveal-label" id="qfRevealLabel">Answers</span><span class="qf-switch" role="radiogroup" aria-labelledby="qfRevealLabel">'
+   +'<button type="button" role="radio" data-qf-reveal="now" aria-checked="'+(reveal==='now')+'" title="Show each answer as soon as you choose"'+(locked?' disabled':'')+'>After each</button>'
+   +'<button type="button" role="radio" data-qf-reveal="end" aria-checked="'+(reveal==='end')+'" title="Show all answers when you submit the set"'+(locked?' disabled':'')+'>At the end</button></span></div>';
+ }
+ // The set fills the window below what sits above it, so nothing on the page scrolls.
+ function fit(root){
+  const z=document.body.currentCSSZoom||1,dock=document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
+  const top=root.getBoundingClientRect().top+scrollY,h=Math.floor((innerHeight-dockH-12)/z-top/z);
+  const value=Math.max(340,h)+'px';if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
  }
  function apply(){
-  const b=batch(),root=box();if(!b||!root||!b.questions?.length)return;
+  const b=batch(),root=box();
+  document.body.classList.toggle('qf-on',!!(b&&root&&b.questions?.length));
+  if(!b||!root||!b.questions?.length)return;
   let list=articles(root);if(list.length!==b.questions.length)return;
   if(!b.submitted&&reveal==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
   root.classList.add('qf-paged');
@@ -54,7 +62,10 @@
   if(!top){top=document.createElement('div');top.className='qf-top';root.prepend(top)}
   const html=bar(b,list.length);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
   show(b,root,list,b.qfAt,false);
+  if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
+  fit(root);
  }
+ addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root)});
  function show(b,root,list,n,scroll){
   n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
   list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
@@ -63,7 +74,7 @@
   top?.querySelectorAll('.qf-dot').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
-  if(scroll){const h=document.querySelector('#content .concept-batch-header')||top;if(h&&h.getBoundingClientRect().top<0)h.scrollIntoView({block:'start'})}
+  if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
  function go(n){const b=batch(),root=box();if(!b||!root)return;clear();show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
  // In "at the end" mode, go to the next question still waiting for an answer.
