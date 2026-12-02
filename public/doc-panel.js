@@ -8,10 +8,10 @@
  const panel=document.createElement('div');panel.setAttribute('role','complementary');
  panel.id='docPanel';panel.className='doc-panel';panel.setAttribute('aria-label','Document viewer');panel.hidden=true;
  panel.innerHTML='<div class="doc-panel-edge" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize document panel"><span></span></div>'
-  +'<header class="doc-panel-head"><div class="doc-panel-title"><small></small><strong></strong></div>'
+  +'<div class="doc-panel-head"><div class="doc-panel-title"><small></small><strong></strong></div>'
   +'<a class="doc-panel-btn" data-doc-new target="_blank" rel="noopener noreferrer" title="Open in a new tab" aria-label="Open in a new tab">↗</a>'
   +'<button type="button" class="doc-panel-btn" data-doc-min title="Minimise" aria-label="Minimise document panel">–</button>'
-  +'<button type="button" class="doc-panel-btn" data-doc-close title="Close" aria-label="Close document panel">×</button></header>'
+  +'<button type="button" class="doc-panel-btn" data-doc-close title="Close" aria-label="Close document panel">×</button></div>'
   +'<div class="doc-panel-body"></div>';
  const tab=document.createElement('button');
  tab.type='button';tab.id='docPanelTab';tab.className='doc-panel-tab';tab.hidden=true;
@@ -21,7 +21,9 @@
  const maxWidth=()=>Math.round(Math.max(MIN,innerWidth/zoom()*0.7));
  let width=DEFAULT,current=null;
  try{const saved=Number(localStorage.getItem(KEY));if(saved>=MIN&&saved<=2000)width=saved}catch{}
- const kindOf=url=>{const e=(/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(url)||[])[1]?.toLowerCase();return /youtube(?:-nocookie)?\.com\/embed\//.test(url)?'video':e==='pdf'?'pdf':e==='txt'?'text':/^pptx?$|^docx?$/.test(e||'')?'office':'page'};
+ // Trial (owner, 2026-12-02): Posterior abdominal wall I's slides render in the site's own slide viewer.
+ const OWN_SLIDES=/\/posterior-wall-1\.pdf(?:[?#]|$)/i;
+ const kindOf=url=>{if(OWN_SLIDES.test(url))return 'slides';const e=(/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(url)||[])[1]?.toLowerCase();return /youtube(?:-nocookie)?\.com\/embed\//.test(url)?'video':e==='pdf'?'pdf':e==='txt'?'text':/^pptx?$|^docx?$/.test(e||'')?'office':'page'};
  function setWidth(w,save){width=Math.round(Math.min(maxWidth(),Math.max(MIN,w)));body.style.setProperty('--rs-doc-w',width+'px');if(save)try{localStorage.setItem(KEY,String(width))}catch{}}
  function setState(s){
   if(s)body.dataset.docPanel=s;else delete body.dataset.docPanel;
@@ -34,21 +36,65 @@
    const dl=doc.download||doc.url;
    return '<div class="doc-panel-empty"><p>PowerPoint and Word files can’t be shown inside the page yet.</p><a class="doc-panel-download" href="'+esc(dl)+'" target="_blank" rel="noopener noreferrer">Download '+esc(doc.title)+'</a></div>';
   }
+  if(k==='slides')return '<div class="slide-viewer" role="region" aria-label="Slides" tabindex="0"><p class="slide-viewer-status" role="status">Opening slides…</p></div>';
   const allow=k==='video'?' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"':'';
   return '<iframe class="doc-panel-frame doc-panel-'+k+'" src="'+esc(doc.url)+'" title="'+esc(doc.title)+'"'+allow+'></iframe>';
  }
+ // ---- Own slide viewer: every page of the PDF drawn to a canvas, stacked, fitted to the panel's width ----
+ let slides=null;
+ function stopSlides(){if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();try{slides.pdf?.destroy()}catch{}slides=null;setCounter('')}
+ function setCounter(text){const el=panel.querySelector('.doc-panel-title small');if(el&&current)el.textContent=text||current.label||'Slides'}
+ async function startSlides(doc){
+  const box=bodyEl.querySelector('.slide-viewer'),state=slides={dead:false,rendered:new Map(),width:0};
+  const start=Math.max(1,Number((/#page=(\d+)/.exec(doc.url)||[])[1])||1),url=doc.url.replace(/#.*$/,'');
+  try{
+   const pdfjs=await import('/vendor/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.mjs';
+   const pdf=await pdfjs.getDocument({url,isEvalSupported:false}).promise;
+   if(state.dead){pdf.destroy();return}
+   state.pdf=pdf;
+   const first=await pdf.getPage(1),base=first.getViewport({scale:1});
+   box.innerHTML=Array.from({length:pdf.numPages},(_,i)=>'<figure class="slide-viewer-page" data-page="'+(i+1)+'" style="aspect-ratio:'+base.width+'/'+base.height+'"><canvas aria-label="Slide '+(i+1)+'"></canvas></figure>').join('');
+   const pages=[...box.querySelectorAll('.slide-viewer-page')];
+   const draw=async fig=>{
+    const n=Number(fig.dataset.page),w=Math.round(fig.clientWidth);if(!w||state.dead)return;
+    const key=w+'@'+(devicePixelRatio||1);if(state.rendered.get(n)===key)return;state.rendered.set(n,key);
+    const page=await pdf.getPage(n),vp=page.getViewport({scale:1}),scale=w/vp.width*Math.min(3,devicePixelRatio||1)*(panel.currentCSSZoom||1);
+    const view=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.round(view.width);canvas.height=Math.round(view.height);
+    canvas.setAttribute('aria-label','Slide '+n);
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;
+    if(!state.dead)fig.querySelector('canvas').replaceWith(canvas);
+   };
+   // Draw slides as they come near the screen; keep the counter on the slide in view.
+   state.io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)draw(e.target).catch(()=>{})},{root:box,rootMargin:'150% 0px'});
+   pages.forEach(p=>state.io.observe(p));
+   const visible=()=>{const top=box.getBoundingClientRect().top;let best=1;for(const p of pages){if(p.getBoundingClientRect().top-top<box.clientHeight*0.4)best=Number(p.dataset.page)}return best};
+   const count=()=>setCounter('Slide '+visible()+' of '+pdf.numPages);
+   box.addEventListener('scroll',()=>requestAnimationFrame(count),{passive:true});
+   // Redraw sharply after the panel is resized.
+   let timer;state.ro=new ResizeObserver(()=>{const w=Math.round(box.clientWidth);if(w===state.width)return;state.width=w;clearTimeout(timer);timer=setTimeout(()=>{state.rendered.clear();pages.forEach(p=>{const r=p.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.bottom>b.top-b.height&&r.top<b.bottom+b.height)draw(p).catch(()=>{})})},180)});
+   state.ro.observe(box);
+   requestAnimationFrame(()=>{pages[start-1]?.scrollIntoView({block:'start'});count()});
+   box.addEventListener('keydown',e=>{const n=visible();if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)){e.preventDefault();pages[Math.min(pages.length-1,n)]?.scrollIntoView({block:'start',behavior:'smooth'})}else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();pages[Math.max(0,n-2)]?.scrollIntoView({block:'start',behavior:'smooth'})}});
+  }catch(err){
+   if(state.dead)return;console.error(err);
+   box.innerHTML='<div class="doc-panel-empty"><p>The slides could not be opened.</p><button type="button" class="doc-panel-download" data-slides-retry>Try again</button></div>';
+  }
+ }
+ bodyEl.addEventListener('click',e=>{if(e.target.closest('[data-slides-retry]')&&current){stopSlides();bodyEl.innerHTML=content(current);startSlides(current)}});
  function open(doc){
   if(!doc?.url)return;
   current={...doc,kind:doc.kind||kindOf(doc.url)};
-  panel.querySelector('.doc-panel-title small').textContent=doc.label||({pdf:'Slides',text:'Transcript',video:'Video',office:'File'}[current.kind]||'Document');
+  panel.querySelector('.doc-panel-title small').textContent=doc.label||({pdf:'Slides',slides:'Slides',text:'Transcript',video:'Video',office:'File'}[current.kind]||'Document');
   panel.querySelector('.doc-panel-title strong').textContent=doc.title||'Document';
   const link=panel.querySelector('[data-doc-new]');link.href=doc.external||doc.url;
+  stopSlides();
   bodyEl.innerHTML=content(current);
+  if(current.kind==='slides')startSlides(current);
   tab.innerHTML='<span aria-hidden="true">▸</span><span>'+esc(doc.title||'Document')+'</span>';tab.setAttribute('aria-label','Show '+(doc.title||'document'));
   setWidth(width,false);setState('open');
   panel.querySelector('[data-doc-close]').focus({preventScroll:true});
  }
- function close(){bodyEl.innerHTML='';current=null;setState(null)}
+ function close(){stopSlides();bodyEl.innerHTML='';current=null;setState(null)}
  function minimise(){if(current)setState('min')}
  function restore(){if(current)setState('open')}
  panel.addEventListener('click',e=>{
