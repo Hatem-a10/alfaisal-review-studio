@@ -12,6 +12,9 @@ import {renalLabs} from './renal-labs.mjs';
  p.modules.push(...renal.modules);
  p.sources.push(...renal.sources);
  }pack=p;for(const s of p.sources)if(!LEARNING.sources.some(v=>v.id===s.id||s.course==='REN'&&v.url===s.url))LEARNING.sources.push(s);const last=p.modules.find(m=>m.id===data().lastView?.module);if(last){moduleId=last.id;course=last.course}moduleId??=p.modules.find(m=>m.course===course)?.id;restore()}).catch(e=>error=e.message).finally(()=>{loading=null;if(view==='labs')render()})}
+ // Read-only hooks for the nested Learn (OSPE practicals): the loaded curriculum and a way to load it.
+ window.reviewLabPack=()=>pack;
+ window.reviewLabLoad=()=>{load();return loading||Promise.resolve()};
  function fresh(t){return {id:crypto.randomUUID(),topic:t.id,answers:{},at:new Date().toISOString(),submitted:false}}
  function restoreRun(topic) {return LabCore.restoreDraft(topic,data().drafts[topic.id],fresh(topic))}
  function restore(){const m=current();if(!m?.topics.length){topicIndex=0;run=null;return}topicIndex=LabCore.resume(m,data());run=restoreRun(topic());activities={};lastWrong=-1}
