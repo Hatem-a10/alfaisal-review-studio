@@ -18,13 +18,15 @@ lessons, so placeholder decks keep `sessions: []`.
 Physiology lectures that Dr Anzhelika teaches as one (her folders Physio3-4, 5-6, 7-8) are listed as
 one lecture from `GROUPS` in `learn-nest.js`. Each part keeps its own lesson, questions and progress;
 the group's Summary shows both parts, its Videos and PowerPoint nests merge them, and its Questions
-nest lists each part's sets.
+nest lists each part's sets. A group whose lessons are still marked under development (P5–6, P7–8) is
+listed anyway with its slides and recordings; its Summary and Questions say they are being prepared.
 
 The physiology PowerPoints are converted to `<id>-powerpoint.pdf` and shown first as "PowerPoint";
 the PDFs exported from Google Slides (slides with speaker notes) follow as "Supplementary doc".
 
 ## Questions
-`public/question-flow.js` shows a question set one question at a time: Back / Next, a strip to jump,
+`public/question-flow.js` shows a question set one question at a time, fitted to the window (no page scroll;
+an answered question shows its explanation beside it): Back / Next, a strip to jump,
 and keys (A–E or 1–5 answer, ← → move, Enter next). "Show answers" offers right after each question
 (default, stored in `review-question-reveal`) or at the end of the set. Right after each: a correct
 answer moves on by itself, a wrong one waits, and the set is recorded once every question is answered.
