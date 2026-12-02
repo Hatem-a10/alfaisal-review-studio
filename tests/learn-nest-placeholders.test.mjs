@@ -20,3 +20,23 @@ test('Converted histology decks keep their slide numbering and the originals sta
   assert.equal(by[id].units,by[id+'-original'].units);assert.deepEqual(by[id+'-original'].sessions,[]);
  }
 });
+test('Physiology lectures taught as one are grouped from real lessons, and each has the lecturer’s PowerPoint',()=>{
+ const js=read('public/learn-nest.js'),block=js.slice(js.indexOf(' const GROUPS=['),js.indexOf(' function groupItem'));
+ const groups=Function('return '+block.replace(' const GROUPS=','').trim().replace(/;$/,''))();
+ const registry=read('public/course-registry.mjs'),codes=JSON.parse(/REN:[^\n]*lectureCodes: (\[[^\]]*\])/.exec(registry)[1].replace(/'/g,'"'));
+ const materials=JSON.parse(read('public/renal-materials.json'));
+ const seen=new Set();
+ for(const g of groups){
+  assert.equal(g.parts.length,2);
+  for(const id of g.parts){assert.ok(codes.includes(id.replace('REN-','')),id+' is a registered lecture');assert.ok(!seen.has(id));seen.add(id)}
+  const deck=materials.find(m=>/-powerpoint\.pdf$/.test(m.path)&&g.parts.every(id=>m.sessions.includes(id.replace('REN-',''))));
+  assert.ok(deck,g.code+' has its PowerPoint');
+ }
+ for(const code of ['P1','P2'])assert.ok(materials.some(m=>/-powerpoint\.pdf$/.test(m.path)&&m.sessions.includes(code)),code+' has its PowerPoint');
+});
+test('Question sets default to showing answers right after each question',()=>{
+ const js=read('public/question-flow.js');
+ assert.match(js,/let reveal='now'/);
+ assert.match(js,/localStorage\.getItem\(KEY\)==='end'/);
+ assert.match(read('public/phase1-runtime.mjs'),/question-flow\.js/);
+});

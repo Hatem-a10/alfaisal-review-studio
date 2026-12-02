@@ -198,3 +198,61 @@ html[data-theme=dark] .doc-panel-body:has(.slide-viewer),html[data-theme=amoled]
 .office-viewer .office-docx-page-wrapper{padding:0!important;background:transparent!important}
 .office-viewer .office-docx-page-wrapper>section.office-docx-page{margin:0 auto 12px!important;max-width:100%;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35);border-radius:6px}
 @media(max-width:760px){.office-slide{margin-bottom:8px}}
+
+/* Transcripts in the document panel: readable text in the page's own colours. */
+.doc-panel-body:has(.doc-text){background:var(--rs-surface,#fff)}
+.doc-text{height:100%;overflow-y:auto;overscroll-behavior:contain;outline:none}
+.doc-text-body{max-width:72ch;margin:0 auto;padding:22px 26px 40px;color:var(--rs-ink,#111);font-size:1rem;line-height:1.7}
+.doc-text-body p{margin:0 0 1em;white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-doc-full] .doc-text-body{font-size:1.08rem;padding-top:32px}
+/* A lecture taught in two parts shows each part's summary under its own heading. */
+.ln-summary .ln-part-head{margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--rs-line,#e3e6eb);font-size:1.25rem}
+.ln-summary .ln-part-head:first-child{margin-top:0;padding-top:0;border-top:0}
+/* Home: Today's schedule uses its space (learn-nest.js compactAgenda). */
+html:root body:not(.xp-exam-active) .home-agenda.home-agenda-compact{padding:20px 22px}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-heading{padding-bottom:10px}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-heading>span{font-size:13px}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda-compact .home-agenda-list,html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-list{border-top:0;display:grid;gap:6px;max-height:none;flex:none;overflow:visible}
+html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row{position:relative;display:grid;grid-template-columns:64px 4px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 10px;border:0;border-radius:12px;background:var(--rs-sunken,rgb(127 127 127/.07))}
+html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-time{width:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row .agenda-dot{width:4px;height:30px;border-radius:4px}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-copy strong{font-size:15px;line-height:1.3}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-copy small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past{background:transparent;box-shadow:inset 0 0 0 1px var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past .home-agenda-copy strong{font-weight:500}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past::after{content:'Done';font-size:11px;font-weight:600;color:var(--muted)}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row[data-when]::after{content:attr(data-when);padding:3px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;letter-spacing:.02em}
+html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row[data-when=Next]::after{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+html:root body:not(.xp-exam-active) .home-agenda-tomorrow{margin-top:14px;padding-top:12px;border-top:1px solid var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) .home-agenda-tomorrow h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px}
+html:root body:not(.xp-exam-active) .home-agenda-tomorrow h3 span{font-size:12px;font-weight:500;color:var(--muted)}
+html:root body:not(.xp-exam-active) .home-agenda-tomorrow .home-tmr-list{display:flex;flex-wrap:wrap;gap:6px}
+html:root body:not(.xp-exam-active) .home-agenda-compact>.home-text-link{margin-top:auto;padding-top:12px}
+/* Question sets one at a time (question-flow.js). */
+html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question:not(.qf-current){display:none}
+html:root body:not(.xp-exam-active) .qf-top{position:sticky;top:0;z-index:3;margin:-4px -4px 14px;padding:10px 4px 8px;background:inherit}
+html:root body:not(.xp-exam-active) .qf-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+html:root body:not(.xp-exam-active) .qf-step{min-width:96px;padding:10px 16px;border-radius:12px;font-weight:650}
+html:root body:not(.xp-exam-active) .qf-next{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}
+html:root body:not(.xp-exam-active) .qf-step:disabled{opacity:.4;cursor:default}
+html:root body:not(.xp-exam-active) .qf-where{display:grid;gap:7px;justify-items:center;min-width:0}
+html:root body:not(.xp-exam-active) .qf-where strong{font-size:14px;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .qf-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-dot{width:14px;height:8px;min-height:0;padding:0;border:0;border-radius:4px;background:color-mix(in srgb,var(--muted) 30%,transparent);box-shadow:none}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-dot[data-state=done]{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-dot[data-state=right]{background:#2f9e6b}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-dot[data-state=wrong]{background:#d0544f}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-dot[aria-current]{outline:2px solid var(--accent);outline-offset:2px}
+html:root body:not(.xp-exam-active) .qf-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}
+html:root body:not(.xp-exam-active) .qf-keys{margin:0;font-size:12px;color:var(--muted)}
+/* One question at a time: the set's own header only repeats what the bar says, so the question moves up. */
+html:root body:not(.xp-exam-active) .concept-batch-header.qf-header:not(:has(.muted:not(#batchAnswered))){display:none}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(>.pill:only-child){display:none}
+html:root body:not(.xp-exam-active) .qf-keys kbd{display:inline-block;min-width:1.6em;padding:1px 5px;border:1px solid var(--rs-line,var(--line));border-bottom-width:2px;border-radius:5px;font:600 11px/1.4 ui-monospace,monospace;text-align:center}
+html:root body:not(.xp-exam-active) .qf-reveal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+html:root body:not(.xp-exam-active) .qf-reveal-label{margin:0 4px 0 6px;font-weight:700;font-size:13px}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-reveal [data-qf-reveal]{padding:6px 12px;font-size:13px;border-radius:999px;border:1px solid var(--rs-line,var(--line));background:transparent;font-weight:600}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-reveal [data-qf-reveal][aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+html:root body:not(.xp-exam-active) .qf-reveal [data-qf-reveal]:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){html:root body:not(.xp-exam-active) .qf-step{min-width:0;padding:9px 12px}html:root body:not(.xp-exam-active) .qf-keys{display:none}}

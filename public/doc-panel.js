@@ -44,6 +44,8 @@
   const k=doc.kind||kindOf(doc.url);
   // PowerPoint and Word files are drawn in the page by office-viewer.mjs (owner, 2026-12-02).
   if(k==='office')return '<div class="office-viewer slide-viewer" role="region" aria-label="'+esc(doc.title||'File')+'" tabindex="0"><p class="slide-viewer-status" role="status">Opening '+esc(doc.title||'file')+'…</p></div>';
+  // Transcripts are drawn as readable text in the page's own colours (a plain-text frame showed blank in dark mode).
+  if(k==='text')return '<div class="doc-text" role="document" aria-label="'+esc(doc.title||'Transcript')+'" tabindex="0"><p class="slide-viewer-status" role="status">Opening transcript…</p></div>';
   if(k==='slides')return '<div class="slide-viewer" role="region" aria-label="Slides" tabindex="0"><p class="slide-viewer-status" role="status">Opening slides…</p></div>';
   const allow=k==='video'?' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"':'';
   return '<iframe class="doc-panel-frame doc-panel-'+k+'" src="'+esc(doc.url)+'" title="'+esc(doc.title)+'"'+allow+'></iframe>';
@@ -89,7 +91,21 @@
    host.innerHTML='<div class="doc-panel-empty"><p>This file could not be shown here.</p><a class="doc-panel-download" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Download '+esc(doc.title||'file')+'</a></div>';
   }
  }
- function stopSlides(){stopOffice();if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();slides=null;setCounter('')}
+ let textToken=null;
+ async function startText(doc){
+  const box=bodyEl.querySelector('.doc-text'),token=textToken={};
+  try{
+   const r=await fetch(doc.url,{credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);
+   const text=(await r.text()).replace(/\r\n?/g,'\n').trim();if(textToken!==token)return;
+   const article=document.createElement('article');article.className='doc-text-body';
+   for(const block of text.split(/\n{2,}/)){const p=document.createElement('p');p.textContent=block;article.append(p)}
+   box.replaceChildren(article);box.focus({preventScroll:true});
+  }catch(err){
+   if(textToken!==token)return;console.error(err);
+   box.innerHTML='<div class="doc-panel-empty"><p>The transcript could not be opened.</p><a class="doc-panel-download" href="'+esc(doc.url)+'" target="_blank" rel="noopener noreferrer">Open in a new tab</a></div>';
+  }
+ }
+ function stopSlides(){textToken=null;stopOffice();if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();slides=null;setCounter('')}
  function setCounter(text){const el=panel.querySelector('.doc-panel-title small');if(el&&current)el.textContent=text||current.label||'Slides'}
  async function startSlides(doc){
   const box=bodyEl.querySelector('.slide-viewer'),state=slides={dead:false,rendered:new Map(),size:''};
@@ -155,6 +171,7 @@
   setWidth(width,false);setState('open');
   if(current.kind==='slides')startSlides(current);
   else if(current.kind==='office')startOffice(current);
+  else if(current.kind==='text')startText(current);
   else panel.querySelector('[data-doc-close]').focus({preventScroll:true});
  }
  function close(){stopSlides();bodyEl.innerHTML='';current=null;setState(null)}

@@ -1,0 +1,124 @@
+/* Question sets one at a time (owner, 2026-12-02).
+   - One question is shown at a time, with Back / Next and a strip to jump to any question.
+   - Keys: A–E or 1–5 answer, ← → move, Enter goes on.
+   - "Show answers" at the top: right after each question (default) or at the end of the set.
+     Right after each: the answer and explanation appear as soon as you choose; a correct answer moves on by itself,
+     a wrong one waits so the explanation can be read. When every question is answered the set is recorded.
+     At the end: answering moves straight to the next question; "Submit set & explain" reveals everything.
+   Works on the existing concept-batch markup, so recording, scoring and stored answers are unchanged. */
+(()=>{
+ if(window.reviewQuestionFlow)return;
+ const KEY='review-question-reveal';
+ let reveal='now';try{if(localStorage.getItem(KEY)==='end')reveal='end'}catch{}
+ let timer=0,finishing=0;
+ const batch=()=>typeof conceptBatch!=='undefined'?conceptBatch:null;
+ const box=()=>document.querySelector('#content .concept-batch');
+ const articles=b=>[...b.querySelectorAll(':scope>.concept-question')];
+ const answered=(b,i)=>Number.isInteger(b.answers[i]);
+ const revealed=(b,i)=>b.submitted||!!b.qfRevealed?.[i];
+ const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
+ function clear(){clearTimeout(timer);timer=0}
+ // Draw an answered question with its feedback, exactly as the checked set shows it.
+ function revealedMarkup(b,i){return conceptQuestionMarkup(b.questions[i],i,{...b,submitted:true})}
+ function patch(b,el,i){
+  if(!el||el.dataset.questionContext!=='practice'||!revealed(b,i))return el;
+  const t=document.createElement('template');t.innerHTML=revealedMarkup(b,i).trim();
+  const next=t.content.firstElementChild;if(!next)return el;
+  next.dataset.qfRevealed='true';el.replaceWith(next);return next;
+ }
+ function bar(b,n){
+  const strip=b.questions.map((q,i)=>{
+   const state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
+   return '<button type="button" class="qf-dot" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+'"></button>';
+  }).join('');
+  return '<div class="qf-bar" role="group" aria-label="Move between questions">'
+   +'<button type="button" class="qf-step" data-qf-step="-1" aria-label="Previous question">‹ Back</button>'
+   +'<div class="qf-where"><strong data-qf-count></strong><div class="qf-strip">'+strip+'</div></div>'
+   +'<button type="button" class="qf-step qf-next" data-qf-step="1" aria-label="Next question">Next ›</button></div>'
+   +'<div class="qf-sub">'+toggle(b)+'<p class="qf-keys">Keys: <kbd>A</kbd>–<kbd>E</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>Enter</kbd> next</p></div>';
+ }
+ function toggle(b){
+  const locked=b.submitted;
+  return '<div class="qf-reveal" role="radiogroup" aria-label="When to show the answers"><span class="qf-reveal-label">Show answers</span>'
+   +'<button type="button" role="radio" data-qf-reveal="now" aria-checked="'+(reveal==='now')+'"'+(locked?' disabled':'')+'>Right after each question</button>'
+   +'<button type="button" role="radio" data-qf-reveal="end" aria-checked="'+(reveal==='end')+'"'+(locked?' disabled':'')+'>At the end of the set</button></div>';
+ }
+ function apply(){
+  const b=batch(),root=box();if(!b||!root||!b.questions?.length)return;
+  let list=articles(root);if(list.length!==b.questions.length)return;
+  if(!b.submitted&&reveal==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
+  root.classList.add('qf-paged');
+  if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=list.length){const first=b.questions.findIndex((q,i)=>!answered(b,i));b.qfAt=first<0?0:first}
+  document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
+  let top=root.querySelector(':scope>.qf-top');
+  if(!top){top=document.createElement('div');top.className='qf-top';root.prepend(top)}
+  const html=bar(b,list.length);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  show(b,root,list,b.qfAt,false);
+ }
+ function show(b,root,list,n,scroll){
+  n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
+  list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
+  const top=root.querySelector(':scope>.qf-top');
+  const count=top?.querySelector('[data-qf-count]'),label='Question '+(n+1)+' of '+list.length;if(count&&count.textContent!==label)count.textContent=label;
+  top?.querySelectorAll('.qf-dot').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
+  const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
+  if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
+  if(scroll){const h=document.querySelector('#content .concept-batch-header')||top;if(h&&h.getBoundingClientRect().top<0)h.scrollIntoView({block:'start'})}
+ }
+ function go(n){const b=batch(),root=box();if(!b||!root)return;clear();show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
+ // In "at the end" mode, go to the next question still waiting for an answer.
+ function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;return Math.min(b.questions.length-1,i+1)}
+ function finish(){
+  const b=batch();if(!b||b.submitted)return;
+  if(!b.questions.every((q,i)=>answered(b,i)))return;
+  document.getElementById('submitConceptBatch')?.click();
+ }
+ document.addEventListener('change',e=>{
+  const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
+  const b=batch(),root=box();if(!b||b.submitted||!root)return;
+  const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
+  clear();
+  if(reveal==='now'){
+   b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
+   const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
+   const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
+   if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(finish,1200);return}
+   if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
+  }else{
+   apply();
+   if(i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);
+  }
+ });
+ document.addEventListener('click',e=>{
+  const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal]');if(!t||!box())return;
+  const b=batch();if(!b)return;
+  if(t.dataset.qfStep)go((b.qfAt||0)+Number(t.dataset.qfStep));
+  else if(t.dataset.qfGo)go(Number(t.dataset.qfGo));
+  else if(t.dataset.qfReveal&&!b.submitted){
+   reveal=t.dataset.qfReveal==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}
+   const top0=box().querySelector(':scope>.qf-top');if(top0)top0.dataset.html='';apply();
+   // Switching to "right after each question" shows the questions already answered.
+   if(reveal==='now'){const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(finish,600)}
+  }
+ });
+ const typing=el=>el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!(el.tagName==='INPUT'&&el.type==='radio'));
+ addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||document.querySelector('dialog[open]'))return;
+  if(document.getElementById('docPanel')?.contains(document.activeElement))return;
+  const b=batch(),root=box();if(!b||!root||!root.offsetParent)return;
+  const list=articles(root),el=list[b.qfAt||0];if(!el)return;
+  const k=e.key.toLowerCase();
+  let idx=-1;if(/^[a-h]$/.test(k))idx=k.charCodeAt(0)-97;else if(/^[1-8]$/.test(k))idx=Number(k)-1;
+  if(idx>=0){
+   const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];
+   if(input&&!input.disabled){e.preventDefault();input.click()}
+   return;
+  }
+  if(e.key==='ArrowRight'||e.key==='Enter'&&!e.target.closest?.('button,a')){e.preventDefault();go((b.qfAt||0)+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go((b.qfAt||0)-1)}
+ });
+ let queued=0;
+ const content=document.getElementById('content');
+ if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
+ window.reviewQuestionFlow={get reveal(){return reveal},apply};
+})();

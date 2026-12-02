@@ -15,11 +15,26 @@ Lectures that are on the official Renal schedule but have no lesson yet are list
 (an id in `public/renal-materials.json`). The course registry only lists lectures with
 lessons, so placeholder decks keep `sessions: []`.
 
+Physiology lectures that Dr Anzhelika teaches as one (her folders Physio3-4, 5-6, 7-8) are listed as
+one lecture from `GROUPS` in `learn-nest.js`. Each part keeps its own lesson, questions and progress;
+the group's Summary shows both parts, its Videos and PowerPoint nests merge them, and its Questions
+nest lists each part's sets.
+
+The physiology PowerPoints are converted to `<id>-powerpoint.pdf` and shown first as "PowerPoint";
+the PDFs exported from Google Slides (slides with speaker notes) follow as "Supplementary doc".
+
+## Questions
+`public/question-flow.js` shows a question set one question at a time: Back / Next, a strip to jump,
+and keys (A–E or 1–5 answer, ← → move, Enter next). "Show answers" offers right after each question
+(default, stored in `review-question-reveal`) or at the end of the set. Right after each: a correct
+answer moves on by itself, a wrong one waits, and the set is recorded once every question is answered.
+
 ## Document panel
 `public/doc-panel.js` opens any `a[data-doc]` in a right-hand panel.
 - Drag the left edge to resize. Drag it all the way left, or press ⤢, for full screen.
 - Escape leaves full screen, then minimises. Dragging to the right edge also minimises.
 - When the panel would squeeze the page below 520 px, it floats over the page instead of pushing it.
+- Transcripts (`.txt`) are fetched and drawn as text in the page's colours.
 
 ## Slide viewer
 Every PDF opens in the site's own slide viewer, which uses the vendored PDF.js.
