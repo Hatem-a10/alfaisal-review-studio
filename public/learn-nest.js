@@ -308,7 +308,8 @@
     if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('beforebegin','<span class="home-kicker ln-today-kicker">Today</span>');top.querySelector('[data-profile-group]')?.remove()}
     return (top?top.outerHTML:'<h1>Today</h1>')+(today.map(n=>n.outerHTML).join('')||'<p class="muted">Nothing planned for today.</p>');
    }
-   today.forEach(n=>n.remove());
+   // Owner (2026-12-02): Home keeps its daily goal, tomorrow, reviews and schedule widgets where they were
+   // before the Today tab; Learn's browser follows them.
    // Learn lives on Home now, so the Lessons shortcut goes.
    t.content.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(n=>n.remove());
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
