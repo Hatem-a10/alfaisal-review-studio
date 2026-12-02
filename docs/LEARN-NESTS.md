@@ -27,7 +27,7 @@ the PDFs exported from Google Slides (slides with speaker notes) follow as "Supp
 ## Questions
 `public/question-flow.js` shows a question set one question at a time, fitted to the window (no page scroll;
 an answered question shows its explanation beside it): Back / Next, a strip to jump,
-and keys (A–E or 1–5 answer, ← → move, Enter next). "Show answers" offers right after each question
+and keys (A–E or 1–5 answer, ← → move, Space next; shown in a footer at the bottom). "Show answers" offers right after each question
 (default, stored in `review-question-reveal`) or at the end of the set. Right after each: a correct
 answer moves on by itself, a wrong one waits, and the set is recorded once every question is answered.
 

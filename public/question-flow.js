@@ -1,6 +1,6 @@
 /* Question sets one at a time (owner, 2026-12-02).
    - One question is shown at a time, with Back / Next and a strip to jump to any question.
-   - Keys: A–E or 1–5 answer, ← → move, Enter goes on.
+   - Keys: A–E or 1–5 answer, ← → move, Space goes on (owner, 2026-12-02).
    - "Show answers" at the top: right after each question (default) or at the end of the set.
      Right after each: the answer and explanation appear as soon as you choose; a correct answer moves on by itself,
      a wrong one waits so the explanation can be read. When every question is answered the set is recorded.
@@ -26,17 +26,21 @@
   const next=t.content.firstElementChild;if(!next)return el;
   next.dataset.qfRevealed='true';el.replaceWith(next);return next;
  }
+ const chevron=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
  function bar(b,n){
-  const strip=b.questions.map((q,i)=>{
+  const track=b.questions.map((q,i)=>{
    const state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
-   return '<button type="button" class="qf-dot" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+'"></button>';
+   return '<button type="button" class="qf-seg" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
-   +'<button type="button" class="qf-step" data-qf-step="-1" aria-label="Previous question">‹ Back</button>'
-   +'<div class="qf-where"><strong data-qf-count></strong><div class="qf-strip">'+strip+'</div><p class="qf-keys"><kbd>A</kbd>–<kbd>E</kbd> answer · <kbd>←</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> next</p></div>'
+   +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
+   +'<div class="qf-progress"><span class="qf-count"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track">'+track+'</div></div>'
    +toggle(b)
-   +'<button type="button" class="qf-step qf-next" data-qf-step="1" aria-label="Next question">Next ›</button></div>';
+   +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
+ const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
+ // Options short enough sit two to a row, so the question needs half the height.
+ function shape(list){for(const el of list){const opts=[...el.querySelectorAll('.answer-option')],long=opts.some(o=>o.textContent.trim().length>46)||!!el.querySelector('.answer-option img');el.classList.toggle('qf-grid',opts.length>=4&&!long)}}
  function toggle(b){
   const locked=b.submitted;
   return '<div class="qf-reveal"><span class="qf-reveal-label" id="qfRevealLabel">Answers</span><span class="qf-switch" role="radiogroup" aria-labelledby="qfRevealLabel">'
@@ -61,6 +65,12 @@
   let top=root.querySelector(':scope>.qf-top');
   if(!top){top=document.createElement('div');top.className='qf-top';root.prepend(top)}
   const html=bar(b,list.length);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  // Keys and the set's submit button sit in a footer at the bottom of the screen.
+  let foot=root.querySelector(':scope>.qf-foot');
+  if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
+  const submit=root.querySelector(':scope>.batch-submit-bar');if(submit)foot.append(submit);
+  if(root.lastElementChild!==foot)root.append(foot);
+  shape(list);
   show(b,root,list,b.qfAt,false);
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
   fit(root);
@@ -70,8 +80,8 @@
   n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
   list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
   const top=root.querySelector(':scope>.qf-top');
-  const count=top?.querySelector('[data-qf-count]'),label='Question '+(n+1)+' of '+list.length;if(count&&count.textContent!==label)count.textContent=label;
-  top?.querySelectorAll('.qf-dot').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
+  const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
+  top?.querySelectorAll('.qf-seg').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
   if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
@@ -125,7 +135,7 @@
    if(input&&!input.disabled){e.preventDefault();input.click()}
    return;
   }
-  if(e.key==='ArrowRight'||e.key==='Enter'&&!e.target.closest?.('button,a')){e.preventDefault();go((b.qfAt||0)+1)}
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go((b.qfAt||0)+1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();go((b.qfAt||0)-1)}
  });
  let queued=0;
