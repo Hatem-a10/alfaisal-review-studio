@@ -312,8 +312,11 @@
    // before the Today tab; Learn's browser follows them.
    // Learn lives on Home now, so the Lessons shortcut goes.
    t.content.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(n=>n.remove());
+   // Learn's subject cards sit near the top of Home, straight after the shortcuts; the widgets follow.
+   const shortcuts=kids.find(n=>n.matches('.home-shortcuts'));
+   if(shortcuts)shortcuts.insertAdjacentHTML('afterend',browser('home'));
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
-   return box.innerHTML+browser('home');
+   return box.innerHTML+(shortcuts?'':browser('home'));
   }}
  }
  install();
