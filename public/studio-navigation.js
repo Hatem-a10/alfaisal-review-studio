@@ -65,10 +65,12 @@
    if(!active){
     const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
-    import('./microscope-lab.mjs?v=5').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
+    import('./microscope-lab.mjs?v=6').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
   }else{
-   microscopeCleanup?.();microscopeCleanup=null;result=before.apply(this,args);
+   // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
+   const cleanup=microscopeCleanup;microscopeCleanup=null;try{cleanup?.()}catch(error){console.warn('Microscope Lab cleanup failed',error)}
+   result=before.apply(this,args);
   }
   window.mountOtherTools();return result};
  function restore(){const hash=location.hash.slice(1),id=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;if(ids.has(id)){selectOther(id);if(id==='lectures'&&typeof filters==='object'&&filters?.status==='weak')filters.status='all';if(view!==id){view=id;render()}}}

@@ -49,3 +49,15 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
+test('lecture nests: Summary first, Questions groups the question sets, no bite-sized nest',()=>{
+ assert.match(nest,/const NEST_ORDER=\['summary','questions','videos','slides'\];/);
+ assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
+ assert.doesNotMatch(nest,/bites|Bite-sized/);
+});
+test('lecture recordings from the batch channel are well-formed YouTube IDs on known lectures',()=>{
+ const block=nest.match(/const RECORDINGS=\{([\s\S]*?)\n \};/)[1];
+ const pairs=[...block.matchAll(/'([A-Z]+-[A-Z]?\d+)':\[\['([^']+)','([^']+)'\]\]/g)];
+ assert.ok(pairs.length>=40);
+ for(const [,lecture,id] of pairs){assert.match(lecture,/^(REN-[AP]\d+|MOL-\d+)$/);assert.match(id,/^[\w-]{11}$/)}
+ assert.match(nest,/return mergeVideos\(listed,linkedVideos\(x,raw\)\);/);
+});
