@@ -51,10 +51,16 @@ through the owner's Site settings → Private material storage import, as SHA-ch
 
 ## Spaced review
 Every subject card and lecture card in Learn has a Review tile (`public/spaced-review.mjs`). It covers every question in
-that nest: booklet, lecture and Anzhelika's questions, with grouped lectures counting both parts. A session shows up to 40
-due questions one at a time (`question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
+that nest: booklet, lecture and Anzhelika's questions, with grouped lectures counting both parts. A session shows
+every due question one at a time (no cap; `question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
 - a wrong answer comes back in 1–40 minutes and resets the run;
-- correct answers in a row come back in 3–5 days, then 10–14 days, then 26–34 days, then 2.5× longer (at most a year).
+- correct answers in a row come back in 3–8 days, then 9–20 days, then 22–42 days, then 2–3.2× longer (at most a year);
+  the random spread widens with each step so reviews don't pile up on one day.
 
 The schedule is stored per question id in the synced study options (`storeOptions().spacedReview.cards`), so it follows the
 account across devices. Question sets use the full width of the page.
+
+## Lesson visibility
+Every lesson is open to students (owner, 2026-12-03): `reviewLessonVisible` no longer hides lessons whose guide is
+`underDevelopment` (REN A7, A11, A12, A13, A15, P5–P8 on that date). Those lessons keep their "Under development" label
+in Learn and in the reader until their notes are fully checked against the lecture.

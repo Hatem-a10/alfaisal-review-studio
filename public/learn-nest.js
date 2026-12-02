@@ -186,7 +186,7 @@
  const lectureCrumb=x=>{const g=groupOf(x);return {label:g.code,attrs:'data-ln-lecture="'+esc(g.id)+'" title="'+esc(lectureTitle(g))+'"'}};
  function lectureCard(x,map){
   if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:x.pending?'Slides and recordings ready · notes being prepared':x.hasSlides?'Slides ready · notes not added yet':'Lecture content not added yet',cls:x.hasSlides?'':'ln-empty-nest'});
-  const s=statusOf(x,map),p=passesOf(x),dev=!x.parts&&typeof guideFor==='function'&&guideFor(x.id)?.underDevelopment;
+  const s=statusOf(x,map),p=passesOf(x),dev=typeof guideFor==='function'&&(x.parts||[x]).some(y=>guideFor(y.id)?.underDevelopment);
   return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:lectureTitle(x),sub:dev?'Under development':'',cls:s.passed?'mastered':'',
    metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
  }

@@ -2,7 +2,8 @@
 let guideTopic=0,guideTopicLesson=null,objectiveCardIndex=0;
 let deepMode='guide',conceptBatch=null,recallAnswers={},recallFeedback={};
 const guideFor=id=>typeof TEACHING!=='undefined'?(TEACHING.guides?.[id]||TEACHING[id]):null;
-function reviewLessonVisible(id){return window.reviewAdmin===true||!guideFor(id)?.underDevelopment}
+// Every lesson is open to students (owner, 2026-12-03); lessons whose notes are still being checked keep their "Under development" label.
+function reviewLessonVisible(id){return typeof id==='string'}
 function lessonConceptCount(id){return objectiveCards(guideFor(id)?.sections||[]).length}
 function resetDeepLearning(){guideTopic=0;objectiveCardIndex=0;guideTopicLesson=null;deepMode='guide';conceptBatch=null;recallAnswers={};recallFeedback={}}
 const staticGuideParagraphs=new WeakMap();

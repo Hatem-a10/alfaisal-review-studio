@@ -337,3 +337,6 @@ html:root body:not(.xp-exam-active) .ln-review-actions{display:flex;flex-wrap:wr
 /* Question sets use the full width of the page (owner: no empty space beside the question). */
 html:root body.qf-on:not(.xp-exam-active) main{padding-left:14px!important;padding-right:14px!important}
 html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not(.xp-exam-active) main .learning-layout,html:root body.qf-on:not(.xp-exam-active) main .study-reader{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+/* Long sets (an uncapped review can hold hundreds of questions): the track's segments get thinner. */
+html:root body:not(.xp-exam-active) .qf-track.qf-dense{gap:1px}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-track.qf-dense .qf-seg{min-width:1px;border-radius:1px}
