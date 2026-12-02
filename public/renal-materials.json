@@ -97,6 +97,16 @@
       "A5"
     ],
     "units": 24,
+    "path": "materials/ren123/kidney-histology-1.pdf",
+    "size": 5661173,
+    "sha": "8559ef0756669bd1f5d735f8eb580b1e5c15db887085ad5618c4c8df52092bd0"
+  },
+  {
+    "id": "kidney-histology-1-original",
+    "title": "Kidney histology I · original PowerPoint",
+    "kind": "lecture",
+    "sessions": [],
+    "units": 24,
     "path": "materials/ren123/kidney-histology-1.pptx",
     "size": 19911324,
     "sha": "d77c58f8c369fae96cafa4b0867ef367239c54be911c511d3671dd5022bb7af3"
@@ -196,11 +206,21 @@
   },
   {
     "id": "kidney-histology-2",
-    "title": "Histology of the nephron · original slides",
+    "title": "Histology of the nephron · Dr. Anikó",
     "kind": "lecture",
     "sessions": [
       "A6"
     ],
+    "units": 29,
+    "path": "materials/ren123/kidney-histology-2.pdf",
+    "size": 5691400,
+    "sha": "a4ed7d04547173de58e0a1797bf55a5af39335301001c7ff87522d85f492346d"
+  },
+  {
+    "id": "kidney-histology-2-original",
+    "title": "Histology of the nephron · original PowerPoint",
+    "kind": "lecture",
+    "sessions": [],
     "units": 29,
     "path": "materials/ren123/kidney-histology-2.pptx",
     "size": 22214206,
@@ -411,5 +431,25 @@
     "path": "materials/ren123/renal-visceral-innervation.pdf",
     "size": 1037773,
     "sha": "b690d3d6348a59eec0fe1f5056ede7a384392ccbec42d9e624d4aea127581fdb"
+  },
+  {
+    "id": "lower-urinary-tract-histology",
+    "title": "Lower urinary tract histology · Dr. Anikó",
+    "kind": "lecture",
+    "sessions": [],
+    "units": 45,
+    "path": "materials/ren123/lower-urinary-tract-histology.pdf",
+    "size": 11648961,
+    "sha": "50a808fc32fdf684a539c139708192387e54bcaef3bf18c2632c363869d5732a"
+  },
+  {
+    "id": "renal-high-yield",
+    "title": "High-yield Renal review (Mehlman)",
+    "kind": "overview",
+    "sessions": [],
+    "units": 51,
+    "path": "materials/ren123/renal-high-yield.pdf",
+    "size": 1969296,
+    "sha": "71967f239a0075d078f7073c8c98b3a132b41b466e5d7392c5e8d0706c7490eb"
   }
 ]

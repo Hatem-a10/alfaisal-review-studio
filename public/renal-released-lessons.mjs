@@ -1,7 +1,7 @@
 const concept=(title,objective,pages,text,figure)=>({title,objective,pages,text,figure});
 const check=(question,key,why,...distractors)=>[question,[key,...distractors.map(d=>d[0])],[why,...distractors.map(d=>d[1])]];
 const lesson=(code,title,file,group,objectives,concepts,checks)=>{
- const unit=file.endsWith('.pptx')?'slide':'page';
+ const unit=/\.pptx$|^kidney-histology-/.test(file)?'slide':'page'; // converted PowerPoint decks keep slide numbering
  return {code,title,file,group,unit,source:file.replace(/\.[^.]+$/,''),overview:concepts[0].text,objectives,topics:[{
   key:'applied',title:'Concepts and practice',pages:[...new Set(concepts.flatMap(c=>c.pages))],body:[],remember:concepts.map(c=>c.title),concepts,checks
  }]};
@@ -17,7 +17,7 @@ const ncc=['Apical NCC','NCC reabsorbs NaCl in the early distal convoluted tubul
 const enac=['Apical ENaC','This channel admits sodium in the late distal nephron.'];
 
 export const renalReleasedLessons=[
- lesson('A6','Histology of the nephron','kidney-histology-2.pptx','Histology',[
+ lesson('A6','Histology of the nephron','kidney-histology-2.pdf','Histology',[
   'Identify kidney organization and distinguish the cortex, medulla and components of the uriniferous tubule.',
   'Trace blood flow and microscopic urine flow, relating epithelium to transport.',
   'Identify the renal corpuscle and the three layers of the filtration barrier.',
