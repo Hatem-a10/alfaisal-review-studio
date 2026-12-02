@@ -40,6 +40,8 @@ const GroupSchedules=(()=>{
   return !!event&&!!p.group&&Array.isArray(event.studentGroups)&&event.studentGroups.includes(p.group)&&(!event.studentSection||event.studentSection===p.section)&&(event.labGroups===undefined||Array.isArray(event.labGroups)&&(!event.labGroups.length||event.labGroups.includes(p.lab)));
  }
  function assigned(event,settings){return assignedProfile(event,profile(settings))}
+ // No English classes after the English final exam (owner, 2026-12-02).
+ function englishOpen(start,settings={}){const end=globalThis.reviewEnglishEnd?.();const list=english(start,settings);return end?list.filter(e=>e.date<=end):list}
  function english(start,settings={}){
   if(!validDay(start)||settings?.englishEnabled===false)return [];
   const three=settings?.englishFrequency===3,time=settings?.englishStartTime==='17:00'?1020:1050;
@@ -62,8 +64,8 @@ const GroupSchedules=(()=>{
   const official=catalogGroup(array(catalog?.events),p.group).filter(e=>timed(e)&&assignedProfile(e,p)&&(!e.shared||shared));
   const byId=new Map(),withoutId=[];for(const e of old.concat(official)){if(typeof e.id==='string'&&e.id)byId.set(e.id,e);else withoutId.push(e)}
   const resolved=authoritative([...byId.values(),...withoutId]);
-  return resolved.filter(e=>e.date>=start&&e.date<=last).concat(english(start,settings)).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+  return resolved.filter(e=>e.date>=start&&e.date<=last).concat(englishOpen(start,settings)).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
  }
- return {profile,assigned,english,selected,authoritative};
+ return {profile,assigned,english:englishOpen,selected,authoritative};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GroupSchedules;

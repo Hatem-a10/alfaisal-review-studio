@@ -5,7 +5,13 @@
  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded]>#mainSidebar{width:var(--rs-sidebar-w,282px)!important}
  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded]>main{margin-left:var(--rs-sidebar-w,282px)!important;width:calc(100% - var(--rs-sidebar-w,282px))!important}
  /* The edge replaces the « button; the ☰ button stays while the sidebar is hidden. */
- html[data-ui=modern] body:not(.xp-exam-active):not([data-sidebar-stage=collapsed]) #sidebarToggle{display:none!important}
+ /* The sidebar button (sidebar-resize.js) replaces the old « and ☰ buttons; the edge still drags. */
+ html[data-ui=modern] body #sidebarToggle{display:none!important}
+ body:not(.xp-exam-active) .sidebar-switch{position:fixed;top:14px;z-index:96;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none;cursor:pointer;transition:left .2s ease,background-color .15s,color .15s}
+ body:not(.xp-exam-active) .sidebar-switch:hover{background:var(--light,rgb(127 127 127/.12));color:var(--text,inherit)}
+ body:not(.xp-exam-active) .sidebar-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ body:not(.xp-exam-active) .sidebar-switch svg{display:block;width:20px;height:20px;shape-rendering:geometricPrecision}
+ body.sidebar-resizing .sidebar-switch{transition:none}
  body:not(.xp-exam-active) .sidebar-edge{position:fixed;top:0;bottom:0;z-index:95;width:12px;cursor:col-resize;touch-action:none;outline:none;display:block}
  body:not(.xp-exam-active) .sidebar-edge[data-stage=collapsed]{width:10px;cursor:e-resize}
  body:not(.xp-exam-active) .sidebar-edge-line{position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s .08s}
@@ -15,8 +21,8 @@
  body.sidebar-resizing,body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
  body.sidebar-resizing>#mainSidebar,body.sidebar-resizing>main{transition:none!important}
 }
-@media(max-width:760px){.sidebar-edge{display:none!important}}
-body.xp-exam-active .sidebar-edge{display:none!important}
+@media(max-width:760px){.sidebar-edge,.sidebar-switch{display:none!important}}
+body.xp-exam-active :is(.sidebar-edge,.sidebar-switch){display:none!important}
 
 /* ---- Learn: course band, subject cards, lecture lists ---- */
 body:not(.xp-exam-active) .ln-browser{margin:28px 0 8px;border-radius:22px;overflow:hidden;background:var(--rs-sunken,#f3f4f7);border:1px solid var(--rs-line,#e3e6eb)}

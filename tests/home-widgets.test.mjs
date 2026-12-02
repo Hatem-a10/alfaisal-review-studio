@@ -16,3 +16,36 @@ test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=
  assert.doesNotMatch(nest,/todayMode|dataset\.view='today'/);
  assert.doesNotMatch(navigation,/id:'today'/);
 });
+test('Home drops its date header; My Study Plan drops today\'s schedule (owner, 2026-12-02)',()=>{
+ assert.match(nest,/kids\.filter\(n=>n\.matches\('\.home-top'\)\)\.forEach\(n=>n\.remove\(\)\)/);
+ assert.match(nest,/querySelectorAll\('\.home-agenda'\)\.forEach\(b=>b\.remove\(\)\)/);
+});
+test('Learn lists Renal first and splits MOL into topics',()=>{
+ assert.match(nest,/order\.sort\(\(a,b\)=>\(b==='REN'\)-\(a==='REN'\)\)/);
+ const src=nest.match(/function molTopic\(x\)\{[\s\S]*?\n \}/)[0];
+ const molTopic=new Function(src+';return molTopic')();
+ const t=title=>molTopic({title});
+ assert.equal(t('Vitamins Part I'),'Vitamins');
+ assert.equal(t('Review Session II'),'Foundations & review');
+ assert.equal(t('Protein Synthesis'),'DNA, RNA & genes');
+ assert.equal(t('RNA Transcription I'),'DNA, RNA & genes');
+ assert.equal(t('Introduction to Carbohydrates, Glycosaminoglycans and Glycoproteins'),'Carbohydrates');
+ assert.equal(t('Glycolysis II'),'Carbohydrates');
+ assert.equal(t('Protein Folding and Diseases'),'Amino acids & proteins');
+ assert.equal(t('Amino Acids Titration Curve'),'Amino acids & proteins');
+ assert.equal(t('TCA Cycle'),'Metabolism & energy');
+ assert.equal(t('Alcohol Metabolism'),'Metabolism & energy');
+});
+test('the sidebar has its own open/close button again',()=>{
+ const side=read('sidebar-resize.js');
+ assert.match(side,/button\.id='sidebarSwitch'/);
+ assert.match(side,/setStage\(stage\(\)==='collapsed'\?'expanded':'collapsed'\)/);
+});
+test('English classes stop after the English final; closed courses leave the grade calculator',()=>{
+ const core=read('group-schedule-core.js'),app=read('app.js'),hub=read('hub-upgrade.js');
+ assert.match(app,/globalThis\.reviewEnglishEnd=englishEnd;/);
+ assert.match(core,/english:englishOpen/);
+ assert.match(core,/\.concat\(englishOpen\(start,settings\)\)/);
+ assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
+ assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
+});
