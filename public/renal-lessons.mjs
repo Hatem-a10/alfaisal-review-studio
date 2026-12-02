@@ -83,7 +83,7 @@ const renalAnatomy = [
      ['What finding most directly supports nephroptosis?',['The whole kidney descends abnormally when the patient stands','A calculus branches from the renal pelvis into the calyces','A collection is confined within renal fascia','A minute stone appears within a minor calyx'],['An abnormal change in renal position with standing characterizes nephroptosis.','This describes a staghorn stone.','This describes a process affecting the perinephric compartment.','This is an intrarenal calculus without evidence of positional descent.']]]},
   ]},
  kidneyAnatomyTwo,
- {code:'A5',title:'Histological organization of the kidney',source:'kidney-histology-1',file:'kidney-histology-1.pptx',unit:'slide',group:'Histology',
+ {code:'A5',title:'Histological organization of the kidney',source:'kidney-histology-1',file:'kidney-histology-1.pdf',unit:'slide',group:'Histology',
   overview:'Read a renal section from low power to high power. Locate the corpuscles, identify the surrounding tubules, then follow filtrate from Bowman space to the papilla.',
   objectives:['Describe the microscopic organization of the kidney.','Trace urine through the microscopic tubules and into the collecting system.','Recognize tubule and collecting-duct profiles by epithelium and location.'],
   topics:[
