@@ -95,7 +95,7 @@
     ...(anatomy?[toolFrom(anatomy)]:[]),microscope,
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
-   ['Plan',[{id:'today',label:'Today',icon:navGlyph('planner')},{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:countdownIcon}]],
+   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:countdownIcon}]],
    ['Progress',[{id:'activity',label:'Study Activity',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')},...(window.reviewArchiveEnabled?.()?[{id:'archive',label:'Archive',icon:navGlyph('archive')}]:[])]],
   ];

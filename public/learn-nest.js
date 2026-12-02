@@ -1,4 +1,4 @@
-/* Nested Learn on Home (course → subject → lecture → nests; OSPE → practical → nests) and the Today tab.
+/* Nested Learn on Home (course → subject → lecture → nests; OSPE → practical → nests) and the Home / My Study Plan split.
    Presentation and navigation only: lesson data, progress, the lesson reader and the lab bench are unchanged. */
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
@@ -23,7 +23,7 @@
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
  function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practicals and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
- let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,todayMode=false,scopedForOspe=false;
+ let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const items=()=>(DATA.items||[]).filter(visible);
  // Renal embryology lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02).
@@ -285,7 +285,9 @@
   return crumbs(parts).replace('class="ln-crumbs"','class="ln-crumbs ln-reader-crumbs"');
  }
  // Wrappers stay outermost even if a course pack wraps learning/dashboard later.
- let learnBase,homeBase,myLearning,myDashboard;
+ let learnBase,homeBase,myLearning,myDashboard,planBase,myPlanner;
+ // Home widgets that live in My Study Plan instead (owner, 2026-12-02).
+ const PLAN_PARTS='.home-shortcuts,.home-today-strip,.home-content-grid';
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
    if(mode==='browse'){const c=currentCourse();return subject&&c?subjectPage(c,subject):browser('learn')}
@@ -302,25 +304,28 @@
   }}
   if(dashboard!==myDashboard){homeBase=dashboard;myDashboard=dashboard=function(){
    const html=homeBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;
-   const kids=[...t.content.children],today=kids.filter(n=>n.matches('.home-today-strip,.home-content-grid'));
-   if(todayMode){
-    const top=kids.find(n=>n.matches('.home-top'));
-    if(top){const h=top.querySelector('h1');if(h)h.insertAdjacentHTML('beforebegin','<span class="home-kicker ln-today-kicker">Today</span>');top.querySelector('[data-profile-group]')?.remove()}
-    return (top?top.outerHTML:'<h1>Today</h1>')+(today.map(n=>n.outerHTML).join('')||'<p class="muted">Nothing planned for today.</p>');
-   }
-   // Owner (2026-12-02): Home keeps its daily goal, tomorrow, reviews and schedule widgets where they were
-   // before the Today tab; Learn's browser follows them.
-   // Learn lives on Home now, so the Lessons shortcut goes.
-   t.content.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(n=>n.remove());
-   // Learn's subject cards sit near the top of Home, straight after the shortcuts; the widgets follow.
-   const shortcuts=kids.find(n=>n.matches('.home-shortcuts'));
-   if(shortcuts)shortcuts.insertAdjacentHTML('afterend',browser('home'));
+   // Owner (2026-12-02): Home keeps only its header, Next assessment, today's schedule, tomorrow's classes
+   // and Learn; the shortcuts, daily goal, reviews, progress and readiness live in My Study Plan.
+   const kids=[...t.content.children];
+   kids.filter(n=>n.matches(PLAN_PARTS)).forEach(n=>n.remove());
+   const grid=kids.find(n=>n.matches('.home-tomorrow-classes'))||kids.find(n=>n.matches('.home-feature-grid'));
+   if(grid)grid.insertAdjacentHTML('afterend',browser('home'));
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
-   return box.innerHTML+(shortcuts?'':browser('home'));
+   return box.innerHTML+(grid?'':browser('home'));
+  }}
+  if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
+   let html='';try{html=homeBase?homeBase.apply(this,arguments):''}catch(error){console.warn('Study plan widgets unavailable',error)}
+   const t=document.createElement('template');t.innerHTML=html;
+   const parts=[...t.content.children].filter(n=>n.matches(PLAN_PARTS));
+   if(!parts.length)return planBase.apply(this,arguments);
+   parts.forEach(n=>n.querySelectorAll('[data-view="planner"]').forEach(b=>b.remove()));
+   // Learn sits on Home, so the Lessons shortcut goes.
+   parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
+   return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
   }}
  }
  install();
- // Opening a lecture from Home or Today can happen before its course pack has loaded; load it first
+ // Opening a lecture from Home or My Study Plan can happen before its course pack has loaded; load it first
  // so the requested lecture opens instead of nothing (or the previously open lecture).
  const baseChoose=chooseLesson;chooseLesson=function(id,...rest){
   mode='reader';readerNest=null;const c=typeof id==='string'?id.split('-')[0]:'';
@@ -353,14 +358,6 @@
   if(!['labs','ospe'].includes(view)){labNest=null;stationsFor=null}
   cls.toggle('ln-lab-nest',view==='labs'&&!!labNest);
   let result;
-  if(view==='today'){
-   todayMode=true;view='dashboard';
-   try{result=baseRender.apply(this,arguments)}finally{view='today';todayMode=false}
-   window.mountOtherTools?.();
-   for(const b of document.querySelectorAll('#mainSidebar nav button[data-view],.ui-mobile-nav button[data-view]'))b.classList.toggle('active',b.dataset.view==='today');
-   document.querySelector('#mainSidebar .brand')?.removeAttribute('aria-current');
-   return result;
-  }
   result=baseRender.apply(this,arguments);
   contextBar();
   // Learn has no tab of its own any more: its pages belong to Home.
@@ -434,9 +431,9 @@
    mode='browse';subject=null;baseGo('dashboard');requestAnimationFrame(()=>document.querySelector('.ln-browser')?.scrollIntoView({block:'start'}));
   }
  });
- // Lecture links on Home and Today open the lecture's page of nests, like everywhere else in Learn.
+ // Lecture links on Home and My Study Plan open the lecture's page of nests, like everywhere else in Learn.
  addEventListener('click',e=>{
-  if(view!=='dashboard'&&view!=='today')return;
+  if(view!=='dashboard'&&view!=='planner')return;
   const b=e.target.closest?.('#content [data-lesson]');if(!b)return;
   const x=itemById(b.dataset.lesson);if(!x||!x.placeholder&&!visible(x))return;
   e.preventDefault();e.stopPropagation();
@@ -444,19 +441,10 @@
   baseGo('learning');scrollTo({top:0});
   if(typeof lessonById==='function'&&!lessonById(x.id)&&typeof window.reviewEnsureCourses==='function'&&window.reviewCourseLoaded?.(x.course)===false)Promise.resolve(window.reviewEnsureCourses([x.course])).then(()=>{if(mode==='lecture'&&lecture===x.id)render()},()=>{});
  },true);
- // Today tab in the sidebar, right after Learn.
- const nav=document.querySelector('#mainSidebar nav');
- if(nav&&!nav.querySelector('[data-view="today"]')){
-  const today=document.createElement('button');today.type='button';today.dataset.view='today';
-  today.innerHTML=svg('<path d="M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2zM7 2v4M17 2v4M3 10h18M8.5 15l2 2 4-4"/>').replace('<svg','<svg class="nav-icon"')+'<span>Today</span>';
-  today.setAttribute('aria-label','Today');today.title='Today';
-  const learn=nav.querySelector(':scope > [data-view="learning"]');
-  if(learn)learn.after(today);else nav.prepend(today);
-  // Learn is on Home now (owner, 2026-12-02): hide its sidebar item; the view stays for Learn's inner pages.
-  learn?.setAttribute('hidden','');
- }
- function fromHash(){if(location.hash==='#today'&&view!=='today'){view='today';render()}}
- addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);
+ // Learn is on Home now (owner, 2026-12-02): hide its sidebar item; the view stays for Learn's inner pages.
+ // The Today tab is gone (owner, 2026-12-02): its widgets live in My Study Plan; old #today links land on Home.
+ document.querySelector('#mainSidebar nav > [data-view="learning"]')?.setAttribute('hidden','');
+ if(location.hash==='#today')history.replaceState(null,'','#dashboard');
  window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,get mode(){return mode},get subject(){return subject}};
- if(location.hash==='#today')fromHash();else if(view==='dashboard'||view==='learning')render();
+ if(view==='dashboard'||view==='learning'||view==='planner')render();
 })();
