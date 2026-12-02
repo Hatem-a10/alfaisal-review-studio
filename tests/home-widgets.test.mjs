@@ -69,7 +69,7 @@ test('Anzhelika’s questions show only on REN physiology lectures and open her 
 test('PowerPoint and Word files open in the document panel',()=>{
  const panel=read('doc-panel.js'),viewer=read('../public/office-viewer.mjs'.replace('../public/',''));
  assert.doesNotMatch(panel,/can’t be shown inside the page yet/);
- assert.match(panel,/import\('\/office-viewer\.mjs\?v=1'\)/);
+ assert.match(panel,/import\('\/office-viewer\.mjs\?v=2'\)/);
  assert.match(viewer,/export async function renderOffice\(host,/);
  assert.match(viewer,/docx-preview-0\.4\.1\.min\.js/);
 });
