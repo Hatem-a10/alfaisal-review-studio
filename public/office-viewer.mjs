@@ -241,7 +241,9 @@ async function shape(ctx,el,scope,t){
  const anchor={t:'flex-start',ctr:'center',b:'flex-end'}[bodyPr?.getAttribute('anchor')||(ph&&/title/i.test(ph.getAttribute('type')||'')?'ctr':'t')]||'flex-start';
  const ins=k=>num(bodyPr?.getAttribute(k),k==='lIns'||k==='rIns'?91440:45720)*EMU_PX;
  const vert=bodyPr?.getAttribute('vert');
- return `<div class="office-sp" style="${s}justify-content:${anchor};padding:${ins('tIns').toFixed(1)}px ${ins('rIns').toFixed(1)}px ${ins('bIns').toFixed(1)}px ${ins('lIns').toFixed(1)}px;${vert==='vert'?'writing-mode:vertical-rl;':vert==='vert270'?'writing-mode:vertical-rl;transform:rotate(180deg);':''}">${text}</div>`;
+ // wrap="none" text boxes grow sideways in PowerPoint instead of wrapping.
+ const nowrap=bodyPr?.getAttribute('wrap')==='none'?'white-space:nowrap;':'';
+ return `<div class="office-sp" style="${s}justify-content:${anchor};padding:${ins('tIns').toFixed(1)}px ${ins('rIns').toFixed(1)}px ${ins('bIns').toFixed(1)}px ${ins('lIns').toFixed(1)}px;${nowrap}${vert==='vert'?'writing-mode:vertical-rl;':vert==='vert270'?'writing-mode:vertical-rl;transform:rotate(180deg);':''}">${text}</div>`;
 }
 
 // Text size comes from the run, then the paragraph's own list styles, then the layout/master placeholder, then the master's text styles.

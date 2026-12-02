@@ -190,6 +190,7 @@ html[data-theme=dark] .doc-panel-body:has(.slide-viewer),html[data-theme=amoled]
 .office-pic{overflow:hidden}.office-pic img{position:absolute;max-width:none;user-select:none}
 .office-sp{display:flex;flex-direction:column;overflow:visible;word-wrap:break-word}
 .office-sp p,.office-table p{margin:0;white-space:pre-wrap}
+.office-sp[style*="white-space:nowrap"] p{white-space:pre}
 .office-bullet{display:inline-block;text-indent:0}
 .office-line{height:0;transform-origin:0 0}
 .office-table table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}.office-table td{border:1px solid #9aa3ad;padding:4px 6px;vertical-align:top}

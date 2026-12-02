@@ -75,7 +75,7 @@
   const host=bodyEl.querySelector('.office-viewer'),token={};office=token;
   const url=doc.download||doc.url;
   try{
-   const m=await import('/office-viewer.mjs?v=1');
+   const m=await import('/office-viewer.mjs?v=2');
    if(office!==token)return;
    const view=await m.renderOffice(host,{url});
    if(office!==token){view.destroy();return}
