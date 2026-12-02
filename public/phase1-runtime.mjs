@@ -12,8 +12,9 @@ await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates
 await import("./mobile-dock.js?v=1498");
 await import("./studio-navigation.js?v=1503");
 await import("./sidebar-resize.js?v=1");
-await import("./doc-panel.js?v=3");
-await import("./learn-nest.js?v=2");
+await import("./doc-panel.js?v=4");
+await import("./learn-nest.js?v=3");
+await import("./question-flow.js?v=1");
 let solver,solverRetries=0;
 const assessmentPalettes=ASSESSMENT_GRADIENTS.map(gradientById);
 export const STAIN_ACCENTS=assessmentPalettes.map(p=>p.b);
