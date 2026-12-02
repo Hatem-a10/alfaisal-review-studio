@@ -289,8 +289,6 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=wrong]{ba
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current]{height:12px;background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=right]{background:#2f9e6b}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=wrong]{background:#d0544f}
-/* Short options sit two to a row. */
-@media(min-width:900px){html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-grid:not(:has(>.answer-feedback)) .answer-options{grid-template-columns:1fr 1fr}}
 /* Footer at the bottom of the screen: keys on the left, Submit on the right. */
 html:root body:not(.xp-exam-active) .qf-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin:8px -18px 0;padding:8px 18px;border-top:1px solid var(--rs-line,var(--line))}
 html:root body:not(.xp-exam-active) .qf-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:12px;color:var(--muted)}
@@ -313,8 +311,29 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-foot .batch-submit-bar b
 }
 /* Use the height: the question sits in the middle of the space and grows with the screen. */
 html:root body:not(.xp-exam-active) #content .qf-paged .question-kind{display:none}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:not(:has(>.answer-feedback)){display:flex;flex-direction:column;justify-content:safe center;padding-inline:max(2px,calc((100% - 1200px)/2));padding-bottom:12px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:not(:has(>.answer-feedback)){display:flex;flex-direction:column;justify-content:safe center;padding-inline:max(2px,calc((100% - 1400px)/2));padding-bottom:12px}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(>.answer-feedback){align-content:safe center;padding-bottom:12px}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{font-size:clamp(1.12rem,.6rem + 1vw,1.55rem);line-height:1.35;margin-bottom:clamp(12px,2vh,22px)}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{font-size:clamp(1.15rem,.45rem + .9vw + .7vh,1.8rem);line-height:1.35;margin-bottom:clamp(12px,2vh,22px)}
 html:root body:not(.xp-exam-active) .qf-paged .answer-options{gap:clamp(8px,1.2vh,12px)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .answer-option{padding:clamp(10px,1.6vh,16px) 18px;font-size:clamp(1rem,.75rem + .45vw,1.2rem)}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .answer-option{padding:clamp(10px,2.2vh,22px) 20px;font-size:clamp(1rem,.55rem + .45vw + .45vh,1.35rem)}
+/* Spaced review: a Review tile beside every subject and lecture card (spaced-review.mjs). */
+body:not(.xp-exam-active) .ln-card-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{display:grid;place-content:center;justify-items:center;gap:3px;width:108px;min-width:0;min-height:0;padding:10px 8px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rs-line,#e3e6eb));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:none;color:var(--rs-ink,inherit);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
+body:not(.xp-exam-active) .ln-review-btn svg{color:var(--accent)}
+body:not(.xp-exam-active) .ln-review-n{min-width:24px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:12px;line-height:1.5;text-align:center}
+body:not(.xp-exam-active) .ln-review-n:empty{display:none}
+body:not(.xp-exam-active) .ln-review-btn[data-state=clear]::after{content:'All caught up';font-size:11px;font-weight:600;color:var(--muted)}
+body:not(.xp-exam-active) .ln-review-btn[data-state=loading]::after{content:'Counting…';font-size:11px;font-weight:600;color:var(--muted)}
+body:not(.xp-exam-active) .ln-review-btn[data-state=empty]{opacity:.6}
+body:not(.xp-exam-active) .ln-review-btn[data-state=empty]::after{content:'No questions yet';font-size:11px;font-weight:600;color:var(--muted)}
+@media(max-width:760px){html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{width:72px;padding:8px}body:not(.xp-exam-active) .ln-review-btn::after{display:none}}
+/* Review session pages. */
+html:root body:not(.xp-exam-active) .ln-review-done{display:grid;justify-items:center;gap:6px;margin:16px 0;padding:36px 24px;text-align:center}
+html:root body:not(.xp-exam-active) .ln-review-done h2{margin:0}
+html:root body:not(.xp-exam-active) .ln-review-score{font-size:1.1rem}
+html:root body:not(.xp-exam-active) .ln-review-score b{font-size:2.4rem;color:var(--accent)}
+html:root body:not(.xp-exam-active) .ln-review-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+/* Question sets use the full width of the page (owner: no empty space beside the question). */
+html:root body.qf-on:not(.xp-exam-active) main{padding-left:14px!important;padding-right:14px!important}
+html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not(.xp-exam-active) main .learning-layout,html:root body.qf-on:not(.xp-exam-active) main .study-reader{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important}
