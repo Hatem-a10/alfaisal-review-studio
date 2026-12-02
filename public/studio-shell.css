@@ -165,13 +165,19 @@ body.doc-panel-resizing>main,body.doc-panel-resizing>.doc-panel{transition:none!
 .doc-panel-download{padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:650;text-decoration:none}
 .doc-panel-tab{position:fixed;top:50%;right:0;z-index:96;display:flex;align-items:center;gap:8px;max-height:min(60vh,420px);padding:16px 9px;border:1px solid var(--rs-line,#e3e6eb);border-right:0;border-radius:14px 0 0 14px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);font-weight:650;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;box-shadow:-8px 0 24px -14px rgb(0 0 0/.45)}
 .doc-panel-tab span:first-child{transform:rotate(90deg)}
-@media(min-width:1100px){html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage][data-doc-panel=open]>main{width:auto!important;margin-right:var(--rs-doc-w,560px)!important}}
-@media(max-width:760px){.doc-panel{z-index:130;width:100vw;border-left:0;padding-top:env(safe-area-inset-top)}.doc-panel-edge{display:none}.doc-panel-tab{top:auto;bottom:110px;transform:rotate(180deg)}}
+@media(min-width:1100px){html[data-ui=modern] body:not(.xp-exam-active):not([data-doc-over])[data-sidebar-stage][data-doc-panel=open]>main{width:auto!important;margin-right:var(--rs-doc-w,560px)!important}}
+@media(max-width:760px){.doc-panel{z-index:130;width:100vw;border-left:0;padding-top:env(safe-area-inset-top)}.doc-panel-edge,.doc-panel-btn[data-doc-full]{display:none}.doc-panel-tab{top:auto;bottom:110px;transform:rotate(180deg)}}
 body.xp-exam-active .doc-panel,body.xp-exam-active .doc-panel-tab{display:none!important}
+/* Full screen: the panel covers the whole window (⤢, or drag its edge all the way left). */
+body[data-doc-full] .doc-panel{z-index:130;left:0;width:auto;max-width:none;border-left:0;box-shadow:none}
+body[data-doc-full] .doc-panel-edge{left:0}
+body[data-doc-full] .slide-viewer{padding:18px 24px}
+body[data-doc-full] .doc-panel-body:has(.slide-viewer){background:#1b1d22}
+html[data-theme=dark] .doc-panel-body:has(.slide-viewer),html[data-theme=amoled] .doc-panel-body:has(.slide-viewer){background:#0d0e10}
 /* Own slide viewer (trial on Posterior abdominal wall I): only the slides, full panel width. */
 .doc-panel-body:has(.slide-viewer){background:var(--rs-sunken,#eef0f3)}
-.slide-viewer{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:12px;outline:none;scroll-padding-top:12px}
-.slide-viewer-page{position:relative;margin:0 0 12px;width:100%;min-width:0;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35)}
+.slide-viewer{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:14px;outline:none;scroll-padding-top:14px;scroll-snap-type:y proximity}
+.slide-viewer-page{position:relative;margin:0 auto 14px;width:var(--slide-w,100%);max-width:100%;aspect-ratio:var(--slide-aspect,4/3);border-radius:8px;overflow:hidden;background:#fff;scroll-snap-align:start;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 18px -10px rgb(0 0 0/.35)}
 .slide-viewer-page canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .slide-viewer-status{margin:0;padding:24px;color:var(--rs-muted,#667)}
 @media(max-width:760px){.slide-viewer{padding:8px}.slide-viewer-page{margin-bottom:8px}}

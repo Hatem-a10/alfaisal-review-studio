@@ -33,11 +33,21 @@
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const items=()=>(DATA.items||[]).filter(visible);
- // Renal embryology lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02).
+ // Renal lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02). Slides, when supplied, still open from the PowerPoint nest.
  const PLACEHOLDERS=[
   {id:'REN-A8',code:'A8',course:'REN',title:'Development of the renal system I',group:'Embryology',placeholder:true},
+  {id:'REN-A9',code:'A9',course:'REN',title:'Lower urinary tract histology',group:'Histology',placeholder:true,hasSlides:true,material:'lower-urinary-tract-histology'},
   {id:'REN-A10',code:'A10',course:'REN',title:'Development of the renal system II',group:'Embryology',placeholder:true},
-  {id:'REN-A14',code:'A14',course:'REN',title:'Urinary clinical embryology',group:'Embryology',placeholder:true}
+  {id:'REN-A14',code:'A14',course:'REN',title:'Urinary clinical embryology',group:'Embryology',placeholder:true},
+  {id:'REN-A16',code:'A16',course:'REN',title:'Medical images in renal anatomy',group:'Anatomy',placeholder:true},
+  {id:'REN-A17',code:'A17',course:'REN',title:'Gross anatomy review',group:'Anatomy',placeholder:true},
+  {id:'REN-A18',code:'A18',course:'REN',title:'Microscopic anatomy review',group:'Histology',placeholder:true},
+  {id:'REN-P9',code:'P9',course:'REN',title:'Regulation of volume and ion concentrations in ECF and ICF',group:'Physiology',placeholder:true},
+  {id:'REN-P10',code:'P10',course:'REN',title:'Acid, base and buffering',group:'Physiology',placeholder:true},
+  {id:'REN-P11',code:'P11',course:'REN',title:'Acid–base disturbances and their compensations I',group:'Physiology',placeholder:true},
+  {id:'REN-P12',code:'P12',course:'REN',title:'Acid–base disturbances and their compensations II',group:'Physiology',placeholder:true},
+  {id:'REN-P13',code:'P13',course:'REN',title:'Bladder structure and micturition',group:'Physiology',placeholder:true},
+  {id:'REN-P14',code:'P14',course:'REN',title:'Renal physiology review',group:'Physiology',placeholder:true}
  ];
  const placeholders=c=>PLACEHOLDERS.filter(x=>x.course===c&&!(DATA.items||[]).some(y=>y.id===x.id));
  const itemById=id=>(DATA.items||[]).find(x=>x.id===id)||PLACEHOLDERS.find(x=>x.id===id);
@@ -80,6 +90,8 @@
  function subjects(c){
   const groups=new Map();
   for(const x of items().filter(x=>x.course===c).concat(placeholders(c))){const s=subjectOf(x);if(HIDDEN.has(s))continue;if(!groups.has(s))groups.set(s,[]);groups.get(s).push(x)}
+  const num=x=>{const m=/^([A-Z]+)(\d+)$/.exec(x.code||'');return m?[m[1],Number(m[2])]:null};
+  for(const list of groups.values())if(list.some(x=>x.placeholder)&&list.every(num))list.sort((a,b)=>{const p=num(a),q=num(b);return p[0]===q[0]?p[1]-q[1]:p[0]<q[0]?-1:1});
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
@@ -135,7 +147,7 @@
  const questionsCrumb=x=>({label:'Questions',attrs:'data-ln-nest="questions" data-ln-lecture-id="'+esc(x.id)+'"'});
  const lectureCrumb=x=>({label:x.code,attrs:'data-ln-lecture="'+esc(x.id)+'" title="'+esc(lectureTitle(x))+'"'});
  function lectureCard(x,map){
-  if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:'Lecture content not added yet',cls:'ln-empty-nest'});
+  if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:x.hasSlides?'Slides ready · notes not added yet':'Lecture content not added yet',cls:x.hasSlides?'':'ln-empty-nest'});
   const s=statusOf(x,map),p=passesOf(x),dev=typeof guideFor==='function'&&guideFor(x.id)?.underDevelopment;
   return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:lectureTitle(x),sub:dev?'Under development':'',cls:s.passed?'mastered':'',
    metrics:[metric(p,3,'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
@@ -213,7 +225,10 @@
    if(typeof loadRenalLibrary==='function'&&!renalLibraryError){loadRenalLibrary();Promise.resolve(renalLibraryRequest).then(()=>{if(view==='learning'&&(mode==='lecture'||mode==='nest'))render()},()=>{})}
    if(!renalLibraryError)return {ready:false,slides:[],transcripts:[]};
   }
-  const snap=libraryLookup(x.course),docs=libraryDocuments(snap),picked=libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
+  const snap=libraryLookup(x.course),docs=libraryDocuments(snap);
+  // A lecture with no lesson yet names its deck directly (the course registry only lists lectures that have lessons).
+  const own=x.material?snap.lookup('ren123-'+x.material):null;
+  const picked=own?{slides:[{source:own,page:1}],transcripts:[]}:libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
   const rows=list=>{const seen=new Set();return list.map(e=>({label:e.source.displayName||e.source.name,file:e.source.name,url:libraryDocumentURL(e.source,e.page,snap.lookup)})).filter(r=>r.url&&!seen.has(r.url)&&seen.add(r.url))};
   return {ready:true,slides:rows(picked.slides),transcripts:rows(picked.transcripts||picked.transcript||[])};
  }
