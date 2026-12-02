@@ -11,6 +11,8 @@
  const KEY='review-question-reveal';
  let reveal='now';try{if(localStorage.getItem(KEY)==='end')reveal='end'}catch{}
  let timer=0,finishing=0;
+ // Spaced review always shows each answer straight away.
+ const modeOf=b=>b?.review?'now':reveal;
  const batch=()=>typeof conceptBatch!=='undefined'?conceptBatch:null;
  const box=()=>document.querySelector('#content .concept-batch');
  const articles=b=>[...b.querySelectorAll(':scope>.concept-question')];
@@ -35,12 +37,10 @@
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
    +'<div class="qf-progress"><span class="qf-count"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track">'+track+'</div></div>'
-   +toggle(b)
+   +(b.review?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
  const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
- // Options short enough sit two to a row, so the question needs half the height.
- function shape(list){for(const el of list){const opts=[...el.querySelectorAll('.answer-option')],long=opts.some(o=>o.textContent.trim().length>46)||!!el.querySelector('.answer-option img');el.classList.toggle('qf-grid',opts.length>=4&&!long)}}
  function toggle(b){
   const locked=b.submitted;
   return '<div class="qf-reveal"><span class="qf-reveal-label" id="qfRevealLabel">Answers</span><span class="qf-switch" role="radiogroup" aria-labelledby="qfRevealLabel">'
@@ -58,7 +58,7 @@
   document.body.classList.toggle('qf-on',!!(b&&root&&b.questions?.length));
   if(!b||!root||!b.questions?.length)return;
   let list=articles(root);if(list.length!==b.questions.length)return;
-  if(!b.submitted&&reveal==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
+  if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
   root.classList.add('qf-paged');
   if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=list.length){const first=b.questions.findIndex((q,i)=>!answered(b,i));b.qfAt=first<0?0:first}
   document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
@@ -70,7 +70,6 @@
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
   const submit=root.querySelector(':scope>.batch-submit-bar');if(submit)foot.append(submit);
   if(root.lastElementChild!==foot)root.append(foot);
-  shape(list);
   show(b,root,list,b.qfAt,false);
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
   fit(root);
@@ -92,6 +91,7 @@
  function finish(){
   const b=batch();if(!b||b.submitted)return;
   if(!b.questions.every((q,i)=>answered(b,i)))return;
+  if(b.review){window.reviewSpaced?.finished(b);return}
   document.getElementById('submitConceptBatch')?.click();
  }
  document.addEventListener('change',e=>{
@@ -99,7 +99,7 @@
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
   clear();
-  if(reveal==='now'){
+  if(modeOf(b)==='now'){
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
    const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();

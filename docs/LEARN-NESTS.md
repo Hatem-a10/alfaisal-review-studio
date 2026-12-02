@@ -48,3 +48,13 @@ Every PDF opens in the site's own slide viewer, which uses the vendored PDF.js.
 PowerPoint-only decks are converted to PDF outside Git. Slide numbers stay the same, and
 the original `.pptx` stays in the library as `<id>-original`. The PDFs reach private storage
 through the owner's Site settings → Private material storage import, as SHA-checked zip batches.
+
+## Spaced review
+Every subject card and lecture card in Learn has a Review tile (`public/spaced-review.mjs`). It covers every question in
+that nest: booklet, lecture and Anzhelika's questions, with grouped lectures counting both parts. A session shows up to 40
+due questions one at a time (`question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
+- a wrong answer comes back in 1–40 minutes and resets the run;
+- correct answers in a row come back in 3–5 days, then 10–14 days, then 26–34 days, then 2.5× longer (at most a year).
+
+The schedule is stored per question id in the synced study options (`storeOptions().spacedReview.cards`), so it follows the
+account across devices. Question sets use the full width of the page.

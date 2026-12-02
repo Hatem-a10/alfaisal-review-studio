@@ -43,6 +43,14 @@ function loadSource(x,kind){
  }));
 }
 
+// Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
+window.reviewEnsurePracticeSources=course=>{
+ const x={course},waits=[];
+ if(!packs.has(course)&&!failed.has(course)){loadSource(x,'__booklet');waits.push(requests.get(course))}
+ if(course==='REN'&&!failed.has('instructor')&&!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice')){loadSource(x,'__instructor');waits.push(requests.get('instructor'))}
+ return Promise.all(waits.filter(Boolean));
+};
+
 function selfCheckMarkup(questions){
  return questions.length?`<section class="panel"><h3>Booklet self-check</h3><p>Written, practical and source-review questions.</p>${questions.map(q=>
   `<article class="concept-question"><h4>${esc(q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
