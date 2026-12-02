@@ -132,6 +132,7 @@
  const subjectCrumb=(c,name)=>({label:name,attrs:'data-ln-up="subject" data-ln-for="'+esc(c)+'" data-ln-subject-name="'+esc(name)+'"'});
  // A course with one subject (MOL) shows one crumb that opens its lecture list.
  const upCrumbs=x=>{const name=subjectOf(x);return subjects(x.course).length===1?[homeCrumb,{label:COURSE_TITLES[x.course]||x.course,attrs:subjectCrumb(x.course,name).attrs}]:[homeCrumb,courseCrumb(x.course),subjectCrumb(x.course,name)]};
+ const questionsCrumb=x=>({label:'Questions',attrs:'data-ln-nest="questions" data-ln-lecture-id="'+esc(x.id)+'"'});
  const lectureCrumb=x=>({label:x.code,attrs:'data-ln-lecture="'+esc(x.id)+'" title="'+esc(lectureTitle(x))+'"'});
  function lectureCard(x,map){
   if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:'Lecture content not added yet',cls:'ln-empty-nest'});
@@ -148,17 +149,56 @@
    +band(name,plural(st.total,'lecture','lectures')+(st.real?' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered':''))
    +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>lectureCard(x,map)).join('')).join('')+'</div></section>';
  }
- // ---- Lecture level: Booklet, Videos, Bite-sized questions, PowerPoint, Summary ----
+ // ---- Lecture level: Summary, Questions (Booklet, Lecture questions, Anzhelika's), Videos, PowerPoint ----
  const NESTS={
   booklet:{title:'Booklet',icon:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')},
   videos:{title:'Videos',icon:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>')},
-  bites:{title:'Bite-sized questions',icon:svg('<path d="M8 9a4 4 0 1 1 6 3.5c-1.2.7-2 1.4-2 2.5M12 19h.01"/>')},
+  questions:{title:'Questions',icon:svg('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2zM9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 14.5h.01"/>')},
+  lectureq:{title:'Lecture questions',icon:svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')},
+  anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
   slides:{title:'PowerPoint',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
   summary:{title:'Summary',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
  };
- const NEST_ORDER=['booklet','videos','bites','slides','summary'];
+ // Owner (2026-12-02): Summary first; the question sets sit together under Questions; no bite-sized nest.
+ const NEST_ORDER=['summary','questions','videos','slides'];
+ const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
+ const QUESTION_SETS=['booklet','lectureq','anzhelika'];
  const fmtTime=s=>{s=Number(s)||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
+ // Lecture recordings from the batch's YouTube channel (@batch19au), matched to lectures by title (owner, 2026-12-02).
+ // MOL 21 is listed on YouTube without a title; it is matched by number (Pentose Phosphate Pathway).
+ const RECORDINGS={
+  'REN-A1':[['gQtrpQmK2Qc','Posterior abdominal wall 1 · Dr Olena']],'REN-A2':[['Sv4gsPxlQ0Y','Posterior abdominal wall 2 · Dr Olena']],
+  'REN-A3':[['316ZBTijTTs','Anatomy of the Kidney I · Dr Olena']],'REN-A4':[['ghj0Zzco5Yw','Anatomy of the Kidney II · Dr Olena']],
+  'REN-A5':[['yvHHN9FklCw','Histological Organization of the Kidney · Dr Ani']],'REN-A6':[['GxTmFVtMokc','Histology of the nephron · Dr Ani']],
+  'REN-A7':[['KF5bujhEo48','Ureters and Urinary Bladder · Dr Olena']],'REN-A8':[['OccGH0Dx-u8','Development of Renal System 1 · Dr Paul']],
+  'REN-P1':[['dx6H1HnD1Sk','Kidney Structure and Function · Dr Anzhelika']],'REN-P2':[['zrJ7e2eCUMs','Mass Balances · Dr Anzhelika']],
+  'REN-P3':[['20eDOJg2MzQ','Glomerular Filtration & Renal Plasma Flow I · Dr Anzhelika']],'REN-P4':[['pn61UzDvuC0','Glomerular Filtration & Renal Plasma Flow II · Dr Anzhelika']],
+  'REN-P5':[['FbAQHwVZp8k','Tubular Functions I · Dr Anzhelika']],'REN-P6':[['9GbjJP2BYno','Tubular Functions II · Dr Anzhelika']],
+  'MOL-1':[['NqRe5VfWtto','Biochemical Properties of Water · Dr Hanaa']],'MOL-2':[['W6Pl4gqm2GA','Nucleic Acid Structure · Dr Ahmad']],
+  'MOL-3':[['Iv2ePnaQ_bQ','DNA Replication and Repair · Dr Hanaa']],'MOL-4':[['xphupp92c5Q','RNA Transcription 1 · Dr Ahmad']],
+  'MOL-5':[['aM2KjXht--Q','RNA Transcription 2 · Dr Ahmad']],'MOL-6':[['xBzId5Kwps0','Protein Synthesis · Dr Ahmad']],
+  'MOL-7':[['nUQS0fEKswQ','Regulation of Gene Expression · Dr Abu Zaid']],'MOL-8':[['MVK_7I71n2k','Amino Acids · Dr Hanaa']],
+  'MOL-9':[['qg0bhFZ2CWU','Amino Acids Titration Curve · Dr AJR']],
+  'MOL-10':[['YvSmgCGoZIA','MOL 10 & 11: Protein Structure and Protein Folding · Dr Hanaa']],'MOL-11':[['YvSmgCGoZIA','MOL 10 & 11: Protein Structure and Protein Folding · Dr Hanaa']],
+  'MOL-12':[['4KvC7UvnUio','Protein Sorting · Dr AJR']],'MOL-13':[['gXyMQwCNJUk','Carbohydrates and GAGs · Dr AJR']],
+  'MOL-14':[['_q1VTM6UCPg','Intro to Metabolism · Dr Hanaa']],'MOL-15':[['jMc8vpFuJBU','Glycolysis I · Dr Hanaa']],
+  'MOL-16':[['q6MXvqJa9mw','Glycolysis II · Dr Hanaa']],'MOL-17':[['tUPv18C6m10','TCA Cycle · Dr Hanaa']],
+  'MOL-18':[['13ThnmJo5cA','Electron Transport Chain · Dr Hanaa']],'MOL-19':[['j4oJOFP0ZYM','Gluconeogenesis · Dr Hanaa']],
+  'MOL-20':[['vH7ikgiFpxw','Glycogen Metabolism · Dr Hanaa']],'MOL-21':[['wTFrvjvBSSs','MOL 21 recording']],
+  'MOL-22':[['Q3mLjRy2hd8','Reactive Oxygen Species · Dr Aljada']],'MOL-23':[['QhRBj7XZKoE','Alternative Pathways of Carbohydrate Metabolism · Dr Aljada']],
+  'MOL-24':[['ufSICGdH9gA','Alcohol Metabolism · Dr Aljada']],
+  'MOL-25':[['68Otg-UAChc','MOL 25 & 26: Vitamins I & II · Dr Rajaa']],'MOL-26':[['68Otg-UAChc','MOL 25 & 26: Vitamins I & II · Dr Rajaa']]
+ };
  function videosFor(x,raw){
+  const listed=x&&RECORDINGS[x.id]?RECORDINGS[x.id].map(([id,title])=>({id,title,times:[]})):[];
+  return mergeVideos(listed,linkedVideos(x,raw));
+ }
+ function mergeVideos(listed,linked){
+  const out=listed.map(v=>({...v,times:[...v.times]}));
+  for(const v of linked){const same=out.find(o=>o.id===v.id);if(same)same.times=[...new Set([...same.times,...v.times])].sort((a,b)=>a-b);else out.push(v)}
+  return out;
+ }
+ function linkedVideos(x,raw){
   let text='';try{text=JSON.stringify(raw!==undefined?raw:x.placeholder?null:[typeof lessonById==='function'?lessonById(x.id):null,typeof guideFor==='function'?guideFor(x.id):null])}catch{}
   const found=new Map(),re=/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?[^"\\\s]*?\bv=([\w-]{11})([^"\\\s]*)|youtu\.be\/([\w-]{11})([^"\\\s]*))/g;let m;
   while((m=re.exec(text))){
@@ -178,18 +218,18 @@
   return {ready:true,slides:rows(picked.slides),transcripts:rows(picked.transcripts||picked.transcript||[])};
  }
  function videoList(v,name){
-  return '<div class="ln-subjects">'+v.map((r,i)=>'<a class="ln-subject ln-link" href="https://www.youtube.com/watch?v='+esc(r.id)+'" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'" data-doc-title="'+esc(name)+' · recording" data-doc-label="Video"><span class="ln-icon">'+NESTS.videos.icon+'</span><span class="ln-main"><strong>Recording'+(v.length>1?' '+(i+1):'')+'</strong><span class="ln-sub">Plays beside the page</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>').join('')+'</div>'
+  return '<div class="ln-subjects">'+v.map((r,i)=>'<a class="ln-subject ln-link" href="https://www.youtube.com/watch?v='+esc(r.id)+'" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'" data-doc-title="'+esc(name)+' · recording" data-doc-label="Video"><span class="ln-icon">'+NESTS.videos.icon+'</span><span class="ln-main"><strong>'+esc(r.title||'Recording'+(v.length>1?' '+(i+1):''))+'</strong><span class="ln-sub">Lecture recording · plays beside the page</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>').join('')+'</div>'
    +(v.some(r=>r.times.length)?'<div class="ln-time-links"><span>Moments the notes point to:</span>'+v.flatMap(r=>r.times.map(t=>'<a href="https://www.youtube.com/watch?v='+esc(r.id)+'&t='+t+'s" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'?start='+t+'&autoplay=1" data-doc-title="'+esc(name)+' · '+fmtTime(t)+'" data-doc-label="Video">▶ '+fmtTime(t)+'</a>')).join('')+'</div>':'');
  }
  const fileRow=(r,kindLabel)=>'<a class="ln-subject ln-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(r.file)+'" data-doc="'+esc(r.url)+'" data-doc-title="'+esc(r.label)+'" data-doc-label="'+esc(kindLabel)+'"><span class="ln-icon">'+(kindLabel==='Transcript'?NESTS.summary.icon:NESTS.slides.icon)+'</span><span class="ln-main"><strong>'+esc(r.label)+'</strong><span class="ln-sub">'+esc(kindLabel)+' · '+esc(((/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(r.url)||[])[1]||'file').toUpperCase())+'</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>';
  function nestCards(x){
   const m=meta(subjectOf(x)),g=!x.placeholder&&typeof guideFor==='function'?guideFor(x.id):null,topics=g?.sections?.length||0,v=videosFor(x),sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',bites:'Coming soon',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.placeholder?'Not linked yet':'Booklet, lecture questions and Anzhelika’s questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'All of the lecture’s teaching text on one page':'No summary yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  return NEST_ORDER.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:(k==='bites'||(k==='booklet'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides))?'ln-empty-nest':''})).join('');
+  return NEST_ORDER.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides))?'ln-empty-nest':''})).join('');
  }
  function lecturePage(id){
   const x=itemById(id);if(!x){mode='browse';return browser('learn')}
@@ -202,11 +242,16 @@
  }
  function nestPage(id,kind){
   const x=itemById(id);if(!x||!NESTS[kind]){mode='browse';return browser('learn')}
-  const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),{label:NESTS[kind].title}],kind==='summary'&&!x.placeholder&&typeof guideFor==='function'&&guideFor(x.id)?'<span class="ln-step"><button type="button" data-print-lesson aria-label="Print study sheet">Print</button></span>':'');
+  const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...(QUESTION_SETS.includes(kind)?[questionsCrumb(x)]:[]),{label:NESTS[kind].title}],kind==='summary'&&!x.placeholder&&typeof guideFor==='function'&&guideFor(x.id)?'<span class="ln-step"><button type="button" data-print-lesson aria-label="Print study sheet">Print</button></span>':'');
   const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div></section>';
-  if(kind==='bites')return head+empty('Bite-sized questions are coming soon.');
+  if(kind==='questions'){
+   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':'The lecture’s own topic questions',anzhelika:'Not added yet'};
+   return head+open+'<div class="ln-subjects">'+QUESTION_SETS.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:(k==='anzhelika'||x.placeholder)?'ln-empty-nest':''})).join('')+'</div></section>';
+  }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
+  if(kind==='lectureq')return head+empty('Questions for this lecture haven’t been added yet.');
+  if(kind==='anzhelika')return head+empty('Anzhelika’s questions for this lecture haven’t been added yet.');
   if(kind==='videos'){
    const v=videosFor(x);if(!v.length)return head+empty('No videos have been added for this lecture yet.');
    return head+open+videoList(v,lectureTitle(x))+'</section>';
@@ -259,11 +304,11 @@
  function practicalPage(id){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
   const k=labSubject(m),v=videosFor(null,m),files=labFiles(m),q=labQuestions(m);
-  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:v.length?'Recordings':'No videos yet',bites:'Coming soon',slides:files.length?'Lab handouts and slides':'No slides yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
+  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:v.length?'Recordings':'No videos yet',slides:files.length?'Lab handouts and slides':'No slides yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
   const count={booklet:q||null,videos:v.length||null,slides:files.length||null,summary:m.topics.length||null};
   const label={booklet:q===1?'question':'questions',videos:v.length===1?'video':'videos',slides:files.length===1?'file':'files',summary:m.topics.length===1?'topic':'topics'};
   return crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),{label:m.title}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(m.title,m.summary||'')
-   +'<div class="ln-subjects">'+NEST_ORDER.map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:NESTS[n].icon,title:NESTS[n].title,sub:sub[n],count:count[n],countLabel:label[n],cls:(n==='bites'||!count[n]&&n!=='bites')?'ln-empty-nest':''})).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+PRACTICAL_ORDER.map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:n==='booklet'?NESTS.questions.icon:NESTS[n].icon,title:n==='booklet'?'Questions':NESTS[n].title,sub:sub[n],count:count[n],countLabel:label[n],cls:!count[n]?'ln-empty-nest':''})).join('')+'</div></section>';
  }
  function labTopic(t,i){
   let fig='';try{fig=t.figure&&typeof guideFigure==='function'?guideFigure(t.figure,t.title):''}catch{fig=''}
@@ -275,7 +320,6 @@
   const k=labSubject(m),head=crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),practicalCrumb(m),{label:NESTS[kind].title}]);
   const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(NESTS[kind].title,m.title);
   const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div></section>';
-  if(kind==='bites')return head+empty('Bite-sized questions are coming soon.');
   if(kind==='videos'){const v=videosFor(null,m);return v.length?head+open+videoList(v,m.title)+'</section>':head+empty('No videos have been added for this practical yet.')}
   if(kind==='slides'){const f=labFiles(m);return f.length?head+open+'<div class="ln-subjects">'+f.map(r=>fileRow(r,'Lab handout')).join('')+'</div></section>':head+empty('No slides have been added for this practical yet.')}
   if(kind==='summary')return m.topics.length?head+open+'<div class="ln-panel ln-summary complete-guide">'+(m.summary?'<p class="ln-lead">'+esc(m.summary)+'</p>':'')+m.topics.map(labTopic).join('')+'</div></section>':head+empty('There is no summary for this practical yet.');
@@ -286,7 +330,7 @@
   let bar=document.getElementById('lnContextBar');
   const content=document.getElementById('content');
   let html='';
-  if(view==='labs'&&labNest){const m=practicalById(labNest);if(m)html=crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),practicalCrumb(m),{label:'Booklet'}])+'<section class="ln-browser ln-level ln-band-only" style="--ln-h:'+meta(labSubject(m)).hue+'">'+band('Booklet',m.title)+'</section>'}
+  if(view==='labs'&&labNest){const m=practicalById(labNest);if(m)html=crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),practicalCrumb(m),{label:'Questions'}])+'<section class="ln-browser ln-level ln-band-only" style="--ln-h:'+meta(labSubject(m)).hue+'">'+band('Questions',m.title)+'</section>'}
   if(view==='ospe'&&stationsFor)html=crumbs([homeCrumb,courseCrumb(stationsFor),ospeCrumb(stationsFor),{label:'Station practice'}])+'<section class="ln-browser ln-level ln-band-only" style="--ln-h:286">'+band('Station practice',(COURSE_TITLES[stationsFor]||stationsFor)+' · timed OSPE stations')+'</section>';
   if(!html){bar?.remove();return}
   if(!bar&&content){bar=document.createElement('div');bar.id='lnContextBar';bar.className='ln-context-bar';content.before(bar)}
@@ -300,6 +344,7 @@
  function readerCrumbs(){
   const x=itemById(lessonId);if(!x)return '';
   const parts=[...upCrumbs(x),lectureCrumb(x)];
+  if(QUESTION_SETS.includes(readerNest))parts.push(questionsCrumb(x));
   if(readerNest&&NESTS[readerNest])parts.push({label:NESTS[readerNest].title});
   return crumbs(parts).replace('class="ln-crumbs"','class="ln-crumbs ln-reader-crumbs"');
  }
@@ -442,6 +487,7 @@
    e.preventDefault();const id=b.dataset.lnLectureId,k=b.dataset.lnNest,x=itemById(id);if(!x)return;
    lecture=id;course=x.course;subject=subjectOf(x);
    if(x.placeholder){mode='nest';nest=k;toLearn();return}
+   if(k==='lectureq'){openLecture(id,()=>{mode='reader';readerNest='lectureq';learnTab='quiz';conceptBatch=null},'quiz');return}
    if(k==='booklet'){
     openLecture(id,()=>{mode='reader';readerNest='booklet';learnTab='quiz';const l=lessonById(id);if(l&&typeof makeConceptBatch==='function')conceptBatch=makeConceptBatch(x,l,'__booklet')},'quiz');
    }else openLecture(id,()=>{mode='nest';nest=k});

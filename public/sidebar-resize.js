@@ -15,8 +15,17 @@
  try{const saved=Number(localStorage.getItem(KEY));if(saved>=MIN&&saved<=600)width=saved}catch{}
  const stage=()=>body.dataset.sidebarStage||'expanded';
  // The stage button cycles expanded → compact → collapsed; drive it so its own state and storage stay in sync.
- function setStage(target){for(let i=0;i<3&&stage()!==target;i++)toggle.click();place()}
- function applyWidth(w,save){width=clamp(w);body.style.setProperty('--rs-sidebar-w',width+'px');if(save)try{localStorage.setItem(KEY,String(width))}catch{}place()}
+ function setStage(target){for(let i=0;i<3&&stage()!==target;i++)toggle.click();scaleToFit();place()}
+ // Wider than the default, the profile and navigation grow with the sidebar, up to a quarter larger (owner, 2026-12-02).
+ const SCALE_MAX=1.25,SCALE_AT=440;
+ // The scale also steps down when a short window would push the sync card out of view.
+ function scaleToFit(){
+  let scale=stage()==='expanded'?Math.min(SCALE_MAX,Math.max(1,1+(width-DEFAULT)/(SCALE_AT-DEFAULT)*(SCALE_MAX-1))):1;
+  const set=v=>body.style.setProperty('--rs-sidebar-scale',String(Math.round(v*1000)/1000));
+  set(scale);
+  while(scale>1&&sidebar.scrollHeight>sidebar.clientHeight+1){scale=Math.max(1,scale-.05);set(scale)}
+ }
+ function applyWidth(w,save){width=clamp(w);body.style.setProperty('--rs-sidebar-w',width+'px');scaleToFit();if(save)try{localStorage.setItem(KEY,String(width))}catch{}place()}
  const edge=document.createElement('div');
  edge.id='sidebarEdge';edge.className='sidebar-edge';edge.tabIndex=0;
  edge.setAttribute('role','separator');edge.setAttribute('aria-orientation','vertical');edge.setAttribute('aria-controls','mainSidebar');
@@ -84,7 +93,7 @@
  });
  new ResizeObserver(place).observe(sidebar);
  new MutationObserver(place).observe(body,{attributes:true,attributeFilter:['data-sidebar-stage','class']});
- addEventListener('resize',()=>{if(width>maxWidth())applyWidth(width,false);else place()});
+ addEventListener('resize',()=>{if(width>maxWidth())applyWidth(width,false);else{scaleToFit();place()}});
  sidebar.addEventListener('transitionend',place);
  applyWidth(width,false);
 })();

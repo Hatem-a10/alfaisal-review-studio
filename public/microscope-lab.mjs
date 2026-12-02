@@ -146,18 +146,21 @@ export async function slideSource(read,size){
   return canvas;
  }
  const levelFor=side=>Math.max(0,maxLevel-Math.max(0,Math.ceil(Math.log2(Math.max(width,height)/side))));
+ // One low-resolution pass gives both the black-margin mask and the glass colour balance, so the
+ // bare glass in every tile is brightened to the same white as the viewer around it (owner, 2026-12-02).
  const margins=()=>maskRequest??=raster(maskLevel).then(canvas=>{
   if(!canvas)return null;
-  const data=marginMask(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
-  return data&&{data,w:canvas.width,h:canvas.height};
+  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  const data=marginMask(pixels,canvas.width,canvas.height),gain=balanceGains(pixels);
+  return data||gain?{data,w:canvas.width,h:canvas.height,gain}:null;
  }).catch(()=>null);
  function whiten(image,level,x,y,mask){
   // Tile pixel (px,py) maps to mask pixel by the level ratio; only dark pixels inside the mask change.
   const ratio=2**(maskLevel-level),left=x*tileSize-(x?overlap:0),top=y*tileSize-(y?overlap:0);
   const x0=Math.floor(left*ratio),y0=Math.floor(top*ratio),x1=Math.min(mask.w-1,Math.floor((left+image.width)*ratio)),y1=Math.min(mask.h-1,Math.floor((top+image.height)*ratio));
-  let touches=false;
-  for(let my=Math.max(0,y0);my<=y1&&!touches;my++)for(let mx=Math.max(0,x0);mx<=x1;mx++)if(mask.data[my*mask.w+mx]){touches=true;break}
-  if(!touches)return null;
+  let touches=false;const gain=mask.gain;
+  if(mask.data)for(let my=Math.max(0,y0);my<=y1&&!touches;my++)for(let mx=Math.max(0,x0);mx<=x1;mx++)if(mask.data[my*mask.w+mx]){touches=true;break}
+  if(!touches&&!gain)return null;
   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
   const context=canvas.getContext('2d',{willReadFrequently:true});
   context.drawImage(image,0,0);
@@ -165,10 +168,9 @@ export async function slideSource(read,size){
   for(let py=0;py<image.height;py++){
    const my=Math.min(mask.h-1,Math.floor((top+py)*ratio));
    for(let px=0;px<image.width;px++){
-    const mx=Math.min(mask.w-1,Math.floor((left+px)*ratio));
-    if(!mask.data[my*mask.w+mx])continue;
     const i=4*(py*image.width+px);
-    if(Math.max(data[i],data[i+1],data[i+2])<170){data[i]=data[i+1]=data[i+2]=255}
+    if(touches&&mask.data[my*mask.w+Math.min(mask.w-1,Math.floor((left+px)*ratio))]&&Math.max(data[i],data[i+1],data[i+2])<170){data[i]=data[i+1]=data[i+2]=255;continue}
+    if(gain)for(let k=0;k<3;k++){const v=data[i+k]*gain[k];data[i+k]=v>246?255:v}
    }
   }
   context.putImageData(pixels,0,0);
@@ -236,15 +238,22 @@ function sharedSlide(slide){
 
 // Bare glass in the scans is grey-yellow. Scale each channel so the glass becomes white and keep the
 // stain colours in proportion.
-export function whiteBalance(pixels){
+// Per-channel gains that take the median bare-glass colour to white, or null when the glass is already white
+// (or too little glass is visible to judge). Gains are capped so an unusual scan is never blown out.
+export function balanceGains(pixels){
  const histograms=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];let count=0;
  for(let i=0;i<pixels.length;i+=4){
   const r=pixels[i],g=pixels[i+1],b=pixels[i+2],high=Math.max(r,g,b);
   if(high>150&&high-Math.min(r,g,b)<30){histograms[0][r]++;histograms[1][g]++;histograms[2][b]++;count++}
  }
- if(count<64)return pixels;
+ if(count<64)return null;
  const median=histogram=>{let seen=0;for(let v=255;v>=0;v--){seen+=histogram[v];if(seen>=count/2)return Math.max(v,1)}return 255};
- const gain=histograms.map(histogram=>255/median(histogram));
+ const gain=histograms.map(histogram=>Math.min(1.6,255/median(histogram)));
+ return gain.some(v=>v>1.01)?gain:null;
+}
+export function whiteBalance(pixels){
+ const gain=balanceGains(pixels);
+ if(!gain)return pixels;
  for(let i=0;i<pixels.length;i+=4)for(let k=0;k<3;k++){const v=Math.min(255,pixels[i+k]*gain[k]);pixels[i+k]=v>246?255:v}
  return pixels;
 }

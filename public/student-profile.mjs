@@ -94,8 +94,9 @@ function mountCourseReviews(progress,items,records,onCount){
   const targets=[];
   columns.forEach((column,pass)=>{
    const {wrap,box}=checkbox(''+(pass+1),{item:x.id,pass});
-   box.checked=box.disabled=Boolean(records[x.id]?.done?.[pass]);
-   box.setAttribute('aria-label','Review '+(pass+1)+' for '+x.title+(box.disabled?' (already recorded)':''));
+   // Reviews already recorded start ticked; unticking one clears it when the profile is saved (owner, 2026-12-02).
+   box.checked=Boolean(records[x.id]?.done?.[pass]);if(box.checked)box.dataset.recorded='1';
+   box.setAttribute('aria-label','Review '+(pass+1)+' for '+x.title+(box.checked?' (already recorded; untick to clear)':''));
    box.addEventListener('change',refresh);targets.push(box);column.push(box);row.append(wrap);
   });
   name.append(master('All reviews',targets,'Select all reviews for '+x.title));progress.append(row);
@@ -251,11 +252,13 @@ export function setup({reset=false,items=[],reviewRecords={}}={}){
    const missing=required.find(input=>!input.value.trim());
    if(missing){status.textContent='Complete your name, academic group, section and lab group.';show(sections.findIndex(el=>el.contains(missing)));missing.focus();return}
    const selected={};
-   d.querySelectorAll('[data-item]:checked:not(:disabled)').forEach(el=>(selected[el.dataset.item]??=[]).push(Number(el.dataset.pass)));
+   d.querySelectorAll('[data-item]:checked:not(:disabled):not([data-recorded])').forEach(el=>(selected[el.dataset.item]??=[]).push(Number(el.dataset.pass)));
+   const cleared={};
+   d.querySelectorAll('[data-item][data-recorded]:not(:checked)').forEach(el=>(cleared[el.dataset.item]??=[]).push(Number(el.dataset.pass)));
    finish({profileName:name.value.trim(),studentNumber:field('number').value.trim().replace(/^#+/,'').trim(),
     profileCreatedAt:new Date().toISOString(),labGroupConfigured:true,labGroup:lab.value==='later'?'':lab.value,
     englishEnabled:englishEnabled.checked,englishFrequency:Number(field('frequency').value),englishStartTime:field('englishTime').value,
-    ...groupValues(d),_selectedReviews:selected,_renalPlanChoice:form.querySelector('[name=renalPlanChoice]:checked')?.value==='schedule'?'schedule':'manual'});
+    ...groupValues(d),_selectedReviews:selected,_clearedReviews:cleared,_renalPlanChoice:form.querySelector('[name=renalPlanChoice]:checked')?.value==='schedule'?'schedule':'manual'});
   };
   form.noValidate=true;
   d.showModal();
