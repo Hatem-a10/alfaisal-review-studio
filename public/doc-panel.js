@@ -67,7 +67,8 @@
    // Draw slides as they come near the screen; keep the counter on the slide in view.
    state.io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)draw(e.target).catch(()=>{})},{root:box,rootMargin:'150% 0px'});
    pages.forEach(p=>state.io.observe(p));
-   const visible=()=>{const top=box.getBoundingClientRect().top;let best=1;for(const p of pages){if(p.getBoundingClientRect().top-top<box.clientHeight*0.4)best=Number(p.dataset.page)}return best};
+   // The current slide is the one under a line halfway down the first slide-height of the panel.
+   const visible=()=>{const top=box.getBoundingClientRect().top,probe=top+Math.min(box.clientHeight,pages[0].getBoundingClientRect().height)*0.5;for(const p of pages)if(p.getBoundingClientRect().bottom>probe)return Number(p.dataset.page);return pages.length};
    const count=()=>setCounter('Slide '+visible()+' of '+pdf.numPages);
    box.addEventListener('scroll',()=>requestAnimationFrame(count),{passive:true});
    // Redraw sharply after the panel is resized.
