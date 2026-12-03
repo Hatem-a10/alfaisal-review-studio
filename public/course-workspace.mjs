@@ -66,7 +66,7 @@ function show(route){
  if(route?.course==='REN'){
   view=route.view;
   if(view==='learning'){lessonCourse='REN';if(renalTeaching.guides[renalLessonId])lessonId=renalLessonId;}
-  if(view==='practice'&&!((etExam&&!etExam.finishedAt)||(originalRun&&!originalRun.finishedAt))){etScope=etMockScope='REN';etAccurate=false;}
+  if(view==='practice'&&!((etExam&&!etExam.finishedAt)||(originalRun&&!originalRun.finishedAt))){if(etMockScope!=='REN')etAccurate=false;etScope=etMockScope='REN';}
   return;
  }
  if(route){
@@ -76,9 +76,9 @@ function show(route){
    if(typeof lessonId!=='string'||!lessonId.startsWith(route.course+'-')){lessonId=DATA.items.find(item=>item.course===route.course)?.id||lessonId;learnTab='lesson';}
   }
   if(view==='practice'&&!((etExam&&!etExam.finishedAt)||(originalRun&&!originalRun.finishedAt))){
+   if(etMockScope!==route.course)etAccurate=false;
    etScope=etMockScope=route.course;
    if(typeof etLecture!=='string'||!etLecture.startsWith(route.course+'-'))etLecture=DATA.items.find(item=>item.course===route.course)?.id||etLecture;
-   if(route.course==='MOL')etAccurate=false;
   }
 
  }
