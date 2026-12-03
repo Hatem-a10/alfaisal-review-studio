@@ -14,13 +14,13 @@ export function schedule(card,correct,now=Date.now(),rand=Math.random){
  c.ivl=Math.round(days*100)/100;c.due=now+Math.round(days*DAY);
  return c;
 }
-export const isDue=(card,now=Date.now())=>!card||!(card.due>now);
-// Due first: questions answered wrongly, then reviews oldest-due first, then questions never seen (in lecture order).
+// A question enters review only once it has been answered in its lecture (owner, 2026-12-03): no card, not due.
+export const isDue=(card,now=Date.now())=>!!card&&!(card.due>now);
+// Due first: questions answered wrongly, then reviews oldest-due first.
 export function dueOrder(ids,cards,now=Date.now()){
- const seen=[],fresh=[];
- for(const id of ids){const c=cards[id];if(!c)fresh.push(id);else if(c.due<=now)seen.push(id)}
- seen.sort((a,b)=>(cards[a].streak===0?0:1)-(cards[b].streak===0?0:1)||cards[a].due-cards[b].due);
- return [...seen,...fresh];
+ const due=ids.filter(id=>isDue(cards[id],now));
+ due.sort((a,b)=>(cards[a].streak===0?0:1)-(cards[b].streak===0?0:1)||cards[a].due-cards[b].due);
+ return due;
 }
 export function nextDue(ids,cards,now=Date.now()){let next=Infinity;for(const id of ids){const c=cards[id];if(c&&c.due>now&&c.due<next)next=c.due}return next===Infinity?null:next}
 export function untilText(ms){
