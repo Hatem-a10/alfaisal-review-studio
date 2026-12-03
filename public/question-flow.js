@@ -52,6 +52,16 @@
   const z=document.body.currentCSSZoom||1,dock=document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
   const top=root.getBoundingClientRect().top+scrollY,h=Math.floor((innerHeight-dockH-12)/z-top/z);
   const value=Math.max(340,h)+'px';if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
+  shrink(root);
+ }
+ // A long question is drawn smaller until it fits, so the set never needs a scroll bar (owner, 2026-12-03).
+ // Text, option padding, gaps and pictures scale by --qf-fit; only if 55% still isn't enough does the question scroll.
+ function shrink(root){
+  const el=root.querySelector(':scope>.concept-question.qf-current');if(!el)return;
+  let s=1;el.style.setProperty('--qf-fit','1');el.classList.remove('qf-overflow');
+  while(s>0.55&&el.scrollHeight>el.clientHeight+1){s=Math.round((s-0.05)*100)/100;el.style.setProperty('--qf-fit',String(s))}
+  if(el.scrollHeight>el.clientHeight+1)el.classList.add('qf-overflow');
+  for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{const r=box();if(r)shrink(r)},{once:true})}
  }
  function apply(){
   const b=batch(),root=box();
@@ -83,6 +93,7 @@
   top?.querySelectorAll('.qf-seg').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
+  shrink(root);
   if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
  function go(n){const b=batch(),root=box();if(!b||!root)return;clear();show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}

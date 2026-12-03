@@ -379,3 +379,12 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
  body:not(.xp-exam-active) .ln-review-btn::after{display:none}
  body:not(.xp-exam-active) .ln-lecture .ln-chev{display:none}
 }
+
+/* Question sets fit the screen without a scroll bar: question-flow.js sets --qf-fit (0.55–1) on the current question.
+   Sizes start from the reader's own text size (--reading-size, phase1-ui.css) and shrink only when needed. */
+html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
+html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
+html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current>h3{font-size:calc(var(--reading-size,17px)*1.1*var(--qf-fit,1));margin-bottom:calc(clamp(12px,2vh,22px)*var(--qf-fit,1))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .answer-options{gap:calc(clamp(8px,1.2vh,12px)*var(--qf-fit,1))}
+html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75));line-height:calc(1.25 + .45*var(--qf-fit,1))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .question-image{max-height:calc(32vh*var(--qf-fit,1))}
