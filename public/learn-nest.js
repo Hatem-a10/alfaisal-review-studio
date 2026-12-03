@@ -467,12 +467,11 @@
    const html=homeBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;
    // Owner (2026-12-02): Home keeps only Next assessment, today's schedule, tomorrow's classes
    // and Learn; the shortcuts, daily goal, reviews, progress and readiness live in My Study Plan.
-   compactAgenda(t.content);
    const kids=[...t.content.children];
    kids.filter(n=>n.matches(PLAN_PARTS)).forEach(n=>n.remove());
    // The date, group and summary header goes too (owner, 2026-12-02): Home opens on Next assessment.
    kids.filter(n=>n.matches('.home-top')).forEach(n=>n.remove());
-   const grid=kids.find(n=>n.matches('.home-tomorrow-classes'))||kids.find(n=>n.matches('.home-feature-grid'));
+   const grid=kids.find(n=>n.matches('.home-feature-grid'));
    if(grid)grid.insertAdjacentHTML('afterend',browser('home'));
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
    return box.innerHTML+(grid?'':browser('home'));
@@ -489,34 +488,6 @@
    parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
    return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
   }}
- }
- // Today's schedule on Home (owner, 2026-12-02: it wasted space): readable rows, past classes dimmed,
- // the class on now and the next one marked, and tomorrow's classes folded into the same card.
- function compactAgenda(root){
-  const agenda=root.querySelector('.home-agenda');if(!agenda)return;
-  agenda.classList.add('home-agenda-compact');
-  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const now=new Date(),isToday=typeof day!=='string'||day===iso(now),minutes=now.getHours()*60+now.getMinutes();
-  const at=text=>{const m=/(\d{1,2}):(\d{2})\s*(am|pm)?/i.exec(text||'');if(!m)return null;let h=Number(m[1]);if(m[3])h=h%12+(m[3].toLowerCase()==='pm'?12:0);return h*60+Number(m[2])};
-  const rows=[...agenda.querySelectorAll('.home-agenda-row')];let next=null;
-  for(const r of rows){
-   const strong=r.querySelector('.home-agenda-copy strong'),small=r.querySelector('.home-agenda-copy small');
-   // "MOL 114 · MOL" says the same thing twice.
-   if(strong&&small&&strong.textContent.toLowerCase().includes(small.textContent.trim().toLowerCase()))small.remove();
-   const start=at(r.querySelector('.home-agenda-time')?.textContent);if(!isToday||start===null)continue;
-   if(start+50<=minutes)r.classList.add('is-past');
-   else if(start<=minutes)r.dataset.when='Now';
-   else if(!next){next=r;r.dataset.when='Next'}
-  }
-  const tmr=root.querySelector('.home-tomorrow-classes');
-  if(tmr){
-   const sec=document.createElement('div');sec.className='home-agenda-tomorrow';
-   const date=tmr.querySelector('.home-tmr-head>span')?.textContent||'';
-   sec.innerHTML='<h3>Tomorrow<span>'+esc(date)+'</span></h3>';
-   const list=tmr.querySelector('.home-tmr-list');if(list)sec.append(list);
-   agenda.insertBefore(sec,agenda.querySelector(':scope>.home-text-link'));
-   tmr.remove();
-  }
  }
  install();
  // Opening a lecture from Home or My Study Plan can happen before its course pack has loaded; load it first

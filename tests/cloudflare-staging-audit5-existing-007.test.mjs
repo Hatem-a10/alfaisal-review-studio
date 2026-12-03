@@ -11,9 +11,12 @@ test('A5-127 timer paints event classes without rebuilding the timetable each se
  assert.match(hub,/setInterval\(paint,1000\)/);
 });
 test('A5-130 calendar board emits a bounded five-day visible range',()=>{
- const row=src('public/schedule-ui.js').split('\n').find(s=>s.startsWith('function campusBoard('));
- assert.match(row,/allDays=Array\.from\(\{length:5\}/);
- assert.match(row,/days=compact\?\[allDays\.includes/);
+ const schedule=src('public/schedule-ui.js');
+ const board=schedule.slice(schedule.indexOf('function campusBoard('),schedule.indexOf('function campusDailyDetails('));
+ assert.match(board,/allDays=Array\.from\(\{length:5\}/);
+ assert.match(board,/const activeEvents=eventsByDate\.get\(day\)/);
+ assert.match(board,/if\(compact\)\{/);
+ assert.match(board,/const columns=allDays\.map/);
 });
 test('A5-155 original and shuffled MCQ options are assigned at exam creation, not per render',()=>{
  const exam=src('public/exam-engine.js').split('\n').find(s=>s.trim().startsWith('function create('));

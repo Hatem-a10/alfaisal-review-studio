@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
 const nest=read('learn-nest.js'),home=read('studio-redesign.js'),navigation=read('studio-navigation.js');
 test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s classes and Learn',()=>{
  assert.doesNotMatch(home,/Review queue/,'the Review queue card is replaced by the schedule');
- assert.match(home,/home-spotlight[\s\S]*\$\{homeDaySchedule\(\)\}<\/div>\$\{homeTomorrowClasses\(\)\}/,'schedule sits beside Next assessment, tomorrow\'s classes under them');
+ assert.match(home,/home-spotlight[\s\S]*\$\{homeDaySchedule\(\)\}<\/div>/,'schedule sits beside Next assessment');
+ assert.match(home,/\$\{homeTomorrowClasses\(d,isToday\)\}/,'next-day preview is part of the schedule card');
  assert.match(nest,/const PLAN_PARTS='\.home-shortcuts,\.home-today-strip,\.home-content-grid';/);
  assert.match(nest,/kids\.filter\(n=>n\.matches\(PLAN_PARTS\)\)\.forEach\(n=>n\.remove\(\)\)/,'Home drops the widgets that moved');
  assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\);/,'Learn follows the feature cards');
@@ -72,4 +74,51 @@ test('PowerPoint and Word files open in the document panel',()=>{
  assert.match(panel,/import\('\/office-viewer\.mjs\?v=2'\)/);
  assert.match(viewer,/export async function renderOffice\(host,/);
  assert.match(viewer,/docx-preview-0\.4\.1\.min\.js/);
+});
+test('Home agenda follows the selected Riyadh day, real session end times and next-day links',()=>{
+ const d='2026-12-05',tomorrow='2026-12-06';
+ const fixture=[
+  {id:'finished',date:d,start:570,end:600,kind:'anatomy',title:'Short session'},
+  {id:'running',date:d,start:510,end:645,kind:'lab',title:'Long lab',room:'Lab 5 & 6'},
+  {id:'future',date:d,start:660,end:690,kind:'physiology',title:'Next class'},
+  {id:'later',date:d,start:720,end:750,kind:'mol',title:'Later class'},
+  {id:'preview',date:tomorrow,start:530,end:560,kind:'lab',title:'Sunday lab'},
+  {id:'exclude',date:d,start:625,end:650,kind:'break',title:'Lunch'},
+ ];
+ let minutes=625;
+ const clock=()=>({date:d,minute:minutes});
+ const label=e=>e.kind;
+ const ctx={
+  dashboard:null,render(){},setInterval(){},window:{},document:{querySelector(){return null}},
+  DATA:{items:[],events:[]},datedReviewBuckets:()=>({due:[],overdue:[],complete:[]}),
+  nextAssessment:()=>null,fullDate:s=>s,assessmentClock:clock,esc:s=>String(s??'').replaceAll('&','&amp;'),
+  day:d,add:(s,n)=>new Date(Date.parse(s)+n*86400000).toISOString().slice(0,10),
+  // Isolate weeks so a Saturday -> Sunday preview exercises the next week's query.
+  campusWeekStart:s=>s===tomorrow?tomorrow:'2026-11-29',
+  campusWeekEvents:s=>fixture.filter(e=>(e.date===tomorrow)===(s===tomorrow)),
+  campusEventTitle:e=>({title:e.title,detail:''}),
+  campusTime:n=>String(n),campusCategoryLabel:label,dayTaskPanels:()=>'',navGlyph:()=>'',
+  scoreExplanation:()=>'',heatmap:()=>'',
+ };
+ runInNewContext(home,ctx);
+ let html=ctx.dashboard();
+ assert.match(html,/Today’s schedule/);
+ assert.match(html,/data-agenda-state="now" data-campus-event="running"/,'a long class remains Now beyond 50 minutes');
+ assert.match(html,/data-agenda-state="past" data-campus-event="finished"/,'a short class ends at its actual scheduled time');
+ assert.match(html,/data-agenda-state="next" data-campus-event="future"/);
+ assert.doesNotMatch(html,/data-agenda-state="next" data-campus-event="later"/);
+ assert.match(html,/Lab 5 &amp; 6/);
+ assert.match(html,/Earlier today · 1/);
+ assert.match(html,/Tomorrow <span>6 Dec/);
+ assert.match(html,/data-campus-event="preview" data-campus-date="2026-12-06"/);
+ assert.doesNotMatch(html,/Lunch/);
+ minutes=750;
+ html=ctx.dashboard();
+ assert.match(html,/All sessions have ended/);
+ assert.doesNotMatch(html,/data-agenda-state="(?:now|next)"/);
+ ctx.day=tomorrow;
+ html=ctx.dashboard();
+ assert.doesNotMatch(html,/Today’s schedule/);
+ assert.doesNotMatch(html,/data-agenda-state="(?:past|now|next)"/);
+ assert.match(html,/data-day="2026-12-06"><span>Full schedule/);
 });
