@@ -209,27 +209,87 @@ html[data-theme=dark] .doc-panel-body:has(.slide-viewer),html[data-theme=amoled]
 /* A lecture taught in two parts shows each part's summary under its own heading. */
 .ln-summary .ln-part-head{margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--rs-line,#e3e6eb);font-size:1.25rem}
 .ln-summary .ln-part-head:first-child{margin-top:0;padding-top:0;border-top:0}
-/* Home: Today's schedule uses its space (learn-nest.js compactAgenda). */
-html:root body:not(.xp-exam-active) .home-agenda.home-agenda-compact{padding:20px 22px}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-heading{padding-bottom:10px}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-heading>span{font-size:13px}
-html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda-compact .home-agenda-list,html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-list{border-top:0;display:grid;gap:6px;max-height:none;flex:none;overflow:visible}
-html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row{position:relative;display:grid;grid-template-columns:64px 4px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 10px;border:0;border-radius:12px;background:var(--rs-sunken,rgb(127 127 127/.07))}
-html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-time{width:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row .agenda-dot{width:4px;height:30px;border-radius:4px}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-copy strong{font-size:15px;line-height:1.3}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-copy small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past{background:transparent;box-shadow:inset 0 0 0 1px var(--rs-line,var(--line))}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past .home-agenda-copy strong{font-weight:500}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row.is-past::after{content:'Done';font-size:11px;font-weight:600;color:var(--muted)}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row[data-when]::after{content:attr(data-when);padding:3px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:11px;font-weight:700;letter-spacing:.02em}
-html:root body:not(.xp-exam-active) .home-agenda-compact .home-agenda-row[data-when=Next]::after{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-html:root body:not(.xp-exam-active) .home-agenda-tomorrow{margin-top:14px;padding-top:12px;border-top:1px solid var(--rs-line,var(--line))}
-html:root body:not(.xp-exam-active) .home-agenda-tomorrow h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px}
-html:root body:not(.xp-exam-active) .home-agenda-tomorrow h3 span{font-size:12px;font-weight:500;color:var(--muted)}
-html:root body:not(.xp-exam-active) .home-agenda-tomorrow .home-tmr-list{display:flex;flex-wrap:wrap;gap:6px}
-html:root body:not(.xp-exam-active) .home-agenda-compact>.home-text-link{margin-top:auto;padding-top:12px}
+/* Home timetable: the same quiet rails and session colors as the full schedule. */
+html:root body:not(.xp-exam-active) .home-agenda.home-agenda-v2{
+ --agenda-line:var(--rs-line,var(--line));--agenda-ink:var(--rs-ink,var(--ink));--agenda-quiet:var(--rs-muted,var(--muted));
+ --agenda-surface:var(--rs-surface,var(--white));--agenda-inset:var(--rs-sunken,var(--light));
+ --agenda-focus:var(--accent,#5b4bd0);--agenda-running:#148267;--agenda-running-wash:#dff6ef;
+ position:relative;container-type:inline-size;justify-content:flex-start;min-height:0;
+ padding:clamp(12px,2vw,19px);border:1px solid var(--agenda-line);border-radius:18px;
+ background:var(--agenda-surface);box-shadow:none;color:var(--agenda-ink);
+}
+html:root:not([data-theme=light]) body:not(.xp-exam-active) .home-agenda.home-agenda-v2{--agenda-running:#72dfba;--agenda-running-wash:#15332b}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:0 0 11px}
+.home-agenda-v2 .home-agenda-date-tile{display:grid;justify-items:center;align-content:center;min-width:43px;min-height:46px;gap:1px;border:1px solid var(--agenda-line);border-radius:10px;background:var(--agenda-inset)}
+.home-agenda-v2 .home-agenda-date-tile span{font-size:.63rem;line-height:1.1;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--agenda-quiet)}
+.home-agenda-v2 .home-agenda-date-tile strong{font-size:1.07rem;line-height:1.15;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-title h2{margin:0;font-size:clamp(.95rem,5cqi,1.12rem);letter-spacing:-.025em;line-height:1.18}
+.home-agenda-v2 .home-agenda-title p{margin:4px 0 0;font-size:.74rem;color:var(--agenda-quiet);line-height:1.25}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:3px 8px;border:1px solid var(--agenda-line);border-radius:9px;
+ color:var(--agenda-ink);background:var(--agenda-inset);font-size:.73rem;font-weight:650;line-height:1.2;text-align:left
+}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-link:hover{border-color:var(--agenda-focus)}
+.home-agenda-v2 .home-agenda-link :is(span:last-child,svg){font-size:.93rem;line-height:1;color:var(--agenda-quiet)}
+.home-agenda-v2 .home-agenda-body{border-top:1px solid var(--agenda-line)}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda-v2 .home-agenda-list,
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview{display:grid;gap:3px;flex:none;max-height:none;overflow:visible;border:0;padding:4px 0}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row{
+ --agenda-kind:#8292a7;
+ display:grid;grid-template-columns:53px 3px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;
+ min-height:43px;padding:4px 7px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--agenda-ink);text-align:left;line-height:1.25;
+}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=anatomy]){--agenda-kind:#38ab8e}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=physiology]){--agenda-kind:#6798ec}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=mol]){--agenda-kind:#a48ae1}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=lab],[data-agenda-kind=shared]){--agenda-kind:#43a7b7}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=assessment]){--agenda-kind:#ea9260}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row:is([data-agenda-kind=english]){--agenda-kind:#cd81ae}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row[data-agenda-state=now]{border-color:color-mix(in srgb,var(--agenda-running) 35%,var(--agenda-line));background:var(--agenda-running-wash)}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row[data-agenda-state=next]{border-color:var(--agenda-line);background:var(--agenda-inset)}
+html:root body:not(.xp-exam-active) .home-agenda-v2 button.home-agenda-row:hover{border-color:var(--agenda-focus);background:color-mix(in srgb,var(--agenda-focus) 7%,var(--agenda-surface))}
+html:root body:not(.xp-exam-active) .home-agenda-v2 :is(button,summary):focus-visible{outline:2px solid var(--agenda-focus);outline-offset:2px}
+.home-agenda-v2 .home-agenda-clock{grid-row:1;grid-column:1;display:grid;gap:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.home-agenda-v2 .home-agenda-clock strong{font-size:.73rem;line-height:1.25}
+.home-agenda-v2 .home-agenda-clock small{font-size:.65rem;color:var(--agenda-quiet)}
+.home-agenda-v2 .home-agenda-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.home-agenda-v2 .home-agenda-period{font-size:.57rem;font-weight:550}
+.home-agenda-v2 .home-agenda-rail{grid-row:1;grid-column:2;width:3px;min-height:23px;height:68%;border-radius:9px;background:var(--agenda-kind)}
+.home-agenda-v2 .home-agenda-copy{grid-row:1;grid-column:3;min-width:0}
+.home-agenda-v2 .home-agenda-copy strong{font-size:.82rem;font-weight:690;line-height:1.22;color:var(--agenda-ink);overflow-wrap:anywhere}
+.home-agenda-v2 .home-agenda-copy small{margin:2px 0 0;font-size:.69rem;line-height:1.25;color:var(--agenda-quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-agenda-v2 .home-agenda-status{grid-row:1;grid-column:4;justify-self:end;color:var(--agenda-quiet);font-size:.64rem;font-weight:750;line-height:1;white-space:nowrap}
+.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{color:var(--agenda-running)}
+.home-agenda-v2 [data-agenda-state=next] .home-agenda-status{padding:4px 5px;border:1px solid var(--agenda-line);border-radius:5px}
+.home-agenda-v2 .home-agenda-chevron{grid-row:1;grid-column:4;color:var(--agenda-quiet);font-size:1rem;line-height:1}
+.home-agenda-v2 .home-agenda-row[data-agenda-state] .home-agenda-chevron{display:none}
+.home-agenda-v2 [data-agenda-state=past] :is(.home-agenda-copy strong,.home-agenda-clock strong){color:var(--agenda-quiet)}
+.home-agenda-v2 .home-agenda-day-note,.home-agenda-v2 .home-agenda-empty{margin:0;color:var(--agenda-quiet);font-size:.73rem;line-height:1.4}
+.home-agenda-v2 .home-agenda-day-note{padding:8px 7px 2px}
+.home-agenda-v2 .home-agenda-day-empty{padding:15px 10px;text-align:center}
+.home-agenda-v2 .home-agenda-more{border-top:1px solid var(--agenda-line)}
+.home-agenda-v2 .home-agenda-more summary{display:flex;align-items:center;justify-content:space-between;min-height:35px;gap:8px;padding:3px 7px;cursor:pointer;list-style:none;color:var(--agenda-quiet);font-size:.74rem;font-weight:650}
+.home-agenda-v2 .home-agenda-more summary::-webkit-details-marker{display:none}
+.home-agenda-v2 .home-agenda-more[open] summary span:last-child{rotate:180deg}
+.home-agenda-v2 .home-agenda-tomorrow{margin-top:6px;padding:6px 0 1px;border-top:1px solid var(--agenda-line)}
+.home-agenda-v2 .home-agenda-next-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.home-agenda-v2 .home-agenda-next-head h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0;color:var(--agenda-ink);font-size:.83rem;font-weight:700}
+.home-agenda-v2 .home-agenda-next-head h3 span{color:var(--agenda-quiet);font-size:.69rem;font-weight:500}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-next-link{border-color:transparent;background:transparent;font-size:.69rem;padding-inline:4px}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview{padding:0;gap:0}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview .home-agenda-row{min-height:35px;padding-block:3px}
+.home-agenda-v2 .home-agenda-preview .home-agenda-rail{min-height:13px}
+.home-agenda-v2 .home-agenda-preview .home-agenda-copy strong{font-size:.75rem;font-weight:620}
+.home-agenda-v2 .home-agenda-tomorrow>.home-agenda-empty{padding:0 0 3px}
+@container(max-width:278px){
+ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-heading{gap:7px}
+ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-open{font-size:.65rem;padding-inline:5px}
+ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row{grid-template-columns:50px 3px minmax(0,1fr) auto;gap:6px;padding-inline:4px}
+ .home-agenda-v2 .home-agenda-clock strong{font-size:.69rem}
+}
+@media(pointer:coarse){
+ html:root body:not(.xp-exam-active) .home-agenda-v2 :is(.home-agenda-link,.home-agenda-row,summary){min-height:44px}
+}
 /* Question sets one at a time, on one screen (question-flow.js). The set fills the window below the crumbs;
    only a very long question or explanation scrolls inside its own column. */
 html:root body.qf-on:not(.xp-exam-active) .ln-band-only,html:root body.qf-on:not(.xp-exam-active) .concept-batch-header.qf-header:not(:has(.muted:not(#batchAnswered))){display:none}

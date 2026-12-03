@@ -66,12 +66,72 @@ function campusLayout(events){const previous=campusLayout.snapshot,signature=eve
 function campusPersonalOverlap(e,layout){const p=layout.get(e);if(!p||p.count<2)return '';const width=100/p.count;return 'left:calc('+p.lane*width+'% + 3px);width:calc('+width+'% - 6px);'}
 function campusTimeBounds(events,shared,english){let min=480,max=shared?1200:english?1110:1020;for(const e of events){min=Math.min(min,Math.floor(e.start/60)*60);max=Math.max(max,Math.ceil(e.end/60)*60)}return {min,max}}
 
-function campusBoard(start){const allDays=Array.from({length:5},(_,i)=>add(start,i)),compact=matchMedia('(max-width:700px)').matches&&!scheduleMobileWeek,days=compact?[allDays.includes(day)?day:start]:allDays,events=campusWeekEvents(start),{min,max}=campusTimeBounds(events,scheduleShared,settings.englishEnabled!==false),layout=campusLayout(events),scale=1.05,height=(max-min)*scale,hours=Array.from({length:(max-min)/60+1},(_,i)=>min+i*60),eventsByDate=new Map(),dueByDate=new Map();for(const e of events){if(!(e.start<max&&e.end>min))continue;if(!eventsByDate.has(e.date))eventsByDate.set(e.date,[]);eventsByDate.get(e.date).push(e)}for(const t of tasks())if(!t.done)dueByDate.set(t.date,(dueByDate.get(t.date)||0)+1);return `${matchMedia('(max-width:700px)').matches?`<div class="schedule-mobile-picker"><div>${allDays.map((date,i)=>`<button data-day="${date}" aria-pressed="${date===days[0]}">${['Sun','Mon','Tue','Wed','Thu'][i]}<b>${Number(date.slice(-2))}</b></button>`).join('')}</div><button id="scheduleMobileView">${scheduleMobileWeek?'Day view':'Full week'}</button></div>`:''}<p class="schedule-swipe-hint" ${compact?'hidden':''}>Swipe across to see all five days.</p><div class="schedule-scroll"><div class="campus-board ${compact?'campus-mobile-day':''}" style="--campus-height:${height}px;--hour-height:${60*scale}px"><div class="campus-time-head">TIME</div>${days.map((date,i)=>`<button class="campus-day-head ${date===day?'day-current':''}" data-day="${date}"><strong>${['Sunday','Monday','Tuesday','Wednesday','Thursday'][new Date(date+'T12:00:00Z').getUTCDay()]}</strong><span>${new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}</span><small>${dueByDate.get(date)||0} reviews due</small></button>`).join('')}<div class="campus-time-axis" style="height:${height}px">${hours.map(n=>`<span style="top:${(n-min)*scale}px">${campusTime(n)}</span>`).join('')}</div>${days.map(date=>`<div class="campus-day-column ${date===day?'column-current':''}" style="height:${height}px">${(eventsByDate.get(date)||[]).map(e=>{const label=campusEventTitle(e),top=(Math.max(e.start,min)-min)*scale,h=Math.max(1,(Math.min(e.end,max)-Math.max(e.start,min))*scale-5);return `<button type="button" class="campus-event campus-${e.kind}" style="top:${top}px;height:${h}px;${campusPersonalOverlap(e,layout)}" data-campus-event="${esc(e.id)}" aria-label="${esc(label.title)}, ${fmt(e.date)}, ${campusTime(e.start)} to ${campusTime(e.end)}"><strong>${esc(label.title)}</strong>${campusDoctor(e)&&h>38?`<span class="campus-doctor">${esc(campusDoctor(e))}</span>`:''}${h>95&&label.detail?`<span>${esc(label.detail)}</span>`:''}${h>65?`<small>${campusTime(e.start)}–${campusTime(e.end)}</small>`:''}</button>`}).join('')}</div>`).join('')}</div></div><div class="schedule-mobile-agenda ${compact?'schedule-agenda-primary':''}" aria-label="Assigned classes for the selected day"><h3>Assigned day sessions</h3>${(eventsByDate.get(day)||[]).sort((a,b)=>a.start-b.start).map(e=>{const label=campusEventTitle(e);return `<button type="button" class="campus-agenda-card campus-${e.kind}" data-campus-event="${esc(e.id)}"><span>${campusTime(e.start)}–${campusTime(e.end)}</span><strong>${esc(label.title)}</strong>${campusDoctor(e)?`<small>${esc(campusDoctor(e))}</small>`: ''}${e.room?`<small>${esc(e.room)}</small>`:''}</button>`}).join('')||'<p>No assigned sessions documented for this day.</p>'}</div>`}
-function campusDailyDetails(){const reviews=DATA.items.filter(x=>dates(x).includes(day)&&!globalThis.reviewCourseClosed?.(x.course,day)),events=campusWeekEvents(campusWeekStart(day),false).filter(e=>e.date===day),untimed=campusAuthoritativeEvents(DATA.events).filter(e=>e.date===day&&!/timetable/i.test(String(e.source||''))&&!CAMPUS_SCHEDULE.events.some(c=>c.date===e.date&&/Mid.?Term/i.test(c.title)&&/Midterm/i.test(e.title)));return `<div class="schedule-day-details"><section class="panel"><div class="section-head"><h2>Reviews · ${fmt(day)}</h2><span class="pill">${tasks().filter(t=>t.date===day&&!t.done).length} remaining</span></div>${reviews.length?reviews.map(row).join(''):'<div class="empty">No review passes planned for this day.</div>'}</section><section class="panel campus-agenda"><h2>Campus · ${fmt(day)}</h2>${events.length?events.map(e=>`<button data-campus-event="${esc(e.id)}"><span class="agenda-dot campus-${e.kind}"></span><span><strong>${esc(campusEventTitle(e).title)}</strong><small>${campusTime(e.start)}–${campusTime(e.end)}</small></span></button>`).join(''):'<p class="muted">No assigned sessions documented for this day.</p>'}${untimed.length?`<div class="untimed-events"><h3>Other documented dates</h3>${untimed.map(e=>`<p><b>${esc(e.title)}</b><br><small>${esc(e.detail||e.source)} · ${esc(e.type)}</small></p>`).join('')}</div>`:''}</section></div>`}
-calendar=function(){const start=campusWeekStart(day),week=campusScheduleWeeks().find(w=>w.start===start),last=add(start,4),events=campusWeekEvents(start);return `<div class="schedule-page"><section class="schedule-hero"><div><h1>Weekly schedule</h1><p>${week?(week.course==='REN'?'Renal · ':'')+'Week '+week.number+' · ':''}${fmt(start)} – ${fmt(last)}</p><span class="schedule-group">${esc(campusGroupLabel())}</span></div><button id="expandSchedule" class="primary" aria-expanded="${scheduleExpanded}">${scheduleExpanded?'↙ Exit expanded view':'⛶ Expand full timetable'}</button></section><section class="panel schedule-panel"><div class="schedule-toolbar"><div class="schedule-week-nav"><button data-day="${add(day,-7)}" aria-label="Previous schedule week">←</button><button id="scheduleToday">This week</button><button data-day="${add(day,7)}" aria-label="Next schedule week">→</button></div><div class="schedule-week-picker">${campusCurrentWeeks(start).map(w=>`<button data-day="${w.start}" class="${w.start===start?'selected':''}" aria-label="${w.course==='REN'?'Renal ':''}Week ${w.number}: ${fmt(w.start)}">${w.number}</button>`).join('')}</div><div class="schedule-toggles"><label class="shared-lab-toggle"><input type="checkbox" id="scheduleEnglish" ${settings.englishEnabled!==false?'checked':''}> English</label><label class="shared-lab-toggle"><input type="checkbox" id="scheduleShared" ${scheduleShared?'checked':''}> Shared evening labs</label></div></div>${groupScheduleError?`<p class="notice">${esc(groupScheduleError)}</p>`:!officialGroupSchedule?'<p role="status">Loading group timetable…</p>':''}${!events.some(e=>!e.custom)?'<p class="muted">No official sessions documented for your group this week.</p>':''}${events.some((e,i)=>!e.custom&&events.some((v,j)=>j>i&&!v.custom&&v.date===e.date&&v.start<e.end&&v.end>e.start))?'<p class="notice">Official sessions overlap this week. Both are shown; confirm with your course coordinator.</p>':''}${campusBoard(start)}<div class="schedule-legend">${['anatomy','physiology','mol','lab','assessment','break','other','english'].map(k=>`<span><i class="campus-${k}"></i>${campusCategoryLabel(k)}</span>`).join('')}</div>${calendarPaletteEditor()}</section>${campusDailyDetails()}</div>`};
+function campusBoard(start){
+ const allDays=Array.from({length:5},(_,i)=>add(start,i));
+ const mobile=matchMedia('(max-width:700px)').matches,compact=mobile&&!scheduleMobileWeek;
+ const current=typeof assessmentClock==='function'?assessmentClock().date:typeof today==='function'?today():'';
+ const events=campusWeekEvents(start),{min,max}=campusTimeBounds(events,scheduleShared,settings.englishEnabled!==false);
+ const eventsByDate=new Map(),dueByDate=new Map();
+ for(const e of events){
+  if(!(e.start<max&&e.end>min))continue;
+  const date=e.date;
+  if(!eventsByDate.has(date))eventsByDate.set(date,[]);
+  eventsByDate.get(date).push(e);
+ }
+ for(const t of tasks())if(!t.done)dueByDate.set(t.date,(dueByDate.get(t.date)||0)+1);
+ const activeEvents=eventsByDate.get(day)||[];
+ const longDays=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
+ const shortDays=['Sun','Mon','Tue','Wed','Thu'];
+ const picker=mobile?`<div class="schedule-mobile-picker"><div class="schedule-day-pills" role="group" aria-label="Select a day">${allDays.map((date,i)=>`<button type="button" data-day="${date}" aria-label="${longDays[i]}, ${esc(fmt(date))}${date===current?', today':''}" aria-pressed="${date===day}"><span>${shortDays[i]}</span><b>${Number(date.slice(-2))}</b></button>`).join('')}</div><button type="button" id="scheduleMobileView" aria-pressed="${scheduleMobileWeek}">${scheduleMobileWeek?'Day view':'Week view'}</button></div>`:'';
+ if(compact){
+  const sorted=activeEvents.slice().sort((a,b)=>a.start-b.start||a.end-b.end);
+  const agenda=sorted.map(e=>{
+   const label=campusEventTitle(e),doctor=campusDoctor(e);
+   const meta=[doctor,e.room].filter(Boolean).map(esc).join(' · ');
+   return `<button type="button" class="campus-agenda-card campus-${esc(e.kind)}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}"><span class="schedule-card-time"><b>${campusTime(e.start)}</b><small>${campusTime(e.end)}</small></span><span class="schedule-card-body"><small class="schedule-card-kind">${esc(campusCategoryLabel(e.kind))}</small><strong>${esc(label.title)}</strong>${meta?`<small class="schedule-card-meta">${meta}</small>`:''}</span><span class="schedule-card-arrow" aria-hidden="true">›</span></button>`;
+  }).join('');
+  return picker+`<section class="schedule-mobile-agenda schedule-agenda-primary" aria-label="Assigned classes for the selected day"><div class="schedule-agenda-head"><h2>${esc(fmt(day))}</h2><span>${sorted.length} ${sorted.length===1?'session':'sessions'}</span></div>${agenda||'<p class="schedule-empty">No sessions scheduled for this day.</p>'}</section>`;
+ }
+ const scale=1.22,height=(max-min)*scale,hours=Array.from({length:(max-min)/60+1},(_,i)=>min+i*60);
+ const layout=campusLayout(events);
+ const dayHead=allDays.map((date,i)=>{
+  const count=dueByDate.get(date)||0,isNow=date===current;
+  return `<button type="button" class="campus-day-head ${date===day?'day-current':''}" data-day="${date}" aria-pressed="${date===day}" aria-label="${longDays[i]}, ${esc(fmt(date))}${isNow?', today':''}${count?', '+count+' reviews due':''}"><span class="schedule-day-name">${longDays[i]}</span><strong>${Number(date.slice(-2))}</strong>${isNow?'<span class="schedule-day-today">Today</span>':''}${count?`<small>${count} due</small>`:''}</button>`;
+ }).join('');
+ const columns=allDays.map(date=>`<div class="campus-day-column ${date===day?'column-current':''}" style="height:${height}px">${(eventsByDate.get(date)||[]).map(e=>{
+  const label=campusEventTitle(e),top=(Math.max(e.start,min)-min)*scale;
+  const h=Math.max(1,(Math.min(e.end,max)-Math.max(e.start,min))*scale-3);
+  const doctor=campusDoctor(e),time=campusTime(e.start)+'–'+campusTime(e.end);
+  return `<button type="button" class="campus-event campus-${esc(e.kind)}${h<44?' schedule-event-short':''}" style="top:${top}px;height:${h}px;${campusPersonalOverlap(e,layout)}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(date)}" aria-label="${esc(label.title)}, ${esc(fmt(date))}, ${time}" title="${esc(label.title+' · '+time)}">${h>=53?`<small class="schedule-event-time">${time}</small>`:''}<strong>${esc(label.title)}</strong>${h>=76&&doctor?`<span class="campus-doctor">${esc(doctor)}</span>`:''}${h>=105&&e.room?`<span class="schedule-event-room">${esc(e.room)}</span>`:''}</button>`;
+ }).join('')}</div>`).join('');
+ return picker+(mobile?'<p class="schedule-swipe-hint">Swipe to see the rest of the week.</p>':'')+`<div class="schedule-scroll" role="region" aria-label="Weekly timetable, Riyadh time" tabindex="0"><div class="campus-board" style="--campus-height:${height}px;--hour-height:${60*scale}px"><div class="campus-time-head">AST</div>${dayHead}<div class="campus-time-axis" style="height:${height}px">${hours.map(n=>`<span style="top:${(n-min)*scale}px">${campusTime(n)}</span>`).join('')}</div>${columns}</div></div>`;
+}
+function campusDailyDetails(){
+ const reviews=DATA.items.filter(x=>dates(x).includes(day)&&!globalThis.reviewCourseClosed?.(x.course,day));
+ const remaining=tasks().filter(t=>t.date===day&&!t.done).length;
+ const events=campusWeekEvents(campusWeekStart(day),false).filter(e=>e.date===day).sort((a,b)=>a.start-b.start||a.end-b.end);
+ const untimed=campusAuthoritativeEvents(DATA.events).filter(e=>e.date===day&&!/timetable/i.test(String(e.source||''))&&!CAMPUS_SCHEDULE.events.some(c=>c.date===e.date&&/Mid.?Term/i.test(c.title)&&/Midterm/i.test(e.title)));
+ return `<div class="schedule-day-details"><section class="panel"><div class="section-head"><h2>Reviews · ${esc(fmt(day))}</h2><span class="pill">${remaining} remaining</span></div>${reviews.length?reviews.map(row).join(''):'<div class="empty">No review passes planned for this day.</div>'}</section><section class="panel campus-agenda"><h2>Campus · ${esc(fmt(day))}</h2>${events.length?events.map(e=>`<button type="button" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}"><span class="agenda-dot campus-${esc(e.kind)}"></span><span><strong>${esc(campusEventTitle(e).title)}</strong><small>${campusTime(e.start)}–${campusTime(e.end)}</small></span></button>`).join(''):'<p class="muted">No sessions scheduled for this day.</p>'}${untimed.length?`<div class="untimed-events"><h3>Other documented dates</h3>${untimed.map(e=>`<p><b>${esc(e.title)}</b><br><small>${esc(e.detail||e.source)} · ${esc(e.type)}</small></p>`).join('')}</div>`:''}</section></div>`;
+}
+calendar=function(){
+ const start=campusWeekStart(day),last=add(start,4),weeks=campusCurrentWeeks(start);
+ const week=weeks.find(w=>w.start===start),events=campusWeekEvents(start);
+ const group=campusGroupLabel(),weekLabel=week?(week.course==='REN'?'Renal · ':'')+'Week '+week.number:'Academic timetable';
+ const overlap=events.some((e,i)=>!e.custom&&events.some((v,j)=>j>i&&!v.custom&&v.date===e.date&&v.start<e.end&&v.end>e.start));
+ const legend=['anatomy','physiology','mol','lab','assessment','break','other','english'];
+ if(scheduleShared)legend.push('shared');
+ return `<div class="schedule-page schedule-v2">
+ <section class="schedule-hero" aria-labelledby="scheduleTitle"><div><span class="schedule-eyebrow">${esc(weekLabel)}</span><h1 id="scheduleTitle">Weekly schedule</h1><p class="schedule-group">${esc(group)} <span aria-hidden="true">·</span> Riyadh time</p></div>${!matchMedia('(max-width:700px)').matches||scheduleExpanded?`<button id="expandSchedule" type="button" aria-expanded="${scheduleExpanded}"><span aria-hidden="true">${scheduleExpanded?'↙':'⛶'}</span> ${scheduleExpanded?'Exit expanded view':'Expand timetable'}</button>`:''}</section>
+ <section class="panel schedule-panel" aria-label="Class timetable"><div class="schedule-toolbar"><div class="schedule-range"><span class="schedule-eyebrow">Teaching week</span><h2>${esc(fmt(start))} <span aria-hidden="true">–</span><span class="schedule-sr">to</span> ${esc(fmt(last))}</h2></div><div class="schedule-week-nav" role="group" aria-label="Navigate weeks"><button type="button" data-day="${add(day,-7)}" aria-label="Previous schedule week">←</button><button type="button" id="scheduleToday">This week</button><button type="button" data-day="${add(day,7)}" aria-label="Next schedule week">→</button></div></div>
+ <div class="schedule-controls">${weeks.length?`<label class="schedule-week-control"><span>Jump to week</span><select id="scheduleWeekSelect"><option value="" ${week?'':'selected'}>Select a week</option>${weeks.map(w=>`<option value="${esc(w.start)}" ${w.start===start?'selected':''}>${esc((w.course==='REN'?'Renal · ':'')+'Week '+w.number+' · '+fmt(w.start))}</option>`).join('')}</select></label>`:''}<div class="schedule-toggles"><label class="shared-lab-toggle"><input type="checkbox" id="scheduleEnglish" ${settings.englishEnabled!==false?'checked':''}> English</label><label class="shared-lab-toggle"><input type="checkbox" id="scheduleShared" ${scheduleShared?'checked':''}> Shared evening labs</label></div></div>
+ ${groupScheduleError?`<p class="notice">${esc(groupScheduleError)}</p>`:!officialGroupSchedule?'<p class="schedule-status" role="status">Loading group timetable…</p>':''}${!events.some(e=>!e.custom)&&officialGroupSchedule?'<p class="schedule-status">No official sessions documented for your group this week.</p>':''}${overlap?'<p class="notice">Official sessions overlap this week. Both are shown; confirm with your course coordinator.</p>':''}
+ ${campusBoard(start)}
+ <div class="schedule-legend" aria-label="Session colors">${legend.map(k=>`<span><i class="campus-${k}" aria-hidden="true"></i>${campusCategoryLabel(k)}</span>`).join('')}</div>${calendarPaletteEditor()}</section>${campusDailyDetails()}</div>`;
+};
 
-function openCampusEvent(id){
- const event=campusWeekEvents(campusWeekStart(day),true).find(item=>item.id===id);
+function openCampusEvent(id,date=day){
+ const target=/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))?date:day;
+ const event=campusWeekEvents(campusWeekStart(target),true).find(item=>item.id===id);
  const dialog=$('#campusEventDialog'),body=$('#campusEventBody');
  if(!event||!dialog||!body)return;
  const {title,detail}=campusEventTitle(event);
@@ -85,9 +145,26 @@ function openCampusEvent(id){
  if(!dialog.open)dialog.showModal();
 }
 const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();document.body.classList.toggle('schedule-expanded',view==='calendar'&&scheduleExpanded);if(view==='calendar'){const extras=$('#navExtras');if(extras&&!extras.querySelector?.('button.active'))extras.open=false}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scheduleMobileView'){scheduleMobileWeek=!scheduleMobileWeek;render()}if(b.id==='expandSchedule'){scheduleExpanded=!scheduleExpanded;render()}if(b.id==='scheduleToday'){day=today();$('#day').value=day;render()}if(b.dataset.campusEvent)openCampusEvent(b.dataset.campusEvent);if(b.id==='closeCampusEvent')$('#campusEventDialog').close()});
-document.addEventListener('change',e=>{if(e.target.id==='scheduleShared'){scheduleShared=e.target.checked;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scheduleExpanded){scheduleExpanded=false;render()}});
+function focusScheduleControl(selector){$(selector)?.focus({preventScroll:true})}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='scheduleMobileView'){scheduleMobileWeek=!scheduleMobileWeek;render();focusScheduleControl('#scheduleMobileView')}
+ if(b.id==='expandSchedule'){scheduleExpanded=!scheduleExpanded;render();focusScheduleControl('#expandSchedule')}
+ if(b.id==='scheduleToday'){$('#today').click();focusScheduleControl('#scheduleToday')}
+ if(b.dataset.day&&b.closest('.schedule-v2')){
+  const label=b.closest('.schedule-week-nav')&&b.getAttribute('aria-label');
+  const selector=label?'[aria-label="'+CSS.escape(label)+'"]':'[data-day="'+CSS.escape(b.dataset.day)+'"]';
+  focusScheduleControl('.schedule-v2 '+selector);
+ }
+ if(b.dataset.campusEvent)openCampusEvent(b.dataset.campusEvent,b.dataset.campusDate);
+ if(b.id==='closeCampusEvent')$('#campusEventDialog').close();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='scheduleEnglish')focusScheduleControl('#scheduleEnglish');
+ if(e.target.id==='scheduleShared'){scheduleShared=e.target.checked;render();focusScheduleControl('#scheduleShared')}
+ if(e.target.id==='scheduleWeekSelect'&&e.target.value){const input=$('#day');input.value=e.target.value;input.dispatchEvent(new Event('change',{bubbles:true}));focusScheduleControl('#scheduleWeekSelect')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scheduleExpanded&&!$('#campusEventDialog')?.open){scheduleExpanded=false;render();focusScheduleControl('#expandSchedule')}});
 paintSyncSummary($('#syncState').textContent);render();
 
 matchMedia('(max-width:700px)').addEventListener('change',()=>{if(view==='calendar')render()});
