@@ -340,3 +340,4 @@ html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not
 /* Long sets (an uncapped review can hold hundreds of questions): the track's segments get thinner. */
 html:root body:not(.xp-exam-active) .qf-track.qf-dense{gap:1px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-track.qf-dense .qf-seg{min-width:1px;border-radius:1px}
+.doc-panel-note{margin:0;padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rs-line,var(--line))}

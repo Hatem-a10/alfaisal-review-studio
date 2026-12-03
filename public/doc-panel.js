@@ -155,13 +155,17 @@
    box.focus({preventScroll:true});
   }catch(err){
    if(state.dead)return;console.error(err);
-   box.innerHTML='<div class="doc-panel-empty"><p>The slides could not be opened.</p><button type="button" class="doc-panel-download" data-slides-retry>Try again</button></div>';
+   // A deck whose file is not in storage yet opens its stored stand-in (supplementary PDF or original PowerPoint).
+   const missing=err?.name==='MissingPDFException'||err?.status===404||/missing|404/i.test(String(err?.message||''));
+   if(missing&&doc.fallback&&doc.fallback!==doc.url){docs.delete(deckKey(doc.url));open({...doc,url:doc.fallback,external:doc.fallback,fallback:null,kind:undefined,note:'Showing the stored copy: this deck’s slide-viewer file has not been imported yet.'});return}
+   box.innerHTML='<div class="doc-panel-empty"><p>'+(missing?'This deck’s file is not in the site’s storage yet.':'The slides could not be opened.')+'</p><button type="button" class="doc-panel-download" data-slides-retry>Try again</button></div>';
   }
  }
  bodyEl.addEventListener('click',e=>{if(e.target.closest('[data-slides-retry]')&&current){stopSlides();docs.delete(deckKey(current.url));bodyEl.innerHTML=content(current);startSlides(current)}});
  function open(doc){
   if(!doc?.url)return;
   current={...doc,kind:doc.kind==='pdf'?'slides':doc.kind||kindOf(doc.url)};
+  if(doc.note)setTimeout(()=>{if(current?.url===doc.url){const n=document.createElement('p');n.className='doc-panel-note';n.setAttribute('role','status');n.textContent=doc.note;bodyEl.prepend(n)}},0);
   panel.querySelector('.doc-panel-title small').textContent=doc.label||({slides:'Slides',text:'Transcript',video:'Video',office:/\.pptx?(?:[?#]|$)/i.test(doc.url)?'Slides':'Document'}[current.kind]||'Document');
   panel.querySelector('.doc-panel-title strong').textContent=doc.title||'Document';
   const link=panel.querySelector('[data-doc-new]');link.href=doc.external||doc.url;
@@ -218,7 +222,7 @@
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();
-  open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload});
+  open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload,fallback:a.dataset.docFallback});
  });
  // Warm a deck as soon as the pointer or keyboard reaches its link, and the first deck when a list of slides appears.
  const warmFrom=e=>{const a=e.target.closest?.('a[data-doc]');if(a)warm(a.dataset.doc)};

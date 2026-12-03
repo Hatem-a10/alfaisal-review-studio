@@ -37,6 +37,8 @@ answer moves on by itself, a wrong one waits, and the set is recorded once every
 - Escape leaves full screen, then minimises. Dragging to the right edge also minimises.
 - When the panel would squeeze the page below 520 px, it floats over the page instead of pushing it.
 - Transcripts (`.txt`) are fetched and drawn as text in the page's colours.
+- A converted deck whose PDF is not in storage yet opens its stored stand-in (`data-doc-fallback`): the supplementary PDF for
+  a lecturer's PowerPoint, the original `.pptx` for a converted histology deck.
 
 ## Slide viewer
 Every PDF opens in the site's own slide viewer, which uses the vendored PDF.js.
@@ -50,8 +52,10 @@ the original `.pptx` stays in the library as `<id>-original`. The PDFs reach pri
 through the owner's Site settings → Private material storage import, as SHA-checked zip batches.
 
 ## Spaced review
-Every subject card and lecture card in Learn has a Review tile (`public/spaced-review.mjs`). It covers every question in
-that nest: booklet, lecture and Anzhelika's questions, with grouped lectures counting both parts. A session shows
+Every subject card and lecture card in Learn has a Review tile (`public/spaced-review.mjs`). It covers the questions in
+that nest that have been answered at least once in their lecture (booklet, lecture, Anzhelika's and, once added, bite-sized
+questions via `reviewLessonPracticeQuestions(x,'__bitesized')`), with grouped lectures counting both parts. The first answer
+in a lecture's own set schedules the question (right after answering in "After each" mode, at submit in "At the end" mode). A session shows
 every due question one at a time (no cap; `question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
 - a wrong answer comes back in 1–40 minutes and resets the run;
 - correct answers in a row come back in 3–8 days, then 9–20 days, then 22–42 days, then 2–3.2× longer (at most a year);
