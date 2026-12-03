@@ -39,6 +39,8 @@ answer moves on by itself, a wrong one waits, and the set is recorded once every
 - There are two panels: videos open in the video panel and everything else in the document panel. With both open they
   stack in the right column, video on top; drag the line between them to share the height (Up/Down keys also work).
   Each panel has its own width, full screen, minimise and close. A minimised panel's tab waits beside the panel still open.
+- While a panel is open the page keeps a slim margin, and Learn (`.ln-browser`, `container:ln`) lays out its cards by
+  the width it actually has: metrics stack below 720 px, the lecture count and the Review tile's caption go below 520 px.
 - Transcripts (`.txt`) are fetched and drawn as text in the page's colours.
 - A converted deck whose PDF is not in storage yet opens its stored stand-in (`data-doc-fallback`): the supplementary PDF for
   a lecturer's PowerPoint, the original `.pptx` for a converted histology deck.
