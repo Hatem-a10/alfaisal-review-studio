@@ -15,7 +15,7 @@ await import("./sidebar-resize.js?v=1");
 await import("./doc-panel.js?v=6");
 await import("./learn-nest.js?v=7");
 await import("./question-flow.js?v=6");
-await import("./spaced-review.mjs?v=4");
+await import("./spaced-review.mjs?v=5");
 let solver,solverRetries=0;
 const assessmentPalettes=ASSESSMENT_GRADIENTS.map(gradientById);
 export const STAIN_ACCENTS=assessmentPalettes.map(p=>p.b);
