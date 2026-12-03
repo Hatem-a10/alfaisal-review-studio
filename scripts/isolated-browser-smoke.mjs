@@ -145,9 +145,13 @@ try{
    await page.locator('.ln-crumbs button[data-ln-lecture="MOL-1"]').click();
    await page.locator('button[data-ln-nest="questions"]').click();
    await page.locator('button[data-ln-nest="lectureq"]').click();
-   await page.getByRole('heading',{name:'Core check',exact:true}).waitFor({state:'attached'});
-   await page.getByRole('button',{name:'Open full lecture bank',exact:true}).click();
-   await page.getByRole('heading',{name:'Full lecture bank',exact:true}).waitFor({state:'attached'});
+   const coreToggle=page.locator('.ln-core-toggle');
+   await coreToggle.getByText('Core check · 4 questions',{exact:true}).waitFor();
+   const questionCards=page.locator('#content .concept-batch > .concept-question');
+   assert.equal(await questionCards.count(),4,'Core check must use four questions');
+   await coreToggle.getByRole('button',{name:'Open full lecture bank',exact:true}).click();
+   await coreToggle.getByRole('button',{name:'Back to core check',exact:true}).waitFor();
+   assert.ok(await questionCards.count()>4,'The full bank must remain available');
    console.log('PASS',label,'paged MOL lesson and core/full question sets.');
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});

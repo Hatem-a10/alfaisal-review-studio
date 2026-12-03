@@ -464,3 +464,5 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .ques
 .ln-topic-sources .card-sources{display:flex;flex-wrap:wrap;gap:.5rem;padding-block:.6rem}
 .ln-study-objectives li{margin-block:.45rem}
 .ln-study-objectives li>div,.ln-core-toggle{display:flex;gap:.4rem;flex-wrap:wrap;margin-block:.4rem}
+
+.ln-core-toggle{align-items:center;justify-content:space-between}
