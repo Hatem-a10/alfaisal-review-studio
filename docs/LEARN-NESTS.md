@@ -36,6 +36,9 @@ answer moves on by itself, a wrong one waits, and the set is recorded once every
 - Drag the left edge to resize. Drag it all the way left, or press ⤢, for full screen.
 - Escape leaves full screen, then minimises. Dragging to the right edge also minimises.
 - When the panel would squeeze the page below 520 px, it floats over the page instead of pushing it.
+- There are two panels: videos open in the video panel and everything else in the document panel. With both open they
+  stack in the right column, video on top; drag the line between them to share the height (Up/Down keys also work).
+  Each panel has its own width, full screen, minimise and close. A minimised panel's tab waits beside the panel still open.
 - Transcripts (`.txt`) are fetched and drawn as text in the page's colours.
 - A converted deck whose PDF is not in storage yet opens its stored stand-in (`data-doc-fallback`): the supplementary PDF for
   a lecturer's PowerPoint, the original `.pptx` for a converted histology deck.
@@ -62,7 +65,8 @@ every due question one at a time (no cap; `question-flow.js`, answers always sho
   the random spread widens with each step so reviews don't pile up on one day.
 
 The schedule is stored per question id in the synced study options (`storeOptions().spacedReview.cards`), so it follows the
-account across devices. Question sets use the full width of the page.
+account across devices. Each card also stores its lecture id (`l`), so the tiles count straight from the saved cards without
+loading any question packs; cards saved before that are given their lecture in the background. Question sets use the full width of the page.
 
 ## Lesson visibility
 Every lesson is open to students (owner, 2026-12-03): `reviewLessonVisible` no longer hides lessons whose guide is

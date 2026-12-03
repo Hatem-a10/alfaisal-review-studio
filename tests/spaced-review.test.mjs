@@ -25,7 +25,9 @@ test('due order: missed first, then oldest due; never-answered questions are not
 test('a first answer in a lecture set adds the question to review; review never seeds new questions',()=>{
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
  assert.match(sr,/function seed\(b,indexes\)\{\n  if\(!b\|\|b\.review/);
- assert.match(sr,/ids=questionsFor\(items\)\.map\(q=>q\.id\)\.filter\(id=>cards\[id\]\)/);
+ // Tiles count saved cards by their lecture, with no question packs to load.
+ assert.match(sr,/if\(!c\|\|!ids\.has\(c\.l\)\)continue/);
+ assert.doesNotMatch(sr,/Counting questions/);
  assert.match(sr,/'__booklet','__instructor','__bitesized'/);
 });
 test('a review is not capped; every lesson is open to students',()=>{
