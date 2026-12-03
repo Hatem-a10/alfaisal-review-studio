@@ -36,7 +36,7 @@
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
-   +'<div class="qf-progress"><span class="qf-count"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track">'+track+'</div></div>'
+   +'<div class="qf-progress"><span class="qf-count"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
    +(b.review?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }

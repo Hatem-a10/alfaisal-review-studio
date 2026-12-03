@@ -1,10 +1,10 @@
 /* Spaced review (owner, 2026-12-02). A "Review" button on every subject and lecture card in Learn gathers every question
-   in that nest (booklet, lecture and Anzhelika's questions), shows the ones that are due one at a time (question-flow.js),
+   in that nest (booklet, lecture and Anzhelika's questions), shows every one that is due, one at a time (question-flow.js),
    and schedules each answer with spaced-review-core.mjs. The schedule is kept per account in the synced study options. */
-import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mjs?v=1';
+import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mjs?v=2';
 (()=>{
  if(window.reviewSpaced)return;
- const KEY='spacedReview',SESSION=40,STALE=20*60000;
+ const KEY='spacedReview',STALE=20*60000;
  const cardsOf=()=>{const s=typeof storeOptions==='function'?storeOptions()[KEY]:null;return s&&typeof s==='object'&&s.cards&&typeof s.cards==='object'?s.cards:{}};
  function saveCard(id,card){const o=storeOptions(),cards={...cardsOf(),[id]:card};saveOptions({...o,[KEY]:{v:1,cards}})}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,7 +58,7 @@ import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mj
  setInterval(()=>{if(document.visibilityState==='visible')paintAll()},60000);
  // ---- The review session ----
  function makeBatch(scope,questions){
-  const cards=cardsOf(),order=dueOrder(questions.map(q=>q.id),cards).slice(0,SESSION),byId=new Map(questions.map(q=>[q.id,q]));
+  const cards=cardsOf(),order=dueOrder(questions.map(q=>q.id),cards),byId=new Map(questions.map(q=>[q.id,q]));
   const qs=order.map(id=>byId.get(id));
   return {review:true,scope,lecture:null,concept:'__review',created:Date.now(),questions:qs,
    orders:qs.map(q=>q.preserveOptionOrder?q.options.map((_,i)=>i):ExamEngine.shuffle(q.options.map((_,i)=>i))),answers:{},submitted:false,graded:{},right:0};
