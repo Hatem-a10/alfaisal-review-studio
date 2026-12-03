@@ -1,7 +1,7 @@
 /* Spaced review scheduling (owner, 2026-12-02), like Anki but simpler:
    - a wrong answer comes back in 1–40 minutes and resets the run of correct answers;
-   - a first correct answer comes back in 3–8 days, a second in a row in 9–20 days,
-     a third in a row in 22–42 days (about a month), then each interval grows about 2.5× (at most a year).
+   - a first correct answer comes back in 2–4 days, a second in a row in 4–8 days,
+     a third in a row in 10–18 days, then each interval grows about 2.5× (at most a year).
    Each range is spread at random, and the spread widens as the interval grows, so reviews don't pile up on one day
    (owner, 2026-12-03: no session cap; spread the load instead). */
 export const MINUTE=60000,DAY=86400000;
@@ -10,9 +10,38 @@ export function schedule(card,correct,now=Date.now(),rand=Math.random){
  c.reps+=1;c.last=now;
  if(!correct){c.streak=0;c.lapses+=1;c.ivl=0;c.due=now+Math.round((1+rand()*39)*MINUTE);return c}
  c.streak+=1;
- const days=c.streak===1?3+rand()*5:c.streak===2?9+rand()*11:c.streak===3?22+rand()*20:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
+ const days=c.streak===1?2+rand()*2:c.streak===2?4+rand()*4:c.streak===3?10+rand()*8:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
  c.ivl=Math.round(days*100)/100;c.due=now+Math.round(days*DAY);
  return c;
+}
+// Use Riyadh time, not the device timezone. An unknown start time defaults to the start of exam day.
+export function examStart(event){
+ const date=event?.date;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return NaN;
+ const clock=String(event.detail||'').match(/^\s*(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+ const h=Number(clock?.[1]),m=Number(clock?.[2]),period=clock?.[3]?.toLowerCase();
+ const minutes=m<60&&(period?h>=1&&h<=12:h<24)?(period?h%12+(period==='pm'?12:0):h)*60+m:0;
+ return Date.parse(date+'T00:00:00+03:00')+minutes*MINUTE;
+}
+function cardJitter(id){
+ let n=2166136261;
+ for(const ch of String(id))n=Math.imul(n^ch.codePointAt(0),16777619);
+ return (n>>>0)/4294967296;
+}
+// Derive the exam due date from the saved card. No migration, no moving deadline on refresh,
+// and if the exam moves or passes, the regular schedule is still intact.
+export function examReviewDue(card,exam,id,now=Date.now()){
+ if(!card)return undefined;
+ const {due,last,streak}=card,window=exam-last;
+ if(!Number.isFinite(exam)||exam<=now||!Number.isFinite(window)||window<2*60*MINUTE||!(streak>0))return due;
+ const rand=cardJitter(id);
+ if(streak<=2){
+  const share=streak===1?.14+rand*.10:.38+rand*.17;
+  return Math.min(due,last+Math.max(60*MINUTE,Math.round(window*share)));
+ }
+ // One last refresher for well-known questions if their next regular review is after the final.
+ if(due>=exam&&window>=2*DAY)return exam-Math.round(DAY*(1+rand));
+ return due;
 }
 // A question enters review only once it has been answered in its lecture (owner, 2026-12-03): no card, not due.
 export const isDue=(card,now=Date.now())=>!!card&&!(card.due>now);

@@ -2,7 +2,8 @@
    in that nest (booklet, lecture and Anzhelika's questions) that has been answered in its lecture at least once, shows
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
-import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mjs?v=3';
+/* global DATA, AssessmentPlan */
+import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from './spaced-review-core.mjs?v=4';
 (()=>{
  if(window.reviewSpaced)return;
  const KEY='spacedReview',STALE=20*60000;
@@ -35,14 +36,39 @@ import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mj
  function questionsFor(items){const seen=new Map();for(const x of items)for(const q of lectureQuestions(x))if(!seen.has(q.id))seen.set(q.id,q);return [...seen.values()]}
  const itemsOf=scope=>window.reviewLearnScope?.(scope)||[];
  const coursesOf=items=>[...new Set(items.map(x=>x.course))];
+ let finalCache;
+ function finals(now){
+  const events=typeof DATA!=='undefined'?DATA.events:null;
+  if(!Array.isArray(events)||typeof AssessmentPlan==='undefined')return new Map();
+  if(finalCache?.events===events&&finalCache.length===events.length&&finalCache.first===events[0]&&finalCache.last===events.at(-1)&&now<finalCache.until)return finalCache.dates;
+  const dates=new Map();
+  for(const e of events){
+   if(e.hubCustom)continue;
+   const a=AssessmentPlan.classify(e),start=examStart(e);
+   if(a?.kind==='final'&&start>now&&start<(dates.get(a.course)??Infinity))dates.set(a.course,start);
+  }
+  finalCache={events,length:events.length,first:events[0],last:events.at(-1),until:Math.min(...dates.values()),dates};
+  return dates;
+ }
+ function scopedCards(items,cards,now,questionIds){
+  const byLecture=new Map(items.map(x=>[x.id,x.course])),byCourse=finals(now),out=Object.create(null);
+  for(const id of questionIds||Object.keys(cards)){
+   const c=cards[id];
+   if(!c)continue;
+   const l=c.l||lectureOf.get(id);
+   if(!byLecture.has(l)&&!questionIds)continue;
+   const due=examReviewDue(c,byCourse.get(byLecture.get(l)),id,now);
+   out[id]=due===c.due?c:{...c,due};
+  }
+  return out;
+ }
  // ---- Counts on the Review buttons ----
  // Counted straight from the saved schedule (each card remembers its lecture), so the tiles fill in at once
  // without loading any question packs (owner, 2026-12-03).
  function status(scope,cards=cardsOf(),now=Date.now()){
   const items=itemsOf(scope);if(!items.length)return null;
-  const ids=new Set(items.map(x=>x.id));let total=0,due=0,next=null;
-  for(const c of Object.values(cards)){if(!c||!ids.has(c.l))continue;total+=1;if(c.due<=now)due+=1;else if(next===null||c.due<next)next=c.due}
-  return {total,due,next};
+  const scoped=scopedCards(items,cards,now),ids=Object.keys(scoped);
+  return {total:ids.length,due:ids.filter(id=>isDue(scoped[id],now)).length,next:nextDue(ids,scoped,now)};
  }
  // Only touch what changed: the page watches for changes and would otherwise repaint forever.
  function set(btn,state,count,title){
@@ -74,14 +100,14 @@ import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mj
  if(content)new MutationObserver(later).observe(content,{childList:true,subtree:true});
  setInterval(()=>{if(document.visibilityState==='visible')paintAll()},60000);
  // ---- The review session ----
- function makeBatch(scope,questions){
-  const cards=cardsOf(),order=dueOrder(questions.map(q=>q.id),cards),byId=new Map(questions.map(q=>[q.id,q]));
+ function makeBatch(scope,questions,cards,now){
+  const order=dueOrder(questions.map(q=>q.id),cards,now),byId=new Map(questions.map(q=>[q.id,q]));
   const qs=order.map(id=>byId.get(id));
   return {review:true,scope,lecture:null,concept:'__review',created:Date.now(),questions:qs,
    orders:qs.map(q=>q.preserveOptionOrder?q.options.map((_,i)=>i):ExamEngine.shuffle(q.options.map((_,i)=>i))),answers:{},submitted:false,graded:{},right:0};
  }
- function summary(b,scope,questions){
-  const ids=questions.map(q=>q.id),cards=cardsOf(),now=Date.now(),due=ids.filter(id=>isDue(cards[id],now)).length,next=nextDue(ids,cards,now);
+ function summary(b,scope,ids,cards,now){
+  const due=ids.filter(id=>isDue(cards[id],now)).length,next=nextDue(ids,cards,now);
   const answered=Object.keys(b.graded||{}).length,wrong=answered-b.right;
   return '<section class="panel ln-review-done"><h2>Review done</h2><p class="ln-review-score"><b>'+b.right+'</b> of '+answered+' right</p>'
    +(wrong?'<p>The '+(wrong===1?'question you missed comes':wrong+' questions you missed come')+' back within 40 minutes.</p>':'')
@@ -98,13 +124,14 @@ import {schedule,isDue,dueOrder,nextDue,untilText} from './spaced-review-core.mj
   // Cards saved before they remembered their lecture learn it here, so the tiles can count them.
   backfill(questions);
   if(!questions.length)return '<section class="panel ln-review-done"><p>There are no questions to review here yet.</p></section>';
+  const now=Date.now(),ids=questions.map(q=>q.id),cards=scopedCards(items,cardsOf(),now,ids);
   let b=typeof conceptBatch!=='undefined'?conceptBatch:null;
   if(!b?.review||b.scope!==scope||(!b.done&&Date.now()-b.created>STALE&&!Object.keys(b.graded).length)){
-   const next=makeBatch(scope,questions);
-   if(!next.questions.length){const n=nextDue(questions.map(q=>q.id),cardsOf());return '<section class="panel ln-review-done"><h2>'+(n?'All caught up':'Nothing to review yet')+'</h2><p>'+(n?'Next review in '+untilText(n-Date.now())+'.':'Questions join your review once you answer them in their lecture: Booklet, Lecture questions and the other sets under Questions.')+'</p><div class="ln-review-actions"><button type="button" data-ln-review-back>Done</button></div></section>'}
+   const next=makeBatch(scope,questions,cards,now);
+   if(!next.questions.length){const n=nextDue(ids,cards,now);return '<section class="panel ln-review-done"><h2>'+(n?'All caught up':'Nothing to review yet')+'</h2><p>'+(n?'Next review in '+untilText(n-now)+'.':'Questions join your review once you answer them in their lecture: Booklet, Lecture questions and the other sets under Questions.')+'</p><div class="ln-review-actions"><button type="button" data-ln-review-back>Done</button></div></section>'}
    conceptBatch=b=next;
   }
-  if(b.done)return summary(b,scope,questions);
+  if(b.done)return summary(b,scope,ids,cards,now);
   return '<section class="panel concept-batch ln-review-batch" data-review-batch>'+b.questions.map((q,i)=>conceptQuestionMarkup(q,i,b)).join('')+'</section>';
  }
  // Each first answer is graded and scheduled at once, so leaving mid-review keeps what was done.
