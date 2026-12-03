@@ -354,3 +354,28 @@ body.doc-panel-splitting .doc-panel-frame{pointer-events:none}
 .doc-panel-tab{right:var(--rs-tab-right,0px)}
 body[data-doc-full] .doc-panel-tab{z-index:131}
 #docPanelTab{top:68%;max-height:min(34vh,300px)}
+
+/* ---- The page beside an open side panel (owner, 2026-12-03: the panel was damaging Home) ----
+   The page keeps a slim margin instead of its wide desktop one, and Learn lays its cards out by the width it
+   actually has (container queries), not by the screen's width. */
+@media(min-width:761px){html[data-ui=modern] body:not(.xp-exam-active)[data-doc-panel=open]>main{padding-inline:clamp(16px,1.8vw,28px)!important}}
+body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
+@container ln (max-width:720px){
+ body:not(.xp-exam-active) .ln-subjects{padding:10px;gap:8px}
+ body:not(.xp-exam-active) .ln-subject{grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;padding:14px 16px}
+ body:not(.xp-exam-active) .ln-icon{width:42px;height:42px;border-radius:12px}
+ body:not(.xp-exam-active) .ln-metrics{grid-template-columns:minmax(0,1fr);gap:6px}
+ body:not(.xp-exam-active) .ln-metric small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body:not(.xp-exam-active) .ln-count{padding:0 2px 0 12px}
+ body:not(.xp-exam-active) .ln-card-wrap{gap:8px}
+ html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{width:92px;padding:8px 6px}
+ body:not(.xp-exam-active) .ln-lecture{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 6px}
+ body:not(.xp-exam-active) .ln-band{padding:18px 18px 16px}
+}
+@container ln (max-width:520px){
+ body:not(.xp-exam-active) .ln-subject{grid-template-columns:auto minmax(0,1fr) auto}
+ body:not(.xp-exam-active) .ln-count{display:none}
+ html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{width:76px}
+ body:not(.xp-exam-active) .ln-review-btn::after{display:none}
+ body:not(.xp-exam-active) .ln-lecture .ln-chev{display:none}
+}

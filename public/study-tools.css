@@ -84,8 +84,9 @@ html:root body:not(.xp-exam-active) .home-tomorrow-classes>.home-text-link{margi
 .ln-plan>*+*{margin-top:18px}
 /* Home's feature cards stack when the page is narrow (a side panel open, a tablet in portrait). */
 html:root body:not(.xp-exam-active) .home-feature-grid.home-feature-schedule{display:flex;flex-wrap:wrap;align-items:stretch}
-html:root body:not(.xp-exam-active) .home-feature-schedule>.home-spotlight{flex:1.7 1 420px;min-width:0}
-html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:.8 1 260px;min-width:0}
+/* Grow factors of at least 1, so a card alone on its row fills the row (a factor below 1 leaves a gap). */
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-spotlight{flex:2.125 1 420px;min-width:0}
+html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:1 1 260px;min-width:0}
 html[data-ui=modern] .home-tmr-chip{white-space:nowrap;overflow:hidden}
 .home-tmr-chip .home-tmr-time{flex:none}
 .home-tmr-chip .home-tmr-title{min-width:0}
