@@ -16,9 +16,69 @@
  window.reviewAssessmentGradientStyle=event=>window.reviewGradientStyleFor?.(homeStain(event))||'';
  function assessmentStyle(event){const index=homeStain(event);return {theme:index,icon:['✳','◈','✦','◉','✺','◇','✷','⌁'][index]};}
  function dayClasses(d){return campusWeekEvents(campusWeekStart(d),false).filter(e=>e.date===d&&!/prayer|lunch/i.test(e.title||'')).sort((a,b)=>a.start-b.start)}
- // Tomorrow's classes as one compact row under the Home feature cards.
- function homeTomorrowClasses(){const d=add(day,1);let events=[];try{events=dayClasses(d)}catch{}const chips=events.slice(0,5).map(e=>`<button class="home-tmr-chip" data-campus-event="${esc(e.id)}"><span class="agenda-dot campus-${esc(e.kind)}"></span><span class="home-tmr-time">${esc(campusTime(e.start))}</span><span class="home-tmr-title">${esc(campusEventTitle(e).title)}</span></button>`).join('')+(events.length>5?`<span class="home-tmr-more">+${events.length-5} more</span>`:'');return `<section class="home-tomorrow-classes" aria-label="Classes tomorrow"><div class="home-tmr-head"><h2>Classes tomorrow</h2><span>${esc(fmt(d))}</span></div><div class="home-tmr-list">${chips||'<p class="home-agenda-empty">No classes listed for tomorrow.</p>'}</div><button class="home-text-link" data-view="calendar" data-day="${esc(d)}">Open</button></section>`}
- function homeDaySchedule(){const events=campusWeekEvents(campusWeekStart(day),false).filter(e=>e.date===day&&!/prayer|lunch/i.test(e.title||'')).sort((a,b)=>a.start-b.start);const guides=DATA.events.filter(e=>e.date===day&&e.type==='MOL assessment guide'&&!events.some(x=>/MOL/i.test(x.title)&&(/TBL/i.test(x.title)===/TBL/i.test(e.title))));const rows=events.map(e=>`<button class="home-agenda-row" data-campus-event="${esc(e.id)}"><span class="home-agenda-time">${esc(campusTime(e.start))}</span><span class="agenda-dot campus-${esc(e.kind)}"></span><span class="home-agenda-copy"><strong>${esc(campusEventTitle(e).title)}</strong><small>${esc(campusEventTitle(e).detail||campusCategoryLabel(e.kind))}</small></span></button>`).join('')+guides.map(e=>`<div class="home-agenda-row home-guide-event"><span class="home-agenda-time">${esc((e.detail||'').match(/\d{2}:\d{2}–\d{2}:\d{2}/)?.[0]||'Time not listed')}</span><span class="agenda-dot campus-assessment"></span><span class="home-agenda-copy"><strong>${esc(e.title)}</strong><small>${esc(e.detail||'Assessment guide')}</small></span></div>`).join('');return `<section class="home-insights-card home-agenda"><div class="home-agenda-heading"><h2>Today’s schedule</h2><span>${esc(fmt(day))}</span></div><div class="home-agenda-list">${rows||'<p class="home-agenda-empty">No classes or events listed for this day.</p>'}</div><button class="home-text-link" data-view="calendar">Full schedule</button></section>`}
+ const agendaDate=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',weekday:'long',month:'short',day:'numeric'});
+ const agendaDateParts=d=>Object.fromEntries(agendaDate.formatToParts(new Date(d+'T12:00:00Z')).map(({type,value})=>[type,value]));
+ function homeAgendaEvents(d){
+  const timed=dayClasses(d);
+  const guides=DATA.events.filter(e=>e.date===d&&e.type==='MOL assessment guide'&&!timed.some(x=>/MOL/i.test(x.title)&&(/TBL/i.test(x.title)===/TBL/i.test(e.title))));
+  return timed.map(e=>({...e,...campusEventTitle(e),timed:true})).concat(guides.map(e=>{
+   const range=(e.detail||'').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+   const minute=(h,m)=>Number(h)*60+Number(m);
+   return {...e,kind:'assessment',start:range?minute(range[1],range[2]):null,end:range?minute(range[3],range[4]):null,timed:false};
+  })).sort((a,b)=>(a.start??Infinity)-(b.start??Infinity));
+ }
+ const agendaLabel=k=>({mol:'MOL',assessment:'Assessment',anatomy:'Anatomy',physiology:'Physiology',lab:'Lab',english:'English'})[k]||campusCategoryLabel(k);
+ function agendaRow(e,state='',preview=false){
+  const time=n=>Number.isFinite(n)?campusTime(n):'';
+  const room=e.room||'',detail=e.detail||'';
+  const topic=detail&&detail.trim().toLowerCase()!==e.title.trim().toLowerCase()&&!e.title.toLowerCase().includes(detail.trim().toLowerCase())?detail:'';
+  const meta=[agendaLabel(e.kind),room&&!topic.includes(room)?room:'',topic].filter(Boolean).join(' · ');
+  const start=time(e.start),end=time(e.end);
+  const clockLabel=t=>{const m=t.match(/^(.*)\s+(am|pm)$/i);return m?`${esc(m[1])}<span class="home-agenda-period"> ${esc(m[2])}</span>`:esc(t)};
+  const stateText=state==='now'?'Now':state==='next'?'Next':state==='past'?'Ended':'';
+  const kind=/^(anatomy|physiology|mol|lab|assessment|english|break|shared)$/.test(e.kind)?e.kind:'other';
+  const content=`<span class="home-agenda-clock">${start?`<strong>${clockLabel(start)}</strong>${!preview&&end?`<small><span class="home-agenda-visually-hidden">Ends at </span>${clockLabel(end)}</small>`:''}`:'<small>Untimed</small>'}</span><span class="home-agenda-rail" aria-hidden="true"></span><span class="home-agenda-copy"><strong>${esc(e.title)}</strong>${!preview?`<small>${esc(meta)}</small>`:''}</span>${stateText?`<span class="home-agenda-status">${stateText}</span>`:''}${e.timed?`<span class="home-agenda-chevron" aria-hidden="true">›</span>`:''}`;
+  const attrs=` class="home-agenda-row" data-agenda-kind="${kind}"${state?` data-agenda-state="${state}"`:''}`;
+  return e.timed?`<button type="button"${attrs} data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}">${content}</button>`:`<div${attrs}>${content}</div>`;
+ }
+ function homeAgendaDisclosure(rows,label){
+  return rows.length?`<details class="home-agenda-more"><summary><span>${esc(label)}</span><span aria-hidden="true">⌄</span></summary><div class="home-agenda-list">${rows.join('')}</div></details>`:'';
+ }
+ function homeTomorrowClasses(d,isToday){
+  const nextDay=add(d,1),parts=agendaDateParts(nextDay),label=isToday?'Tomorrow':parts.weekday;
+  const events=dayClasses(nextDay).map(e=>({...e,...campusEventTitle(e),timed:true}));
+  return `<section class="home-agenda-tomorrow" aria-label="${esc(isToday?'Tomorrow’s classes':'Classes on '+parts.weekday)}"><div class="home-agenda-next-head"><h3>${esc(label)} <span>${esc(parts.day+' '+parts.month)}</span></h3><button type="button" class="home-agenda-link home-agenda-next-link" data-view="calendar" data-day="${esc(nextDay)}" aria-label="Open schedule for ${esc(parts.weekday+' '+parts.day+' '+parts.month)}">${events.length>2?'+ '+(events.length-2)+' more':'View day'} <span aria-hidden="true">→</span></button></div>${events.length?`<div class="home-agenda-preview">${events.slice(0,2).map(e=>agendaRow(e,'',true)).join('')}</div>`:'<p class="home-agenda-empty">No classes listed.</p>'}</section>`;
+ }
+ function homeDaySchedule(){
+  const d=day,clock=assessmentClock(),isToday=d===clock.date,parts=agendaDateParts(d),sessions=homeAgendaEvents(d);
+  const upcoming=[],past=[],states=[];let next=false;
+  for(const e of sessions){
+   let state='';
+   if(isToday&&Number.isFinite(e.start)&&Number.isFinite(e.end)){
+    if(e.end<=clock.minute)state='past';
+    else if(e.start<=clock.minute)state='now';
+    else if(!next){state='next';next=true}
+   }
+   states.push(state);(state==='past'?past:upcoming).push(agendaRow(e,state));
+  }
+  const rows=upcoming.length?upcoming:past.slice(-2),earlier=upcoming.length?past:past.slice(0,-2),ended=isToday&&past.length>0&&!upcoming.length;
+  const title=isToday?'Today’s schedule':'Schedule';
+  const count=sessions.length+' '+(sessions.length===1?'session':'sessions');
+  return `<section class="home-insights-card home-agenda home-agenda-v2" aria-label="${title}" data-agenda-key="${isToday?'today':'selected'}:${states.join(',')}">
+   <div class="home-agenda-heading"><div class="home-agenda-date-tile" aria-hidden="true"><span>${esc(parts.month)}</span><strong>${esc(parts.day)}</strong></div><div class="home-agenda-title"><h2>${title}</h2><p>${esc(parts.weekday)} <span aria-hidden="true">·</span> ${esc(count)}</p></div><button type="button" class="home-agenda-link home-agenda-open" data-view="calendar" data-day="${esc(d)}"><span>Full schedule</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg></button></div>
+   <div class="home-agenda-body">${ended?'<p class="home-agenda-day-note">All sessions have ended.</p>':''}${rows.length?`<div class="home-agenda-list">${rows.slice(0,4).join('')}</div>`:'<p class="home-agenda-empty home-agenda-day-empty">No classes or events listed for this day.</p>'}${homeAgendaDisclosure(rows.slice(4),(rows.length-4)+' more sessions')}${homeAgendaDisclosure(earlier,'Earlier today · '+earlier.length)}</div>
+   ${homeTomorrowClasses(d,isToday)}
+  </section>`;
+ }
+ // Refresh only when a session changes state. While someone is using the card, leave its focus and disclosures alone.
+ function tickHomeAgenda(){
+  if(view!=='dashboard'||document.hidden)return;
+  const card=document.querySelector('.home-feature-schedule > .home-agenda-v2');
+  if(!card||card.contains(document.activeElement)||card.querySelector('details[open]')||document.querySelector('#campusEventDialog[open]'))return;
+  const markup=homeDaySchedule(),key=markup.match(/data-agenda-key="([^"]*)"/)?.[1];
+  if(key!==card.dataset.agendaKey)card.outerHTML=markup;
+ }
+ setInterval(tickHomeAgenda,30000);
  // Active courses for progress: open (not closed after their final) and not archived.
  function homeCourses(){const items=DATA.items||[],seen=[...new Set(items.map(x=>x.course).filter(Boolean))];return seen.filter(c=>!window.reviewCourseClosed?.(c)&&!window.reviewArchivedStudyItem?.({course:c})&&(!window.reviewCourseConfig?.(c)?.unscheduled||items.some(x=>x.course===c&&(dates(x).some(reviewCalendarDay)||completed(x)>0))))}
  function homeSummary(due,overdue,event,diff){
@@ -42,9 +102,9 @@
   const courses=homeCourses();
   return `<div class="home-top"><div>${group==='Made by Hatem'?'':`<span class="home-kicker" data-profile-group>${esc(group)}</span>`}<h1>${esc(fullDate(day).replace(/\s\d{4}$/,''))}</h1><p class="home-summary">${esc(homeSummary(remaining,overdue,eventName,diff))}</p></div></div>
   <div class="home-feature-grid home-feature-schedule"><section class="home-spotlight assessment-theme-${style.theme}" style="${window.reviewAssessmentGradientStyle(event)}"><div class="home-spotlight-content"><div class="home-overline"><span class="home-overline-dot"></span> Next assessment</div><h2>${event?esc(eventName):'Your next milestone'}</h2><div class="home-countdown">${esc(countdown)}</div><p>${event?esc(fullDate(event.date)+(details?' · '+details:'')):'No later TBL or exam is listed in your supplied schedule.'}</p><button data-view="calendar" ${event?'data-day="'+esc(event.date)+'"':''}>Open schedule</button></div><div class="home-orbit" aria-hidden="true"><i></i><i></i><i></i><span>${style.icon}</span></div></section>
-  ${homeDaySchedule()}</div>${homeTomorrowClasses()}
+  ${homeDaySchedule()}</div>
   <nav class="home-shortcuts has-smart" aria-label="Study tools"><button class="home-shortcut" data-view="learning"><span class="home-short-icon">${navGlyph('book')}</span><span><strong>Lessons</strong><small>Teaching and topic quizzes</small></span></button><button class="home-shortcut" data-view="practice"><span class="home-short-icon">${navGlyph('practice')}</span><span><strong>Practice</strong><small>Question sets, mocks, past papers</small></span></button><button class="home-shortcut" data-view="practice" data-sr-open><span class="home-short-icon">${navGlyph('methods')}</span><span><strong>Smart Review</strong><small>A timed mix picked for you</small></span></button><button class="home-shortcut" data-view="anki"><span class="home-short-icon">${navGlyph('library')}</span><span><strong>Flashcards</strong><small>Anki decks and review queue</small></span></button></nav>
-  <div class="home-content-grid"><div class="home-tasks"><div class="home-section-title"><h2>Today’s reviews</h2><button class="home-text-link" data-view="planner">Full plan</button></div>${dayTaskPanels()}</div><div class="home-insights">${homeDaySchedule()}<section class="home-insights-card"><div class="home-agenda-heading"><h2>Progress</h2></div><p>Completed review passes in your current courses.</p>${courses.map(c=>progress(c)).join('')||'<p class="home-agenda-empty">No scheduled reviews in your current courses.</p>'}<button class="home-text-link" data-view="learning">Open lessons</button></section><details class="home-more"><summary>Readiness and study activity</summary><div class="home-more-content">${courses.map(c=>readinessCard(c)).join('')}${scoreExplanation()}${heatmap()}</div></details></div></div>`;
+  <div class="home-content-grid"><div class="home-tasks"><div class="home-section-title"><h2>Today’s reviews</h2><button class="home-text-link" data-view="planner">Full plan</button></div>${dayTaskPanels()}</div><div class="home-insights"><section class="home-insights-card"><div class="home-agenda-heading"><h2>Progress</h2></div><p>Completed review passes in your current courses.</p>${courses.map(c=>progress(c)).join('')||'<p class="home-agenda-empty">No scheduled reviews in your current courses.</p>'}<button class="home-text-link" data-view="learning">Open lessons</button></section><details class="home-more"><summary>Readiness and study activity</summary><div class="home-more-content">${courses.map(c=>readinessCard(c)).join('')}${scoreExplanation()}${heatmap()}</div></details></div></div>`;
  };
  render();
 })();

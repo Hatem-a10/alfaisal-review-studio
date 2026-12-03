@@ -58,8 +58,58 @@ try{
    await welcome.locator('[data-next]').click();
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
-   const nav=page.locator('button[data-view="calendar"]:visible').first();
-   if(await nav.count()){await nav.click();await page.waitForFunction(()=>location.hash.includes('calendar')||document.querySelector('#content')?.querySelector('.campus-board'),null,{timeout:20000});}
+   // A documented Renal weekday for this synthetic M1-A profile, independent of the runner's date.
+   const scheduleDate='2026-11-30';
+   await page.evaluate(()=>{if(location.hash!=='#dashboard')location.hash='dashboard'});
+   const useDate=date=>page.evaluate(value=>{
+    const input=document.querySelector('#day');input.value=value;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+   },date);
+   await useDate(scheduleDate);
+   const homeSchedule=page.locator('#content .home-agenda');
+   await homeSchedule.waitFor({state:'visible'});
+   const homeEvent=homeSchedule.locator('[data-campus-event]:visible').first();
+   await homeEvent.click({timeout:20000});
+   const eventDialog=page.locator('#campusEventDialog');
+   await eventDialog.waitFor({state:'visible'});
+   assert.match(await eventDialog.innerText(),/(?:November|Nov)/i,'Home event opens its dated details.');
+   await eventDialog.locator('#closeCampusEvent').click();
+   await useDate('2026-11-28'); // Saturday: Sunday's preview is the next teaching week.
+   await homeSchedule.locator('.home-agenda-tomorrow [data-campus-event]:visible').first().click();
+   await eventDialog.waitFor({state:'visible'});
+   assert.match(await eventDialog.innerText(),/29.*Nov/i,'Tomorrow opens the event across a week boundary.');
+   await eventDialog.locator('#closeCampusEvent').click();
+   await useDate(scheduleDate);
+   await homeSchedule.getByRole('button',{name:'Full schedule',exact:true}).click();
+   const schedulePage=page.locator('#content .schedule-page');
+   await schedulePage.waitFor({state:'visible'});
+   assert.equal(await page.locator('#day').inputValue(),scheduleDate,'Opening Schedule keeps the Home planning day.');
+   const mobile=viewport.width<701;
+   const scheduleSurface=mobile?schedulePage.locator('.schedule-mobile-agenda'):schedulePage.locator('.campus-board');
+   await scheduleSurface.waitFor({state:'visible'});
+   await scheduleSurface.locator('[data-campus-event]:visible').first().click({timeout:20000});
+   await eventDialog.waitFor({state:'visible'});
+   await eventDialog.locator('#closeCampusEvent').click();
+   if(mobile){
+    await schedulePage.locator('#scheduleMobileView').click();
+    await schedulePage.locator('.campus-board').waitFor({state:'visible'});
+    await schedulePage.locator('#scheduleMobileView').click();
+    await scheduleSurface.waitFor({state:'visible'});
+   }
+   await schedulePage.getByRole('button',{name:'Next schedule week'}).click();
+   assert.equal(await page.locator('#day').inputValue(),'2026-12-07');
+   await schedulePage.getByRole('button',{name:'Previous schedule week'}).click();
+   assert.equal(await page.locator('#day').inputValue(),scheduleDate);
+   const weekSelect=schedulePage.getByLabel('Jump to week');
+   await weekSelect.selectOption('2026-12-06');
+   assert.equal(await page.locator('#day').inputValue(),'2026-12-06');
+   await useDate(scheduleDate);
+   const shared=schedulePage.getByLabel('Shared evening labs');
+   const sharedWasOn=await shared.isChecked();
+   await shared.setChecked(!sharedWasOn);
+   assert.equal(await shared.isChecked(),!sharedWasOn);
+   await shared.setChecked(sharedWasOn);
+   console.log('PASS',label,'Home schedule, cross-week event details, calendar navigation, filters and responsive agenda.');
    const width=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8);assert.ok(width,'Unexpected page-level horizontal overflow.');
    const snapshot=await context.request.get(origin+'/api/progress');assert.equal(snapshot.status(),200);
    const other=await browser.newContext({viewport,ignoreHTTPSErrors:true});const second=await other.request.get(origin+'/api/progress');assert.equal(second.status(),401);await other.close();

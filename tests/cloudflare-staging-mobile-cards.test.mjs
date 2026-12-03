@@ -4,7 +4,7 @@ const admin=readFileSync(new URL('../public/admin-control-center.mjs',import.met
 const css=readFileSync(new URL('../public/admin-control-center.css',import.meta.url),'utf8');
 test('mobile timetable derives assigned session cards from the same group-filtered events',()=>{
  assert.match(schedule,/eventsByDate\.get\(day\)\|\|\[\]/);
- assert.match(schedule,/\.sort\(\(a,b\)=>a\.start-b\.start\)/);
+ assert.match(schedule,/\.sort\(\(a,b\)=>a\.start-b\.start\|\|a\.end-b\.end\)/);
  assert.match(schedule,/data-campus-event=".*esc\(e\.id\)/);
  assert.match(schedule,/esc\(label\.title\)/);
  assert.match(schedule,/schedule-mobile-agenda/);

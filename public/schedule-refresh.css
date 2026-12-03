@@ -1,0 +1,430 @@
+/* Timetable surfaces use the same palette as Home, while course hues stay local to events. */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 {
+  --tt-surface:var(--rs-surface);
+  --tt-header:var(--rs-raised);
+  --tt-grid:var(--rs-canvas);
+  --tt-text:var(--rs-ink);
+  --tt-secondary:var(--rs-ink-2);
+  --tt-muted:var(--rs-muted);
+  --tt-line:var(--rs-line);
+  --tt-active:var(--rs-accent-tint);
+  --tt-marker:color-mix(in srgb,var(--accent) 66%,var(--rs-ink));
+  display:grid;
+  gap:14px;
+  min-width:0;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:14px 0 0;
+  padding:clamp(18px,3vw,30px);
+  border:1px solid var(--tt-line);
+  border-radius:18px;
+  background:linear-gradient(114deg,var(--tt-active),var(--tt-surface) 57%);
+}
+.schedule-v2 .schedule-eyebrow {
+  display:block;
+  color:var(--tt-marker);
+  font-size:.7rem;
+  line-height:1.3;
+  font-weight:760;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero h1 {
+  margin:4px 0 7px;
+  font-family:var(--rs-display);
+  font-weight:740;
+  font-size:clamp(1.75rem,3.2vw,2.6rem)!important;
+  line-height:1.08;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-group {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px 7px;
+  margin:0;
+  font-size:.85rem;
+  font-weight:550;
+  color:var(--tt-secondary);
+}
+.schedule-v2 #expandSchedule {
+  min-height:42px;
+  width:auto;
+  padding:8px 12px;
+  color:var(--tt-text);
+  background:var(--tt-surface);
+  border:1px solid var(--tt-line);
+  border-radius:10px;
+  font-size:.8rem;
+}
+.schedule-v2 #expandSchedule span {margin-inline-end:4px;color:var(--tt-marker)}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-panel {
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  padding:clamp(12px,2.3vw,22px);
+  margin:0;
+  border:1px solid var(--tt-line);
+  background:var(--tt-surface);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-toolbar {
+  display:flex!important;
+  flex-wrap:wrap;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:0 0 12px;
+  margin:0;
+  text-align:start;
+  background:none;
+  border:0;
+}
+.schedule-v2 .schedule-range {min-width:0}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-range h2 {
+  color:var(--tt-text);
+  margin:3px 0 0;
+  font-size:clamp(1.04rem,2.1vw,1.43rem);
+  font-weight:720;
+  letter-spacing:-.025em;
+  line-height:1.2;
+}
+.schedule-v2 .schedule-sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.schedule-v2 .schedule-week-nav {
+  display:flex;
+  gap:2px;
+  padding:2px;
+  align-items:center;
+  border:1px solid var(--tt-line);
+  border-radius:11px;
+  background:var(--tt-grid);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-nav button,
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #scheduleMobileView {
+  min-height:44px;
+  min-width:44px;
+  padding:6px 10px;
+  margin:0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  box-shadow:none;
+  color:var(--tt-text);
+  font-size:.82rem;
+  font-weight:690;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.schedule-week-nav button,#scheduleMobileView,#expandSchedule):hover {
+  color:var(--tt-text);
+  background:var(--tt-active);
+}
+.schedule-v2 .schedule-controls {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 14px;
+  margin:0 0 14px;
+  padding:10px 0 0;
+  border-top:1px solid var(--tt-line);
+}
+.schedule-v2 .schedule-week-control {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  color:var(--tt-muted);
+  font-size:.78rem;
+  font-weight:650;
+  min-width:0;
+}
+.schedule-v2 #scheduleWeekSelect {
+  box-sizing:border-box;
+  min-height:44px;
+  max-width:100%;
+  width:auto;
+  margin:0;
+  padding:6px 9px;
+  background:var(--tt-surface);
+  border:1px solid var(--tt-line);
+  border-radius:8px;
+  color:var(--tt-text);
+  font:inherit;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-controls .schedule-toggles {
+  display:flex;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 12px;
+}
+.schedule-v2 .schedule-controls .shared-lab-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  margin:0;
+  color:var(--tt-secondary);
+  font-size:.81rem;
+  font-weight:650;
+  cursor:pointer;
+}
+.schedule-v2 .schedule-controls .shared-lab-toggle input {
+  inline-size:16px;
+  block-size:16px;
+  margin:0;
+  accent-color:var(--accent);
+}
+.schedule-v2 .schedule-status,
+.schedule-v2 .schedule-empty {
+  margin:0 0 12px;
+  padding:10px 12px;
+  border:1px solid var(--tt-line);
+  border-radius:10px;
+  background:var(--tt-grid);
+  font-size:.83rem;
+  color:var(--tt-secondary);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-scroll {
+  overflow:auto;
+  padding:0;
+  border:1px solid var(--tt-line);
+  border-radius:13px!important;
+  scroll-padding-top:66px;
+  scroll-padding-left:62px;
+  overscroll-behavior-inline:contain;
+  background:var(--tt-grid);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-board {
+  display:grid;
+  grid-template-columns:64px repeat(5,minmax(130px,1fr));
+  min-width:714px;
+  max-width:none;
+  width:100%;
+  overflow:visible;
+  padding:0;
+  gap:0;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-time-head {
+  justify-content:center;
+  background:var(--tt-header);
+  border-inline-end:1px solid var(--tt-line);
+  border-block-end:1px solid var(--tt-line);
+  font-size:.64rem;
+  font-weight:760;
+  color:var(--tt-muted);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head {
+  display:flex;
+  justify-content:flex-start;
+  flex-direction:row;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:2px 6px;
+  min-height:56px;
+  padding:10px 8px 8px;
+  background:var(--tt-header);
+  border:0;
+  border-inline-end:1px solid var(--tt-line);
+  border-block-end:1px solid var(--tt-line);
+  border-radius:0!important;
+  color:var(--tt-text);
+  box-shadow:none;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head.day-current,
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head:hover {
+  background:var(--tt-active);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head.day-current {
+  box-shadow:inset 0 -2px var(--accent);
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head :is(.schedule-day-name,small) {
+  color:var(--tt-secondary);
+  opacity:1;
+  font-size:.72rem;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head strong {
+  color:var(--tt-text);
+  font-size:1.1rem;
+  line-height:1;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-head .schedule-day-today {
+  padding:2px 5px;
+  border-radius:5px;
+  background:var(--tt-active);
+  color:var(--tt-marker);
+  font-size:.64rem;
+  font-weight:760;
+  line-height:1.25;
+}
+.schedule-v2 .campus-time-axis {
+  background:var(--tt-header);
+  border-inline-end:1px solid var(--tt-line);
+}
+.schedule-v2 .campus-time-axis > span {
+  inset-inline-start:7px;
+  color:var(--tt-muted);
+  font-size:.68rem;
+  font-variant-numeric:tabular-nums;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-column {
+  --tt-column:var(--tt-grid);
+  border-inline-end:1px solid var(--tt-line);
+  border-radius:0!important;
+  background:repeating-linear-gradient(to bottom,var(--tt-column) 0 calc(var(--hour-height) - 1px),var(--tt-line) calc(var(--hour-height) - 1px) var(--hour-height));
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-day-column.column-current {
+  --tt-column:color-mix(in srgb,var(--tt-active) 55%,var(--tt-grid));
+  outline:0;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.campus-event,.campus-agenda-card) {
+  --tt-event-accent:var(--session-accent,#8e96aa);
+  --tt-event-edge:color-mix(in srgb,var(--tt-event-accent) 70%,var(--tt-text));
+  background:color-mix(in srgb,var(--tt-event-accent) 17%,var(--tt-surface))!important;
+  color:var(--tt-text)!important;
+  border:1px solid color-mix(in srgb,var(--tt-event-accent) 27%,var(--tt-surface))!important;
+  border-inline-start:3px solid var(--tt-event-edge)!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.campus-event,.campus-agenda-card):hover {
+  background:color-mix(in srgb,var(--tt-event-accent) 24%,var(--tt-surface))!important;
+  filter:none;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.campus-event,.campus-agenda-card) :is(strong,span,small) {
+  color:var(--tt-text)!important;
+  opacity:1!important;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.campus-event,.campus-agenda-card).period-live {
+  outline:2px solid var(--tt-marker);
+  outline-offset:-2px;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-event {
+  min-height:0;
+  padding:5px 6px;
+  gap:2px;
+  justify-content:flex-start;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-event.schedule-event-short {padding-block:4px}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-event strong {
+  display:block;
+  overflow:visible;
+  font-weight:730!important;
+  font-size:.76rem;
+  line-height:1.2;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-event :is(.campus-doctor,.schedule-event-time,.schedule-event-room) {
+  margin:0;
+  font-size:.65rem!important;
+  font-weight:550;
+  color:var(--tt-secondary)!important;
+}
+.schedule-v2 .schedule-event-time,.schedule-v2 .schedule-card-time {font-variant-numeric:tabular-nums}
+.schedule-v2 .schedule-week-control select:focus-visible,
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(button,.schedule-scroll):focus-visible {
+  outline:2px solid var(--tt-marker);
+  outline-offset:-2px;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-legend {
+  gap:7px 14px;
+  margin-top:15px;
+  color:var(--tt-secondary);
+}
+.schedule-v2 .schedule-legend i {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+.schedule-v2 .schedule-legend span {font-size:.74rem}
+.schedule-v2 .calendar-palette {margin-block-start:8px}
+.schedule-v2 .calendar-palette summary {font-size:.8rem}
+.schedule-v2 .schedule-day-details {margin-top:0;gap:14px}
+.schedule-v2 .campus-agenda > h2 {margin-top:0}
+.schedule-v2 .campus-agenda > button > span:last-child {min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px) {
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero {padding:15px;margin-top:10px}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #expandSchedule {display:inline-flex}
+  .schedule-v2 .schedule-week-control {flex-wrap:wrap;gap:4px 8px}
+  .schedule-v2 .schedule-controls {gap:3px 10px}
+  .schedule-v2 .schedule-mobile-picker {
+    display:flex;
+    gap:6px;
+    align-items:stretch;
+    margin:0 0 12px;
+  }
+  .schedule-v2 .schedule-mobile-picker > .schedule-day-pills {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-day-pills [data-day] {
+    min-height:48px;
+    min-width:0;
+    padding:4px 1px;
+    gap:1px;
+    background:var(--tt-surface);
+    border:1px solid var(--tt-line);
+    border-radius:9px;
+    color:var(--tt-secondary);
+    font-size:.68rem;
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-day-pills b {color:var(--tt-text);font-size:.93rem}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-day-pills [aria-pressed=true] {
+    background:var(--tt-active);
+    border-color:var(--tt-marker);
+    color:var(--tt-text);
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #scheduleMobileView {
+    padding-inline:7px;
+    border:1px solid var(--tt-line);
+    font-size:.71rem;
+  }
+  .schedule-v2 .schedule-agenda-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-agenda-head h2 {
+    margin:0;
+    font-size:1rem;
+    letter-spacing:-.02em;
+  }
+  .schedule-v2 .schedule-agenda-head > span {color:var(--tt-muted);font-size:.73rem;white-space:nowrap}
+  .schedule-v2 .schedule-empty {margin:0}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-agenda-card {
+    box-sizing:border-box;
+    display:grid;
+    grid-template-columns:3.55rem minmax(0,1fr) auto;
+    align-items:center;
+    justify-items:stretch;
+    gap:8px;
+    width:100%;
+    min-height:57px;
+    padding:9px 8px;
+    text-align:start;
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-card-body {display:grid;gap:2px;min-width:0}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-card-time {
+    display:grid;
+    gap:2px;
+    padding-inline-end:5px;
+    border-inline-end:1px solid var(--tt-line);
+    font-size:.75rem;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-agenda-card :is(.schedule-card-time small,.schedule-card-meta,.schedule-card-kind,.schedule-card-arrow) {
+    color:var(--tt-secondary)!important;
+    font-size:.68rem;
+    line-height:1.2;
+  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-agenda-card .schedule-card-kind {font-weight:700}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-agenda-card .schedule-card-arrow {font-size:1.35rem}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .campus-agenda-card strong {line-height:1.2;font-size:.82rem}
+  .schedule-v2 .schedule-swipe-hint {display:block;color:var(--tt-muted);font-size:.76rem;margin:0 0 7px}
+}
