@@ -99,12 +99,12 @@ documentPanel=function(){const html=expandedDocumentPanel();if(documentId)return
 
 // A study sheet is a read-only rendering of the whole guide, not the current
 // quiz, student notes, review state, or account page.
-function lessonPrintMarkup(item,guide){
+function lessonPrintMarkup(item,guide,exampleFor=()=>''){
  const block=(title,body)=>body?`<section><h2>${title}</h2>${body}</section>`:'';
  const list=(title,items)=>block(title,guideList(items));
  const sections=(guide.sections||[]).map((section,index)=>{
   const example=typeof section.example==='object'&&section.example?section.example.text||section.example.solution||JSON.stringify(section.example):section.example;
-  const application=window.reviewLessonStudyExample?.(section.id);
+  const application=exampleFor(section.id);
   const refs=(section.references||[]).map(ref=>{
    const source=sourceById(ref.source);
    return source?.name?`${source.name} · ${source.unit==='slide'?'slide':'page'} ${ref.page}${ref.endPage?'–'+ref.endPage:''}`:'';
@@ -121,7 +121,7 @@ document.addEventListener('click',event=>{
  document.getElementById('lessonPrintSheet')?.remove();
  const sheet=document.createElement('article');
  sheet.id='lessonPrintSheet';
- sheet.innerHTML=lessonPrintMarkup(item,guide);
+ sheet.innerHTML=lessonPrintMarkup(item,guide,window.reviewLessonStudyExample);
  document.body.append(sheet);
  document.body.classList.add('printing-lesson-sheet');
  const cleanup=()=>{sheet.remove();document.body.classList.remove('printing-lesson-sheet');window.removeEventListener('afterprint',cleanup);};
