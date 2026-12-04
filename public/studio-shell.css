@@ -600,9 +600,8 @@ body:not(.xp-exam-active) .ss-week{flex:none}
 @media(max-width:760px){body:not(.xp-exam-active) .ss-week:nth-child(-n+10){display:none}}
 /* Activity calendar on Home (study-stats.mjs homeCalendar) */
 body:not(.xp-exam-active) .ss-home{display:block;max-width:none;margin:18px 0 0;padding:0}
-body:not(.xp-exam-active) .ss-home .ss-card-head{flex-wrap:wrap;align-items:center}
-body:not(.xp-exam-active) .ss-home-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-body:not(.xp-exam-active) .ss-home-stat{font-size:13px;color:var(--rs-muted)}
-body:not(.xp-exam-active) .ss-home-stat b{color:var(--rs-ink);font-size:15px}
-html:root body:not(.xp-exam-active) #content .ss-root .ss-link{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:var(--rs-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rs-line-strong)}
-html:root body:not(.xp-exam-active) #content .ss-root .ss-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+/* The calendar fills the card: 26 weeks share the width, up to 30px a day. */
+body:not(.xp-exam-active) .ss-home .ss-card{container-type:inline-size;padding:16px 18px}
+body:not(.xp-exam-active) .ss-home .ss-heat{--cell:clamp(10px,calc((100cqw - 40px) / 26 - 3px),36px);overflow:visible}
+@media(max-width:760px){body:not(.xp-exam-active) .ss-home .ss-heat{--cell:clamp(10px,calc((100cqw - 40px) / 16 - 3px),36px)}}
+body:not(.xp-exam-active) .ss-home .ss-heat-legend{margin-bottom:0}
