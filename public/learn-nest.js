@@ -545,9 +545,11 @@
    // The date, group and summary header goes too (owner, 2026-12-02): Home opens on Next assessment.
    kids.filter(n=>n.matches('.home-top')).forEach(n=>n.remove());
    const grid=kids.find(n=>n.matches('.home-feature-grid'));
-   if(grid)grid.insertAdjacentHTML('afterend',browser('home'));
+   // The activity calendar from Study stats sits below Learn (owner, 2026-12-04).
+   let activity='';try{activity=window.reviewStudyStats?.home?.()||''}catch(error){console.warn('Home activity calendar',error)}
+   if(grid)grid.insertAdjacentHTML('afterend',browser('home')+activity);
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
-   return box.innerHTML+(grid?'':browser('home'));
+   return box.innerHTML+(grid?'':browser('home')+activity);
   }}
   if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
    let html='';try{html=homeBase?homeBase.apply(this,arguments):''}catch(error){console.warn('Study plan widgets unavailable',error)}

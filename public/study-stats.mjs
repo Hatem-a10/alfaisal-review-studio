@@ -227,19 +227,42 @@ export function statsView(){
   +'</div>';
 }
 
+// ---- Home: the activity calendar on its own (owner, 2026-12-04: "I'd love this to be at the homepage") ----
+// Only the day totals are gathered here, so Home stays light.
+function homeDays(){
+ resolveCourse();
+ const options=storeOptions(),ids=new Set(scopeItems().map(x=>x.id));
+ const scoped=Object.fromEntries(Object.entries(state||{}).filter(([id])=>ids.has(id)));
+ const days=HubDomain.activity(scoped),questions=questionHistory(scoped,course?{}:options.phase2Practice);
+ for(const[d,q]of Object.entries(questions)){days[d]??={reviews:0,practice:0,minutes:0};days[d].practice=q}
+ return {options,date:today(),days};
+}
+export function homeCalendar(){
+ const g=homeDays(),{days,date}=g;
+ let week=0;for(let i=0;i<7;i++)week+=days[addDays(date,-i)]?.practice||0;
+ const active=d=>{const a=days[d];return a&&(a.practice||a.reviews||a.minutes)};
+ let streak=0;for(let d=active(date)?date:addDays(date,-1);active(d);d=addDays(d,-1))streak++;
+ return '<section class="ss-root ss-home" aria-labelledby="ssHomeTitle"><div class="ss-card"><div class="ss-card-head"><h2 id="ssHomeTitle">Activity</h2>'
+  +'<div class="ss-home-tools"><span class="ss-home-stat"><b>'+plural(streak,'day')+'</b> streak</span><span class="ss-home-stat"><b>'+week.toLocaleString('en-GB')+'</b> questions this week</span>'
+  +'<label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+  +'<button type="button" class="ss-link" data-ss-open-stats>All stats ›</button></div></div>'
+  +'<div class="ss-heat-row">'+heat(g)+dayDetail(g)+'</div></div></section>';
+}
+
 // ---- Events (installed once) ----
 let installed=false;
 export function install(){
  if(installed)return;installed=true;
  try{const saved=JSON.parse(localStorage.getItem('study-stats-view')||'null');if(saved){if(PERIODS.some(p=>p[0]===saved.period))period=saved.period;if(MEASURES.some(m=>m[0]===saved.measure))measure=saved.measure}}catch{}
  const save=()=>{try{localStorage.setItem('study-stats-view',JSON.stringify({period,measure}))}catch{}};
- const live=()=>view==='activity'&&document.querySelector('#content .ss-root');
+ const live=()=>(view==='activity'||view==='dashboard')&&document.querySelector('#content .ss-root');
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
   if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
   else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
+  else if(b.hasAttribute('data-ss-open-stats'))go('activity');
  });
  document.addEventListener('change',ev=>{
   if(!live())return;
@@ -250,4 +273,6 @@ export function install(){
  document.addEventListener('focusin',ev=>{const t=ev.target.closest?.('.ss-root .ss-hit');if(t)showTip(t);else hideTip()});
  document.addEventListener('pointerleave',hideTip);
 }
-window.reviewStudyStats={view:statsView,install};
+window.reviewStudyStats={view:statsView,install,home:homeCalendar};
+// Home may have drawn before this module loaded: draw it again once, now with the calendar.
+if(typeof view!=='undefined'&&view==='dashboard'&&document.getElementById('content')&&!document.querySelector('#content .ss-home'))try{render()}catch{}
