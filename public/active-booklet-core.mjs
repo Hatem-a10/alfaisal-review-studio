@@ -3,18 +3,14 @@ export const activeBookletPaths=Object.freeze({
  REN:'/api/site-assets/materials/ren123/interactive-booklet-v3-context.json',
 });
 
-// The private source packs are versioned. Do not infer missing keys or mutate source data.
-export function validateActiveBooklet(pack,{version,pages,mcqs}){
- if(!pack||pack.version!==version||!Array.isArray(pack.questions)||!pack.questions.length)throw Error('Booklet question data is incomplete.');
- const ids=new Set(),aliases=new Set();
- const counts={mcq:0,saq:0,ospe:0};
- for(const q of pack.questions){
+// Checks one question on its own (shape, page, answer keys, aliases). ids/aliases collect what has been seen so far,
+// so duplicates are caught within whatever is being checked: the whole pack, or one lecture's slice.
+function checkBookletQuestion(q,{version,pages},ids,aliases){
   if(!q||typeof q.id!=='string'||!q.id.trim()||ids.has(q.id))throw Error('Invalid or duplicate booklet question ID.');
   ids.add(q.id);
   if(!['mcq','saq','ospe'].includes(q.type)||typeof q.question!=='string'||!q.question.trim())throw Error('Invalid booklet question.');
   if(!Number.isSafeInteger(q.page)||q.page<1||q.page>pages)throw Error('Invalid booklet source page.');
   if(q.figures!==undefined&&(!Array.isArray(q.figures)||q.figures.some(f=>!f||typeof f.image!=='string'||!f.image)))throw Error('Invalid booklet figures.');
-  counts[q.type]++;
   if(q.type==='mcq'){
    if(q.legacyChoices!==undefined&&(!q.legacyChoices||typeof q.legacyChoices!=='object'||Array.isArray(q.legacyChoices)))throw Error('Invalid booklet progress alias.');
    if(!Array.isArray(q.options)||q.options.length<2||q.options.some(o=>typeof o!=='string'||!o.trim()))throw Error('Invalid booklet answer choices.');
@@ -28,6 +24,15 @@ export function validateActiveBooklet(pack,{version,pages,mcqs}){
    if(!(version>=3&&q.answer===null)&&(!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.options.length))throw Error('Invalid primary booklet answer key.');
   }
   if(q.contextQuestionIds!==undefined&&(!Array.isArray(q.contextQuestionIds)||q.contextQuestionIds.some(id=>typeof id!=='string')))throw Error('Invalid booklet context.');
+}
+// The private source packs are versioned. Do not infer missing keys or mutate source data.
+export function validateActiveBooklet(pack,{version,pages,mcqs}){
+ if(!pack||pack.version!==version||!Array.isArray(pack.questions)||!pack.questions.length)throw Error('Booklet question data is incomplete.');
+ const ids=new Set(),aliases=new Set();
+ const counts={mcq:0,saq:0,ospe:0};
+ for(const q of pack.questions){
+  checkBookletQuestion(q,{version,pages},ids,aliases);
+  counts[q.type]++;
  }
  if([...aliases].some(id=>ids.has(id)))throw Error('A booklet alias shadows an active question.');
  if(mcqs!==undefined&&counts.mcq!==mcqs)throw Error('Incorrect number of unique booklet MCQs.');
@@ -45,4 +50,15 @@ export function bookletLoader(url,metadata,{fetcher=globalThis.fetch,timeout=300
   }).then(pack=>validateActiveBooklet(pack,metadata)).catch(error=>{pending=null;throw error}).finally(()=>clearTimeout(timer));
   return pending;
  };
+}
+
+// A lecture slice is cut from the whole pack on the server, which runs validateActiveBooklet on the full
+// (reviewed) pack first. Here every question in the slice gets the same per-question checks.
+export function validateBookletSlice(slice,{version,pages},{course,lecture}={}){
+ if(!slice||slice.format!==1||slice.kind!=='booklet'||slice.version!==version||typeof slice.fingerprint!=='string'||!slice.fingerprint||!Array.isArray(slice.questions))throw Error('Booklet slice is incomplete.');
+ if(course&&slice.course!==course||lecture&&slice.lecture!==lecture)throw Error('Booklet slice is for another lecture.');
+ const ids=new Set(),aliases=new Set();
+ for(const q of slice.questions)checkBookletQuestion(q,{version,pages},ids,aliases);
+ if([...aliases].some(id=>ids.has(id)))throw Error('A booklet alias shadows an active question.');
+ return slice;
 }

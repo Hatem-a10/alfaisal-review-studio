@@ -8,7 +8,8 @@ import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
-import {assetFor,serveAsset,integrityAssets} from '../lib/site-assets';
+import {assetFor,serveAsset,integrityAssets,dataKey} from '../lib/site-assets';
+import {createSliceService} from '../lib/question-slices.mjs';
 // Lets Admin → Storage compare the served course files with what R2 actually holds.
 (globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
 import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
@@ -171,6 +172,11 @@ const stagingWorker = {
    }
    if(canonical==='api/capabilities')return adminResponse({admin:owner,adminSettingsUnlocked:owner&&row?.admin_panel_unlocked===1});
   }
+  // One lecture's booklet or Anzhelika questions, cut from the checked full private file (lib/question-slices.mjs).
+  if(path==='api/question-slice'&&request.method==='GET'){
+   if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
+   return questionSlice(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined));
+  }
   if(path.startsWith('materials/')||assetFor(path)){if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});if(assetFor(path)){const stored=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),path,request.method==='HEAD');if(stored.status!==404)return stored;}return env.ASSETS.fetch(request);}
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);
   if(production && path==='health'){
@@ -201,5 +207,30 @@ const stagingWorker = {
 
 // One positive production-database check per isolate instead of one query per request.
 const productionDatabase=productionDatabaseCheck(isProductionDatabase);
+
+
+// Parsed private files are kept per Worker instance by SHA, so slices for other lectures reuse one read.
+let sliceService:ReturnType<typeof createSliceService>|undefined;
+async function questionSlice(request:Request,storage:ReturnType<typeof courseStorage>){
+ const noStore={'Cache-Control':'no-store'};
+ const service=sliceService??=createSliceService({
+  shaOf:(path:string)=>assetFor(path)?.sha,
+  readJson:async(path:string)=>{
+   const asset=assetFor(path);if(!asset)return null;
+   const obj=await storage.get(dataKey(asset.sha));if(!obj)return null;
+   if(obj.size!==asset.size)throw Error('Asset integrity check failed');
+   return JSON.parse(await new Response(obj.body).text());
+  },
+ });
+ const url=new URL(request.url),q={kind:url.searchParams.get('kind')||'',course:url.searchParams.get('course')||'',lecture:url.searchParams.get('lecture')||''};
+ const print=service.fingerprint(q.kind==='instructor'?'instructor':'booklet',q.course);
+ const etag=print?'"slice-1-'+q.kind+'-'+q.lecture+'-'+print+'"':null;
+ if(etag&&request.headers.get('if-none-match')===etag)return new Response(null,{status:304,headers:{'ETag':etag,'Cache-Control':'private, max-age=86400'}});
+ try{
+  const result=await service.slice(q);
+  if(result.status!==200)return new Response(result.status===400?'Invalid slice request':'Not found',{status:result.status,headers:noStore});
+  return new Response(JSON.stringify(result.body),{headers:{'Content-Type':'application/json','Cache-Control':'private, max-age=86400','ETag':result.etag!,'X-Content-Type-Options':'nosniff'}});
+ }catch(error){console.error('[question-slice]',String((error as Error)?.message||error));return new Response('Questions unavailable; retry.',{status:503,headers:noStore})}
+}
 
 export default stagingWorker;
