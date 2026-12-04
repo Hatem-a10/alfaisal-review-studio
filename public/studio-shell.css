@@ -466,3 +466,4 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .ques
 .ln-study-objectives li>div,.ln-core-toggle{display:flex;gap:.4rem;flex-wrap:wrap;margin-block:.4rem}
 
 .ln-core-toggle{align-items:center;justify-content:space-between}
+.ln-core-toggle button[data-mol-check]{background:#fff;color:#2b2470;border:1px solid #5b4bd0}
