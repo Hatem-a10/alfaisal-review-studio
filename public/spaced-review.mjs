@@ -163,5 +163,7 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
   setTimeout(()=>{try{if(b.submitted)seed(b,b.questions.map((q,i)=>i))}catch(err){console.warn('Spaced review seed',err)}},0);
  });
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
- window.reviewSpaced={page,finished,status,paintAll};
+ // Study stats reads each card's effective due time (exam-aware) for the given lectures.
+ const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
+ window.reviewSpaced={page,finished,status,paintAll,scheduled};
 })();

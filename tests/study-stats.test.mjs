@@ -1,0 +1,51 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
+
+// The page reads the site's globals; give it a small, fixed world.
+vm.runInThisContext(readFileSync(new URL('../public/hub-domain.js',import.meta.url),'utf8').replace("const HubDomain=","globalThis.HubDomain="));
+const at=(d,h=10)=>d+'T'+String(h).padStart(2,'0')+':00:00+03:00';
+globalThis.window=globalThis;
+globalThis.DATA={items:[{id:'REN-A1',course:'REN',code:'A1',title:'Wall I',group:'Anatomy'},{id:'REN-P1',course:'REN',code:'P1',title:'Kidney',group:'Physiology'},{id:'MOL-1',course:'MOL',code:'1',title:'Water',group:'x'}],events:[]};
+globalThis.today=()=>'2026-12-04';
+globalThis.state={
+ 'REN-A1':{done:{1:at('2026-12-01'),2:at('2026-12-03')},learning:{attempts:[{q:'a',ok:true,at:at('2026-12-04')},{q:'b',ok:false,at:at('2026-12-03')},{q:'c',ok:true,at:at('2026-10-01')}]},sessions:[{id:'s',seconds:1800,endedAt:at('2026-12-02')}]},
+ 'REN-P1':{done:{1:at('2026-12-02'),2:at('2026-12-02'),3:at('2026-12-02')},learning:{attempts:[{q:'d',ok:true,at:at('2026-12-02')}]},mcqs:[{id:'quiz',correct:3,total:4,createdAt:at('2026-12-02',12)}]},
+ 'MOL-1':{learning:{attempts:[{q:'m',ok:true,at:at('2026-12-04')}]}},
+};
+let options={phase2Practice:{booklet:{'REN-BK-1':{correct:true,at:at('2026-12-04')},'MOL-BK-1':{correct:false,at:at('2026-12-04')}}},spacedReview:{v:1,cards:{a:{streak:3,ivl:25,due:Date.parse(at('2026-12-20')),l:'REN-A1'},b:{streak:0,ivl:0,due:Date.parse(at('2026-12-01')),l:'REN-A1'},m:{streak:1,ivl:3,due:0,l:'MOL-1'}}},dailyBaselines:{}};
+globalThis.storeOptions=()=>options;
+globalThis.reviewLearnItems=()=>DATA.items;globalThis.reviewLearnCourses=()=>['REN','MOL'];globalThis.reviewLearnCourse=()=>'REN';
+globalThis.reviewSubjectOf=x=>x.group;
+const m=await import('../public/study-stats.mjs');
+
+test('stats count only recorded answers, by period and course, booklet included',()=>{
+ const g=m.gather();
+ const a1=g.lectures.find(r=>r.x.id==='REN-A1'),p1=g.lectures.find(r=>r.x.id==='REN-P1');
+ assert.deepEqual([a1.answered,a1.correct,a1.passes,Math.round(a1.minutes)],[2,1,2,30]);// the October answer is outside 30 days
+ assert.deepEqual([p1.answered,p1.correct,p1.passes],[5,4,3]);// one attempt + a 3/4 quiz result
+ assert.equal(g.lectures.some(r=>r.x.course==='MOL'),false);// opens on the student's course
+ assert.deepEqual([g.book.answered,g.book.correct],[1,1]);// only Renal booklet answers
+ assert.deepEqual(g.cards.map(c=>c.l).sort(),['REN-A1','REN-A1']);
+});
+
+test('the page draws tiles, charts, calendar and the lecture table from those numbers',()=>{
+ const html=m.statsView();
+ assert.match(html,/<h1>Study stats<\/h1>/);
+ // 2 + 5 + 1 booklet = 8 answers, 6 correct.
+ assert.match(html,/<strong>75%<\/strong><span>6 correct answers of 8/);
+ assert.match(html,/class="ss-cols"/);// daily columns
+ assert.match(html,/class="ss-bars"/);// accuracy by subject
+ assert.match(html,/class="ss-seg"/);// review passes
+ assert.match(html,/class="ss-donut"/);// spaced review cards
+ assert.match(html,/class="ss-heat"/);// calendar
+ assert.match(html,/<table class="ss-table">/);
+ assert.match(html,/<th scope="row"><b>A1<\/b> Wall I<\/th>/);
+ // Every chart mark has a readable tooltip and the table keeps every value.
+ assert.ok((html.match(/data-tip="/g)||[]).length>20);
+ assert.doesNotMatch(html,/undefined|NaN/);
+});
+
+test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
+ const saved=globalThis.state;globalThis.state={};const o=options;options={};
+ try{const html=m.statsView();assert.match(html,/Nothing recorded yet/);assert.doesNotMatch(html,/class="ss-bars"|class="ss-donut"/)}
+ finally{globalThis.state=saved;options=o}
+});

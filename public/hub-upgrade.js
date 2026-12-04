@@ -8,7 +8,7 @@
  const oldGo=go;go=function(v){if(v==='learning'&&view!=='learning')lessonCourse='today';if(v==='dashboard'&&!manualDate){day=today();$('#day').value=day}if(routes[v]){view=v;history.pushState(null,'','#'+v);render()}else oldGo(v)};
  // Remove redundant overview; retain the profile anchor and route it without opening Extras.
  sidebar.querySelectorAll('[data-view="dashboard"],[data-view="studyhub"],[data-view="lectures"],[data-view="weakness"],[data-view="methods"],[data-view="sources"]').forEach(b=>b.remove());const lib=sidebar.querySelector('[data-view="library"]');if(lib&&extras)extras.append(lib);
- for(const[id,label]of [['grades','Course Grade Calculator'],['activity','Study Activity'],['countdowns','Exam & TBL Countdowns']]){const b=document.createElement('button');b.dataset.view=id;b.textContent=label;extras?.append(b)}if(lib&&extras)extras.append(lib);
+ for(const[id,label]of [['grades','Course Grade Calculator'],['activity','Study stats'],['countdowns','Exam & TBL Countdowns']]){const b=document.createElement('button');b.dataset.view=id;b.textContent=label;extras?.append(b)}if(lib&&extras)extras.append(lib);
  function arrangePrimaryNav(){
   const nav=sidebar.querySelector('nav'),menu=sidebar.querySelector('#navExtras');
   nav.querySelectorAll('[data-view="planner"],[data-original-mode]').forEach(b=>b.remove());
