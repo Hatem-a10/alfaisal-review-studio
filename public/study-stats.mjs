@@ -237,16 +237,9 @@ function homeDays(){
  for(const[d,q]of Object.entries(questions)){days[d]??={reviews:0,practice:0,minutes:0};days[d].practice=q}
  return {options,date:today(),days};
 }
+// Home shows the calendar and its legend only (owner, 2026-12-04); a day opens it in Study stats.
 export function homeCalendar(){
- const g=homeDays(),{days,date}=g;
- let week=0;for(let i=0;i<7;i++)week+=days[addDays(date,-i)]?.practice||0;
- const active=d=>{const a=days[d];return a&&(a.practice||a.reviews||a.minutes)};
- let streak=0;for(let d=active(date)?date:addDays(date,-1);active(d);d=addDays(d,-1))streak++;
- return '<section class="ss-root ss-home" aria-labelledby="ssHomeTitle"><div class="ss-card"><div class="ss-card-head"><h2 id="ssHomeTitle">Activity</h2>'
-  +'<div class="ss-home-tools"><span class="ss-home-stat"><b>'+plural(streak,'day')+'</b> streak</span><span class="ss-home-stat"><b>'+week.toLocaleString('en-GB')+'</b> questions this week</span>'
-  +'<label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'
-  +'<button type="button" class="ss-link" data-ss-open-stats>All stats ›</button></div></div>'
-  +'<div class="ss-heat-row">'+heat(g)+dayDetail(g)+'</div></div></section>';
+ return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(homeDays())+'</div></section>';
 }
 
 // ---- Events (installed once) ----
@@ -261,8 +254,8 @@ export function install(){
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
   if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
+  else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;go('activity')}
   else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
-  else if(b.hasAttribute('data-ss-open-stats'))go('activity');
  });
  document.addEventListener('change',ev=>{
   if(!live())return;
