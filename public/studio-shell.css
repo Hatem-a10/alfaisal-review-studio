@@ -604,5 +604,5 @@ body:not(.xp-exam-active) .ss-home .ss-card-head{flex-wrap:wrap;align-items:cent
 body:not(.xp-exam-active) .ss-home-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 body:not(.xp-exam-active) .ss-home-stat{font-size:13px;color:var(--rs-muted)}
 body:not(.xp-exam-active) .ss-home-stat b{color:var(--rs-ink);font-size:15px}
-html:root body:not(.xp-exam-active) #content .ss-root .ss-link{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+html:root body:not(.xp-exam-active) #content .ss-root .ss-link{all:unset;cursor:pointer;font-size:13px;font-weight:700;color:var(--rs-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rs-line-strong)}
 html:root body:not(.xp-exam-active) #content .ss-root .ss-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
