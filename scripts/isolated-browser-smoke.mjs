@@ -123,6 +123,36 @@ try{
     console.log('INFO',label,'Renal pack',JSON.stringify(tbl));
     assert.equal(tbl.error,'','Renal lesson modules threw');assert.ok(tbl.tbl&&tbl.guide&&tbl.questions>0,'REN-TBL1 missing from the Renal pack');
    }
+   await page.evaluate(async()=>{
+    await window.reviewEnsureCourses?.(['MOL']);
+    location.hash='dashboard';
+   });
+   await page.locator('.ln-pills button[data-ln-course="MOL"]').click();
+   const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
+   await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
+   await page.locator('button[data-ln-lecture="MOL-1"]').click();
+   await page.locator('button[data-ln-nest="summary"]').click();
+   const outline=page.locator('.ln-study-outline button');
+   await outline.first().waitFor();
+   assert.equal(await outline.count(),3,'MOL-1 should have three reading pages');
+   assert.equal(await page.locator('#content article.guide-section').count(),0,'The outline must not render the whole lesson');
+   await outline.first().click();
+   assert.equal(await page.locator('#content article.guide-section').count(),4,'Only the selected reading page should render');
+   await page.getByRole('button',{name:'Next →',exact:true}).first().click();
+   assert.equal(await page.locator('#content article.guide-section').count(),3,'Next should replace the old page');
+   await page.locator('.ln-summary nav button[data-ln-study-page="-1"]').first().click();
+   await outline.first().waitFor();
+   await page.locator('.ln-crumbs button[data-ln-lecture="MOL-1"]').click();
+   await page.locator('button[data-ln-nest="questions"]').click();
+   await page.locator('button[data-ln-nest="lectureq"]').click();
+   const coreToggle=page.locator('.ln-core-toggle');
+   await coreToggle.getByText('Core check · 4 questions',{exact:true}).waitFor();
+   const questionCards=page.locator('#content .concept-batch > .concept-question');
+   assert.equal(await questionCards.count(),4,'Core check must use four questions');
+   await coreToggle.getByRole('button',{name:'Open full lecture bank',exact:true}).click();
+   await coreToggle.getByRole('button',{name:'Back to core check',exact:true}).waitFor();
+   assert.ok(await questionCards.count()>4,'The full bank must remain available');
+   console.log('PASS',label,'paged MOL lesson and core/full question sets.');
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});
     for(const theme of ['light','amoled']){

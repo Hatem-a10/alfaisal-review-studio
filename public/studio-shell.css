@@ -448,3 +448,22 @@ html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-quest
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .answer-options{gap:calc(clamp(8px,1.2vh,12px)*var(--qf-fit,1))}
 html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75));line-height:calc(1.25 + .45*var(--qf-fit,1))}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .question-image{max-height:calc(32vh*var(--qf-fit,1))}
+
+.ln-study-nav{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.3rem 1rem}
+.ln-study-nav:last-child{margin-block:1rem .15rem}
+.ln-study-nav div{display:flex;gap:.5rem;flex-wrap:wrap}
+.ln-study-outline{display:grid;gap:.55rem;padding:0;list-style:none;counter-reset:study-page}
+.ln-study-outline li{counter-increment:study-page}
+.ln-study-outline button{width:100%;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.2rem .65rem;text-align:start;padding:.75rem 1rem}
+.ln-study-outline button::before{content:counter(study-page);grid-row:span 2;color:var(--rs-muted,var(--muted));font-variant-numeric:tabular-nums}
+.ln-study-outline small{grid-column:2;color:var(--rs-muted,var(--muted));white-space:normal}
+.ln-study-scope,.ln-study-recap{border-block-start:1px solid var(--rs-line,var(--line));margin-block:1rem;padding-block:.7rem}
+.ln-study-objectives button{font:inherit;text-align:start;white-space:normal}
+.ln-study-chapter{margin-block:.65rem 1rem}
+.ln-topic-sources{margin-block:1rem .5rem}
+.ln-topic-sources .card-sources{display:flex;flex-wrap:wrap;gap:.5rem;padding-block:.6rem}
+.ln-study-objectives li{margin-block:.45rem}
+.ln-study-objectives li>div,.ln-core-toggle{display:flex;gap:.4rem;flex-wrap:wrap;margin-block:.4rem}
+
+.ln-core-toggle{align-items:center;justify-content:space-between}
+.ln-core-toggle button[data-mol-check]{background:#fff;color:#2b2470;border:1px solid #5b4bd0}

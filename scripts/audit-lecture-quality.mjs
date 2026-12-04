@@ -1,3 +1,4 @@
+import {lessonObjectiveLinks,lessonStudyPages} from '../public/lesson-study-pages.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -182,10 +183,12 @@ export function lectureAudit(){
     };
    });
    const reportedObjectives=(guide.objectives||[]).map((objective,index)=>{
-    const reviewed=override.objectiveTopics?.[index+1]||[];
+    const linked=lessonObjectiveLinks[item.id]?.[objective];
+    const reviewed=override.objectiveTopics?.[index+1]||[linked].flat().filter(Boolean);
     for(const id of reviewed)assert.ok(slots.some(t=>t.id===id&&t.teaching),'invalid reviewed objective mapping '+id);
     return {number:index+1,text:objective,reviewedTopicIds:reviewed,candidateTopicIds:candidates(objective,topics)};
    });
+   const studyPages=lessonStudyPages(item.id,guide.sections||[]);
    const lessonRefs=l.references||[];
    const selection=libraryMaterials(item,l,learning.sources);
    const materials=Object.fromEntries(Object.entries(selection).map(([type,entries])=>[type,entries.map(({source,page})=>{
@@ -212,7 +215,7 @@ export function lectureAudit(){
    if(Object.values(materials).some(entries=>!entries.some(e=>['local','registered','external-unverified'].includes(e.availability))))gaps.push('source-document-availability');
    return {
     id:item.id,title:item.title,subject:discipline,targets,
-    objectiveCount:reportedObjectives.length,objectivesWithReviewedTeaching:reportedObjectives.filter(o=>o.reviewedTopicIds.length).length,
+    studyPages:studyPages.length,objectiveCount:reportedObjectives.length,objectivesWithReviewedTeaching:reportedObjectives.filter(o=>o.reviewedTopicIds.length).length,
     objectivesWithCandidateTeaching:reportedObjectives.filter(o=>o.candidateTopicIds.length).length,objectives:reportedObjectives,
     topicsWithTeaching:slots.filter(t=>t.teaching).length,topicsBelowMinimum:slots.filter(t=>t.distinctMcqs<min).map(t=>t.id),topics:slots,
     citedTopics:slots.filter(t=>t.validCitations>0).length,

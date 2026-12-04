@@ -102,9 +102,9 @@ Triage unauthorized or unavailable assets and invalid keys/citations before expa
 | MOL-8 Amino Acids | Molecular Medicine | 5 / 4 | 10 / 10 | 73 / 29 / 2 | 0 (min 2) | 0 / 0 | 10 | 1 / 1 | Pending |
 | MOL-9 Amino Acids Titration Curve | Molecular Medicine | 5 / 4 | 10 / 10 | 66 / 30 / 2 | 0 (min 2) | 4 / 4 | 10 | 1 / 1 | Pending |
 | MOL-10 Introduction to Protein Structure | Molecular Medicine | 5 / 5 | 10 / 10 | 63 / 33 / 0 | 0 (min 2) | 9 / 9 | 10 | 1 / 1 | Pending |
-| MOL-11 Protein Folding and Diseases | Molecular Medicine | 5 / 4 | 10 / 10 | 68 / 44 / 0 | 0 (min 2) | 5 / 5 | 10 | 1 / 1 | Pending |
+| MOL-11 Protein Folding and Diseases | Molecular Medicine | 5 / 5 | 10 / 10 | 68 / 44 / 0 | 0 (min 2) | 5 / 5 | 10 | 1 / 1 | Pending |
 | MOL-12 Cellular Protein Sorting and Trafficking | Molecular Medicine | 5 / 5 | 12 / 12 | 74 / 43 / 0 | 0 (min 2) | 6 / 6 | 12 | 1 / 1 | Pending |
-| MOL-13 Introduction to Carbohydrates, Glycosaminoglycans and Glycoproteins | Molecular Medicine | 5 / 4 | 14 / 14 | 86 / 50 / 1 | 0 (min 2) | 12 / 12 | 14 | 1 / 1 | Pending |
+| MOL-13 Introduction to Carbohydrates, Glycosaminoglycans and Glycoproteins | Molecular Medicine | 5 / 5 | 14 / 14 | 86 / 50 / 1 | 0 (min 2) | 12 / 12 | 14 | 1 / 1 | Pending |
 | MOL-14 Introduction to Metabolism | Molecular Medicine | 4 / 4 | 12 / 12 | 62 / 51 / 1 | 0 (min 2) | 4 / 4 | 12 | 0 / 1 | Pending |
 | MOL-15 Glycolysis I | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 24 / 0 | 0 (min 2) | 5 / 5 | 9 | 0 / 1 | Pending |
 | MOL-16 Glycolysis II | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 22 / 0 | 0 (min 2) | 4 / 4 | 9 | 0 / 1 | Pending |

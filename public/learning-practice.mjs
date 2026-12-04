@@ -1,8 +1,10 @@
+import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
-const labels={__all:'Whole Lecture',__booklet:'Booklet',__instructor:'Anzhelika’s Questions'};
+window.reviewMolCoreQuestions=molCoreQuestions;
+const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions'};
 const physiology=x=>x.course==='REN'&&/^REN-P[1-8]$/.test(x.id);
 function sourcesFor(x,kind){
  if(kind==='__booklet'){
@@ -65,19 +67,20 @@ let mode='questions';
 function selfRecall(topics){return `<section class="panel practice-recall"><h2>Explain it from memory</h2><p class="muted">Write or say your explanation, then reveal the checklist. This is ungraded and does not mark a topic stable.</p>${topics.map((t,i)=>{const points=t.keyPoints?.length?t.keyPoints:(t.body||t.paragraphs||[]).slice(0,2);return `<details class="practice-recall-card" ${i===0?'open':''}><summary>${esc(t.title)}</summary><label>Your explanation<textarea rows="3" data-recall-answer="self:${esc(t.id)}" placeholder="Explain the main mechanism, key distinctions and common traps…">${esc(recallAnswers['self:'+t.id]||'')}</textarea></label><details><summary>Reveal what to remember</summary>${guideList(points.length?points:t.questions.slice(0,1).map(q=>q.explanation))}</details></details>`}).join('')}</section>`}
 export function markup(x,l,s){
  const topics=practiceTopics(l),all=[...new Map(topics.flatMap(t=>t.questions).map(q=>[q.id,q])).values()];
- if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l);
+ const shortCheck=hasMolCoreCheck(x.id);
+ if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':'__all');
  let b=conceptBatch;
  const source=b.concept==='__booklet'||b.concept==='__instructor';
  const key=b.concept==='__booklet'?x.course:'instructor';
  const ready=source&&(b.concept==='__booklet'?packs.has(x.course):ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'));
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
- const current=b.concept==='__all'?all:source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
+ const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
  if(!b.submitted&&b.questions.map(q=>q.id).join('|')!==current.map(q=>q.id).join('|')){
   const previous=new Map(b.questions.map((q,i)=>[q.id,{order:b.orders[i],answer:b.answers[i]}])),next=makeConceptBatch(x,l,b.concept);
   next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});
   conceptBatch=b=next;
  }
- const choices=['__all','__booklet',...(physiology(x)?['__instructor']:[])];
+ const choices=[...(shortCheck?['__core']:[]),'__all','__booklet',...(physiology(x)?['__instructor']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);
@@ -89,10 +92,27 @@ export function markup(x,l,s){
  const correct=b.questions.filter((q,i)=>ExamEngine.isCorrect(q,b.answers[i])).length,answered=Object.keys(b.answers).length;
  const selfChecks=b.concept==='__booklet'?sourcesFor(x,'__booklet').filter(q=>q.type!=='mcq'||!ExamEngine.usable(q)):[];
  const heading=labels[b.concept]||topics.find(t=>t.id===b.concept)?.title||labels.__all;
- return nav+`<section class="panel concept-batch-header"><div class="section-head"><h3>${esc(heading)}</h3><span>${b.questions.length+selfChecks.length} questions</span></div>${b.submitted?'<p class="muted">Set checked · review the explanations below.</p>':b.questions.length?`<p id="batchAnswered" class="muted">${answered} / ${b.questions.length} MCQs answered</p>`:''}</section><section class="panel concept-batch">${b.questions.map((q,i)=>conceptQuestionMarkup(q,i,b)).join('')}${b.questions.length?`${b.submitted?'<div class="practice-result">'+scoreRing(Math.round(correct/b.questions.length*1000)/10,'Set score',correct+' / '+b.questions.length+' correct')+'</div>':''}<div class="batch-submit-bar">${b.submitted?'<button data-retry-batch>Retry this set</button>':'<button class="primary" id="submitConceptBatch">Submit set & explain</button>'}</div>`:selfChecks.length?'':'<p>No questions are mapped to this lecture for this set yet.</p>'}</section>`+selfCheckMarkup(selfChecks);
+ const coreNav=shortCheck&&['__core','__all'].includes(b.concept)?`<button type="button" data-mol-check="${b.concept==='__core'?'__all':'__core'}">${b.concept==='__core'?'Open full lecture bank':'Back to core check'}</button>`:'';
+
+ return nav+(coreNav?'<nav class="ln-core-toggle" aria-label="Lecture question sets"><strong>'+esc(heading)+' · '+b.questions.length+' questions</strong>'+coreNav+'</nav>':'')+`<section class="panel concept-batch-header"><div class="section-head"><h3>${esc(heading)}</h3><span>${b.questions.length+selfChecks.length} questions</span></div>${b.submitted?'<p class="muted">Set checked · review the explanations below.</p>':b.questions.length?`<p id="batchAnswered" class="muted">${answered} / ${b.questions.length} MCQs answered</p>`:''}</section><section class="panel concept-batch">${b.questions.map((q,i)=>conceptQuestionMarkup(q,i,b)).join('')}${b.questions.length?`${b.submitted?'<div class="practice-result">'+scoreRing(Math.round(correct/b.questions.length*1000)/10,'Set score',correct+' / '+b.questions.length+' correct')+'</div>':''}<div class="batch-submit-bar">${b.submitted?'<button data-retry-batch>Retry this set</button>':'<button class="primary" id="submitConceptBatch">Submit set & explain</button>'}</div>`:selfChecks.length?'':'<p>No questions are mapped to this lecture for this set yet.</p>'}</section>`+selfCheckMarkup(selfChecks);
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('button');if(!button)return;
+ if(button.dataset.molCheck){
+  const x=DATA.items.find(item=>item.id===lessonId),l=x&&lessonById(x.id),kind=button.dataset.molCheck;
+  if(!l||!hasMolCoreCheck(x.id)||!['__core','__all'].includes(kind))return;
+  const old=conceptBatch,next=makeConceptBatch(x,l,kind);
+  if(old?.lecture===x.id&&!old.submitted){
+   const answered=new Map(old.questions.map((q,i)=>[q.id,i]));
+   if(Object.keys(old.answers).some(i=>!next.questions.some(q=>q.id===old.questions[Number(i)]?.id))&&
+    !window.confirm('Switch sets? Answers to questions outside the new set will be cleared.'))return;
+   next.questions.forEach((q,i)=>{
+    const original=answered.get(q.id);
+    if(Number.isInteger(old.answers[original])){next.answers[i]=old.answers[original];next.orders[i]=old.orders[original];}
+   });
+  }
+  conceptBatch=next;render();return;
+ }
  if(button.dataset.practiceMode){mode=button.dataset.practiceMode;render();}
  if(button.hasAttribute('data-retry-lesson-source')){
   const x=DATA.items.find(item=>item.id===lessonId);

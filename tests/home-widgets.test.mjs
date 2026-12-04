@@ -51,7 +51,7 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Summary first, Questions groups the question sets, no bite-sized nest',()=>{
+test('lecture nests: Lesson first, Questions groups the question sets, no bite-sized nest',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','videos','slides'\];/);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.doesNotMatch(nest,/bites|Bite-sized/);
