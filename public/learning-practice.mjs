@@ -1,16 +1,30 @@
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
-import {loadBookletPack} from './booklet-pack.mjs';
+import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pack.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
+// One lecture's questions, cut on the server (booklet-pack.mjs loadBookletSlice/loadInstructorSlice). A lecture's set
+// opens from its slice; once the whole bank has loaded (Booklet page, mocks, Review), the bank is used instead.
+const slices=new Map(),sliceQuestions=new Map();
 window.reviewMolCoreQuestions=molCoreQuestions;
 const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions'};
 const physiology=x=>x.course==='REN'&&/^REN-P[1-8]$/.test(x.id);
+const INSTRUCTOR='ren-19-anzhelika-practice';
+const instructorBank=()=>ORIGINAL_EXAMS.sets.some(set=>set.id===INSTRUCTOR);
+const sliceName=(x,kind)=>(kind==='__booklet'?'booklet|':'instructor|')+x.id;
+// Lecture slices exist for the private MOL/REN booklets and Anzhelika's questions; CVP's booklet is a public file.
+const sliced=(x,kind)=>!!x.id&&(kind==='__instructor'?physiology(x):['REN','MOL'].includes(x.course));
+const sourceKey=(x,kind)=>sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
+function fromSlice(x,kind){
+ const name=sliceName(x,kind),rows=slices.get(name);if(!rows)return null;
+ if(!sliceQuestions.has(name))sliceQuestions.set(name,rows.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
+ return sliceQuestions.get(name);
+}
 function sourcesFor(x,kind){
  if(kind==='__booklet'){
   const pack=packs.get(x.course);
-  if(!pack)return [];
+  if(!pack)return fromSlice(x,kind)||[];
   if(!bookletQuestions.has(x.id)){
    const rows=pack.questions.filter(q=>!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id)&&bookletMatchesLecture(q,x.id));
    bookletQuestions.set(x.id,rows.map(q=>sourcePracticeQuestion(
@@ -19,27 +33,32 @@ function sourcesFor(x,kind){
   return bookletQuestions.get(x.id);
  }
  if(kind==='__instructor'){
-  const set=ORIGINAL_EXAMS.sets.find(item=>item.id==='ren-19-anzhelika-practice');
-  if(!set||!physiology(x))return [];
+  if(!physiology(x))return [];
+  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===INSTRUCTOR);
+  if(!set)return fromSlice(x,kind)||[];
   const ids=new Set(set.ids);
   return ORIGINAL_EXAMS.questions.filter(q=>ids.has(q.id)&&instructorLectureIds(q).includes(x.id))
    .map(q=>sourcePracticeQuestion(q,x.id,labels[kind]));
  }
  return [];
 }
+const sourceReady=(x,kind)=>kind==='__booklet'?packs.has(x.course)||slices.has(sliceName(x,kind)):instructorBank()||slices.has(sliceName(x,kind));
 window.reviewLessonPracticeQuestions=(x,kind)=>kind==='__booklet'||kind==='__instructor'
  ?sourcesFor(x,kind).filter(ExamEngine.usable):undefined;
 
 function loadSource(x,kind,quiet){
- const key=kind==='__booklet'?x.course:'instructor';
+ const key=sourceKey(x,kind);
  if(requests.has(key))return;
  failed.delete(key);
- const load=kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
-  if(!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'))throw Error('Instructor questions unavailable');
+ const full=()=>kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
+  if(!instructorBank())throw Error('Instructor questions unavailable');
  }):(x.course==='CVP'?loadCvpBooklet():loadBookletPack(x.course)).then(pack=>{
   if(!pack)throw Error('Booklet questions unavailable');
   packs.set(x.course,pack);
  });
+ // A lecture loads only its own questions; if the slice can't be had, it falls back to the whole bank.
+ const load=sliced(x,kind)?(kind==='__instructor'?loadInstructorSlice(x.id):loadBookletSlice(x.course,x.id))
+  .then(slice=>{slices.set(sliceName(x,kind),slice.questions);sliceQuestions.delete(sliceName(x,kind))}).catch(()=>quiet?undefined:full()):full();
  // A warm-up that fails stays quiet: opening the set later simply tries again.
  requests.set(key,load.catch(()=>{if(!quiet)failed.add(key)}).finally(()=>{
   requests.delete(key);
@@ -47,17 +66,24 @@ function loadSource(x,kind,quiet){
  }));
 }
 
-// Start loading a course's question packs ahead of time (learn-nest calls this near a question set).
+// Start loading one lecture's question slices ahead of time (learn-nest calls this near a question set).
+window.reviewWarmLectureSources=items=>{
+ for(const x of items||[]){
+  if(!x?.id)continue;
+  for(const kind of ['__booklet','__instructor'])if(sliced(x,kind)&&!sourceReady(x,kind)&&!failed.has(sourceKey(x,kind)))loadSource(x,kind,true);
+ }
+};
+// Start loading a course's whole question bank ahead of time (pointing at a Review tile).
 window.reviewWarmPracticeSources=(course,instructor)=>{
  const x={course};
  if(['REN','MOL','CVP'].includes(course)&&!packs.has(course)&&!failed.has(course))loadSource(x,'__booklet',true);
- if(instructor&&course==='REN'&&!failed.has('instructor')&&!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'))loadSource(x,'__instructor',true);
+ if(instructor&&course==='REN'&&!failed.has('instructor')&&!instructorBank())loadSource(x,'__instructor',true);
 };
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
  const x={course},waits=[];
  if(!packs.has(course)&&!failed.has(course)){loadSource(x,'__booklet');waits.push(requests.get(course))}
- if(course==='REN'&&!failed.has('instructor')&&!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice')){loadSource(x,'__instructor');waits.push(requests.get('instructor'))}
+ if(course==='REN'&&!failed.has('instructor')&&!instructorBank()){loadSource(x,'__instructor');waits.push(requests.get('instructor'))}
  return Promise.all(waits.filter(Boolean));
 };
 
@@ -79,8 +105,8 @@ export function markup(x,l,s){
  if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':'__all');
  let b=conceptBatch;
  const source=b.concept==='__booklet'||b.concept==='__instructor';
- const key=b.concept==='__booklet'?x.course:'instructor';
- const ready=source&&(b.concept==='__booklet'?packs.has(x.course):ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'));
+ const key=source?sourceKey(x,b.concept):'';
+ const ready=source&&sourceReady(x,b.concept);
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
  const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
  if(!b.submitted&&b.questions.map(q=>q.id).join('|')!==current.map(q=>q.id).join('|')){

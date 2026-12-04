@@ -615,22 +615,25 @@
   return result;
  }
  function outermost(){if(render!==myRender&&render!==postRender){postInner=render;render=postRender}}
- // Question packs (booklet, Anzhelika's) start loading while a student is a click or two away from a set:
- // on a lecture or nest page, or when pointing at a lecture card or a Review tile. Each loads once per visit
- // and stays in the browser cache, so opening the set itself is near instant (owner, 2026-12-04).
+ // A lecture's own booklet and Anzhelika questions (a small server-cut slice) start loading while a student is a
+ // click or two away from a set: on a lecture or nest page, or when pointing at a lecture card. A Review tile warms
+ // the whole bank instead, since a review covers the whole nest. Once per visit; skipped offline, on Save-Data or 2G.
  const warmed=new Set();
- function warmQuestions(x,instructor){
-  const c=x?.course;if(!c||x.placeholder)return;
-  const anz=instructor||[x,...(x.parts||[])].some(hasAnzhelika),key=c+(anz?'+i':'');
-  if(warmed.has(key))return;
-  const conn=navigator.connection;if(navigator.onLine===false||conn?.saveData||/(^|-)2g$/.test(conn?.effectiveType||''))return;
-  warmed.add(key);
-  const go=()=>import('/learning-practice.mjs').then(()=>window.reviewWarmPracticeSources?.(c,anz)).catch(()=>warmed.delete(key));
-  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:600});else setTimeout(go,150);
+ const mayWarm=()=>{const conn=navigator.connection;return navigator.onLine!==false&&!conn?.saveData&&!/(^|-)2g$/.test(conn?.effectiveType||'')};
+ const idle=go=>window.requestIdleCallback?requestIdleCallback(go,{timeout:600}):setTimeout(go,150);
+ function warmQuestions(x){
+  if(!x?.course||x.placeholder||!mayWarm())return;
+  const items=(x.parts||[x]).filter(y=>y?.id&&!y.placeholder&&!warmed.has('l|'+y.id));if(!items.length)return;
+  items.forEach(y=>warmed.add('l|'+y.id));
+  idle(()=>import('/learning-practice.mjs').then(()=>window.reviewWarmLectureSources?.(items)).catch(()=>items.forEach(y=>warmed.delete('l|'+y.id))));
+ }
+ function warmBank(c,instructor){
+  const key='c|'+c+(instructor?'+i':'');if(!c||warmed.has(key)||!mayWarm())return;warmed.add(key);
+  idle(()=>import('/learning-practice.mjs').then(()=>window.reviewWarmPracticeSources?.(c,instructor)).catch(()=>warmed.delete(key)));
  }
  const warmFrom=e=>{
   const t=e.target?.closest?.('[data-ln-review],[data-ln-lecture]');if(!t)return;
-  if(t.dataset.lnReview){const items=scopeItems(t.dataset.lnReview)||[];if(items[0])warmQuestions(items[0],items.some(hasAnzhelika))}
+  if(t.dataset.lnReview){const items=scopeItems(t.dataset.lnReview)||[];if(items[0])warmBank(items[0].course,items.some(hasAnzhelika))}
   else warmQuestions(itemById(t.dataset.lnLecture));
  };
  document.addEventListener('pointerover',warmFrom,{passive:true});document.addEventListener('focusin',warmFrom);
