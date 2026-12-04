@@ -3,8 +3,8 @@ import {catalogCourse,catalogKind} from './original-catalog.mjs?v=11';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
 import {bookletAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';
-import {activeBookletPaths,bookletLoader,validateActiveBooklet} from './active-booklet-core.mjs';
-import {reviewedOverlayPaths,applyReviewedOverlay,fetchReviewedOverlay} from './booklet-reviewed-overlay.mjs';
+import {loadBookletPack,reviewedBookletLoader} from './booklet-pack.mjs';
+export {reviewedBookletLoader};
 import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
@@ -16,17 +16,7 @@ export function bookletAnswerDetails(q,state){if(!state.completed||q.type!=='mcq
 export function bookletCheckResult(q,answer,at=new Date().toISOString()){if(!Array.isArray(q?.options)||!Number.isInteger(answer)||answer<0||answer>=q.options.length)throw Error('Invalid booklet selection');const choice=q.choiceRevision?{answer,choiceRevision:q.choiceRevision}:{answer};return q.answer===null?{...choice,revealed:true,at}:{...choice,correct:(q.acceptedAnswers||[q.answer]).includes(answer),completed:true,at}}
 const bookletCourse=()=>globalThis.reviewBookletCourse?.()||'CVP';
 const isRenalBooklet=()=>bookletCourse()==='REN';
-const activeBookletMeta={MOL:{version:3,pages:261,mcqs:874},REN:{version:3,pages:294,mcqs:645}};
-// Reviewed answers are layered over the validated pack; the source pack itself is never changed.
-export function reviewedBookletLoader(course,{loadPack=bookletLoader(activeBookletPaths[course],activeBookletMeta[course]),loadOverlay=()=>fetchReviewedOverlay(reviewedOverlayPaths[course])}={}){
- return async()=>{
-  const [pack,overlay]=await Promise.all([loadPack(),loadOverlay()]);
-  if(!overlay)return pack;
-  const reviewed=applyReviewedOverlay(pack,overlay,course).pack;
-  return validateActiveBooklet(reviewed,activeBookletMeta[course]);
- };
-}
-const activeBookletLoaders={MOL:reviewedBookletLoader('MOL'),REN:reviewedBookletLoader('REN')};
+const activeBookletLoaders={MOL:()=>loadBookletPack('MOL'),REN:()=>loadBookletPack('REN')};
 const activeBooklets={},bookletRequests={},bookletErrors={},mockBanks={};
 function loadActiveBooklet(course){
  if(activeBooklets[course])return Promise.resolve(activeBooklets[course]);
