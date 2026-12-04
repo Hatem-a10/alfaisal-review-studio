@@ -98,7 +98,7 @@
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:countdownIcon}]],
-   ['Progress',[{id:'activity',label:'Study Activity',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
+   ['Progress',[{id:'activity',label:'Study stats',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')},...(window.reviewArchiveEnabled?.()?[{id:'archive',label:'Archive',icon:navGlyph('archive')}]:[])]],
   ];
   // OSPE and Labs live in Learn; Booklet has its own sidebar link (and appears here on phones).

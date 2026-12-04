@@ -157,6 +157,10 @@
   return list.filter(x=>x&&!x.placeholder&&visible(x));
  }
  window.reviewLearnScope=scopeItems;
+ // Study stats groups lectures the same way Learn does.
+ window.reviewSubjectOf=x=>{try{return subjectOf(x)}catch{return null}};
+ window.reviewSubjectOrder=ORDER;
+ window.reviewLearnItems=()=>items();window.reviewLearnCourses=()=>courses();window.reviewLearnCourse=()=>currentCourse();
  window.reviewLearnMode=()=>mode;
  // The course-level list of subjects, shared by Home and the Learn tab.
  function browser(where){
