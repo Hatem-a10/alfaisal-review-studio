@@ -13,7 +13,7 @@ await import("./mobile-dock.js?v=1498");
 await import("./studio-navigation.js?v=1504");
 await import("./sidebar-resize.js?v=1");
 await import("./doc-panel.js?v=6");
-await import("./learn-nest.js?v=11");
+await import("./learn-nest.js?v=12");
 await import("./question-flow.js?v=6");
 await import("./spaced-review.mjs?v=6");
 let solver,solverRetries=0;
@@ -72,7 +72,7 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
-await import('./phase2-runtime.mjs?v=1500');
+await import('./phase2-runtime.mjs?v=1501');
 
 await import("./phase3-runtime.mjs?v=2");
 await import("./course-workspace.mjs");

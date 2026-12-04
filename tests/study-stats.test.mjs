@@ -49,3 +49,12 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  try{const html=m.statsView();assert.match(html,/Nothing recorded yet/);assert.doesNotMatch(html,/class="ss-bars"|class="ss-donut"/)}
  finally{globalThis.state=saved;options=o}
 });
+
+test('Home gets the same activity calendar, and Study stats keeps it',()=>{
+ const home=m.homeCalendar();
+ assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/data-ss-open-stats/);
+ assert.match(home,/<b>[\d,]+<\/b> questions this week/);assert.doesNotMatch(home,/undefined|NaN/);
+ assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
+ const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
+ assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(\)/);
+});
