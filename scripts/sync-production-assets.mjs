@@ -11,7 +11,7 @@
 // It only ever writes site-assets/data/<sha> and site-assets/verified/<sha>. It never deletes.
 import {createHash,createHmac} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {expectedAssets,storedObjects} from './check-production-assets.mjs';
+import {expectedAssets,isDeferredAsset,storedObjects} from './check-production-assets.mjs';
 
 const sha256=data=>createHash('sha256').update(data).digest('hex');
 const hmac=(key,text)=>createHmac('sha256',key).update(text).digest();
@@ -58,10 +58,12 @@ async function main(){
  const credentials={accessKeyId:process.env.R2_SYNC_ACCESS_KEY_ID,secretAccessKey:process.env.R2_SYNC_SECRET_ACCESS_KEY};
  if(!bucket||!from||!account||!token){console.error('Need --bucket, --from, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.');process.exitCode=2;return}
  if(bucket===from){console.error('Source and destination buckets must differ.');process.exitCode=2;return}
- const expected=expectedAssets();
+ const allExpected=expectedAssets();
+ const deferred=allExpected.filter(isDeferredAsset),expected=allExpected.filter(a=>!isDeferredAsset(a));
  const [production,source]=await Promise.all([storedObjects(account,bucket,token),storedObjects(account,from,token)]);
  const plan=planSync(expected,production,source);
- console.log(`Expected ${expected.length} private assets; production is missing ${plan.missing.length}; ${plan.copyable.length} can be copied from ${from}.`);
+ console.log(`Expected ${allExpected.length} private assets; production is missing ${plan.missing.length}; ${plan.copyable.length} can be copied from ${from}; ${deferred.length} explicitly deferred.`);
+ for(const a of deferred)console.log('DEFERRED '+a.path+' (owner-confirmed unavailable)');
  for(const a of plan.unavailable)console.log('NOT IN STAGING '+a.path+' ('+a.size+' bytes, sha '+a.sha.slice(0,12)+')');
  if(!plan.missing.length)return;
  if(!credentials.accessKeyId||!credentials.secretAccessKey){
