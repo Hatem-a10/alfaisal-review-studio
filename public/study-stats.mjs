@@ -138,8 +138,8 @@ function dailyRows(g){
  const weeks=Math.min(52,Math.ceil((Date.parse(date)-Date.parse(first))/DAY/7)+1);
  return Array.from({length:weeks},(_,i)=>{const end=addDays(date,-(weeks-1-i)*7),from=addDays(end,-6);let v=0;for(let k=0;k<7;k++)v+=days[addDays(from,k)]?.practice||0;return {value:v,label:'Week of '+short(from),tick:short(from)}});
 }
-function heat(g){
- const {days,date,options}=g,weeks=26,end=addDays(date,6-new Date(date+'T12:00:00Z').getUTCDay()),start=addDays(end,-(weeks*7-1));
+function heat(g,weeks=26){
+ const {days,date,options}=g,end=addDays(date,6-new Date(date+'T12:00:00Z').getUTCDay()),start=addDays(end,-(weeks*7-1));
  const baseline=options.dailyBaselines||{};
  const cell=d=>{
   if(d>date)return '<i class="ss-day" data-future="1"></i>';
@@ -239,7 +239,7 @@ function homeDays(){
 }
 // Home shows the calendar and its legend only (owner, 2026-12-04); a day opens it in Study stats.
 export function homeCalendar(){
- return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(homeDays())+'</div></section>';
+ return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(homeDays(),52)+'</div></section>';
 }
 
 // ---- Events (installed once) ----
