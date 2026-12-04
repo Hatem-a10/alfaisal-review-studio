@@ -1,6 +1,7 @@
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
+import {loadBookletPack} from './booklet-pack.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
 window.reviewMolCoreQuestions=molCoreQuestions;
@@ -29,22 +30,29 @@ function sourcesFor(x,kind){
 window.reviewLessonPracticeQuestions=(x,kind)=>kind==='__booklet'||kind==='__instructor'
  ?sourcesFor(x,kind).filter(ExamEngine.usable):undefined;
 
-function loadSource(x,kind){
+function loadSource(x,kind,quiet){
  const key=kind==='__booklet'?x.course:'instructor';
  if(requests.has(key))return;
  failed.delete(key);
  const load=kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
   if(!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'))throw Error('Instructor questions unavailable');
- }):(x.course==='CVP'?loadCvpBooklet():import('./phase2-practice.mjs?v=3').then(m=>m.loadActiveBooklet(x.course))).then(pack=>{
+ }):(x.course==='CVP'?loadCvpBooklet():loadBookletPack(x.course)).then(pack=>{
   if(!pack)throw Error('Booklet questions unavailable');
   packs.set(x.course,pack);
  });
- requests.set(key,load.catch(()=>failed.add(key)).finally(()=>{
+ // A warm-up that fails stays quiet: opening the set later simply tries again.
+ requests.set(key,load.catch(()=>{if(!quiet)failed.add(key)}).finally(()=>{
   requests.delete(key);
   if(view==='learning'&&learnTab==='quiz'&&conceptBatch?.concept===kind&&(kind==='__instructor'||DATA.items.find(item=>item.id===lessonId)?.course===x.course))render();
  }));
 }
 
+// Start loading a course's question packs ahead of time (learn-nest calls this near a question set).
+window.reviewWarmPracticeSources=(course,instructor)=>{
+ const x={course};
+ if(['REN','MOL','CVP'].includes(course)&&!packs.has(course)&&!failed.has(course))loadSource(x,'__booklet',true);
+ if(instructor&&course==='REN'&&!failed.has('instructor')&&!ORIGINAL_EXAMS.sets.some(set=>set.id==='ren-19-anzhelika-practice'))loadSource(x,'__instructor',true);
+};
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
  const x={course},waits=[];

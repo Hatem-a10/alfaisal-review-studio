@@ -520,8 +520,8 @@
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
    if(mode==='browse'){const c=currentCourse();return subject&&c?subjectPage(c,subject):browser('learn')}
-   if(mode==='lecture'&&lecture)return lecturePage(lecture);
-   if(mode==='nest'&&lecture&&nest)return nestPage(lecture,nest);
+   if(mode==='lecture'&&lecture){warmQuestions(itemById(lecture));return lecturePage(lecture)}
+   if(mode==='nest'&&lecture&&nest){warmQuestions(itemById(lecture));return nestPage(lecture,nest)}
    if(mode==='review'&&reviewScope)return reviewPage(reviewScope);
    if(mode==='ospe')return ospePage(course||currentCourse());
    if(mode==='practical'&&practical)return practicalPage(practical);
@@ -615,6 +615,25 @@
   return result;
  }
  function outermost(){if(render!==myRender&&render!==postRender){postInner=render;render=postRender}}
+ // Question packs (booklet, Anzhelika's) start loading while a student is a click or two away from a set:
+ // on a lecture or nest page, or when pointing at a lecture card or a Review tile. Each loads once per visit
+ // and stays in the browser cache, so opening the set itself is near instant (owner, 2026-12-04).
+ const warmed=new Set();
+ function warmQuestions(x,instructor){
+  const c=x?.course;if(!c||x.placeholder)return;
+  const anz=instructor||[x,...(x.parts||[])].some(hasAnzhelika),key=c+(anz?'+i':'');
+  if(warmed.has(key))return;
+  const conn=navigator.connection;if(navigator.onLine===false||conn?.saveData||/(^|-)2g$/.test(conn?.effectiveType||''))return;
+  warmed.add(key);
+  const go=()=>import('/learning-practice.mjs').then(()=>window.reviewWarmPracticeSources?.(c,anz)).catch(()=>warmed.delete(key));
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:600});else setTimeout(go,150);
+ }
+ const warmFrom=e=>{
+  const t=e.target?.closest?.('[data-ln-review],[data-ln-lecture]');if(!t)return;
+  if(t.dataset.lnReview){const items=scopeItems(t.dataset.lnReview)||[];if(items[0])warmQuestions(items[0],items.some(hasAnzhelika))}
+  else warmQuestions(itemById(t.dataset.lnLecture));
+ };
+ document.addEventListener('pointerover',warmFrom,{passive:true});document.addEventListener('focusin',warmFrom);
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};

@@ -58,7 +58,11 @@ test('overlay assets are pinned privately and Booklet keeps feedback below the n
   assert.ok(row&&/^[a-f0-9]{64}$/.test(row.sha)&&row.size>0,path);
  }
  const s=readFileSync(new URL('../public/phase2-practice.mjs',import.meta.url),'utf8');
- assert.match(s,/reviewedBookletLoader\('MOL'\)/);assert.match(s,/reviewedBookletLoader\('REN'\)/);assert.doesNotMatch(s,/Answer and explanation reviewed by Review Studio|REVIEWED_LABEL/);
+ // Booklet, mocks, lecture Questions and spaced review share one reviewed loader (booklet-pack.mjs).
+ const shared=readFileSync(new URL('../public/booklet-pack.mjs',import.meta.url),'utf8');
+ assert.match(shared,/reviewedBookletLoader\('MOL'\)/);assert.match(shared,/reviewedBookletLoader\('REN'\)/);
+ assert.match(s,/loadBookletPack\('MOL'\)/);assert.match(s,/loadBookletPack\('REN'\)/);assert.doesNotMatch(s,/Answer and explanation reviewed by Review Studio|REVIEWED_LABEL/);
+ assert.match(readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8'),/loadBookletPack\(x\.course\)/);
  const markup=s.slice(s.indexOf('function bookMarkup'),s.indexOf('function repeatedSourceMarkup'));
  assert.match(markup,/data-report-placement/);
  assert.ok(markup.indexOf('class="answer-option')<markup.indexOf('id="p2prev"'));
