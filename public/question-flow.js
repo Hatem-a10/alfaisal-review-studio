@@ -1,6 +1,7 @@
 /* Question sets one at a time (owner, 2026-12-02).
    - One question is shown at a time, with Back / Next and a strip to jump to any question.
    - Keys: A–E or 1–5 answer, ← → move, Space goes on (owner, 2026-12-02).
+   - ↑ ↓ highlight an option without choosing it; Enter (or Space) chooses the highlighted option (owner, 2026-12-05).
    - "Show answers" at the top: right after each question (default) or at the end of the set.
      Right after each: the answer and explanation appear as soon as you choose; a correct answer moves on by itself,
      a wrong one waits so the explanation can be read. When every question is answered the set is recorded.
@@ -40,7 +41,7 @@
    +(b.review?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
- const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
+ const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>↑</kbd><kbd>↓</kbd> highlight</span><span><kbd class="qf-enter">Enter</kbd> choose</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
  function toggle(b){
   const locked=b.submitted;
   return '<div class="qf-reveal"><span class="qf-reveal-label" id="qfRevealLabel">Answers</span><span class="qf-switch" role="radiogroup" aria-labelledby="qfRevealLabel">'
@@ -93,10 +94,27 @@
   top?.querySelectorAll('.qf-seg').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
-  shrink(root);
+  shrink(root);paint(b,root);
   if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
- function go(n){const b=batch(),root=box();if(!b||!root)return;clear();show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
+ // ↑ ↓ highlight: b.qfHl={at,i} remembers the highlighted option of the current question across re-renders.
+ const radios=el=>[...el.querySelectorAll('.answer-option input[type=radio]')];
+ function paint(b,root){
+  const el=root.querySelector(':scope>.concept-question.qf-current');
+  root.querySelectorAll('.answer-option.qf-hl').forEach(o=>o.classList.remove('qf-hl'));
+  if(!el||b.qfHl?.at!==b.qfAt)return;
+  const input=radios(el)[b.qfHl.i];
+  if(!input||input.disabled){b.qfHl=null;return}
+  const label=input.closest('.answer-option');label.classList.add('qf-hl');label.scrollIntoView?.({block:'nearest'});
+ }
+ function highlight(b,root,el,step){
+  const list=radios(el),open=list.map((r,i)=>r.disabled?-1:i).filter(i=>i>=0);if(!open.length)return false;
+  let from=b.qfHl?.at===b.qfAt?b.qfHl.i:list.findIndex(r=>r.checked);
+  let pos=open.indexOf(from);
+  pos=pos<0?(step>0?0:open.length-1):(pos+step+open.length)%open.length;
+  b.qfHl={at:b.qfAt,i:open[pos]};paint(b,root);return true;
+ }
+ function go(n){const b=batch(),root=box();if(!b||!root)return;clear();b.qfHl=null;show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
  // In "at the end" mode, go to the next question still waiting for an answer.
  function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;return Math.min(b.questions.length-1,i+1)}
  function finish(){
@@ -145,6 +163,12 @@
    const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];
    if(input&&!input.disabled){e.preventDefault();input.click()}
    return;
+  }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(highlight(b,root,el,e.key==='ArrowDown'?1:-1))e.preventDefault();return}
+  if(e.key==='Enter'||e.key===' '){
+   const input=b.qfHl?.at===b.qfAt?radios(el)[b.qfHl.i]:null;
+   if(input&&!input.disabled&&!input.checked){e.preventDefault();b.qfHl=null;input.click();return}
+   if(e.key==='Enter')return;
   }
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go((b.qfAt||0)+1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();go((b.qfAt||0)-1)}

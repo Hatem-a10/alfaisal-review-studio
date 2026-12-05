@@ -51,3 +51,11 @@ test('recordings and transcripts agree on the renal physiology lecture taught in
   assert.deepEqual(captions.find(row=>row.videoId===id).lectureIds,[lecture]);
  }
 });
+
+test('Question sets: up/down arrows highlight an option and Enter or Space chooses it',()=>{
+ const js=read('public/question-flow.js');
+ assert.match(js,/e\.key==='ArrowDown'\|\|e\.key==='ArrowUp'/);
+ assert.match(js,/e\.key==='Enter'\|\|e\.key===' '/);
+ assert.match(js,/<kbd>↑<\/kbd><kbd>↓<\/kbd> highlight/);
+ assert.match(read('public/studio-shell.css'),/\.answer-option\.qf-hl\{/);
+});
