@@ -20,14 +20,14 @@ const AnatomyAtlas=(()=>{
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
   'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
   'renal-nephron':['Nephron & collecting duct','Renal histology','Follow filtrate from the glomerular capsule through the nephron into the collecting duct.','A5 A6','#457e78'],
-  'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine, ribs, psoas major and iliacus.','A1 A2 A3','#a05c71'],
+  'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine and ribs, then follow psoas major and iliacus across the pelvis to the femur.','A1 A2 A3','#a05c71'],
   'renal-lumbar-spine':['Lumbar vertebrae & landmarks','Skeletal anatomy','Compare lumbar levels and find the twelfth ribs and sacrum used to orient practical specimens.','A1 A2 A3','#947056'],
   'renal-lower-tract':['Bladder, prostate & urethra','Male pelvis','Trace the distal ureters to the bladder, then compare the prostate, urethra and rectum.','A3','#625f9e'],
   'renal-iliac-bed':['Iliac vessels & renal graft bed','Clinical anatomy','Trace the iliac branches and locate the iliac fossa on a native pelvis.','A1 A4','#596a9a'],
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.

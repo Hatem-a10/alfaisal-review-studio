@@ -33,3 +33,10 @@ test('tissue between the pyramids is named renal columns, with no "cut" wording'
  assert.ok(!Object.values(d['renal-kidney-section']).some(n=>/\bcut\b/i.test(n)));
  assert.doesNotMatch(atlas,/cut surface/i);
 });
+
+test('the posterior abdominal wall includes the bony pelvis and upper femora',()=>{
+ const wall=JSON.parse(read('public/anatomy-models/structures.json'))['renal-posterior-wall'];
+ for(const id of ['right-hip-bone','left-hip-bone','sacrum','right-femur','left-femur'])assert.ok(wall[id],id);
+ for(const id of ['right-kidney','right-psoas-major','left-iliacus','l5-vertebra','right-twelfth-rib'])assert.ok(wall[id],id);
+ assert.match(atlas,/'renal-posterior-wall':2\}/);
+});

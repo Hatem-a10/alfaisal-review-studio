@@ -39,7 +39,7 @@ function tissueOf(id){
   [/ligament|membrane|conus-elasticus|raphe|fascia|pleura/,'ligament'],
   [/sinus|ethmoid-cells|nasal-cavity/,'air'],
   [/nasopharynx/,'mucosa'],
-  [/(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
+  [/(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|femur|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
   [/muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
   [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column|medullary-background/,'cortex'],
   [/medullary/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
