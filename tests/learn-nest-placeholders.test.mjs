@@ -40,3 +40,14 @@ test('Question sets default to showing answers right after each question',()=>{
  assert.match(js,/localStorage\.getItem\(KEY\)==='end'/);
  assert.match(read('public/phase1-runtime.mjs'),/question-flow\.js/);
 });
+
+test('recordings and transcripts agree on the renal physiology lecture taught in each video',()=>{
+ const js=read('public/learn-nest.js'),start=js.indexOf(' const RECORDINGS='),end=js.indexOf(' function videosFor',start);
+ const videos=Function('return '+js.slice(start,end).replace(' const RECORDINGS=','').trim())();
+ const captions=JSON.parse(read('public/batch19-transcripts.json'));
+ for(const [lecture,id] of [['REN-P4','FbAQHwVZp8k'],['REN-P5','9GbjJP2BYno']]){
+  const recordedLectures=Object.keys(videos).filter(key=>videos[key].some(([videoId])=>videoId===id));
+  assert.deepEqual(recordedLectures,[lecture]);
+  assert.deepEqual(captions.find(row=>row.videoId===id).lectureIds,[lecture]);
+ }
+});
