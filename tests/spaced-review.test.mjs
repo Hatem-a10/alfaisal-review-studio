@@ -28,7 +28,7 @@ test('a first answer in a lecture set adds the question to review; review never 
  // Tiles count saved cards by their lecture, with no question packs to load.
  assert.match(sr,/const l=c\.l\|\|lectureOf\.get\(id\)/);
  assert.doesNotMatch(sr,/Counting questions/);
- assert.match(sr,/'__booklet','__instructor','__bitesized'/);
+ assert.match(sr,/'__booklet','__instructor','__pasttbl','__bitesized'/);
 });
 test('a review is not capped; every lesson is open to students',()=>{
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');

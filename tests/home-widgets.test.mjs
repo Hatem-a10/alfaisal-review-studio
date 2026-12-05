@@ -52,8 +52,9 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Presentation, Bite-sized lecture, Videos, Questions; Videos and Questions end with their bite-sized version',()=>{
- assert.match(nest,/const NEST_ORDER=\['slides','summary','videos','questions'\];/);
+test('lecture nests: Bite-sized lecture, Presentation, Videos, Questions; TBLs have no Presentation',()=>{
+ assert.match(nest,/const NEST_ORDER=\['summary','slides','videos','questions'\];/);
+ assert.match(nest,/const nestOrder=x=>isTbl\(x\)\?NEST_ORDER\.filter\(k=>k!=='slides'\):NEST_ORDER;/);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
@@ -72,7 +73,7 @@ test('lecture recordings from the batch channel are well-formed YouTube IDs on k
 });
 test('Anzhelika’s questions show only on REN physiology lectures and open her practice set',()=>{
  assert.match(nest,/const hasAnzhelika=x=>x\?\.course==='REN'&&\/\^REN-P\[1-8\]\$\/\.test\(x\.id\|\|''\);/);
- assert.match(nest,/const concept=k==='booklet'\?'__booklet':'__instructor';/);
+ assert.match(nest,/const concept=k==='booklet'\?'__booklet':k==='pasttbl'\?'__pasttbl':'__instructor';/);
  assert.match(nest,/cls\.toggle\('ln-booklet',view==='learning'&&mode==='reader'&&QUESTION_SETS\.includes\(readerNest\)\);/);
 });
 test('PowerPoint and Word files open in the document panel',()=>{

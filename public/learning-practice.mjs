@@ -2,20 +2,25 @@ import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
 import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pack.mjs';
+import {PAST_TBL,pastTblIds} from './renal-tbl-past.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
 // One lecture's questions, cut on the server (booklet-pack.mjs loadBookletSlice/loadInstructorSlice). A lecture's set
 // opens from its slice; once the whole bank has loaded (Booklet page, mocks, Review), the bank is used instead.
 const slices=new Map(),sliceQuestions=new Map();
 window.reviewMolCoreQuestions=molCoreQuestions;
-const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions'};
+const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions',__pasttbl:'Past TBL 2 questions'};
+// Kinds whose questions come from source files rather than the lesson itself.
+const SOURCE_KINDS=['__booklet','__instructor','__pasttbl'];
+// Earlier batches' TBL papers live in the REN assessments bank, like Anzhelika's questions.
+const pastTblReady=()=>ORIGINAL_EXAMS.sets.some(set=>/^ren-\d+-tbl-/.test(set.id));
 const physiology=x=>x.course==='REN'&&/^REN-P[1-8]$/.test(x.id);
 const INSTRUCTOR='ren-19-anzhelika-practice';
 const instructorBank=()=>ORIGINAL_EXAMS.sets.some(set=>set.id===INSTRUCTOR);
 const sliceName=(x,kind)=>(kind==='__booklet'?'booklet|':'instructor|')+x.id;
 // Lecture slices exist for the private MOL/REN booklets and Anzhelika's questions; CVP's booklet is a public file.
 const sliced=(x,kind)=>!!x.id&&(kind==='__instructor'?physiology(x):['REN','MOL'].includes(x.course));
-const sourceKey=(x,kind)=>sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
+const sourceKey=(x,kind)=>kind==='__pasttbl'?'assessments':sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
 function fromSlice(x,kind){
  const name=sliceName(x,kind),rows=slices.get(name);if(!rows)return null;
  if(!sliceQuestions.has(name))sliceQuestions.set(name,rows.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
@@ -32,6 +37,12 @@ function sourcesFor(x,kind){
   }
   return bookletQuestions.get(x.id);
  }
+ if(kind==='__pasttbl'){
+  if(!PAST_TBL[x.id]||!pastTblReady())return [];
+  const byId=new Map(ORIGINAL_EXAMS.questions.map(q=>[q.id,q])),label=PAST_TBL[x.id].label;
+  return pastTblIds(x.id).filter(r=>byId.has(r.id)).map(r=>{const q=byId.get(r.id),batch=(/^ren-(\d+)-/.exec(r.id)||[])[1];
+   return {...sourcePracticeQuestion(q,x.id,label+(batch?' · '+batch+'th batch':'')+' · '+r.title),objective:r.key}});
+ }
  if(kind==='__instructor'){
   if(!physiology(x))return [];
   const set=ORIGINAL_EXAMS.sets.find(item=>item.id===INSTRUCTOR);
@@ -42,15 +53,17 @@ function sourcesFor(x,kind){
  }
  return [];
 }
-const sourceReady=(x,kind)=>kind==='__booklet'?packs.has(x.course)||slices.has(sliceName(x,kind)):instructorBank()||slices.has(sliceName(x,kind));
-window.reviewLessonPracticeQuestions=(x,kind)=>kind==='__booklet'||kind==='__instructor'
+const sourceReady=(x,kind)=>kind==='__pasttbl'?pastTblReady():kind==='__booklet'?packs.has(x.course)||slices.has(sliceName(x,kind)):instructorBank()||slices.has(sliceName(x,kind));
+window.reviewLessonPracticeQuestions=(x,kind)=>SOURCE_KINDS.includes(kind)
  ?sourcesFor(x,kind).filter(ExamEngine.usable):undefined;
 
 function loadSource(x,kind,quiet){
  const key=sourceKey(x,kind);
  if(requests.has(key))return;
  failed.delete(key);
- const full=()=>kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
+ const full=()=>kind==='__pasttbl'?loadCourseAssessments('REN').then(()=>{
+  if(!pastTblReady())throw Error('Past TBL questions unavailable');
+ }):kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
   if(!instructorBank())throw Error('Instructor questions unavailable');
  }):(x.course==='CVP'?loadCvpBooklet():loadBookletPack(x.course)).then(pack=>{
   if(!pack)throw Error('Booklet questions unavailable');
@@ -62,7 +75,7 @@ function loadSource(x,kind,quiet){
  // A warm-up that fails stays quiet: opening the set later simply tries again.
  requests.set(key,load.catch(()=>{if(!quiet)failed.add(key)}).finally(()=>{
   requests.delete(key);
-  if(view==='learning'&&learnTab==='quiz'&&conceptBatch?.concept===kind&&(kind==='__instructor'||DATA.items.find(item=>item.id===lessonId)?.course===x.course))render();
+  if(view==='learning'&&learnTab==='quiz'&&conceptBatch?.concept===kind&&(kind==='__instructor'||kind==='__pasttbl'||DATA.items.find(item=>item.id===lessonId)?.course===x.course))render();
  }));
 }
 
@@ -104,7 +117,7 @@ export function markup(x,l,s){
  const shortCheck=hasMolCoreCheck(x.id);
  if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':'__all');
  let b=conceptBatch;
- const source=b.concept==='__booklet'||b.concept==='__instructor';
+ const source=SOURCE_KINDS.includes(b.concept);
  const key=source?sourceKey(x,b.concept):'';
  const ready=source&&sourceReady(x,b.concept);
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
@@ -114,7 +127,7 @@ export function markup(x,l,s){
   next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});
   conceptBatch=b=next;
  }
- const choices=[...(shortCheck?['__core']:[]),'__all','__booklet',...(physiology(x)?['__instructor']:[])];
+ const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);
