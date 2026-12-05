@@ -21,7 +21,35 @@ export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,loca
  let down=null,keyboardIndex=0,quizTarget=null;
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)return;const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(meshes.filter(m=>m.visible&&m.material.opacity>.2),false)[0];if(hit)onPick?.(hit.object.userData.structure)});
  renderer.domElement.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home','[',']','Enter'].includes(e.key))e.preventDefault();if(e.key==='Home')setView('anterior');else if(e.key==='+'||e.key==='-'){camera.position.sub(controls.target).multiplyScalar(e.key==='+'?.9:1.1).add(controls.target);controls.update()}else if(e.key.startsWith('Arrow')){const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=(e.key==='ArrowLeft'?-.16:e.key==='ArrowRight'?.16:0);s.phi=Math.max(.1,Math.min(Math.PI-.1,s.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0)));camera.position.copy(new THREE.Vector3().setFromSpherical(s).add(controls.target));controls.update()}else if(e.key==='['||e.key===']'){const candidates=meshes.filter(m=>m.visible);keyboardIndex=(keyboardIndex+(e.key===']'?1:-1)+candidates.length)%candidates.length;select(candidates[keyboardIndex]?.userData.structure)}else if(e.key==='Enter'){const chosen=meshes.find(m=>m.visible&&m.userData.structure===selected)||meshes.find(m=>m.visible);if(chosen)onPick?.(chosen.userData.structure)};render()});
- function select(id,highlightIds=[id]){selected=id;const highlighted=new Set(highlightIds);for(const mesh of meshes){const chosen=highlighted.has(mesh.userData.structure);mesh.material.emissive.set(chosen?0xffb21a:0x000000);mesh.material.emissiveIntensity=chosen?.7:0}render()}
+ // Highlighting (owner, 2026-12-05: highlighted parts did not stand out): the chosen structures keep their full colour,
+ // glow softly in it and get a gold outline; everything else is muted (greyed and darkened) so the choice reads at
+ // a glance from any angle. With nothing highlighted every structure shows its own colour again.
+ // Each outline has its own width uniform (set before the first draw, so the outline shows straight away).
+ function outlineMaterial(width){
+  const material=new THREE.MeshBasicMaterial({color:0xffc233,side:THREE.BackSide});material.userData.width=width;
+  material.onBeforeCompile=shader=>{shader.uniforms.outlineWidth=width;shader.vertexShader='uniform float outlineWidth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*outlineWidth;')};
+  material.customProgramCacheKey=()=>'review-outline';
+  return material;
+ }
+ function outlineFor(mesh){
+  if(!mesh.userData.outline){const o=new THREE.Mesh(mesh.geometry,outlineMaterial({value:0}));o.userData.isOutline=true;o.raycast=()=>{};o.renderOrder=-1;mesh.add(o);mesh.userData.outline=o}
+  // The outline is about 0.9% of the model's size, whatever the mesh's own scale.
+  const box=new THREE.Box3();for(const m of meshes)if(m.visible)box.expandByObject(m);const size=box.isEmpty()?1:box.getSize(new THREE.Vector3()).length();
+  const scale=mesh.getWorldScale(new THREE.Vector3()).x||1;mesh.userData.outline.material.userData.width.value=size*.009/scale;
+  return mesh.userData.outline;
+ }
+ const muted=new THREE.Color(0x5b606b);
+ function select(id,highlightIds=[id]){
+  selected=id;const highlighted=new Set(highlightIds.filter(Boolean)),any=meshes.some(m=>highlighted.has(m.userData.structure));
+  for(const mesh of meshes){
+   const chosen=any&&highlighted.has(mesh.userData.structure),base=mesh.userData.base||mesh.material.color;
+   mesh.material.color.copy(base);
+   if(any&&!chosen)mesh.material.color.lerp(muted,.9).multiplyScalar(.42);
+   mesh.material.emissive.copy(chosen?base:new THREE.Color(0));mesh.material.emissiveIntensity=chosen?.45:0;
+   if(chosen)outlineFor(mesh).visible=true;else if(mesh.userData.outline)mesh.userData.outline.visible=false;
+  }
+  render();
+ }
  function showAll(){for(const m of meshes)m.visible=!parts||parts.has(m.userData.structure);render()}
  function setParts(ids){parts=ids?new Set(ids):null;keyboardIndex=0;showAll()}
  function setOpacity(value){for(const m of meshes){const adjustable=modelLabel!=='heart'||/atrium|wall/.test(m.userData.structure),opacity=adjustable?value:1;m.material.transparent=opacity<1;m.material.opacity=opacity;m.material.depthWrite=opacity>=1}render()}
@@ -55,6 +83,7 @@ export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,loca
    // Every model, the heart included, gets the same extra vibrancy (owner, 2026-12-05): saturation is raised in
    // display space, so near-grey bone and cartilage stay calm while vessels, muscle and organs get richer.
    vivid(mesh.material.color);
+   mesh.userData.base=mesh.material.color.clone();
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
   for(const mesh of skipped)mesh.removeFromParent();

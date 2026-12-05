@@ -7,3 +7,12 @@ test('every 3D model, the heart included, gets the vibrancy boost; pale tissue k
  assert.match(src,/Math\.min\(1,Math\.max\(0,\(chroma-\.15\)\/\.25\)\)/);
  assert.match(src,/NeutralToneMapping/);
 });
+
+test('highlighting mutes everything else and outlines the chosen structures; no highlight restores colours',()=>{
+ assert.match(src,/mesh\.material\.color\.copy\(base\);/);
+ assert.match(src,/if\(any&&!chosen\)mesh\.material\.color\.lerp\(muted,\.9\)\.multiplyScalar\(\.42\);/);
+ assert.match(src,/if\(chosen\)outlineFor\(mesh\)\.visible=true;else if\(mesh\.userData\.outline\)mesh\.userData\.outline\.visible=false;/);
+ // The outline width is in place before the first draw (a lazily set uniform drew nothing).
+ assert.match(src,/outlineMaterial\(\{value:0\}\)/);assert.match(src,/material\.userData\.width\.value=size\*\.009\/scale/);
+ assert.match(src,/o\.raycast=\(\)=>\{\}/);// outlines never take clicks
+});
