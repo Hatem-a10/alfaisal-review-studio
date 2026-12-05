@@ -26,7 +26,7 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
   if(l){
    let topics=[];try{topics=practiceTopics(l).flatMap(t=>t.questions||[])}catch{}
    // '__bitesized' is reserved for the bite-sized questions the owner will add; it is picked up as soon as it exists.
-   const extra=['__booklet','__instructor','__bitesized'].flatMap(kind=>window.reviewLessonPracticeQuestions?.(x,kind)||[]);
+   const extra=['__booklet','__instructor','__pasttbl','__bitesized'].flatMap(kind=>window.reviewLessonPracticeQuestions?.(x,kind)||[]);
    list=[...extra,...topics].filter(q=>q?.id&&typeof ExamEngine!=='undefined'&&ExamEngine.usable(q));
   }
   for(const q of list)if(!lectureOf.has(q.id))lectureOf.set(q.id,x.id);
