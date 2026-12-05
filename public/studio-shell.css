@@ -634,11 +634,16 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-day[ar
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend{margin:6px 0 0}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend li:not(.ss-streak){display:none}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend .ss-streak{margin-left:0;color:#fff;font-size:11px}
-@container sshome (max-width:740px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+2){display:none}}
-@container sshome (max-width:640px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+4){display:none}}
-@container sshome (max-width:530px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+6){display:none}}
-@container sshome (max-width:420px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+8){display:none}}
-@container sshome (max-width:310px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+10){display:none}}
+/* ~53 px per month in the card: drop the oldest month at each step. */
+@container sshome (max-width:635px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+1){display:none}}
+@container sshome (max-width:582px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+2){display:none}}
+@container sshome (max-width:529px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+3){display:none}}
+@container sshome (max-width:476px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+4){display:none}}
+@container sshome (max-width:423px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+5){display:none}}
+@container sshome (max-width:370px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+6){display:none}}
+@container sshome (max-width:317px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+7){display:none}}
+@container sshome (max-width:264px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+8){display:none}}
+@container sshome (max-width:211px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+9){display:none}}
 /* Tuck the calendar against the card's bottom edge (owner, 2026-12-05: "more tightly and snuggly fit"). */
 html:root body:not(.xp-exam-active) #content .home-spotlight:has(.ss-in-hero){padding-bottom:12px!important}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat{padding-bottom:0}
@@ -646,3 +651,8 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-l
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend:not(:has(.ss-streak)){display:none}
 /* A month with a single week column (e.g. the first days of the current month) is left out of the card (owner, 2026-12-05). */
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-short{display:none!important}
+/* No weekday labels in the card (hovering a square names the day); the grid sits 12 px from the card's
+   left edge, matching the bottom (owner, 2026-12-05). */
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-days{display:none}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-22px}
+@media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-13px}}
