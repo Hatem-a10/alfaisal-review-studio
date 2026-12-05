@@ -10,7 +10,8 @@ test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s cla
  assert.match(home,/\$\{homeTomorrowClasses\(d,isToday\)\}/,'next-day preview is part of the schedule card');
  assert.match(nest,/const PLAN_PARTS='\.home-shortcuts,\.home-today-strip,\.home-content-grid';/);
  assert.match(nest,/kids\.filter\(n=>n\.matches\(PLAN_PARTS\)\)\.forEach\(n=>n\.remove\(\)\)/,'Home drops the widgets that moved');
- assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\);/,'Learn follows the feature cards');
+ assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\+activity\);/,'Learn follows the feature cards');
+ assert.match(nest,/spot\.insertAdjacentHTML\('beforeend',activity\.replace/,'the activity calendar sits in the Next assessment card');
 });
 test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=>{
  assert.match(nest,/myPlanner=planner=function\(\)\{/);
