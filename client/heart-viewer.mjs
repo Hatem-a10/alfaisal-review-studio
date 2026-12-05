@@ -41,7 +41,7 @@ function tissueOf(id){
   [/nasopharynx/,'mucosa'],
   [/(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
   [/muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
-  [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column/,'cortex'],
+  [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column|medullary-background/,'cortex'],
   [/medullary/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
   [/gallbladder/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
   [/liver/,'liver'],[/stomach/,'stomach'],[/spleen/,'spleen'],[/pancreas/,'pancreas'],

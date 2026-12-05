@@ -15,7 +15,7 @@ const AnatomyAtlas=(()=>{
   lungs:['Lungs & bronchopulmonary segments','Pulmonary','Isolate named segments and see how they surround the branching airway.','A16 A17 P16 P17 P23 P24','#4d6ca2'],
  };
  const renalModels={
-  'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the cut surface to trace the cortex, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
+  'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the section to trace the cortex, renal columns, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
   'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
@@ -68,6 +68,7 @@ const AnatomyAtlas=(()=>{
  layers['renal-iliac-bed']={Arteries:/artery/, Veins:/vein/, 'Pelvic landmarks':/hip-bone|sacrum|iliacus|bladder/};
  const notes={
   'renal-cortex':'The cortex lies beneath the capsule and extends inward as columns between pyramids.',
+  'medullary-background':'Renal columns are cortical tissue extending inward between the medullary pyramids toward the renal sinus.',
   'renal-pelvis':'The renal pelvis receives the major calyces and narrows to form the ureter.',
   'urinary-bladder':'The bladder lies behind the pubic symphysis and receives the two ureters.',
   prostate:'The proximal urethra passes through the prostate below the bladder.',
@@ -421,7 +422,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse]=await Promise.all([
-     fetch(root+'structures.json?v=7',{signal}),loadViewer(),
+     fetch(root+'structures.json?v=8',{signal}),loadViewer(),
      id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');

@@ -26,3 +26,10 @@ test('nothing is highlighted until a structure is chosen; it can be cleared',()=
  assert.match(lab,/let showHighlight=true,picked=false;/);
  assert.match(lab,/function clearSelection\(\) \{\n  picked=false;/);
 });
+
+test('tissue between the pyramids is named renal columns, with no "cut" wording',()=>{
+ const d=JSON.parse(read('public/anatomy-models/structures.json'));
+ assert.equal(d['renal-kidney-section']['medullary-background'],'Renal columns');
+ assert.ok(!Object.values(d['renal-kidney-section']).some(n=>/\bcut\b/i.test(n)));
+ assert.doesNotMatch(atlas,/cut surface/i);
+});
