@@ -208,19 +208,19 @@
   questions:{title:'Questions',icon:svg('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2zM9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 14.5h.01"/>')},
   lectureq:{title:'Lecture questions',icon:svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')},
   anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
-  slides:{title:'Lecture',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
+  slides:{title:'Presentation',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
   summary:{title:'Bite-sized lecture',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
  };
  NESTS.bvideos={title:'Bite-sized videos',icon:NESTS.videos.icon};
  NESTS.bquestions={title:'Bite-sized questions',icon:NESTS.questions.icon};
  // Practicals keep their own nest names.
  const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
- // Each lecture nest ends with its bite-sized counterpart (owner, 2026-12-05).
- const BITE={slides:'summary',videos:'bvideos',questions:'bquestions'};
- const BITE_PARENT={summary:'slides',bvideos:'videos',bquestions:'questions'};
- // Owner (2026-12-05): Lecture, then Videos, then Questions; each holds its bite-sized version at the bottom
- // (the bite-sized lecture is the former Lesson). The question sets sit together under Questions.
- const NEST_ORDER=['slides','videos','questions'];
+ // Videos and Questions end with their bite-sized counterparts (owner, 2026-12-05).
+ const BITE={videos:'bvideos',questions:'bquestions'};
+ const BITE_PARENT={bvideos:'videos',bquestions:'questions'};
+ // Owner (2026-12-05): Presentation (the lecturer's PowerPoints and transcripts only), then the bite-sized lecture
+ // (the former Lesson) as its own nest, then Videos and Questions, which keep their bite-sized versions at the bottom.
+ const NEST_ORDER=['slides','summary','videos','questions'];
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
  const QUESTION_SETS=['booklet','lectureq','anzhelika'];
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
@@ -349,7 +349,8 @@
   // the lecturer's PowerPoint opens the supplementary PDF, a converted histology deck opens its original .pptx.
   const supplementary=slides.find(r=>!main(r))?.url;
   slides=slides.map(r=>{
-   if(main(r))return supplementary?{...r,fallback:supplementary}:r;
+   // Until it is imported, the PowerPoint's only stand-in is the supplementary PDF itself, so say so plainly.
+   if(main(r))return supplementary?{...r,fallback:supplementary,fallbackNote:'The lecturer’s PowerPoint has not been uploaded yet, so this is the Supplementary doc (the Google Slides export) for now.'}:r;
    const id=(/\/([^/?#]+)\.pdf(?:[?#]|$)/i.exec(r.url)||[])[1],orig=id&&snap.lookup('ren123-'+id+'-original');
    const url=orig&&libraryDocumentURL(orig,1,snap.lookup);
    return url?{...r,fallback:url}:r;
@@ -360,14 +361,13 @@
   return '<div class="ln-subjects">'+v.map((r,i)=>'<a class="ln-subject ln-link" href="https://www.youtube.com/watch?v='+esc(r.id)+'" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'" data-doc-title="'+esc(name)+' · recording" data-doc-label="Video"><span class="ln-icon">'+NESTS.videos.icon+'</span><span class="ln-main"><strong>'+esc(r.title||'Recording'+(v.length>1?' '+(i+1):''))+'</strong><span class="ln-sub">Lecture recording · plays beside the page</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>').join('')+'</div>'
    +(v.some(r=>r.times.length)?'<div class="ln-time-links"><span>Moments the notes point to:</span>'+v.flatMap(r=>r.times.map(t=>'<a href="https://www.youtube.com/watch?v='+esc(r.id)+'&t='+t+'s" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'?start='+t+'&autoplay=1" data-doc-title="'+esc(name)+' · '+fmtTime(t)+'" data-doc-label="Video">▶ '+fmtTime(t)+'</a>')).join('')+'</div>':'');
  }
- const fileRow=(r,kindLabel)=>(kindLabel=r.kind||kindLabel,'<a class="ln-subject ln-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(r.file)+'" data-doc="'+esc(r.url)+'" data-doc-title="'+esc(r.label)+'" data-doc-label="'+esc(kindLabel)+'"'+(r.fallback?' data-doc-fallback="'+esc(r.fallback)+'"':'')+'><span class="ln-icon">'+(kindLabel==='Transcript'?NESTS.summary.icon:NESTS.slides.icon)+'</span><span class="ln-main"><strong>'+esc(r.label)+'</strong><span class="ln-sub">'+(kindLabel==='PowerPoint'?'PowerPoint · the lecturer’s slides':esc(kindLabel)+' · '+esc(((/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(r.url)||[])[1]||'file').toUpperCase()))+'</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>');
+ const fileRow=(r,kindLabel)=>(kindLabel=r.kind||kindLabel,'<a class="ln-subject ln-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(r.file)+'" data-doc="'+esc(r.url)+'" data-doc-title="'+esc(r.label)+'" data-doc-label="'+esc(kindLabel)+'"'+(r.fallback?' data-doc-fallback="'+esc(r.fallback)+'"':'')+(r.fallbackNote?' data-doc-fallback-note="'+esc(r.fallbackNote)+'"':'')+'><span class="ln-icon">'+(kindLabel==='Transcript'?NESTS.summary.icon:NESTS.slides.icon)+'</span><span class="ln-main"><strong>'+esc(r.label)+'</strong><span class="ln-sub">'+(kindLabel==='PowerPoint'?'PowerPoint · the lecturer’s slides':esc(kindLabel)+' · '+esc(((/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(r.url)||[])[1]||'file').toUpperCase()))+'</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>');
  const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.length||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),sl=slidesFor(x);
   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Each part’s booklet, lecture and Anzhelika’s questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
-  if(topics)sub.slides=(sl.slides.length||sl.transcripts.length?sub.slides+' · ':'')+'bite-sized lecture';
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
   return NEST_ORDER.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})).join('');
@@ -466,7 +466,7 @@
   const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
   const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div>'+bite()+'</section>';
-  // The nest's bite-sized counterpart, at the bottom of Lecture, Videos and Questions.
+  // The nest's bite-sized counterpart, at the bottom of Videos and Questions.
   function bite(){
    const b=BITE[kind];if(!b)return '';
    const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length}catch{return 0}})():0;
