@@ -745,40 +745,55 @@ def renal_nephron(_src=None):
     # Extraglomerular mesangial cells fill the angle between the arterioles.
     parts.append(('extraglomerular-mesangial-cells', *sphere(pole + [0, .03, 0], [.06, .035, .065], 10, 16), (.75, .78, .84)))
 
-    # Tubule: proximal convolutions near the corpuscle, then the loop of Henle dipping toward the medulla.
+    # Tubule segments in order (owner, 2026-12-05): proximal convoluted tubule, thick descending limb
+    # (proximal straight tubule), thin descending limb, thin ascending limb, thick ascending limb (ending at
+    # the macula densa), distal convoluted tubule, collecting (connecting) tubule, cortical collecting duct,
+    # then the medullary collecting duct. Cortex lies above y = cm, medulla below.
+    cm, bottom, x0, right = -.62, -2.15, C[0] + 1.06, C[0] + 1.35
     pct = catmull([urinary, urinary + [.08, -.18, .04], C + [.28, -.62, -.1], C + [.12, -.82, .08], C + [.42, -.9, -.06],
-                   C + [.62, -.68, .1], C + [.55, -.45, -.05], C + [.8, -.38, .06], C + [.98, -.55, 0], C + [1.05, -.85, 0]], 12)
-    parts.append(('proximal-tubule', *tube(pct, .075, 14), (.85, .54, .35)))
-    top, bottom, right = C[1] - .85, -1.45, C[0] + 1.35
-    desc = catmull([pct[-1], [C[0] + 1.06, top - .35, 0], [C[0] + 1.07, bottom + .25, 0], [C[0] + 1.17, bottom, 0]], 14)
-    asc = catmull([desc[-1], [right, bottom + .25, 0], [right + .02, top - .25, 0], [right - .05, C[1] - .6, .03]], 14)
-    parts.append(('descending-limb', *tube(desc, .05, 12), (.35, .65, .56)))
-    parts.append(('ascending-limb', *tube(asc, .06, 12), (.25, .5, .62)))
-
-    # Distal tubule climbs back to its own corpuscle and passes THROUGH the angle between the afferent and
-    # efferent arterioles, perpendicular to their plane (owner, 2026-12-05): it comes from behind, the
-    # macula densa sits in the angle touching both arterioles above the mesangial cells, and it leaves in front.
+                   C + [.62, -.68, .1], C + [.55, -.45, -.05], C + [.8, -.38, .06], C + [.98, -.55, 0], [x0, C[1] - .78, 0]], 12)
+    pst = catmull([pct[-1], [x0, C[1] - .95, 0], [x0, cm - .05, 0]], 12)
+    tdl = catmull([pst[-1], [x0 + .005, cm - .45, 0], [x0 + .01, bottom + .25, 0], [x0 + .11, bottom, 0]], 14)
+    tal_thin = catmull([tdl[-1], [right, bottom + .25, 0], [right + .005, cm - .42, 0]], 12)
     md_y, md_r = .11, .075
     md = np.array([pole + [0, md_y, zz] for zz in np.linspace(-.17, .17, 12)])
-    dct_in = catmull([asc[-1], [right + .12, C[1] - .15, .02], [right - .02, C[1] + .3, -.15], pole + [.6, .35, -.38],
-                      pole + [.12, .2, -.38], pole + [0, md_y, -.3], md[0]], 12)
-    dct_out = catmull([md[-1], pole + [0, md_y + .02, .3], pole + [-.08, .42, .38], pole + [.45, .62, .32],
-                       pole + [1.1, .58, .15], C + [1.9, 1.15, .05], C + [2.35, 1.05, 0]], 12)
-    parts.append(('distal-tubule', *merge(tube(dct_in, .066, 14), tube(dct_out, .066, 14)), (.56, .45, .72)))
-    # Macula densa: the tall, crowded cells of the distal tubule wall lying in the angle between the arterioles.
+    # The thick ascending limb climbs to its own corpuscle and passes THROUGH the angle between the afferent and
+    # efferent arterioles, perpendicular to their plane: it comes from behind and ends at the macula densa,
+    # which sits in the angle touching both arterioles above the extraglomerular mesangial cells.
+    tal = catmull([tal_thin[-1], [right + .01, cm + .15, 0], [right + .12, C[1] - .15, .02], [right - .02, C[1] + .3, -.15],
+                   pole + [.6, .35, -.38], pole + [.12, .2, -.38], pole + [0, md_y, -.3], md[0]], 12)
+    parts.append(('proximal-tubule', *tube(pct, .075, 14), (.85, .54, .35)))
+    parts.append(('thick-descending-limb', *tube(pst, .075, 14), (.94, .69, .44)))
+    parts.append(('descending-limb', *tube(tdl, .042, 12), (.35, .65, .56)))
+    parts.append(('thin-ascending-limb', *tube(tal_thin, .042, 12), (.6, .82, .76)))
+    parts.append(('ascending-limb', *tube(tal, .066, 14), (.25, .5, .62)))
     parts.append(('macula-densa', *tube(md, md_r, 16), (.21, .78, .91)))
-
-    # Collecting duct: receives the distal tubule (via the connecting segment) and descends through the medulla.
-    cd = catmull([C + [2.35, 1.05, 0], C + [2.45, .7, 0], C + [2.5, 0, 0], [C[0] + 2.52, bottom - .1, 0]], 14)
-    parts.append(('collecting-duct', *tube(cd, .085, 14), (.85, .71, .29)))
+    # Distal convoluted tubule: leaves the vascular pole in front and coils tightly in the cortex above the
+    # corpuscle, kept in front of the efferent arteriole.
+    dct = catmull([md[-1], pole + [0, md_y + .02, .3], pole + [-.1, .38, .36], pole + [.05, .62, .3], pole + [.28, .5, .26],
+                   pole + [.3, .26, .3], pole + [.5, .3, .26], pole + [.55, .58, .22], pole + [.72, .72, .26],
+                   pole + [.9, .55, .24], pole + [.82, .32, .26], pole + [1.02, .26, .2], pole + [1.15, .48, .2],
+                   pole + [1.3, .66, .16]], 12)
+    parts.append(('distal-tubule', *tube(dct, .066, 14), (.56, .45, .72)))
+    cd_top = C + [2.35, 1.05, 0]
+    cnt = catmull([dct[-1], pole + [1.5, .74, .1], pole + [1.8, .6, .04], cd_top], 12)
+    parts.append(('connecting-tubule', *tube(cnt, .07, 14), (.78, .49, .73)))
+    ccd = catmull([cd_top, C + [2.45, .7, 0], C + [2.5, 0, 0], [C[0] + 2.51, cm, 0]], 14)
+    mcd = catmull([ccd[-1], [C[0] + 2.52, (cm + bottom) / 2, 0], [C[0] + 2.53, bottom - .1, 0]], 14)
+    parts.append(('collecting-duct', *tube(ccd, .085, 14), (.85, .71, .29)))
+    parts.append(('medullary-collecting-duct', *tube(mcd, .1, 14), (.72, .57, .18)))
 
     labels = {'glomerular-capillaries': 'Glomerular capillaries', 'glomerular-capsule': 'Glomerular (Bowman’s) capsule',
               'afferent-arteriole': 'Afferent arteriole', 'efferent-arteriole': 'Efferent arteriole',
               'juxtaglomerular-cells': 'Juxtaglomerular (granular) cells', 'macula-densa': 'Macula densa',
               'extraglomerular-mesangial-cells': 'Extraglomerular mesangial cells',
-              'proximal-tubule': 'Proximal tubule', 'descending-limb': 'Descending limb of the loop of Henle',
-              'ascending-limb': 'Ascending limb of the loop of Henle', 'distal-tubule': 'Distal tubule',
-              'collecting-duct': 'Collecting duct'}
+              'proximal-tubule': 'Proximal convoluted tubule',
+              'thick-descending-limb': 'Thick descending limb (proximal straight tubule)',
+              'descending-limb': 'Thin descending limb of the loop of Henle',
+              'thin-ascending-limb': 'Thin ascending limb of the loop of Henle',
+              'ascending-limb': 'Thick ascending limb of the loop of Henle', 'distal-tubule': 'Distal convoluted tubule',
+              'connecting-tubule': 'Collecting (connecting) tubule', 'collecting-duct': 'Cortical collecting duct',
+              'medullary-collecting-duct': 'Medullary collecting duct'}
     write('renal-nephron', fit(parts), SCHEMATIC_CREDIT, labels, dict(yaw=0, pitch=0))
 
 
