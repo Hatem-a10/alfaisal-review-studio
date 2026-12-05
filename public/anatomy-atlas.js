@@ -279,7 +279,7 @@ const AnatomyAtlas=(()=>{
    get('atlasIsolate').disabled=!ready||!shown.length;
    paintHideButton(get('atlasHide'),hiddenParts,chosen,ready);
    get('atlasShowAll').disabled=!ready;
-   get('atlasClear').disabled=!ready||(!pinned.size&&!isolated);
+   get('atlasClear').disabled=!ready||(!pinned.size&&!isolated&&!current);
    get('atlasReset').disabled=!ready;
    get('atlasPins').textContent=pinned.size?'Selected: '+[...pinned].map(part=>labels[part]).join(', '):'';
    get('atlasDescription').hidden=!current;
@@ -454,7 +454,7 @@ const AnatomyAtlas=(()=>{
     }
     const instance=await module.mountHeart(get('atlasStage'),{
      signal,modelLabel:models[id][0],localModelURL:modelURL(asset),components,
-     visibleIds:visibleIds(),onPick:pick,onError:error,
+     visibleIds:visibleIds(),onPick:pick,onMiss:()=>{if(mode==='explore'&&current){current=null;update();}},nameOf:part=>mode==='explore'?labels[part]||'':'',onError:error,
      onReady(ids){if(orderedIds().some(key=>!ids.includes(key)))throw Error('The model is missing a listed structure.');status.hidden=true;ready=true;},
      onViewChange(value){get('atlasView').value=value;}
     });
@@ -462,10 +462,10 @@ const AnatomyAtlas=(()=>{
     viewer=instance;
     viewer?.setView(defaultView);
     for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=!ready;
-    current=visibleIds()[0];filter();update();
+    current=null;filter();update();
    }catch(e){error(e.message);}
   }
-  list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(part)pick(part);});
+  list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(!part)return;if(mode==='explore'&&part===current&&!pinned.size){current=null;update();return;}pick(part);});
   function filter(){
    const q=get('atlasSearch').value.trim().toLowerCase(), visible=new Set(visibleIds());
    for(const b of list.children)b.hidden=!visible.has(b.dataset.part)||!b.textContent.toLowerCase().includes(q);
@@ -479,7 +479,7 @@ const AnatomyAtlas=(()=>{
   function applyLayers(){
    const ids=visibleIds();
    for(const part of pinned)if(!ids.includes(part))pinned.delete(part);
-   if(!ids.includes(current))current=ids[0];
+   if(!ids.includes(current))current=null;
    isolated=false;filter();update();
   }
   get('atlasLayers').addEventListener('change',e=>{
@@ -512,7 +512,7 @@ const AnatomyAtlas=(()=>{
    if(pinned.has(current))pinned.delete(current);else pinned.add(current);
    update();
   });
-  get('atlasClear').addEventListener('click',()=>{pinned.clear();isolated=false;update();});
+  get('atlasClear').addEventListener('click',()=>{pinned.clear();isolated=false;current=null;update();});
   get('atlasOpacity').addEventListener('input',e=>viewer?.setOpacity(Number(e.target.value)));
   get('atlasReset').addEventListener('click',()=>{
    pinned.clear();hiddenParts.clear();isolated=false;get('atlasOpacity').value=1;
