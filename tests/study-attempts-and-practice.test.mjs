@@ -42,3 +42,18 @@ test('instructor questions follow their own verified lecture mappings and preser
  assert.equal(converted.preserveOptionOrder,true);
  assert.deepEqual(converted.reasons,['','']);
 });
+
+test('Renal booklet sections with older session numbers use the current lesson titles',()=>{
+ const match=(group,legacy,code)=>bookletMatchesLecture({group,sourceLocations:[{section:legacy}]},'REN-'+code);
+ const cases=[
+  ['P7: Urine Concentration and Dilution','P7',['P7','P8'],['P9']],
+  ['P8: Regulation of Volume and ion-Concentrations in ECF & ICF','P8',['P9'],['P7','P8','P10']],
+  ['P9; P10; P11: Acid and Base and Buffering; Acid/Base Buffering & Compensations I & II','P9',['P10','P11','P12'],['P8','P9','P13']],
+  ['P12: Bladder Structure and Micturition','P12',['P13'],['P12']],
+  ['A15: Medical Images in Renal Anatomy','A15',['A16'],['A15']],
+ ];
+ for(const [group,legacy,expected,excluded] of cases){
+  for(const code of expected)assert.ok(match(group,legacy,code),group+' should match '+code);
+  for(const code of excluded)assert.equal(match(group,legacy,code),false,group+' should not match '+code);
+ }
+});

@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from "node:fs";
 import {renalTeachingPack,renalLessons,validateRenalLessons} from '../public/renal-lessons.mjs';
 import {anatomyChecks} from '../public/renal-anatomy-checks.mjs';
 import {renalPhysiology} from '../public/renal-physiology.mjs';
@@ -95,6 +96,26 @@ test('Renal embryology uses a single slide source and has five cited checks per 
    const checks=questions.filter(q=>q.concept===topic.id);
    assert.equal(checks.length,5);
    assert.ok(checks.every(q=>q.references.every(r=>r.source===deck[0].id&&r.page>=1&&r.page<=64)));
+  }
+ }
+});
+
+test('all current Renal lesson topics show question-linked teaching and valid source pages',()=>{
+ const pack=renalTeachingPack();
+ const materialIds=JSON.parse(readFileSync(new URL('../public/renal-materials.json',import.meta.url),'utf8'));
+ const unitsByURL=new Map(materialIds.map(row=>['/api/site-assets/'+row.path,row.units]));
+ for(const [id,guide] of Object.entries(pack.guides)){
+  const lesson=pack.lessons.find(row=>row.id===id);
+  for(const section of guide.sections){
+   assert.ok(section.examples?.every(text=>text.length>90),section.id+' has explanatory examples');
+   assert.ok(section.examples?.length,section.id+' has question-linked teaching');
+   const fact=lesson.facts.find(row=>row.id===section.id);
+   assert.ok(section.examples.every(text=>fact.teach.includes(text)),section.id+' is searchable lesson teaching');
+   for(const ref of section.references){
+    const source=pack.sources.find(row=>row.id===ref.source);
+    const units=unitsByURL.get(source?.url);
+    if(units)assert.ok(ref.page>=1&&ref.page<=units,section.id+' ref '+ref.page);
+   }
   }
  }
 });

@@ -26,14 +26,28 @@ export function instructorLectureIds(question) {
  return codes.map(code=>'REN-'+code);
 }
 
+const renalBookletSections = [
+ [/urine concentration and dilution/i, ['P7','P8'], ['P7']],
+ [/regulation of volume and ion[- ]concentrations/i, ['P9'], ['P8']],
+ [/acid and base and buffering|acid\/base buffering & compensations/i, ['P10','P11','P12'], ['P9','P10','P11']],
+ [/bladder structure and micturition/i, ['P13'], ['P12']],
+ [/medical images in renal anatomy/i, ['A16'], ['A15']],
+];
+
 export function bookletMatchesLecture(question, lectureId) {
  if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
  const [course,code]=lectureId.split('-');
  if(course!=='MOL'&&course!=='REN')return false;
- const groups=[question.group,...(question.sourceLocations||[]).map(location=>location.section)];
+ const primaryTitle=String(question.group||'').trim();
+ const primarySection=course==='REN'?renalBookletSections.find(([pattern])=>pattern.test(primaryTitle)):null;
+ if(primarySection?.[1].includes(code))return true;
+ const locations=(question.sourceLocations||[]).map(location=>String(location.section||'').trim());
+ const groups=primarySection?locations.filter(title=>!primarySection[2].includes(title.toUpperCase())):[primaryTitle,...locations];
  return groups.some(group=>{
   const title=String(group||'').trim();
   if(course==='MOL')return title.match(/^MOL[ -](\d+)\b/i)?.[1]===code;
+  const section=renalBookletSections.find(([pattern])=>pattern.test(title));
+  if(section)return section[1].includes(code);
   // The older booklet numbers kidney anatomy and histology differently.
   if(/histological organization of the kidney|histology of the nephron|renal and nephron histology/i.test(title))return code==='A5'||code==='A6';
   if(/(?:anatomy of the kidney|kidney anatomy)\s+II\b/i.test(title)||/^A6$/i.test(title))return code==='A4';

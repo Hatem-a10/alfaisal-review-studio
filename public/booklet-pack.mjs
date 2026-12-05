@@ -28,7 +28,7 @@ export function loadBookletPack(course){
 const slices=new Map();
 function sliceRequest(kind,course,lecture,check){
  const key=kind+'|'+lecture;
- if(!slices.has(key))slices.set(key,fetch('/api/question-slice?kind='+kind+'&course='+encodeURIComponent(course)+'&lecture='+encodeURIComponent(lecture),{credentials:'same-origin'})
+ if(!slices.has(key))slices.set(key,fetch('/api/question-slice?kind='+kind+'&course='+encodeURIComponent(course)+'&lecture='+encodeURIComponent(lecture),{credentials:'same-origin',...(kind==='booklet'&&course==='REN'?{cache:'no-cache'}:{})})
   .then(response=>{if(!response.ok)throw Error('Lecture questions could not load ('+response.status+').');return response.json()})
   .then(check).catch(error=>{slices.delete(key);throw error}));
  return slices.get(key);
