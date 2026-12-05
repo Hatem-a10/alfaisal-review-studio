@@ -13,9 +13,9 @@ function vivid(color){const rgb=color.clone().convertLinearToSRGB(),chroma=Math.
 // Structures whose colour is the lesson (nephron segments, lung segments, the safe needle path) keep a distinct but
 // natural set of tones. Values are display colours; rough = surface roughness (higher is more matte).
 const TISSUE={
- artery:{c:0xb3342b,r:.55},vein:{c:0x2f5ea6,r:.55},pulmonaryArtery:{c:0x4a58a6,r:.55},nerve:{c:0xe9c641,r:.6},lymph:{c:0x8db54e,r:.6},
- bone:{c:0xe4d9c1,r:.88},cartilage:{c:0xbccfd6,r:.7},ligament:{c:0xd9d1bd,r:.8},muscle:{c:0x8c3a32,r:.8},
- heart:{c:0x8a3530,r:.72},kidney:{c:0x9a4435,r:.7},cortex:{c:0x9a4435,r:.75},medulla:{c:0x5c2422,r:.78},capsule:{c:0xddd0c0,r:.7},
+ artery:{c:0xdc1f2d,r:.55},vein:{c:0x2f5ea6,r:.55},pulmonaryArtery:{c:0x4a58a6,r:.55},nerve:{c:0xe9c641,r:.6},lymph:{c:0x8db54e,r:.6},
+ bone:{c:0xe4d9c1,r:.88},cartilage:{c:0xbccfd6,r:.7},ligament:{c:0xd9d1bd,r:.8},muscle:{c:0xb2382f,r:.8},
+ heart:{c:0x8a3530,r:.72},kidney:{c:0x7a4a33,r:.7},cortex:{c:0x7a4a33,r:.75},medulla:{c:0x553222,r:.78},capsule:{c:0xddd0c0,r:.7},
  collecting:{c:0xe6d4ae,r:.65},adrenal:{c:0xd6a13c,r:.75},bladder:{c:0xd39a85,r:.7},prostate:{c:0xc3876a,r:.75},
  seminal:{c:0xcfa27b,r:.75},rectum:{c:0xb06d61,r:.7},liver:{c:0x7a2f23,r:.65},gallbladder:{c:0x5f8c3c,r:.55},
  stomach:{c:0xd29486,r:.7},spleen:{c:0x6c2e48,r:.65},pancreas:{c:0xdcad74,r:.78},bowel:{c:0xd7a08b,r:.7},
