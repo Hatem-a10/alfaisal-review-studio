@@ -656,3 +656,16 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-days{display:none}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-22px}
 @media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-13px}}
+/* Three months of activity in the empty space on the right of the Next assessment card, instead of a
+   year across its foot (owner, 2026-12-05). Narrow cards wrap it under the text. */
+html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px;row-gap:16px;padding-bottom:31px!important}
+html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side>.home-spotlight-content{flex:1 1 240px;min-width:0}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home.ss-hero-side{container-type:normal;flex:0 1 auto;width:auto;margin:0!important;position:relative;z-index:1;--cell:10px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat{--cell:10px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side :is(.ss-week,.ss-mweeks){gap:2px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-weeks{gap:6px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month{grid-template-rows:14px auto}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month em{font-size:11px;line-height:14px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat-legend{margin-top:8px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat-legend .ss-streak{font-size:12px}
+@media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side{--cell:10px}html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat{--cell:10px}html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding-bottom:25px!important}}

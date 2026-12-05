@@ -140,6 +140,7 @@ function dailyRows(g){
 }
 const nextMonth=m=>{const [y,mo]=m.split('-').map(Number);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')};
 const lastOfMonth=m=>addDays(nextMonth(m)+'-01',-1);
+const prevMonth=m=>{const [y,mo]=m.split('-').map(Number);return mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0')};
 // Consecutive days with any activity, ending today (or yesterday, while today is still open).
 export function streakOf(days,date){
  const active=d=>{const a=days[d];return !!(a&&(a.practice||a.reviews||a.minutes))};
@@ -254,9 +255,19 @@ function homeDays(){
  return {options,date:today(),days};
 }
 // Home shows the calendar and its legend only (owner, 2026-12-04); a day opens it in Study stats.
-export function homeCalendar(){
+// Given a month count, only that many recent months are drawn (owner, 2026-12-05: three months beside Next
+// assessment); a current month with just one week so far is not counted, since the card leaves it out.
+export function homeCalendar(months){
  const g=homeDays();
- return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(g,52,streakOf(g.days,g.date))+'</div></section>';
+ let weeks=52;
+ if(months>0){
+  const end=addDays(g.date,6-new Date(g.date+'T12:00:00Z').getUTCDay()),first=g.date.slice(0,7)+'-01';
+  const stub=Math.floor((Date.parse(end+'T12:00:00Z')-Date.parse(addDays(first,-new Date(first+'T12:00:00Z').getUTCDay())+'T12:00:00Z'))/DAY/7)+1<2;
+  let m=g.date.slice(0,7);for(let i=stub?0:1;i<months;i++)m=prevMonth(m);
+  const sunday=addDays(m+'-01',-new Date(m+'-01T12:00:00Z').getUTCDay());
+  weeks=Math.round((Date.parse(end+'T12:00:00Z')-Date.parse(sunday+'T12:00:00Z')+DAY)/DAY/7);
+ }
+ return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(g,weeks,streakOf(g.days,g.date))+'</div></section>';
 }
 
 // ---- Events (installed once) ----
