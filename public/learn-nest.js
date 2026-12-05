@@ -183,6 +183,8 @@
  // A course with one subject (MOL) shows one crumb that opens its lecture list.
  const upCrumbs=x=>{const name=subjectOf(x);return subjects(x.course).length===1?[homeCrumb,{label:COURSE_TITLES[x.course]||x.course,attrs:subjectCrumb(x.course,name).attrs}]:[homeCrumb,courseCrumb(x.course),subjectCrumb(x.course,name)]};
  const questionsCrumb=x=>({label:'Questions',attrs:'data-ln-nest="questions" data-ln-lecture-id="'+esc(groupOf(x).id)+'"'});
+ const nestCrumb=(x,k)=>({label:NESTS[k].title,attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(groupOf(x).id)+'"'});
+ const parentCrumbs=(x,k)=>QUESTION_SETS.includes(k)?[questionsCrumb(x)]:BITE_PARENT[k]?[nestCrumb(x,BITE_PARENT[k])]:[];
  const lectureCrumb=x=>{const g=groupOf(x);return {label:g.code,attrs:'data-ln-lecture="'+esc(g.id)+'" title="'+esc(lectureTitle(g))+'"'}};
  function lectureCard(x,map){
   if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:x.pending?'Slides and recordings ready · notes being prepared':x.hasSlides?'Slides ready · notes not added yet':'Lecture content not added yet',cls:x.hasSlides?'':'ln-empty-nest'});
@@ -206,11 +208,19 @@
   questions:{title:'Questions',icon:svg('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2zM9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 14.5h.01"/>')},
   lectureq:{title:'Lecture questions',icon:svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')},
   anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
-  slides:{title:'PowerPoint',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
-  summary:{title:'Lesson',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
+  slides:{title:'Lecture',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
+  summary:{title:'Bite-sized lecture',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
  };
- // Owner (2026-12-02): Summary first; the question sets sit together under Questions; no bite-sized nest.
- const NEST_ORDER=['summary','questions','videos','slides'];
+ NESTS.bvideos={title:'Bite-sized videos',icon:NESTS.videos.icon};
+ NESTS.bquestions={title:'Bite-sized questions',icon:NESTS.questions.icon};
+ // Practicals keep their own nest names.
+ const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
+ // Each lecture nest ends with its bite-sized counterpart (owner, 2026-12-05).
+ const BITE={slides:'summary',videos:'bvideos',questions:'bquestions'};
+ const BITE_PARENT={summary:'slides',bvideos:'videos',bquestions:'questions'};
+ // Owner (2026-12-05): Lecture, then Videos, then Questions; each holds its bite-sized version at the bottom
+ // (the bite-sized lecture is the former Lesson). The question sets sit together under Questions.
+ const NEST_ORDER=['slides','videos','questions'];
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
  const QUESTION_SETS=['booklet','lectureq','anzhelika'];
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
@@ -357,9 +367,10 @@
   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Each part’s booklet, lecture and Anzhelika’s questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
+  if(topics)sub.slides=(sl.slides.length||sl.transcripts.length?sub.slides+' · ':'')+'bite-sized lecture';
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  return NEST_ORDER.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides))?'ln-empty-nest':''})).join('');
+  return NEST_ORDER.map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})).join('');
  }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
@@ -452,30 +463,40 @@
   const pages=kind==='summary'&&studyPageModule&&!x.placeholder&&!x.pending?lectureStudyPages(x):[];
   const activePart=pages[Math.max(0,activePage(x.id,pages.length))]?.item;
   const print=activePart&&guideFor(activePart.id)?'<span class="ln-step"><button type="button" data-print-lesson data-print-lecture="'+esc(activePart.id)+'" aria-label="Print study sheet">Print</button></span>':'';
-  const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...(QUESTION_SETS.includes(kind)?[questionsCrumb(x)]:[]),{label:NESTS[kind].title}],print);
+  const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
   const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
-  const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div></section>';
+  const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div>'+bite()+'</section>';
+  // The nest's bite-sized counterpart, at the bottom of Lecture, Videos and Questions.
+  function bite(){
+   const b=BITE[kind];if(!b)return '';
+   const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length}catch{return 0}})():0;
+   const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
+   const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
+   return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'})+'</div>';
+  }
+  if(kind==='bvideos')return head+empty('Bite-sized videos for this lecture haven’t been added yet.');
+  if(kind==='bquestions')return head+empty('Bite-sized questions for this lecture haven’t been added yet.');
   if(x.pending&&(kind==='questions'||kind==='summary'))return head+empty('The notes and questions for this lecture are still being prepared. Its slides and recordings are ready.');
   if(kind==='questions'&&x.parts){
    const sub={booklet:'Past-paper booklet questions for this part',lectureq:'Practice from this part’s teaching',anzhelika:'Dr Anzhelika’s practice questions for this part'};
-   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]})).join('')+'</div>').join('')+'</section>';
+   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]})).join('')+'</div>').join('')+bite()+'</section>';
   }
   if(kind==='questions'){
    const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':'The lecture’s own topic questions',anzhelika:'Dr Anzhelika’s practice questions for this lecture'};
-   return head+open+'<div class="ln-subjects">'+questionSets(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:x.placeholder?'ln-empty-nest':''})).join('')+'</div></section>';
+   return head+open+'<div class="ln-subjects">'+questionSets(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:x.placeholder?'ln-empty-nest':''})).join('')+'</div>'+bite()+'</section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
   if(kind==='lectureq')return head+empty('Questions for this lecture haven’t been added yet.');
   if(kind==='anzhelika')return head+empty('Anzhelika’s questions for this lecture haven’t been added yet.');
   if(kind==='videos'){
    const v=videosFor(x);if(!v.length)return head+empty('No videos have been added for this lecture yet.');
-   return head+open+videoList(v,lectureTitle(x))+'</section>';
+   return head+open+videoList(v,lectureTitle(x))+bite()+'</section>';
   }
   if(kind==='slides'){
    const sl=slidesFor(x);
-   if(!sl.ready)return head+open+'<div class="ln-panel"><p role="status">Loading lecture files…</p></div></section>';
+   if(!sl.ready)return head+open+'<div class="ln-panel"><p role="status">Loading lecture files…</p></div>'+bite()+'</section>';
    if(!sl.slides.length&&!sl.transcripts.length)return head+empty('No slides have been added for this lecture yet.');
-   return head+open+'<div class="ln-subjects">'+sl.slides.map(r=>fileRow(r,'Slides')).join('')+(sl.transcripts.length?'<h3 class="ln-block">Transcripts</h3>'+sl.transcripts.map(r=>fileRow(r,'Transcript')).join(''):'')+'</div></section>';
+   return head+open+'<div class="ln-subjects">'+sl.slides.map(r=>fileRow(r,'Slides')).join('')+(sl.transcripts.length?'<h3 class="ln-block">Transcripts</h3>'+sl.transcripts.map(r=>fileRow(r,'Transcript')).join(''):'')+'</div>'+bite()+'</section>';
   }
   if(kind==='summary'){
    if(!studyPagesReady())return head+empty(studyPageFailed?'Lesson pages could not load. Reload to try again.':'Loading lesson pages…');
@@ -528,7 +549,7 @@
   const count={booklet:q||null,videos:v.length||null,slides:files.length||null,summary:m.topics.length||null};
   const label={booklet:q===1?'question':'questions',videos:v.length===1?'video':'videos',slides:files.length===1?'file':'files',summary:m.topics.length===1?'topic':'topics'};
   return crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),{label:m.title}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(m.title,m.summary||'')
-   +'<div class="ln-subjects">'+PRACTICAL_ORDER.map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:n==='booklet'?NESTS.questions.icon:NESTS[n].icon,title:n==='booklet'?'Questions':NESTS[n].title,sub:sub[n],count:count[n],countLabel:label[n],cls:!count[n]?'ln-empty-nest':''})).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+PRACTICAL_ORDER.map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:n==='booklet'?NESTS.questions.icon:NESTS[n].icon,title:PRACTICAL_TITLES[n],sub:sub[n],count:count[n],countLabel:label[n],cls:!count[n]?'ln-empty-nest':''})).join('')+'</div></section>';
  }
  function labTopic(t,i){
   let fig='';try{fig=t.figure&&typeof guideFigure==='function'?guideFigure(t.figure,t.title):''}catch{fig=''}
@@ -537,8 +558,8 @@
  }
  function pnestPage(id,kind){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
-  const k=labSubject(m),head=crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),practicalCrumb(m),{label:NESTS[kind].title}]);
-  const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(NESTS[kind].title,m.title);
+  const k=labSubject(m),head=crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),practicalCrumb(m),{label:PRACTICAL_TITLES[kind]||NESTS[kind].title}]);
+  const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(PRACTICAL_TITLES[kind]||NESTS[kind].title,m.title);
   const empty=t=>open+'<div class="ln-panel ln-empty-state"><span class="ln-icon">'+NESTS[kind].icon+'</span><p>'+esc(t)+'</p></div></section>';
   if(kind==='videos'){const v=videosFor(null,m);return v.length?head+open+videoList(v,m.title)+'</section>':head+empty('No videos have been added for this practical yet.')}
   if(kind==='slides'){const f=labFiles(m);return f.length?head+open+'<div class="ln-subjects">'+f.map(r=>fileRow(r,'Lab handout')).join('')+'</div></section>':head+empty('No slides have been added for this practical yet.')}
@@ -570,7 +591,7 @@
  function readerCrumbs(){
   const x=itemById(lessonId);if(!x)return '';
   const parts=[...upCrumbs(x),lectureCrumb(x)];
-  if(QUESTION_SETS.includes(readerNest))parts.push(questionsCrumb(x));
+  if(readerNest)parts.push(...parentCrumbs(x,readerNest));
   if(readerNest&&NESTS[readerNest])parts.push({label:NESTS[readerNest].title});
   return crumbs(parts).replace('class="ln-crumbs"','class="ln-crumbs ln-reader-crumbs"');
  }
