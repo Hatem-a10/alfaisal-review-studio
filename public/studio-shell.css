@@ -639,3 +639,10 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-l
 @container sshome (max-width:530px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+6){display:none}}
 @container sshome (max-width:420px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+8){display:none}}
 @container sshome (max-width:310px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+10){display:none}}
+/* Tuck the calendar against the card's bottom edge (owner, 2026-12-05: "more tightly and snuggly fit"). */
+html:root body:not(.xp-exam-active) #content .home-spotlight:has(.ss-in-hero){padding-bottom:12px!important}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat{padding-bottom:0}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend{margin:4px 0 0;line-height:1}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend:not(:has(.ss-streak)){display:none}
+/* A month with a single week column (e.g. the first days of the current month) is left out of the card (owner, 2026-12-05). */
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-short{display:none!important}
