@@ -46,11 +46,12 @@ function suppliedLectureForFile(name) {
 function libraryMaterials(item, lesson, sources) {
  const refs = lesson?.references || [];
  const coverage = lesson?.coverage;
- const selections = {slides: [], transcript: []};
+ const selections = {slides: [], transcript: [], handouts: []};
  for (const source of sources) {
   const id = source.id;
   if (/not verified lecturer transcript/i.test(source.kind || '')) continue;
-  const category = /transcri|\btranscript\b/i.test(source.kind || '') || /^cvp-t-|^cvp-transcript$/.test(id) ? 'transcript'
+  const category = source.kind === 'TBL objectives' || source.course === 'REN' && ['lab','overview'].includes(source.kind) ? 'handouts'
+   : /transcri|\btranscript\b/i.test(source.kind || '') || /^cvp-t-|^cvp-transcript$/.test(id) ? 'transcript'
    : /slide|(?:supplied|original) lecture$/i.test(source.kind || '') && !/notes|quiz|syllabus/i.test(source.kind || '') || /^cvp-w3-/.test(id) ? 'slides'
    : source.lectureId === item.id ? (/transcri|transcript|^A7\. Blood Vessel Histology\.pdf$|^P10\. Heart sounds\.pdf$|^A10\. Lecture 3 Microcirculation Histology|^A15\. Intercostal Space, Diaphragm - Dr\. Olena - by Merehan Soliman/i.test(source.name) ? 'transcript' : /slides|presentation|\.pptx?$/i.test(source.name) || suppliedLectureForFile(source.name) === item.id ? 'slides' : null) : null;
   if (!category || (source.lectureIds?.length && !source.lectureIds.includes(item.id))) continue;
@@ -159,33 +160,39 @@ function searchRenalDocuments() {
   esc(source.displayName||source.name)+' ↗</a></li>').join('')+'</ul>';
 }
 
+const renalDocumentSessions = [
+ {id:'REN-A9',title:'Microscopic anatomy · Lower urinary tract histology'},
+ {id:'REN-TBL2',title:'Renal Team-Based Learning 2'},
+];
+
 function libraryLectureLists() {
  const scope=globalThis.reviewCourseScope;
  const snapshot=libraryLookup(scope),sources=libraryDocuments(snapshot);
- const candidates=libraryLectureCandidates(sources,DATA.items),covered=new Set();
+ const items=scope==='REN'?DATA.items.concat(renalDocumentSessions.filter(session=>!DATA.items.some(item=>item.id===session.id))):DATA.items;
+ const candidates=libraryLectureCandidates(sources,items),covered=new Set();
  const disciplines=[
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],
-  ['MOL-','Molecular Medicine','molecular'],['REN-A','Anatomy & Histology','anatomy'],['REN-P','Physiology','physiology']
+  ['MOL-','Molecular Medicine','molecular'],['REN-A','Anatomy & Histology','anatomy'],['REN-P','Physiology','physiology'],['REN-TBL','Team-Based Learning','team-based-learning']
  ];
  const groups=disciplines.filter(([prefix])=>scope?prefix.startsWith(scope+'-'):!prefix.startsWith('REN-')&&(!prefix.startsWith('CVP-')||!globalThis.reviewCvpArchived?.()));
  const lectureGroups=groups.map(([prefix,label,discipline])=>{
-  const rows=DATA.items.filter(item=>item.id.startsWith(prefix)).sort((a,b)=>Number(a.id.slice(prefix.length))-Number(b.id.slice(prefix.length)));
-  const links=(list,label)=>{
+  const rows=items.filter(item=>item.id.startsWith(prefix)).sort((a,b)=>Number(a.id.slice(prefix.length))-Number(b.id.slice(prefix.length)));
+  const links=(list,label,showDocumentTitle=false)=>{
    if(!list.length)return '';
    const link=({source,page},caption)=>{
     covered.add(source.id);
     return `<a class="material-action" href="${esc(libraryDocumentURL(source,page,snapshot.lookup))}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)} ↗</a>`;
    };
-   return '<div>'+link(list[0],label)+(list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
+   return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
   };
   const lectures=rows.map(item=>{
    const documents=libraryMaterials(item,lessonById(item.id),candidates.get(item.id)||[]);
-   if(!documents.slides.length&&!documents.transcript.length)return '';
-   return `<li><span class="document-lecture-code">${esc(item.id.replace('-',' '))}</span><strong>${esc(title(item))}</strong>
-    <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}</div></li>`;
+   if(!documents.slides.length&&!documents.transcript.length&&!documents.handouts.length)return '';
+   return `<li><span class="document-lecture-code">${esc(item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
+    <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${links(documents.handouts,'Handouts',true)}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return '';
-  return `<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} lectures</span></div><ol>${lectures.join('')}</ol></section>`;
+  return `<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`;
  }).join('');
 
  const links={batch:[],course:[],external:[]};

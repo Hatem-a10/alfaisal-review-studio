@@ -11,6 +11,11 @@ function generated(path){
 }
 const validPath=value=>typeof value==='string'&&value.length>0&&value.length<=512&&value.split('/').every(part=>part!==''&&part!=='.'&&part!=='..'&&!/[\\%?#\x00-\x1f\x7f]/.test(part));
 const validId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9_.:-]{0,179}$/i.test(value);
+const renalSessionCodes=new Set([
+ ...courses.REN.lectureCodes,
+ ...json('public/group-timetables.json').events.filter(event=>event.course==='REN')
+  .map(event=>event.title?.replace(/\s+/g,'')).filter(code=>/^(?:[AP]|TBL)\d+$/.test(code)),
+]);
 const validMime=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*(?:; charset=utf-8)?$/i.test(value);
 function validate(rows,{label,key,typed=false,renal=false}){
  assert.ok(Array.isArray(rows)&&rows.length>0,label+' must contain assets');
@@ -30,7 +35,7 @@ function validate(rows,{label,key,typed=false,renal=false}){
    assert.ok(validId(row.id)&&typeof row.title==='string'&&row.title.trim(),label+' invalid material metadata: '+id);
    assert.ok(['overview','lecture','lab','booklet'].includes(row.kind),label+' invalid kind: '+id);
    assert.ok(Number.isSafeInteger(row.units)&&row.units>0,label+' invalid units: '+id);
-   assert.ok(Array.isArray(row.sessions)&&row.sessions.every(code=>courses.REN.lectureCodes.includes(code))&&new Set(row.sessions).size===row.sessions.length,label+' invalid sessions: '+id);
+   assert.ok(Array.isArray(row.sessions)&&row.sessions.every(code=>renalSessionCodes.has(code))&&new Set(row.sessions).size===row.sessions.length,label+' invalid sessions: '+id);
   }
  }
  return rows;
