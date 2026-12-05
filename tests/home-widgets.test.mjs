@@ -52,12 +52,12 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Lecture, Videos, Questions, each ending with its bite-sized version',()=>{
- assert.match(nest,/const NEST_ORDER=\['slides','videos','questions'\];/);
+test('lecture nests: Presentation, Bite-sized lecture, Videos, Questions; Videos and Questions end with their bite-sized version',()=>{
+ assert.match(nest,/const NEST_ORDER=\['slides','summary','videos','questions'\];/);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
- assert.match(nest,/slides:\{title:'Lecture',/);
+ assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
- assert.match(nest,/const BITE=\{slides:'summary',videos:'bvideos',questions:'bquestions'\};/);
+ assert.match(nest,/const BITE=\{videos:'bvideos',questions:'bquestions'\};/);
  assert.match(nest,/NESTS\.bvideos=\{title:'Bite-sized videos'/);
  assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
  // Practicals keep their own names.
