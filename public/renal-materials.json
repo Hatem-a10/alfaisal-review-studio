@@ -375,10 +375,8 @@
   {
     "id": "tbl2-objectives",
     "title": "Renal TBL 2 · Block objectives",
-    "kind": "lecture",
-    "sessions": [
-      "TBL2"
-    ],
+    "kind": "overview",
+    "sessions": [],
     "units": 1,
     "path": "materials/ren123/tbl2-objectives.docx",
     "size": 309314,
