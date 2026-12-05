@@ -10,7 +10,8 @@ test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s cla
  assert.match(home,/\$\{homeTomorrowClasses\(d,isToday\)\}/,'next-day preview is part of the schedule card');
  assert.match(nest,/const PLAN_PARTS='\.home-shortcuts,\.home-today-strip,\.home-content-grid';/);
  assert.match(nest,/kids\.filter\(n=>n\.matches\(PLAN_PARTS\)\)\.forEach\(n=>n\.remove\(\)\)/,'Home drops the widgets that moved');
- assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\);/,'Learn follows the feature cards');
+ assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\+activity\);/,'Learn follows the feature cards');
+ assert.match(nest,/spot\.insertAdjacentHTML\('beforeend',activity\.replace/,'the activity calendar sits in the Next assessment card');
 });
 test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=>{
  assert.match(nest,/myPlanner=planner=function\(\)\{/);
@@ -51,10 +52,16 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Lesson first, Questions groups the question sets, no bite-sized nest',()=>{
- assert.match(nest,/const NEST_ORDER=\['summary','questions','videos','slides'\];/);
+test('lecture nests: Lecture, Videos, Questions, each ending with its bite-sized version',()=>{
+ assert.match(nest,/const NEST_ORDER=\['slides','videos','questions'\];/);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
- assert.doesNotMatch(nest,/bites|Bite-sized/);
+ assert.match(nest,/slides:\{title:'Lecture',/);
+ assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
+ assert.match(nest,/const BITE=\{slides:'summary',videos:'bvideos',questions:'bquestions'\};/);
+ assert.match(nest,/NESTS\.bvideos=\{title:'Bite-sized videos'/);
+ assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
+ // Practicals keep their own names.
+ assert.match(nest,/const PRACTICAL_TITLES=\{summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'\};/);
 });
 test('lecture recordings from the batch channel are well-formed YouTube IDs on known lectures',()=>{
  const block=nest.match(/const RECORDINGS=\{([\s\S]*?)\n \};/)[1];

@@ -131,6 +131,8 @@ try{
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
+   // The bite-sized lecture (lesson pages) sits inside the Lecture nest (owner, 2026-12-05).
+   await page.locator('button[data-ln-nest="slides"]').click();
    await page.locator('button[data-ln-nest="summary"]').click();
    const outline=page.locator('.ln-study-outline button');
    await outline.first().waitFor();
