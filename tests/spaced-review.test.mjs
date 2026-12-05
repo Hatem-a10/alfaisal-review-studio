@@ -33,7 +33,7 @@ test('a first answer in a lecture set adds the question to review; review never 
 test('a review is not capped; every lesson is open to students',()=>{
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(sr,/SESSION|\.slice\(0,/);
- assert.match(readFileSync(new URL('../public/learning-ui.js',import.meta.url),'utf8'),/function reviewLessonVisible\(id\)\{return typeof id==='string'\}/);
+ assert.match(readFileSync(new URL('../public/learning-ui.js',import.meta.url),'utf8'),/function reviewLessonVisible\(id\)\{return typeof id==='string'&&globalThis\.reviewTimedLessonVisible\?\.\(id\)!==false\}/);
 });
 test('every subject and lecture card in Learn has a Review button, kept in the synced study options',()=>{
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8'),sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
