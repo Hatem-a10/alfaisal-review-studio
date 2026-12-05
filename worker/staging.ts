@@ -9,7 +9,7 @@ import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,contro
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
 import {assetFor,serveAsset,integrityAssets,dataKey} from '../lib/site-assets';
-import {createSliceService} from '../lib/question-slices.mjs';
+import {createSliceService,questionSliceEtag} from '../lib/question-slices.mjs';
 // Lets Admin → Storage compare the served course files with what R2 actually holds.
 (globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
 import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
@@ -224,7 +224,7 @@ async function questionSlice(request:Request,storage:ReturnType<typeof courseSto
  });
  const url=new URL(request.url),q={kind:url.searchParams.get('kind')||'',course:url.searchParams.get('course')||'',lecture:url.searchParams.get('lecture')||''};
  const print=service.fingerprint(q.kind==='instructor'?'instructor':'booklet',q.course);
- const etag=print?'"slice-1-'+q.kind+'-'+q.lecture+'-'+print+'"':null;
+ const etag=print?questionSliceEtag(q.kind,q.course,q.lecture,print):null;
  if(etag&&request.headers.get('if-none-match')===etag)return new Response(null,{status:304,headers:{'ETag':etag,'Cache-Control':'private, max-age=86400'}});
  try{
   const result=await service.slice(q);

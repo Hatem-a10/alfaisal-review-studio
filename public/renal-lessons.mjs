@@ -12,6 +12,7 @@ import {renalTranscriptReview} from './renal-transcript-review.mjs';
 import {renalLowerTractHistology} from './renal-lower-tract-histology.mjs';
 import {renalEmbryology} from './renal-embryology.mjs';
 import {renalSourceReview} from './renal-source-review.mjs';
+import {renalQuestionCoverage} from './renal-question-coverage.mjs';
 
 // Authored study aids. Page and slide numbers refer to the private REN 123 source decks.
 const renalAnatomy = [
@@ -236,5 +237,19 @@ export function renalTeachingPack(entries=renalLessons) {
   id:'ren123-tbl1-objectives',name:'Renal TBL 1 · Block objectives',kind:'TBL objectives',
   unit:'page',url:'/api/site-assets/materials/ren123/tbl1-objectives.docx',lectureIds:[renalTbl1Id],pages:[]
  });
+ for(const lesson of pack.lessons){
+  for(const section of pack.guides[lesson.id].sections){
+   const coverage=renalQuestionCoverage[section.id];
+   if(!coverage)continue;
+   const [pages,teaching]=coverage;
+   const source=section.references[0]?.source;
+   const existingPages=new Set(section.references.filter(ref=>ref.source===source).map(ref=>ref.page));
+   const added=pages.filter(page=>!existingPages.has(page)).map(page=>({source,page}));
+   section.references=[...section.references,...added];
+   section.examples=[...(section.examples||[]),...teaching];
+   const fact=lesson.facts.find(item=>item.id===section.id);
+   if(fact){fact.teach=[fact.teach,...teaching].filter(Boolean).join(' ');fact.references=section.references;}
+  }
+ }
  return pack;
 }
