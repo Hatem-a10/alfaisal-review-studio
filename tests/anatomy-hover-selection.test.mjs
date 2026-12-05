@@ -39,4 +39,5 @@ test('the posterior abdominal wall includes the bony pelvis and upper femora',()
  for(const id of ['right-hip-bone','left-hip-bone','sacrum','right-femur','left-femur'])assert.ok(wall[id],id);
  for(const id of ['right-kidney','right-psoas-major','left-iliacus','l5-vertebra','right-twelfth-rib'])assert.ok(wall[id],id);
  assert.match(atlas,/'renal-posterior-wall':2\}/);
+ assert.match(atlas,/'Pelvis & femur':\/hip-bone\|sacrum\|femur\//);
 });

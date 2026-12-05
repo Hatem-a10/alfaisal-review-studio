@@ -62,7 +62,7 @@ const AnatomyAtlas=(()=>{
   'Psoas, ribs & vertebrae':/psoas|rib|vertebra/, 'Great vessels':/aorta|vena-cava/, Diaphragm:/diaphragm/};
  layers['renal-nephron']={'Renal corpuscle':/^glomerular/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
- layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, Bones:/rib|vertebra/};
+ layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
  layers['renal-lower-tract']={'Urinary tract':/bladder|urethra|ureter/, 'Prostate & seminal vesicles':/prostate|seminal/, Rectum:/rectum/, 'Bony pelvis':/hip-bone|sacrum/};
  layers['renal-iliac-bed']={Arteries:/artery/, Veins:/vein/, 'Pelvic landmarks':/hip-bone|sacrum|iliacus|bladder/};
