@@ -113,7 +113,11 @@ const renalAnatomy = [
   ]},
 ];
 
-export const renalLessons=[...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalEmbryology,renalLowerTractHistology,...renalPhysiology,...renalReleasedLessons.slice(1)];
+const renalOrder=courses.REN.lectureCodes;
+export const renalLessons=[
+ ...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalEmbryology,
+ renalLowerTractHistology,...renalPhysiology,...renalReleasedLessons.slice(1),
+].sort((a,b)=>renalOrder.indexOf(a.code)-renalOrder.indexOf(b.code));
 const lessonChecks=(entry,topic)=>[...topic.checks,...(anatomyChecks[entry.code+'-'+topic.key]||[])];
 const bookletSource={
  id:'ren123-booklet-source',name:'REN 123 Past Paper Booklet.pdf',kind:'Past questions',

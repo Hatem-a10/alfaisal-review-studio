@@ -47,7 +47,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   assert.ok(source.size>0&&source.units>0);
  }
  const pack=renalTeachingPack();
- assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A11','REN-A12','REN-A13','REN-A15','REN-A8','REN-A10','REN-A14','REN-A9','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-TBL1']);
+ assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A8','REN-A9','REN-A10','REN-A11','REN-A12','REN-A13','REN-A14','REN-A15','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-TBL1']);
  assert.equal(new Set(pack.questions.map(q=>q.id)).size,pack.questions.length);
  for(const lesson of renalLessons){
   const asset=resources.find(item=>item.id===lesson.source),id='REN-'+lesson.code;
