@@ -158,7 +158,7 @@
     if(state.dead)return;console.error(err);
     // A deck whose file is not in storage yet opens its stored stand-in (supplementary PDF or original PowerPoint).
     const missing=err?.name==='MissingPDFException'||err?.status===404||/missing|404/i.test(String(err?.message||''));
-    if(missing&&doc.fallback&&doc.fallback!==doc.url){docs.delete(deckKey(doc.url));open({...doc,url:doc.fallback,external:doc.fallback,fallback:null,kind:undefined,note:'Showing the stored copy: this deck’s slide-viewer file has not been imported yet.'});return}
+    if(missing&&doc.fallback&&doc.fallback!==doc.url){docs.delete(deckKey(doc.url));open({...doc,url:doc.fallback,external:doc.fallback,fallback:null,fallbackNote:null,kind:undefined,note:doc.fallbackNote||'Showing the stored copy: this deck’s slide-viewer file has not been imported yet.'});return}
     box.innerHTML='<div class="doc-panel-empty"><p>'+(missing?'This deck’s file is not in the site’s storage yet.':'The slides could not be opened.')+'</p><button type="button" class="doc-panel-download" data-slides-retry>Try again</button></div>';
    }
   }
@@ -262,7 +262,7 @@
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();
-  open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload,fallback:a.dataset.docFallback});
+  open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload,fallback:a.dataset.docFallback,fallbackNote:a.dataset.docFallbackNote});
  });
  // Warm a deck as soon as the pointer or keyboard reaches its link, and the first deck when a list of slides appears.
  const warmFrom=e=>{const a=e.target.closest?.('a[data-doc]');if(a)warm(a.dataset.doc)};
