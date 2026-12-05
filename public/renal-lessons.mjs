@@ -123,7 +123,7 @@ export function validateRenalLessons(entries=renalLessons){
   seen.add(entry.code);
   if(!Array.isArray(entry.objectives)||!entry.objectives.length||!Array.isArray(entry.topics)||!entry.topics.length)throw Error('REN-'+entry.code+' has no objectives or teaching topics.');
   const concepts=entry.topics.flatMap(topic=>topic.concepts||renalConcepts[entry.code]?.filter(part=>part.key===topic.key)||[]);
-  if(concepts.length&&(!entry.objectives.every((_,index)=>concepts.some(part=>part.objective===index))||concepts.some(part=>!entry.objectives[part.objective]||!part.text||!part.pages?.length)))throw Error('Incomplete objective coverage: REN-'+entry.code);
+  if(concepts.length&&(!entry.objectives.every((_,index)=>concepts.some(part=>part.objective===index))||concepts.some(part=>!entry.objectives[part.objective]||!part.text||!(part.pages?.length||part.references?.length))))throw Error('Incomplete objective coverage: REN-'+entry.code);
   const keys=new Set();
   for(const section of entry.topics){
    if(!section.key||keys.has(section.key)||(!section.body?.length&&!section.concepts?.length)||!section.pages?.length||!section.pages.every(p=>Number.isInteger(p)&&p>0))throw Error('REN-'+entry.code+' has incomplete or duplicate topic '+String(section.key));
@@ -171,7 +171,7 @@ export function renalTeachingPack(entries=renalLessons) {
     const fromBooklet=original?null:choices[4], sourcePage=fromBooklet?.match(/-p(\d+)-/)?.[1];
     const order=pairs.map((_,n)=>(n+i+topic.key.length)%pairs.length), answer=order.indexOf(0);
     const questionConcept=topic.concepts?.[questionConcepts[entry.code]?.[i]];
-    const specificRefs=authored?.page?[cite(authored.page)]:questionConcept?questionConcept.pages.map(cite):references;
+    const specificRefs=authored?.references??(authored?.page?[cite(authored.page)]:questionConcept?questionConcept.pages.map(cite):references);
     const citations=sourcePage?[{source:bookletSource.id,page:Number(sourcePage)},...specificRefs]:specificRefs;
     questions.push({id:concept+'-check-'+(i+1),lectureIds:[id],
      kind:sourcePage?'Past paper · adapted from Renal Booklet':'Application check · authored from slides',
@@ -179,7 +179,7 @@ export function renalTeachingPack(entries=renalLessons) {
      difficulty:'medium',concept,...(questionConcept?{objectiveTitle:entry.objectives[questionConcept.objective]}:{}),question,...(authored?.figure?{image:renalAssetURL(authored.figure+'.jpg'),imageAlt:'Source figure for structure identification'}:{}),options:order.map(n=>pairs[n][0]),answer,explanation:pairs[0][1],reasons:order.map(n=>pairs[n][1]),references:citations});
    });
    const concepts=(topic.concepts||renalConcepts[entry.code]?.filter(part=>part.key===topic.key)||[]).map(part=>({
-    title:part.title,objective:entry.objectives[part.objective],text:part.text,references:part.pages.map(cite),
+    title:part.title,objective:entry.objectives[part.objective],text:part.text,references:part.references??part.pages.map(cite),
     figure:part.figure?{...cite(Number(part.figure.split('-').at(-1))),image:'/api/site-assets/materials/ren123/'+part.figure+'.jpg',caption:part.title}:null
    }));
    const scopeNote=entry.code==='A1'&&topic.key==='aorta'?{label:'Outside this Renal block',text:'The lecturer explicitly excluded the two small external iliac branches (inferior epigastric and deep circumflex iliac) from questioning in this block.',url:'https://www.youtube.com/watch?v=gQtrpQmK2Qc&t=1769s',time:'29:29'}:null;
