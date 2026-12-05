@@ -487,16 +487,6 @@
     "sha": "1c5305da1eaea27b2b6faaed1096dda4745c4c2fc69563fb510f5efa03c9e069"
   },
   {
-    "id": "renal-high-yield",
-    "title": "High-yield Renal review (Mehlman)",
-    "kind": "overview",
-    "sessions": [],
-    "units": 51,
-    "path": "materials/ren123/renal-high-yield.pdf",
-    "size": 1969296,
-    "sha": "71967f239a0075d078f7073c8c98b3a132b41b466e5d7392c5e8d0706c7490eb"
-  },
-  {
     "id": "kidney-functions-powerpoint",
     "title": "Kidney structure and functions · PowerPoint",
     "kind": "lecture",

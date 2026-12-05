@@ -11,12 +11,9 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 
-// The Mehlman high-yield PDF is not available yet, so release storage verification skips it
-// temporarily. Match both the stable path and exact source hash so a replacement file cannot
-// inherit this exception. Every other registered asset is required.
-export const DEFERRED_ASSETS=new Map([
- ['materials/ren123/renal-high-yield.pdf','71967f239a0075d078f7073c8c98b3a132b41b466e5d7392c5e8d0706c7490eb']
-]);
+// Assets release storage verification may skip temporarily, matched by path and exact hash
+// so a replacement file cannot inherit the exception. Empty: every registered asset is required.
+export const DEFERRED_ASSETS=new Map([]);
 export const isDeferredAsset=asset=>DEFERRED_ASSETS.get(asset.path)===asset.sha;
 const arg=name=>{const i=process.argv.indexOf(name);return i>0?process.argv[i+1]:undefined};
 
