@@ -11,7 +11,7 @@ test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s cla
  assert.match(nest,/const PLAN_PARTS='\.home-shortcuts,\.home-today-strip,\.home-content-grid';/);
  assert.match(nest,/kids\.filter\(n=>n\.matches\(PLAN_PARTS\)\)\.forEach\(n=>n\.remove\(\)\)/,'Home drops the widgets that moved');
  assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\+activity\);/,'Learn follows the feature cards');
- assert.match(nest,/spot\.insertAdjacentHTML\('beforeend',activity\.replace/,'the activity calendar sits in the Next assessment card');
+ assert.match(nest,/spot\.querySelector\('\.home-spotlight-content'\)\?\.insertAdjacentHTML\('afterend',activity\.replace\('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'\)\)/,'the activity calendar sits on the right of the Next assessment card');
 });
 test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=>{
  assert.match(nest,/myPlanner=planner=function\(\)\{/);

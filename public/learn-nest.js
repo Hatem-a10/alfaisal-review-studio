@@ -623,11 +623,12 @@
    // The date, group and summary header goes too (owner, 2026-12-02): Home opens on Next assessment.
    kids.filter(n=>n.matches('.home-top')).forEach(n=>n.remove());
    const grid=kids.find(n=>n.matches('.home-feature-grid'));
-   // The activity calendar from Study stats sits, small and tinted to match, at the foot of the
-   // Next assessment card (owner, 2026-12-05); without that card it stays below Learn.
-   let activity='';try{activity=window.reviewStudyStats?.home?.()||''}catch(error){console.warn('Home activity calendar',error)}
-   const spot=grid?.querySelector('.home-spotlight-content');
-   if(spot&&activity){spot.insertAdjacentHTML('beforeend',activity.replace('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero"'));activity=''}
+   // The activity calendar from Study stats sits, small and tinted to match, in the Next assessment card:
+   // the last three months, in the empty space on the card's right (owner, 2026-12-05); without that card
+   // it stays below Learn.
+   const spot=grid?.querySelector('.home-spotlight');
+   let activity='';try{activity=window.reviewStudyStats?.home?.(spot?3:0)||''}catch(error){console.warn('Home activity calendar',error)}
+   if(spot&&activity){spot.classList.add('has-ss-side');spot.querySelector('.home-spotlight-content')?.insertAdjacentHTML('afterend',activity.replace('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'));activity=''}
    if(grid)grid.insertAdjacentHTML('afterend',browser('home')+activity);
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
    return box.innerHTML+(grid?'':browser('home')+activity);
