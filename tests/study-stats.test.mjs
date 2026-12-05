@@ -59,3 +59,20 @@ test('Home gets the same activity calendar, and Study stats keeps it',()=>{
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
  assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(\)/);
 });
+
+test('the calendar draws each month as its own block and shows a streak from 3 days',async()=>{
+ const src=readFileSync(new URL('../public/study-stats.mjs',import.meta.url),'utf8');
+ assert.match(src,/class="ss-month" data-month="/);
+ assert.match(src,/streak>=3\?'<li class="ss-streak"/);
+ const css=readFileSync(new URL('../public/studio-shell.css',import.meta.url),'utf8');
+ assert.match(css,/\.ss-home \.ss-month:nth-child\(-n\+4\)\{display:none\}/);
+ // streakOf: consecutive active days ending today, or yesterday while today is still open.
+ const start=src.indexOf('export function streakOf('),end=src.indexOf('\n}',start)+2;
+ const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+ const streakOf=new Function('addDays',src.slice(start,end).replace('export ','')+';return streakOf')(addDays);
+ const days={'2026-12-01':{practice:1},'2026-12-02':{reviews:2},'2026-12-03':{minutes:5},'2026-12-04':{practice:3}};
+ assert.equal(streakOf(days,'2026-12-04'),4);
+ assert.equal(streakOf(days,'2026-12-05'),4);
+ assert.equal(streakOf(days,'2026-12-06'),0);
+ assert.equal(streakOf({...days,'2026-12-02':{practice:0}},'2026-12-04'),2);
+});
