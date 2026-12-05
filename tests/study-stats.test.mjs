@@ -57,7 +57,7 @@ test('Home gets the same activity calendar, and Study stats keeps it',()=>{
  assert.doesNotMatch(home,/<h2|<select|ss-daydetail|questions this week/);assert.doesNotMatch(home,/undefined|NaN/);
  assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
- assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?3:0\)/);
+ assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
  // In the Next assessment card: the last three months only (owner, 2026-12-05).
  const three=m.homeCalendar(3),months=[...three.matchAll(/class="ss-month" data-month="([\d-]+)"/g)].length;
  assert.ok(months>=3&&months<=4,'three full months, plus at most the current one: '+months);
