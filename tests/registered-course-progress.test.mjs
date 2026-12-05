@@ -1,3 +1,4 @@
+import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from '../public/renal-tbl2-lesson.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
@@ -36,7 +37,7 @@ test('managed workspaces delegate screen rendering to the common renderer',()=>{
   view:'dashboard',lessonId:'MOL-1',lessonCourse:'MOL',learnTab:'lesson',etLecture:'MOL-1',etScope:'MOL',
   etMockScope:'MOL',etAccurate:false,etExam:null,originalRun:null,esc:String,intro(){return '';},
   dates:item=>item.dates,archiveViews,renalViews:['dashboard',...archiveViews],workspaceRoute,courses,
-  renalTeachingPack,isCvpStudyItem:()=>false,
+  renalTeachingPack,renalTbl2EndsAt,renalTbl2Id,renalTbl2Open:()=>renalTbl2Open(renalTbl2EndsAt),isCvpStudyItem:()=>false,
  };
  const source=read('public/course-workspace.mjs').replace(/^import .*;$/gm,'');
  runInNewContext(source+'\n;globalThis.openCourse=open;',ctx);

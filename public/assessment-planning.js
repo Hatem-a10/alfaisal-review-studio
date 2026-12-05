@@ -20,6 +20,7 @@
   const assessmentDates=new Map(AssessmentPlan.catalog(DATA.events,DATA.items).filter(event=>event.course==='REN'&&event.kind==='tbl'&&!event.hubCustom).map(event=>[event.number,event.date]));
   const assessmentDay=assessmentClock().date;
   const tblRank=x=>{
+   if(x.id==='REN-TBL2'&&globalThis.reviewTimedLessonVisible?.(x.id)===true)return -2;
    const number=/^REN-TBL(\d+)$/.exec(x.id)?.[1];
    if(!number)return 0;
    return (assessmentDates.get(Number(number))||'9999-12-31')>=assessmentDay?-1:1;

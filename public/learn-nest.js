@@ -163,8 +163,13 @@
   const c=currentCourse();
   if(!c)return '<section class="ln-browser"><p class="muted">No lectures are available yet.</p></section>';
   const map=lookup(),list=subjects(c);
+  const tbl=c==='REN'&&items().find(item=>item.id==='REN-TBL2');
+  const upcoming=tbl?card({
+   attrs:'data-ln-lecture="'+tbl.id+'"',hue:meta('Team-based learning').hue,code:tbl.code,
+   title:lectureTitle(tbl),sub:'11 objectives · 60 practice questions · Closes Dec 6 at 9:50 a.m. Riyadh time',
+  }):'';
   return '<section class="ln-browser" data-ln-where="'+where+'"><div class="ln-band"><h2>'+(where==='home'?'Learn':esc(COURSE_TITLES[c]||c))+'</h2>'+pills(c)+'</div>'
-   +'<div class="ln-subjects">'+list.map(s=>withReview(subjectCard(c,s,map),'subject|'+c+'|'+s.name,s.name)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
+   +'<div class="ln-subjects">'+upcoming+list.map(s=>withReview(subjectCard(c,s,map),'subject|'+c+'|'+s.name,s.name)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
  }
  // ---- Every level below the course uses the same band + card list ----
  const crumbs=(parts,extra='')=>'<nav class="ln-crumbs" aria-label="Learn location">'+parts.map((p,i)=>(i?'<span aria-hidden="true">›</span>':'')+(p.attrs?'<button type="button" '+p.attrs+'>'+esc(p.label)+'</button>':'<span aria-current="page">'+esc(p.label)+'</span>')).join('')+extra+'</nav>';
@@ -601,6 +606,9 @@
  const PLAN_PARTS='.home-shortcuts,.home-today-strip,.home-content-grid';
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
+   if(lecture&&globalThis.reviewTimedLessonVisible?.(lecture)===false){
+    lecture=nest=readerNest=null;subject=null;mode='browse';
+   }
    if(mode==='browse'){const c=currentCourse();return subject&&c?subjectPage(c,subject):browser('learn')}
    if(mode==='lecture'&&lecture){warmQuestions(itemById(lecture));return lecturePage(lecture)}
    if(mode==='nest'&&lecture&&nest){warmQuestions(itemById(lecture));return nestPage(lecture,nest)}
@@ -762,7 +770,7 @@
    return;
   }
   if(b.dataset.lnLecture){
-   e.preventDefault();const x=itemById(b.dataset.lnLecture);if(!x)return;
+   e.preventDefault();const x=itemById(b.dataset.lnLecture);if(!x||!x.placeholder&&!visible(x))return;
    lecture=x.id;course=x.course;subject=subjectOf(x);mode='lecture';nest=null;readerNest=null;
    const c=x.course,ready=typeof lessonById==='function'&&lessonById(x.id);
    if(view!=='learning')baseGo('learning');else render();scrollTo({top:0});
@@ -770,7 +778,7 @@
    return;
   }
   if(b.dataset.lnNest){
-   e.preventDefault();const id=b.dataset.lnLectureId,k=b.dataset.lnNest,x=itemById(id);if(!x)return;
+   e.preventDefault();const id=b.dataset.lnLectureId,k=b.dataset.lnNest,x=itemById(id);if(!x||!x.placeholder&&!visible(x))return;
    lecture=id;course=x.course;subject=subjectOf(x);
    if(k==='summary')studyPositions.delete(id);
    if(x.placeholder){mode='nest';nest=k;toLearn();return}

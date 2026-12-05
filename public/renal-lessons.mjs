@@ -1,3 +1,4 @@
+import {registerRenalTbl2,renalTbl2Id} from './renal-tbl2-lesson.mjs';
 import {registerRenalTbl1, renalTbl1Id} from './renal-tbl1-lesson.mjs';
 import {kidneyAnatomyTwo} from './renal-kidney-anatomy-2.mjs';
 import {nephronTopicPlan} from './renal-nephron-topics.mjs';
@@ -125,7 +126,7 @@ const bookletSource={
  unit:'page',url:'/api/site-assets/materials/ren123/past-paper-booklet.pdf',pages:[],
 };
 export function validateRenalLessons(entries=renalLessons){
- const expected=courses.REN.lectureCodes.filter(code=>'REN-'+code!==renalTbl1Id),seen=new Set();
+ const expected=courses.REN.lectureCodes.filter(code=>![renalTbl1Id,renalTbl2Id].includes('REN-'+code)),seen=new Set();
  for(const entry of entries){
   if(!entry?.code||!expected.includes(entry.code)||seen.has(entry.code))throw Error('Invalid or duplicate REN lesson code: '+String(entry?.code));
   seen.add(entry.code);
@@ -237,6 +238,7 @@ export function renalTeachingPack(entries=renalLessons) {
   id:'ren123-tbl1-objectives',name:'Renal TBL 1 · Block objectives',kind:'TBL objectives',
   unit:'page',url:'/api/site-assets/materials/ren123/tbl1-objectives.docx',lectureIds:[renalTbl1Id],pages:[]
  });
+ registerRenalTbl2(pack);
  for(const lesson of pack.lessons){
   for(const section of pack.guides[lesson.id].sections){
    const coverage=renalQuestionCoverage[section.id];

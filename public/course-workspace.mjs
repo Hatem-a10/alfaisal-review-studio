@@ -2,6 +2,7 @@
 import {archiveViews,renalViews,workspaceRoute,isCvpStudyItem} from './course-workspace-core.mjs';
 import {courses} from './course-registry.mjs';
 import {renalTeachingPack} from './renal-lessons.mjs';
+import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-lesson.mjs';
 
 const labels={dashboard:'Overview',learning:'Lessons',booklet:'Booklets',practice:'Practice & exams',labs:'Labs',ospe:'OSPE',library:'Materials',anatomy:'3D Anatomy Lab'};
 // A5-133: immutable course registry order is stable; compute it once, not on every selector render.
@@ -31,7 +32,11 @@ window.reviewCvpArchived=enabled;
 window.reviewArchiveEnabled=archiveEnabled;
 window.reviewViewingArchive=()=>context?.course==='CVP';
 window.reviewBookletCourse=()=>context?.view==='booklet'?context.course:enabled()?'REN':'CVP';
-window.reviewStudyItemVisible=item=>!enabled()||(context?.course==='CVP'?isCvpStudyItem(item):!isCvpStudyItem(item));
+window.reviewTimedLessonVisible=id=>id!==renalTbl2Id||renalTbl2Open();
+window.reviewStudyItemVisible=item=>window.reviewTimedLessonVisible(item?.id)
+ &&window.reviewTimedLessonVisible(item?.lectureId)
+ &&(!Array.isArray(item?.lectureIds)||item.lectureIds.every(window.reviewTimedLessonVisible))
+ &&(!enabled()||(context?.course==='CVP'?isCvpStudyItem(item):!isCvpStudyItem(item)));
 window.reviewArchivedStudyItem=item=>enabled()&&(isCvpStudyItem(item)||Array.isArray(item?.questions)&&item.questions.some(isCvpStudyItem));
 const hasReviewDates=item=>item.course!=='REN'||dates(item).some(Boolean);
 window.reviewActiveStudyItems=()=>DATA.items.filter(item=>hasReviewDates(item)&&(!enabled()||item.course!=='CVP'));
@@ -214,3 +219,15 @@ document.addEventListener('change',event=>{
 for(const event of ['hashchange','popstate'])window.addEventListener(event,()=>{restore();render();});
 window.addEventListener('review-course-controls',()=>{restore();render();});
 restore();
+
+// The timer also runs after resuming a suspended tab. Leave active assessment views alone.
+let tbl2WasOpen=renalTbl2Open();
+function refreshExpiredTbl2(){
+ if(!tbl2WasOpen||renalTbl2Open())return;
+ tbl2WasOpen=false;
+ if(view==='learning'||view==='dashboard')render();
+}
+if(tbl2WasOpen&&enabled()){
+ setTimeout(refreshExpiredTbl2,renalTbl2EndsAt-Date.now());
+ document.addEventListener('visibilitychange',refreshExpiredTbl2);
+}
