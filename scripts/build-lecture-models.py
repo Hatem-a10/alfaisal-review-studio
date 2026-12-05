@@ -743,7 +743,7 @@ def renal_nephron(_src=None):
     jg = catmull([C + [-.55, .72, 0], pole + [-.16, .12, 0], aff_in], 10)[2:-3]
     parts.append(('juxtaglomerular-cells', *tube(jg, .092, 16), (1.0, .44, .63)))
     # Extraglomerular mesangial cells fill the angle between the arterioles.
-    parts.append(('extraglomerular-mesangial-cells', *sphere(pole + [0, .08, .05], [.08, .06, .07], 10, 16), (.75, .78, .84)))
+    parts.append(('extraglomerular-mesangial-cells', *sphere(pole + [0, .03, 0], [.06, .035, .065], 10, 16), (.75, .78, .84)))
 
     # Tubule: proximal convolutions near the corpuscle, then the loop of Henle dipping toward the medulla.
     pct = catmull([urinary, urinary + [.08, -.18, .04], C + [.28, -.62, -.1], C + [.12, -.82, .08], C + [.42, -.9, -.06],
@@ -755,19 +755,18 @@ def renal_nephron(_src=None):
     parts.append(('descending-limb', *tube(desc, .05, 12), (.35, .65, .56)))
     parts.append(('ascending-limb', *tube(asc, .06, 12), (.25, .5, .62)))
 
-    # Distal tubule climbs back to its own corpuscle, in front of the arterioles, and touches the vascular pole.
-    z = .155                                             # in front of the arterioles: arteriole r + tubule r
-    md0, md1 = pole + [-.17, .21, z], pole + [.17, .21, z]
-    # It runs in from the right, presses against the vascular pole (macula densa), turns back above itself
-    # and runs on to the collecting duct.
-    dct_in = catmull([asc[-1], [right + .12, C[1] - .15, .06], [right - .02, C[1] + .3, .1], pole + [.75, .2, z],
-                      md1 + [.2, 0, 0], md1], 12)
-    dct_out = catmull([md0, md0 + [-.16, .1, 0], pole + [-.1, .5, z], pole + [.45, .58, z], pole + [1.1, .55, .1],
-                       C + [1.9, 1.15, .05], C + [2.35, 1.05, 0]], 12)
+    # Distal tubule climbs back to its own corpuscle and passes THROUGH the angle between the afferent and
+    # efferent arterioles, perpendicular to their plane (owner, 2026-12-05): it comes from behind, the
+    # macula densa sits in the angle touching both arterioles above the mesangial cells, and it leaves in front.
+    md_y, md_r = .11, .075
+    md = np.array([pole + [0, md_y, zz] for zz in np.linspace(-.17, .17, 12)])
+    dct_in = catmull([asc[-1], [right + .12, C[1] - .15, .02], [right - .02, C[1] + .3, -.15], pole + [.6, .35, -.38],
+                      pole + [.12, .2, -.38], pole + [0, md_y, -.3], md[0]], 12)
+    dct_out = catmull([md[-1], pole + [0, md_y + .02, .3], pole + [-.08, .42, .38], pole + [.45, .62, .32],
+                       pole + [1.1, .58, .15], C + [1.9, 1.15, .05], C + [2.35, 1.05, 0]], 12)
     parts.append(('distal-tubule', *merge(tube(dct_in, .066, 14), tube(dct_out, .066, 14)), (.56, .45, .72)))
-    # Macula densa: the tall, crowded cells of the distal tubule wall where it meets the vascular pole.
-    md = catmull([md1 + [.02, 0, 0], (md0 + md1) / 2, md0 - [.02, 0, 0]], 10)
-    parts.append(('macula-densa', *tube(md, .082, 16), (.21, .78, .91)))
+    # Macula densa: the tall, crowded cells of the distal tubule wall lying in the angle between the arterioles.
+    parts.append(('macula-densa', *tube(md, md_r, 16), (.21, .78, .91)))
 
     # Collecting duct: receives the distal tubule (via the connecting segment) and descends through the medulla.
     cd = catmull([C + [2.35, 1.05, 0], C + [2.45, .7, 0], C + [2.5, 0, 0], [C[0] + 2.52, bottom - .1, 0]], 14)

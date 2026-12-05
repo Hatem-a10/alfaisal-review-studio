@@ -27,7 +27,7 @@ const AnatomyAtlas=(()=>{
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':2};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':3};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -86,9 +86,9 @@ const AnatomyAtlas=(()=>{
   'afferent-arteriole':'Carries blood into the glomerulus at the vascular pole. It is wider than the efferent arteriole, and its wall holds the renin-secreting juxtaglomerular cells.',
   'efferent-arteriole':'Drains the glomerular capillaries at the vascular pole and continues to the peritubular capillaries (or vasa recta).',
   'juxtaglomerular-cells':'Modified smooth muscle (granular) cells in the afferent arteriole wall that secrete renin.',
-  'macula-densa':'Crowded, tall cells in the distal tubule wall where it meets its own glomerulus. They sense NaCl in the tubular fluid.',
+  'macula-densa':'Crowded, tall cells in the distal tubule wall where the tubule passes through the angle between the afferent and efferent arterioles of its own glomerulus. They sense NaCl in the tubular fluid.',
   'extraglomerular-mesangial-cells':'Lacis cells in the angle between the afferent and efferent arterioles, beside the macula densa.',
-  'distal-tubule':'Returns to the vascular pole of its own glomerulus between the afferent and efferent arterioles, forming the juxtaglomerular apparatus, then drains to the collecting duct.',
+  'distal-tubule':'Returns to the vascular pole of its own glomerulus and passes through the angle between the afferent and efferent arterioles, forming the juxtaglomerular apparatus, then drains to the collecting duct.',
   atlas:'C1 supports the skull. Its ring lacks a vertebral body.',
   axis:'C2 bears the dens, the pivot for rotation of the atlas.',
   'seventh-cervical-vertebra':'C7 is the vertebra prominens and the usual level of a cervical rib.',
