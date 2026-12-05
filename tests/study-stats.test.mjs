@@ -66,6 +66,7 @@ test('the calendar draws each month as its own block and shows a streak from 3 d
  const css0=readFileSync(new URL('../public/studio-shell.css',import.meta.url),'utf8');
  assert.match(css0,/\.home-spotlight \.ss-home \.ss-month-short\{display:none!important\}/);
  assert.match(css0,/\.home-spotlight:has\(\.ss-in-hero\)\{padding-bottom:12px!important\}/);
+ assert.match(css0,/\.home-spotlight \.ss-home \.ss-days\{display:none\}/);
  assert.match(src,/streak>=3\?'<li class="ss-streak"/);
  const css=readFileSync(new URL('../public/studio-shell.css',import.meta.url),'utf8');
  assert.match(css,/\.ss-home \.ss-month:nth-child\(-n\+4\)\{display:none\}/);
