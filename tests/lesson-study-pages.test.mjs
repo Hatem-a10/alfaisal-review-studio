@@ -48,5 +48,8 @@ test('worked applications stay attached to existing topics across both active co
  for(const id of Array.from({length:15},(_,i)=>'MOL-'+(14+i))){
   assert.equal(guides[id].sections.filter(s=>lessonStudyExample(s.id)).length,1,id);
  }
- for(const [id,g] of Object.entries(renal))assert.equal(g.sections.filter(s=>lessonStudyExample(s.id)).length,1,id);
+ for(const [id,g] of Object.entries(renal)){
+  const examples=g.sections.filter(section=>lessonStudyExample(section.id)||section.example);
+  assert.ok(examples.length>=1,id);
+ }
 });

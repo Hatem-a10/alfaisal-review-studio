@@ -61,23 +61,23 @@
   },
   {
     "lectureIds": [
-      "REN-P5"
+      "REN-P4"
     ],
     "videoId": "FbAQHwVZp8k",
-    "title": "REN 123: Tubular Functions I - Dr. Angelika",
+    "title": "GFR autoregulation and filtration exercises · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p5-youtube-transcript.txt",
-    "size": 16204,
-    "sha": "4289d9013c8fafae129dab511fd9c9fdbef7ad20a27820cf3a582c91ae217809"
+    "size": 16287,
+    "sha": "3e7c5eb9b39a5cfda3252c09eee09d0b44c7a54d19f95687436766c75c126cf5"
   },
   {
     "lectureIds": [
-      "REN-P6"
+      "REN-P5"
     ],
     "videoId": "9GbjJP2BYno",
-    "title": "REN 123: Tubular Functions II - Dr. Angelika",
+    "title": "Proximal tubular function and glucose titration · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p6-youtube-transcript.txt",
-    "size": 27871,
-    "sha": "cbb0199c3f2032785aa3b7f7e126a47292861a7646d69ed50da5d1a93d4c570c"
+    "size": 27958,
+    "sha": "c2d224b3722d53982d002ad824bbd750f93eab413ac4aebcdb65efa37b76a490"
   },
   {
     "lectureIds": [

@@ -9,6 +9,9 @@ import {courses} from './course-registry.mjs';
 import {renalTopicFigures} from './renal-topic-figures.mjs';
 import {renalVisceralAnatomy} from './renal-visceral-anatomy.mjs';
 import {renalTranscriptReview} from './renal-transcript-review.mjs';
+import {renalLowerTractHistology} from './renal-lower-tract-histology.mjs';
+import {renalEmbryology} from './renal-embryology.mjs';
+import {renalSourceReview} from './renal-source-review.mjs';
 
 // Authored study aids. Page and slide numbers refer to the private REN 123 source decks.
 const renalAnatomy = [
@@ -110,7 +113,11 @@ const renalAnatomy = [
   ]},
 ];
 
-export const renalLessons=[...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalPhysiology,...renalReleasedLessons.slice(1)];
+const renalOrder=courses.REN.lectureCodes;
+export const renalLessons=[
+ ...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalEmbryology,
+ renalLowerTractHistology,...renalPhysiology,...renalReleasedLessons.slice(1),
+].sort((a,b)=>renalOrder.indexOf(a.code)-renalOrder.indexOf(b.code));
 const lessonChecks=(entry,topic)=>[...topic.checks,...(anatomyChecks[entry.code+'-'+topic.key]||[])];
 const bookletSource={
  id:'ren123-booklet-source',name:'REN 123 Past Paper Booklet.pdf',kind:'Past questions',
@@ -153,15 +160,25 @@ const renalAssetURL=file=>'/api/site-assets/materials/ren123/'+file;
 export function renalTeachingPack(entries=renalLessons) {
  validateRenalLessons(entries);
  const items=[], sources=[bookletSource], lessons=[], guides={}, questions=[];
+ const originals=new Map();
  for(const entry of entries){
   const id='REN-'+entry.code,source='ren123-'+(['A4','P4','P6','P8'].includes(entry.code)?entry.code.toLowerCase()+'-':'')+entry.source;
   const cite=page=>({source,page});
-  const start=entry.code==='A4'?19:entry.code==='A5'?1:2;
+  const start=entry.code==='A4'?19:entry.code==='A5'?1:entry.group==='Embryology'?entry.topics[0].pages[0]:2;
   items.push({id,code:entry.code,course:'REN',title:entry.title,group:entry.group,dates:[]});
-  sources.push({id:source,name:entry.title+' · '+(entry.instructor||'REN 123'),kind:'Original lecture',unit:entry.unit,url:renalAssetURL(entry.file),lectureIds:[id],...(entry.source==='kidneys'?{lectureRanges:[{lectureId:id,start,end:entry.code==='A4'?31:18}]}:{}),pages:[]});
-  const transcript=transcripts[entry.code];
+  let original=originals.get(source);
+  if(!original){
+   const name=entry.group==='Embryology'?'Urinary system embryology · Dr. Paul · shared Moodle deck':entry.title+' · '+(entry.instructor||'REN 123');
+   original={id:source,name,kind:'Original lecture',unit:entry.unit,url:renalAssetURL(entry.file),lectureIds:[],pages:[]};
+   if(entry.source==='kidneys')original.lectureRanges=[{lectureId:id,start,end:entry.code==='A4'?31:18}];
+   originals.set(source,original);
+   sources.push(original);
+  }
+  original.lectureIds.push(id);
+  const transcript=transcripts[entry.code],sourceReview=renalSourceReview[entry.code];
   let sections=entry.topics.map(topic=>{
-   const key=entry.code+'-'+topic.key,concept='REN-'+key,references=topic.pages.map(cite);
+   const key=entry.code+'-'+topic.key,concept='REN-'+key,review=sourceReview?.sections[topic.key];
+   const references=[...new Set(review?[...topic.pages,review.page]:topic.pages)].map(cite);
    const illustration=renalTopicFigures[key],transcriptReview=renalTranscriptReview[key];
    const figure=illustration?{...cite(illustration.page),image:renalAssetURL(illustration.path),caption:illustration.caption}:null;
    lessonChecks(entry,topic).forEach(([question,...choices],i)=>{
@@ -184,7 +201,7 @@ export function renalTeachingPack(entries=renalLessons) {
    }));
    const scopeNote=entry.code==='A1'&&topic.key==='aorta'?{label:'Outside this Renal block',text:'The lecturer explicitly excluded the two small external iliac branches (inferior epigastric and deep circumflex iliac) from questioning in this block.',url:'https://www.youtube.com/watch?v=gQtrpQmK2Qc&t=1769s',time:'29:29'}:null;
    const recordedExamCue=entry.code==='A6'?{conceptTitle:concepts[1].title,label:'Identify the lining of a blood vessel',text:'Name it as endothelium (simple squamous epithelium). The lecturer explicitly said she would ask students to identify this lining.',url:'https://www.youtube.com/watch?v=GxTmFVtMokc&t=1513s',time:'25:13'}:null;
-   return {id:concept,concept,title:topic.title,body:topic.body,keyPoints:topic.remember,pitfalls:topic.trap?[topic.trap]:[],references,concepts,figure,transcript,transcriptReview,scopeNote,recordedExamCue};
+   return {id:concept,concept,title:topic.title,body:topic.body,...(review?{example:review.example}:{}),keyPoints:topic.remember,pitfalls:topic.trap?[topic.trap]:[],references,concepts,figure,transcript,transcriptReview,scopeNote,recordedExamCue};
   });
   let questionTopics;
   if(entry.code==='A6'&&sections.length===1&&sections[0].id===id+'-applied'){
@@ -209,8 +226,9 @@ export function renalTeachingPack(entries=renalLessons) {
   }
   const concepts=sections.flatMap(section=>section.concepts);
   const coveredObjectives=new Set(concepts.map(concept=>concept.objective));
-  const hasTranscript=Boolean(transcript||sections.some(section=>section.transcriptReview));
-  guides[id]={underDevelopment:!hasTranscript||entry.objectives.some(objective=>!coveredObjectives.has(objective)),overview:entry.overview,objectives:entry.objectives,sections,summary:entry.topics.flatMap(t=>t.remember)};
+  const sourceReviewed=Boolean(transcript||sections.some(section=>section.transcriptReview||section.example));
+  guides[id]={underDevelopment:!sourceReviewed||entry.objectives.some(objective=>!coveredObjectives.has(objective)),
+   overview:entry.overview,objectives:entry.objectives,sections,summary:entry.topics.flatMap(t=>t.remember),...(sourceReview?.notes?{sourceNotes:sourceReview.notes}:{})};
   lessons.push({id,scope:entry.overview,...(questionTopics?{questionTopics}:{}),references:[cite(start)],facts:sections.map(t=>({id:t.id,...(t.legacyTopic?{legacyTopic:t.legacyTopic}:{}),concept:t.title,prompt:'Explain '+t.title.toLowerCase()+'.',answer:t.keyPoints.join(' '),teach:t.body.length?t.body.join(' '):t.concepts.map(c=>c.text).join(' '),references:t.references}))});
  }
  const pack={items,sources,lessons,guides,questions};
