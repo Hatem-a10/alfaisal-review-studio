@@ -123,7 +123,7 @@ export function validateRenalLessons(entries=renalLessons){
   seen.add(entry.code);
   if(!Array.isArray(entry.objectives)||!entry.objectives.length||!Array.isArray(entry.topics)||!entry.topics.length)throw Error('REN-'+entry.code+' has no objectives or teaching topics.');
   const concepts=entry.topics.flatMap(topic=>topic.concepts||renalConcepts[entry.code]?.filter(part=>part.key===topic.key)||[]);
-  if(concepts.length&&(!entry.objectives.every((_,index)=>concepts.some(part=>part.objective===index))||concepts.some(part=>!entry.objectives[part.objective]||!part.text||!part.pages?.length)))throw Error('Incomplete objective coverage: REN-'+entry.code);
+  if(concepts.length&&(!entry.objectives.every((_,index)=>concepts.some(part=>part.objective===index))||concepts.some(part=>!entry.objectives[part.objective]||!part.text||!(part.pages?.length||part.references?.length))))throw Error('Incomplete objective coverage: REN-'+entry.code);
   const keys=new Set();
   for(const section of entry.topics){
    if(!section.key||keys.has(section.key)||(!section.body?.length&&!section.concepts?.length)||!section.pages?.length||!section.pages.every(p=>Number.isInteger(p)&&p>0))throw Error('REN-'+entry.code+' has incomplete or duplicate topic '+String(section.key));
