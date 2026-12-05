@@ -45,7 +45,7 @@ test('A5-227 discarded search-result buttons are released on modal close',()=>{
  assert.match(s,/request\+\+;activeIndexAbort\?\.abort\(\);index=\[\];results=\[\]/);
 });
 test('A5-228 material IDs reuse canonical source objects within each library render',()=>{
- const s=src('public/library-list.js'),start=s.indexOf('function libraryLookup('),end=s.indexOf('function libraryDocuments(',start),code=s.slice(start,end);
+ const code=src('public/library-list.js');
  const source={id:'REN-A1',name:'Renal Histology.pdf',course:'REN'};
  const uploaded={id:'custom',name:'User document.pdf',course:'REN'};
  const ctx={LEARNING:{sources:[source],lessons:[]},uploads:[uploaded],globalThis:{reviewCourseScope:'REN'}};
