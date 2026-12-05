@@ -1,0 +1,363 @@
+[
+  {
+    "lectureIds": [
+      "REN-A7"
+    ],
+    "videoId": "KF5bujhEo48",
+    "title": "REN 123: Ureters + Urinary Bladder - Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a7-youtube-transcript.txt",
+    "size": 31934,
+    "sha": "9893d5b6d514bf33b1f87ab372573243dd3763b6973a11c82a4f3d56d0c8b368"
+  },
+  {
+    "lectureIds": [
+      "REN-A8"
+    ],
+    "videoId": "OccGH0Dx-u8",
+    "title": "REN 123: Development of Renal System 1 - Dr. Paul",
+    "path": "materials/batch19-transcripts/ren-a8-youtube-transcript.txt",
+    "size": 33250,
+    "sha": "82f8c46434fe10012ba3e9e0d5d6d6ed6645e545f7a803db90a8c522fc90ccf9"
+  },
+  {
+    "lectureIds": [
+      "REN-A10"
+    ],
+    "videoId": "jS-HE2cT7wU",
+    "title": "REN 123: Development of Renal System 2 - Dr. Paul",
+    "path": "materials/batch19-transcripts/ren-a10-youtube-transcript.txt",
+    "size": 32243,
+    "sha": "2eac7ee37f6141f599913a9195324583fa2221c5fcf1f4c741d3b446e1f7980e"
+  },
+  {
+    "lectureIds": [
+      "REN-A11"
+    ],
+    "videoId": "T7yHtkK8OzQ",
+    "title": "REN 123: Prostate + Urethra - Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a11-youtube-transcript.txt",
+    "size": 39678,
+    "sha": "b116db72338e87b50e98f9020bf046740b2d16f0ef935a48e654c1e3e87cb6bc"
+  },
+  {
+    "lectureIds": [
+      "REN-P3"
+    ],
+    "videoId": "20eDOJg2MzQ",
+    "title": "REN 123: Glomerular Filtration & Renal Plasma Flow I - Dr. Angelika",
+    "path": "materials/batch19-transcripts/ren-p3-youtube-transcript.txt",
+    "size": 23314,
+    "sha": "fef8d2ddaad86474bcf6620a9524b84946cbc340a37e72810d3779fb7d080aca"
+  },
+  {
+    "lectureIds": [
+      "REN-P4"
+    ],
+    "videoId": "pn61UzDvuC0",
+    "title": "REN 123: Glomerular Filtration & Renal Plasma Flow II - Dr. Angelika",
+    "path": "materials/batch19-transcripts/ren-p4-youtube-transcript.txt",
+    "size": 27163,
+    "sha": "00d05a3e48b358057b9f45d2825c05b17371d80a366c649e23c6072a8a4dc121"
+  },
+  {
+    "lectureIds": [
+      "REN-P5"
+    ],
+    "videoId": "FbAQHwVZp8k",
+    "title": "REN 123: Tubular Functions I - Dr. Angelika",
+    "path": "materials/batch19-transcripts/ren-p5-youtube-transcript.txt",
+    "size": 16204,
+    "sha": "4289d9013c8fafae129dab511fd9c9fdbef7ad20a27820cf3a582c91ae217809"
+  },
+  {
+    "lectureIds": [
+      "REN-P6"
+    ],
+    "videoId": "9GbjJP2BYno",
+    "title": "REN 123: Tubular Functions II - Dr. Angelika",
+    "path": "materials/batch19-transcripts/ren-p6-youtube-transcript.txt",
+    "size": 27871,
+    "sha": "cbb0199c3f2032785aa3b7f7e126a47292861a7646d69ed50da5d1a93d4c570c"
+  },
+  {
+    "lectureIds": [
+      "REN-LAB-kidney-histology-1"
+    ],
+    "videoId": "gezC-MVQTB0",
+    "title": "REN 123: Microscopic Anatomy - Dr. Ani",
+    "path": "materials/batch19-transcripts/ren-lab-kidney-histology-1-youtube-transcript.txt",
+    "size": 37221,
+    "sha": "39b2319844b7f29254c47441ce9af3cf764f1434f7ff385526b07d44bcefe1aa"
+  },
+  {
+    "lectureIds": [
+      "MOL-18"
+    ],
+    "videoId": "13ThnmJo5cA",
+    "title": "MOL 18: Electron Transport Chain - Dr. Hanaa",
+    "path": "materials/batch19-transcripts/mol-18-youtube-transcript.txt",
+    "size": 23661,
+    "sha": "5c6c5f5668c8154f0c35127aa77f94f8e1768ee11b2d3c8ff89ee5c14734948c"
+  },
+  {
+    "lectureIds": [
+      "MOL-19"
+    ],
+    "videoId": "j4oJOFP0ZYM",
+    "title": "MOL 19: Gluconeogenesis - Dr. Hanaa",
+    "path": "materials/batch19-transcripts/mol-19-youtube-transcript.txt",
+    "size": 25705,
+    "sha": "b57f6e81d291b737a307e9c546e06d890b0156918806b177892773ddbcc69e14"
+  },
+  {
+    "lectureIds": [
+      "MOL-20"
+    ],
+    "videoId": "vH7ikgiFpxw",
+    "title": "MOL 20: Glycogen Metabolism - Dr. Hanaa",
+    "path": "materials/batch19-transcripts/mol-20-youtube-transcript.txt",
+    "size": 28088,
+    "sha": "012304a5a2f9ae501b1f957d75f54ed3b9f41e147bfeb327770794f13837a349"
+  },
+  {
+    "lectureIds": [
+      "MOL-21"
+    ],
+    "videoId": "wTFrvjvBSSs",
+    "title": "MOL 21: Pentose Phosphate Pathway",
+    "path": "materials/batch19-transcripts/mol-21-youtube-transcript.txt",
+    "size": 32928,
+    "sha": "120c9cf3e2b69933756c66d8b3f6f319bf884d47600c51a5a1c11fc011f2102d"
+  },
+  {
+    "lectureIds": [
+      "MOL-22"
+    ],
+    "videoId": "Q3mLjRy2hd8",
+    "title": "MOL 23: Reactive Oxygen Species - Dr. Aljadaa",
+    "path": "materials/batch19-transcripts/mol-22-youtube-transcript.txt",
+    "size": 30416,
+    "sha": "f60f9e8556e3c53c409e0e765071f00aef638b62bb81468f0b268d68b0b66fd1"
+  },
+  {
+    "lectureIds": [
+      "MOL-23"
+    ],
+    "videoId": "QhRBj7XZKoE",
+    "title": "MOL 22: Alternative Pathways of Carbohydrate Metabolism - Dr. Aljadaa",
+    "path": "materials/batch19-transcripts/mol-23-youtube-transcript.txt",
+    "size": 33715,
+    "sha": "c10cd3819cd518b99f35485813232f847a44911d6eb38d8be59b8bbb0af4ed46"
+  },
+  {
+    "lectureIds": [
+      "MOL-24"
+    ],
+    "videoId": "ufSICGdH9gA",
+    "title": "MOL 24: Alcohol metabolism - Dr.Ahmed Aljada",
+    "path": "materials/batch19-transcripts/mol-24-youtube-transcript.txt",
+    "size": 37047,
+    "sha": "57a587ff66f6338b434bb6bee769562020327235bc60b27a3002b755fcf58768"
+  },
+  {
+    "lectureIds": [
+      "MOL-25",
+      "MOL-26"
+    ],
+    "videoId": "68Otg-UAChc",
+    "title": "MOL 25 & 26: Vitamins I & II - Dr. Rajaa",
+    "path": "materials/batch19-transcripts/mol-25-youtube-transcript.txt",
+    "size": 33169,
+    "sha": "cd772f97c80076586ca278e6573a8af09dcef278f22fffa721906ea206985367"
+  },
+  {
+    "lectureIds": [
+      "CVP-P6"
+    ],
+    "videoId": "jBrb73fv7VE",
+    "title": "CVP 112: Cardiac Cycle - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p6-youtube-transcript.txt",
+    "size": 34633,
+    "sha": "2df7defeaa662dd4d5bb25dd40781d09f0e215c9cc6589bee5b55bc11ca32cb7"
+  },
+  {
+    "lectureIds": [
+      "CVP-P7"
+    ],
+    "videoId": "-bB8K8tbL3Y",
+    "title": "CVP 112: Ventricular P-V loops - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p7-youtube-transcript.txt",
+    "size": 30217,
+    "sha": "92eaccfb7f619b4eff38cef5c43ff4c1e3be6636c4139f7337eff5511cfd98fb"
+  },
+  {
+    "lectureIds": [
+      "CVP-P8"
+    ],
+    "videoId": "uiJmjXRB8Hw",
+    "title": "CVP 112: Hemodynamics I - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p8-youtube-transcript.txt",
+    "size": 35848,
+    "sha": "4729c2751a90f8f6af4eff6ce8a932ebb5ddc7a2ba08b6bd65c677e04f67f831"
+  },
+  {
+    "lectureIds": [
+      "CVP-P9"
+    ],
+    "videoId": "7obNkr2_7TY",
+    "title": "CVP 112: Hemodynamics II - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p9-youtube-transcript.txt",
+    "size": 32025,
+    "sha": "2e115406606e6468e606f417c57b58bd59d09282c8e584b96caa06ea4ff4270c"
+  },
+  {
+    "lectureIds": [
+      "CVP-P10"
+    ],
+    "videoId": "hA6tPtk6THk",
+    "title": "CVP 112: Heart Valve Disorders and Murmurs - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p10-youtube-transcript.txt",
+    "size": 32326,
+    "sha": "029f3d7af84fb716b4a340b5c710c26763646791d4a8bfa12d50671b6564b1c8"
+  },
+  {
+    "lectureIds": [
+      "CVP-A6"
+    ],
+    "videoId": "e2Jssxfvmvo",
+    "title": "CVP 112: Coronary Arteries and Major Blood Vessels - Dr. Akef",
+    "path": "materials/batch19-transcripts/cvp-a6-youtube-transcript.txt",
+    "size": 27149,
+    "sha": "01471db0ee3e1b16d3cdf50c5bcd160758455d071c665b6b50d2a5072f6b0b51"
+  },
+  {
+    "lectureIds": [
+      "CVP-A8"
+    ],
+    "videoId": "XeIKpDyqnA4",
+    "title": "CVP 112: Thoracic Wall Blood Supply and Lymphatic Drainage - Dr. Olena",
+    "path": "materials/batch19-transcripts/cvp-a8-youtube-transcript.txt",
+    "size": 29502,
+    "sha": "ab8393ffc978e067d48cc4fb42990eed6b9df229f3ba0f592fe2291950adaed1"
+  },
+  {
+    "lectureIds": [
+      "CVP-A9"
+    ],
+    "videoId": "usFH2VMejVk",
+    "title": "CVP 112: Formation of Heart Chambers and its Defects - Dr. Paul",
+    "path": "materials/batch19-transcripts/cvp-a9-youtube-transcript.txt",
+    "size": 65384,
+    "sha": "14af8c732dc884b59786e134b7e2e8a31abdfd393c6e921c80de760d29aaa7ac"
+  },
+  {
+    "lectureIds": [
+      "CVP-P15"
+    ],
+    "videoId": "eTfWkSyRgFA",
+    "title": "Interactive Session II - Dr. Moni Nader",
+    "path": "materials/batch19-transcripts/cvp-p15-youtube-transcript.txt",
+    "size": 33709,
+    "sha": "29e9e914dbfd400beb124d3fbdfd5b33ee30b27d5b2329096d3893128a69bc80"
+  },
+  {
+    "lectureIds": [
+      "CVP-P22"
+    ],
+    "videoId": "Nij9gxK6WAI",
+    "title": "CVP 112: Alveolar Ventilation - Dr. Shams",
+    "path": "materials/batch19-transcripts/cvp-p22-youtube-transcript.txt",
+    "size": 35331,
+    "sha": "cb3ef66ff02b1f4295e2eab363bc091f3a791586da7aee4377b57efd64cc69b7"
+  },
+  {
+    "lectureIds": [
+      "CVP-P23"
+    ],
+    "videoId": "u4Vkep6x7h4",
+    "title": "CVP 112: Pulmonary Gas Exchange - Dr. Shams",
+    "path": "materials/batch19-transcripts/cvp-p23-youtube-transcript.txt",
+    "size": 32947,
+    "sha": "10f310978a4437f7addd2c4251864a08d6b4c9bdd46e394def36f8e048677c15"
+  },
+  {
+    "lectureIds": [
+      "CVP-P24"
+    ],
+    "videoId": "j-jLy8af3ak",
+    "title": "CVP 112: Pulmonary Circulation - Dr. Shams",
+    "path": "materials/batch19-transcripts/cvp-p24-youtube-transcript.txt",
+    "size": 37175,
+    "sha": "f218369807c3071fb8f425247e82b125b5585a2166bf6fa88bab69bc89efa862"
+  },
+  {
+    "lectureIds": [
+      "CVP-A20"
+    ],
+    "videoId": "Qp9gE-srtBs",
+    "title": "CVP 112: Diaphragm Development - Dr. Paul",
+    "path": "materials/batch19-transcripts/cvp-a20-youtube-transcript.txt",
+    "size": 19573,
+    "sha": "b0d6790a570dce22e0f004dfdfd6b7e6d45292b33c997c053d49ed1c9bbc2c98"
+  },
+  {
+    "lectureIds": [
+      "CVP-P26"
+    ],
+    "videoId": "Lhvp-taBxnM",
+    "title": "CVP 112: Hypoxemia - Dr. Shams",
+    "path": "materials/batch19-transcripts/cvp-p26-youtube-transcript.txt",
+    "size": 33099,
+    "sha": "6e6e9b8e4b6ad34e80c4c5f6e6057422d10fe746e8f719c657df578431838d30"
+  },
+  {
+    "lectureIds": [
+      "CVP-P27"
+    ],
+    "videoId": "mh3efOyhnoI",
+    "title": "CVP 112: Ventilation/Perfusion Mismatch - Dr. Shams (Backup)",
+    "path": "materials/batch19-transcripts/cvp-p27-youtube-transcript.txt",
+    "size": 33236,
+    "sha": "fb0fcc50ae7dd4296565ac19a1e79dac8ec992f253f83ab4a015cf54f9e69cb2"
+  },
+  {
+    "lectureIds": [
+      "CVP-A21"
+    ],
+    "videoId": "qhs7NchYB0U",
+    "title": "CVP 112: Innervation of The Thoracic Viscera - Dr. Olena",
+    "path": "materials/batch19-transcripts/cvp-a21-youtube-transcript.txt",
+    "size": 33189,
+    "sha": "99e942a49cb99d65f030e57262b93964e4824bcfc14d0fd9f3e7666937677387"
+  },
+  {
+    "lectureIds": [
+      "CVP-P28"
+    ],
+    "videoId": "cjEZHQJEyys",
+    "title": "CVP 112: Control of Breathing - Dr. Shams",
+    "path": "materials/batch19-transcripts/cvp-p28-youtube-transcript.txt",
+    "size": 20667,
+    "sha": "caa82c890448fca8c25245e9dc1abe804c0ca70aaf4a4820b6c371c709c6b252"
+  },
+  {
+    "lectureIds": [
+      "CVP-A22"
+    ],
+    "videoId": "LaaokX2A0Bc",
+    "title": "CVP 112: Embryology of Venous System - Dr. Paul",
+    "path": "materials/batch19-transcripts/cvp-a22-youtube-transcript.txt",
+    "size": 24894,
+    "sha": "c8ba6e6d53e3189686399703749a9192ef16d0a0c5845c7e414506215d460255"
+  },
+  {
+    "lectureIds": [
+      "CVP-A23"
+    ],
+    "videoId": "jaRDvs1ECQQ",
+    "title": "CVP 112: Clinical Embryology - Dr. Paul",
+    "path": "materials/batch19-transcripts/cvp-a23-youtube-transcript.txt",
+    "size": 20003,
+    "sha": "5ebe54d0897aad7961ee4c5fef3442827288aaddad60bef6fba9e8894b879fbe"
+  }
+]
