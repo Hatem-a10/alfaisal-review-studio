@@ -348,7 +348,7 @@
    const url=orig&&libraryDocumentURL(orig,1,snap.lookup);
    return url?{...r,fallback:url}:r;
   });
-  return {ready:true,slides,transcripts:rows(picked.transcripts||picked.transcript||[])};
+  return {ready:typeof batch19TranscriptState==='undefined'||batch19TranscriptState!=='loading',slides,transcripts:rows(picked.transcripts||picked.transcript||[])};
  }
  function videoList(v,name){
   return '<div class="ln-subjects">'+v.map((r,i)=>'<a class="ln-subject ln-link" href="https://www.youtube.com/watch?v='+esc(r.id)+'" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'" data-doc-title="'+esc(name)+' · recording" data-doc-label="Video"><span class="ln-icon">'+NESTS.videos.icon+'</span><span class="ln-main"><strong>'+esc(r.title||'Recording'+(v.length>1?' '+(i+1):''))+'</strong><span class="ln-sub">Lecture recording · plays beside the page</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>').join('')+'</div>'
@@ -373,7 +373,7 @@
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
   return crumbs([...upCrumbs(x),{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
-   +band(codeOf(x)+' · '+lectureTitle(x),x.pending?x.parts.map(y=>y.code).join(' + ')+', taught as one lecture · notes being prepared':x.placeholder?'Lecture content not added yet':p+' of '+3*(x.parts?.length||1)+' review passes'+(x.parts?' · '+x.parts.map(y=>y.code).join(' + ')+', taught as one lecture':''))+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
+   +band(codeOf(x)+' · '+lectureTitle(x),x.pending?x.parts.map(y=>y.code).join(' + ')+', taught as one lecture · notes being prepared':x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes'+(x.parts?' · '+x.parts.map(y=>y.code).join(' + ')+', taught as one lecture':''))+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  const studyPositions=new Map();
  let studyPageModule=null,studyPageRequest=null,studyPageFailed=false;
@@ -794,8 +794,9 @@
    if(!renalLibraryReady)throw Error('Renal source index could not load. Try again.');
   }
   // Coverage is for the shared curriculum. Personal uploads do not fill its gaps.
-  const snapshot=libraryLookup(courseId),sources=new Set(LEARNING.sources);
-  const documents=libraryDocuments(snapshot).filter(source=>sources.has(source));
+  await loadBatch19Transcripts({retry:true});
+  if(batch19TranscriptState!=='ready')throw Error('Recording transcript index could not load. Try again.');
+  const snapshot=libraryLookup(courseId,{includeUploads:false}),documents=libraryDocuments(snapshot);
   return [...DATA.items.filter(item=>item.course===courseId),...placeholders(courseId)].map(item=>{
    const lesson=lessonById(item.id);
    const topics=lesson?practiceTopics(lesson):[];

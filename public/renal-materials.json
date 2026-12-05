@@ -558,5 +558,33 @@
     "path": "materials/ren123/urine-concentration-powerpoint.pdf",
     "size": 680724,
     "sha": "e9f4533665b5a9b4c0b1c24ffa1fc44e8d9fe2fc8662bde1191dfd50f93ebd9f"
+  },
+  {
+    "id": "urinary-system-embryology",
+    "title": "Urinary system embryology · Dr. Paul · shared Moodle deck",
+    "path": "materials/ren123/urinary-system-embryology.pdf",
+    "kind": "lecture",
+    "sessions": [
+      "A8",
+      "A10",
+      "A14"
+    ],
+    "units": 64,
+    "size": 5105698,
+    "sha": "f816089e28901e581e68821e8d342abd80a8af79b45536858653cc60be292956"
+  },
+  {
+    "id": "urinary-system-embryology-original",
+    "title": "Urinary system embryology · Dr. Paul · original PowerPoint",
+    "path": "materials/ren123/urinary-system-embryology.pptx",
+    "kind": "lecture",
+    "sessions": [
+      "A8",
+      "A10",
+      "A14"
+    ],
+    "units": 64,
+    "size": 11715049,
+    "sha": "e0ecc51e2b16846948eecc7a8399d90a601fdb1aae8936100d2c5e181e0ab964"
   }
 ]
