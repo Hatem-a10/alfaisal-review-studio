@@ -4,6 +4,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // How far the stored colours are deepened: 1 leaves them pale, 2.2 reads them fully as display colours (too loud).
 const DEPTH=1.6;
+const SATURATION=1.5;
+// Bone, cartilage and other pale, low-colour tissue keep their tone; the more colourful a structure, the more it gains.
+function vivid(color){const rgb=color.clone().convertLinearToSRGB(),chroma=Math.max(rgb.r,rgb.g,rgb.b)-Math.min(rgb.r,rgb.g,rgb.b);const gain=1+(SATURATION-1)*Math.min(1,Math.max(0,(chroma-.15)/.25));if(gain<=1)return;const hsl={};color.getHSL(hsl,THREE.SRGBColorSpace);color.setHSL(hsl.h,Math.min(1,hsl.s*gain),hsl.l,THREE.SRGBColorSpace)}
 export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,modelLabel='heart'}={}){
  let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
@@ -49,6 +52,9 @@ export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,loca
    // structure pale. Read them as display colours; the private heart model keeps its own colours.
    else if(!(modelLabel==='heart'||key==='heart')){const c=mesh.material.color;c.setRGB(c.r**DEPTH,c.g**DEPTH,c.b**DEPTH)}
    if('roughness' in mesh.material&&!(modelLabel==='heart'||key==='heart'))mesh.material.roughness=Math.min(mesh.material.roughness??1,.62);
+   // Every model, the heart included, gets the same extra vibrancy (owner, 2026-12-05): saturation is raised in
+   // display space, so near-grey bone and cartilage stay calm while vessels, muscle and organs get richer.
+   vivid(mesh.material.color);
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
   for(const mesh of skipped)mesh.removeFromParent();
