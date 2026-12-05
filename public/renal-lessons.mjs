@@ -179,7 +179,7 @@ export function renalTeachingPack(entries=renalLessons) {
      difficulty:'medium',concept,...(questionConcept?{objectiveTitle:entry.objectives[questionConcept.objective]}:{}),question,...(authored?.figure?{image:renalAssetURL(authored.figure+'.jpg'),imageAlt:'Source figure for structure identification'}:{}),options:order.map(n=>pairs[n][0]),answer,explanation:pairs[0][1],reasons:order.map(n=>pairs[n][1]),references:citations});
    });
    const concepts=(topic.concepts||renalConcepts[entry.code]?.filter(part=>part.key===topic.key)||[]).map(part=>({
-    title:part.title,objective:entry.objectives[part.objective],text:part.text,references:part.pages.map(cite),
+    title:part.title,objective:entry.objectives[part.objective],text:part.text,references:part.references??part.pages.map(cite),
     figure:part.figure?{...cite(Number(part.figure.split('-').at(-1))),image:'/api/site-assets/materials/ren123/'+part.figure+'.jpg',caption:part.title}:null
    }));
    const scopeNote=entry.code==='A1'&&topic.key==='aorta'?{label:'Outside this Renal block',text:'The lecturer explicitly excluded the two small external iliac branches (inferior epigastric and deep circumflex iliac) from questioning in this block.',url:'https://www.youtube.com/watch?v=gQtrpQmK2Qc&t=1769s',time:'29:29'}:null;
