@@ -27,7 +27,7 @@ const AnatomyAtlas=(()=>{
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':3};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':4};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -60,7 +60,7 @@ const AnatomyAtlas=(()=>{
  layers['renal-relations']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, 'Liver & gallbladder':/liver|gallbladder/,
   'Stomach, spleen & pancreas':/stomach|spleen|pancreas/, 'Duodenum & colon':/duodenum|colon/,
   'Psoas, ribs & vertebrae':/psoas|rib|vertebra/, 'Great vessels':/aorta|vena-cava/, Diaphragm:/diaphragm/};
- layers['renal-nephron']={'Renal corpuscle':/^glomerular/, Arterioles:/arteriole$/, 'Juxtaglomerular apparatus':/macula|juxtaglomerular|mesangial/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
+ layers['renal-nephron']={'Renal corpuscle':/^glomerular/, Arterioles:/arteriole$/, 'Juxtaglomerular apparatus':/macula|juxtaglomerular|mesangial/, 'Convoluted tubules':/^(proximal|distal)-tubule$/, 'Loop of Henle':/limb$/, 'Collecting tubule & ducts':/connecting|collecting/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
@@ -81,14 +81,18 @@ const AnatomyAtlas=(()=>{
   'left-ureter':'Trace the ureter from the kidney down to the bladder.',
   'right-renal-artery':'Trace it posterior to the inferior vena cava toward the right kidney.',
   'glomerular-capsule':'Filtrate enters the capsular space and then the proximal tubule.',
-  'ascending-limb':'Follow the ascending limb back toward the cortex.',
+  'ascending-limb':'The thick ascending limb climbs back to the cortex and ends at the macula densa, where it passes between the afferent and efferent arterioles of its own glomerulus.',
   'collecting-duct':'The collecting duct receives fluid from multiple nephrons; the model depicts one connection.',
   'afferent-arteriole':'Carries blood into the glomerulus at the vascular pole. It is wider than the efferent arteriole, and its wall holds the renin-secreting juxtaglomerular cells.',
   'efferent-arteriole':'Drains the glomerular capillaries at the vascular pole and continues to the peritubular capillaries (or vasa recta).',
   'juxtaglomerular-cells':'Modified smooth muscle (granular) cells in the afferent arteriole wall that secrete renin.',
-  'macula-densa':'Crowded, tall cells in the distal tubule wall where the tubule passes through the angle between the afferent and efferent arterioles of its own glomerulus. They sense NaCl in the tubular fluid.',
+  'macula-densa':'Crowded, tall cells at the end of the thick ascending limb, where the tubule passes through the angle between the afferent and efferent arterioles of its own glomerulus. They sense NaCl in the tubular fluid.',
   'extraglomerular-mesangial-cells':'Lacis cells in the angle between the afferent and efferent arterioles, beside the macula densa.',
-  'distal-tubule':'Returns to the vascular pole of its own glomerulus and passes through the angle between the afferent and efferent arterioles, forming the juxtaglomerular apparatus, then drains to the collecting duct.',
+  'distal-tubule':'Begins just after the macula densa and coils in the cortex before draining through the collecting (connecting) tubule.',
+  'thick-descending-limb':'The straight part of the proximal tubule (pars recta), descending toward the medulla.',
+  'thin-ascending-limb':'Thin, permeable to NaCl but not water; it becomes the thick ascending limb in the outer medulla.',
+  'connecting-tubule':'Joins the distal convoluted tubule to the cortical collecting duct.',
+  'medullary-collecting-duct':'Continues the cortical collecting duct through the medulla toward the papilla.',
   atlas:'C1 supports the skull. Its ring lacks a vertebral body.',
   axis:'C2 bears the dens, the pivot for rotation of the atlas.',
   'seventh-cervical-vertebra':'C7 is the vertebra prominens and the usual level of a cervical rib.',
@@ -431,7 +435,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse]=await Promise.all([
-     fetch(root+'structures.json?v=9',{signal}),loadViewer(),
+     fetch(root+'structures.json?v=10',{signal}),loadViewer(),
      id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');

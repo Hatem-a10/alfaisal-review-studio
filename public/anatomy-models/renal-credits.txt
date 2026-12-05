@@ -23,7 +23,7 @@ renal histology and nephron teaching; geometry and proportions are illustrative.
 The model omits microvascular and fine epithelial detail. One nephron connection
 is shown; a collecting duct receives flow from more than one nephron.
 The afferent and efferent arterioles meet the corpuscle at the vascular pole, and the
-distal tubule returns to that pole to form the juxtaglomerular apparatus (macula densa,
+thick ascending limb returns to that pole, ending at the macula densa, to form the juxtaglomerular apparatus (macula densa,
 juxtaglomerular cells, extraglomerular mesangial cells). Cell groups are shown as
 simplified solid shapes.
 
