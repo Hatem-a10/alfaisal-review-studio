@@ -25,7 +25,9 @@ is shown; a collecting duct receives flow from more than one nephron.
 
 Additional REN 123 models
 - Posterior abdominal wall: FJ3145, FJ3147, FJ1422/1422M, FJ1431/1431M,
-  FJ3157, FJ3159, FJ3162, FJ3165, FJ3168, FJ3227 and FJ3332.
+  FJ3157, FJ3159, FJ3162, FJ3165, FJ3168, FJ3227 and FJ3332, plus the hip
+  bones (FJ3152, FJ3288), sacrum (FJ3393) and femora (FJ3365, FJ3259; upper
+  ends only, cut just below the lesser trochanter).
 - Lumbar landmarks: those five lumbar vertebrae and twelfth ribs, plus the
   sacrum (FJ3393).
 - Male lower urinary tract: distal crops of FJ3144 and FJ3146, FJ3137, FJ3139, FJ3143, FJ3148–3149, FJ2571, FJ3152, FJ3288 and FJ3393.

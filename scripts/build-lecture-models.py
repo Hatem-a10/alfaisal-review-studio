@@ -6,7 +6,8 @@ Usage:
 The clone is https://github.com/olivercase/body_parts_3d_api (read with GIT_LFS_SKIP_SMUDGE=1).
 Mesh files are fetched individually from its Git LFS media URLs into work/bp3d-4.3/ and checked
 against the LFS SHA-256 recorded in the clone. Models: mediastinum, renal-vessels,
-renal-relations, intercostal-space. Outputs go to public/anatomy-models/.
+renal-relations, intercostal-space, renal-posterior-wall-pelvis (adds pelvis and upper femora to the
+existing posterior abdominal wall model). Outputs go to public/anatomy-models/.
 """
 import csv
 import gzip
@@ -662,8 +663,36 @@ def nose(_src=None):
     print(f'nose: {sum(len(f) for *_, f in cleaned)} triangles, {len(raw)} bytes (thumbnail kept)')
 
 
+
+def renal_posterior_wall_pelvis(src):
+    """Add the bony pelvis and upper femora to the posterior abdominal wall (owner, 2026-12-05), so psoas
+    major and iliacus can be followed to the iliac fossa and lesser trochanter. Existing structures keep
+    their ids and geometry; the new bones are placed in the model's frame from shared landmarks."""
+    added = {'right-hip-bone', 'left-hip-bone', 'sacrum', 'right-femur', 'left-femur'}
+    parts = [p for p in existing('renal-posterior-wall') if p[0] not in added]
+    anchors = {'l1-vertebra': ['FJ3157'], 'l2-vertebra': ['FJ3159'], 'l3-vertebra': ['FJ3162'], 'l4-vertebra': ['FJ3165'],
+               'l5-vertebra': ['FJ3168'], 'right-kidney': ['FJ3147'], 'left-kidney': ['FJ3145']}
+    place, scale = frame_from(src, parts, anchors)
+    # Keep the femur from the head down to just below the lesser trochanter, where psoas and iliacus end.
+    muscles = np.vstack([xyz for n, xyz, *_ in parts if n.endswith(('psoas-major', 'iliacus'))])
+    floor = muscles[:, 1].min() - 18 * scale
+    for name, fjs, limit in (('right-hip-bone', ['FJ3152'], 2400), ('left-hip-bone', ['FJ3288'], 2400),
+                             ('sacrum', ['FJ3393'], 4000), ('right-femur', ['FJ3365'], None), ('left-femur', ['FJ3259'], None)):
+        xyz, faces = src.part(fjs, limit)
+        xyz = place(xyz)
+        if name.endswith('femur'):
+            xyz, faces = cut(xyz, faces, 1, floor, True)
+            xyz, faces = simplify(xyz, faces, 1600)
+        parts.append((name, xyz, faces, BONE))
+    labels = json.loads((OUT / 'structures.json').read_text())['renal-posterior-wall']
+    labels.update({'right-hip-bone': 'Right hip bone', 'left-hip-bone': 'Left hip bone', 'sacrum': 'Sacrum',
+                   'right-femur': 'Right femur (upper end)', 'left-femur': 'Left femur (upper end)'})
+    write('renal-posterior-wall', parts, BP3D_CREDIT, labels)
+
+
 BUILDERS = {'mediastinum': mediastinum, 'renal-vessels': renal_vessels, 'renal-relations': renal_relations,
-            'intercostal-space': intercostal_space, 'nose': nose}
+            'intercostal-space': intercostal_space, 'nose': nose,
+            'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
