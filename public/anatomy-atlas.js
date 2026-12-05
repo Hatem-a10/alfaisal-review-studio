@@ -302,6 +302,9 @@ const AnatomyAtlas=(()=>{
    if(!ready||!Object.hasOwn(labels,id))return;
    if(mode==='practical'&&run&&!run.finished){record(id);return;}
    if(mode!=='explore'||!visibleIds().includes(id))return;
+   // Pressing a highlighted structure again un-highlights it (owner, 2026-12-05).
+   if(pinned.has(id)){pinned.delete(id);if(current===id)current=null;update();return;}
+   if(id===current&&!pinned.size){current=null;update();return;}
    current=id;
    update();
   }
@@ -472,7 +475,7 @@ const AnatomyAtlas=(()=>{
     current=null;filter();update();
    }catch(e){error(e.message);}
   }
-  list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(!part)return;if(mode==='explore'&&part===current&&!pinned.size){current=null;update();return;}pick(part);});
+  list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(part)pick(part);});
   function filter(){
    const q=get('atlasSearch').value.trim().toLowerCase(), visible=new Set(visibleIds());
    for(const b of list.children)b.hidden=!visible.has(b.dataset.part)||!b.textContent.toLowerCase().includes(q);

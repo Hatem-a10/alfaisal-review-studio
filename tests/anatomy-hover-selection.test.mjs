@@ -21,7 +21,9 @@ test('nothing is highlighted until a structure is chosen; it can be cleared',()=
  assert.match(atlas,/current=null;filter\(\);update\(\);/);
  assert.doesNotMatch(atlas,/current=visibleIds\(\)\[0\]/);
  assert.match(atlas,/addEventListener\('click',\(\)=>\{pinned\.clear\(\);isolated=false;current=null;update\(\);\}\)/);
- assert.match(atlas,/part===current&&!pinned\.size\)\{current=null;update\(\);return;\}/);
+ assert.match(atlas,/if\(pinned\.has\(id\)\)\{pinned\.delete\(id\);if\(current===id\)current=null;update\(\);return;\}/);
+ assert.match(atlas,/if\(id===current&&!pinned\.size\)\{current=null;update\(\);return;\}/);
+ assert.match(atlas,/onPick:pick,/);
  assert.match(atlas,/onMiss:\(\)=>\{if\(mode==='explore'&&current\)\{current=null;update\(\);\}\}/);
  assert.match(lab,/let showHighlight=true,picked=false;/);
  assert.match(lab,/function clearSelection\(\) \{\n  picked=false;/);

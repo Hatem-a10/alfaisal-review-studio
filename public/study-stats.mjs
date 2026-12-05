@@ -138,7 +138,14 @@ function dailyRows(g){
  const weeks=Math.min(52,Math.ceil((Date.parse(date)-Date.parse(first))/DAY/7)+1);
  return Array.from({length:weeks},(_,i)=>{const end=addDays(date,-(weeks-1-i)*7),from=addDays(end,-6);let v=0;for(let k=0;k<7;k++)v+=days[addDays(from,k)]?.practice||0;return {value:v,label:'Week of '+short(from),tick:short(from)}});
 }
-function heat(g,weeks=26){
+const nextMonth=m=>{const [y,mo]=m.split('-').map(Number);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')};
+const lastOfMonth=m=>addDays(nextMonth(m)+'-01',-1);
+// Consecutive days with any activity, ending today (or yesterday, while today is still open).
+export function streakOf(days,date){
+ const active=d=>{const a=days[d];return !!(a&&(a.practice||a.reviews||a.minutes))};
+ let n=0;for(let d=active(date)?date:addDays(date,-1);d<=date&&active(d);d=addDays(d,-1))n++;return n;
+}
+function heat(g,weeks=26,streak=0){
  const {days,date,options}=g,end=addDays(date,6-new Date(date+'T12:00:00Z').getUTCDay()),start=addDays(end,-(weeks*7-1));
  const baseline=options.dailyBaselines||{};
  const cell=d=>{
@@ -149,9 +156,18 @@ function heat(g,weeks=26){
   // A span, not a button: the site's button styles round and resize every button.
   return '<span role="button" tabindex="0" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
  };
- let cols='';for(let w=0;w<weeks;w++){let c='';for(let k=0;k<7;k++)c+=cell(addDays(start,w*7+k));const first=addDays(start,w*7);cols+='<div class="ss-week">'+(first.slice(8)<='07'?'<em>'+new Date(first+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+'</em>':'<em></em>')+c+'</div>'}
+ // Months are drawn as separate blocks with a gap between them (owner, 2026-12-05, after Anki's calendar):
+ // a week that spans two months is split, each part sitting in its own month.
+ const out='<i class="ss-day" data-out="1"></i>';let cols='';
+ for(let m=start.slice(0,7);m<=end.slice(0,7);m=nextMonth(m)){
+  const from=m+'-01'<start?start:m+'-01',to=lastOfMonth(m)>end?end:lastOfMonth(m);
+  const sunday=addDays(from,-new Date(from+'T12:00:00Z').getUTCDay());let weeksHtml='',count=0;
+  for(let w=sunday;w<=to;w=addDays(w,7)){let c='';for(let k=0;k<7;k++){const d=addDays(w,k);c+=d<from||d>to?out:cell(d)}weeksHtml+='<div class="ss-week">'+c+'</div>';count++}
+  const name=new Date(m+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+(m.endsWith('-01')&&count>=3?" '"+m.slice(2,4):'');
+  cols+='<div class="ss-month" data-month="'+m+'"><em>'+(count>=2||m===end.slice(0,7)?name:'')+'</em><div class="ss-mweeks">'+weeksHtml+'</div></div>';
+ }
  const legend=measure==='completion'?[['-1','Unknown'],['0','None or rest'],['1','Up to 25%'],['2','Up to 50%'],['3','Up to 75%'],['4','All done']]:[['0','None'],['1','Some'],['2','More'],['3','A lot'],['4','Most']];
- return '<div class="ss-heat-box"><div class="ss-heat" data-measure="'+measure+'"><div class="ss-days"><em></em>'+['Sun','','Tue','','Thu','','Sat'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="ss-weeks">'+cols+'</div></div><ul class="ss-legend ss-heat-legend">'+legend.map(([l,t])=>'<li><i class="ss-day" data-level="'+l+'"></i>'+t+'</li>').join('')+'</ul></div>';
+ return '<div class="ss-heat-box"><div class="ss-heat" data-measure="'+measure+'"><div class="ss-days"><em></em>'+['Sun','','Tue','','Thu','','Sat'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="ss-weeks">'+cols+'</div></div><ul class="ss-legend ss-heat-legend">'+legend.map(([l,t])=>'<li><i class="ss-day" data-level="'+l+'"></i>'+t+'</li>').join('')+(streak>=3?'<li class="ss-streak" title="'+streak+'-day study streak" aria-label="'+streak+'-day study streak"><span aria-hidden="true">🔥</span><b>'+streak+'</b></li>':'')+'</ul></div>';
 }
 function dayDetail(g){
  const d=picked||g.date,a=g.days[d]||{},row=dayCompletion(d,(g.options.dailyBaselines||{})[d],g.days[d]);
@@ -184,7 +200,7 @@ export function statsView(){
  const acc=pct(correct,answered),prevAcc=n&&prevAnswered?pct(prevCorrect,prevAnswered):null;
  // Streaks over days with any recorded activity.
  const active=new Set(Object.keys(days).filter(d=>d<=date&&(days[d].practice||days[d].reviews||days[d].minutes)));
- let streak=0;for(let d=active.has(date)?date:addDays(date,-1);active.has(d);d=addDays(d,-1))streak++;
+ const streak=streakOf(days,date);
  let best=0,run=0,prev=null;for(const d of [...active].sort()){run=prev&&addDays(prev,1)===d?run+1:1;best=Math.max(best,run);prev=d}
  const daily=dailyRows(g);
  // Accuracy by subject, in the period.
@@ -222,7 +238,7 @@ export function statsView(){
   +'<section class="ss-card"><div class="ss-card-head"><h2>Reviews coming up</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:170,label:'Spaced reviews due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
   +'</div>'
   +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Activity calendar</h2><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
-  +'<div class="ss-heat-row">'+heat(g)+dayDetail(g)+'</div></section>'
+  +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>'
   +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers and time from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>'
   +'</div>';
 }
@@ -239,7 +255,8 @@ function homeDays(){
 }
 // Home shows the calendar and its legend only (owner, 2026-12-04); a day opens it in Study stats.
 export function homeCalendar(){
- return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(homeDays(),52)+'</div></section>';
+ const g=homeDays();
+ return '<section class="ss-root ss-home" aria-label="Activity calendar"><div class="ss-card">'+heat(g,52,streakOf(g.days,g.date))+'</div></section>';
 }
 
 // ---- Events (installed once) ----
