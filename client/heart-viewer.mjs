@@ -7,6 +7,49 @@ const DEPTH=1.6;
 const SATURATION=1.5;
 // Bone, cartilage and other pale, low-colour tissue keep their tone; the more colourful a structure, the more it gains.
 function vivid(color){const rgb=color.clone().convertLinearToSRGB(),chroma=Math.max(rgb.r,rgb.g,rgb.b)-Math.min(rgb.r,rgb.g,rgb.b);const gain=1+(SATURATION-1)*Math.min(1,Math.max(0,(chroma-.15)/.25));if(gain<=1)return;const hsl={};color.getHSL(hsl,THREE.SRGBColorSpace);color.setHSL(hsl.h,Math.min(1,hsl.s*gain),hsl.l,THREE.SRGBColorSpace)}
+// Atlas colours by tissue (owner, 2026-12-05: "colours are off", "textures look plasticky"). Every structure of the
+// lecture and atlas models is coloured the way anatomy atlases colour it (arteries red, veins blue, nerves yellow,
+// muscle red-brown, bone ivory, cartilage blue-grey, organs in their own tones) with a matte, tissue-like finish.
+// Structures whose colour is the lesson (nephron segments, lung segments, the safe needle path) keep a distinct but
+// natural set of tones. Values are display colours; rough = surface roughness (higher is more matte).
+const TISSUE={
+ artery:{c:0xb3342b,r:.55},vein:{c:0x2f5ea6,r:.55},pulmonaryArtery:{c:0x4a58a6,r:.55},nerve:{c:0xe9c641,r:.6},lymph:{c:0x8db54e,r:.6},
+ bone:{c:0xe4d9c1,r:.88},cartilage:{c:0xbccfd6,r:.7},ligament:{c:0xd9d1bd,r:.8},muscle:{c:0x8c3a32,r:.8},
+ heart:{c:0x8a3530,r:.72},kidney:{c:0x9a4435,r:.7},cortex:{c:0x9a4435,r:.75},medulla:{c:0x5c2422,r:.78},capsule:{c:0xddd0c0,r:.7},
+ collecting:{c:0xe6d4ae,r:.65},adrenal:{c:0xd6a13c,r:.75},bladder:{c:0xd39a85,r:.7},prostate:{c:0xc3876a,r:.75},
+ seminal:{c:0xcfa27b,r:.75},rectum:{c:0xb06d61,r:.7},liver:{c:0x7a2f23,r:.65},gallbladder:{c:0x5f8c3c,r:.55},
+ stomach:{c:0xd29486,r:.7},spleen:{c:0x6c2e48,r:.65},pancreas:{c:0xdcad74,r:.78},bowel:{c:0xd7a08b,r:.7},
+ esophagus:{c:0xc47f72,r:.7},airway:{c:0xd8c7b0,r:.72},thyroid:{c:0xa3464c,r:.7},thymus:{c:0xddb79c,r:.78},
+ gland:{c:0xcf9486,r:.75},lung:{c:0xe2a39d,r:.75},tongue:{c:0xc06a68,r:.7},mucosa:{c:0xcf8e8a,r:.7},air:{c:0x9fc2d6,r:.6},pleura:{c:0xcfd7da,r:.7},
+};
+const LUNG_SHADES=[0xe2a39d,0xc98a86,0xedb9b0,0xd49690,0xbf7f7b,0xe8aaa0];
+const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a};
+function tissueOf(id){
+ if(NEPHRON[id]!==undefined)return {c:NEPHRON[id],r:.7};
+ if(id==='safe-needle-path')return null;
+ const fma=/^FMA(\d+)$/.exec(id);
+ if(fma){const n=+fma[1];if(n===7394||n===26661||n===26662)return TISSUE.airway;return {c:LUNG_SHADES[n%LUNG_SHADES.length],r:.75}}
+ const t=[
+  [/pulmonary-trunk/,'pulmonaryArtery'],
+  [/arter|aorta|celiac-trunk|carotid|glomerular-capillaries/,'artery'],
+  [/vein|vena|azygos|venous|collateral-vessels/,'vein'],
+  [/thoracic-duct/,'lymph'],
+  [/nerve|vagus|phrenic|branch$/,'nerve'],
+  [/cartilage|epiglottis|corniculate|cuneiform/,'cartilage'],
+  [/ligament|membrane|conus-elasticus|raphe|fascia|pleura/,'ligament'],
+  [/sinus|ethmoid-cells|nasal-cavity/,'air'],
+  [/nasopharynx/,'mucosa'],
+  [/(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
+  [/muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
+  [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column/,'cortex'],
+  [/medullary/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
+  [/gallbladder/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
+  [/liver/,'liver'],[/stomach/,'stomach'],[/spleen/,'spleen'],[/pancreas/,'pancreas'],
+  [/duodenum|colon/,'bowel'],[/esophagus/,'esophagus'],[/trachea|bronch/,'airway'],[/lung|lobe/,'lung'],
+  [/thyroid-gland/,'thyroid'],[/thymus/,'thymus'],[/pituitary/,'gland'],[/tongue/,'tongue'],
+ ].find(([re])=>re.test(id));
+ return t?TISSUE[t[1]]:null;
+}
 export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,modelLabel='heart'}={}){
  let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
@@ -14,7 +57,7 @@ export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,loca
  renderer.domElement.setAttribute('aria-label','Interactive '+modelLabel+'. Drag to rotate, pinch to zoom. Arrow keys rotate; plus and minus zoom; Enter selects the highlighted candidate.');renderer.domElement.tabIndex=0;
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=12;controls.enablePan=true;// Lighting (owner, 2026-12-05: models looked washed out): a soft studio environment for form and sheen, a warm key,
  // a cool fill and a rim light, with neutral tone mapping so colours keep their saturation.
- try{const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;pmrem.dispose()}catch{}
+ try{const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;pmrem.dispose()}catch{}
  scene.add(new THREE.HemisphereLight(0xf4f1ea,0x1e2433,.9));const key=new THREE.DirectionalLight(0xfff4e6,2.4);key.position.set(3.5,6,5);scene.add(key);const fill=new THREE.DirectionalLight(0xbcd2ff,.8);fill.position.set(-5,1.5,2);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,1.3);rim.position.set(-2,4,-6);scene.add(rim);
  function render(){if(disposed||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(!disposed)renderer.render(scene,camera)})}
  let programmatic=false;controls.addEventListener('change',()=>{if(!programmatic)onViewChange?.('custom');render()});const resize=new ResizeObserver(()=>{const width=Math.max(1,stage.clientWidth),height=Math.max(1,stage.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();render()});resize.observe(stage);
@@ -78,11 +121,15 @@ export async function mountHeart(stage,{onPick,onReady,onError,onViewChange,loca
    if(tint!==undefined&&/leaflet|papillary|^(aortic|pulmonary)-(?!arch$|trunk$)/.test(id))mesh.material.color.set(tint);
    // The lecture and atlas models store display (sRGB) colours where glTF expects linear ones, which made every
    // structure pale. Read them as display colours; the private heart model keeps its own colours.
-   else if(!(modelLabel==='heart'||key==='heart')){const c=mesh.material.color;c.setRGB(c.r**DEPTH,c.g**DEPTH,c.b**DEPTH)}
-   if('roughness' in mesh.material&&!(modelLabel==='heart'||key==='heart'))mesh.material.roughness=Math.min(mesh.material.roughness??1,.62);
-   // Every model, the heart included, gets the same extra vibrancy (owner, 2026-12-05): saturation is raised in
-   // display space, so near-grey bone and cartilage stay calm while vessels, muscle and organs get richer.
-   vivid(mesh.material.color);
+   else if(!(modelLabel==='heart'||key==='heart')){
+    const tissue=tissueOf(id);
+    if(tissue){mesh.material.color.set(tissue.c);mesh.userData.tissue=true}
+    else{const c=mesh.material.color;c.setRGB(c.r**DEPTH,c.g**DEPTH,c.b**DEPTH)}
+    if('roughness' in mesh.material){mesh.material.roughness=tissue?.r??.78;mesh.material.metalness=0}
+   }
+   // Structures without an atlas colour (and the private heart model) get the extra vibrancy (owner, 2026-12-05);
+   // atlas colours are already final.
+   if(!mesh.userData.tissue)vivid(mesh.material.color);
    mesh.userData.base=mesh.material.color.clone();
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
