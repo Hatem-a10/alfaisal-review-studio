@@ -690,9 +690,102 @@ def renal_posterior_wall_pelvis(src):
     write('renal-posterior-wall', parts, BP3D_CREDIT, labels)
 
 
+
+def sphere(centre, radius, rings=18, sides=28):
+    """UV sphere; radius may be a 3-vector for an ellipsoid."""
+    verts = [np.asarray(centre, dtype='f8') + np.asarray(radius) * [math.sin(t) * math.cos(p), math.cos(t), math.sin(t) * math.sin(p)]
+             for t in np.linspace(0, math.pi, rings + 1) for p in np.linspace(0, 2 * math.pi, sides, endpoint=False)]
+    faces = []
+    for i in range(rings):
+        for j in range(sides):
+            a, b = i * sides + j, i * sides + (j + 1) % sides
+            faces += [(a, b, a + sides), (b, b + sides, a + sides)]
+    return weld(np.asarray(verts), np.asarray(faces))
+
+
+def renal_nephron(_src=None):
+    """Nephron schematic with the afferent and efferent arterioles and the juxtaglomerular apparatus
+    (owner, 2026-12-05): the distal tubule returns to its own renal corpuscle and touches the vascular
+    pole between the two arterioles, where the macula densa, juxtaglomerular (granular) cells and
+    extraglomerular mesangial cells form the JGA. Proportions are illustrative."""
+    C, R = np.array([-0.95, 0.55, 0.0]), 0.36           # renal corpuscle
+    pole = C + [0, R, 0]                                # vascular pole (top)
+    urinary = C + [0, -R, 0]                            # urinary pole (bottom), opposite the vascular pole
+    parts = []
+
+    # Capillary tuft: loops leave the afferent end, fill the capsule and return to the efferent start.
+    aff_in, eff_out = pole + [-.07, -.04, 0], pole + [.07, -.04, 0]
+    rng = np.random.default_rng(7)
+    loops = []
+    for k in range(9):
+        y = .45 - 1.35 * (k + .5) / 9                    # spread through the capsule, clear of the vascular pole
+        a = k * 2.39996
+        d = np.array([math.cos(a) * math.sqrt(1 - y * y), y, math.sin(a) * math.sqrt(1 - y * y)])
+        mid = C + d * R * .6
+        side = np.cross(d, [0, 1., 0]) if abs(d[1]) < .9 else np.cross(d, [1., 0, 0])
+        side = side / np.linalg.norm(side) * R * .2
+        path = catmull([aff_in, C + (mid - C) * .4 + side + rng.normal(0, .02, 3), mid + side * .7,
+                        mid - side * .7, C + (mid - C) * .4 - side + rng.normal(0, .02, 3), eff_out], 10)
+        loops.append(tube(path, .032, 10))
+    parts.append(('glomerular-capillaries', *merge(*loops), (.75, .16, .18)))
+
+    # Bowman's capsule: a shell open toward the viewer, with gaps at both poles.
+    xyz, faces = sphere(C, R, 22, 36)
+    xyz, faces = cut(xyz, faces, 2, .1, False)
+    parts.append(('glomerular-capsule', xyz, faces, (.87, .82, .75)))
+
+    # Arterioles in the plane of the corpuscle: afferent from upper left (wider), efferent to upper right.
+    aff = catmull([C + [-.95, .95, 0], C + [-.55, .72, 0], pole + [-.16, .12, 0], aff_in], 14)
+    eff = catmull([eff_out, pole + [.16, .12, 0], C + [.5, .78, 0], C + [.95, 1.0, -.05]], 14)
+    parts.append(('afferent-arteriole', *tube(aff, .07, 14), (.86, .12, .18)))
+    parts.append(('efferent-arteriole', *tube(eff, .052, 14), (.62, .14, .24)))
+    # Juxtaglomerular (granular) cells: a cuff in the afferent wall at the vascular pole.
+    jg = catmull([C + [-.55, .72, 0], pole + [-.16, .12, 0], aff_in], 10)[2:-3]
+    parts.append(('juxtaglomerular-cells', *tube(jg, .092, 16), (1.0, .44, .63)))
+    # Extraglomerular mesangial cells fill the angle between the arterioles.
+    parts.append(('extraglomerular-mesangial-cells', *sphere(pole + [0, .08, .05], [.08, .06, .07], 10, 16), (.75, .78, .84)))
+
+    # Tubule: proximal convolutions near the corpuscle, then the loop of Henle dipping toward the medulla.
+    pct = catmull([urinary, urinary + [.08, -.18, .04], C + [.28, -.62, -.1], C + [.12, -.82, .08], C + [.42, -.9, -.06],
+                   C + [.62, -.68, .1], C + [.55, -.45, -.05], C + [.8, -.38, .06], C + [.98, -.55, 0], C + [1.05, -.85, 0]], 12)
+    parts.append(('proximal-tubule', *tube(pct, .075, 14), (.85, .54, .35)))
+    top, bottom, right = C[1] - .85, -1.45, C[0] + 1.35
+    desc = catmull([pct[-1], [C[0] + 1.06, top - .35, 0], [C[0] + 1.07, bottom + .25, 0], [C[0] + 1.17, bottom, 0]], 14)
+    asc = catmull([desc[-1], [right, bottom + .25, 0], [right + .02, top - .25, 0], [right - .05, C[1] - .6, .03]], 14)
+    parts.append(('descending-limb', *tube(desc, .05, 12), (.35, .65, .56)))
+    parts.append(('ascending-limb', *tube(asc, .06, 12), (.25, .5, .62)))
+
+    # Distal tubule climbs back to its own corpuscle, in front of the arterioles, and touches the vascular pole.
+    z = .155                                             # in front of the arterioles: arteriole r + tubule r
+    md0, md1 = pole + [-.17, .21, z], pole + [.17, .21, z]
+    # It runs in from the right, presses against the vascular pole (macula densa), turns back above itself
+    # and runs on to the collecting duct.
+    dct_in = catmull([asc[-1], [right + .12, C[1] - .15, .06], [right - .02, C[1] + .3, .1], pole + [.75, .2, z],
+                      md1 + [.2, 0, 0], md1], 12)
+    dct_out = catmull([md0, md0 + [-.16, .1, 0], pole + [-.1, .5, z], pole + [.45, .58, z], pole + [1.1, .55, .1],
+                       C + [1.9, 1.15, .05], C + [2.35, 1.05, 0]], 12)
+    parts.append(('distal-tubule', *merge(tube(dct_in, .066, 14), tube(dct_out, .066, 14)), (.56, .45, .72)))
+    # Macula densa: the tall, crowded cells of the distal tubule wall where it meets the vascular pole.
+    md = catmull([md1 + [.02, 0, 0], (md0 + md1) / 2, md0 - [.02, 0, 0]], 10)
+    parts.append(('macula-densa', *tube(md, .082, 16), (.21, .78, .91)))
+
+    # Collecting duct: receives the distal tubule (via the connecting segment) and descends through the medulla.
+    cd = catmull([C + [2.35, 1.05, 0], C + [2.45, .7, 0], C + [2.5, 0, 0], [C[0] + 2.52, bottom - .1, 0]], 14)
+    parts.append(('collecting-duct', *tube(cd, .085, 14), (.85, .71, .29)))
+
+    labels = {'glomerular-capillaries': 'Glomerular capillaries', 'glomerular-capsule': 'Glomerular (Bowman’s) capsule',
+              'afferent-arteriole': 'Afferent arteriole', 'efferent-arteriole': 'Efferent arteriole',
+              'juxtaglomerular-cells': 'Juxtaglomerular (granular) cells', 'macula-densa': 'Macula densa',
+              'extraglomerular-mesangial-cells': 'Extraglomerular mesangial cells',
+              'proximal-tubule': 'Proximal tubule', 'descending-limb': 'Descending limb of the loop of Henle',
+              'ascending-limb': 'Ascending limb of the loop of Henle', 'distal-tubule': 'Distal tubule',
+              'collecting-duct': 'Collecting duct'}
+    write('renal-nephron', fit(parts), SCHEMATIC_CREDIT, labels, dict(yaw=0, pitch=0))
+
+
 BUILDERS = {'mediastinum': mediastinum, 'renal-vessels': renal_vessels, 'renal-relations': renal_relations,
             'intercostal-space': intercostal_space, 'nose': nose,
-            'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis}
+            'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis, 'renal-nephron': renal_nephron}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:

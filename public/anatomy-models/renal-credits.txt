@@ -22,6 +22,10 @@ Original Review Studio teaching schematic. Segment order follows REN 123
 renal histology and nephron teaching; geometry and proportions are illustrative.
 The model omits microvascular and fine epithelial detail. One nephron connection
 is shown; a collecting duct receives flow from more than one nephron.
+The afferent and efferent arterioles meet the corpuscle at the vascular pole, and the
+distal tubule returns to that pole to form the juxtaglomerular apparatus (macula densa,
+juxtaglomerular cells, extraglomerular mesangial cells). Cell groups are shown as
+simplified solid shapes.
 
 Additional REN 123 models
 - Posterior abdominal wall: FJ3145, FJ3147, FJ1422/1422M, FJ1431/1431M,

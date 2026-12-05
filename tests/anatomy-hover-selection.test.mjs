@@ -38,6 +38,15 @@ test('the posterior abdominal wall includes the bony pelvis and upper femora',()
  const wall=JSON.parse(read('public/anatomy-models/structures.json'))['renal-posterior-wall'];
  for(const id of ['right-hip-bone','left-hip-bone','sacrum','right-femur','left-femur'])assert.ok(wall[id],id);
  for(const id of ['right-kidney','right-psoas-major','left-iliacus','l5-vertebra','right-twelfth-rib'])assert.ok(wall[id],id);
- assert.match(atlas,/'renal-posterior-wall':2\}/);
+ assert.match(atlas,/'renal-posterior-wall':2[,}]/);
  assert.match(atlas,/'Pelvis & femur':\/hip-bone\|sacrum\|femur\//);
+});
+
+test('the nephron shows the arterioles and the juxtaglomerular apparatus at the vascular pole',()=>{
+ const n=JSON.parse(read('public/anatomy-models/structures.json'))['renal-nephron'];
+ for(const id of ['afferent-arteriole','efferent-arteriole','macula-densa','juxtaglomerular-cells','extraglomerular-mesangial-cells','distal-tubule','glomerular-capsule'])assert.ok(n[id],id);
+ assert.match(atlas,/'Juxtaglomerular apparatus':\/macula\|juxtaglomerular\|mesangial\//);
+ assert.match(atlas,/'renal-nephron':2\}/);
+ // Builder keeps the macula densa in contact with the vascular pole, between the arterioles.
+ assert.match(read('scripts/build-lecture-models.py'),/md0, md1 = pole \+ \[-\.17, \.21, z\], pole \+ \[\.17, \.21, z\]/);
 });

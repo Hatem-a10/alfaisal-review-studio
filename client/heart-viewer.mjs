@@ -23,7 +23,8 @@ const TISSUE={
  gland:{c:0xcf9486,r:.75},lung:{c:0xe2a39d,r:.75},tongue:{c:0xc06a68,r:.7},mucosa:{c:0xcf8e8a,r:.7},air:{c:0x9fc2d6,r:.6},pleura:{c:0xcfd7da,r:.7},
 };
 const LUNG_SHADES=[0xe2a39d,0xc98a86,0xedb9b0,0xd49690,0xbf7f7b,0xe8aaa0];
-const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a};
+const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a,
+ 'afferent-arteriole':0xd81f2e,'efferent-arteriole':0x9c2440,'juxtaglomerular-cells':0xff6fa0,'macula-densa':0x35c6e8,'extraglomerular-mesangial-cells':0xbfc7d5};
 function tissueOf(id){
  if(NEPHRON[id]!==undefined)return {c:NEPHRON[id],r:.7};
  if(id==='safe-needle-path')return null;

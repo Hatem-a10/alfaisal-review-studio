@@ -19,7 +19,7 @@ const AnatomyAtlas=(()=>{
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
   'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
-  'renal-nephron':['Nephron & collecting duct','Renal histology','Follow filtrate from the glomerular capsule through the nephron into the collecting duct.','A5 A6','#457e78'],
+  'renal-nephron':['Nephron & collecting duct','Renal histology','Follow blood through the afferent and efferent arterioles and filtrate through the nephron, then find where the distal tubule returns to its own glomerulus at the juxtaglomerular apparatus.','A5 A6','#457e78'],
   'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine and ribs, then follow psoas major and iliacus across the pelvis to the femur.','A1 A2 A3','#a05c71'],
   'renal-lumbar-spine':['Lumbar vertebrae & landmarks','Skeletal anatomy','Compare lumbar levels and find the twelfth ribs and sacrum used to orient practical specimens.','A1 A2 A3','#947056'],
   'renal-lower-tract':['Bladder, prostate & urethra','Male pelvis','Trace the distal ureters to the bladder, then compare the prostate, urethra and rectum.','A3','#625f9e'],
@@ -27,7 +27,7 @@ const AnatomyAtlas=(()=>{
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':2};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -60,7 +60,7 @@ const AnatomyAtlas=(()=>{
  layers['renal-relations']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, 'Liver & gallbladder':/liver|gallbladder/,
   'Stomach, spleen & pancreas':/stomach|spleen|pancreas/, 'Duodenum & colon':/duodenum|colon/,
   'Psoas, ribs & vertebrae':/psoas|rib|vertebra/, 'Great vessels':/aorta|vena-cava/, Diaphragm:/diaphragm/};
- layers['renal-nephron']={'Renal corpuscle':/^glomerular/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
+ layers['renal-nephron']={'Renal corpuscle':/^glomerular/, Arterioles:/arteriole$/, 'Juxtaglomerular apparatus':/macula|juxtaglomerular|mesangial/, 'Convoluted tubules':/tubule$/, 'Loop of Henle':/limb$/, 'Collecting duct':/^collecting/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
@@ -83,6 +83,12 @@ const AnatomyAtlas=(()=>{
   'glomerular-capsule':'Filtrate enters the capsular space and then the proximal tubule.',
   'ascending-limb':'Follow the ascending limb back toward the cortex.',
   'collecting-duct':'The collecting duct receives fluid from multiple nephrons; the model depicts one connection.',
+  'afferent-arteriole':'Carries blood into the glomerulus at the vascular pole. It is wider than the efferent arteriole, and its wall holds the renin-secreting juxtaglomerular cells.',
+  'efferent-arteriole':'Drains the glomerular capillaries at the vascular pole and continues to the peritubular capillaries (or vasa recta).',
+  'juxtaglomerular-cells':'Modified smooth muscle (granular) cells in the afferent arteriole wall that secrete renin.',
+  'macula-densa':'Crowded, tall cells in the distal tubule wall where it meets its own glomerulus. They sense NaCl in the tubular fluid.',
+  'extraglomerular-mesangial-cells':'Lacis cells in the angle between the afferent and efferent arterioles, beside the macula densa.',
+  'distal-tubule':'Returns to the vascular pole of its own glomerulus between the afferent and efferent arterioles, forming the juxtaglomerular apparatus, then drains to the collecting duct.',
   atlas:'C1 supports the skull. Its ring lacks a vertebral body.',
   axis:'C2 bears the dens, the pivot for rotation of the atlas.',
   'seventh-cervical-vertebra':'C7 is the vertebra prominens and the usual level of a cervical rib.',
@@ -422,7 +428,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse]=await Promise.all([
-     fetch(root+'structures.json?v=8',{signal}),loadViewer(),
+     fetch(root+'structures.json?v=9',{signal}),loadViewer(),
      id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');
