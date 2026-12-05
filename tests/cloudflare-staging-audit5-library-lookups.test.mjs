@@ -35,3 +35,25 @@ test('A5-181/A5-182 library scoped document scan benchmark',()=>{
  const baseline=a.counts(),candidate=b.counts();assert.ok(candidate.sourceReads<baseline.sourceReads);assert.ok(candidate.refReads<baseline.refReads);
  console.log(JSON.stringify({label:'A5-181/A5-182 library documents combined',baselineMedianMs:median(()=>a.api.libraryDocuments()),candidateMedianMs:median(()=>b.api.libraryDocuments()),baseline,candidate}));
 });
+
+test('Batch 19 transcripts are course-scoped and supplied transcripts retain priority', async () => {
+ const rows=JSON.parse(readFileSync(new URL('../public/batch19-transcripts.json',import.meta.url),'utf8'));
+ const existing={id:'supplied-ren',name:'supplied.pdf',course:'REN',kind:'Lecture transcript',lectureId:'REN-A7',url:'/api/site-assets/materials/supplied.pdf'};
+ const context=vm.createContext({
+  LEARNING:{sources:[existing],lessons:[]},uploads:[],view:'learning',AbortSignal,
+  render:()=>resolveRendered(),fetch:async()=>({ok:true,json:async()=>rows}),
+  sourcePageURL:target=>target.url,
+ });
+ let resolveRendered;
+ const rendered=new Promise(resolve=>{resolveRendered=resolve});
+ vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials}',context);
+ const {api}=context;
+ api.loadBatch19Transcripts();
+ await rendered;
+ const forLecture=(course,id)=>api.libraryMaterials({id},null,api.libraryDocuments(api.libraryLookup(course))).transcript;
+ assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
+ assert.match(forLecture('REN','REN-A8')[0].source.url,/\/api\/site-assets\/.*\.txt$/);
+ assert.equal(forLecture('MOL','REN-A8').length,0);
+ assert.equal(forLecture('MOL','MOL-25')[0].source.url,forLecture('MOL','MOL-26')[0].source.url);
+ assert.equal(forLecture('REN','REN-LAB-kidney-histology-1').length,1);
+});

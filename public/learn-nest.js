@@ -224,10 +224,59 @@
  // Lecture recordings from the batch's YouTube channel (@batch19au), matched to lectures by title (owner, 2026-12-02).
  // MOL 21 is listed on YouTube without a title; it is matched by number (Pentose Phosphate Pathway).
  const RECORDINGS={
+  "CVP-A1":[["5cVkQVZ4wgI","Embryology 1 · Dr. Paul"]],
+  "CVP-A2":[["TvMDMb-uks4","Thorax, Thoracic Cage and Cavity · Dr. Olena"]],
+  "CVP-A3":[["YyB59hGLyzs","Histology of the Heart and Conducting Systems · Dr. Ani"]],
+  "CVP-A4":[["NPkVALvrllk","Pericardium and External Features of the Heart · Dr. Atif"]],
+  "CVP-A6":[["e2Jssxfvmvo","Coronary Arteries and Major Blood Vessels · Dr. Akef"]],
+  "CVP-A7":[["DurK9tVL56A","Histology of Arteries, Veins · Dr. ANI (OBS)"]],
+  "CVP-A8":[["XeIKpDyqnA4","Thoracic Wall Blood Supply and Lymphatic Drainage · Dr. Olena"]],
+  "CVP-A9":[["usFH2VMejVk","Formation of Heart Chambers and its Defects · Dr. Paul"]],
+  "CVP-A10":[["wb5zHtn2LNg","Histology of Microcirculation · Dr. Ani"]],
+  "CVP-A11":[["ok2mY0i1POM","Mediastinum · Dr. Olena"]],
+  "CVP-A12":[["s3ASDmy86_8","Nose, Larynx and Trachea · Dr. Hassan Shaibah"]],
+  "CVP-A13":[["sthR65RPqK4","Histology of the Upper Respiratory Tract · Dr. Einas"]],
+  "CVP-A14":[["FmXpYkWMjYI","Aortic Arch · Dr. Paul"]],
+  "CVP-A15":[["gVlexVKSs84","Intercostal Space, Diaphragm · Dr. Olena"]],
+  "CVP-A16":[["azCKrMbH67A","Lungs Anatomy · Dr. Olena"]],
+  "CVP-A17":[["ft45whc7UfM","Histology of Lower Respiratory Tract · Dr. Einas"]],
+  "CVP-A18":[["jma3tme4i1E","Lung Development · Dr. Paul"]],
+  "CVP-A19":[["Qu2xOAN12h4","Anatomy of the Pleura · Dr. Olena"]],
+  "CVP-A20":[["Qp9gE-srtBs","Diaphragm Development · Dr. Paul"]],
+  "CVP-A21":[["qhs7NchYB0U","Innervation of The Thoracic Viscera · Dr. Olena"]],
+  "CVP-A22":[["LaaokX2A0Bc","Embryology of Venous System · Dr. Paul"]],
+  "CVP-A23":[["jaRDvs1ECQQ","Clinical Embryology · Dr. Paul"]],
+  "CVP-P1":[["ykYx7LfzTiM","Electrophysiology of the Heart · Dr. Moni Nader"]],
+  "CVP-P2":[["vvxzKzy8O_Q","Excitation-Contraction Coupling · Dr. Moni"]],
+  "CVP-P3":[["1qPZGZZgrU0","ECG 1 · Dr. Moni"]],
+  "CVP-P4":[["XS3JRgAQBgU","ECG II (+ Cardiac Arrhythmias) · Dr. Moni"]],
+  "CVP-P5":[["ok1W95dl-ic","Interactive session · Dr. Moni"]],
+  "CVP-P6":[["jBrb73fv7VE","Cardiac Cycle · Dr. Moni Nader"]],
+  "CVP-P7":[["-bB8K8tbL3Y","Ventricular P-V loops · Dr. Moni Nader"]],
+  "CVP-P8":[["uiJmjXRB8Hw","Hemodynamics I · Dr. Moni Nader"]],
+  "CVP-P9":[["7obNkr2_7TY","Hemodynamics II · Dr. Moni Nader"]],
+  "CVP-P10":[["hA6tPtk6THk","Heart Valve Disorders and Murmurs · Dr. Moni Nader"]],
+  "CVP-P11":[["4je6w-ZCtUg","Control of Cardiac Output and Venous Return · Dr. Moni Nader"]],
+  "CVP-P15":[["eTfWkSyRgFA","Interactive Session II · Dr. Moni Nader"]],
+  "CVP-P16":[["Q76nuVsYQHs","Introduction to Pulmonary Physiology · Dr. Shams"]],
+  "CVP-P17":[["Z5c6PYo87Tw","Lung Volumes · Dr. Shams"]],
+  "CVP-P18":[["3XqIF2NMu7g","Lungs Mechanics I · Dr. Shams"]],
+  "CVP-P19":[["u1fh2fTZMfE","Lung Mechanics II · Dr. Shams"]],
+  "CVP-P20":[["O_Q-1DLk7yA","Airway Resistance · Dr. Shams"]],
+  "CVP-P21":[["N0_jwzU2EvI","Assessing Pulmonary Functions · Dr. Shams"]],
+  "CVP-P22":[["Nij9gxK6WAI","Alveolar Ventilation · Dr. Shams"]],
+  "CVP-P23":[["u4Vkep6x7h4","Pulmonary Gas Exchange · Dr. Shams"]],
+  "CVP-P24":[["j-jLy8af3ak","Pulmonary Circulation · Dr. Shams"]],
+  "CVP-P25":[["7CA7E-Vax10","Blood Gas Transport · Dr. Shams"]],
+  "CVP-P26":[["Lhvp-taBxnM","Hypoxemia · Dr. Shams"]],
+  "CVP-P27":[["mh3efOyhnoI","Ventilation/Perfusion Mismatch · Dr. Shams (Backup)"]],
+  "CVP-P28":[["cjEZHQJEyys","Control of Breathing · Dr. Shams"]],
   'REN-A1':[['gQtrpQmK2Qc','Posterior abdominal wall 1 · Dr Olena']],'REN-A2':[['Sv4gsPxlQ0Y','Posterior abdominal wall 2 · Dr Olena']],
   'REN-A3':[['316ZBTijTTs','Anatomy of the Kidney I · Dr Olena']],'REN-A4':[['ghj0Zzco5Yw','Anatomy of the Kidney II · Dr Olena']],
   'REN-A5':[['yvHHN9FklCw','Histological Organization of the Kidney · Dr Ani']],'REN-A6':[['GxTmFVtMokc','Histology of the nephron · Dr Ani']],
   'REN-A7':[['KF5bujhEo48','Ureters and Urinary Bladder · Dr Olena']],'REN-A8':[['OccGH0Dx-u8','Development of Renal System 1 · Dr Paul']],
+  'REN-A10':[['jS-HE2cT7wU','Development of Renal System 2 · Dr Paul']],
+  'REN-A11':[['T7yHtkK8OzQ','Prostate and Urethra · Dr Olena']],
   'REN-P1':[['dx6H1HnD1Sk','Kidney Structure and Function · Dr Anzhelika']],'REN-P2':[['zrJ7e2eCUMs','Mass Balances · Dr Anzhelika']],
   'REN-P3':[['20eDOJg2MzQ','Glomerular Filtration & Renal Plasma Flow I · Dr Anzhelika']],'REN-P4':[['pn61UzDvuC0','Glomerular Filtration & Renal Plasma Flow II · Dr Anzhelika']],
   'REN-P5':[['FbAQHwVZp8k','Tubular Functions I · Dr Anzhelika']],'REN-P6':[['9GbjJP2BYno','Tubular Functions II · Dr Anzhelika']],
@@ -241,7 +290,7 @@
   'MOL-14':[['_q1VTM6UCPg','Intro to Metabolism · Dr Hanaa']],'MOL-15':[['jMc8vpFuJBU','Glycolysis I · Dr Hanaa']],
   'MOL-16':[['q6MXvqJa9mw','Glycolysis II · Dr Hanaa']],'MOL-17':[['tUPv18C6m10','TCA Cycle · Dr Hanaa']],
   'MOL-18':[['13ThnmJo5cA','Electron Transport Chain · Dr Hanaa']],'MOL-19':[['j4oJOFP0ZYM','Gluconeogenesis · Dr Hanaa']],
-  'MOL-20':[['vH7ikgiFpxw','Glycogen Metabolism · Dr Hanaa']],'MOL-21':[['wTFrvjvBSSs','MOL 21 recording']],
+  'MOL-20':[['vH7ikgiFpxw','Glycogen Metabolism · Dr Hanaa']],'MOL-21':[['wTFrvjvBSSs','Pentose Phosphate Pathway']],
   'MOL-22':[['Q3mLjRy2hd8','Reactive Oxygen Species · Dr Aljada']],'MOL-23':[['QhRBj7XZKoE','Alternative Pathways of Carbohydrate Metabolism · Dr Aljada']],
   'MOL-24':[['ufSICGdH9gA','Alcohol Metabolism · Dr Aljada']],
   // Practicals use their lab module ID. Dr Ani's "Microscopic Anatomy" recording is the kidney histology lab.
@@ -273,6 +322,7 @@
    return {ready:all.every(v=>v.ready),slides:uniq(all.flatMap(v=>v.slides)),transcripts:uniq(all.flatMap(v=>v.transcripts))};
   }
   if(typeof libraryMaterials!=='function'||typeof libraryLookup!=='function'||typeof libraryDocuments!=='function')return {ready:true,slides:[],transcripts:[]};
+  if(typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
   if(x.course==='REN'&&typeof renalLibraryReady!=='undefined'&&!renalLibraryReady){
    if(typeof loadRenalLibrary==='function'&&!renalLibraryError){loadRenalLibrary();Promise.resolve(renalLibraryRequest).then(()=>{if(view==='learning'&&(mode==='lecture'||mode==='nest'))render()},()=>{})}
    if(!renalLibraryError)return {ready:false,slides:[],transcripts:[]};
@@ -280,7 +330,8 @@
   const snap=catalog?.snapshot??libraryLookup(x.course),docs=catalog?.documents??libraryDocuments(snap);
   // A lecture with no lesson yet names its deck directly (the course registry only lists lectures that have lessons).
   const own=x.material?snap.lookup('ren123-'+x.material):null;
-  const picked=own?{slides:[{source:own,page:1}],transcripts:[]}:libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
+  const picked=libraryMaterials(x,typeof lessonById==='function'?lessonById(x.id):null,docs);
+  if(own&&!picked.slides.some(entry=>entry.source.id===own.id))picked.slides.unshift({source:own,page:1});
   const rows=list=>{const seen=new Set();return list.map(e=>({label:e.source.displayName||e.source.name,file:e.source.name,url:libraryDocumentURL(e.source,e.page,snap.lookup)})).filter(r=>r.url&&!seen.has(r.url)&&seen.add(r.url))};
   // The lecturer's own PowerPoint leads; the PDF exported from Google Slides follows as a supplementary doc (owner, 2026-12-02).
   let slides=rows(picked.slides);const main=r=>/-powerpoint\.pdf(?:[?#]|$)/i.test(r.url);
@@ -450,7 +501,14 @@
  const practicalCrumb=m=>({label:m.title,attrs:'data-ln-practical="'+esc(m.id)+'"'});
  const labQuestions=m=>m.topics.reduce((n,t)=>n+(t.questions?.length||0),0);
  const labSource=m=>{const ids=[m.source,...(m.sources||[])].filter(Boolean);return ids.map(id=>(typeof LEARNING!=='undefined'?LEARNING.sources:[]).find(s=>s.id===id)).filter(Boolean)};
- function labFiles(m){return labSource(m).map(s=>({label:s.displayName||s.name,file:s.name,url:(typeof libraryDocumentURL==='function'&&libraryDocumentURL(s,1,id=>(LEARNING.sources||[]).find(v=>v.id===id)))||s.url})).filter(r=>r.url)}
+ function labFiles(m){
+  if(typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
+  const snapshot=libraryLookup(m.course);
+  const transcripts=libraryMaterials(m,null,libraryDocuments(snapshot)).transcript.map(entry=>entry.source);
+  return [...new Map([...labSource(m),...transcripts].map(source=>[source.id,source])).values()]
+   .map(source=>({label:source.displayName||source.name,file:source.name,url:libraryDocumentURL(source,1,snapshot.lookup)||source.url,
+    kind:/transcript/i.test(source.kind||'')?'Transcript':'Lab handout'})).filter(row=>row.url);
+ }
  function ospePage(c){
   const head=crumbs([homeCrumb,courseCrumb(c),{label:'OSPE'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('OSPE','Practicals and timed station practice');
   const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:OSPE_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
@@ -467,7 +525,7 @@
  function practicalPage(id){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
   const k=labSubject(m),v=videosFor(null,m),files=labFiles(m),q=labQuestions(m);
-  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:v.length?'Recordings':'No videos yet',slides:files.length?'Lab handouts and slides':'No slides yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
+  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:v.length?'Recordings':'No videos yet',slides:files.length?'Lab handouts, slides and transcripts':'No files yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
   const count={booklet:q||null,videos:v.length||null,slides:files.length||null,summary:m.topics.length||null};
   const label={booklet:q===1?'question':'questions',videos:v.length===1?'video':'videos',slides:files.length===1?'file':'files',summary:m.topics.length===1?'topic':'topics'};
   return crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),{label:m.title}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(m.title,m.summary||'')

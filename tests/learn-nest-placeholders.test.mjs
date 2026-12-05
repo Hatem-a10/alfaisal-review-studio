@@ -17,7 +17,7 @@ test('Converted histology decks keep their slide numbering and the originals sta
  const materials=JSON.parse(read('public/renal-materials.json')),by=Object.fromEntries(materials.map(m=>[m.id,m]));
  for(const id of ['kidney-histology-1','kidney-histology-2']){
   assert.match(by[id].path,/\.pdf$/);assert.match(by[id+'-original'].path,/\.pptx$/);
-  assert.equal(by[id].units,by[id+'-original'].units);assert.deepEqual(by[id+'-original'].sessions,[]);
+  assert.equal(by[id].units,by[id+'-original'].units);assert.deepEqual(by[id+'-original'].sessions,by[id].sessions);
  }
 });
 test('Physiology lectures taught as one are grouped from real lessons, and each has the lecturer’s PowerPoint',()=>{
