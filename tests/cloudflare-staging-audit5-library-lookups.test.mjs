@@ -40,7 +40,8 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const rows=JSON.parse(readFileSync(new URL('../public/batch19-transcripts.json',import.meta.url),'utf8'));
  const existing={id:'supplied-ren',name:'supplied.pdf',course:'REN',kind:'Lecture transcript',lectureId:'REN-A7',url:'/api/site-assets/materials/supplied.pdf'};
  const context=vm.createContext({
-  LEARNING:{sources:[existing],lessons:[]},uploads:[],view:'learning',AbortSignal,
+  LEARNING:{sources:[existing],lessons:[]},
+  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,
   render:()=>resolveRendered(),fetch:async()=>({ok:true,json:async()=>rows}),
   sourcePageURL:target=>target.url,
  });
@@ -48,7 +49,9 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const rendered=new Promise(resolve=>{resolveRendered=resolve});
  vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials}',context);
  const {api}=context;
- api.loadBatch19Transcripts();
+ const pending=api.loadBatch19Transcripts();
+ assert.equal(api.loadBatch19Transcripts(),pending);
+ await pending;
  await rendered;
  const forLecture=(course,id)=>api.libraryMaterials({id},null,api.libraryDocuments(api.libraryLookup(course))).transcript;
  assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
@@ -56,4 +59,8 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  assert.equal(forLecture('MOL','REN-A8').length,0);
  assert.equal(forLecture('MOL','MOL-25')[0].source.url,forLecture('MOL','MOL-26')[0].source.url);
  assert.equal(forLecture('REN','REN-LAB-kidney-histology-1').length,1);
+ const shared=api.libraryDocuments(api.libraryLookup('REN',{includeUploads:false}));
+ assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A8')));
+ assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A10')));
+ assert.ok(!shared.some(source=>source.id==='personal-ren'));
 });

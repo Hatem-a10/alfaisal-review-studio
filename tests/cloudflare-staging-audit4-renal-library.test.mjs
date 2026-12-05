@@ -43,6 +43,12 @@ test('Renal document rows show the original files under their scheduled sessions
   sourcePageURL:({url})=>url,
  };
  const html=runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',context);
+ const sharedDeck='/api/site-assets/materials/ren123/urinary-system-embryology.pdf';
+ for(const code of ['A8','A10','A14']){
+  const row=html.split('<li>').find(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));
+  assert.ok(row?.split('</li>')[0].includes(sharedDeck),code+' should link the shared embryology deck');
+ }
+ assert.equal(html.split(sharedDeck).length,4,'one shared file is linked from all three sessions');
  const expected={
   'A5':['kidney-lab-1.pptx','kidney-histology-1.pptx'],
   'A6':['kidney-lab-2.pptx','kidney-histology-2.pptx'],

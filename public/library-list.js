@@ -116,11 +116,12 @@ function loadRenalLibrary() {
   if(view==='library'&&globalThis.reviewCourseScope==='REN')render();
  });
 }
-let batch19TranscriptSources = [], batch19TranscriptState = 'idle';
-function loadBatch19Transcripts() {
- if (batch19TranscriptState !== 'idle') return;
+let batch19TranscriptSources = [], batch19TranscriptState = 'idle', batch19TranscriptRequest;
+function loadBatch19Transcripts({retry=false}={}) {
+ if (batch19TranscriptRequest || batch19TranscriptState === 'ready') return batch19TranscriptRequest;
+ if (batch19TranscriptState === 'error' && !retry) return;
  batch19TranscriptState = 'loading';
- fetch('/batch19-transcripts.json', {signal: AbortSignal.timeout(15000)})
+ batch19TranscriptRequest = fetch('/batch19-transcripts.json', {signal: AbortSignal.timeout(15000)})
   .then(response => {
    if (!response.ok) throw Error('Could not load recording transcripts.');
    return response.json();
@@ -139,12 +140,16 @@ function loadBatch19Transcripts() {
    batch19TranscriptState = 'ready';
   })
   .catch(() => { batch19TranscriptState = 'error'; })
-  .finally(() => { if (view === 'learning' || view === 'library') render(); });
+  .finally(() => {
+   batch19TranscriptRequest = null;
+   if (view === 'learning' || view === 'library') render();
+  });
+ return batch19TranscriptRequest;
 }
 
 // A snapshot is owned by one synchronous list render, never retained across account or catalog changes.
-function libraryLookup(scope=globalThis.reviewCourseScope) {
- const sources=LEARNING.sources.concat(uploads,batch19TranscriptSources),byId=new Map();let referenceIds;
+function libraryLookup(scope=globalThis.reviewCourseScope,{includeUploads=true}={}) {
+ const sources=LEARNING.sources.concat(includeUploads?uploads:[],batch19TranscriptSources),byId=new Map();let referenceIds;
  for(const source of sources)if(!byId.has(source.id))byId.set(source.id,source);
  return {scope,sources,lookup:id=>byId.get(id),references:()=>{if(!referenceIds){referenceIds=new Set();for(const lesson of LEARNING.lessons)if(lesson.id.startsWith(scope+'-'))for(const ref of lesson.references||[])referenceIds.add(ref.source)}return referenceIds}};
 }
@@ -190,6 +195,7 @@ const renalDocumentSessions = [
  {id:'REN-A8',title:'Development of the renal system I'},
  {id:'REN-A9',title:'Microscopic anatomy · Lower urinary tract histology'},
  {id:'REN-A10',title:'Development of the renal system II'},
+ {id:'REN-A14',title:'Urinary clinical embryology'},
  {id:'REN-TBL2',title:'Renal Team-Based Learning 2'},
 ];
 
