@@ -11,21 +11,9 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 
-// These nine REN 123 source PDFs were confirmed unavailable by the owner. They are
-// temporarily deferred from release storage verification; every other registered
-// asset remains required. Match both the stable path and exact source hash so a
-// replacement file cannot inherit this exception.
-export const DEFERRED_ASSETS=new Map([
- ['materials/ren123/gfr-renal-blood-flow-powerpoint.pdf','ab4c670d422a4fcc5a60f327d8c43ba084ddce43a87d8e15428bd2cc58252559'],
- ['materials/ren123/kidney-functions-powerpoint.pdf','941d8d0fc5f2c8676be9d987a23a25c525dfe2d80905199e7a259d517692f69f'],
- ['materials/ren123/kidney-histology-1.pdf','8559ef0756669bd1f5d735f8eb580b1e5c15db887085ad5618c4c8df52092bd0'],
- ['materials/ren123/kidney-histology-2.pdf','a4ed7d04547173de58e0a1797bf55a5af39335301001c7ff87522d85f492346d'],
- ['materials/ren123/lower-urinary-tract-histology.pdf','50a808fc32fdf684a539c139708192387e54bcaef3bf18c2632c363869d5732a'],
- ['materials/ren123/renal-clearance-powerpoint.pdf','dfa5bc0c65cd11c018d32846dc91cba92d76d492f32e28802f6bd653714d7197'],
- ['materials/ren123/renal-high-yield.pdf','71967f239a0075d078f7073c8c98b3a132b41b466e5d7392c5e8d0706c7490eb'],
- ['materials/ren123/tubular-functions-powerpoint.pdf','ce1ea55ed6b7765d28b019dfa792da69cffb193379be00dfd29c8d4b2b561e22'],
- ['materials/ren123/urine-concentration-powerpoint.pdf','e9f4533665b5a9b4c0b1c24ffa1fc44e8d9fe2fc8662bde1191dfd50f93ebd9f']
-]);
+// Assets release storage verification may skip temporarily, matched by path and exact hash
+// so a replacement file cannot inherit the exception. Empty: every registered asset is required.
+export const DEFERRED_ASSETS=new Map([]);
 export const isDeferredAsset=asset=>DEFERRED_ASSETS.get(asset.path)===asset.sha;
 const arg=name=>{const i=process.argv.indexOf(name);return i>0?process.argv[i+1]:undefined};
 

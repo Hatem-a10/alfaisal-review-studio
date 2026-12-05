@@ -112,8 +112,8 @@
     ],
     "units": 24,
     "path": "materials/ren123/kidney-histology-1.pdf",
-    "size": 5661173,
-    "sha": "8559ef0756669bd1f5d735f8eb580b1e5c15db887085ad5618c4c8df52092bd0"
+    "size": 5636632,
+    "sha": "b1c8166804728748d062ea3226d8df836780d3338340e0d5b445e2bd7067ff47"
   },
   {
     "id": "kidney-histology-1-original",
@@ -229,8 +229,8 @@
     ],
     "units": 29,
     "path": "materials/ren123/kidney-histology-2.pdf",
-    "size": 5691400,
-    "sha": "a4ed7d04547173de58e0a1797bf55a5af39335301001c7ff87522d85f492346d"
+    "size": 5663456,
+    "sha": "520e8020c9560eccf2b9372a9d6808df71e2f0d59a74d7e7e80f99efe9e7848c"
   },
   {
     "id": "kidney-histology-2-original",
@@ -471,8 +471,8 @@
     ],
     "units": 45,
     "path": "materials/ren123/lower-urinary-tract-histology.pdf",
-    "size": 11648961,
-    "sha": "50a808fc32fdf684a539c139708192387e54bcaef3bf18c2632c363869d5732a"
+    "size": 10010785,
+    "sha": "d4b0abc9fd6a142a02c3d1b55c94bbe1c27e2d8ed3ec03a58e195fc1a9413856"
   },
   {
     "id": "lower-urinary-tract-histology-original",
@@ -487,16 +487,6 @@
     "sha": "1c5305da1eaea27b2b6faaed1096dda4745c4c2fc69563fb510f5efa03c9e069"
   },
   {
-    "id": "renal-high-yield",
-    "title": "High-yield Renal review (Mehlman)",
-    "kind": "overview",
-    "sessions": [],
-    "units": 51,
-    "path": "materials/ren123/renal-high-yield.pdf",
-    "size": 1969296,
-    "sha": "71967f239a0075d078f7073c8c98b3a132b41b466e5d7392c5e8d0706c7490eb"
-  },
-  {
     "id": "kidney-functions-powerpoint",
     "title": "Kidney structure and functions · PowerPoint",
     "kind": "lecture",
@@ -505,8 +495,8 @@
     ],
     "units": 21,
     "path": "materials/ren123/kidney-functions-powerpoint.pdf",
-    "size": 583003,
-    "sha": "941d8d0fc5f2c8676be9d987a23a25c525dfe2d80905199e7a259d517692f69f"
+    "size": 570548,
+    "sha": "ad70fc4f52ffffc81675c5f7c6a2d94ec5426a03232d574265313fd08e0c58f5"
   },
   {
     "id": "renal-clearance-powerpoint",
@@ -517,8 +507,8 @@
     ],
     "units": 18,
     "path": "materials/ren123/renal-clearance-powerpoint.pdf",
-    "size": 509511,
-    "sha": "dfa5bc0c65cd11c018d32846dc91cba92d76d492f32e28802f6bd653714d7197"
+    "size": 878454,
+    "sha": "4a9a7e25d23e07b77fda73edb47229d293fdfbea696b14f9dc4b89a9cbc84af6"
   },
   {
     "id": "gfr-renal-blood-flow-powerpoint",
@@ -530,8 +520,8 @@
     ],
     "units": 29,
     "path": "materials/ren123/gfr-renal-blood-flow-powerpoint.pdf",
-    "size": 480075,
-    "sha": "ab4c670d422a4fcc5a60f327d8c43ba084ddce43a87d8e15428bd2cc58252559"
+    "size": 461031,
+    "sha": "c3812c0ea62fbfdf572ddc3f05b1213392f796efdee7948f2138f9f3f9dd8ebd"
   },
   {
     "id": "tubular-functions-powerpoint",
@@ -543,8 +533,8 @@
     ],
     "units": 34,
     "path": "materials/ren123/tubular-functions-powerpoint.pdf",
-    "size": 994045,
-    "sha": "ce1ea55ed6b7765d28b019dfa792da69cffb193379be00dfd29c8d4b2b561e22"
+    "size": 1000587,
+    "sha": "c695b4065f8dc46de7cd2136845127885317041cd683a0c9f4f2f0403386a35f"
   },
   {
     "id": "urine-concentration-powerpoint",
@@ -556,8 +546,8 @@
     ],
     "units": 25,
     "path": "materials/ren123/urine-concentration-powerpoint.pdf",
-    "size": 680724,
-    "sha": "e9f4533665b5a9b4c0b1c24ffa1fc44e8d9fe2fc8662bde1191dfd50f93ebd9f"
+    "size": 660666,
+    "sha": "d65b1fe2b694b4f4567b71a2db2ecb020eba7e69e77bfe4dce2afa624e48d194"
   },
   {
     "id": "urinary-system-embryology",
