@@ -90,6 +90,18 @@
     "sha": "8fc495bf55e21bc51741b2deed27877072274b7e81619c3d4d6f965d8b33c0c3"
   },
   {
+    "id": "kidney-lab-2",
+    "title": "Kidney histology lab II · Dr. Anikó",
+    "kind": "lab",
+    "sessions": [
+      "A6"
+    ],
+    "units": 14,
+    "path": "materials/ren123/kidney-lab-2.pptx",
+    "size": 20322138,
+    "sha": "f686e76dc843c2eee2891e01811d62b84e98165b26dd93c86a8f53c1b17c6f96"
+  },
+  {
     "id": "kidney-histology-1",
     "title": "Kidney histology I · Dr. Anikó",
     "kind": "lecture",
@@ -361,6 +373,16 @@
     "sha": "af059ad9afc6ea76d22f5dc8f2fe5d0803b5a6e6969cf59c054cab65dde3c43d"
   },
   {
+    "id": "tbl2-objectives",
+    "title": "Renal TBL 2 · Block objectives",
+    "kind": "overview",
+    "sessions": [],
+    "units": 1,
+    "path": "materials/ren123/tbl2-objectives.docx",
+    "size": 309314,
+    "sha": "9c6066d7b567384b1d92ac3d9c5c29c7826e1f8a25040a2eed9ccf5f401f20da"
+  },
+  {
     "id": "ureter-bladder-atf-lab",
     "title": "Ureter and urinary bladder lab · Dr. Atif",
     "kind": "lab",
@@ -441,6 +463,16 @@
     "path": "materials/ren123/lower-urinary-tract-histology.pdf",
     "size": 11648961,
     "sha": "50a808fc32fdf684a539c139708192387e54bcaef3bf18c2632c363869d5732a"
+  },
+  {
+    "id": "lower-urinary-tract-histology-original",
+    "title": "Lower urinary tract histology · original PowerPoint",
+    "kind": "lecture",
+    "sessions": [],
+    "units": 45,
+    "path": "materials/ren123/lower-urinary-tract-histology-original.pptx",
+    "size": 38643835,
+    "sha": "1c5305da1eaea27b2b6faaed1096dda4745c4c2fc69563fb510f5efa03c9e069"
   },
   {
     "id": "renal-high-yield",
