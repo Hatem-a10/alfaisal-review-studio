@@ -613,7 +613,29 @@ body:not(.xp-exam-active) .ss-home{container:sshome/inline-size}
 body:not(.xp-exam-active) .ss-home .ss-card{width:fit-content;max-width:100%;padding:14px 16px}
 body:not(.xp-exam-active) .ss-home .ss-heat{--cell:12px;overflow:visible}
 body:not(.xp-exam-active) .ss-home .ss-heat-legend{margin-top:8px;font-size:12px}
-@container sshome (max-width:860px){body:not(.xp-exam-active) .ss-home .ss-month:nth-child(-n+4){display:none}}
-@container sshome (max-width:600px){body:not(.xp-exam-active) .ss-home .ss-month:nth-child(-n+7){display:none}}
-@container sshome (max-width:380px){body:not(.xp-exam-active) .ss-home .ss-month:nth-child(-n+9){display:none}}
+@container sshome (max-width:860px){body:not(.xp-exam-active) .ss-home:not(.ss-in-hero) .ss-month:nth-child(-n+4){display:none}}
+@container sshome (max-width:600px){body:not(.xp-exam-active) .ss-home:not(.ss-in-hero) .ss-month:nth-child(-n+7){display:none}}
+@container sshome (max-width:380px){body:not(.xp-exam-active) .ss-home:not(.ss-in-hero) .ss-month:nth-child(-n+9){display:none}}
 body:not(.xp-exam-active) .ss-home .ss-heat-legend{margin-bottom:0}
+
+/* Activity calendar at the foot of the Next assessment card (owner, 2026-12-05): small, and tinted white
+   over the card's own gradient so it reads as part of the card. */
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{--cell:8px;--ss-empty:rgb(255 255 255 / .1);--ss-h1:rgb(255 255 255 / .3);--ss-h2:rgb(255 255 255 / .5);--ss-h3:rgb(255 255 255 / .72);--ss-h4:#fff;margin:22px 0 0;max-width:100%}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-card{background:transparent;border:0;box-shadow:none;padding:0;width:fit-content;max-width:100%}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat{--cell:8px;gap:3px;overflow:visible}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home :is(.ss-week,.ss-days,.ss-mweeks){gap:2px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month{gap:2px;grid-template-rows:12px auto}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-days{grid-template-rows:12px repeat(7,var(--cell))}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-weeks{gap:5px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home :is(.ss-month em,.ss-days span){font-size:9px;line-height:12px;color:rgb(255 255 255 / .85)}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-days span{line-height:var(--cell);font-size:8px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-day{border-radius:2px!important}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-day[aria-current=date]{box-shadow:0 0 0 1px #fff!important}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend{margin:6px 0 0}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend li:not(.ss-streak){display:none}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-heat-legend .ss-streak{margin-left:0;color:#fff;font-size:11px}
+@container sshome (max-width:740px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+2){display:none}}
+@container sshome (max-width:640px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+4){display:none}}
+@container sshome (max-width:530px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+6){display:none}}
+@container sshome (max-width:420px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+8){display:none}}
+@container sshome (max-width:310px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month:nth-child(-n+10){display:none}}
