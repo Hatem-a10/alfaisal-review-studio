@@ -164,7 +164,7 @@ function heat(g,weeks=26,streak=0){
   const sunday=addDays(from,-new Date(from+'T12:00:00Z').getUTCDay());let weeksHtml='',count=0;
   for(let w=sunday;w<=to;w=addDays(w,7)){let c='';for(let k=0;k<7;k++){const d=addDays(w,k);c+=d<from||d>to?out:cell(d)}weeksHtml+='<div class="ss-week">'+c+'</div>';count++}
   const name=new Date(m+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+(m.endsWith('-01')&&count>=3?" '"+m.slice(2,4):'');
-  cols+='<div class="ss-month" data-month="'+m+'"><em>'+(count>=2||m===end.slice(0,7)?name:'')+'</em><div class="ss-mweeks">'+weeksHtml+'</div></div>';
+  cols+='<div class="ss-month'+(count<2?' ss-month-short':'')+'" data-month="'+m+'"><em>'+(count>=2||m===end.slice(0,7)?name:'')+'</em><div class="ss-mweeks">'+weeksHtml+'</div></div>';
  }
  const legend=measure==='completion'?[['-1','Unknown'],['0','None or rest'],['1','Up to 25%'],['2','Up to 50%'],['3','Up to 75%'],['4','All done']]:[['0','None'],['1','Some'],['2','More'],['3','A lot'],['4','Most']];
  return '<div class="ss-heat-box"><div class="ss-heat" data-measure="'+measure+'"><div class="ss-days"><em></em>'+['Sun','','Tue','','Thu','','Sat'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="ss-weeks">'+cols+'</div></div><ul class="ss-legend ss-heat-legend">'+legend.map(([l,t])=>'<li><i class="ss-day" data-level="'+l+'"></i>'+t+'</li>').join('')+(streak>=3?'<li class="ss-streak" title="'+streak+'-day study streak" aria-label="'+streak+'-day study streak"><span aria-hidden="true">🔥</span><b>'+streak+'</b></li>':'')+'</ul></div>';
