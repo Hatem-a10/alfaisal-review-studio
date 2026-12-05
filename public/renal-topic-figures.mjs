@@ -193,5 +193,30 @@ export const renalTopicFigures={
     "page": 15,
     "path": "a15-storage-voiding.jpg",
     "caption": "Neural pathways to the bladder and urethral sphincters"
+  },
+  "A8-induction": {
+    "page": 21,
+    "path": "renal-embryology-p21.jpg",
+    "caption": "A developing nephron joining a ureteric bud-derived collecting tubule"
+  },
+  "A10-lower-tract": {
+    "page": 50,
+    "path": "renal-embryology-p50.jpg",
+    "caption": "Sagittal sketch of the cloaca and the developing urogenital sinus"
+  },
+  "A14-kidney-anomalies": {
+    "page": 41,
+    "path": "renal-embryology-p41.jpg",
+    "caption": "Lower-pole fusion in a horseshoe kidney, shown on a diagram and axial scan"
+  },
+  "A9-ureter-bladder": {
+    "page": 20,
+    "path": "renal-lower-histology-p20.jpg",
+    "caption": "Relaxed ureter: T urothelium, F lamina propria, M muscularis, A adventitia"
+  },
+  "A9-urethra-prostate": {
+    "page": 30,
+    "path": "renal-lower-histology-p30.jpg",
+    "caption": "Prostate comparison: 1 secretory acini, 2 fibromuscular stroma, 3 corpora amylacea"
   }
 };

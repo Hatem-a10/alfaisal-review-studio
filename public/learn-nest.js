@@ -36,10 +36,6 @@
  const items=()=>(DATA.items||[]).filter(visible);
  // Renal lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02). Slides, when supplied, still open from the PowerPoint nest.
  const PLACEHOLDERS=[
-  {id:'REN-A8',code:'A8',course:'REN',title:'Development of the renal system I',group:'Embryology',placeholder:true},
-  {id:'REN-A9',code:'A9',course:'REN',title:'Lower urinary tract histology',group:'Histology',placeholder:true,hasSlides:true,material:'lower-urinary-tract-histology'},
-  {id:'REN-A10',code:'A10',course:'REN',title:'Development of the renal system II',group:'Embryology',placeholder:true},
-  {id:'REN-A14',code:'A14',course:'REN',title:'Urinary clinical embryology',group:'Embryology',placeholder:true},
   {id:'REN-A16',code:'A16',course:'REN',title:'Medical images in renal anatomy',group:'Anatomy',placeholder:true},
   {id:'REN-A17',code:'A17',course:'REN',title:'Gross anatomy review',group:'Anatomy',placeholder:true},
   {id:'REN-A18',code:'A18',course:'REN',title:'Microscopic anatomy review',group:'Histology',placeholder:true},
@@ -281,8 +277,8 @@
   'REN-A10':[['jS-HE2cT7wU','Development of Renal System 2 · Dr Paul']],
   'REN-A11':[['T7yHtkK8OzQ','Prostate and Urethra · Dr Olena']],
   'REN-P1':[['dx6H1HnD1Sk','Kidney Structure and Function · Dr Anzhelika']],'REN-P2':[['zrJ7e2eCUMs','Mass Balances · Dr Anzhelika']],
-  'REN-P3':[['20eDOJg2MzQ','Glomerular Filtration & Renal Plasma Flow I · Dr Anzhelika']],'REN-P4':[['pn61UzDvuC0','Glomerular Filtration & Renal Plasma Flow II · Dr Anzhelika']],
-  'REN-P5':[['FbAQHwVZp8k','Tubular Functions I · Dr Anzhelika']],'REN-P6':[['9GbjJP2BYno','Tubular Functions II · Dr Anzhelika']],
+  'REN-P3':[['20eDOJg2MzQ','Glomerular Filtration & Renal Plasma Flow I · Dr Anzhelika']],'REN-P4':[['pn61UzDvuC0','Glomerular Filtration & Renal Plasma Flow II · Dr Anzhelika'],['FbAQHwVZp8k','GFR autoregulation and filtration exercises · Dr Anzhelika']],
+  'REN-P5':[['9GbjJP2BYno','Proximal tubular function and glucose titration · Dr Anzhelika']],
   'MOL-1':[['NqRe5VfWtto','Biochemical Properties of Water · Dr Hanaa']],'MOL-2':[['W6Pl4gqm2GA','Nucleic Acid Structure · Dr Ahmad']],
   'MOL-3':[['Iv2ePnaQ_bQ','DNA Replication and Repair · Dr Hanaa']],'MOL-4':[['xphupp92c5Q','RNA Transcription 1 · Dr Ahmad']],
   'MOL-5':[['aM2KjXht--Q','RNA Transcription 2 · Dr Ahmad']],'MOL-6':[['xBzId5Kwps0','Protein Synthesis · Dr Ahmad']],
