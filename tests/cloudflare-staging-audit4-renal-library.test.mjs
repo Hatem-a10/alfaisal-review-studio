@@ -31,3 +31,33 @@ test('a malformed asynchronous manifest leaves the library unchanged and can be 
  api.load();await api.pending();assert.equal(LEARNING.sources.length,0);assert.equal(api.error(),true);
  rows=[entry];api.load();await api.pending();assert.equal(LEARNING.sources.length,1);assert.equal(api.ready(),true);assert.equal(api.error(),false);assert.equal(renders,2);
 });
+
+test('Renal document rows show the original files under their scheduled sessions',async()=>{
+ const {renalTeachingPack}=await import('../public/renal-lessons.mjs');
+ const pack=renalTeachingPack();
+ const sources=pack.sources.concat(api.renalManifestSources(manifest,pack.sources));
+ const context={
+  DATA:{items:pack.items},LEARNING:{sources,lessons:pack.lessons},uploads:[],reviewCourseScope:'REN',
+  lessonById:id=>pack.lessons.find(lesson=>lesson.id===id),title:item=>item.title,esc:String,
+  sourceTarget:({source,page})=>({url:sources.find(row=>row.id===source)?.url||'',page}),
+  sourcePageURL:({url})=>url,
+ };
+ const html=runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',context);
+ const expected={
+  'A5':['kidney-lab-1.pptx','kidney-histology-1.pptx'],
+  'A6':['kidney-lab-2.pptx','kidney-histology-2.pptx'],
+  'A9':['lower-urinary-tract-histology.pdf','lower-urinary-tract-histology-original.pptx'],
+  'TBL 1':['tbl1-objectives.docx'],
+  'TBL 2':['tbl2-objectives.docx'],
+ };
+ for(const [code,files] of Object.entries(expected)){
+  const renderedRows=html.split('<li>').filter(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));
+  assert.equal(renderedRows.length,1,code);
+  const row=renderedRows[0].split('</li>')[0];
+  for(const file of files){
+   const href='href="/api/site-assets/materials/ren123/'+file+'"';
+   assert.ok(row.includes(href),code+' must show '+file);
+   assert.equal(html.split(href).length,2,file+' should only appear in its session row');
+  }
+ }
+});
