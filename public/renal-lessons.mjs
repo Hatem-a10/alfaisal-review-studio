@@ -171,7 +171,7 @@ export function renalTeachingPack(entries=renalLessons) {
     const fromBooklet=original?null:choices[4], sourcePage=fromBooklet?.match(/-p(\d+)-/)?.[1];
     const order=pairs.map((_,n)=>(n+i+topic.key.length)%pairs.length), answer=order.indexOf(0);
     const questionConcept=topic.concepts?.[questionConcepts[entry.code]?.[i]];
-    const specificRefs=authored?.page?[cite(authored.page)]:questionConcept?questionConcept.pages.map(cite):references;
+    const specificRefs=authored?.references??(authored?.page?[cite(authored.page)]:questionConcept?questionConcept.pages.map(cite):references);
     const citations=sourcePage?[{source:bookletSource.id,page:Number(sourcePage)},...specificRefs]:specificRefs;
     questions.push({id:concept+'-check-'+(i+1),lectureIds:[id],
      kind:sourcePage?'Past paper · adapted from Renal Booklet':'Application check · authored from slides',
