@@ -656,16 +656,22 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-days{display:none}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-22px}
 @media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home{margin-left:-13px}}
-/* Three months of activity in the empty space on the right of the Next assessment card, instead of a
-   year across its foot (owner, 2026-12-05). Narrow cards wrap it under the text. */
-html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px;row-gap:16px;padding-bottom:31px!important}
-html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side>.home-spotlight-content{flex:1 1 240px;min-width:0}
-html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home.ss-hero-side{container-type:normal;flex:0 1 auto;width:auto;margin:0!important;position:relative;z-index:1;--cell:10px}
-html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat{--cell:10px}
+/* Recent months of activity at the bottom right of the Next assessment card (owner, 2026-12-05): up to six
+   months are drawn and the oldest drop out as the card narrows (about 71 px a month, measured inside the padding); below ~590 px the
+   calendar wraps under the card's text with three months. */
+html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{container:homespot/inline-size;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:24px;row-gap:16px;padding-bottom:26px!important}
+html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side>.home-spotlight-content{flex:1 1 290px;min-width:0;align-self:center}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home.ss-hero-side{container-type:normal;flex:0 1 auto;width:auto;margin:0 0 0 auto!important;align-self:flex-end;position:relative;z-index:1;--cell:11px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat{--cell:11px}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side :is(.ss-week,.ss-mweeks){gap:2px}
-html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-weeks{gap:6px}
-html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month{grid-template-rows:14px auto}
-html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month em{font-size:11px;line-height:14px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-weeks{gap:8px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month{grid-template-rows:15px auto}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-month em{font-size:11px;line-height:15px}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-day{border-radius:3px!important}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat-legend{margin-top:8px}
 html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat-legend .ss-streak{font-size:12px}
-@media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side{--cell:10px}html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-heat{--cell:10px}html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding-bottom:25px!important}}
+@container homespot (max-width:735px){html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-month:nth-child(-n+1 of :not(.ss-month-short)){display:none}}
+@container homespot (max-width:664px){html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-month:nth-child(-n+2 of :not(.ss-month-short)){display:none}}
+@container homespot (max-width:593px){html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-month:nth-child(-n+3 of :not(.ss-month-short)){display:none}}
+@container homespot (max-width:520px){html:root body:not(.xp-exam-active) #content .ss-hero-side{--cell:10px}html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-heat{--cell:10px}}
+@media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding-bottom:22px!important}}
