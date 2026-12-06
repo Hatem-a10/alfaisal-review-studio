@@ -30,6 +30,7 @@ export const GRADIENTS=[
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
  {id:'pine-amber',name:'Pine amber',a:'#08261c',b:'#16704f',c:'#c9741a'},
  {id:'steel-teal',name:'Steel teal',a:'#13212b',b:'#3a5a6e',c:'#138f8f'},
+ {id:'frutiger-aero',name:'Frutiger Aero',a:'#063a6e',b:'#1a6fd0',c:'#1f8f3a'},
 ];
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
