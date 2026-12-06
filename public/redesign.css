@@ -909,3 +909,13 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
 .attempt-history [data-attempt-star]{font-size:1.35rem;line-height:1}
 .attempt-history [data-attempt-star][aria-pressed=true]{color:var(--accent);border-color:var(--accent-border)}
 .attempt-history-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+
+/* Option letters (A–E) sit in a filled badge in the student's accent colour. --on-accent is the
+   contrast-checked text colour for that accent. Once a question is graded the key turns green,
+   a wrong pick turns red, and the other locked options fall back to a soft tint. */
+html:root body:not(.xp-exam-active) .answer-option :is(.option-letter,.booklet-option-letter){display:inline-grid;place-items:center;flex:none;align-self:center;inline-size:1.95em;block-size:1.95em;width:1.95em;height:1.95em;min-width:0;padding:0;margin:0;border:0;border-radius:var(--rs-r-sm,7px);background:var(--accent);color:var(--on-accent,#fff);font-family:var(--rs-display);font-size:.82em;font-weight:750;line-height:1;text-align:center;transition:background-color .15s ease,color .15s ease}
+html:root body:not(.xp-exam-active) .booklet-answers .answer-option .booklet-option-letter{font-size:.8rem}
+html:root body:not(.xp-exam-active) .answer-option:has(input:disabled):not(.correct,.incorrect) :is(.option-letter,.booklet-option-letter){background:var(--rs-accent-tint);color:var(--accent-text,var(--accent))}
+html:root body:not(.xp-exam-active) .answer-option.correct :is(.option-letter,.booklet-option-letter){background:#28a76d;color:#fff}
+html:root body:not(.xp-exam-active) .answer-option.incorrect :is(.option-letter,.booklet-option-letter){background:#d94a4a;color:#fff}
+@media(prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) .answer-option :is(.option-letter,.booklet-option-letter){transition:none}}
