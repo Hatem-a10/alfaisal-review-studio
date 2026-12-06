@@ -150,8 +150,15 @@ try{
    await coreToggle.getByText('Core check · 4 questions',{exact:true}).waitFor();
    const questionCards=page.locator('#content .concept-batch > .concept-question');
    assert.equal(await questionCards.count(),4,'Core check must use four questions');
+   const current=page.locator('#content .concept-batch > .concept-question.qf-current');
+   await current.locator('.answer-option').first().waitFor({state:'visible'});
+   assert.equal(await current.count(),1);
+   await page.locator('[data-qf-step="1"]').click();
+   await page.locator('[data-qf-go="1"][aria-current="step"]').waitFor({state:'attached'});
+   await page.locator('[data-qf-step="-1"]').click();
    await coreToggle.getByRole('button',{name:'Open full lecture bank',exact:true}).click();
    await coreToggle.getByRole('button',{name:'Back to core check',exact:true}).waitFor();
+   await current.locator('.answer-option').first().waitFor({state:'visible'});
    assert.ok(await questionCards.count()>4,'The full bank must remain available');
    console.log('PASS',label,'paged MOL lesson and core/full question sets.');
    if(axeSource){

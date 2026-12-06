@@ -42,6 +42,7 @@ for (const [id, source, pages, teaching] of [
  }
 }
 
+// @course MOL
 // Connect the short rules to source-linked applications. Keep the original
 // lesson, topic and question IDs when these sections replay in a course pack.
 for(const [topic,teaching] of [
@@ -58,6 +59,13 @@ for(const [topic,teaching] of [
  ['MOL-11:guide-5','Separate the stages by what has associated. A misfolded monomer has changed shape but is still one chain. A soluble oligomer contains multiple associated molecules. An amyloid fibril has the ordered cross-beta architecture. Knowing that a sample contains an aggregate does not establish that every intermediate has the architecture of a mature fibril.'],
  ['MOL-12:guide-6','Follow a lysosomal hydrolase through its sorting decision. In the Golgi, the mannose-6-phosphate tag lets its receptor direct it toward the endosomal and lysosomal pathway. A hydrolase can be made normally and still fail to reach the lysosome if recognition or tagging fails. Distinguish enzyme synthesis from enzyme delivery.'],
  ['MOL-13:guide-3','Classify glucose and galactose by identifying what differs. Their connectivity is the same and only the configuration at C4 changes, so they are epimers. Glucose and fructose instead differ in carbonyl placement in their open-chain forms, making them structural isomers. Alpha and beta glucose differ at the anomeric carbon created upon ring closure.'],
+]){
+ const lecture=topic.split(':')[0],section=TEACHING.guides[lecture]?.sections.find(entry=>entry.id===topic);
+ if(section?.body?.length&&!section.body.includes(teaching))section.body.push(teaching);
+}
+
+// @course CVP
+for(const [topic,teaching] of [
  ['CVP-P22:2','Hold carbon dioxide production constant and compare two breathing patterns with the same minute ventilation. If tidal volume falls while frequency rises, a fixed dead-space volume is paid more often each minute. Less fresh gas reaches exchanging alveoli, so arterial carbon dioxide rises even though the total volume moved per minute is unchanged.'],
  ['CVP-P23:0','Follow oxygen across the barrier. Alveolar oxygen partial pressure is higher than that of incoming mixed venous blood, so oxygen enters the blood. As capillary partial pressure approaches alveolar partial pressure, the driving gradient narrows. Hemoglobin binding changes how much oxygen blood can carry for a given partial pressure.'],
  ['CVP-P23:1','Compare two changes with the other Fick terms held constant. Halving the available exchange area halves transfer. Doubling barrier thickness also halves transfer. The first pattern illustrates loss of exchange surface and the second illustrates a longer diffusion path. The same measured fall can therefore arise from different structural changes.'],
