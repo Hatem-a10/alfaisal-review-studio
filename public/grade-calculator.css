@@ -1,0 +1,160 @@
+/* Course Grade Calculator (More > grades). Friendlier layout, 2026-12-06.
+   Colours follow the student's accent gradient (--rs-grad, --accent); the summary card picks up the
+   per-accent motif from hero-patterns.css (.grade-hero is in the generator's selector list). */
+html:root body:not(.xp-exam-active) .grade-calc{
+  --gc-good:#1f9d63;--gc-warn:#c27a12;--gc-bad:#d1495b;
+  --gc-r:var(--rs-r-sec,18px);
+  display:grid;gap:18px;margin-top:6px
+}
+html:root[data-theme=amoled] body:not(.xp-exam-active) .grade-calc{--gc-good:#4fd197;--gc-warn:#f1b24a;--gc-bad:#f17a8b}
+
+/* ---------- Course tabs ---------- */
+html:root body:not(.xp-exam-active) .grade-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+html:root body:not(.xp-exam-active) .grade-tabs::-webkit-scrollbar{display:none}
+html:root body:not(.xp-exam-active) #content .grade-tabs button{
+  flex:1 0 150px;display:grid;gap:2px;text-align:left;padding:11px 15px;min-height:0;
+  background:var(--rs-surface);color:var(--rs-ink);border:1px solid var(--rs-line);border-radius:14px;cursor:pointer;
+  transition:border-color .15s,background-color .15s
+}
+html:root body:not(.xp-exam-active) #content .grade-tabs button b{font-size:.95rem}
+html:root body:not(.xp-exam-active) #content .grade-tabs button small{font-size:.78rem;color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) #content .grade-tabs button:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--rs-line))}
+html:root body:not(.xp-exam-active) #content .grade-tabs button.active{background:var(--rs-accent-tint);border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:inset 0 -3px 0 var(--accent)}
+html:root body:not(.xp-exam-active) #content .grade-tabs button.active small{color:var(--accent-text,var(--accent))}
+
+/* ---------- Summary card ---------- */
+html:root body:not(.xp-exam-active) .grade-hero{
+  display:flex;align-items:center;gap:clamp(18px,3.4vw,40px);
+  padding:clamp(20px,3vw,32px) clamp(20px,3.4vw,38px);border-radius:24px;
+  background:var(--rs-grad);color:#fff;position:relative;isolation:isolate;overflow:hidden;
+  box-shadow:0 18px 40px -26px color-mix(in srgb,var(--accent) 80%,transparent)
+}
+html:root body:not(.xp-exam-active) .grade-hero-ring{position:relative;flex:none;width:clamp(124px,15vw,164px);aspect-ratio:1}
+html:root body:not(.xp-exam-active) .grade-ring{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+html:root body:not(.xp-exam-active) .grade-ring circle{fill:none;stroke-width:11;stroke-linecap:butt}
+html:root body:not(.xp-exam-active) .grade-ring .grade-ring-track{stroke:rgb(255 255 255 / .16)}
+html:root body:not(.xp-exam-active) .grade-ring .grade-ring-open{stroke:rgb(255 255 255 / .42);stroke-dasharray:inherit}
+html:root body:not(.xp-exam-active) .grade-ring .grade-ring-lost{stroke:rgb(0 0 0 / .22)}
+html:root body:not(.xp-exam-active) .grade-ring .grade-ring-banked{stroke:#fff;filter:drop-shadow(0 0 6px rgb(255 255 255 / .45))}
+html:root body:not(.xp-exam-active) .grade-ring-label{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+html:root body:not(.xp-exam-active) .grade-ring-label strong{font:800 clamp(1.9rem,3.4vw,2.5rem)/1 var(--rs-display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .grade-ring-label small{margin-top:6px;font-size:.74rem;font-weight:600;opacity:.85}
+html:root body:not(.xp-exam-active) .grade-hero-copy{min-width:0;flex:1;display:grid;gap:8px}
+html:root body:not(.xp-exam-active) .grade-hero-course{justify-self:start;padding:4px 10px;border-radius:999px;background:rgb(255 255 255 / .18);border:1px solid rgb(255 255 255 / .28);font-size:.78rem;font-weight:700;letter-spacing:.02em;backdrop-filter:blur(6px)}
+html:root body:not(.xp-exam-active) .grade-hero h2{margin:2px 0 0;color:#fff!important;font-size:clamp(1.35rem,2.4vw,1.9rem)}
+html:root body:not(.xp-exam-active) .grade-hero p{margin:0;color:rgb(255 255 255 / .9);font-size:.95rem;max-width:56ch}
+html:root body:not(.xp-exam-active) .grade-hero-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+html:root body:not(.xp-exam-active) .grade-hero-stats span{display:grid;gap:2px;padding:8px 13px;border-radius:12px;background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .2);min-width:96px}
+html:root body:not(.xp-exam-active) .grade-hero-stats small{font-size:.72rem;opacity:.85}
+html:root body:not(.xp-exam-active) .grade-hero-stats b{font-size:1.15rem}
+html:root body:not(.xp-exam-active) .grade-weight-meter{display:grid;gap:5px;margin-top:4px;max-width:420px}
+html:root body:not(.xp-exam-active) .grade-weight-meter>span{height:7px;border-radius:99px;background:rgb(255 255 255 / .2);overflow:hidden}
+html:root body:not(.xp-exam-active) .grade-weight-meter i{display:block;height:100%;border-radius:inherit;background:#fff;opacity:.85}
+html:root body:not(.xp-exam-active) .grade-weight-meter small{font-size:.78rem;opacity:.9}
+html:root body:not(.xp-exam-active) .grade-weight-meter.is-over i{background:repeating-linear-gradient(135deg,#fff 0 6px,rgb(255 255 255 / .55) 6px 12px)}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) .grade-hero :is(h2,p,.grade-ring-label){text-shadow:0 1px 2px rgb(0 40 90 / .45)}
+
+/* ---------- Assessments ---------- */
+html:root body:not(.xp-exam-active) .grade-calc .grade-course{padding:clamp(16px,2.4vw,24px);border-radius:var(--gc-r)}
+html:root body:not(.xp-exam-active) .grade-course-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+html:root body:not(.xp-exam-active) .grade-course-head h2{margin:0;font-size:1.25rem}
+html:root body:not(.xp-exam-active) .grade-course-head .muted{font-size:.85rem}
+html:root body:not(.xp-exam-active) .grade-list{display:grid;gap:10px}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment{
+  margin:0;border:1px solid var(--rs-line);border-radius:16px;background:var(--rs-surface);overflow:hidden;
+  transition:border-color .15s,box-shadow .15s
+}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment[open]{border-color:color-mix(in srgb,var(--accent) 50%,var(--rs-line));box-shadow:0 10px 26px -20px color-mix(in srgb,var(--accent) 70%,transparent)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;
+  padding:14px 16px;list-style:none;cursor:pointer;font-size:inherit
+}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary::-webkit-details-marker{display:none}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary span{font-size:inherit;color:inherit}
+html:root body:not(.xp-exam-active) .grade-status-dot{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--rs-sunken);color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) .grade-status-dot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html:root body:not(.xp-exam-active) .grade-assessment.is-done .grade-status-dot{background:var(--rs-grad);color:var(--on-accent,#fff)}
+html:root body:not(.xp-exam-active) .grade-assessment.is-upcoming .grade-status-dot{background:var(--rs-accent-tint);color:var(--accent-text,var(--accent))}
+html:root body:not(.xp-exam-active) .grade-card-title{display:grid;gap:2px;min-width:0}
+html:root body:not(.xp-exam-active) .grade-card-title strong{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary .grade-card-title small{font-size:.82rem;color:var(--rs-muted);font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary .grade-weight-chip{padding:4px 10px;border-radius:999px;background:var(--rs-accent-tint);color:var(--accent-text,var(--accent));font-weight:750;font-size:.82rem;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .grade-chevron{width:10px;height:10px;border-right:2px solid var(--rs-muted);border-bottom:2px solid var(--rs-muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
+html:root body:not(.xp-exam-active) .grade-assessment[open] .grade-chevron{transform:rotate(225deg) translate(-2px,-2px)}
+html:root body:not(.xp-exam-active) .grade-score-bar{grid-column:2/-1;grid-row:2;height:5px;border-radius:99px;background:var(--rs-sunken);overflow:hidden}
+html:root body:not(.xp-exam-active) .grade-score-bar i{display:block;height:100%;border-radius:inherit;background:var(--rs-grad)}
+
+html:root body:not(.xp-exam-active) .grade-calc .grade-row{
+  display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:14px;
+  padding:16px;border-top:1px solid var(--rs-line);border-bottom:0;background:color-mix(in srgb,var(--rs-sunken) 50%,var(--rs-surface))
+}
+html:root body:not(.xp-exam-active) .grade-calc .grade-field{display:grid;gap:6px;max-width:none;min-width:0}
+html:root body:not(.xp-exam-active) .grade-calc .grade-field>span{font-size:.8rem;font-weight:650;color:var(--rs-ink-2)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-field input{width:100%;min-height:44px;padding:9px 12px;font-size:1rem;border-radius:11px;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .grade-switches{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+html:root body:not(.xp-exam-active) .grade-calc .grade-switch{display:flex;align-items:center;gap:12px;max-width:none;padding:10px 14px 10px 12px;border-radius:13px;background:var(--rs-surface);border:1px solid var(--rs-line);cursor:pointer;flex:1 1 230px}
+html:root body:not(.xp-exam-active) .grade-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+html:root body:not(.xp-exam-active) .grade-switch-track{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:var(--rs-line-strong);transition:background .18s}
+html:root body:not(.xp-exam-active) .grade-switch-track::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:transform .18s}
+html:root body:not(.xp-exam-active) .grade-switch input:checked+.grade-switch-track{background:var(--rs-grad)}
+html:root body:not(.xp-exam-active) .grade-switch input:checked+.grade-switch-track::after{transform:translateX(18px)}
+html:root body:not(.xp-exam-active) .grade-switch input:focus-visible+.grade-switch-track{outline:2px solid var(--accent);outline-offset:2px}
+html:root body:not(.xp-exam-active) .grade-switch:has(input:checked){border-color:color-mix(in srgb,var(--accent) 45%,var(--rs-line));background:var(--rs-accent-tint)}
+html:root body:not(.xp-exam-active) .grade-switch-text{display:grid;gap:1px}
+html:root body:not(.xp-exam-active) .grade-switch-text b{font-size:.92rem}
+html:root body:not(.xp-exam-active) .grade-switch-text small{font-size:.78rem;color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-remove{
+  grid-column:1/-1;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;
+  background:transparent;border:1px solid transparent;color:var(--gc-bad);font-weight:650;font-size:.85rem
+}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-remove:hover{background:color-mix(in srgb,var(--gc-bad) 10%,transparent);border-color:color-mix(in srgb,var(--gc-bad) 30%,transparent)}
+html:root body:not(.xp-exam-active) .grade-remove svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Add row + empty state ---------- */
+html:root body:not(.xp-exam-active) .grade-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+html:root body:not(.xp-exam-active) #content .grade-add #addGrade{min-height:42px;padding:9px 18px;border-radius:12px;margin-right:6px}
+html:root body:not(.xp-exam-active) #content .grade-add #addGrade span{font-size:1.15em;line-height:1;margin-right:2px}
+html:root body:not(.xp-exam-active) .grade-add-hint{font-size:.82rem;color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) #content .grade-suggest{min-height:32px;padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:650;background:var(--rs-surface);color:var(--rs-ink-2);border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--rs-line-strong))}
+html:root body:not(.xp-exam-active) #content .grade-suggest:hover{background:var(--rs-accent-tint);color:var(--accent-text,var(--accent));border-style:solid}
+html:root body:not(.xp-exam-active) .grade-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:26px 16px 12px;border:1.5px dashed var(--rs-line-strong);border-radius:16px;background:var(--rs-grad-tint)}
+html:root body:not(.xp-exam-active) .grade-empty h3{margin:6px 0 0;font-size:1.1rem}
+html:root body:not(.xp-exam-active) .grade-empty p{margin:0 0 8px;color:var(--rs-muted);max-width:44ch}
+html:root body:not(.xp-exam-active) .grade-empty-art{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;background:var(--rs-grad);color:#fff;box-shadow:0 10px 24px -14px color-mix(in srgb,var(--accent) 80%,transparent)}
+html:root body:not(.xp-exam-active) .grade-empty-art svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Targets ---------- */
+html:root body:not(.xp-exam-active) .grade-targets{padding:0 2px}
+html:root body:not(.xp-exam-active) .grade-targets h3{margin:0;font-size:1.25rem}
+html:root body:not(.xp-exam-active) .grade-targets>p{margin:4px 0 12px;font-size:.9rem}
+html:root body:not(.xp-exam-active) .grade-target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+html:root body:not(.xp-exam-active) .grade-target{--gt:var(--gc-good);border:1px solid var(--rs-line);border-radius:16px;background:var(--rs-surface);overflow:hidden;border-top:4px solid var(--gt)}
+html:root body:not(.xp-exam-active) .grade-target.is-missed{--gt:var(--gc-bad)}
+html:root body:not(.xp-exam-active) .grade-target.is-secured{--gt:var(--accent)}
+html:root body:not(.xp-exam-active) .grade-target>summary{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:14px 16px;cursor:pointer;list-style:none}
+html:root body:not(.xp-exam-active) .grade-target>summary::-webkit-details-marker{display:none}
+html:root body:not(.xp-exam-active) .grade-target-goal{grid-row:span 2;font:800 1.7rem/1 var(--rs-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) .grade-target-state{justify-self:start;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:750;color:var(--gt);background:color-mix(in srgb,var(--gt) 13%,transparent)}
+html:root body:not(.xp-exam-active) .grade-target.is-secured .grade-target-state{color:var(--accent-text,var(--accent))}
+html:root body:not(.xp-exam-active) .grade-target-need{font-size:.85rem;color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) .grade-target-need b{color:var(--rs-ink)}
+html:root body:not(.xp-exam-active) .grade-target-body{padding:0 16px 14px;font-size:.86rem;color:var(--rs-ink-2);border-top:1px dashed var(--rs-line);padding-top:12px}
+html:root body:not(.xp-exam-active) .grade-target-body p{margin:0 0 8px}
+html:root body:not(.xp-exam-active) .grade-target-body ul{margin:0 0 8px;padding-left:18px;display:grid;gap:4px}
+html:root body:not(.xp-exam-active) .grade-target-body small{color:var(--rs-muted)}
+
+/* ---------- Phones ---------- */
+@media (max-width:760px){
+  html:root body:not(.xp-exam-active) .grade-hero{flex-direction:column;align-items:stretch;text-align:left;border-radius:20px}
+  html:root body:not(.xp-exam-active) .grade-hero-ring{width:132px;align-self:center}
+  html:root body:not(.xp-exam-active) .grade-hero-stats span{flex:1 1 0;min-width:0}
+  html:root body:not(.xp-exam-active) .grade-calc .grade-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  html:root body:not(.xp-exam-active) .grade-calc .grade-field-name{grid-column:1/-1}
+  html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary{gap:6px 10px;padding:12px}
+  html:root body:not(.xp-exam-active) #content .grade-tabs button{flex-basis:130px}
+}
+@media (max-width:560px){html:root body:not(.xp-exam-active) .grade-target-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  html:root body:not(.xp-exam-active) :is(.grade-switch-track,.grade-switch-track::after,.grade-chevron){transition:none}
+}
