@@ -184,3 +184,5 @@ html:root body:not(.xp-exam-active) :is(.grade-suggest,.grade-lock) svg{width:13
 html:root body:not(.xp-exam-active) .grade-calc .grade-field.is-locked>span{display:flex;align-items:center;justify-content:space-between;gap:6px}
 html:root body:not(.xp-exam-active) .grade-lock{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:.72rem;font-weight:700;color:var(--accent-text,var(--accent))}
 html:root body:not(.xp-exam-active) #content .grade-calc .grade-field.is-locked input{background-color:var(--rs-accent-tint);border-style:dashed;border-color:color-mix(in srgb,var(--accent) 40%,var(--rs-line-strong));cursor:not-allowed}
+html:root body:not(.xp-exam-active) #content .grade-add [data-grade-scheme-all]{min-height:42px;padding:9px 18px;border-radius:12px}
+html:root body:not(.xp-exam-active) #content .grade-add #addGrade.grade-add-other{background:transparent;color:var(--rs-ink-2);border:1px solid var(--rs-line-strong);box-shadow:none}
