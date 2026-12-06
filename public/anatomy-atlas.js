@@ -20,14 +20,14 @@ const AnatomyAtlas=(()=>{
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
   'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
   'renal-nephron':['Nephron & collecting duct','Renal histology','Follow blood through the afferent and efferent arterioles and filtrate through the nephron, then find where the distal tubule returns to its own glomerulus at the juxtaglomerular apparatus.','A5 A6','#457e78'],
-  'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine and ribs, then follow psoas major and iliacus across the pelvis to the femur.','A1 A2 A3','#a05c71'],
+  'renal-posterior-wall':['Kidneys & posterior abdominal wall','Regional anatomy','Orient the kidneys against the lumbar spine and ribs, find quadratus lumborum behind them, then follow psoas major and iliacus across the pelvis to the femur.','A1 A2 A3','#a05c71'],
   'renal-lumbar-spine':['Lumbar vertebrae & landmarks','Skeletal anatomy','Compare lumbar levels and find the twelfth ribs and sacrum used to orient practical specimens.','A1 A2 A3','#947056'],
   'renal-lower-tract':['Bladder, prostate & urethra','Male pelvis','Trace the distal ureters to the bladder, then compare the prostate, urethra and rectum.','A3','#625f9e'],
   'renal-iliac-bed':['Iliac vessels & renal graft bed','Clinical anatomy','Trace the iliac branches and locate the iliac fossa on a native pelvis.','A1 A4','#596a9a'],
  };
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':2,'renal-nephron':4};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':3,'renal-nephron':4};
  const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
  Object.assign(models,renalModels);
  // The archived gallery retains only the original CVP inventory.
@@ -65,7 +65,7 @@ const AnatomyAtlas=(()=>{
  layers['renal-nephron']={'Renal corpuscle, arterioles & juxtaglomerular apparatus':/^glomerular|arteriole$|macula|juxtaglomerular|mesangial/, 'Loop of Henle & collecting ducts':/limb$|connecting|collecting/};
  const fixedParts={'renal-nephron':/^(proximal|distal)-tubule$/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
- layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
+ layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus|quadratus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
  layers['renal-lower-tract']={'Urinary tract':/bladder|urethra|ureter/, 'Prostate & seminal vesicles':/prostate|seminal/, Rectum:/rectum/, 'Bony pelvis':/hip-bone|sacrum/};
  layers['renal-iliac-bed']={Arteries:/artery/, Veins:/vein/, 'Pelvic landmarks':/hip-bone|sacrum|iliacus|bladder/};
@@ -129,6 +129,8 @@ const AnatomyAtlas=(()=>{
   spleen:'The spleen relates to the upper lateral part of the left kidney.',
   'right-twelfth-rib':'The twelfth rib crosses the posterior surface of the right kidney.',
   'left-twelfth-rib':'The left kidney sits higher, so the eleventh and twelfth ribs both cross its posterior surface.',
+  'right-quadratus-lumborum-muscle':'Quadratus lumborum runs from the iliac crest and iliolumbar ligament to the twelfth rib and the L1–L4 transverse processes. The kidney lies on it, lateral to psoas major, with the subcostal, iliohypogastric and ilioinguinal nerves between.',
+  'left-quadratus-lumborum-muscle':'Quadratus lumborum fixes the twelfth rib during inspiration and laterally flexes the trunk. Its lateral border is a landmark for a posterior approach to the kidney.',
   'inferior-conchae':'The inferior conchae are separate bones. The nasolacrimal duct drains into the inferior meatus.',
   'maxillary-sinuses':'The maxillary sinus drains to the middle meatus. Its opening is high on the medial wall.',
   'sphenoid-sinus':'The sphenoid sinus opens into the sphenoethmoidal recess.',
@@ -215,6 +217,7 @@ const AnatomyAtlas=(()=>{
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
+   id==='renal-posterior-wall'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
    isRenal(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
