@@ -59,3 +59,20 @@ test('Question sets: up/down arrows highlight an option and Enter or Space choos
  assert.match(js,/<kbd>↑<\/kbd><kbd>↓<\/kbd> highlight/);
  assert.match(read('public/studio-shell.css'),/\.answer-option\.qf-hl\{/);
 });
+
+test('Question sets: Undo answer clears the current answer until the set is recorded',()=>{
+ const js=read('public/question-flow.js'),spaced=read('public/spaced-review.mjs');
+ assert.match(js,/const want=!b\.submitted&&!b\.review&&answered\(b,i\)/);
+ assert.match(js,/delete b\.answers\[i\]/);
+ assert.match(js,/clearTimeout\(finishing\)/);
+ assert.match(js,/window\.reviewSpaced\?\.unseed\?\.\(b,i\)/);
+ assert.match(spaced,/window\.reviewSpaced=\{[^}]*unseed/);
+ assert.match(read('public/studio-shell.css'),/\.qf-undo\{/);
+});
+
+test('Question sets: answers are saved per lecture set until the set is recorded',()=>{
+ const js=read('public/question-flow.js');
+ assert.match(js,/const SAVED='questionSetProgress'/);
+ assert.match(js,/makeConceptBatch=function\(\.\.\.args\)\{return restore\(made\.apply\(this,args\)\)\}/);
+ assert.match(js,/if\(b\.submitted\)remember\(b\)/);
+});

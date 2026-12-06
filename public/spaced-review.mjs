@@ -3,7 +3,8 @@
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
-import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from './spaced-review-core.mjs?v=4';
+import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards} from './spaced-review-core.mjs?v=5';
+import {duplicateGroups} from './phase2-question-quality.mjs?v=2';
 (()=>{
  if(window.reviewSpaced)return;
  const KEY='spacedReview',STALE=20*60000;
@@ -33,7 +34,20 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
   if(prepared.has(x.course))perLecture.set(x.id,list);
   return list;
  }
- function questionsFor(items){const seen=new Map();for(const x of items)for(const q of lectureQuestions(x))if(!seen.has(q.id))seen.set(q.id,q);return [...seen.values()]}
+ function allQuestionsFor(items){const seen=new Map();for(const x of items)for(const q of lectureQuestions(x))if(!seen.has(q.id))seen.set(q.id,q);return [...seen.values()]}
+ // One copy per question (owner, 2026-12-06): the same question can sit in the booklet, the lecture bank and a past paper
+ // under different ids. Review shows one of them, the copy that already has a card.
+ function onePerQuestion(questions,cards=cardsOf()){
+  return duplicateGroups(questions).map(g=>{if(g.length===1)return g[0];const id=duplicateCards([g.map(q=>q.id)],cards).keep.get(g[0].id);return g.find(q=>q.id===id)||g[0]});
+ }
+ const questionsFor=items=>onePerQuestion(allQuestionsFor(items));
+ // Cards already saved for two copies of one question are merged into the one reviewed most recently.
+ function dropCopies(questions){
+  const cards=cardsOf(),{drop}=duplicateCards(duplicateGroups(questions).filter(g=>g.length>1).map(g=>g.map(q=>q.id)),cards);
+  if(!drop.length)return 0;
+  const next={...cards};for(const id of drop)delete next[id];
+  const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:next}});return drop.length;
+ }
  const itemsOf=scope=>window.reviewLearnScope?.(scope)||[];
  const coursesOf=items=>[...new Set(items.map(x=>x.course))];
  let finalCache;
@@ -90,9 +104,9 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
  // Once per visit, and only while the browser is idle, older cards on the page's tiles are given their lecture.
  let backfilled=false;
  function backfillSoon(list,cards){
-  if(backfilled||!Object.values(cards).some(c=>c&&!c.l))return;backfilled=true;
+  if(backfilled||!Object.keys(cards).length)return;backfilled=true;
   const items=[...list].flatMap(b=>itemsOf(b.dataset.lnReview));if(!items.length){backfilled=false;return}
-  (window.requestIdleCallback||setTimeout)(()=>Promise.resolve(prepare(coursesOf(items))).then(()=>{if(backfill(questionsFor(items)))paintAll()}));
+  (window.requestIdleCallback||setTimeout)(()=>Promise.resolve(prepare(coursesOf(items))).then(()=>{const all=allQuestionsFor(items);if(backfill(all)+dropCopies(all))paintAll()}));
  }
  const paintAll=()=>{const list=document.querySelectorAll('#content [data-ln-review]');if(!list.length)return;const cards=cardsOf(),now=Date.now();list.forEach(b=>paint(b,cards,now));backfillSoon(list,cards)};
  let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;paintAll()})};
@@ -120,9 +134,10 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
   if(!items.length)return '<section class="panel ln-review-done"><p>There are no questions to review here yet.</p></section>';
   const wait=prepare(coursesOf(items));
   if(wait){wait.then(()=>{if(window.reviewLearnMode?.()==='review')render()});return '<section class="panel ln-review-done"><p role="status">Gathering the questions…</p></section>'}
-  const questions=questionsFor(items);
+  const all=allQuestionsFor(items);
   // Cards saved before they remembered their lecture learn it here, so the tiles can count them.
-  backfill(questions);
+  backfill(all);dropCopies(all);
+  const questions=onePerQuestion(all);
   if(!questions.length)return '<section class="panel ln-review-done"><p>There are no questions to review here yet.</p></section>';
   const now=Date.now(),ids=questions.map(q=>q.id),cards=scopedCards(items,cardsOf(),now,ids);
   let b=typeof conceptBatch!=='undefined'?conceptBatch:null;
@@ -148,8 +163,21 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
  function seed(b,indexes){
   if(!b||b.review||!Array.isArray(b.questions))return;
   const cards=cardsOf(),add={},now=Date.now();
-  for(const i of indexes){const q=b.questions[i];if(!q?.id||cards[q.id]||!Number.isInteger(b.answers?.[i]))continue;add[q.id]={...schedule(undefined,ExamEngine.isCorrect(q,b.answers[i]),now),l:b.lecture||lectureOf.get(q.id)}}
-  if(Object.keys(add).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cardsOf(),...add}}})}
+  // A copy of a question that is already in review (from another set of this lecture) does not add a second card.
+  const x=typeof DATA!=='undefined'?DATA.items?.find(item=>item.id===b.lecture):null;
+  const copies=new Map();for(const g of duplicateGroups([...b.questions,...(x?lectureQuestions(x):[])]))if(g.length>1)for(const q of g)copies.set(q.id,g);
+  const inReview=q=>(copies.get(q.id)||[q]).some(c=>cards[c.id]||add[c.id]);
+  for(const i of indexes){const q=b.questions[i];if(!q?.id||inReview(q)||!Number.isInteger(b.answers?.[i]))continue;add[q.id]={...schedule(undefined,ExamEngine.isCorrect(q,b.answers[i]),now),l:b.lecture||lectureOf.get(q.id)}}
+  if(Object.keys(add).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cardsOf(),...add}}});
+   // Remember which answers added a card, so "Undo answer" can take back only what this set added.
+   b.seeded={...(b.seeded||{})};for(const i of indexes)if(add[b.questions[i]?.id])b.seeded[i]=true}
+ }
+ // "Undo answer" in a set: drop the review card that answer added; answering again adds it back with the new result.
+ function unseed(b,i){
+  if(!b?.seeded?.[i])return;
+  const id=b.questions[i]?.id,cards={...cardsOf()};delete b.seeded[i];
+  if(!id||!cards[id])return;
+  delete cards[id];const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards}});
  }
  document.addEventListener('change',e=>{
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
@@ -165,5 +193,5 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
  // Study stats reads each card's effective due time (exam-aware) for the given lectures.
  const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
- window.reviewSpaced={page,finished,status,paintAll,scheduled};
+ window.reviewSpaced={page,finished,status,paintAll,scheduled,unseed};
 })();

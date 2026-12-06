@@ -56,3 +56,16 @@ export function untilText(ms){
  const m=Math.max(1,Math.round(ms/MINUTE));
  if(m<60)return m+' min';const h=Math.round(m/60);if(h<36)return h+' h';const d=Math.round(m/1440);return d<60?d+' days':Math.round(d/30)+' months';
 }
+// One card per question (owner, 2026-12-06). Given groups of question ids that are copies of one question, keep the
+// card reviewed most recently (then the one reviewed most), and return the ids of the extra cards to drop.
+export function duplicateCards(groups,cards){
+ const drop=[],keep=new Map();
+ for(const ids of groups){
+  const carded=[...new Set(ids)].filter(id=>cards[id]);
+  if(!carded.length)continue;
+  const best=carded.reduce((a,b)=>{const x=cards[a],y=cards[b];return (y.last||0)>(x.last||0)||(y.last||0)===(x.last||0)&&(y.reps||0)>(x.reps||0)?b:a});
+  for(const id of ids)keep.set(id,best);
+  for(const id of carded)if(id!==best)drop.push(id);
+ }
+ return {drop,keep};
+}

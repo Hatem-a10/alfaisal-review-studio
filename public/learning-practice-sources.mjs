@@ -56,10 +56,23 @@ export function bookletMatchesLecture(question, lectureId) {
  });
 }
 
+// Some imported Moodle text still carries HTML entities such as &quot; (owner, 2026-12-06).
+// The page escapes text itself, so decode the common ones here, once, to show the real characters.
+const NAMED={amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:'\u00a0',ndash:'–',mdash:'—',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”',hellip:'…',deg:'°',micro:'µ',times:'×',plusmn:'±'};
+export function decodeEntities(text){
+ if(typeof text!=='string'||!text.includes('&'))return text;
+ return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(all,name)=>{
+  if(name[0]==='#'){const code=name[1]==='x'||name[1]==='X'?parseInt(name.slice(2),16):Number(name.slice(1));return code>0&&code<=0x10ffff?String.fromCodePoint(code):all}
+  return Object.hasOwn(NAMED,name.toLowerCase())?NAMED[name.toLowerCase()]:all;
+ });
+}
+
 export function sourcePracticeQuestion(question, lectureId, source) {
  return {
   ...question,lectureIds:[lectureId],kind:source, preserveOptionOrder:true,
-  explanation:question.explanation||question.sourceExplanation||question.printedAnswer||'',
-  reasons:question.options?.map((_,index)=>question.reasons?.[index]||'')||[],
+  question:decodeEntities(question.question),
+  ...(Array.isArray(question.options)?{options:question.options.map(decodeEntities)}:{}),
+  explanation:decodeEntities(question.explanation||question.sourceExplanation||question.printedAnswer||''),
+  reasons:question.options?.map((_,index)=>decodeEntities(question.reasons?.[index]||''))||[],
  };
 }

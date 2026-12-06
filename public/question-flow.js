@@ -6,6 +6,9 @@
      Right after each: the answer and explanation appear as soon as you choose; a correct answer moves on by itself,
      a wrong one waits so the explanation can be read. When every question is answered the set is recorded.
      At the end: answering moves straight to the next question; "Submit set & explain" reveals everything.
+   - Answers in a lecture's set are saved (synced study options) until the set is recorded, so leaving and coming back
+     carries on where you were (owner, 2026-12-06).
+   - "Undo answer" (or U) clears the current question's answer so it can be tried again, until the set is recorded (owner, 2026-12-06).
    Works on the existing concept-batch markup, so recording, scoring and stored answers are unchanged. */
 (()=>{
  if(window.reviewQuestionFlow)return;
@@ -21,6 +24,36 @@
  const revealed=(b,i)=>b.submitted||!!b.qfRevealed?.[i];
  const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
  function clear(){clearTimeout(timer);timer=0}
+ // ---- Saved answers: per lecture and set, by question id, with the option order shown ----
+ const SAVED='questionSetProgress',MAX_SETS=80;
+ const setKey=b=>b&&!b.review&&typeof b.lecture==='string'&&b.lecture&&typeof b.concept==='string'&&Array.isArray(b.questions)?b.lecture+'|'+b.concept:null;
+ const savedSets=()=>{try{const s=typeof storeOptions==='function'?storeOptions()[SAVED]:null;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch{return {}}};
+ function writeSets(sets){try{if(typeof saveOptions==='function')saveOptions({...storeOptions(),[SAVED]:sets})}catch(err){console.warn('Saving answers',err)}}
+ function remember(b){
+  const key=setKey(b);if(!key)return;
+  const sets={...savedSets()},a={};
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{})}});
+  if(!Object.keys(a).length){if(sets[key]){delete sets[key];writeSets(sets)}return}
+  sets[key]={t:Date.now(),a};
+  const keys=Object.keys(sets);
+  if(keys.length>MAX_SETS)for(const k of keys.sort((x,y)=>(sets[x]?.t||0)-(sets[y]?.t||0)).slice(0,keys.length-MAX_SETS))delete sets[k];
+  writeSets(sets);
+ }
+ const rememberSoon=b=>setTimeout(()=>remember(b),0);
+ const isOrder=(o,n)=>Array.isArray(o)&&o.length===n&&[...o].sort((x,y)=>x-y).every((v,j)=>v===j);
+ function restore(b){
+  const key=setKey(b);if(!key||b.submitted||b.qfRestored)return b;b.qfRestored=true;
+  const saved=savedSets()[key]?.a;if(!saved||typeof saved!=='object')return b;
+  b.questions.forEach((q,i)=>{
+   const s=Object.hasOwn(saved,q?.id)?saved[q.id]:null,n=q?.options?.length||0;
+   if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
+   if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
+   b.answers[i]=s.c;if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
+  });
+  return b;
+ }
+ if(typeof makeConceptBatch==='function'){const made=makeConceptBatch;makeConceptBatch=function(...args){return restore(made.apply(this,args))}}
  // Draw an answered question with its feedback, exactly as the checked set shows it.
  function revealedMarkup(b,i){return conceptQuestionMarkup(b.questions[i],i,{...b,submitted:true})}
  function patch(b,el,i){
@@ -64,12 +97,38 @@
   if(el.scrollHeight>el.clientHeight+1)el.classList.add('qf-overflow');
   for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{const r=box();if(r)shrink(r)},{once:true})}
  }
+ // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
+ // at once, so it has no undo.
+ const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo answer</span>';
+ function undoButtons(b,list){
+  list.forEach((el,i)=>{
+   const head=el.querySelector(':scope>.section-head');if(!head)return;
+   const want=!b.submitted&&!b.review&&answered(b,i),btn=head.querySelector(':scope>.qf-undo');
+   if(want&&!btn){const u=document.createElement('button');u.type='button';u.className='qf-undo';u.dataset.qfUndo=String(i);u.title='Clear your answer and try this question again (U)';u.setAttribute('aria-label','Undo answer to question '+(i+1));u.innerHTML=UNDO;head.prepend(u)}
+   else if(!want&&btn)btn.remove();
+  });
+ }
+ function undo(i){
+  const b=batch(),root=box();if(!b||!root||b.submitted||b.review||!answered(b,i))return;
+  clear();clearTimeout(finishing);finishing=0;
+  try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
+  delete b.answers[i];
+  if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
+  b.qfHl=null;b.qfAt=i;
+  const el=articles(root)[i],t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
+  const fresh=t.content.firstElementChild;if(el&&fresh)el.replaceWith(fresh);
+  const count=document.getElementById('batchAnswered');if(count)count.textContent=Object.keys(b.answers).length+' / '+b.questions.length+' answered';
+  remember(b);
+  const top=root.querySelector(':scope>.qf-top');if(top)top.dataset.html='';
+  apply();root.querySelector('.qf-current')?.focus?.({preventScroll:true});
+ }
  function apply(){
   const b=batch(),root=box();
   document.body.classList.toggle('qf-on',!!(b&&root&&b.questions?.length));
   if(!b||!root||!b.questions?.length)return;
   let list=articles(root);if(list.length!==b.questions.length)return;
   if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
+  undoButtons(b,list);
   root.classList.add('qf-paged');
   if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=list.length){const first=b.questions.findIndex((q,i)=>!answered(b,i));b.qfAt=first<0?0:first}
   document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
@@ -129,7 +188,7 @@
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
-  clear();
+  clear();rememberSoon(b);
   if(modeOf(b)==='now'){
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
    const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
@@ -142,9 +201,12 @@
   }
  });
  document.addEventListener('click',e=>{
-  const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal]');if(!t||!box())return;
+  // A recorded set starts fresh next time, so its saved answers are let go.
+  if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
+  const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
   const b=batch();if(!b)return;
-  if(t.dataset.qfStep)go((b.qfAt||0)+Number(t.dataset.qfStep));
+  if(t.dataset.qfUndo)undo(Number(t.dataset.qfUndo));
+  else if(t.dataset.qfStep)go((b.qfAt||0)+Number(t.dataset.qfStep));
   else if(t.dataset.qfGo)go(Number(t.dataset.qfGo));
   else if(t.dataset.qfReveal&&!b.submitted){
    reveal=t.dataset.qfReveal==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}
@@ -160,6 +222,7 @@
   const b=batch(),root=box();if(!b||!root||!root.offsetParent)return;
   const list=articles(root),el=list[b.qfAt||0];if(!el)return;
   const k=e.key.toLowerCase();
+  if(k==='u'){if(answered(b,b.qfAt||0)&&!b.submitted&&!b.review){e.preventDefault();undo(b.qfAt||0)}return}
   let idx=-1;if(/^[a-h]$/.test(k))idx=k.charCodeAt(0)-97;else if(/^[1-8]$/.test(k))idx=Number(k)-1;
   if(idx>=0){
    const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];
