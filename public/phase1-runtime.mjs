@@ -37,6 +37,8 @@ function themes(){
   const accentMode=auto?'auto':'palette',stainValue=String(stain);
   if(root.dataset.stain!==stainValue)root.dataset.stain=stainValue;
   if(root.dataset.accent!==accentMode)root.dataset.accent=accentMode;
+  // Hero motif (hero-patterns.css) follows the gradient the student sees.
+  if(palette?.id&&root.dataset.palette!==palette.id)root.dataset.palette=palette.id;
   for(const key of ['a','b','c'])if(root.style.getPropertyValue('--pal-'+key)!==palette[key])root.style.setProperty('--pal-'+key,palette[key]);
   if(!paletteEntries||palette.b!==lastColor||dark!==lastDark){paletteEntries=Object.entries(deriveAccent(palette.b,dark));lastColor=palette.b;lastDark=dark}
   for(const [key,value] of paletteEntries)if(root.style.getPropertyValue(key)!==value||root.style.getPropertyPriority(key))root.style.setProperty(key,value);
