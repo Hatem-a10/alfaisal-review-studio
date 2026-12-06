@@ -149,7 +149,16 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
   if(!b||b.review||!Array.isArray(b.questions))return;
   const cards=cardsOf(),add={},now=Date.now();
   for(const i of indexes){const q=b.questions[i];if(!q?.id||cards[q.id]||!Number.isInteger(b.answers?.[i]))continue;add[q.id]={...schedule(undefined,ExamEngine.isCorrect(q,b.answers[i]),now),l:b.lecture||lectureOf.get(q.id)}}
-  if(Object.keys(add).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cardsOf(),...add}}})}
+  if(Object.keys(add).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cardsOf(),...add}}});
+   // Remember which answers added a card, so "Undo answer" can take back only what this set added.
+   b.seeded={...(b.seeded||{})};for(const i of indexes)if(add[b.questions[i]?.id])b.seeded[i]=true}
+ }
+ // "Undo answer" in a set: drop the review card that answer added; answering again adds it back with the new result.
+ function unseed(b,i){
+  if(!b?.seeded?.[i])return;
+  const id=b.questions[i]?.id,cards={...cardsOf()};delete b.seeded[i];
+  if(!id||!cards[id])return;
+  delete cards[id];const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards}});
  }
  document.addEventListener('change',e=>{
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
@@ -165,5 +174,5 @@ import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue} from 
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
  // Study stats reads each card's effective due time (exam-aware) for the given lectures.
  const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
- window.reviewSpaced={page,finished,status,paintAll,scheduled};
+ window.reviewSpaced={page,finished,status,paintAll,scheduled,unseed};
 })();

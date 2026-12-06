@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mergeAttemptEntries, originalAttemptId, recentAttempts} from '../public/attempt-history.mjs';
-import {bookletMatchesLecture, instructorLectureIds, sourcePracticeQuestion} from '../public/learning-practice-sources.mjs';
+import {bookletMatchesLecture, decodeEntities, instructorLectureIds, sourcePracticeQuestion} from '../public/learning-practice-sources.mjs';
 
 test('completed mocks and past papers share a five-attempt list with older starred exceptions',()=>{
  const rows=Array.from({length:7},(_,i)=>({
@@ -41,6 +41,16 @@ test('instructor questions follow their own verified lecture mappings and preser
  assert.equal(converted.figures,first.figures);
  assert.equal(converted.preserveOptionOrder,true);
  assert.deepEqual(converted.reasons,['','']);
+});
+
+test('imported question text shows real characters instead of HTML entities',()=>{
+ const q=sourcePracticeQuestion({id:'x',question:'Which is &quot;myogenic&quot;?',options:['Ca- channels','&quot;funny&quot; channels','Na&#43; &amp; K&#x2B;'],explanation:'It&#39;s &lt;fast&gt;',reasons:['','&quot;funny&quot; is I&#8203;f','']},'REN-P1','Anzhelika’s Questions');
+ assert.equal(q.question,'Which is "myogenic"?');
+ assert.deepEqual(q.options,['Ca- channels','"funny" channels','Na+ & K+']);
+ assert.equal(q.explanation,"It's <fast>");
+ assert.equal(q.reasons[1],'"funny" is I\u200bf');
+ assert.equal(decodeEntities('A &unknown; &amp;quot; B'),'A &unknown; &quot; B');
+ assert.equal(decodeEntities(undefined),undefined);
 });
 
 test('Renal booklet sections with older session numbers use the current lesson titles',()=>{
