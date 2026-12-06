@@ -150,8 +150,15 @@ try{
    await coreToggle.getByText('Core check · 4 questions',{exact:true}).waitFor();
    const questionCards=page.locator('#content .concept-batch > .concept-question');
    assert.equal(await questionCards.count(),4,'Core check must use four questions');
+   const current=page.locator('#content .concept-batch > .concept-question.qf-current');
+   await current.locator('.answer-option').first().waitFor({state:'visible'});
+   assert.equal(await current.count(),1);
+   await page.locator('[data-qf-step="1"]').click();
+   await page.locator('[data-qf-go="1"][aria-current="step"]').waitFor({state:'attached'});
+   await page.locator('[data-qf-step="-1"]').click();
    await coreToggle.getByRole('button',{name:'Open full lecture bank',exact:true}).click();
    await coreToggle.getByRole('button',{name:'Back to core check',exact:true}).waitFor();
+   await current.locator('.answer-option').first().waitFor({state:'visible'});
    assert.ok(await questionCards.count()>4,'The full bank must remain available');
    console.log('PASS',label,'paged MOL lesson and core/full question sets.');
    if(axeSource){
@@ -160,6 +167,11 @@ try{
      await page.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},theme);
      for(const view of axeViews){
       await page.evaluate(v=>{location.hash=v},view);await delay(1500);
+      if((theme==='light'&&['dashboard','learning','practice','calendar','library'].includes(view))||(theme==='amoled'&&view==='dashboard')){
+       const picture=await page.screenshot({type:'jpeg',quality:52});
+       const key=(mobile?'m':'d')+theme+view;
+       for(const slice of picture.toString('base64').match(/.{1,6000}/g))console.log('VISUAL_'+key+' '+slice);
+      }
       const violations=await page.evaluate(async()=>(await window.axe.run(document,{runOnly:['wcag2a','wcag2aa'],resultTypes:['violations']})).violations.map(v=>v.id+' ('+v.impact+') '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')));
       for(const v of violations)found.push(theme+'/'+view+': '+v);
      }

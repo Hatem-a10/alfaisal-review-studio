@@ -60,6 +60,9 @@ test('course pack scripts and depth replay stay course-scoped', () => {
   const entries = {'LESSON_DEPTH.lessons': {entries: [[0, 'MOL-20', {}]]}};
   assert.doesNotMatch(depthReplay('MOL', depth, entries), /drill-CVP-A6/, 'MOL replay leaves CVP edits alone');
   assert.match(depthReplay('CVP', depth, entries), /drill-CVP-A6/);
+  assert.match(depthReplay('MOL', depth, entries), /MOL-1:guide-7/);
+  assert.doesNotMatch(depthReplay('CVP', depth, entries), /MOL-1:guide-7/);
+  assert.doesNotMatch(depthReplay('MOL', depth, entries), /CVP-P22:2/);
   assert.doesNotMatch(depthReplay('MOL', depth, entries), /applyLessonDepth\(LEARNING, TEACHING, TOPIC_CHECKS, DIAGRAMS, LESSON_DEPTH\)/, 'never replays other courses');
 });
 

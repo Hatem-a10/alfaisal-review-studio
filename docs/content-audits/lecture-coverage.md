@@ -12,17 +12,17 @@
 ## Priority queue
 
 - **CVP-P7 Ventricular Pressure-Volume Loops** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, figure-review, visual-practice-review, source-document-availability.
+- **CVP-A14 Embryology of Aortic Arch** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, figure-review, visual-practice-review, source-document-availability.
 - **MOL-15 Glycolysis I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, figure-review, visual-practice-review, source-document-availability.
-- **CVP-A14 Embryology of Aortic Arch** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, figure-review, visual-practice-review.
 - **CVP-P24 Pulmonary Circulation** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, question-integrity, source-document-availability.
 - **CVP-A23 Clinical Embryology / Review** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
+- **CVP-P13 Integrated Control of CV System I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
+- **CVP-P14 Integrated Control of CV System II** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
 - **CVP-P15 Interactive Session II (TBL Special)** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 - **CVP-P23 Pulmonary Gas Exchange** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
 - **CVP-P27 Ventilation-Perfusion Mismatch** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 - **CVP-P28 Control of Breathing** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 - **CVP-P6 Cardiac Cycle** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
-- **CVP-P8 Hemodynamics I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
-- **CVP-P9 Hemodynamics II** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 
 Triage unauthorized or unavailable assets and invalid keys/citations before expansion. Then address genuinely uncovered teaching, missing application and visual tasks. Validate lexical matches and add justified lecture-specific goals against the original sources.
 
@@ -34,7 +34,7 @@ Triage unauthorized or unavailable assets and invalid keys/citations before expa
 - objective-map-needs-editor: 79 lectures
 - question-integrity: 1 lectures
 - revision-summary: 15 lectures
-- source-document-availability: 35 lectures
+- source-document-availability: 79 lectures
 - visual-practice-review: 6 lectures
 
 ## Lecture inventory

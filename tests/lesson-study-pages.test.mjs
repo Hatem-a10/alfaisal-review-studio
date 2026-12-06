@@ -49,7 +49,7 @@ test('worked applications stay attached to existing topics across both active co
   assert.equal(guides[id].sections.filter(s=>lessonStudyExample(s.id)).length,1,id);
  }
  for(const [id,g] of Object.entries(renal)){
-  const examples=g.sections.filter(section=>lessonStudyExample(section.id)||section.example);
+  const examples=g.sections.filter(section=>lessonStudyExample(section.id)||section.example||section.examples?.some(text=>text.trim()));
   assert.ok(examples.length>=1,id);
  }
 });

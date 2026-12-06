@@ -31,13 +31,18 @@ export function depthReplay(course, runtimeSource, entries) {
   if (!runtimeSource.includes(DEPTH_CALL)) throw Error('lesson-depth-runtime.js no longer starts with the expected applyLessonDepth call');
   const ids = path => (entries[path]?.entries || []).map(e => e.length === 3 ? e[1] : e[1].id);
   const sources = ids('LESSON_DEPTH.sources'), lessons = ids('LESSON_DEPTH.lessons'), diagrams = ids('LESSON_DEPTH.diagrams');
-  const rest = runtimeSource.replace(DEPTH_CALL, '');
-  const restCourses = new Set([...rest.matchAll(/\b([A-Z]{2,5})-[A-Z]?\d+/g)].map(m => m[1]).filter(c => PACK_COURSES.includes(c)));
+  // Each replay block must belong to a single course. Never replay another pack's edits.
+  const blocks = runtimeSource.replace(DEPTH_CALL, '').split(/^\/\/ @course \w+\s*$/m);
+  const rest = blocks.filter(block => {
+    const owners = new Set([...block.matchAll(/\b([A-Z]{2,5})-[A-Z]?\d+/g)].map(m => m[1]).filter(c => PACK_COURSES.includes(c)));
+    if (owners.size > 1) throw Error('Split mixed lesson edits with a separate // @course block');
+    return owners.has(course);
+  }).join('\n');
   const call = lessons.length || sources.length || diagrams.length
     ? `(()=>{const S=new Set(${JSON.stringify(sources)}),pick=(o,k)=>Object.fromEntries(k.filter(x=>Object.hasOwn(o,x)).map(x=>[x,o[x]]));applyLessonDepth(LEARNING,TEACHING,TOPIC_CHECKS,DIAGRAMS,{sources:LESSON_DEPTH.sources.filter(s=>S.has(s.id)),lessons:pick(LESSON_DEPTH.lessons,${JSON.stringify(lessons)}),diagrams:pick(LESSON_DEPTH.diagrams,${JSON.stringify(diagrams)})})})();`
     : '';
   // The rest of the runtime edits specific lectures by id; it runs with the course it names.
-  return call + (restCourses.has(course) ? '\n;\n' + rest : '\n;\ntry{inlineLessonCache.clear()}catch{}');
+  return call + (rest ? '\n;\n' + rest + '\n;try{inlineLessonCache.clear()}catch{}' : '\n;\ntry{inlineLessonCache.clear()}catch{}');
 }
 
 // Shared data scripts split per entry. Each must be exactly `const NAME = <JSON literal>;`.

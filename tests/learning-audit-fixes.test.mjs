@@ -295,7 +295,7 @@ test('renamed cardiac slide originals are batch matched and shown as slides',()=
 
 test('cardiac teaching figures are linked to their source pages and render on the concept cards',()=>{
  const {learning,teaching}=assembledLearning();
- const context={rec:()=>({}),esc:String,sourceById:id=>learning.sources.find(s=>s.id===id),
+ const context={sourceLink:()=>'',rec:()=>({}),esc:String,sourceById:id=>learning.sources.find(s=>s.id===id),
   guideParagraphs:()=>'<p>Teaching text</p>',guideList:()=>'',conceptSourceDisclosure:()=>'',topicCardFacts:()=>[]};
  const ui=load('learning-ui.js');
  // sectionCard also renders objective concepts and transcript reviews; load the real helpers.

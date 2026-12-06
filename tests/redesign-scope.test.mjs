@@ -32,9 +32,9 @@ test('every redesign rule is scoped away from a running Examplify exam', () => {
   assert.doesNotMatch(css, /#xpExam|\.xp-(?!exam-active)/, 'the design layer must not target Examplify elements');
 });
 
-test('redesign loads last and its self-hosted fonts exist', () => {
+test('only the schedule override follows redesign and its self-hosted fonts exist', () => {
   const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"?]+)/g)].map(m => m[1]);
-  assert.equal(sheets.at(-1), 'redesign.css');
+  assert.deepEqual(sheets.slice(-2), ['redesign.css','schedule-refresh.css']);
   for (const font of [...css.matchAll(/url\('(\/fonts\/[^']+)'\)/g)].map(m => m[1])) {
     assert.ok(existsSync(new URL('.' + font, root)), `missing font ${font}`);
   }
