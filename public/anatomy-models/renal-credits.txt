@@ -54,6 +54,22 @@ Additional REN 123 models
   source set and are not shown. The diaphragm layer starts hidden so the kidneys stay
   visible from behind. Dense surfaces were simplified.
 
+- Posterior abdominal wall, quadratus lumborum (added 2026-12-06): BodyParts3D 4.3
+  has no quadratus lumborum, so both muscles come from Z-Anatomy
+  (https://github.com/LluisV/Z-Anatomy, Gauthier Kervyn, Lluís Vinent Juanico and
+  contributors), objects "Quadratus lumborum muscle.r/.l" in
+  Resources/Models/FBX/MuscularSystem100.fbx at commit
+  6c7f9016bd5899ac8edafd31b9900c151df42ed6 (SHA-256
+  4c19df534d5d84aabbce08604306aa0485b43e8a2483c72a95b569e1dfea2279), licensed
+  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Z-Anatomy builds on
+  BodyParts3D, whose CC BY-SA 2.1 Japan terms allow adaptation under later versions.
+  The muscles were scaled and moved into this model's frame by matching Z-Anatomy's
+  twelfth ribs, hip bones, L1 vertebra (SkeletalSystem100.fbx, SHA-256
+  294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea), psoas major and
+  iliacus to the BodyParts3D ones (bounding boxes agree to about 1 cm); the geometry is
+  otherwise unchanged. Built by
+  scripts/build-lecture-models.py renal-posterior-wall-ql.
+
 The additional BodyParts3D model and preview derivatives share the license above.
 Meshes were assembled in the source coordinate system. Some dense surfaces were
 simplified and the pelvic ureter display focuses on the distal segments.
