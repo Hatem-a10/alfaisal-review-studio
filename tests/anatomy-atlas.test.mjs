@@ -77,8 +77,10 @@ test('all atlas viewers expose the heart controls and the same right-panel searc
   const html=atlas.page(id);
   assert.ok(html.includes(atlas.exploreControls('atlas')));
   assert.match(html,/<aside[^>]*>[\s\S]*Find a structure[\s\S]*id="atlasSearch"/);
-  assert.match(html,/id="atlasExplorer" class="anatomy-layout atlas-explorer"/);
-  assert.match(html,/Visible layers · select any combination/);
+  assert.match(html,/id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d"/);
+  assert.match(html,/<aside id="atlasLayerTools" class="panel lab3d-rail"[\s\S]*<legend>Layers<\/legend><div id="atlasLayers">/);
+  assert.ok(html.indexOf('id="atlasLayerTools"')<html.indexOf('id="atlasStage"')&&html.indexOf('id="atlasStage"')<html.indexOf('id="atlasSidebar"'));
+  assert.match(html,/<aside id="atlasSidebar"[\s\S]*id="atlasActivity"/);
   assert.match(html,/id="atlasPreset"/);
   assert.ok(html.indexOf('id="atlasKnown"')<html.indexOf('id="atlasStage"'));
   assert.match(html,/id="atlasSearchJump" aria-controls="atlasSidebar"/);

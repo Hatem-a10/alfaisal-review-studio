@@ -216,40 +216,42 @@ const AnatomyAtlas=(()=>{
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
   const course=isRenal(id)?'REN':'CVP';
-  return back+intro((course==='REN'?'REN 123':'CVP 112')+' · '+group,title,note)+
-   `<div id="atlasExplorer" class="anatomy-layout atlas-explorer">
-    <section class="panel anatomy-intro atlas-summary" aria-label="Model identification progress">
-     <div><span class="pill">${group}</span><h2>Understand the shape. Find the structure.</h2><p>${note}</p></div>
-     ${progress('atlasKnown')}
-    </section>
-    <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
-     <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
-     <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>
-     <button type="button" data-atlas-mode="practical" aria-pressed="false" disabled>Timed practical</button>
-     <button type="button" class="atlas-search-jump" id="atlasSearchJump" aria-controls="atlasSidebar">Find a structure ↓</button>
-    </div>
-    <section class="panel anatomy-workspace atlas-viewport">
-     <div id="atlasLayerTools">
-      <label class="heart-model-picker">Anatomy model<select id="atlasPreset" disabled><option value="all">Complete model</option><option value="custom" disabled>Custom layers</option></select></label>
-      <fieldset class="atlas-layer-menu"><legend>Visible layers · select any combination</legend><div id="atlasLayers"></div></fieldset>
-     </div>
-     <div id="atlasStage" class="heart-stage atlas-stage"><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
-     ${exploreControls('atlas')}${gestures}
-     <div id="atlasActivity" aria-live="polite" hidden></div>
-    </section>
-    <aside id="atlasSidebar" class="panel heart-notes atlas-parts" aria-label="Structure sidebar">
-     <div id="atlasExplore"><h2>Structures</h2>${structureSearch('atlas')}
-      <div id="atlasParts" class="heart-structure-list atlas-part-list"></div>
-      <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p></div>
-     </div>
-     <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
-     <p class="atlas-lessons">${lessons.split(' ').map(code=>`<button type="button" data-lesson="${course}-${code}">${code} ↗</button>`).join(' ')}</p>
-     <details class="muted"><summary>Model credits &amp; limitations</summary>
+  // Viewer-first layout (owner, 2026-12-06): compact header, layer rail, full-height stage with a control dock, structure panel.
+  return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d">
+     <header class="lab3d-head atlas-summary" aria-label="Model identification progress">
+      ${back.replace('← All models','<span aria-hidden="true">←</span> Models')}
+      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
+      <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
+       <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
+       <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>
+       <button type="button" data-atlas-mode="practical" aria-pressed="false" disabled>Timed practical</button>
+      </div>
+      <div class="anatomy-progress lab3d-progress" title="Structures whose latest identification was correct · separate from MCQ mastery"><strong id="atlasKnown" aria-live="polite">—</strong><small>identified</small></div>
+      <button type="button" class="atlas-search-jump" id="atlasSearchJump" aria-controls="atlasSidebar">Find a structure ↓</button>
+     </header>
+     <aside id="atlasLayerTools" class="panel lab3d-rail" aria-label="Model layers">
+      <p class="lab3d-about">${note}</p>
+      <label class="heart-model-picker">Show<select id="atlasPreset" disabled><option value="all">Complete model</option><option value="custom" disabled>Custom layers</option></select></label>
+      <fieldset class="atlas-layer-menu"><legend>Layers</legend><div id="atlasLayers"></div></fieldset>
+     </aside>
+     <section class="panel anatomy-workspace atlas-viewport" aria-label="3D model">
+      <div id="atlasStage" class="heart-stage atlas-stage"><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
+      ${exploreControls('atlas')}${gestures}
+     </section>
+     <aside id="atlasSidebar" class="panel heart-notes atlas-parts" aria-label="Structure sidebar">
+      <div id="atlasExplore"><h2>Structures</h2>${structureSearch('atlas')}
+       <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p></div>
+       <div id="atlasParts" class="heart-structure-list atlas-part-list"></div>
+      </div>
+      <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
+      <div id="atlasActivity" aria-live="polite" hidden></div>
+      <div class="lab3d-foot"><p class="atlas-lessons"><span>Lectures</span>${lessons.split(' ').map(code=>`<button type="button" data-lesson="${course}-${code}">${code} ↗</button>`).join(' ')}</p>
+      <details class="muted lab3d-credits"><summary>Model credits &amp; limitations</summary>
       ${id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
       ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
-      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>
+      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details></div>
     </aside>
    </div>`;
  }
@@ -261,6 +263,12 @@ const AnatomyAtlas=(()=>{
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
   const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
   const activity=get('atlasActivity');
+  // Desktop: the workspace fills the window below its own top edge, so the stage gets every spare pixel.
+  function fitHeight(){
+   const z=shell.currentCSSZoom||1, top=shell.getBoundingClientRect().top+scrollY;
+   shell.style.setProperty('--lab-h',Math.max(560,Math.floor((innerHeight-top)/z-16))+'px');
+  }
+  fitHeight();addEventListener('resize',fitHeight,{signal});
   const quizModes=[...shell.querySelectorAll('[data-atlas-mode]')];
   const orderedIds=()=>Object.keys(labels);
   const visibleIds=()=>[...new Set([...get('atlasLayers').querySelectorAll('input:checked')].flatMap(box=>groups[Number(box.value)][1]))];
