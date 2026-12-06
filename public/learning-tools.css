@@ -72,3 +72,128 @@ html[data-figure-captions=hidden] .lesson-figure figcaption,html[data-figure-cap
 @media(max-width:580px){.atlas-gallery{grid-template-columns:minmax(0,1fr)}.atlas-gallery .atlas-featured{grid-template-columns:minmax(0,1fr)}}
 
 .heart-hover-name{position:absolute;z-index:3;pointer-events:none;max-width:260px;padding:5px 10px;border-radius:8px;background:rgb(8 10 16/.92);color:#fff;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.18)}.heart-hover-name[hidden]{display:none}
+
+/* 3D lab workspace (owner, 2026-12-06): viewer-first layout. Header · layer rail · full-height stage with a control dock · structure panel. */
+#atlasExplorer.lab3d{--lab-ink:var(--rs-ink,#11151b);--lab-ink2:var(--rs-ink-2,#363f4b);--lab-muted:var(--rs-muted,#5b6574);--lab-line:var(--rs-line,#dce1e8);--lab-surface:var(--rs-surface,var(--panel,#fff));--lab-sunken:var(--rs-sunken,#e9edf2);--lab-accent:var(--accent,#5b4bd0);
+ display:grid;grid-template-columns:236px minmax(0,1fr) 318px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head head" "rail view side";gap:12px;align-items:stretch;height:var(--lab-h,calc(100dvh - 120px));min-height:560px}
+#atlasExplorer.lab3d:has(#atlasLayerTools[hidden]){grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"head head" "view side"}
+#atlasExplorer.lab3d>.panel{margin:0;min-width:0;min-height:0;border-radius:16px;border:1px solid var(--lab-line);background:var(--lab-surface);box-shadow:none}
+#atlasExplorer.lab3d>[hidden]{display:none!important}
+
+/* Header */
+#atlasExplorer .lab3d-head{grid-area:head;display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}
+#atlasExplorer .lab3d-head .atlas-back{margin:0;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--lab-line);background:var(--lab-surface);color:var(--lab-ink2);font-size:13px;font-weight:600}
+#atlasExplorer .lab3d-head .atlas-back:hover{border-color:var(--lab-accent);color:var(--lab-ink)}
+#atlasExplorer .lab3d-title{flex:1 1 220px;min-width:0;display:grid;gap:1px}
+#atlasExplorer .lab3d-eyebrow{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--lab-muted)}
+#atlasExplorer .lab3d-title h1{margin:0;font:700 clamp(19px,1.6vw,24px)/1.15 var(--rs-display,inherit);letter-spacing:-.015em;color:var(--lab-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#atlasExplorer .atlas-modes{grid-column:auto;display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--lab-sunken);border:1px solid var(--lab-line);flex-wrap:nowrap}
+#atlasExplorer .atlas-modes button{min-height:32px;padding:0 13px;border:0;border-radius:9px;background:transparent;color:var(--lab-ink2);font-size:13px;font-weight:600;box-shadow:none;white-space:nowrap}
+#atlasExplorer .atlas-modes button:hover:not(:disabled){color:var(--lab-ink)}
+#atlasExplorer .atlas-modes button[aria-pressed=true]{background:var(--lab-surface);color:var(--lab-ink);box-shadow:0 1px 2px rgb(0 0 0/.18),inset 0 0 0 1px var(--lab-line)}
+#atlasExplorer .atlas-modes button:disabled{color:var(--lab-muted)}
+#atlasExplorer .lab3d-progress{min-width:0;display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--lab-line);background:var(--lab-surface)}
+#atlasExplorer .lab3d-progress strong{font-size:15px;font-variant-numeric:tabular-nums;color:var(--lab-ink)}
+#atlasExplorer .lab3d-progress small{font-size:12px;color:var(--lab-muted);max-width:none}
+
+/* Layer rail */
+#atlasExplorer .lab3d-rail{grid-area:rail;position:relative;inset:auto;width:auto;height:auto;z-index:auto;transform:none;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:auto;overscroll-behavior:contain}
+#atlasExplorer .lab3d-about{margin:0;font-size:13px!important;line-height:1.5;color:var(--lab-ink2)}
+#atlasExplorer .lab3d-rail .heart-model-picker{display:grid;gap:6px;margin:0;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--lab-muted)}
+#atlasExplorer .lab3d-rail .heart-model-picker select{width:100%;min-height:36px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--lab-ink)}
+#atlasExplorer .atlas-layer-menu{margin:0;padding:0;border:0;min-width:0}
+#atlasExplorer .atlas-layer-menu legend{padding:0;margin-bottom:6px;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--lab-muted)}
+#atlasExplorer #atlasLayers{display:grid;gap:2px;padding:0}
+#atlasExplorer #atlasLayers label{margin:0;min-height:0;display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:550;color:var(--lab-ink);cursor:pointer;line-height:1.3}
+#atlasExplorer #atlasLayers label:hover{background:var(--lab-sunken)}
+#atlasExplorer #atlasLayers input{appearance:none;-webkit-appearance:none;flex:none;position:relative;box-sizing:border-box;width:30px;min-width:30px;max-width:30px;height:18px;min-height:0;padding:0;border:0;margin:0;border-radius:999px;background:var(--rs-line-strong,#c3cad4);cursor:pointer;transition:background .15s}
+#atlasExplorer #atlasLayers input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.3);transition:transform .15s}
+#atlasExplorer #atlasLayers input:checked{background:var(--lab-accent)}
+#atlasExplorer #atlasLayers input:checked::after{transform:translateX(12px)}
+#atlasExplorer #atlasLayers input:focus-visible{outline:2px solid var(--lab-accent);outline-offset:2px}
+
+/* Stage + dock */
+#atlasExplorer .atlas-viewport{grid-area:view;display:flex;flex-direction:column;padding:0!important;overflow:hidden;background:#0d111a;border-color:#1d2433}
+#atlasExplorer .atlas-stage{flex:1 1 auto;height:auto;min-height:0;border:0;border-radius:0;background:radial-gradient(ellipse 70% 65% at 50% 45%,#273149,#121722 62%,#0b0e15)}
+#atlasExplorer .heart-picked{top:14px;background:rgb(12 16 26/.86);border:1px solid rgb(255 255 255/.16);backdrop-filter:blur(6px);box-shadow:0 6px 20px rgb(0 0 0/.35)}
+#atlasExplorer .heart-orientation{left:16px;bottom:12px;color:#8e97ad}
+#atlasExplorer #atlasStatus{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:#c9d0e2}
+#atlasExplorer #atlasStatus[hidden]{display:none}
+#atlasExplorer .heart-controls{flex:none;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid #1d2433;background:#0f141e;color:#d7dceb}
+#atlasExplorer .heart-controls label{display:flex;align-items:center;gap:7px;font-size:12px;color:#9aa3b8;white-space:nowrap}
+#atlasExplorer .heart-controls select{max-width:none;min-height:32px;padding:0 28px 0 10px;border-radius:9px;border:1px solid #2a3244;background-color:#161c29;color:#e8ebf3;font-size:13px}
+#atlasExplorer .heart-controls input[type=range]{width:96px;max-width:96px;accent-color:#a89bff}
+#atlasExplorer .heart-controls .heart-highlight-toggle{padding:0 4px}
+#atlasExplorer .heart-controls .heart-highlight-toggle input{accent-color:#a89bff}
+#atlasExplorer .heart-controls label:first-child{padding-right:10px;border-right:1px solid #262e3f;height:32px}
+#atlasExplorer .heart-controls label:first-child select{margin-left:0}
+#atlasExplorer .heart-controls button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:#e3e7f1;font-size:12.5px;font-weight:600;box-shadow:none;white-space:nowrap}
+#atlasExplorer .heart-controls button::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#atlasExplorer .heart-controls button:hover:not(:disabled){background:#1b2232;border-color:#2c3548}
+#atlasExplorer .heart-controls button:disabled{color:#8a93a8;opacity:1}
+#atlasExplorer .heart-controls button[aria-pressed=true]{background:color-mix(in srgb,#a89bff 22%,transparent);border-color:color-mix(in srgb,#a89bff 45%,transparent)}
+#atlasExplorer #atlasShowAll{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+#atlasExplorer #atlasPin{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+#atlasExplorer #atlasIsolate{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3'/%3E%3C/svg%3E")}
+#atlasExplorer #atlasHide{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E")}
+#atlasExplorer #atlasClear{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+#atlasExplorer #atlasReset{margin-left:auto;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+#atlasExplorer .heart-controls::before{content:"";order:2;flex-basis:100%;height:0}
+#atlasExplorer .heart-controls>button{order:3}
+#atlasExplorer .heart-controls>#atlasReset{order:1}
+#atlasExplorer #atlasPins{flex-basis:100%;order:9;font-size:12px;color:#b9c0d3}
+#atlasExplorer #atlasPins:empty{display:none}
+#atlasExplorer .heart-gesture{flex:none;margin:0;padding:0 14px 10px;background:#0f141e;color:#8a93a8!important;font-size:11px}
+
+/* Structure panel */
+#atlasExplorer .atlas-parts{grid-area:side;position:relative;inset:auto;width:auto;height:auto;z-index:auto;display:flex;flex-direction:column;padding:16px 14px 12px;overflow:hidden}
+#atlasExplorer #atlasExplore{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+#atlasExplorer #atlasExplore[hidden]{display:none}
+#atlasExplorer .atlas-parts h2{margin:0 2px 10px;font-size:15px;font-weight:700;color:var(--lab-ink)}
+#atlasExplorer .atlas-parts #atlasExplore>label{display:block;font-size:0;margin:0}
+#atlasExplorer .atlas-parts input[type=search]{width:100%;margin:0 0 10px;min-height:38px;padding:0 12px 0 34px;border-radius:10px;font-size:13.5px;background:var(--lab-sunken) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 11px 50%/15px no-repeat;border:1px solid var(--lab-line)}
+#atlasExplorer #atlasDescription{flex:none;margin:0 0 10px;padding:12px 13px;border-radius:12px;background:color-mix(in srgb,var(--lab-accent) 12%,var(--lab-surface));border:1px solid color-mix(in srgb,var(--lab-accent) 35%,var(--lab-line))}
+#atlasExplorer #atlasDescription[hidden]{display:none}
+#atlasExplorer #atlasDescription h3{margin:0;font-size:14.5px;line-height:1.3;color:var(--lab-ink)}
+#atlasExplorer #atlasNote{margin:6px 0 0;font-size:13px!important;line-height:1.5;color:var(--lab-ink2)}
+#atlasExplorer .atlas-part-list{flex:1 1 auto;min-height:0;max-height:none;margin:0 -4px;padding:0 4px;display:flex;flex-direction:column;gap:1px;overflow:auto}
+#atlasExplorer .atlas-part-list button{flex:none;display:flex;align-items:center;min-height:0;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--lab-ink2);font-size:13.5px;font-weight:550;line-height:1.3;text-align:left;box-shadow:none}
+#atlasExplorer .atlas-part-list button[hidden]{display:none}
+#atlasExplorer .atlas-part-list button:hover{background:var(--lab-sunken);color:var(--lab-ink)}
+#atlasExplorer .atlas-part-list button.heart-pinned{background:color-mix(in srgb,var(--lab-accent) 10%,transparent);color:var(--lab-ink)}
+#atlasExplorer .atlas-part-list button[aria-pressed=true]{background:color-mix(in srgb,var(--lab-accent) 18%,transparent);color:var(--lab-ink);box-shadow:inset 3px 0 var(--lab-accent);border-color:transparent}
+#atlasExplorer .atlas-part-list button.heart-pinned::before{color:var(--lab-accent);font-weight:800}
+#atlasExplorer #atlasQuizNotes h3{margin:0 0 6px;font-size:15px}
+#atlasExplorer #atlasQuizNotes p{margin:0 0 10px;font-size:13px!important;color:var(--lab-ink2)}
+#atlasExplorer #atlasActivity{margin:0;flex:1 1 auto;min-height:0;overflow:auto}
+#atlasExplorer #atlasActivity h3{font-size:17px;margin:6px 0 8px}
+#atlasExplorer #atlasActivity input{max-width:100%;width:100%}
+#atlasExplorer .lab3d-foot{flex:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--lab-line);display:grid;gap:6px}
+#atlasExplorer .atlas-lessons{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#atlasExplorer .atlas-lessons>span{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--lab-muted);margin-right:3px}
+#atlasExplorer .atlas-lessons button{min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:650}
+#atlasExplorer .lab3d-credits{margin:0;padding:0;border:0;font-size:12px}
+#atlasExplorer .lab3d-credits summary{cursor:pointer;font-size:12px}
+#atlasExplorer .lab3d-credits p{font-size:12px!important}
+
+@media(max-width:1300px){#atlasExplorer.lab3d{grid-template-columns:210px minmax(0,1fr) 282px}#atlasExplorer .heart-controls button{padding:0 8px}}
+@media(max-width:1049px){
+ #atlasExplorer.lab3d,#atlasExplorer.lab3d:has(#atlasLayerTools[hidden]){height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"head" "view" "side" "rail"}
+ #atlasExplorer .atlas-stage{flex:none;height:clamp(380px,62dvh,600px)}
+ #atlasExplorer .atlas-parts{max-height:none;overflow:visible}
+ #atlasExplorer .atlas-part-list{max-height:280px}
+ #atlasExplorer .atlas-modes{order:5;flex-basis:100%;overflow-x:auto}
+ #atlasExplorer .atlas-modes button{flex:1}
+ #atlasExplorer #atlasLayers{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ #atlasExplorer .heart-controls label:first-child,#atlasExplorer .heart-controls .heart-highlight-toggle{border:0}
+}
+@media(max-width:600px){#atlasExplorer .lab3d-progress small{display:none}#atlasExplorer .heart-controls button{font-size:0;gap:0;padding:0 9px}#atlasExplorer .heart-controls button::before{width:17px;height:17px}#atlasExplorer .heart-gesture{display:none}}
+#atlasExplorer .atlas-part-list button.heart-pinned::before{margin-right:6px}
+#atlasExplorer:has(#atlasLayerTools[hidden]) .heart-controls>:not(label:first-child),#atlasExplorer:has(#atlasLayerTools[hidden]) .heart-controls::before{display:none}
+#atlasExplorer #atlasActivity label{display:grid;gap:6px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--lab-ink2)}
+#atlasExplorer #atlasActivity input,#atlasExplorer #atlasActivity select{min-height:40px;font-size:15px}
+#atlasExplorer #atlasActivity button{min-height:36px;padding:0 14px;font-size:13.5px;margin:0 6px 6px 0}
+#atlasExplorer #atlasActivity .heart-task-heading{margin:0 0 6px}
+@media(max-width:1049px){#atlasExplorer .atlas-modes{flex-wrap:wrap}#atlasExplorer .atlas-modes button{flex:1 1 auto;white-space:normal;padding:6px 10px;line-height:1.2}}
+#atlasExplorer .heart-controls select{background-color:#161c29!important;color:#e8ebf3!important;border-color:#2a3244!important}
+#atlasExplorer:has(#atlasLayerTools[hidden]) .heart-controls label:first-child{border:0}
