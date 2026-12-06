@@ -73,7 +73,7 @@ html:root body:not(.xp-exam-active) .grade-breakdown-list li.is-total{margin-lef
 
 /* ---------- Assessments ---------- */
 html:root body:not(.xp-exam-active) .grade-calc .grade-course{padding:clamp(16px,2.4vw,24px);border-radius:var(--gc-r)}
-html:root body:not(.xp-exam-active) .grade-course-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+html:root body:not(.xp-exam-active) .grade-course-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 html:root body:not(.xp-exam-active) .grade-course-head h2{margin:0;font-size:1.25rem}
 html:root body:not(.xp-exam-active) .grade-course-head .muted{font-size:.85rem}
 html:root body:not(.xp-exam-active) .grade-list{display:grid;gap:10px}
@@ -175,3 +175,12 @@ html:root body:not(.xp-exam-active) .grade-target-body small{color:var(--rs-mute
 @media (prefers-reduced-motion:reduce){
   html:root body:not(.xp-exam-active) :is(.grade-switch-track,.grade-switch-track::after,.grade-chevron){transition:none}
 }
+
+/* Syllabus mark scheme: chips add a part with its known weight, which then stays locked. */
+html:root body:not(.xp-exam-active) #content .grade-suggest.is-scheme{display:inline-flex;align-items:center;gap:6px;border-style:solid;background:var(--rs-accent-tint);color:var(--rs-ink)}
+html:root body:not(.xp-exam-active) #content .grade-suggest.is-scheme b{color:var(--accent-text,var(--accent))}
+html:root body:not(.xp-exam-active) #content .grade-suggest.is-scheme:hover{border-color:var(--accent)}
+html:root body:not(.xp-exam-active) :is(.grade-suggest,.grade-lock) svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html:root body:not(.xp-exam-active) .grade-calc .grade-field.is-locked>span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+html:root body:not(.xp-exam-active) .grade-lock{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:.72rem;font-weight:700;color:var(--accent-text,var(--accent))}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-field.is-locked input{background-color:var(--rs-accent-tint);border-style:dashed;border-color:color-mix(in srgb,var(--accent) 40%,var(--rs-line-strong));cursor:not-allowed}
