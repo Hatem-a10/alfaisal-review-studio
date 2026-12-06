@@ -127,13 +127,20 @@ M['steel-teal']=r=>{const W=240,H=240;let trails=`<g stroke='#fff' stroke-opacit
  for(const p of d){const l=r1(10+r()*26);trails+=wrap(W,H,p.x,p.y,l+12,(x,y)=>`<path d='M${x} ${r1(y-l-6)}q-1 ${r1(l/2)} 0 ${l}' stroke-width='1.4'/>`)}
  return svg(W,H,defs('drop')+trails+'</g>'+d.map(p=>{const k=.3+r()*.7;return wrap(W,H,p.x,p.y,10*k+2,(x,y)=>use('d',x,y,k))}).join(''))};
 
+// All-out Aero: big glass bubbles, lens flares, clouds and aqua swooshes on a sky-to-grass card.
+M['frutiger-aero']=r=>{const W=360,H=260;
+ const flare=`<radialGradient id='fx'><stop offset='0' stop-color='#fff' stop-opacity='.9'/><stop offset='.25' stop-color='#fff' stop-opacity='.35'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient><g id='fl'><circle r='14' fill='url(#fx)'/><path d='M-40 0H40M0-26V26' stroke='#fff' stroke-opacity='.5' stroke-width='.8'/><circle r='22' fill='none' stroke='#fff' stroke-opacity='.18' stroke-width='1.5'/><circle cx='30' cy='22' r='5' fill='#fff' fill-opacity='.14'/><circle cx='46' cy='34' r='9' fill='none' stroke='#fff' stroke-opacity='.16'/></g>`;
+ const big=field(r,W,H,{id:'b',n:5,gap:90,size:[2.2,3.6]}),c=field(r,W,H,{id:'c',n:3,gap:110,size:[1.6,2.4],taken:big.pts}),f=field(r,W,H,{id:'fl',n:2,gap:150,size:[1,1.3],taken:[...big.pts,...c.pts]});
+ return svg(W,H,`<defs>${DEF.bubble}${DEF.cloud}${DEF.spark}${flare}</defs>`+ribbons(r,W,H,2,14)+c.s+big.s+field(r,W,H,{id:'b',n:12,gap:26,size:[.35,1.1],taken:big.pts}).s+f.s+field(r,W,H,{id:'s',n:6,gap:44,size:[.4,.9]}).s)};
+
 /* ---- Per-motif tile layout and drift ----
-   drift is the direction the tile slides, in whole tiles, so the loop is seamless. */
+   drift is the direction the tile slides, in whole tiles, so the loop is seamless. Only vertical drift is used,
+   so the text-side fade (a mostly horizontal mask) stays put while the motif moves. */
 const MOTION={
- 'violet-dusk':[0,-1,90],ocean:[1,0,70],lagoon:[0,-1,60],forest:[.5,1,80],'emerald-sky':[1,0,90],sunset:[1,0,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
- berry:[0,1,90],orchid:[0,1,80],'indigo-fire':[1,1,80],'midnight-teal':[0,-1,110],'cobalt-mint':[0,-1,45],'plum-peach':[.5,1,70],'crimson-violet':[1,0,70],copper:[1,0,120],
- 'olive-gold':[1,0,100],'slate-azure':[0,1,60],'graphite-rose':[0,-1,110],aurora:[1,0,80],tropical:[1,0,90],'magenta-blue':[1,0,70],nebula:[0,-1,120],cherry:[.5,1,70],
- 'pine-amber':[0,-1,70],'steel-teal':[0,1,50],
+ 'violet-dusk':[0,-1,90],ocean:[0,-1,70],lagoon:[0,-1,60],forest:[0,1,80],'emerald-sky':[0,-1,90],sunset:[0,-1,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
+ berry:[0,1,90],orchid:[0,1,80],'indigo-fire':[0,1,80],'midnight-teal':[0,-1,110],'cobalt-mint':[0,-1,45],'plum-peach':[0,1,70],'crimson-violet':[0,-1,70],copper:[0,-1,120],
+ 'olive-gold':[0,-1,100],'slate-azure':[0,1,60],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],'magenta-blue':[0,-1,70],nebula:[0,-1,120],cherry:[0,1,70],
+ 'pine-amber':[0,-1,70],'steel-teal':[0,1,50],'frutiger-aero':[0,-1,80],
 };
 
 const enc=s=>s.replace(/%/g,'%25').replace(/</g,'%3C').replace(/>/g,'%3E').replace(/#/g,'%23').replace(/"/g,"'");
@@ -142,11 +149,11 @@ const oceanUrl=redesign.match(/\.assessment-theme-1,\.stain-1\)\{--st-img:(url\(
 
 let rules='';let seed=7;
 for(const g of GRADIENTS){
- const [dx,dy,sec]=MOTION[g.id];
+ const [,dy,sec]=MOTION[g.id];
  let url,W,H;
  if(g.id==='ocean'){url=oceanUrl;W=220;H=180}
  else{const s=M[g.id](rng(seed+=101));[W,H]=s.match(/width='(\d+)' height='(\d+)'/).slice(1).map(Number);url=`url("data:image/svg+xml,${enc(s)}")`}
- rules+=`html[data-palette=${g.id}]{--pal-img:${url};--pal-tile:${W}px ${H}px;--pal-w:${W}px;--pal-h:${H}px;--pal-dx:${dx*W}px;--pal-dy:${dy*H}px;--pal-sec:${sec}s}\n`;
+ rules+=`html[data-palette=${g.id}]{--pal-img:${url};--pal-tile:${W}px ${H}px;--pal-h:${H}px;--pal-dy:${dy*H}px;--pal-sec:${sec}s}\n`;
 }
 for(const g of GRADIENTS)if(!MOTION[g.id])throw new Error('missing motion for '+g.id);
 
@@ -157,7 +164,7 @@ ${rules}
 html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band){position:relative;isolation:isolate;overflow:hidden}
 html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band)::before{
  content:'';position:absolute;z-index:-1;pointer-events:none;opacity:.6;
- inset:calc(-1 * var(--pal-h,240px)) calc(-1 * var(--pal-w,320px));
+ inset:calc(-1 * var(--pal-h,240px)) 0;
  background-image:var(--pal-img);background-size:var(--pal-tile);background-repeat:repeat;
  -webkit-mask-image:linear-gradient(100deg,transparent 24%,#000 68%);mask-image:linear-gradient(100deg,transparent 24%,#000 68%);
  animation:pal-drift var(--pal-sec,90s) linear infinite;will-change:transform
@@ -173,7 +180,26 @@ html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band):
 }
 html:root[data-palette] body:not(.xp-exam-active) .ln-band::before{opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 75%);mask-image:linear-gradient(90deg,transparent 30%,#000 75%)}
 html:root[data-palette] body:not(.xp-exam-active) .ln-band>*{position:relative}
-@keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--pal-dx,0),var(--pal-dy,0),0)}}
+/* Frutiger Aero goes all out: its own sky-to-grass card, a glossy grass hill, a stronger glass sheen and a sun flare. */
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band){
+ background:
+  radial-gradient(120% 55% at 70% 112%,#3fae3a 0 42%,transparent 43%),
+  radial-gradient(90% 40% at 15% 106%,#2f9a3c 0 45%,transparent 46%),
+  radial-gradient(60% 70% at 92% -10%,rgb(255 255 255 / .55),transparent 60%),
+  linear-gradient(180deg,#0a4f9c 0%,#1a6fd0 38%,#2aa0d8 70%,#7fd0e8 100%)!important
+}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) .ln-band{background:radial-gradient(60% 160% at 95% -40%,rgb(255 255 255 / .5),transparent 60%),linear-gradient(100deg,#0a4f9c,#1a6fd0 45%,#22a3c8 75%,#2f9a3c)!important}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band)::before{opacity:.8}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band)::after{
+ background:
+  radial-gradient(14% 22% at 90% 10%,rgb(255 255 255 / .55),transparent 70%),
+  radial-gradient(40% 60% at 90% 6%,rgb(255 255 255 / .2),transparent 70%),
+  linear-gradient(180deg,rgb(255 255 255 / .26),rgb(255 255 255 / .08) 46%,transparent 47%);
+ box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),inset 0 -1px 0 rgb(255 255 255 / .2)
+}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) .home-spotlight :is(h2,.home-countdown){text-shadow:0 1px 2px rgb(0 40 90 / .45)}
+html:root[data-palette=frutiger-aero] body:not(.xp-exam-active) .home-spotlight :is(.home-overline,p){color:#fff!important;text-shadow:0 1px 2px rgb(0 40 90 / .5)}
+@keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--pal-dy,0),0)}}
 @media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band)::before{animation:none}}
 `;
 writeFileSync(new URL('public/hero-patterns.css',root),css);
