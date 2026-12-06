@@ -76,3 +76,9 @@ test('Question sets: answers are saved per lecture set until the set is recorded
  assert.match(js,/makeConceptBatch=function\(\.\.\.args\)\{return restore\(made\.apply\(this,args\)\)\}/);
  assert.match(js,/if\(b\.submitted\)remember\(b\)/);
 });
+
+test('Question sets: nothing in apply() shadows the bar() helper (an empty set shipped when it did)',()=>{
+ const js=read('public/question-flow.js');
+ assert.match(js,/function bar\(b,n\)/);
+ assert.doesNotMatch(js,/(?:const|let|var)\s+bar\s*=/);
+});
