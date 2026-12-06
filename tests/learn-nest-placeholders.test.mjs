@@ -69,3 +69,10 @@ test('Question sets: Undo answer clears the current answer until the set is reco
  assert.match(spaced,/window\.reviewSpaced=\{[^}]*unseed/);
  assert.match(read('public/studio-shell.css'),/\.qf-undo\{/);
 });
+
+test('Question sets: answers are saved per lecture set until the set is recorded',()=>{
+ const js=read('public/question-flow.js');
+ assert.match(js,/const SAVED='questionSetProgress'/);
+ assert.match(js,/makeConceptBatch=function\(\.\.\.args\)\{return restore\(made\.apply\(this,args\)\)\}/);
+ assert.match(js,/if\(b\.submitted\)remember\(b\)/);
+});

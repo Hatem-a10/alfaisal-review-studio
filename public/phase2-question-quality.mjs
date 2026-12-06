@@ -73,3 +73,25 @@ export function deduplicateQuestions(questions){
  }
  return kept;
 }
+// Groups copies of the same question (owner, 2026-12-06: one copy per question in a review pile).
+// Same matching as deduplicateQuestions, plus a copy whose duplicateOf/canonical id names another question's id.
+export function duplicateGroups(questions){
+ const groups=[],byStem=new Map(),byFamily=new Map(),byId=new Map(),buckets=new Map();
+ for(const q of array(questions)){
+  // A question the matcher cannot read stays on its own.
+  if(!valid(q)){if(q)groups.push({questions:[q]});continue}
+  const p=parsed(q);if(!p.stem){groups.push({questions:[q]});continue}
+  const family=canonical(q),id=typeof q.id==='string'&&q.id?q.id:null,stem=exactStem(p);
+  const same=g=>g&&g.answer===p.answer?g:null;
+  let group=same(family&&byFamily.get(family))||same(family&&byId.get(family))||same(id&&byFamily.get(id))||byStem.get(stem)||null;
+  const len=p.words.length,bucket=n=>JSON.stringify([p.critical,p.choices,p.visual,p.answer,n]);
+  if(!group&&len>=12)for(let n=Math.max(12,len-2);n<=len+2&&!group;n++)group=(buckets.get(bucket(n))||[]).find(x=>nearParsed(x.parsed,p,x.family,family))?.group||null;
+  if(!group){group={answer:p.answer,questions:[]};groups.push(group)}
+  group.questions.push(q);
+  if(family&&!byFamily.has(family))byFamily.set(family,group);
+  if(id&&!byId.has(id))byId.set(id,group);
+  if(!byStem.has(stem))byStem.set(stem,group);
+  const key=bucket(len);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({parsed:p,family,group});
+ }
+ return groups.map(g=>g.questions);
+}

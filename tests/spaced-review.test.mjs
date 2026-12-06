@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,MINUTE,DAY} from '../public/spaced-review-core.mjs';
+import {schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,duplicateCards,MINUTE,DAY} from '../public/spaced-review-core.mjs';
+import {duplicateGroups} from '../public/phase2-question-quality.mjs';
 const mid=()=>0.5,low=()=>0,high=()=>0.999;
 test('a wrong answer comes back within 1–40 minutes and resets the run',()=>{
  for(const r of [low,mid,high]){const c=schedule({streak:2,ivl:12},false,0,r);assert.equal(c.streak,0);assert.ok(c.due>=MINUTE&&c.due<=40*MINUTE,String(c.due))}
@@ -86,14 +87,14 @@ test('the Learn tile and the opened review agree for Renal, without pulling in a
   document:{getElementById:()=>null,addEventListener:()=>{},querySelectorAll:()=>[]},
   setInterval:()=>{},lessonById:id=>questions[id],practiceTopics:q=>[{questions:[q]}],
   ExamEngine:{usable:()=>true,shuffle:x=>x},conceptBatch:null,conceptQuestionMarkup:q=>'question-'+q.id,
-  schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,untilText:()=> 'later',
+  schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,duplicateCards,duplicateGroups,untilText:()=> 'later',
  });
  try{
   const src=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
   runInContext(src('academic-events.js'),env);
   runInContext(src('assessment-plan.js'),env);
   // The actual Review runtime is exercised; supply its imported helpers above instead of its ESM import.
-  runInContext(src('spaced-review.mjs').replace(/^import .*;$/m,''),env);
+  runInContext(src('spaced-review.mjs').replace(/^import .*;$/gm,''),env);
   const ui=env.window.reviewSpaced;
   assert.equal(ui.status('REN').due,1);
   assert.equal(ui.status('MOL').due,0);
@@ -102,4 +103,22 @@ test('the Learn tile and the opened review agree for Renal, without pulling in a
   assert.match(ui.page('REN'),/question-ren/);
   assert.doesNotMatch(ui.page('REN'),/question-mol/);
  }finally{Date.now=realNow}
+});
+
+test('one card per question: copies of a question under different ids are grouped and merged',async()=>{
+ const {duplicateGroups}=await import('../public/phase2-question-quality.mjs');
+ const {duplicateCards}=await import('../public/spaced-review-core.mjs');
+ const q=(id,stem,extra={})=>({id,question:stem,options:['Ca channels','Na channels'],answer:0,...extra});
+ const booklet=q('booklet-1','Which channels mediate the myogenic response?');
+ const bank=q('bank-7','Which channels mediate the  myogenic response?',{options:['Na channels','Ca channels'],answer:1});
+ const variant=q('var-2','Reworded stem',{duplicateOf:'booklet-1',options:['Na channels','Ca channels'],answer:1});
+ const other=q('other','Which channels mediate the myogenic response?',{answer:1});
+ const groups=duplicateGroups([booklet,bank,variant,other,{id:'bad'}]).map(g=>g.map(x=>x.id));
+ assert.deepEqual(groups,[['booklet-1','bank-7','var-2'],['other'],['bad']]);
+ const cards={'booklet-1':{last:10,reps:1},'bank-7':{last:50,reps:1},'var-2':{last:50,reps:3},other:{last:1}};
+ const {drop,keep}=duplicateCards(groups,cards);
+ assert.deepEqual(drop.sort(),['bank-7','booklet-1']);
+ assert.equal(keep.get('booklet-1'),'var-2');assert.equal(keep.get('other'),'other');
+ const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
+ assert.match(sr,/const inReview=q=>/);assert.match(sr,/backfill\(all\);dropCopies\(all\)/);
 });
