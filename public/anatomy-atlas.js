@@ -184,12 +184,12 @@ const AnatomyAtlas=(()=>{
    <option value="right">Right lateral</option><option value="superior">Superior</option>
   </select></label><label>Wall opacity<input id="${prefix}Opacity" type="range" min="0.1" max="1" step=".05" value="1"></label>
   <label class="heart-highlight-toggle"><input id="${prefix}Highlight" type="checkbox" ${highlight?'checked':''}> Highlight selection</label>
-  <button type="button" id="${prefix}ShowAll"${disabled}>Show all</button>
-  <button type="button" id="${prefix}Pin"${disabled}>Add current structure</button>
-  <button type="button" id="${prefix}Isolate"${disabled}>Isolate selection</button>
-  <button type="button" id="${prefix}Hide"${disabled}>Hide selection</button>
-  <button type="button" id="${prefix}Clear"${disabled}>Clear selection</button>
-  <output id="${prefix}Pins" aria-live="polite"></output><button type="button" id="${prefix}Reset"${disabled}>Reset view</button></div>`;
+  <button type="button" id="${prefix}ShowAll" title="Show all hidden structures"${disabled}>Show all</button>
+  <button type="button" id="${prefix}Pin" title="Add or remove the current structure from the highlighted group"${disabled}>Add current structure</button>
+  <button type="button" id="${prefix}Isolate" title="Show only the selection"${disabled}>Isolate selection</button>
+  <button type="button" id="${prefix}Hide" title="Hide or show the selection"${disabled}>Hide selection</button>
+  <button type="button" id="${prefix}Clear" title="Clear selection"${disabled}>Clear selection</button>
+  <output id="${prefix}Pins" aria-live="polite"></output><button type="button" id="${prefix}Reset" title="Reset view"${disabled}>Reset view</button></div>`;
  }
  const structureSearch=prefix=>`<label>Find a structure<input id="${prefix}Search" type="search" placeholder="Search structures…"></label>`;
  const gestures='<p class="muted heart-gesture">Drag to rotate · pinch/scroll to zoom · keyboard arrows rotate, +/− zoom, [ and ] highlight a candidate, Enter selects it.</p>';
@@ -216,9 +216,10 @@ const AnatomyAtlas=(()=>{
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
   const course=isRenal(id)?'REN':'CVP';
-  // Viewer-first layout (owner, 2026-12-06): compact header, layer rail, full-height stage with a control dock, structure panel.
-  return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d">
-     <header class="lab3d-head atlas-summary" aria-label="Model identification progress">
+  // Model-first layout (owner, 2026-12-06: "the model real estate should be kept MAXIMIZED"): the stage fills the whole
+  // page and everything else floats over it. Layers and Structures fold away; Full screen hides the app around it.
+  return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-layers="closed" data-side="open">
+     <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
       ${back.replace('← All models','<span aria-hidden="true">←</span> Models')}
       <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
       <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
@@ -228,7 +229,8 @@ const AnatomyAtlas=(()=>{
       </div>
       <div class="anatomy-progress lab3d-progress" title="Structures whose latest identification was correct · separate from MCQ mastery"><strong id="atlasKnown" aria-live="polite">—</strong><small>identified</small></div>
       <button type="button" class="atlas-search-jump" id="atlasSearchJump" aria-controls="atlasSidebar">Find a structure ↓</button>
-     </header>
+      <span class="lab3d-tools"><button type="button" id="atlasLayersToggle" aria-controls="atlasLayerTools" aria-expanded="false">Layers</button><button type="button" id="atlasSideToggle" aria-controls="atlasSidebar" aria-expanded="true">Structures</button><button type="button" id="atlasFull" aria-pressed="false" title="Full screen">Full screen</button></span>
+     </div>
      <aside id="atlasLayerTools" class="panel lab3d-rail" aria-label="Model layers">
       <p class="lab3d-about">${note}</p>
       <label class="heart-model-picker">Show<select id="atlasPreset" disabled><option value="all">Complete model</option><option value="custom" disabled>Custom layers</option></select></label>
@@ -265,10 +267,24 @@ const AnatomyAtlas=(()=>{
   const activity=get('atlasActivity');
   // Desktop: the workspace fills the window below its own top edge, so the stage gets every spare pixel.
   function fitHeight(){
+   const wide=matchMedia('(min-width:1050px)').matches, main=shell.closest('main');
+   // Bleed into the page's side padding so the model gets the full width too.
+   const pad=wide&&main?getComputedStyle(main):null;
+   shell.style.marginInline=pad?`calc(10px - ${pad.paddingLeft}) calc(10px - ${pad.paddingRight})`:'';
    const z=shell.currentCSSZoom||1, top=shell.getBoundingClientRect().top+scrollY;
-   shell.style.setProperty('--lab-h',Math.max(560,Math.floor((innerHeight-top)/z-16))+'px');
+   shell.style.setProperty('--lab-h',Math.max(520,Math.floor((innerHeight-top)/z-10))+'px');
   }
   fitHeight();addEventListener('resize',fitHeight,{signal});
+  // Floating panels fold away so the model keeps the space; the Structures choice is remembered.
+  function fold(key,button,open){shell.dataset[key]=open?'open':'closed';button.setAttribute('aria-expanded',String(open));}
+  const sideButton=get('atlasSideToggle'), layersButton=get('atlasLayersToggle'), fullButton=get('atlasFull');
+  try{if(localStorage.getItem('atlas-side')==='closed')fold('side',sideButton,false);}catch{}
+  sideButton.addEventListener('click',()=>{const open=shell.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('atlas-side',open?'open':'closed')}catch{}});
+  layersButton.addEventListener('click',()=>fold('layers',layersButton,shell.dataset.layers!=='open'));
+  function full(on){shell.classList.toggle('lab3d-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fitHeight();}
+  fullButton.addEventListener('click',()=>full(!shell.classList.contains('lab3d-full')));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&shell.classList.contains('lab3d-full')&&!document.querySelector('dialog[open]'))full(false);},{signal});
+  signal.addEventListener('abort',()=>document.body.classList.remove('lab3d-full-on'));
   const quizModes=[...shell.querySelectorAll('[data-atlas-mode]')];
   const orderedIds=()=>Object.keys(labels);
   const visibleIds=()=>[...new Set([...get('atlasLayers').querySelectorAll('input:checked')].flatMap(box=>groups[Number(box.value)][1]))];
@@ -349,6 +365,7 @@ const AnatomyAtlas=(()=>{
    get('atlasHighlight').disabled=!exploring;
    for(const control of ['ShowAll','Pin','Isolate','Hide','Clear','Reset'])get('atlas'+control).disabled=!exploring;
    activity.hidden=exploring;
+   if(!exploring)fold('side',sideButton,true);
    viewer?.setParts(exploring?visibleIds():orderedIds());
    viewer?.setOpacity(exploring?Number(get('atlasOpacity').value):1);
    viewer?.select(null);
