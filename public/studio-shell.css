@@ -358,6 +358,7 @@ html:root body:not(.xp-exam-active) .qf-keys .qf-space{min-width:4.5em}
 html:root body:not(.xp-exam-active) .qf-keys .qf-enter{min-width:3.6em}
 html:root body:not(.xp-exam-active) .qf-paged .answer-option.qf-hl{outline:2px solid var(--accent);outline-offset:2px}
 html:root body:not(.xp-exam-active) .qf-foot .batch-submit-bar{margin:0;padding:0;border:0;background:none}
+html:root body:not(.xp-exam-active) .qf-foot .batch-submit-bar[hidden]{display:none}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-foot .batch-submit-bar button{min-height:0;padding:8px 16px;font-size:14px}
 @media(max-width:899px){
  html:root body:not(.xp-exam-active) .qf-bar{flex-wrap:wrap;row-gap:8px}
