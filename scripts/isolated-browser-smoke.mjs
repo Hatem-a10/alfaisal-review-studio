@@ -167,6 +167,11 @@ try{
      await page.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},theme);
      for(const view of axeViews){
       await page.evaluate(v=>{location.hash=v},view);await delay(1500);
+      if((theme==='light'&&['dashboard','learning','practice','calendar','library'].includes(view))||(theme==='amoled'&&view==='dashboard')){
+       const picture=await page.screenshot({type:'jpeg',quality:52});
+       const key=(mobile?'m':'d')+theme+view;
+       for(const slice of picture.toString('base64').match(/.{1,6000}/g))console.log('VISUAL_'+key+' '+slice);
+      }
       const violations=await page.evaluate(async()=>(await window.axe.run(document,{runOnly:['wcag2a','wcag2aa'],resultTypes:['violations']})).violations.map(v=>v.id+' ('+v.impact+') '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')));
       for(const v of violations)found.push(theme+'/'+view+': '+v);
      }
