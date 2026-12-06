@@ -69,6 +69,14 @@ test('vertebra labels accept numbers or anatomical names without accepting the w
  assert.equal(atlas.matchesLabel('T5',labels.ribcage['fourth-thoracic-vertebra']),false);
 });
 
+test('nephron layers: two groups, convoluted tubules shown under every layer (owner, 2026-12-06)',()=>{
+ const ids=Object.keys(labels['renal-nephron']), groups=atlas.groupParts('renal-nephron',ids);
+ assert.equal(JSON.stringify(groups.map(([name])=>name)),JSON.stringify(['Renal corpuscle, arterioles & juxtaglomerular apparatus','Loop of Henle & collecting ducts']));
+ for(const [,parts] of groups)for(const id of ['proximal-tubule','distal-tubule'])assert.ok(parts.includes(id),id);
+ const [first,second]=groups.map(([,parts])=>parts);
+ assert.ok(first.includes('macula-densa')&&first.includes('afferent-arteriole')&&first.includes('glomerular-capsule'));
+ assert.ok(second.includes('ascending-limb')&&second.includes('connecting-tubule')&&second.includes('medullary-collecting-duct'));
+});
 test('all atlas viewers expose the heart controls and the same right-panel search',()=>{
  const heartControls=atlas.exploreControls('heart').replaceAll('id="heart','id="atlas');
  const atlasControls=atlas.exploreControls('atlas').replaceAll(' disabled','');

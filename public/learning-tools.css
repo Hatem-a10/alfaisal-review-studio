@@ -198,3 +198,11 @@ body.lab3d-full-on{overflow:hidden}
 #atlasExplorer .lab3d-head :is(button,.lab3d-progress,.lab3d-progress *){white-space:nowrap}
 @container lab (max-width:1250px){#atlasExplorer .lab3d-eyebrow{display:none}#atlasExplorer .atlas-modes button{padding:0 9px;font-size:12px}#atlasExplorer .lab3d-tools button{padding:0 10px;font-size:12px}#atlasExplorer .lab3d-progress small{display:none}#atlasExplorer .lab3d-title h1{font-size:15px}}
 @container lab (max-width:1000px){#atlasExplorer .atlas-parts{width:270px}#atlasExplorer[data-side=open] .heart-controls{right:294px;max-width:calc(100% - 306px)}#atlasExplorer .heart-controls label:not(:first-child){font-size:0;gap:0}}
+/* Keep the model centred in the space the floating bars and the Structures panel leave free (owner, 2026-12-06).
+   The backdrop moves to the workspace so the stage edges are invisible. */
+#atlasExplorer.lab3d{background:radial-gradient(ellipse 75% 70% at 50% 48%,#283249,#121722 60%,#0a0d14)}
+#atlasExplorer .atlas-stage{background:none;top:56px;bottom:64px}
+#atlasExplorer[data-side=open] .atlas-stage{right:324px}
+#atlasExplorer .heart-picked{top:6px}
+@container lab (max-width:1000px){#atlasExplorer[data-side=open] .atlas-stage{right:294px}}
+@media(max-width:1049px){#atlasExplorer.lab3d:not(.lab3d-full) .atlas-stage{top:0;bottom:56px;right:0}#atlasExplorer.lab3d:not(.lab3d-full){background:#0b0e15}#atlasExplorer.lab3d:not(.lab3d-full) .atlas-viewport{background:radial-gradient(ellipse 75% 70% at 50% 48%,#283249,#121722 60%,#0a0d14)}}

@@ -60,7 +60,10 @@ const AnatomyAtlas=(()=>{
  layers['renal-relations']={'Kidneys & suprarenal glands':/-kidney$|adrenal/, 'Liver & gallbladder':/liver|gallbladder/,
   'Stomach, spleen & pancreas':/stomach|spleen|pancreas/, 'Duodenum & colon':/duodenum|colon/,
   'Psoas, ribs & vertebrae':/psoas|rib|vertebra/, 'Great vessels':/aorta|vena-cava/, Diaphragm:/diaphragm/};
- layers['renal-nephron']={'Renal corpuscle':/^glomerular/, Arterioles:/arteriole$/, 'Juxtaglomerular apparatus':/macula|juxtaglomerular|mesangial/, 'Convoluted tubules':/^(proximal|distal)-tubule$/, 'Loop of Henle':/limb$/, 'Collecting tubule & ducts':/connecting|collecting/};
+ // Owner (2026-12-06): two nephron layers only. The convoluted tubules have no layer of their own and stay in the model
+ // under every layer choice (fixedParts), so the two halves always join up.
+ layers['renal-nephron']={'Renal corpuscle, arterioles & juxtaglomerular apparatus':/^glomerular|arteriole$|macula|juxtaglomerular|mesangial/, 'Loop of Henle & collecting ducts':/limb$|connecting|collecting/};
+ const fixedParts={'renal-nephron':/^(proximal|distal)-tubule$/};
  layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
@@ -153,10 +156,11 @@ const AnatomyAtlas=(()=>{
   id==='renal-lower-tract'?name!=='Bony pelvis':id==='renal-relations'?name!=='Diaphragm':id!=='ribcage'||!name.endsWith('intercostals');
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
-  const groups=Object.entries(id==='complete'?completeLayers:layers[id]).map(([name,match])=>[name,ids.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
-  const used=new Set(groups.flatMap(([,parts])=>parts)), other=ids.filter(part=>!used.has(part));
+  const fixed=fixedParts[id], always=fixed?ids.filter(part=>fixed.test(part)):[], free=ids.filter(part=>!always.includes(part));
+  const groups=Object.entries(id==='complete'?completeLayers:layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
+  const used=new Set(groups.flatMap(([,parts])=>parts)), other=free.filter(part=>!used.has(part));
   if(other.length)groups.push(['Other structures',other]);
-  return groups;
+  return always.length?groups.map(([name,parts])=>[name,[...parts,...always]]):groups;
  }
  function matchesLabel(answer,label){
   const aliases=[label,...label.split(' · ')];
