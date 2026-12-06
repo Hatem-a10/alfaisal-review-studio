@@ -80,6 +80,8 @@
   let foot=root.querySelector(':scope>.qf-foot');
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
   const submit=root.querySelector(':scope>.batch-submit-bar');if(submit)foot.append(submit);
+  // "Submit set & explain" only matters in "At the end" mode; "After each" records the set by itself (owner, 2026-12-06).
+  const bar=foot.querySelector('.batch-submit-bar');if(bar)bar.hidden=!b.submitted&&modeOf(b)==='now';
   if(root.lastElementChild!==foot)root.append(foot);
   show(b,root,list,b.qfAt,false);
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
