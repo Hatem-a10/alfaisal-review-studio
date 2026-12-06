@@ -14,12 +14,15 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import re
 import struct
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fast_simplification
 import numpy as np
@@ -691,6 +694,106 @@ def renal_posterior_wall_pelvis(src):
 
 
 
+ZA_FBX_SHA256 = {'MuscularSystem100.fbx': '4c19df534d5d84aabbce08604306aa0485b43e8a2483c72a95b569e1dfea2279',
+                 'SkeletalSystem100.fbx': '294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea'}
+ZA_CREDIT = ('BodyParts3D / Anatomography 4.3, © DBCLS (CC BY-SA 2.1 Japan); quadratus lumborum from Z-Anatomy '
+             '(Gauthier Kervyn, Lluís Vinent Juanico and contributors, CC BY-SA 4.0)')
+
+
+def za_mesh(path, model_name):
+    """One mesh from a Z-Anatomy FBX export, in its world frame (Y up, -Z posterior, -X right)."""
+    import fbx_binary
+    nodes = fbx_binary.parse(path)
+    objects = next(n for n in nodes if n[0] == 'Objects')
+    connections = next(n for n in nodes if n[0] == 'Connections')
+    by_id = {c[1][0]: c for c in objects[2]}
+    parent, geometry_of = {}, {}
+    for c in connections[2]:
+        if c[1][0] != b'OO':
+            continue
+        src, dst = by_id.get(c[1][1]), by_id.get(c[1][2])
+        if src and dst and src[0] == 'Geometry' and dst[0] == 'Model':
+            geometry_of[c[1][2]] = c[1][1]
+        if src and src[0] == 'Model':
+            parent[c[1][1]] = c[1][2]
+
+    def props(node):
+        return {p[1][0].decode('latin1'): p[1][4:] for c in node[2] if c[0] == 'Properties70' for p in c[2]}
+
+    def rotation(deg):
+        rx, ry, rz = (math.radians(a) for a in deg)
+        x = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
+        y = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
+        z = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
+        return z @ y @ x
+
+    def local(node):
+        p, m = props(node), np.eye(4)
+        m[:3, :3] = rotation(p.get('PreRotation', [0, 0, 0])) @ rotation(p.get('Lcl Rotation', [0, 0, 0])) @ np.diag(p.get('Lcl Scaling', [1, 1, 1]))
+        m[:3, 3] = p.get('Lcl Translation', [0, 0, 0])
+        return m
+
+    model_id = next(k for k, c in by_id.items() if c[0] == 'Model' and c[1][1].split(b'\x00')[0].decode() == model_name)
+    world, cur = np.eye(4), model_id
+    while cur in by_id and by_id[cur][0] == 'Model':
+        world, cur = local(by_id[cur]) @ world, parent.get(cur, 0)
+    geometry = by_id[geometry_of[model_id]]
+    vertices = next(fbx_binary.arr(c[1][0]) for c in geometry[2] if c[0] == 'Vertices').reshape(-1, 3).astype('f8')
+    index = next(fbx_binary.arr(c[1][0]) for c in geometry[2] if c[0] == 'PolygonVertexIndex').astype('i8')
+    faces, poly = [], []
+    for i in index:
+        poly.append(i if i >= 0 else -i - 1)
+        if i < 0:
+            faces.extend((poly[0], poly[k], poly[k + 1]) for k in range(1, len(poly) - 1))
+            poly = []
+    xyz = np.c_[vertices, np.ones(len(vertices))] @ world.T
+    faces = np.asarray(faces, dtype='i8')
+    if np.linalg.det(world[:3, :3]) < 0:  # mirrored (left-side) instance: keep the faces outward
+        faces = faces[:, [0, 2, 1]]
+    return xyz[:, :3], faces
+
+
+def renal_posterior_wall_ql(_src=None):
+    """Add both quadratus lumborum muscles (owner, 2026-12-06). BodyParts3D 4.3 has no quadratus lumborum, so
+    they come from Z-Anatomy's MuscularSystem100.fbx. Set ZA_FBX to a folder holding that file and
+    SkeletalSystem100.fbx from Resources/Models/FBX at Z-Anatomy commit 6c7f9016 (both pinned by SHA-256). They
+    are placed in the model's frame by matching the structures they attach to or lie beside (twelfth ribs, hip
+    bones, L1, psoas major, iliacus) in both sources. Every existing structure keeps its id and geometry."""
+    folder = Path(os.environ['ZA_FBX'])
+    for name, sha in ZA_FBX_SHA256.items():
+        if hashlib.sha256((folder / name).read_bytes()).hexdigest() != sha:
+            raise SystemExit(f'{name}: SHA-256 mismatch')
+    muscles, bones = folder / 'MuscularSystem100.fbx', folder / 'SkeletalSystem100.fbx'
+    added = {'right-quadratus-lumborum-muscle', 'left-quadratus-lumborum-muscle'}
+    parts = [p for p in existing('renal-posterior-wall') if p[0] not in added]
+    current = {name: xyz for name, xyz, *_ in parts}
+    rows, targets = [], []
+    for name, source, za in (
+            ('right-psoas-major', muscles, 'Psoas major.r'), ('left-psoas-major', muscles, 'Psoas major.l'),
+            ('right-iliacus', muscles, 'Iliacus muscle.r'), ('left-iliacus', muscles, 'Iliacus muscle.l'),
+            ('right-twelfth-rib', bones, 'Twelfth rib.r'), ('left-twelfth-rib', bones, 'Twelfth rib.l'),
+            ('right-hip-bone', bones, 'Hip bone.r'), ('left-hip-bone', bones, 'Hip bone.l'),
+            ('l1-vertebra', bones, 'Vertebra L1')):
+        raw, _ = za_mesh(source, za)
+        for a, b in ((raw.min(0), current[name].min(0)), (raw.max(0), current[name].max(0))):
+            for axis in range(3):
+                row = [0, 0, 0, 0]
+                row[0], row[axis + 1] = a[axis], 1
+                rows.append(row)
+                targets.append(b[axis])
+    solution, *_ = np.linalg.lstsq(np.asarray(rows), np.asarray(targets), rcond=None)
+    residual = np.abs(np.asarray(rows) @ solution - targets).max()
+    print(f'  frame: scale {solution[0]:.6f}, max bbox residual {residual:.4f} model units')
+    for name, za in (('right-quadratus-lumborum-muscle', 'Quadratus lumborum muscle.r'),
+                     ('left-quadratus-lumborum-muscle', 'Quadratus lumborum muscle.l')):
+        xyz, faces = za_mesh(muscles, za)
+        parts.append((name, xyz * solution[0] + solution[1:], faces, MUSCLE_2))
+    labels = json.loads((OUT / 'structures.json').read_text())['renal-posterior-wall']
+    labels.update({'right-quadratus-lumborum-muscle': 'Right quadratus lumborum',
+                   'left-quadratus-lumborum-muscle': 'Left quadratus lumborum'})
+    write('renal-posterior-wall', parts, ZA_CREDIT, labels)
+
+
 def sphere(centre, radius, rings=18, sides=28):
     """UV sphere; radius may be a 3-vector for an ellipsoid."""
     verts = [np.asarray(centre, dtype='f8') + np.asarray(radius) * [math.sin(t) * math.cos(p), math.cos(t), math.sin(t) * math.sin(p)]
@@ -799,7 +902,8 @@ def renal_nephron(_src=None):
 
 BUILDERS = {'mediastinum': mediastinum, 'renal-vessels': renal_vessels, 'renal-relations': renal_relations,
             'intercostal-space': intercostal_space, 'nose': nose,
-            'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis, 'renal-nephron': renal_nephron}
+            'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis, 'renal-nephron': renal_nephron,
+            'renal-posterior-wall-ql': renal_posterior_wall_ql}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
