@@ -28,6 +28,9 @@ function loadActiveBooklet(course){
  }).catch(error=>{
   bookletErrors[course]=true;
   console.error(error);
+  window.reviewAutoRetry?.schedule('booklet-'+course,()=>{
+   if(view==='booklet'&&bookletCourse()===course||view==='practice'&&etPracticeTab==='mock'&&etMockScope===course)loadActiveBooklet(course);
+  },{reload:false});
   return null;
  }).finally(()=>{
   delete bookletRequests[course];

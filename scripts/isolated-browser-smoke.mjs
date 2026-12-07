@@ -139,7 +139,7 @@ try{
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
    // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
    let lessonPageRequests=0;
-   await page.route('**/lesson-study-pages.mjs*',route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
+   await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
    await page.locator('button[data-ln-nest="summary"]').click();
    const lessonLocation=page.url();
    await page.locator('[data-studio-retry=lesson-pages]').click();

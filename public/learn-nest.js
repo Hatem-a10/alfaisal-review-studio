@@ -422,7 +422,7 @@
  function studyPagesReady(){
   if(studyPageModule)return true;
   if(!studyPageRequest&&!studyPageFailed){
-   studyPageRequest=import(studyPageRetries?'/lesson-study-pages.mjs?retry='+studyPageRetries:'/lesson-study-pages.mjs').then(module=>{studyPageModule=module;window.reviewLessonStudyExample=module.lessonStudyExample;}).catch(()=>{studyPageFailed=true;})
+   studyPageRequest=import('/lesson-study-pages.mjs?view=reader'+(studyPageRetries?'&retry='+studyPageRetries:'')).then(module=>{studyPageModule=module;window.reviewLessonStudyExample=module.lessonStudyExample;}).catch(()=>{studyPageFailed=true;})
     .finally(()=>{studyPageRequest=null;if(view==='learning'&&nest==='summary')render();});
   }
   return false;
