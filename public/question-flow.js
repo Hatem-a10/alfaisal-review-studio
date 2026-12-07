@@ -9,6 +9,7 @@
    - Answers in a lecture's set are saved (synced study options) until the set is recorded, so leaving and coming back
      carries on where you were (owner, 2026-12-06).
    - "Undo answer" (or U) clears the current question's answer so it can be tried again, until the set is recorded (owner, 2026-12-06).
+   - ← on the question you answered last does the same undo; anywhere else ← still goes back (owner, 2026-12-07).
    Works on the existing concept-batch markup, so recording, scoring and stored answers are unchanged. */
 (()=>{
  if(window.reviewQuestionFlow)return;
@@ -112,7 +113,7 @@
   const b=batch(),root=box();if(!b||!root||b.submitted||b.review||!answered(b,i))return;
   clear();clearTimeout(finishing);finishing=0;
   try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
-  delete b.answers[i];
+  delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
   const el=articles(root)[i],t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
@@ -188,7 +189,7 @@
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
-  clear();rememberSoon(b);
+  clear();rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
    const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
@@ -238,7 +239,11 @@
    if(e.key==='Enter')return;
   }
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go((b.qfAt||0)+1)}
-  else if(e.key==='ArrowLeft'){e.preventDefault();go((b.qfAt||0)-1)}
+  else if(e.key==='ArrowLeft'){
+   // ← undoes the answer just given while still on that question; otherwise it goes back.
+   const at=b.qfAt||0;e.preventDefault();
+   if(b.qfLast===at&&answered(b,at)&&!b.submitted&&!b.review)undo(at);else go(at-1);
+  }
  });
  let queued=0;
  const content=document.getElementById('content');
