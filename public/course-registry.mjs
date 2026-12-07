@@ -6,14 +6,15 @@ export const courses = {
 };
 
 // Letter grade boundaries from each course syllabus's "Grading Scale" table (Alfaisal College of Medicine scale),
-// as supplied by the owner on 2026-12-06: REN 123 Course Syllabus 2026-27 (block row) and MOL114 Syllabus 2026-27.
+// as supplied by the owner: REN 123 Course Syllabus 2026-27 (block row) and MOL114 Syllabus 2026-27 on 2026-12-06,
+// CVP112 Course Syllabus Fall 2026-27 (block row) on 2026-12-07.
 // Each entry is the lowest course percentage for that letter. C is an "Administrative Pass" and F is below 65%,
-// so neither has a percentage target. Locked: students cannot edit these. CVP 112 is left out until its syllabus scale is supplied.
+// so neither has a percentage target. Locked: students cannot edit these.
 const SYLLABUS_SCALE = Object.freeze([
  Object.freeze({letter: 'A+', min: 90}), Object.freeze({letter: 'A', min: 85}), Object.freeze({letter: 'B+', min: 80}),
  Object.freeze({letter: 'B', min: 75}), Object.freeze({letter: 'C+', min: 65}),
 ]);
-export const gradeScales = Object.freeze({REN: SYLLABUS_SCALE, MOL: SYLLABUS_SCALE});
+export const gradeScales = Object.freeze({CVP: SYLLABUS_SCALE, REN: SYLLABUS_SCALE, MOL: SYLLABUS_SCALE});
 
 export const lectureCourses = new Map(Object.entries(courses).flatMap(([course, config]) => {
  const codes = config.lectureCodes ?? config.lectureRanges.flatMap(([prefix, last]) =>
