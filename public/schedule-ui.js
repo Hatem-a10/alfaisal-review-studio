@@ -3,9 +3,30 @@ let scheduleExpanded=false,scheduleShared=false,scheduleMobileWeek=false;
 function paintSyncSummary(message){const s=String(message||''),bad=!storageOK||/paused|choose|unavailable|failed|sign in|saving unavailable/i.test(s),pending=/waiting|new changes|close.*editor/i.test(s),busy=/syncing|connecting/i.test(s),offline=/offline/i.test(s);let label=bad?'Needs attention':pending?'Changes pending':busy?'Syncing…':offline?'Saved locally':/Cloud saved/i.test(s)?'Up to date':/Cloud ready/i.test(s)?'Cloud ready':s||'Connecting…';const summary=$('#syncSummary'),indicator=$('#syncIndicator');if(summary){summary.textContent=label;summary.title=s}if(indicator)indicator.dataset.state=bad?'error':pending?'pending':busy?'busy':offline?'local':'ok';if(/paused|choose the copy/i.test(s))$('#syncWidget').open=true}
 function campusTime(n){const h=Math.floor(n/60),m=n%60;return (h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' pm':' am')}
 function campusWeekStart(value){return add(value,-new Date(value+'T12:00:00Z').getUTCDay())}
-let officialGroupSchedule=null,groupScheduleError='';
-function loadGroupTimetable(){return fetch('/group-timetables.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Timetable unavailable');return r.json()}).then(value=>{if(!value||!Array.isArray(value.events)||!Array.isArray(value.weeks))throw Error('Invalid timetable');applyRenalScheduleAssessments(value);officialGroupSchedule=value;groupScheduleError='';window.reviewAutoRetry?.ok('group-timetable');if(['calendar','dashboard','countdowns','learning'].includes(view)||view==='practice'&&document.querySelector('.assessment-library'))render();return value}).catch(()=>{// Retry quietly; the schedule says it is loading rather than asking for a refresh.
-groupScheduleError='';window.reviewAutoRetry?.schedule('group-timetable',()=>loadGroupTimetable());return null})}
+let officialGroupSchedule=null,groupScheduleError='',groupTimetableRequest=null,scheduleOptionsOpen=false;
+function timetableState(){
+ return groupScheduleError?studioState('error',groupScheduleError,'timetable'):
+  !officialGroupSchedule?studioState('loading','Loading group timetable…'):'';
+}
+function loadGroupTimetable(retry=false){
+ if(groupTimetableRequest)return groupTimetableRequest;
+ groupScheduleError='';
+ groupTimetableRequest=fetch('/group-timetables.json',{cache:'no-cache'}).then(async response=>{
+  if(!response.ok)throw Error('Timetable unavailable');
+  const value=await response.json();
+  if(!value||!Array.isArray(value.events)||!Array.isArray(value.weeks))throw Error('Invalid timetable');
+  applyRenalScheduleAssessments(value);officialGroupSchedule=value;return value;
+ }).catch(()=>{groupScheduleError='Group timetable could not load.';return null;}).finally(()=>{
+  groupTimetableRequest=null;
+  if(['calendar','dashboard','countdowns','learning'].includes(view)||view==='practice'&&document.querySelector('.assessment-library'))render();
+  if(retry&&['calendar','dashboard'].includes(view)&&document.activeElement===document.body){
+   const target=document.querySelector('[data-studio-retry=timetable],#content [data-campus-event]');
+   target?.focus({preventScroll:true});
+  }
+ });
+ if(retry)render();
+ return groupTimetableRequest;
+}
 const groupTimetableReady=loadGroupTimetable();
 function applyRenalScheduleAssessments(timetable){
  const groups=['M1','M2','F1','F2'];
@@ -121,19 +142,24 @@ calendar=function(){
  const legend=['anatomy','physiology','mol','lab','assessment','break','other','english'];
  if(scheduleShared)legend.push('shared');
  return `<div class="schedule-page schedule-v2">
- <section class="schedule-hero" aria-labelledby="scheduleTitle"><div><span class="schedule-eyebrow">${esc(weekLabel)}</span><h1 id="scheduleTitle">Weekly schedule</h1><p class="schedule-group">${esc(group)} <span aria-hidden="true">·</span> Riyadh time</p></div>${!matchMedia('(max-width:700px)').matches||scheduleExpanded?`<button id="expandSchedule" type="button" aria-expanded="${scheduleExpanded}"><span aria-hidden="true">${scheduleExpanded?'↙':'⛶'}</span> ${scheduleExpanded?'Exit expanded view':'Expand timetable'}</button>`:''}</section>
- <section class="panel schedule-panel" aria-label="Class timetable"><div class="schedule-toolbar"><div class="schedule-range"><span class="schedule-eyebrow">Teaching week</span><h2>${esc(fmt(start))} <span aria-hidden="true">–</span><span class="schedule-sr">to</span> ${esc(fmt(last))}</h2></div><div class="schedule-week-nav" role="group" aria-label="Navigate weeks"><button type="button" data-day="${add(day,-7)}" aria-label="Previous schedule week">←</button><button type="button" id="scheduleToday">This week</button><button type="button" data-day="${add(day,7)}" aria-label="Next schedule week">→</button></div></div>
- <div class="schedule-controls">${weeks.length?`<label class="schedule-week-control"><span>Jump to week</span><select id="scheduleWeekSelect"><option value="" ${week?'':'selected'}>Select a week</option>${weeks.map(w=>`<option value="${esc(w.start)}" ${w.start===start?'selected':''}>${esc((w.course==='REN'?'Renal · ':'')+'Week '+w.number+' · '+fmt(w.start))}</option>`).join('')}</select></label>`:''}<div class="schedule-toggles"><label class="shared-lab-toggle"><input type="checkbox" id="scheduleEnglish" ${settings.englishEnabled!==false?'checked':''}> English</label><label class="shared-lab-toggle"><input type="checkbox" id="scheduleShared" ${scheduleShared?'checked':''}> Shared evening labs</label></div></div>
- ${groupScheduleError?`<p class="notice">${esc(groupScheduleError)}</p>`:!officialGroupSchedule?'<p class="schedule-status" role="status">Loading group timetable…</p>':''}${!events.some(e=>!e.custom)&&officialGroupSchedule?'<p class="schedule-status">No official sessions documented for your group this week.</p>':''}${overlap?'<p class="notice">Official sessions overlap this week. Both are shown; confirm with your course coordinator.</p>':''}
+ ${studioPageHeading('Schedule',group+' · Riyadh time',!matchMedia('(max-width:700px)').matches||scheduleExpanded?`<button id="expandSchedule" type="button" aria-expanded="${scheduleExpanded}"><span aria-hidden="true">${scheduleExpanded?'↙':'⛶'}</span> ${scheduleExpanded?'Exit expanded view':'Expand timetable'}</button>`:'')}
+ <section class="panel schedule-panel" aria-label="Class timetable"><div class="schedule-toolbar"><div class="schedule-range"><span class="schedule-eyebrow">${esc(weekLabel)}</span><h2>${esc(fmt(start))} <span aria-hidden="true">–</span><span class="schedule-sr">to</span> ${esc(fmt(last))}</h2></div><div class="schedule-week-nav" role="group" aria-label="Navigate weeks"><button type="button" data-day="${add(day,-7)}" aria-label="Previous schedule week">←</button><button type="button" id="scheduleToday">This week</button><button type="button" data-day="${add(day,7)}" aria-label="Next schedule week">→</button></div></div>
+ <div class="schedule-controls">${weeks.length?`<label class="schedule-week-control"><span>Jump to week</span><select id="scheduleWeekSelect"><option value="" ${week?'':'selected'}>Select a week</option>${weeks.map(w=>`<option value="${esc(w.start)}" ${w.start===start?'selected':''}>${esc((w.course==='REN'?'Renal · ':'')+'Week '+w.number+' · '+fmt(w.start))}</option>`).join('')}</select></label>`:''}</div>
+ ${timetableState()}${!events.some(e=>!e.custom)&&officialGroupSchedule?studioState('empty','No official sessions for your group this week.'):''}${overlap?'<p class="notice">Official sessions overlap this week. Confirm times with your course coordinator.</p>':''}
  ${campusBoard(start)}
- <div class="schedule-legend" aria-label="Session colors">${legend.map(k=>`<span><i class="campus-${k}" aria-hidden="true"></i>${campusCategoryLabel(k)}</span>`).join('')}</div>${calendarPaletteEditor()}</section>${campusDailyDetails()}</div>`;
+ <details class="studio-options" id="scheduleOptions" ${scheduleOptionsOpen?'open':''}><summary>Customize</summary><div class="schedule-toggles"><label class="shared-lab-toggle"><input type="checkbox" id="scheduleEnglish" ${settings.englishEnabled!==false?'checked':''}> English</label><label class="shared-lab-toggle"><input type="checkbox" id="scheduleShared" ${scheduleShared?'checked':''}> Shared evening labs</label></div><div class="schedule-legend" aria-label="Session colors">${legend.map(k=>`<span><i class="campus-${k}" aria-hidden="true"></i>${campusCategoryLabel(k)}</span>`).join('')}</div>${calendarPaletteEditor()}</details></section>${campusDailyDetails()}</div>`;
 };
 
-function openCampusEvent(id,date=day){
+function openCampusEvent(id,date=day,shared=scheduleShared){
  const target=/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))?date:day;
- const event=campusWeekEvents(campusWeekStart(target),true).find(item=>item.id===id);
+ const event=campusWeekEvents(campusWeekStart(target),shared).find(item=>item.id===id&&item.date===target);
  const dialog=$('#campusEventDialog'),body=$('#campusEventBody');
- if(!event||!dialog||!body)return;
+ if(!dialog||!body)return;
+ if(!event){
+  body.innerHTML=studioState('error','This session is no longer listed. Check the timetable for the latest details.');
+  if(!dialog.open)dialog.showModal();
+  return;
+ }
  const {title,detail}=campusEventTitle(event);
  const lecturer=campusDoctor(event);
  body.innerHTML=`<span class="pill">${esc(campusCategoryLabel(event.kind))}</span>
@@ -156,9 +182,11 @@ document.addEventListener('click',e=>{
   const selector=label?'[aria-label="'+CSS.escape(label)+'"]':'[data-day="'+CSS.escape(b.dataset.day)+'"]';
   focusScheduleControl('.schedule-v2 '+selector);
  }
- if(b.dataset.campusEvent)openCampusEvent(b.dataset.campusEvent,b.dataset.campusDate);
+ if(b.dataset.campusEvent)openCampusEvent(b.dataset.campusEvent,b.dataset.campusDate,b.closest('.home-agenda')?false:scheduleShared);
+ if(b.dataset.studioRetry==='timetable')loadGroupTimetable(true);
  if(b.id==='closeCampusEvent')$('#campusEventDialog').close();
 });
+document.addEventListener('toggle',e=>{if(e.target.id==='scheduleOptions'&&e.target.isConnected)scheduleOptionsOpen=e.target.open},true);
 document.addEventListener('change',e=>{
  if(e.target.id==='scheduleEnglish')focusScheduleControl('#scheduleEnglish');
  if(e.target.id==='scheduleShared'){scheduleShared=e.target.checked;render();focusScheduleControl('#scheduleShared')}

@@ -28,9 +28,6 @@ function loadActiveBooklet(course){
  }).catch(error=>{
   bookletErrors[course]=true;
   console.error(error);
-  window.reviewAutoRetry?.schedule('booklet-'+course,()=>{
-   if(view==='booklet'&&bookletCourse()===course||view==='practice'&&etPracticeTab==='mock'&&etMockScope===course)loadActiveBooklet(course);
-  });
   return null;
  }).finally(()=>{
   delete bookletRequests[course];
@@ -63,10 +60,17 @@ function writeBooklet(d){
  return write({...read(),booklet,bookletAnnotations,[key]:{...nav,at:new Date().toISOString()}},false);
 }
 
-let pack=null,loading=null,selected='main',admin=null,installed=false,capabilityRequest=null;
+let pack=null,loading=null,cvpBookletFailed=false,selected='main',admin=null,installed=false,capabilityRequest=null;
 function read(){return storeOptions().phase2Practice||{booklet:{},mocks:[],filter:'unanswered',position:0}}
 function write(d,navigate=true){if(navigate)d.navigationAt=new Date().toISOString();const o=storeOptions();o.phase2Practice=d;if(JSON.stringify(o).length>6900000){toast('Account storage limit reached; remove a saved mock before adding more.');return false}try{saveOptions(o);return true}catch(e){toast('Could not save practice progress: '+e.message);return false}}
-function load(){if(!loading)loading=loadCvpBooklet().then(p=>{pack=p;render()}).catch(e=>{loading=null;toast(e.message)});return loading}
+function load(){
+ if(loading)return loading;
+ cvpBookletFailed=false;
+ return loading=loadCvpBooklet().then(value=>{pack=value;render()}).catch(error=>{
+  loading=null;cvpBookletFailed=true;console.error(error);
+  if(view==='booklet'&&bookletCourse()==='CVP')render();
+ });
+}
 function current(d){const pack=bookletPack(),x=selectBooklet(pack.questions,d);return {a:x.list,q:x.question?withQuestionContext(x.question,pack):null,position:x.question?Math.max(0,x.list.findIndex(q=>q.id===x.question.id)):x.position}}
 let bookletProgressCourse=null;
 const bookletProgressLabels={correct:'Correct',wrong:'Needs correction',pending:'Unanswered'};
@@ -104,9 +108,10 @@ const source=renal?'<details class="renal-source-index"><summary>Source booklet<
  (pack?.chapters||[]).map(chapter=>'<li><a href="'+original+'#page='+Number(chapter.page)+'" target="_blank" rel="noopener">MOL '+Number(chapter.number)+' · '+escapeHTML(chapter.title)+'</a></li>').join('')+
  '<li><a href="'+original+'#page=234" target="_blank" rel="noopener">Written cases ↗</a></li><li><a href="'+original+'#page=260" target="_blank" rel="noopener">Lab ↗</a></li></ul></details>':'';
 if(!pack){
- // Failed loads retry on their own (reviewAutoRetry); the panel only ever says it is loading.
- if(renal||mol){if(!bookletErrors[bookletCourse()]&&!window.reviewAutoRetry?.pending('booklet-'+bookletCourse()))loadActiveBooklet(bookletCourse())}else load();
- return '<section class="panel booklet-overview"><h1>'+heading+'</h1><p role="status">Loading booklet…</p>'+source+'</section>';
+ const course=bookletCourse(),failed=course==='CVP'?cvpBookletFailed:bookletErrors[course];
+ if(!failed){if(course==='CVP')load();else loadActiveBooklet(course);}
+ return '<section class="panel booklet-overview"><h1>'+heading+'</h1>'+
+  (failed?studioState('error','Booklet questions could not load.','booklet'):studioState('loading','Loading booklet…'))+source+'</section>';
 }
 const d=readBooklet();
 if(bookletProgressCourse===bookletCourse())return progressMarkup(pack,d.booklet);
@@ -115,7 +120,7 @@ const inventory=pack.counts?'<p>'+pack.counts.mcq+' unique MCQs'+(pack.counts.sa
 const overview=`<section class="panel booklet-overview"><div class="booklet-overview-heading"><div><h1>${heading}</h1>${inventory}</div><div class="booklet-overview-actions"><button type="button" data-booklet-progress="open">Lecture progress</button>${source}</div></div>
  <div class="booklet-progress"><progress value="${completed}" max="${pack.questions.length}" aria-label="Booklet completion"></progress><span>${completed} of ${pack.questions.length} completed</span></div>
  ${filters(d)}</section>`;
-if(!q)return overview+'<section class="panel booklet-empty">No questions match these filters.</section>';
+if(!q)return overview+studioState('empty','No questions match these filters.');
 displayedBookletQuestion=q;
 const stored=bookletEntry(q,d.booklet)||{},retry=stored.correct===false&&d.bookletFeedbackId!==q.id,v=retry?{...stored,completed:false,revealed:false}:stored,index=pack.questions.findIndex(x=>x.id===q.id);
 const annotation=bookletAnnotation(q,d.bookletAnnotations);
@@ -196,14 +201,14 @@ function weakPreview(){const d=read();const archive=globalThis.reviewCourseScope
  const rows=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),
   archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items.filter(x=>archive||x.course!=='CVP')).filter(x=>!x.id.startsWith('Discipline: ')).slice(0,3);if(!rows.length)return '';return `<section class="panel"><h2>Weakest lectures</h2>${rows.map(r=>`<p>${escapeHTML(r.id)} · ${Math.round(r.accuracy*100)}% (${r.correct}/${r.total})</p>`).join('')}<button id="p2weak" class="primary">Practice weakest lectures</button></section>`}
 const practiceCards=[
- ['mock','Timed mock','Generate an exam and practice against the clock.','timer'],
- ['original','Previous exams & TBLs','Attempt previous papers in their original sets.','exam'],
- ['smart','Smart Review','A timed mix of missed, weak and new questions picked for you.','methods'],
- ['sets','Practice a topic','Answer a set from one lecture or topic.','book'],
- ['wrong','Wrong answers','Retry questions you missed.','practice'],
- ['previous','Your Attempts','Review and star your completed mocks and previous papers.','calendar',true],
- ['formulas','Formulas','Practice calculations and worked examples.','grades',true],
- ['weak','Weak areas','Review weak topics and build a targeted mock.','weakness',true],
+ ['mock','Timed mock','timer'],
+ ['original','Previous exams & TBLs','exam'],
+ ['smart','Smart Review','methods'],
+ ['sets','Practice a topic','book'],
+ ['wrong','Wrong answers','practice'],
+ ['previous','Your Attempts','calendar',true],
+ ['formulas','Formulas','grades',true],
+ ['weak','Weak areas','weakness',true],
 ];
 const practiceTools=new Map(practiceCards.map(tool=>[tool[0],tool]));
 function toolAvailable(id){
@@ -214,18 +219,23 @@ function toolAvailable(id){
 const oldPracticeBar=/<div class="et-practice-tabs">[\s\S]*?<\/div>/;
 const practiceBack=()=>'<button type="button" class="practice-back" data-view="practice" data-practice-home>← Practice Home</button>';
 export function practiceNavigation(title,content){
- return '<div class="phase2-practice practice-tool">'+practiceBack()+'<h1>'+escapeHTML(title)+'</h1>'+content.replace(oldPracticeBar,'')+'</div>';
+ const body=content.replace(oldPracticeBar,'').replace(/<h2>([^<]+)<\/h2>/,(heading,text)=>text===escapeHTML(title)?'':heading);
+ return '<div class="phase2-practice practice-tool">'+studioPageHeading(title,'',practiceBack())+body+'</div>';
 }
 function practiceStart(){
  const savedPaper=originalRun&&!originalRun.finishedAt&&availableOriginalRun();
  const savedMock=etExam&&!etExam.cancelled&&(!window.reviewArchivedStudyItem?.(etExam)||window.reviewCourseScope==='CVP');
+ const cards=practiceCards.filter(([id])=>toolAvailable(id));
+ const toolCard=([id,title,icon,extra])=>`<button type="button" class="practice-tool-card" data-practice-fresh="${id}" data-${extra?'p2':'et'}-tab="${id}"><span class="practice-card-icon" aria-hidden="true">${navGlyph(icon)}</span><strong>${title}</strong></button>`;
+ const advanced=cards.filter(([id])=>['formulas','weak'].includes(id));
  return `<div class="practice-start">
-  <h1>Practice Home</h1>
+  ${studioPageHeading('Practice')}
   ${savedMock||savedPaper?`<div class="practice-resume">
    ${savedMock?`<button type="button" class="primary" data-et-tab="mock" data-practice-resume>${etExam.finishedAt?'Review latest mock':'Resume timed mock'}</button>`:''}
    ${savedPaper?'<button type="button" class="primary" data-et-tab="original" data-practice-resume>Resume previous paper</button>':''}
   </div>`:''}
-  <div class="practice-start-actions">${practiceCards.filter(([id])=>toolAvailable(id)).map(([id,title,description,icon,extra])=>`<button type="button" class="practice-tool-card" data-practice-fresh="${id}" data-${extra?'p2':'et'}-tab="${id}"><span class="practice-card-icon" aria-hidden="true">${navGlyph(icon)}</span><span><strong>${title}</strong><small>${description}</small></span><span class="practice-card-arrow" aria-hidden="true">›</span></button>`).join('')}</div>
+  <div class="practice-start-actions">${cards.filter(card=>!advanced.includes(card)).map(toolCard).join('')}</div>
+  ${advanced.length?`<details class="studio-options"><summary>More practice tools</summary><div class="practice-extra-tools">${advanced.map(toolCard).join('')}</div></details>`:''}
  </div>`;
 }
 export function bookletScrollOffset(target,top,bottom){
@@ -291,6 +301,11 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   const markup=tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
   return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong')&&!etSet?resumePracticeSetButton(tool):'')+markup);
  };
+ document.addEventListener('click',event=>{
+  if(view!=='booklet'||!event.target.closest('[data-studio-retry=booklet]'))return;
+  if(bookletCourse()==='CVP')load();else loadActiveBooklet(bookletCourse());
+  render();
+ });
  document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   if(button.matches('[data-et-tab],[data-view=practice]'))selected='main';

@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {escapeHTML} from '../public/html-escape.mjs';
 import {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot} from '../public/phase2-practice.mjs';
 const q=(id,lecture,question=id)=>({id,question,lectureIds:[lecture],answer:0,options:['a','b']});
 test('canonical and normalized duplicate questions are removed without deleting distinct questions',()=>{const a=q('a','CVP-P1','Same stem?'),b={...q('b','CVP-P1','same stem'),canonicalId:'family'},c={...q('c','CVP-P1','different'),canonicalId:'family'};assert.deepEqual(deduplicateQuestions([a,b,c]).map(x=>x.id),['a','c'])});
@@ -12,12 +15,16 @@ test('merge preserves per-question progress and completed mock while deletion ca
 test('near matching retains opposite and numbered clinical questions',async()=>{const {nearDuplicate}=await import('../public/phase2-question-quality.mjs');const x={question:'Which one of the following changes is not expected when the heart rate increases during exercise today'};assert.equal(nearDuplicate(x,{question:'Which one of the following changes is expected when the heart rate increases during exercise today'}),false);assert.equal(nearDuplicate(x,{question:'Which one of the following changes is not expected when the heart rate increases during exercise today?'}),true)});
 test('retry records a new run and preserves exact original question, order and scores',()=>{const question={...q('same','CVP-P1'),options:['second','first'],answer:1};const original={id:'original',startedAt:'2026-01-01',finishedAt:'2026-01-02',questions:[question],answers:{0:1}};const retry={...original,id:'new-run',parentMockId:'original',answers:{0:0},finishedAt:'2026-01-03'};const saved=updateSnapshot(updateSnapshot([],original).list,retry).list[0];assert.deepEqual(saved.attempts.map(x=>x.id),['original','new-run']);assert.deepEqual(saved.attempts[0].questions[0],question);assert.deepEqual(saved.attempts[1].questions[0],question);assert.deepEqual(saved.attempts.map(x=>x.answers[0]),[1,0]);const row=analytics({},[saved],[]).find(x=>x.id==='CVP-P1');assert.equal(row.correct,1);assert.equal(row.total,2)});
 test('ungraded manual answers do not enter analytics',()=>{assert.deepEqual(analytics({short:{completed:true,answer:'text'}},[],[{id:'short',group:'OSPE'}]),[])});
-test('each practice tool has a standalone screen with a back button and no shared tab bar',async()=>{
+test('each practice tool has a standalone screen with a back button and no shared tab bar',async t=>{
+ const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+ const heading=source.slice(source.indexOf('function studioPageHeading('),source.indexOf('function studioState('));
+ globalThis.studioPageHeading=runInNewContext(heading+'studioPageHeading',{esc:escapeHTML});
+ t.after(()=>{delete globalThis.studioPageHeading});
  const {practiceNavigation}=await import('../public/phase2-practice.mjs');
  const main=practiceNavigation('Timed mock','<div class="et-practice-tabs"><button data-et-tab="sets">Sets</button></div><section>Existing</section>');
  assert.match(main,/data-practice-home[^>]*>← Practice Home/);assert.match(main,/<h1>Timed mock<\/h1>/);
  assert.match(main,/<section>Existing<\/section>/);assert.doesNotMatch(main,/et-practice-tabs|data-et-tab="sets"/);
- assert.match(practiceNavigation('Previous mocks','<section>Saved mocks</section>'),/<h1>Previous mocks<\/h1><section>Saved mocks/);
+ assert.match(practiceNavigation('Previous mocks','<section><h2>Previous mocks</h2>Saved mocks</section>'),/<h1>Previous mocks<\/h1>[\s\S]*<section>Saved mocks/);
 });
 
 test('checked booklet answer reveals keyed options and explanations only after completion',async()=>{const {bookletAnswerDetails}=await import('../public/phase2-practice.mjs');const question={type:'mcq',answer:1,options:['Wrong','Correct'],reasons:['No','Yes']};assert.equal(bookletAnswerDetails(question,{completed:false}), '');const html=bookletAnswerDetails(question,{completed:true});assert.match(html,/Correct answer: B\. Correct/);assert.match(html,/Why each option fits or fails/);assert.match(html,/Yes/)});

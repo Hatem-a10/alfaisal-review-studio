@@ -948,3 +948,57 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-card-icon
  html:root body:not(.xp-exam-active).qf-on #content .practice-library .segmented button{flex:1;padding:8px 4px;font-size:14px}
 }
 html:root[data-deployment=staging] body:not(.xp-exam-active) #stagingNotice{position:static!important;margin:16px auto calc(100px + env(safe-area-inset-bottom));width:max-content}
+
+/* Shared page heading, menu and feedback treatment for the main study screens. */
+html:root body:not(.xp-exam-active) #content {
+ --study-secondary:#475569;
+ --study-disabled:#526171;
+ --study-disabled-bg:#edf1f5;
+ --study-error:#902d31;
+ --study-control-min:44px;
+}
+html:root[data-theme=amoled] body:not(.xp-exam-active) #content {
+ --study-secondary:#b7c2d1;
+ --study-disabled:#a4afbd;
+ --study-disabled-bg:#1c222b;
+ --study-error:#ffadb0;
+}
+html:root body:not(.xp-exam-active) #content .studio-page-heading {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:12px;margin:0 0 clamp(16px,2vw,24px);padding:0;min-width:0;
+}
+html:root body:not(.xp-exam-active) #content .studio-page-heading h1 {
+ font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.12;letter-spacing:-.025em;margin:0;
+}
+html:root body:not(.xp-exam-active) #content .studio-page-heading p {margin:5px 0 0;color:var(--study-secondary)}
+html:root body:not(.xp-exam-active) #content :is(.studio-page-heading,.studio-state) button,
+html:root body:not(.xp-exam-active) #content :is(.schedule-week-nav,.ln-pills) button {min-height:var(--study-control-min)}
+html:root body:not(.xp-exam-active) #content :is(.studio-page-heading,.schedule-v2) button svg,
+html:root body:not(.xp-exam-active) #content .practice-tool-card svg {width:20px;height:20px;flex:none}
+html:root body:not(.xp-exam-active) #content :is(.schedule-v2,.ln-browser,.practice-start,.practice-tool,.home-feature-grid)
+ :is(.muted,small,.section-sub):not(.home-spotlight *, .ln-icon *) {color:var(--study-secondary)}
+html:root body:not(.xp-exam-active) #content :is(.schedule-v2,.ln-browser,.practice-start,.practice-tool,.studio-page-heading) :is(button,input,select):disabled {
+ color:var(--study-disabled);background-color:var(--study-disabled-bg);opacity:1;cursor:not-allowed;
+}
+html:root body:not(.xp-exam-active) #content :is(.ln-pills,.ln-study-nav,.schedule-week-nav) button:is(.selected,[aria-pressed=true],[aria-current=page]){
+ border-color:var(--accent-border,var(--accent));background:var(--accent-bg,var(--light));color:var(--accent-text,var(--text));
+}
+html:root body:not(.xp-exam-active) #content .studio-options>summary {
+ min-height:var(--study-control-min);align-content:center;padding-inline:12px;cursor:pointer;
+ border:1px solid var(--line);border-radius:var(--rs-r-item,12px);font-weight:650;
+}
+html:root body:not(.xp-exam-active) #content .studio-options[open]>summary {margin-block-end:12px;border-color:var(--accent-border,var(--line))}
+html:root body:not(.xp-exam-active) #content .studio-state {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:8px 14px;padding:12px 14px;margin-block:10px;border:1px solid var(--line);
+ border-radius:var(--rs-r-item,12px);color:var(--study-secondary);background:var(--panel);
+}
+html:root body:not(.xp-exam-active) #content .studio-state p {margin:0;font-size:.92rem}
+html:root body:not(.xp-exam-active) #content .studio-state[data-state=error] {color:var(--study-error);border-inline-start:3px solid currentColor}
+html:root body:not(.xp-exam-active) #content .studio-state[data-state=loading] {border-inline-start:3px solid var(--accent-border,var(--accent))}
+html:root body:not(.xp-exam-active) #content .practice-start {row-gap:16px}
+html:root body:not(.xp-exam-active) #content .practice-start .studio-page-heading {margin-bottom:0}
+html:root body:not(.xp-exam-active) #content .practice-tool-card strong {line-height:1.22}
+html:root body:not(.xp-exam-active) #content .practice-extra-tools{display:flex;flex-wrap:wrap;gap:8px}
+html:root body:not(.xp-exam-active) #content .practice-extra-tools .practice-tool-card{min-height:44px;padding:8px 12px;flex:0 1 auto}
+html:root body:not(.xp-exam-active) #content .practice-extra-tools .practice-card-icon{width:32px;height:32px;margin:0}

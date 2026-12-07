@@ -38,6 +38,8 @@ try{
    assert.ok(ready,'Local staging Worker did not start.');
    const anonymous=await context.request.get(origin+'/api/progress',{headers:{'oai-authenticated-user-id':'forged'}});assert.equal(anonymous.status(),401);
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+   let timetableRequests=0;
+   await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
    await page.goto(origin+'/');await page.waitForURL('**/staging/signin**');
    await page.getByLabel('Email').fill(accounts[engine===chromium?0:1].email);await page.getByLabel('Password').fill(password);
    await page.getByRole('button',{name:/sign in/i}).click();
@@ -68,7 +70,10 @@ try{
    await useDate(scheduleDate);
    const homeSchedule=page.locator('#content .home-agenda');
    await homeSchedule.waitFor({state:'visible'});
-   const homeEvent=homeSchedule.locator('[data-campus-event]:visible').first();
+   await homeSchedule.getByRole('button',{name:'Retry',exact:true}).click();
+   await page.waitForFunction(()=>Boolean(officialGroupSchedule));
+   assert.equal(await page.locator('#day').inputValue(),scheduleDate,'Retry keeps the selected schedule date.');
+   const homeEvent=homeSchedule.locator('.home-agenda-body [data-campus-event]:visible').first();
    await homeEvent.click({timeout:20000});
    const eventDialog=page.locator('#campusEventDialog');
    await eventDialog.waitFor({state:'visible'});
@@ -104,6 +109,7 @@ try{
    await weekSelect.selectOption('2026-12-06');
    assert.equal(await page.locator('#day').inputValue(),'2026-12-06');
    await useDate(scheduleDate);
+   await schedulePage.locator('#scheduleOptions > summary').click();
    const shared=schedulePage.getByLabel('Shared evening labs');
    const sharedWasOn=await shared.isChecked();
    await shared.setChecked(!sharedWasOn);
@@ -132,9 +138,14 @@ try{
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
    // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
+   let lessonPageRequests=0;
+   await page.route('**/lesson-study-pages.mjs*',route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
    await page.locator('button[data-ln-nest="summary"]').click();
+   const lessonLocation=page.url();
+   await page.locator('[data-studio-retry=lesson-pages]').click();
    const outline=page.locator('.ln-study-outline button');
    await outline.first().waitFor();
+   assert.equal(page.url(),lessonLocation,'Lesson retry preserves the current route.');
    assert.equal(await outline.count(),3,'MOL-1 should have three reading pages');
    assert.equal(await page.locator('#content article.guide-section').count(),0,'The outline must not render the whole lesson');
    await outline.first().click();
@@ -167,6 +178,12 @@ try{
      await page.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},theme);
      for(const view of axeViews){
       await page.evaluate(v=>{location.hash=v},view);await delay(1500);
+      if(['dashboard','practice','calendar'].includes(view)||view==='learning'&&await page.locator('[data-ln-where=learn]').count()){
+       const heading=page.locator('#content .studio-page-heading h1');
+       await heading.waitFor();
+       assert.equal(await heading.count(),1);
+       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8),theme+'/'+view+' has horizontal overflow.');
+      }
       const violations=await page.evaluate(async()=>(await window.axe.run(document,{runOnly:['wcag2a','wcag2aa'],resultTypes:['violations']})).violations.map(v=>v.id+' ('+v.impact+') '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')));
       for(const v of violations)found.push(theme+'/'+view+': '+v);
      }
