@@ -30,7 +30,7 @@ try{
  for(const [label,engine,viewport] of [['desktop Chromium',chromium,{width:1440,height:1000}],['mobile WebKit',webkit,{width:390,height:844}]]){
   const browser=await engine.launch({headless:true});
   try{
-   const context=await browser.newContext({viewport,ignoreHTTPSErrors:true,extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
+   const context=await browser.newContext({viewport,ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
    // Browser only communicates with the isolated local origin.
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    let ready=false;
@@ -40,6 +40,8 @@ try{
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
    let timetableRequests=0;
    await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
+   let lessonPageRequests=0;
+   await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
    await page.goto(origin+'/');await page.waitForURL('**/staging/signin**');
    await page.getByLabel('Email').fill(accounts[engine===chromium?0:1].email);await page.getByLabel('Password').fill(password);
    await page.getByRole('button',{name:/sign in/i}).click();
@@ -138,8 +140,6 @@ try{
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
    // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
-   let lessonPageRequests=0;
-   await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
    await page.locator('button[data-ln-nest="summary"]').click();
    const lessonLocation=page.url();
    await page.locator('[data-studio-retry=lesson-pages]').click();
