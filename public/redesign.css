@@ -413,6 +413,10 @@ html:root body:not(.xp-exam-active) #content .home-shortcut{border-radius:var(--
 html:root body:not(.xp-exam-active) :is(.practice-card-icon,.home-short-icon){background:var(--rs-accent-tint)!important;color:var(--accent-text,var(--accent))!important;box-shadow:none}
 html:root body:not(.xp-exam-active) .practice-start .practice-tool-card:is(:hover,:focus-visible) .practice-card-icon{background:var(--rs-grad)!important;color:#fff!important;transform:scale(1.06)}
 html:root body:not(.xp-exam-active) .practice-card-icon{transition:transform .16s ease}
+/* Home shortcut tiles: light keeps the tinted tile plus an accent outline; dark is a neon outline with no fill. */
+html:root body:not(.xp-exam-active) .home-short-icon{border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+html:root[data-theme=amoled] body:not(.xp-exam-active) .home-short-icon{--neon-glow:color-mix(in srgb,var(--accent) 50%,transparent);background:transparent!important;border-color:color-mix(in srgb,var(--accent) 85%,#fff 15%);color:color-mix(in srgb,var(--accent) 82%,#fff)!important;box-shadow:0 0 10px -3px var(--neon-glow),inset 0 0 10px -4px var(--neon-glow)}
+html:root[data-theme=amoled] body:not(.xp-exam-active) .home-short-icon svg{filter:saturate(1.8) drop-shadow(0 0 3px var(--neon-glow))}
 html:root body:not(.xp-exam-active) #mobileToolsMenu .mobile-tools-grid button svg{color:var(--ax-b)}
 html:root[data-theme=amoled] body:not(.xp-exam-active) #mobileToolsMenu .mobile-tools-grid button svg{color:color-mix(in srgb,var(--ax-c) 55%,#fff)}
 
