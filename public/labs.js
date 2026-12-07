@@ -2,7 +2,6 @@ import {renalLabs} from './renal-labs.mjs';
 'use strict';
 (()=>{
  let pack=null,loading=null,error='',course='CVP',category='all',moduleId=null,topicIndex=0,run=null,activities={},lastWrong=-1;
- const icon='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 9a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2l-6-9V3M8 15h8"/></svg>';
  const data=()=>LabCore.merge({},storeOptions().practical||{});
  function save(next){saveOptions({...storeOptions(),practical:next})}
  const current=()=>pack?.modules.find(m=>m.id===moduleId),topic=()=>current()?.topics[topicIndex];

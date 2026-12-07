@@ -42,7 +42,7 @@ html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:is(.selec
 body:not(.xp-exam-active) .ln-subjects{display:grid;gap:10px;padding:14px}
 body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color .15s,transform .15s,box-shadow .15s}
 body:not(.xp-exam-active) .ln-subject:hover{border-color:color-mix(in srgb,var(--ln-tint) 55%,var(--rs-line,#ddd));transform:translateY(-1px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
-body:not(.xp-exam-active) .ln-subject:focus-visible,body:not(.xp-exam-active) .ln-lecture:focus-visible,body:not(.xp-exam-active) .ln-crumbs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body:not(.xp-exam-active) .ln-subject:focus-visible,body:not(.xp-exam-active) .ln-crumbs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* Neon outline tiles: no fill, a coloured border and a saturated icon with a soft glow. */
 body:not(.xp-exam-active) .ln-icon{--ln-neon:hsl(var(--ln-h) 100% 42%);--ln-glow:hsl(var(--ln-h) 100% 50%/.28);display:grid;place-items:center;width:48px;height:48px;border-radius:14px;flex:none;background:transparent;border:1.5px solid hsl(var(--ln-h) 95% 48%/.8);color:var(--ln-neon);box-shadow:0 0 10px -3px var(--ln-glow),inset 0 0 10px -4px var(--ln-glow)}
 html[data-theme=amoled] body:not(.xp-exam-active) .ln-icon{--ln-neon:hsl(var(--ln-h) 100% 66%);--ln-glow:hsl(var(--ln-h) 100% 60%/.45);background:transparent;border-color:hsl(var(--ln-h) 100% 62%/.85)}
@@ -70,30 +70,11 @@ body:not(.xp-exam-active) .ln-crumbs button:hover{background:var(--rs-accent-tin
 body:not(.xp-exam-active) .ln-crumbs [aria-current]{color:var(--rs-ink,#111);font-weight:650;padding:0 4px}
 body:not(.xp-exam-active) .ln-step{display:inline-flex;gap:6px;margin-left:auto}
 body:not(.xp-exam-active) .ln-step button{border-color:var(--rs-line,#e3e6eb);color:var(--rs-ink-2,#333)}
-body:not(.xp-exam-active) .ln-subject-page{--ln-tint:hsl(var(--ln-h) 70% 56%);border:1px solid var(--rs-line,#e3e6eb);border-radius:22px;background:var(--rs-surface,#fff);overflow:hidden}
-body:not(.xp-exam-active) .ln-subject-head{display:flex;align-items:center;gap:16px;padding:22px 24px;background:linear-gradient(135deg,color-mix(in srgb,var(--ln-tint) 14%,var(--rs-surface,#fff)),var(--rs-surface,#fff) 70%);border-bottom:1px solid var(--rs-line,#e3e6eb)}
-body:not(.xp-exam-active) .ln-subject-head h2{margin:0;font:750 clamp(1.4rem,2.2vw,1.8rem)/1.15 var(--rs-display,inherit);color:var(--rs-ink,#111)}
-body:not(.xp-exam-active) .ln-subject-head p{margin:4px 0 0;color:var(--rs-muted,#667)}
 body:not(.xp-exam-active) .ln-block{margin:0;padding:18px 24px 6px;color:var(--rs-muted,#667);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-body:not(.xp-exam-active) .ln-lectures{list-style:none;margin:0;padding:6px 12px 12px}
-body:not(.xp-exam-active) .ln-lectures li+li{border-top:1px solid var(--rs-line,#e9ecf0)}
-body:not(.xp-exam-active) .ln-lecture{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px;border:0;border-radius:12px;background:transparent;color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:none}
-body:not(.xp-exam-active) .ln-lecture:hover{background:var(--rs-sunken,#f3f4f7)}
-body:not(.xp-exam-active) .ln-code{justify-self:start;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--ln-tint) 16%,var(--rs-surface,#fff));color:hsl(var(--ln-h) 62% 42%);font-weight:700;font-size:.82rem;white-space:nowrap}
-html[data-theme=amoled] body:not(.xp-exam-active) .ln-code{color:hsl(var(--ln-h) 80% 74%);background:color-mix(in srgb,var(--ln-tint) 22%,var(--rs-surface,#000))}
-body:not(.xp-exam-active) .ln-lecture-main{display:grid;gap:3px;min-width:0}
-body:not(.xp-exam-active) .ln-lecture-main strong{font-weight:650;line-height:1.3}
-body:not(.xp-exam-active) .ln-lecture-main small{color:var(--rs-muted,#667);font-size:.84rem}
-body:not(.xp-exam-active) .ln-lecture.mastered .ln-lecture-main small{color:hsl(150 55% 40%)}
-html[data-theme=amoled] body:not(.xp-exam-active) .ln-lecture.mastered .ln-lecture-main small{color:hsl(150 55% 62%)}
-body:not(.xp-exam-active) .ln-passes{display:inline-flex;gap:4px}
-body:not(.xp-exam-active) .ln-passes i{width:9px;height:9px;border-radius:50%;background:var(--rs-line-strong,#cdd3db)}
-body:not(.xp-exam-active) .ln-passes i.on{background:hsl(var(--ln-h) 68% 56%)}
 /* Reading a lecture: the nested breadcrumb replaces the long lecture list. */
 body.ln-reading:not(.xp-exam-active) .learning-layout{grid-template-columns:minmax(0,1fr)!important}
 body.ln-reading:not(.xp-exam-active) .learning-layout>.lesson-catalog,body.ln-reading:not(.xp-exam-active) #lessonCatalogToggle{display:none!important}
 body:not(.xp-exam-active) .ln-reader-crumbs{margin:0 0 12px}
-.ln-today-kicker{display:inline-block;margin-bottom:4px}
 @media(max-width:760px){
  body:not(.xp-exam-active) .ln-browser{margin-top:18px;border-radius:18px}
  body:not(.xp-exam-active) .ln-band{padding:18px 16px 16px}
@@ -102,19 +83,10 @@ body:not(.xp-exam-active) .ln-reader-crumbs{margin:0 0 12px}
  body:not(.xp-exam-active) .ln-icon{width:40px;height:40px;border-radius:12px}
  body:not(.xp-exam-active) .ln-metrics{grid-template-columns:minmax(0,1fr);gap:7px}
  body:not(.xp-exam-active) .ln-count{display:none}
- body:not(.xp-exam-active) .ln-lecture{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 6px}
- body:not(.xp-exam-active) .ln-lecture .ln-chev{display:none}
  body:not(.xp-exam-active) .ln-step{margin-left:0;width:100%}
 }
 @media(prefers-reduced-motion:reduce){body:not(.xp-exam-active) .ln-subject{transition:none}body:not(.xp-exam-active) .ln-subject:hover{transform:none}}
 /* Lecture level: topics and other ways to study, in the same list style. */
-body:not(.xp-exam-active) .ln-head-code{padding:8px 12px;font-size:1rem;border-radius:12px}
-body:not(.xp-exam-active) .ln-tool-icon{display:grid;place-items:center;width:34px;height:30px;padding:0}
-body:not(.xp-exam-active) .ln-tool-icon svg{width:18px;height:18px}
-body:not(.xp-exam-active) .ln-objectives{margin:14px 24px 2px;padding:12px 16px;border:1px solid var(--rs-line,#e3e6eb);border-radius:14px;background:var(--rs-sunken,#f6f7f9)}
-body:not(.xp-exam-active) .ln-objectives>summary{cursor:pointer;font-weight:650;color:var(--rs-ink,#111)}
-body:not(.xp-exam-active) .ln-objectives :is(p,li){color:var(--rs-ink-2,#333);line-height:1.55}
-body:not(.xp-exam-active) .ln-empty{padding:14px 12px;color:var(--rs-muted,#667)}
 /* Reading a topic: the lecture page already lists topics and study modes, so the reader drops its own switches. */
 body.ln-nest-reader:not(.xp-exam-active) .learning-heading:not(:has(button:not([data-learn-tab]))),body.ln-nest-reader:not(.xp-exam-active) .learning-heading .learning-tabs,body.ln-nest-reader:not(.xp-exam-active) .guide-toolbar,body.ln-nest-reader:not(.xp-exam-active) .complete-guide>.topic-overview,body.ln-nest-reader:not(.xp-exam-active) .complete-guide>.topic-controls,body.ln-booklet:not(.xp-exam-active) .practice-library{display:none!important}
 body.ln-reading:not(.xp-exam-active) .ln-reader-crumbs [data-ln-lecture]{max-width:min(60vw,520px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -134,7 +106,6 @@ body:not(.xp-exam-active) .ln-empty-state p{margin:0;font-size:1rem}
 body:not(.xp-exam-active) .ln-time-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 4px 0;color:var(--rs-muted,#667);font-size:.9rem}
 body:not(.xp-exam-active) .ln-time-links a{padding:6px 12px;border:1px solid var(--rs-line,#e3e6eb);border-radius:999px;color:var(--accent-text,var(--accent));text-decoration:none;font-weight:650}
 body:not(.xp-exam-active) .ln-summary{display:grid;gap:18px}
-body:not(.xp-exam-active) .ln-summary .ln-objectives{margin:0}
 body:not(.xp-exam-active) .ln-summary>.guide-section+.guide-section{padding-top:18px;border-top:1px solid var(--rs-line,#e3e6eb)}
 body:not(.xp-exam-active) .ln-summary [data-guide-read]{display:none}
 @media(max-width:760px){body:not(.xp-exam-active) .ln-panel{margin:10px;padding:16px}}
@@ -142,7 +113,6 @@ body:not(.xp-exam-active) .ln-band-only{margin-bottom:18px}
 /* Learn lives on Home (owner, 2026-12-02): no Learn tab, no Lessons/Labs/OSPE switch inside Learn's pages. */
 #mainSidebar nav>[data-view="learning"],.ui-mobile-nav [data-view="learning"]{display:none!important}
 body.ln-learn-area:not(.xp-exam-active) .learning-kind-switch,body.ln-learn-area:not(.xp-exam-active) .workspace-course-select{display:none!important}
-body:not(.xp-exam-active) .ln-lead{margin:0;color:var(--rs-ink-2,#333);font-size:1.02rem}
 body:not(.xp-exam-active) .ln-context-bar{margin-bottom:4px}
 /* The lab bench opened from an OSPE practical: just the practical, no lab catalog or course tabs. */
 body.ln-lab-nest:not(.xp-exam-active) #content>.intro,body.ln-lab-nest:not(.xp-exam-active) .lab-course-tabs,body.ln-lab-nest:not(.xp-exam-active) .lab-category-tabs,body.ln-lab-nest:not(.xp-exam-active) .lab-catalog{display:none!important}
@@ -215,8 +185,6 @@ html[data-theme=dark] .doc-panel-body:has(.slide-viewer),html[data-theme=amoled]
 .doc-text-body p{margin:0 0 1em;white-space:pre-wrap;overflow-wrap:anywhere}
 .doc-panel.is-full .doc-text-body{font-size:1.08rem;padding-top:32px}
 /* A lecture taught in two parts shows each part's summary under its own heading. */
-.ln-summary .ln-part-head{margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--rs-line,#e3e6eb);font-size:1.25rem}
-.ln-summary .ln-part-head:first-child{margin-top:0;padding-top:0;border-top:0}
 /* Home timetable: the same quiet rails and session colors as the full schedule. */
 html:root body:not(.xp-exam-active) .home-agenda.home-agenda-v2{
  --agenda-line:var(--rs-line,var(--line));--agenda-ink:var(--rs-ink,var(--ink));--agenda-quiet:var(--rs-muted,var(--muted));
@@ -280,9 +248,7 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row.period-live
 .home-agenda-v2 .home-agenda-chevron{grid-row:1;grid-column:4;color:var(--agenda-quiet);font-size:1rem;line-height:1}
 .home-agenda-v2 .home-agenda-row[data-agenda-state] .home-agenda-chevron{display:none}
 .home-agenda-v2 [data-agenda-state=past] :is(.home-agenda-copy strong,.home-agenda-clock strong){color:var(--agenda-quiet)}
-.home-agenda-v2 .home-agenda-day-note,.home-agenda-v2 .home-agenda-empty{margin:0;color:var(--agenda-quiet);font-size:.73rem;line-height:1.4}
-.home-agenda-v2 .home-agenda-day-note{padding:8px 7px 2px}
-.home-agenda-v2 .home-agenda-day-empty{padding:15px 10px;text-align:center}
+.home-agenda-v2 .home-agenda-empty{margin:0;color:var(--agenda-quiet);font-size:.73rem;line-height:1.4}
 .home-agenda-v2 .home-agenda-more{border-top:1px solid var(--agenda-line)}
 .home-agenda-v2 .home-agenda-more summary{display:flex;align-items:center;justify-content:space-between;min-height:35px;gap:8px;padding:3px 7px;cursor:pointer;list-style:none;color:var(--agenda-quiet);font-size:.74rem;font-weight:650}
 .home-agenda-v2 .home-agenda-more summary::-webkit-details-marker{display:none}
@@ -339,7 +305,6 @@ html:root body:not(.xp-exam-active) .qf-paged .question-kind-foot{display:none}
 }
 html:root body:not(.xp-exam-active) .qf-paged .answer-feedback p{margin:6px 0}
 html:root body:not(.xp-exam-active) .qf-paged>.practice-result{flex:none;margin:8px 0 0;transform:scale(.8);transform-origin:center top;height:auto}
-html:root body:not(.xp-exam-active) .qf-next{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}
 /* "Answers": a small two-way switch. */
 html:root body:not(.xp-exam-active) .qf-reveal{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 html:root body:not(.xp-exam-active) .qf-reveal-label{color:var(--muted);font-weight:600}
@@ -428,7 +393,7 @@ html:root body:not(.xp-exam-active) .ln-review-score b{font-size:2.4rem;color:va
 html:root body:not(.xp-exam-active) .ln-review-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
 /* Question sets use the full width of the page (owner: no empty space beside the question). */
 html:root body.qf-on:not(.xp-exam-active) main{padding-left:14px!important;padding-right:14px!important}
-html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not(.xp-exam-active) main .learning-layout,html:root body.qf-on:not(.xp-exam-active) main .study-reader{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not(.xp-exam-active) main .learning-layout{max-width:none!important;width:auto!important;margin-left:0!important;margin-right:0!important}
 /* Long sets (an uncapped review can hold hundreds of questions): the track's segments get thinner. */
 html:root body:not(.xp-exam-active) .qf-track.qf-dense{gap:1px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-track.qf-dense .qf-seg{min-width:1px;border-radius:1px}
@@ -462,7 +427,6 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
  body:not(.xp-exam-active) .ln-count{padding:0 2px 0 12px}
  body:not(.xp-exam-active) .ln-card-wrap{gap:8px}
  html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{width:92px;padding:8px 6px}
- body:not(.xp-exam-active) .ln-lecture{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 6px}
  body:not(.xp-exam-active) .ln-band{padding:18px 18px 16px}
 }
 @container ln (max-width:520px){
@@ -470,7 +434,6 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
  body:not(.xp-exam-active) .ln-count{display:none}
  html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{width:76px}
  body:not(.xp-exam-active) .ln-review-btn::after{display:none}
- body:not(.xp-exam-active) .ln-lecture .ln-chev{display:none}
 }
 
 /* Question sets fit the screen without a scroll bar: question-flow.js sets --qf-fit (0.55–1) on the current question.

@@ -11,7 +11,6 @@ const podocyte=['Podocytes','These form the visceral epithelial layer covering g
 const macula=['Macula densa','This specialized tubular epithelium senses salt delivery.'];
 const principal=['Principal cells','These mediate distal sodium and potassium handling and respond to ADH.'];
 const alpha=['Type A intercalated cells','These secrete H⁺ and return bicarbonate toward blood.'];
-const beta=['Type B intercalated cells','These secrete bicarbonate through apical pendrin.'];
 const irrelevantForP5=['Apical NKCC2','NKCC2 is the salt transporter in the thick ascending limb.'];
 const ncc=['Apical NCC','NCC reabsorbs NaCl in the early distal convoluted tubule.'];
 const enac=['Apical ENaC','This channel admits sodium in the late distal nephron.'];

@@ -8,7 +8,7 @@ export {reviewedBookletLoader};
 import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
-import {bookletEntry,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
+import {bookletEntry,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
 export {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -381,7 +381,7 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   if(writeBooklet(d)){bookletProgressCourse=null;render();const stem=document.getElementById('bookletStem');stem?.focus({preventScroll:true});revealBookletTarget(stem);}
   return;
  }
- const d=readBooklet(),{a,q}=current(d);if(!q)return;d.booklet??={};
+ const d=readBooklet(),{q}=current(d);if(!q)return;d.booklet??={};
  if(b.id==='p2flag'||b.id==='p2saveNote'){
   const old=bookletAnnotation(q,d.bookletAnnotations),at=new Date().toISOString();
   const note=document.querySelector('#p2note')?.value;

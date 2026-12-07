@@ -41,17 +41,12 @@ html[data-theme=amoled] .phase2-heatmap [data-band=rest]{background:#292c2e;colo
 html[data-theme=amoled] .phase2-heatmap [data-band=unknown],html[data-theme=amoled] .phase2-heatmap-legend i[data-band=unknown]{background:repeating-linear-gradient(135deg,#27292a 0 5px,#505457 5px 7px);color:#f2f2ef}
 
 /* Shared layouts for the expanded booklet, review history and question cards. */
-:is(.phase2-practice-grid,.phase2-history-grid,.phase2-card-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;min-width:0;max-width:100%}
 :is(.phase2-practice,.phase2-booklet,.phase2-practice-card,.phase2-history-card,.phase2-question-card){min-width:0;max-width:100%;overflow-wrap:anywhere}
 :is(.phase2-practice,.phase2-booklet) .panel{min-width:0;max-width:100%}
 :is(.phase2-practice,.phase2-booklet) :is(.answer-option,.answer-feedback,.et-practice-tabs,.et-exam-actions){max-width:100%;min-width:0}
 :is(.phase2-practice,.phase2-booklet) :is(.et-practice-tabs,.et-exam-actions){display:flex;gap:8px;flex-wrap:wrap}
-:is(.phase2-practice-toolbar,.phase2-history-toolbar,.phase2-card-actions){display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-:is(.phase2-practice-toolbar,.phase2-history-toolbar) :is(input,select){min-width:min(180px,100%)}
-.phase2-question-card :is(.phase2-question-stem,.phase2-question-options){max-width:100%;overflow-wrap:anywhere}
-:is(.phase2-practice-card,.phase2-history-card,.phase2-question-card) :is(img,video,canvas){max-width:100%;height:auto;object-fit:contain}
-@media(max-width:760px){:is(.phase2-practice-grid,.phase2-history-grid,.phase2-card-grid){grid-template-columns:minmax(0,1fr)}:is(.phase2-practice,.phase2-booklet) :is(.et-practice-tabs,.et-exam-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.phase2-heatmap{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}.phase2-heatmap [data-band]{min-height:34px}}
-@media(prefers-reduced-motion:reduce){#xpExam *,:is(.phase2-practice-grid,.phase2-history-grid,.phase2-card-grid) *{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:760px){:is(.phase2-practice,.phase2-booklet) :is(.et-practice-tabs,.et-exam-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.phase2-heatmap{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}.phase2-heatmap [data-band]{min-height:34px}}
+@media(prefers-reduced-motion:reduce){#xpExam *{scroll-behavior:auto!important;transition:none!important}}
 #content:has(.et-practice-tabs [data-p2-tab]) .et-practice-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 #content:has(.et-practice-tabs [data-p2-tab]) .et-practice-tabs button{min-height:40px}
 #content:has(.et-practice-tabs [data-p2-tab=booklet].selected)>.panel{max-width:100%;min-width:0;overflow-wrap:anywhere}

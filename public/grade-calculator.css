@@ -167,7 +167,6 @@ html:root body:not(.xp-exam-active) .grade-target-body small{color:var(--rs-mute
   html:root body:not(.xp-exam-active) .grade-hero-ring{width:132px;align-self:center}
   html:root body:not(.xp-exam-active) .grade-hero-stats span{flex:1 1 0;min-width:0}
   html:root body:not(.xp-exam-active) .grade-calc .grade-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  html:root body:not(.xp-exam-active) .grade-calc .grade-field-name{grid-column:1/-1}
   html:root body:not(.xp-exam-active) .grade-calc .grade-assessment>summary{gap:6px 10px;padding:12px}
   html:root body:not(.xp-exam-active) #content .grade-tabs button{flex-basis:130px}
 }
