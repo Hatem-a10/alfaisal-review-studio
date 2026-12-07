@@ -95,7 +95,7 @@
  };
  const gradeScheme=c=>GRADE_SCHEMES[c]||[],gradeSchemeComplete=c=>Math.abs(gradeScheme(c).reduce((n,s)=>n+s.weight,0)-100)<1e-9;
  // Locked letter boundaries from the syllabus "Grading Scale" tables (same data as gradeScales in course-registry.mjs; a test keeps them equal).
- const GRADE_LETTERS={REN:[['A+',90],['A',85],['B+',80],['B',75],['C+',65]],MOL:[['A+',90],['A',85],['B+',80],['B',75],['C+',65]]};
+ const GRADE_LETTERS={CVP:[['A+',90],['A',85],['B+',80],['B',75],['C+',65]],REN:[['A+',90],['A',85],['B+',80],['B',75],['C+',65]],MOL:[['A+',90],['A',85],['B+',80],['B',75],['C+',65]]};
  const GRADE_CODES={CVP:'112',REN:'123',MOL:'114'},GRADE_TARGETS=[65,75,85,90],GRADE_SUGGESTIONS=['Quiz','Midterm','TBL','Lab practical','Final exam'];
  const gradeNum=(v,d=1)=>Number.isFinite(v)?(Math.round(v*10**d)/10**d).toString():'—';
  function gradeRing(rows,result){const R=52,C=2*Math.PI*R,scale=Math.max(100,result.valid?result.totalWeight:100);let banked=0,lost=0,open=0;if(result.valid)for(const r of rows){const w=Number(r.weight)||0;if(r.completed){const got=w*Number(r.earned)/Number(r.total);banked+=got;lost+=w-got}else open+=w}const seg=(v,off,cls)=>v>0?`<circle class="${cls}" r="${R}" cx="60" cy="60" stroke-dasharray="${(v/scale*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off/scale*C).toFixed(2)}"/>`:'';return `<svg class="grade-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="grade-ring-track" r="${R}" cx="60" cy="60"/>${seg(open,banked+lost,'grade-ring-open')}${seg(lost,banked,'grade-ring-lost')}${seg(banked,0,'grade-ring-banked')}</svg>`}
