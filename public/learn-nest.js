@@ -115,14 +115,24 @@
    if(!g.parts.every(id=>list.some(y=>y.id===id)))continue;const gi=groupItem(g);if(!gi)continue;
    list.splice(list.findIndex(y=>y.id===g.parts[0]),1,gi);for(const id of g.parts.slice(1))list.splice(list.findIndex(y=>y.id===id),1);
   }
-  // A subject's mega lesson leads its lectures (owner, 2026-12-07).
-  for(const list of groups.values())list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
+  // A subject's mega lesson leads the list and holds its lectures, which open from its drop-down (owner, 2026-12-07).
+  for(const list of groups.values()){
+   for(const [k,x] of list.entries()){
+    if(!x.megaParts)continue;
+    const kids=list.filter(y=>x.megaParts.includes(y.id));
+    if(kids.length)list[k]={...x,children:kids};
+   }
+   for(let k=list.length-1;k>=0;k--)if(list.some(x=>x.children?.includes(list[k])))list.splice(k,1);
+   list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
+  }
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
  function lookup(){const map=new Map();if(typeof LEARNING!=='undefined')for(const l of LEARNING.lessons||[])if(!map.has(l.id))map.set(l.id,l);return map}
  function statusOf(x,map){if(x.parts){const all=x.parts.map(y=>statusOf(y,map));return {pending:all.every(v=>v.pending),passed:all.every(v=>v.passed),known:all.reduce((n,v)=>n+(v.known||0),0),total:all.reduce((n,v)=>n+(v.total||0),0)}}if(x.placeholder)return {pending:true,passed:false,known:0,total:0};try{return learningStatus(x.id,map)}catch{return {pending:true,passed:false,label:'Open the lecture to load progress'}}}
- const passesOf=x=>{if(x.parts)return x.parts.reduce((n,y)=>n+passesOf(y),0);if(x.placeholder)return 0;try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
+ const passesOf=x=>{if(x.parts)return x.parts.reduce((n,y)=>n+passesOf(y),0);if(x.placeholder)return 0;
+  if(x.megaParts&&typeof done==='function'){const parts=megaPartItems(x);try{return [0,1,2].filter(p=>done(x,p)||parts.length&&parts.every(y=>done(y,p))).length}catch{return 0}}
+ try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
  function stats(list,map){
   const real=list.flatMap(x=>x.parts||[x]).filter(x=>!x.placeholder),passes=real.reduce((n,x)=>n+passesOf(x),0),mastered=real.filter(x=>statusOf(x,map).passed).length;
   return {passes,totalPasses:real.length*3,mastered,total:list.length,real:real.length};
@@ -200,6 +210,15 @@
   return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:lectureTitle(x),sub:dev?'Under development':'',cls:s.passed?'mastered':'',
    metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
  }
+ const listCard=(x,map)=>x.placeholder?lectureCard(x,map):withReview(lectureCard(x,map),'lecture|'+x.id,codeOf(x)+' '+lectureTitle(x));
+ // A mega lesson's own lectures stay folded under it until the student opens the drop-down.
+ const openMegas=new Set();
+ function megaCard(x,map){
+  const open=openMegas.has(x.id),codes=x.children.map(y=>y.code).join(', ');
+  return '<div class="ln-mega'+(open?' is-open':'')+'">'+listCard(x,map)
+   +'<button type="button" class="ln-mega-toggle" data-ln-mega-toggle="'+esc(x.id)+'" aria-expanded="'+open+'" aria-controls="ln-mega-'+esc(x.id)+'"><span class="ln-mega-arrow" aria-hidden="true">▾</span>'+(open?'Hide':'Show')+' the '+x.children.length+' lectures ('+esc(codes)+')</button>'
+   +'<div class="ln-mega-parts" id="ln-mega-'+esc(x.id)+'"'+(open?'':' hidden')+'>'+x.children.map(y=>listCard(y,map)).join('')+'</div></div>';
+ }
  function subjectPage(c,name){
   const s=subjects(c).find(s=>s.name===name);
   if(!s){subject=null;return browser('learn')}
@@ -207,7 +226,7 @@
   const blocks=[[null,s.list]];
   return crumbs(subjects(c).length===1?[homeCrumb,{label:COURSE_TITLES[c]||c}]:[homeCrumb,courseCrumb(c),{label:name}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
    +band(name,plural(st.total,'lecture','lectures')+(st.real?' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered':''))
-   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>x.placeholder?lectureCard(x,map):withReview(lectureCard(x,map),'lecture|'+x.id,codeOf(x)+' '+lectureTitle(x))).join('')).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>x.children?megaCard(x,map):listCard(x,map)).join('')).join('')+'</div></section>';
  }
  // ---- Lecture level: Summary, Questions (Booklet, Lecture questions, Anzhelika's), Videos, PowerPoint ----
  const NESTS={
@@ -391,7 +410,7 @@
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
   if(x.id!==id)lecture=x.id;
-  const name=subjectOf(x),list=subjects(x.course).find(s=>s.name===name)?.list||[],i=list.findIndex(y=>y.id===id);
+  const name=subjectOf(x),list=(subjects(x.course).find(s=>s.name===name)?.list||[]).flatMap(y=>[y,...(y.children||[])]),i=list.findIndex(y=>y.id===id);
   const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null;
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
@@ -751,6 +770,7 @@
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
   if(b.dataset.lnReview){e.preventDefault();e.stopPropagation();reviewScope=b.dataset.lnReview;if(b.hasAttribute('data-ln-review-fresh')&&typeof conceptBatch!=='undefined')conceptBatch=null;mode='review';const c=reviewScope.split('|')[1]?.split('-')[0];if(c&&COURSE_NAMES[c])chooseCourse(c);toLearn();return}
   if(b.hasAttribute('data-ln-review-back')){e.preventDefault();const [kind,a,n]=String(reviewScope||'').split('|');if(typeof conceptBatch!=='undefined'&&conceptBatch?.review)conceptBatch=null;if(kind==='lecture'){mode='lecture';lecture=a;toLearn()}else{chooseCourse(a);mode='browse';subject=n;toLearn()}return}
+  if(b.dataset.lnMegaToggle){e.preventDefault();const id=b.dataset.lnMegaToggle;if(openMegas.has(id))openMegas.delete(id);else openMegas.add(id);render();document.querySelector('[data-ln-mega-toggle="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});return}
   if(b.hasAttribute('data-ln-lab-retry')){e.preventDefault();labFailed=false;render();return}
   if(b.dataset.lnOspe){e.preventDefault();chooseCourse(b.dataset.lnOspe);mode='ospe';toLearn();return}
   if(b.dataset.lnStations){
