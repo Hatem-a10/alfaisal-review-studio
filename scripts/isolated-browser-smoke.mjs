@@ -92,14 +92,14 @@ try{
    await schedulePage.waitFor({state:'visible'});
    assert.equal(await page.locator('#day').inputValue(),scheduleDate,'Opening Schedule keeps the Home planning day.');
    const mobile=viewport.width<701;
-   const scheduleSurface=mobile?schedulePage.locator('.schedule-mobile-agenda'):schedulePage.locator('.campus-board');
+   const scheduleSurface=mobile?schedulePage.locator('.schedule-mobile-agenda'):schedulePage.locator('.wk');
    await scheduleSurface.waitFor({state:'visible'});
    await scheduleSurface.locator('[data-campus-event]:visible').first().click({timeout:20000});
    await eventDialog.waitFor({state:'visible'});
    await eventDialog.locator('#closeCampusEvent').click();
    if(mobile){
     await schedulePage.locator('#scheduleMobileView').click();
-    await schedulePage.locator('.campus-board').waitFor({state:'visible'});
+    await schedulePage.locator('.wk').waitFor({state:'visible'});
     await schedulePage.locator('#scheduleMobileView').click();
     await scheduleSurface.waitFor({state:'visible'});
    }

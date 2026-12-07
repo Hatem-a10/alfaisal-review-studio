@@ -19,10 +19,10 @@ function median(fn){fn();const times=[];for(let i=0;i<7;i++){const t=performance
 const eventIds=(html,cls)=>[...html.matchAll(/<button[^>]*>/g)].map(([button])=>button)
  .filter(button=>button.includes('class="'+cls+' '))
  .map(button=>button.match(/data-campus-event="([^"]+)"/)?.[1]).filter(Boolean);
-const eventGeometry=html=>[...html.matchAll(/<button[^>]*class="campus-event [^"]*" style="top:([\d.]+)px;height:([\d.]+)px;[^"]*" data-campus-event="([^"]+)"/g)]
+const eventGeometry=(html,cls='campus-event')=>[...html.matchAll(new RegExp('<button[^>]*class="'+cls+' [^"]*" style="top:([\\d.]+)px;height:([\\d.]+)px;[^"]*" data-campus-event="([^"]+)"','g'))]
  .map(([,top,height,id])=>({id,top:+top,height:+height}));
 test('A5-121/A5-131 timetable keeps session identity, duration, and indexed lookups in the refreshed board',()=>{
- const candidate=source('schedule-ui.js','campusBoard');
+ const candidate=['campusRange','campusHourLabel','campusLecturerTag','campusPhase','campusNowMarkup','campusBoard'].map(name=>source('schedule-ui.js',name)).join('\n');
  for(const [mobile,week] of [[false,false],[true,false],[true,true]]){
   const a=board(oldBoard,mobile,week),b=board(candidate,mobile,week);
   const actual=b.run(),baselineMarkup=a.run();
@@ -31,15 +31,16 @@ test('A5-121/A5-131 timetable keeps session identity, duration, and indexed look
    assert.match(actual,/schedule-mobile-agenda schedule-agenda-primary/);
    assert.doesNotMatch(actual,/class="campus-board/);
   }else{
-   assert.deepEqual(eventIds(actual,'campus-event'),eventIds(baselineMarkup,'campus-event'));
-   const before=eventGeometry(baselineMarkup),after=eventGeometry(actual);
+   // Dec 2026 week view: events are .wk-ev buttons drawn at 1.4px per minute.
+   assert.deepEqual(eventIds(actual,'wk-ev'),eventIds(baselineMarkup,'campus-event'));
+   const before=eventGeometry(baselineMarkup),after=eventGeometry(actual,'wk-ev');
    assert.equal(before.length,after.length);
    assert.ok(after.length>0);
    after.forEach((event,i)=>{
     const prior=before[i];
     assert.equal(event.id,prior.id);
-    assert.ok(Math.abs(event.top/1.22-prior.top/1.05)<.001,'start time unchanged');
-    assert.ok(Math.abs((event.height+3)/1.22-(prior.height+5)/1.05)<.001,'duration unchanged');
+    assert.ok(Math.abs(event.top/1.4-prior.top/1.05)<.001,'start time unchanged');
+    assert.ok(Math.abs((event.height+3)/1.4-(prior.height+5)/1.05)<.001,'duration unchanged');
    });
   }
   if(mobile)assert.match(actual,/data-day="2026-11-24" [^>]*aria-pressed="true"/);
