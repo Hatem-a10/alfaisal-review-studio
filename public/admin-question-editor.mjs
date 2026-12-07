@@ -170,6 +170,8 @@ export async function openQuestionEditor(target={}){
     state.topics=l&&typeof practiceTopics==='function'?practiceTopics(l):[];
     state.list=state.topics.flatMap(t=>t.questions.map(q=>({q,topic:t.id})));
    }else{
+    // Opened from the Control Center, the practice module may not be loaded yet.
+    if(!window.reviewLessonPracticeQuestions)await import('/learning-practice.mjs');
     if(kind==='booklet'||kind==='anzhelika')await window.reviewEnsurePracticeSources?.(x.course);
     if(kind==='pasttbl'&&typeof loadCourseAssessments==='function')await loadCourseAssessments('REN');
     state.topics=[];

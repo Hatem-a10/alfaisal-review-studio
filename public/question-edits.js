@@ -16,7 +16,8 @@
  const originals=new Map(),removed=new Map(),created=new Map(),listeners=new Set();
  const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
  const snapshot=q=>Object.fromEntries([...FIELDS,...EXTRA].filter(k=>q[k]!==undefined).map(k=>[k,clone(q[k])]));
- const setExtra=(q,fields,original)=>{for(const key of EXTRA){const value=fields&&Object.hasOwn(fields,key)?fields[key]:original?.[key];if(value===undefined)delete q[key];else q[key]=clone(value)}};
+ // An edited source SAQ keeps its own type ('saq', 'short' or 'ospe'); only added questions take the edit's type.
+ const setExtra=(q,fields,original)=>{for(const key of EXTRA){const value=key==='type'&&original?.type?original.type:fields&&Object.hasOwn(fields,key)?fields[key]:original?.[key];if(value===undefined)delete q[key];else q[key]=clone(value)}};
  const orderKey=(lectureId,kind,topic)=>lectureId+'|'+kind+(topic?'|'+topic:'');
  const mark=(q,rev)=>Object.defineProperty(q,'__qeRev',{value:rev,writable:true,configurable:true,enumerable:false});
 
