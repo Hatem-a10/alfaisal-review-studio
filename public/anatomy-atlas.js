@@ -501,7 +501,12 @@ const AnatomyAtlas=(()=>{
     const instance=await module.mountHeart(get('atlasStage'),{
      signal,modelLabel:models[id][0],localModelURL:modelURL(asset),components,
      visibleIds:visibleIds(),onPick:pick,onMiss:()=>{if(mode==='explore'&&current){current=null;update();}},nameOf:part=>mode==='explore'?labels[part]||'':'',onError:error,
-     onReady(ids){if(orderedIds().some(key=>!ids.includes(key)))throw Error('The model is missing a listed structure.');status.hidden=true;ready=true;},
+     onReady(ids){
+      if(orderedIds().some(key=>!ids.includes(key)))throw Error('The model is missing a listed structure.');
+      status.hidden=true;ready=true;
+      // Called again after a lost 3D context comes back: unlock the study modes and repaint the selection.
+      if(viewer){for(const button of quizModes)button.disabled=false;update();}
+     },
      onViewChange(value){get('atlasView').value=value;}
     });
     if(signal.aborted){instance?.dispose();return;}

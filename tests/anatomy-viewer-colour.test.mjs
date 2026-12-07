@@ -31,3 +31,14 @@ test('every lecture and atlas structure gets an atlas colour by tissue, with a m
  assert.deepEqual(missing,[]);
  assert.ok(Object.values(TISSUE).every(t=>t.r>=.55));// matte, not plastic
 });
+
+test('a lost 3D context keeps its error until the browser restores it, then the model is drawn and reported ready again',()=>{
+ // Lost while loading: ready is held back so the page keeps the error instead of showing an empty stage as ready.
+ assert.match(src,/loaded=true;if\(!lost\)onReady\?\.\(readyIds\(\)\);/);
+ assert.match(src,/'webglcontextlost',e=>\{e\.preventDefault\(\);if\(disposed\)return;lost=true;onError/);
+ assert.match(src,/'webglcontextrestored',\(\)=>\{if\(disposed\)return;lost=false;environment\(\);render\(\);if\(loaded\)ready\(\)\}/);
+ // Leaving a model frees its context at once, so switching models never piles up contexts.
+ assert.match(src,/renderer\.dispose\(\);renderer\.forceContextLoss\(\);/);
+ const atlas=readFileSync(new URL('../public/anatomy-atlas.js',import.meta.url),'utf8');
+ assert.match(atlas,/if\(viewer\)\{for\(const button of quizModes\)button\.disabled=false;update\(\);\}/);
+});
