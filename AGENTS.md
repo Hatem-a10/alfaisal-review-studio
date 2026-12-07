@@ -1,6 +1,6 @@
 # Alfaisal Review Studio agent instructions
 
-Read this file before any repository change. Apply the user's task and permissions first, subject to platform and security constraints. For project decisions use this file, then the current linked runbook or lesson standard, then dated historical notes. Verify the actual code, tests, provider state and deployed commit when behavior may have drifted. Flag conflicts with safety rules, data contracts or tested requirements before changing them.
+Codex, Claude, and other agents read this file before any repository change. Apply the user's task and permissions first, subject to platform and security constraints. For project decisions use this file, then the current linked runbook or lesson standard, then dated historical notes. Verify the actual code, tests, provider state and deployed commit when behavior may have drifted. Flag conflicts with safety rules, data contracts or tested requirements before changing them.
 
 ## Environments and review
 
@@ -11,17 +11,30 @@ Read this file before any repository change. Apply the user's task and permissio
 | Release references | `production-preparation` holds reviewed preparation history. `main` is the repository default but contains legacy source and production operations workflows, not the active application development branch. `legacy/chatgpt-sites` is the frozen original reference. Branch tips do not prove what is deployed. |
 | Original ChatGPT Site | Separate legacy hosting, auth and data. Preserve it. Its tools and version numbers apply only to explicitly authorized legacy releases. |
 
-Branch from the latest `cloudflare-staging`, use a focused feature PR, and check GitHub Actions and the staging Worker separately. Verify the staged source from deployed build metadata and exercise the changed behavior. Use [the Cloudflare release runbook](docs/cloudflare/PRODUCTION-READINESS.md) for production approvals, build, binding checks, receipts and rollback. Never run a migration during a routine deploy. Never apply staging bindings, test credentials or old Sites storage receipts to production.
+Branch from the latest `cloudflare-staging`. Use one task, one branch and one PR. When a second agent takes over, fetch the existing PR branch and continue in that PR. Keep separate tasks in separate checkouts and branches.
+
+When authorized to merge to staging, confirm the PR targets `cloudflare-staging` and run `gh pr merge --auto --squash <PR>`. The staging ruleset requires the GitHub Actions `staging` check. Use this command only for staging PRs. Never bypass a required check.
+
+After merging, track **Hosted staging smoke**. Confirm its deployed metadata matches the squash commit and its authenticated checks pass. For changed features, add or select a hook in `scripts/staging-smoke.mjs`, or exercise the feature in the staging browser when it has no hook. Report the PR link, staging URL, deployed commit, tests run and anything still pending.
+
+Use the [Cloudflare release runbook](docs/cloudflare/PRODUCTION-READINESS.md) for production approvals, build, binding checks, receipts and rollback. Never run a migration during a routine deploy. Never apply staging bindings, test credentials or old Sites storage receipts to production.
 
 Owner approval is required for the exact production release, auth/provider/account-role or access changes affecting live users, DNS, public registration, paid services, production migrations, sensitive data exports, destructive actions and legacy publication. Keep secrets, student data, private academic originals and backups out of Git, chats, screenshots and logs. Use the approved provider secret store and signed-in operator workflows.
 
-For every production update, advance the last live site version by exactly 0.01. Run `node scripts/set-site-version.mjs` when the candidate still has the live build number. The production workflow checks the live version before upload and the new displayed version after deployment.
+Several staging changes may be bundled for one production release. Read the current live version from the `X-Review-Studio-Version` header on `https://alfaisal.review/auth/config`, use `node scripts/set-site-version.mjs <next-build-number>` when needed, and present the exact tested commit and its next +0.01 version for owner approval. The production workflow checks the live version before upload and the new displayed version after deployment.
+
+## Staging smoke account
+
+- The single account is `review-studio-smoke@example.test`. It is a synthetic student in a separate account namespace on the canonical staging Worker. It has a short-lived, host-only session and a separate sign-in rate limit. No admin smoke identity is configured.
+- Store the same 64-character lowercase hexadecimal token as `REVIEW_STUDIO_STAGING_SMOKE_TOKEN` in the staging Worker's **runtime secret** and in the GitHub Actions **environment secret** under `staging-smoke`. Restrict that GitHub environment to the `cloudflare-staging` branch.
+- GitHub Actions injects the secret into the smoke step. Agents check the workflow result and do not retrieve the secret from GitHub. An operator running the smoke locally supplies the token through a secure environment variable and runs `node scripts/staging-smoke.mjs <full-staging-SHA> [--feature schedule|learning|practice]`. Never put secret values into a command argument, chat, artifact or log. See the [README setup steps](README.md#staging-workflow).
+- Match the repo toolchain before running checks or changing the lockfile. `.nvmrc` pins Node and `package.json` pins npm. The Cloudflare build picks up these files. Staging build overrides must match.
 
 ## Account and data invariants
 
 - Clerk verifies sessions server-side. Account ownership uses the issuer and immutable Clerk subject, with verified primary email. The configured owner subject controls ownership. D1 stores staff roles and app records. The Admin phrase and recent first-factor proof protect sensitive owner writes. Email, name and a browser flag never confer a role. See [Admin Control Center](docs/cloudflare/ADMIN-CONTROL.md).
 - Preserve per-account D1/R2 keys, the revision and conflict checks, the three individual review-pass timestamps, saved answers, mock attempts and scoring, account settings, Anki IDs and intervals, and private materials. Online startup verifies identity before restoring personal state. Keep authenticated APIs out of shared offline caches.
-- Keep UI and academic behavior outside the task stable. Reuse existing modules and supported entry points. Run focused checks for routine updates. Run the complete suite at 0.05 version milestones (v1.80, v1.85, v1.90) or when the owner explicitly requests it. Release checks include lint, the appropriate builds, privacy checks and relevant browser tests. Separate test evidence from unverified claims.
+- Keep UI and academic behavior outside the task stable. Reuse existing modules and supported entry points. Run the tests for the changed paths. Auth, sync, storage and academic changes also select their required regression suites through `scripts/run-reviewed-tests.mjs`. Run the full suite on a nominated 0.05 milestone release candidate using **Cloudflare staging checks** with `milestone=true` on the exact staging tip. Routine PRs use focused checks even if their base carries a milestone version. Release checks include lint, the appropriate builds, privacy checks and relevant browser tests. Separate test evidence from unverified claims.
 
 ## Academic changes
 

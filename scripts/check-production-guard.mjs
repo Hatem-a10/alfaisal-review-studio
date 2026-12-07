@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
 import {readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {Miniflare} from 'miniflare';
 
 const origin='https://review.example.test';
 const issuer='https://clerk.example.test';
+const smokeToken=randomBytes(32).toString('hex');
 const bindings={
  REVIEW_STUDIO_DEPLOYMENT:'production',
+ REVIEW_STUDIO_STAGING_SMOKE_TOKEN:smokeToken,
  REVIEW_STUDIO_AUTH_PROVIDER:'clerk',
  REVIEW_STUDIO_ORIGIN:origin,
  CLERK_ISSUER:issuer,
@@ -31,6 +34,11 @@ for(const access of ['restricted','open']){
    assert.equal(response.status,404,path);
    assert.equal((await response.json()).error,'Registration is closed.');
   }
+  const smoke=await worker.dispatchFetch(origin+'/staging/smoke/sign-in',{
+   method:'POST',headers:{origin,'CF-Connecting-IP':'192.0.2.4'},body:new URLSearchParams({token:smokeToken}),
+  });
+  assert.equal(smoke.status,404,'Production must reject the staging smoke endpoint.');
+  assert.equal(smoke.headers.has('set-cookie'),false);
   const configuration=await worker.dispatchFetch(origin+'/auth/config');
   assert.equal(configuration.status,200);
   assert.equal((await configuration.json()).registrationClosed,access==='restricted');

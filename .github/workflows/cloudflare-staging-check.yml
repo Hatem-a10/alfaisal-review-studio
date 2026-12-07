@@ -1,9 +1,18 @@
 name: Cloudflare staging checks
+run-name: ${{ inputs.milestone && 'Milestone release candidate' || github.event.pull_request.title || github.event.head_commit.message || 'Cloudflare staging checks' }}
 on:
   pull_request:
   push:
     branches: [cloudflare-staging]
   workflow_dispatch:
+    inputs:
+      milestone:
+        description: Run the full suite for the exact 0.05 release candidate at the staging tip
+        type: boolean
+        default: false
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -15,32 +24,48 @@ jobs:
           fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
+          node-version-file: .nvmrc
           cache: npm
+      - name: Check the pinned npm version
+        run: test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
       - run: npm ci
       - name: Check authored browser JavaScript
         run: npm run lint:public
       - name: vinext compatibility report
         run: npx --no-install vinext check | tee vinext-compatibility.log
       - name: Reviewed release tests
-        run: node scripts/run-reviewed-tests.mjs > existing-tests.log 2>&1
+        env:
+          REVIEW_DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          REVIEW_MILESTONE: ${{ inputs.milestone }}
+        run: |
+          if [ "$REVIEW_MILESTONE" = true ]; then
+            test "$GITHUB_REF" = refs/heads/cloudflare-staging
+            node scripts/run-reviewed-tests.mjs --milestone > existing-tests.log 2>&1
+          else
+            if [ -n "$REVIEW_DIFF_BASE" ] && [ "$REVIEW_DIFF_BASE" != 0000000000000000000000000000000000000000 ]; then
+              git cat-file -e "$REVIEW_DIFF_BASE^{commit}" 2>/dev/null || git fetch --depth=1 origin "$REVIEW_DIFF_BASE"
+            fi
+            node scripts/run-reviewed-tests.mjs > existing-tests.log 2>&1
+          fi
       - name: Report test results
         if: always()
         run: test ! -f existing-tests.log || tail -40 existing-tests.log
-      - name: Staging deploy tests (same set Cloudflare Workers Builds runs before deploying staging)
-        run: npm run check:staging > staging-deploy-tests.log 2>&1 || { tail -80 staging-deploy-tests.log; exit 1; }
       - name: Independent staging build
         run: npm run build:staging
       - name: Build isolated production candidate
+        if: github.event_name != 'pull_request'
         run: npm run build:production-candidate
       - name: Verify the compiled production access gate
+        if: github.event_name != 'pull_request'
         run: node scripts/check-production-guard.mjs
       - name: Rehearse encrypted recovery on isolated local bindings
+        if: github.event_name != 'pull_request'
         run: node scripts/production-recovery-drill.mjs
       - name: Validate production bindings without deployment
+        if: github.event_name != 'pull_request'
         run: npx --no-install wrangler deploy --dry-run --config dist/server/wrangler.json
       - name: Retain validation logs
-        if: always()
+        if: failure() || github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: staging-validation

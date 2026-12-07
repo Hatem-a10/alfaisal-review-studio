@@ -30,14 +30,14 @@ test('A5-249 repeated authorized and denied responses reuse one immutable header
  assert.equal(before,2000);assert.equal(after,1);
  console.log(JSON.stringify({label:'A5-249 reusable JSON response headers',syntheticRequests:2000,headerTemplateAllocationsBefore:before,after}));
 });
-test('A5-104 staging uses a single concurrent test invocation and includes both groups at milestones',()=>{
+test('A5-104 focused and milestone reviews each use a single concurrent test invocation',()=>{
  const workflow=read('.github/workflows/cloudflare-staging-check.yml');
  const runner=read('scripts/run-reviewed-tests.mjs');
- assert.match(workflow,/run: node scripts\/run-reviewed-tests\.mjs > existing-tests\.log/);
+ assert.match(workflow,/node scripts\/run-reviewed-tests\.mjs > existing-tests\.log/);
+ assert.match(workflow,/node scripts\/run-reviewed-tests\.mjs --milestone > existing-tests\.log/);
  assert.doesNotMatch(workflow,/run: node --test/);
- assert.match(runner,/siteVersion%5===0/);
+ assert.match(runner,/milestone.*siteVersion%5!==0/);
  assert.match(runner,/file.endsWith\('\.test\.mjs'\)/);
- assert.match(runner,/full\|\|changed.has/);
- assert.match(runner,/'registered-course-progress'/);
- assert.match(runner,/spawnSync\(process.execPath,\['--test',\.\.\.files.map/);
+ assert.match(runner,/if \(milestone\) return \[\.\.\.files.keys\(\)\]/);
+ assert.match(runner,/spawnSync\(process.execPath,\['--test',\.\.\.selected.map/);
 });

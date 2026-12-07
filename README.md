@@ -20,6 +20,21 @@ A merged PR or passing GitHub Actions run is not evidence of deployment. Staging
 - Before editing, read [AGENTS.md](AGENTS.md). Start from `cloudflare-staging` and follow the [reviewed Cloudflare release workflow](docs/cloudflare/PRODUCTION-READINESS.md).
 - For academic work consult the [Lesson Content Standards](docs/LESSON-CONTENT-STANDARDS.md).
 
+## Staging workflow
+
+1. Read [AGENTS.md](AGENTS.md) in Codex or Claude. Branch from the current `cloudflare-staging`, use one PR, and continue the same PR if another agent takes over.
+2. Use the Node version in `.nvmrc` and the npm version in `package.json`, then run `npm ci`. For focused checks, run `node scripts/run-reviewed-tests.mjs --base <base-sha>`. Add `--list` to inspect the selection. Sensitive changes run the related suites. A full milestone run is an explicit dispatch of **Cloudflare staging checks** with `milestone=true` on the exact 0.05 staging candidate.
+3. For an authorized staging merge, confirm the PR targets `cloudflare-staging`, then use `gh pr merge --auto --squash <PR>`. Wait for Cloudflare and **Hosted staging smoke** to report the same merged commit. The handoff includes the PR, staging URL, deployed commit and tested features.
+4. Bundle staging fixes as needed. The production candidate advances the live version by +0.01 and needs your approval of the exact tested commit. Follow the [production runbook](docs/cloudflare/PRODUCTION-READINESS.md).
+
+### One-time GitHub and Cloudflare setup
+
+- Keep the `cloudflare-staging` ruleset active with pull requests required and the GitHub Actions `staging` status check required. In Settings → General → Pull Requests, enable **Allow auto-merge** and **Allow squash merging**.
+- Under Settings → Environments, confirm that `staging-smoke` permits deployments only from `cloudflare-staging`. If setting it up again, select matching branches and add only that branch. Use its environment secret, rather than a repository-wide secret, so feature PRs have no access to the staging credential.
+- Generate one cryptographically random 64-character lowercase hexadecimal token. Set it as `REVIEW_STUDIO_STAGING_SMOKE_TOKEN` in **two** places. Under the existing staging Worker, add it under Settings → Variables and Secrets as a runtime secret. In GitHub, add it to the `staging-smoke` environment secrets. Use the same value in both places. Keep the value out of Git, chat, logs, and the production environment.
+- Check the staging Worker's build settings for a toolchain override. Workers Builds reads `.nvmrc` and `packageManager` from the repository. If a `NODE_VERSION` build variable is set, match it to `.nvmrc`.
+- After the secrets are configured, retry **Hosted staging smoke** on `cloudflare-staging`. Agents can read the workflow result. The staging test account can only modify its own synthetic progress and profile.
+
 ## Historical study and native Sites notes
 
 The sections below are retained from earlier releases. Counts, authentication, source versions and study behavior may have changed. Use the current code, tests and deployed metadata for current behavior.
