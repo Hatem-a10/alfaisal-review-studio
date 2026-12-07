@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {visibleCatalogSets,catalogKind,assessmentGroups} from '../public/original-catalog.mjs';
-test('practice home uses three uniform centred columns with a centred final row and restricts weak areas to admins',()=>{
+test('practice home uses uniform colour-coded tool cards and restricts weak areas to admins',()=>{
  const src=fs.readFileSync(new URL('../public/phase2-practice.mjs',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/redesign.css',import.meta.url),'utf8');
  assert.match(src,/const practiceCards=\[[\s\S]*?\['mock','Timed mock'[\s\S]*?\['original','Previous exams & TBLs'[\s\S]*?\['sets','Practice a topic'[\s\S]*?\['wrong','Wrong answers'[\s\S]*?\['previous','Your Attempts'/);
  assert.equal(src.match(/class="practice-start-actions"/g)?.length,1);
- assert.match(css,/\.practice-start-actions\{[^}]*--pt-cols:3[^}]*justify-content:center/);
- assert.match(css,/\.practice-tool-card\{flex:0 0 calc\(\(100% - \(var\(--pt-cols\) - 1\) \* var\(--pt-gap\)\) \/ var\(--pt-cols\)\)[^}]*align-items:center[^}]*text-align:center/);
- assert.doesNotMatch(css,/\.practice-tool-card\[data-/);
+ // Uniform grid of compact horizontal cards (Dec 2026 redesign).
+ assert.match(css,/\.practice-start \.practice-start-actions\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(min\(280px,100%\),1fr\)\)/);
+ // Per-tool selectors may only set the card's colour hue, never hide or reorder a tool.
+ for(const rule of css.match(/\.practice-tool-card\[data-[^{]*\{[^}]*\}/g)||[])assert.match(rule,/^\.practice-tool-card\[data-practice-fresh=[a-z]+\]\{--pt-h:\d+\}$/);
  assert.doesNotMatch(src,/\['booklet'|Practice results/);
  assert.match(src,/if\(id==='weak'\)return \(window.reviewAdmin===true\|\|window.reviewAdminRole==='admin'\).*adminWeakAreas===true/);
  assert.match(src,/practiceCards.filter\(\(\[id\]\)=>toolAvailable\(id\)\)/);

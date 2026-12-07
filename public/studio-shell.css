@@ -381,6 +381,9 @@ html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn:hover{background:c
 body:not(.xp-exam-active) .ln-review-btn svg{color:var(--accent)}
 body:not(.xp-exam-active) .ln-review-n{min-width:24px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:12px;line-height:1.5;text-align:center}
 body:not(.xp-exam-active) .ln-review-n:empty{display:none}
+/* A Review button beside a subject or lecture card takes that subject's colour (same hue as its icon tile). */
+body:not(.xp-exam-active) .ln-card-wrap[style*="--ln-h"]>.ln-review-btn{--accent:hsl(var(--ln-h) 62% 46%);--on-accent:#fff}
+html[data-theme=amoled] body:not(.xp-exam-active) .ln-card-wrap[style*="--ln-h"]>.ln-review-btn{--accent:hsl(var(--ln-h) 100% 66%);--on-accent:#0b0b10}
 body:not(.xp-exam-active) .ln-review-btn[data-state=clear]::after{content:'All caught up';font-size:11px;font-weight:600;color:var(--muted)}
 html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn[data-state=empty]{border-style:dashed;background:transparent}
 body:not(.xp-exam-active) .ln-review-btn[data-state=empty]::after{content:'Nothing yet';font-size:11px;font-weight:600;color:var(--muted)}

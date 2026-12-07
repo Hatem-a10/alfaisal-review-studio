@@ -157,7 +157,8 @@
  }
  // Spaced review (spaced-review.mjs): a Review button beside every subject and lecture card, covering every question in that nest.
  const reviewButton=(scope,label)=>'<button type="button" class="ln-review-btn" data-ln-review="'+esc(scope)+'" aria-label="Review '+esc(label)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Review</span><b class="ln-review-n"></b></button>';
- const withReview=(html,scope,label)=>'<div class="ln-card-wrap">'+html+reviewButton(scope,label)+'</div>';
+ // The wrapper carries the card's subject hue so its Review button matches that subject's colour.
+ const withReview=(html,scope,label)=>{const h=/--ln-h:(\d+)/.exec(html);return '<div class="ln-card-wrap"'+(h?' style="--ln-h:'+h[1]+'"':'')+'>'+html+reviewButton(scope,label)+'</div>'};
  // Lecture items a review scope covers: grouped lectures expand to their parts; lectures without lessons are left out.
  function scopeItems(scope){
   const [kind,a,b]=String(scope||'').split('|');let list=[];

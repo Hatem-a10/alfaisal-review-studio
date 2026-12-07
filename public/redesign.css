@@ -1000,3 +1000,33 @@ html:root body:not(.xp-exam-active) #content .practice-tool-card strong {line-he
 html:root body:not(.xp-exam-active) #content .practice-extra-tools{display:flex;flex-wrap:wrap;gap:8px}
 html:root body:not(.xp-exam-active) #content .practice-extra-tools .practice-tool-card{min-height:44px;padding:8px 12px;flex:0 1 auto}
 html:root body:not(.xp-exam-active) #content .practice-extra-tools .practice-card-icon{width:32px;height:32px;margin:0}
+
+/* Practice hub cards (Dec 2026): compact horizontal cards, each tool in its own colour like the Learn subjects. */
+html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;justify-content:stretch}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card{--pt-h:262;--pt-ink:hsl(var(--pt-h) 62% 46%);flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:start;gap:16px;min-height:84px;padding:16px 18px;text-align:left;border-radius:16px!important}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=mock]{--pt-h:22}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=original]{--pt-h:212}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=smart]{--pt-h:42}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=sets]{--pt-h:168}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=wrong]{--pt-h:350}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=previous]{--pt-h:268}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=formulas]{--pt-h:118}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card[data-practice-fresh=weak]{--pt-h:330}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card .practice-card-icon{width:52px;height:52px;margin:0;border-radius:14px;background:color-mix(in srgb,hsl(var(--pt-h) 70% 56%) 16%,var(--rs-surface,#fff))!important;color:var(--pt-ink)!important;transform:none!important}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card .practice-card-icon svg{width:26px;height:26px;stroke-width:1.8}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card strong{margin:0;font-size:1.08rem;line-height:1.25}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card::after{content:"›";font-size:1.5rem;line-height:1;color:var(--rs-muted,var(--muted));transition:transform .15s,color .15s}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card:is(:hover,:focus-visible){border-color:hsl(var(--pt-h) 70% 56%/.7)!important;transform:translateY(-1px)}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card:is(:hover,:focus-visible)::after{color:var(--pt-ink);transform:translateX(3px)}
+html:root[data-theme=amoled] body:not(.xp-exam-active) #content .practice-start .practice-tool-card{--pt-ink:hsl(var(--pt-h) 80% 72%)}
+html:root[data-theme=amoled] body:not(.xp-exam-active) #content .practice-start .practice-tool-card .practice-card-icon{background:color-mix(in srgb,hsl(var(--pt-h) 70% 56%) 22%,var(--rs-surface,#000))!important}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-extra-tools .practice-tool-card{min-height:56px;padding:8px 14px;gap:12px}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-extra-tools .practice-card-icon{width:36px;height:36px;border-radius:10px}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-extra-tools .practice-card-icon svg{width:20px;height:20px}
+@media(max-width:760px){
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions{grid-template-columns:1fr;gap:10px}
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card{min-height:68px;padding:12px 14px;gap:14px}
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card .practice-card-icon{width:44px;height:44px;border-radius:12px}
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card .practice-card-icon svg{width:22px;height:22px}
+}
+@media (prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card,html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card::after{transition:none;transform:none!important}}
