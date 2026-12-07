@@ -37,7 +37,10 @@ test('photos remain on the specimen cards and only tissue scans are selectable',
  assert.doesNotMatch(html,/data-slide="kidney-22-scan-1"/);
  assert.match(html,/data-slide="kidney-22-scan-2"/);
  assert.match(html,/data-slide="kidney-22-scan-3"/);
- assert.match(html,/315776/);
+ // Accession codes and scan numbers are left out of displayed names (owner, 2026-12-07).
+ assert.doesNotMatch(html,/315776/);
+ assert.doesNotMatch(html,/Kidney 22 · Scan/);
+ assert.match(html,/<small>Kidney 22<\/small>/);
  assert.ok(html.includes(cover));
 });
 
@@ -202,4 +205,39 @@ test('labels are recorded against the native 40x scans in catalog v4',async()=>{
   'urinary-vesicle-2-40x-scan-2':[73413,41679],'capillaries-of-kidney-40x-scan-2':[63625,38857],'ureter-40x-scan-3':[12333,12617]};
  assert.deepEqual(Object.keys(doc.slides).sort(),Object.keys(native).sort());
  for(const [id,[width,height]] of Object.entries(native))assert.deepEqual([doc.slides[id].width,doc.slides[id].height],[width,height],id);
+});
+
+test('displayed slide names drop the accession code and scan number',async()=>{
+ const {displayName}=await import('../public/microscope-lab.mjs');
+ assert.equal(displayName({specimen:'Mouse kidney · sagittal whole-organ section',accession:'Ma413e',name:'Purple Kidney 40x · Scan 2'}),'Mouse kidney · sagittal whole-organ section');
+ assert.equal(displayName({name:'Capillaries of Kidney 40x · Scan 2'}),'Capillaries of Kidney 40x');
+});
+
+test('quiz answers forgive case, articles, plurals, small typos and accept bracketed alternatives',async()=>{
+ const {checkAnswer}=await import('../public/microscope-lab.mjs');
+ assert.equal(checkAnswer('glomerulus','Glomerulus (renal corpuscle)'),'exact');
+ assert.equal(checkAnswer('Renal Corpuscle','Glomerulus (renal corpuscle)'),'exact');
+ assert.equal(checkAnswer('the glomeruli','Glomerulus (renal corpuscle)'),'close');
+ assert.equal(checkAnswer('glomerulos','Glomerulus (renal corpuscle)'),'close');
+ assert.equal(checkAnswer('bowmans space','Bowman\'s (urinary) space'),'exact');
+ assert.equal(checkAnswer('urinary space','Bowman\'s (urinary) space'),'exact');
+ assert.equal(checkAnswer('cortical radiate vessel','Interlobular (cortical radiate) vessel'),'exact');
+ assert.equal(checkAnswer('adventitia','Serosa / adventitia'),'exact');
+ assert.equal(checkAnswer('arcuate vessel','Arcuate vessels'),'exact');
+ assert.equal(checkAnswer('several','Corpora amylacea (several)'),false);
+ assert.equal(checkAnswer('corpora amylacea','Corpora amylacea (several)'),'exact');
+ assert.equal(checkAnswer('renal medulla','Renal cortex'),false);
+ assert.equal(checkAnswer('proximal convoluted tubule','Distal convoluted tubule'),false);
+ assert.equal(checkAnswer('','Renal cortex'),false);
+});
+
+test('every shipped label name accepts its own name and the quiz asks each label once',async()=>{
+ const {checkAnswer,quizOrder}=await import('../public/microscope-lab.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const doc=JSON.parse(await readFile(new URL('../public/microscope-labels.json',import.meta.url)));
+ for(const {labels} of Object.values(doc.slides))for(const label of labels)assert.equal(checkAnswer(label.name,label.name),'exact',label.name);
+ const labels=[1,2,3,4,5].map(n=>({id:'l'+n}));
+ const order=quizOrder(labels,()=>0);
+ assert.deepEqual(order.map(l=>l.id).sort(),labels.map(l=>l.id));
+ assert.equal(labels[0].id,'l1');
 });
