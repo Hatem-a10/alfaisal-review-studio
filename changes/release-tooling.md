@@ -1,1 +1,1 @@
-Internal: PR preview links, screenshot diffs, a design brief, change notes, a rollback guide and a post-release error watch.
+Internal: screenshot diffs on UI pull requests, a design brief, one-line change notes and a rollback guide.

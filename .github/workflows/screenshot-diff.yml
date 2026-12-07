@@ -1,4 +1,4 @@
-# Screenshots of the key pages (light, dark, phone) for every PR into cloudflare-staging,
+# Screenshots of the key pages (light, dark, phone) for PRs into cloudflare-staging that can affect the UI,
 # compared with the latest cloudflare-staging baseline. Informational: a visual change never
 # fails this check, it is reported in the run summary, a PR comment and the "screenshots" artifact.
 # Runs on an isolated local Worker with synthetic accounts. No hosting credentials, no deploys.
@@ -6,8 +6,42 @@ name: Screenshot diff
 on:
   pull_request:
     branches: [cloudflare-staging]
+    paths:
+      - 'public/**'
+      - 'client/**'
+      - 'app/**'
+      - 'worker/**'
+      - 'lib/**'
+      - 'staging/**'
+      - 'drizzle/**'
+      - 'scripts/build-*.mjs'
+      - 'scripts/client-*.mjs'
+      - 'scripts/screenshot-pages.mjs'
+      - 'scripts/run-framework.mjs'
+      - 'vite*.config.ts'
+      - 'next.config.ts'
+      - 'wrangler.staging.jsonc'
+      - 'package*.json'
+      - '.github/workflows/screenshot-diff.yml'
   push:
     branches: [cloudflare-staging]
+    paths:
+      - 'public/**'
+      - 'client/**'
+      - 'app/**'
+      - 'worker/**'
+      - 'lib/**'
+      - 'staging/**'
+      - 'drizzle/**'
+      - 'scripts/build-*.mjs'
+      - 'scripts/client-*.mjs'
+      - 'scripts/screenshot-pages.mjs'
+      - 'scripts/run-framework.mjs'
+      - 'vite*.config.ts'
+      - 'next.config.ts'
+      - 'wrangler.staging.jsonc'
+      - 'package*.json'
+      - '.github/workflows/screenshot-diff.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +77,7 @@ jobs:
         with:
           name: screenshots-baseline
           path: ${{ runner.temp }}/shots/current
-          retention-days: 30
+          retention-days: 14
 
       - name: Find the latest cloudflare-staging baseline
         id: base
@@ -75,7 +109,7 @@ jobs:
         with:
           name: screenshots
           path: ${{ runner.temp }}/shots
-          retention-days: 14
+          retention-days: 5
       - name: Comment on the PR
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true

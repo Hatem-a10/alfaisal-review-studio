@@ -40,7 +40,7 @@ async function capture(outDir){
  const cfg={...base,name:'review-studio-screenshot-fixture',workers_dev:false,preview_urls:false,routes:[],
   vars:{REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_STAGING_SESSION_SECRET:secret,REVIEW_STUDIO_STAGING_ACCOUNTS:JSON.stringify(accounts)},
   d1_databases:[{binding:'DB',database_name:'screenshot-synthetic',database_id:randomUUID()}],r2_buckets:[{binding:'BUCKET',bucket_name:'screenshot-synthetic'}]};
- delete cfg.account_id;delete cfg.observability;delete cfg.services;delete cfg.previews;
+ delete cfg.account_id;delete cfg.observability;delete cfg.services;
  writeFileSync(config,JSON.stringify(cfg),{mode:0o600});
  const wrangler=resolve('node_modules/wrangler/bin/wrangler.js'),port=process.env.SCREENSHOT_PORT||'8797',origin='https://localhost:'+port;
  const local=['--config',config,'--local','--persist-to',temp],env={...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:''};
@@ -137,8 +137,9 @@ async function diff(baseDir,headDir,outDir){
   }
  }finally{await browser.close()}
  const changed=rows.filter(r=>r.status!=='same');
- const lines=['### Screenshot diff','',changed.length?`${changed.length} of ${rows.length} screenshots differ from the latest cloudflare-staging baseline. Download the **screenshots** artifact for before, after and diff images (red = changed pixels).`:`All ${rows.length} screenshots match the latest cloudflare-staging baseline.`,''];
- if(changed.length){lines.push('| Screenshot | Result |','| --- | --- |');for(const r of changed)lines.push(`| ${r.name.replace(/\.png$/,'')} | ${r.status==='changed'?(r.sizeChanged?'page size changed':(r.ratio*100).toFixed(2)+'% of pixels'):r.status} |`)}
+ const noBaseline=rows.length>0&&rows.every(r=>r.status==='new');
+ const lines=['### Screenshot diff','',noBaseline?`No cloudflare-staging baseline yet, so nothing to compare. ${rows.length} screenshots captured; the **screenshots** artifact has them. A baseline is saved after the next UI change merges.`:changed.length?`${changed.length} of ${rows.length} screenshots differ from the latest cloudflare-staging baseline. Download the **screenshots** artifact for before, after and diff images (red = changed pixels).`:`All ${rows.length} screenshots match the latest cloudflare-staging baseline.`,''];
+ if(changed.length&&!noBaseline){lines.push('| Screenshot | Result |','| --- | --- |');for(const r of changed)lines.push(`| ${r.name.replace(/\.png$/,'')} | ${r.status==='changed'?(r.sizeChanged?'page size changed':(r.ratio*100).toFixed(2)+'% of pixels'):r.status} |`)}
  writeFileSync(join(outDir,'report.md'),lines.join('\n')+'\n');
  writeFileSync(join(outDir,'report.json'),JSON.stringify(rows,null,1));
  console.log(lines.join('\n'));

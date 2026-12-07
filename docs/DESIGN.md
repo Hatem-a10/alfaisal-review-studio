@@ -2,7 +2,7 @@
 
 Read this before any visual or layout change. It records the owner's taste and the designs already rejected, so a change lands close on the first try. When a request conflicts with this file, follow the request and update this file in the same PR.
 
-Judge every visual change on a real page before staging: the PR preview link (docs/cloudflare/PREVIEWS.md) and the Screenshot diff check (light, dark and phone for the key pages) are attached to every PR. Owner's usual screen: Chrome on Windows, about 1917 × 940, often with a slide panel about 900 px wide open beside Home.
+Check every visual change in the Screenshot diff on the PR (light, dark and phone for the key pages, see docs/cloudflare/SCREENSHOTS.md), then on the shared staging site after merge. Owner's usual screen: Chrome on Windows, about 1917 × 940, often with a slide panel about 900 px wide open beside Home.
 
 ## What the owner likes
 
@@ -39,6 +39,6 @@ Judge every visual change on a real page before staging: the PR preview link (do
 
 ## Before asking for review
 
-1. Look at the change in light, dark and phone on the PR preview or the Screenshot diff artifact.
+1. Look at the change in light, dark and phone in the Screenshot diff artifact.
 2. Compare it with the rules and the rejected table above.
 3. Say in the PR which pages changed on purpose, so the screenshot diff is easy to read.

@@ -38,6 +38,4 @@ Then open alfaisal.review signed in and check the version badge.
 
 ## When to roll back
 
-The release workflow ends with a 15-minute error watch (`scripts/production-error-watch.mjs`). It compares Worker errors after the release with the hour before and fails the run on a spike, so GitHub emails the owner. It does not roll back on its own: look at the Workers logs, then use the steps above. The release workflow itself still rolls back automatically if the new version never becomes healthy.
-
-The watch needs the production token to include **Account Analytics: Read**. Without it the watch prints a warning and is skipped; the release is unaffected.
+Roll back when a release breaks sign-in, a main page or saving, and a fix will take longer than a few minutes. The release workflow already rolls back on its own if the new version never becomes healthy; this guide covers problems found after that check passed.
