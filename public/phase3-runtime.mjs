@@ -1,6 +1,6 @@
 import {escapeHTML as escape} from './html-escape.mjs';
 import {polishExam} from './ui-hotfix.mjs?v=2';
-/* global render, view, DATA, ankiDecks, lessonId, lessonById, chooseLesson, go, etQuestionMarkup, conceptQuestionMarkup, toast */
+/* global render, view, DATA, ankiDecks, lessonId, lessonById, chooseLesson, go, etQuestionMarkup, toast */
 import {matchDecks} from './phase3-crosslinks.mjs';
 import {createLectureChangeDetector} from './phase3-lecture-change.mjs';
 import {installOffline} from './phase3-offline.mjs';

@@ -3,7 +3,7 @@ function learningAreaTabs(selected){const icons={learning:navGlyph('book'),labs:
 (()=>{
  const workspaces=new Map();
  const ospeCourse=()=>window.reviewCourseScope==='REN'?'REN':'CVP';
- let labPending=null,labFailed='',paintedCourse;
+ let labPending=null,paintedCourse;
  const oldLearning=learning;learning=function(){return learningAreaTabs('learning')+oldLearning()};
  const prev=render;
  render=function(){
@@ -42,7 +42,7 @@ function learningAreaTabs(selected){const icons={learning:navGlyph('book'),labs:
   const route=location.hash.slice(1);
   if(['ospe','labs'].includes(route)){view=route;render();}
  });
- document.addEventListener('click',e=>{if(e.target.closest('[data-ospe-load]')){if(view==='labs'){labFailed='';labPending=null}else workspaces.delete(ospeCourse());render()}});
+ document.addEventListener('click',e=>{if(e.target.closest('[data-ospe-load]')){if(view==='labs')labPending=null;else workspaces.delete(ospeCourse());render()}});
  const previousActivity=HubDomain.activity;HubDomain.activity=function(records){const out=previousActivity(records);for(const a of LabCore.merge({},storeOptions().practical||{}).attempts){const day=Study.localDate(a.at);out[day]??={reviews:0,practice:0,minutes:0};out[day].practice++}return out};
  if(['ospe','labs'].includes(location.hash.slice(1)))view=location.hash.slice(1);
 })();

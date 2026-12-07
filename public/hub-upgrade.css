@@ -79,10 +79,10 @@ html[data-ui=modern] .et-filters :is(input,select){width:100%;min-width:0;min-he
 html[data-ui=modern] :is(.grade-row,.event-editor-grid) :is(input,select){min-height:40px;box-sizing:border-box;line-height:1.4}
 html[data-ui=modern] .grade-row input[type=checkbox]{min-height:0}
 html[data-ui=modern] :is(.countdown-filters,.dated-review-actions,.event-editor-grid,.grade-row) button{line-height:1.4;white-space:normal}
-.home-agenda-copy{min-width:0;flex:1}.home-agenda-copy strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5}.home-agenda-copy small{line-height:1.5;overflow-wrap:anywhere}.home-agenda-time{flex:none;white-space:nowrap}
+.home-agenda-copy{min-width:0;flex:1}.home-agenda-copy strong{white-space:normal;overflow-wrap:anywhere;line-height:1.5}.home-agenda-copy small{line-height:1.5;overflow-wrap:anywhere}
 html[data-ui=modern] #mainSidebar .brandmark img{width:100%;height:100%;object-fit:cover}
 html[data-ui=modern] .catalog-head :is(input,select){width:100%;min-width:0;box-sizing:border-box;min-height:40px}
-@media(max-width:760px){html[data-ui=modern] .et-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.home-agenda-row{gap:9px}.home-agenda-time{font-size:10px}.event-editor-grid{gap:12px}.et-workspace>.section-head h2{overflow-wrap:anywhere}}
+@media(max-width:760px){html[data-ui=modern] .et-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.home-agenda-row{gap:9px}.event-editor-grid{gap:12px}.et-workspace>.section-head h2{overflow-wrap:anywhere}}
 @media(max-width:420px){html[data-ui=modern] .et-filters{grid-template-columns:minmax(0,1fr)}}
 /* Tablet sidebars must stay out of document flow, as on desktop. */
 @media(min-width:761px){html[data-ui=modern] body[data-sidebar-stage] #mainSidebar{position:fixed!important;top:0!important;bottom:0!important;left:0!important;height:100dvh!important;box-sizing:border-box;z-index:90}}

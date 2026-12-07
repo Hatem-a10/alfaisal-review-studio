@@ -1,7 +1,7 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
 import * as studyStatsModule from './study-stats.mjs?v=7';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
-/* global render, go, view, today, add, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, originalRun, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
+/* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';
 import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';

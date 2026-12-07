@@ -1,7 +1,7 @@
 'use strict';
 /* Source events are immutable. Personal preparation groups/dates are explicitly distinguished. */
 const AssessmentPlan=(()=>{
- const plus=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)},gap=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000);
+ const plus=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
  function classify(e){if(e.type==='CVP PDF plan')return null;const t=(e.title||'').replace(/\s+/g,' ').trim(),ren=/^REN(?:AL)?\b/i.test(t)||e.course==='REN',mol=/^MOL\b/i.test(t)||e.hubCustom&&e.course==='MOL',cvp=e.hubCustom&&e.course==='CVP'||/^CVP\b/i.test(t)||/^TBL[-\s]*\d+/i.test(t)&&/CVP/i.test(e.source||'');if(!mol&&!cvp&&!ren)return null;const n=t.match(/\bTBL[-\s]*(\d+)/i);let kind=n?'tbl':/mid\s*term/i.test(t)?'midterm':/final/i.test(t)?'final':/ospe/i.test(t)?'ospe':null;if(!kind&&e.hubCustom)kind=/tbl/i.test(e.type)?'tbl':/exam|midterm/i.test(e.type)?'final':/practical/i.test(e.type)?'ospe':null;if(!kind)return null;return {course:ren?'REN':mol?'MOL':'CVP',kind,number:n?+n[1]:null}}
  /* Source events are immutable, so the answer only changes when the list itself does. */
  const finalCache=new WeakMap();

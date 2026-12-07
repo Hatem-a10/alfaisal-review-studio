@@ -2,7 +2,6 @@
 /* Presentation-only refinements: study data and exam scoring remain unchanged. */
 (()=>{
  const root=document.documentElement,body=document.body,sidebar=document.querySelector('#mainSidebar');
- const read=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
  const openState={};
  function disclosure(key,title,content){const d=document.createElement('details');d.className='ui-disclosure';d.dataset.uiDisclosure=key;d.open=!!openState[key];const sum=document.createElement('summary');sum.textContent=title;d.append(sum,content);return d}
  document.addEventListener('toggle',e=>{const k=e.target.dataset?.uiDisclosure;if(k&&e.target.isConnected)openState[k]=e.target.open},true);

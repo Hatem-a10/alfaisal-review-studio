@@ -40,7 +40,6 @@ import {duplicateGroups} from './phase2-question-quality.mjs?v=2';
  function onePerQuestion(questions,cards=cardsOf()){
   return duplicateGroups(questions).map(g=>{if(g.length===1)return g[0];const id=duplicateCards([g.map(q=>q.id)],cards).keep.get(g[0].id);return g.find(q=>q.id===id)||g[0]});
  }
- const questionsFor=items=>onePerQuestion(allQuestionsFor(items));
  // Cards already saved for two copies of one question are merged into the one reviewed most recently.
  function dropCopies(questions){
   const cards=cardsOf(),{drop}=duplicateCards(duplicateGroups(questions).filter(g=>g.length>1).map(g=>g.map(q=>q.id)),cards);

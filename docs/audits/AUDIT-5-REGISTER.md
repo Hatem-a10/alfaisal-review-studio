@@ -809,3 +809,16 @@ Scope below reflects existing mechanisms verified in repository source and relat
 | **A5-194** | public/study-vault.js; tests/cloudflare-staging-audit5-existing-007.test.mjs | Vault boot reads only metadata; companion JSON is read when feature invokes StudyVault.read. Not proof of zero startup reads elsewhere. |
 | **A5-227** | public/phase1-search.mjs; tests/cloudflare-staging-audit5-existing-007.test.mjs | Quick-search close discards index, results, references and child buttons; other detached DOM closure paths remain unassessed. |
 | **A5-228** | public/library-list.js; tests/cloudflare-staging-audit5-existing-007.test.mjs | Canonical source map exposes original source objects during single synchronous library render; no cross-account cache claim. |
+
+## Repository cleanup follow-up (2026-12-07)
+
+This follow-up implements A5-211 on the v2.00 staging candidate. The decision table above records the original audit dispositions.
+
+| Area | Evidence and changes |
+|---|---|
+| CSS | Removed 164 obsolete selectors across 20 stylesheets. Checked HTML, browser source, script-generated markup, and desktop Chromium coverage spanning both themes and the CVP archive. Preserved live alternatives in shared rules and dynamically generated selectors, including the document and video panel tabs. |
+| Application code and dependencies | Removed the unused Next.js starter components, theme stylesheet and registry configuration. Review Studio's interface is served from `public/index.html`; the active app, preview connector and Worker entry points were checked separately. Removed 22 direct dependencies and reduced lockfile entries from 912 to 752, excluding the root. The lockfile was regenerated with the CI npm version so it includes the required platform-specific optional dependencies. Removed unused local declarations without changing the ordered classic-script bootstrap. |
+| Assets | Removed the orphaned `icons/soft-monogram.svg`. Checked public asset references, web app manifest, pack generators, asset proofs and filename-based loaders. The five groups of byte-identical figures still have independent source paths used by the app. Preserved those references, cached install icons, vendor licenses and private storage objects. |
+| Workflows and tooling | Removed the superseded manual GitHub gate absent from the default branch, the duplicate version setter and the obsolete v1.56 smoke script. Credential-free candidate checks remain in staging CI. The owner-approved release still verifies the exact staged SHA and dry-runs before upload. Regression assertions now exercise both active workflows. |
+
+The three linked, minified CSS bundles went from 594,400 to 580,958 bytes, or from 99,244 to 97,260 bytes with the same Brotli quality 5 setting. This is a build-size measurement. Audit proposals for changes to cache policy, snapshot formats, data invalidation, and other runtime optimizations still require the separate evidence listed in the original dispositions.

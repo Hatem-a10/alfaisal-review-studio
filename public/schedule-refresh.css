@@ -13,18 +13,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 {
   gap:14px;
   min-width:0;
 }
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero {
-  display:flex;
-  flex-wrap:nowrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  margin:14px 0 0;
-  padding:clamp(18px,3vw,30px);
-  border:1px solid var(--tt-line);
-  border-radius:18px;
-  background:linear-gradient(114deg,var(--tt-active),var(--tt-surface) 57%);
-}
 .schedule-v2 .schedule-eyebrow {
   display:block;
   color:var(--tt-marker);
@@ -33,23 +21,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
   font-weight:760;
   text-transform:uppercase;
   letter-spacing:.12em;
-}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero h1 {
-  margin:4px 0 7px;
-  font-family:var(--rs-display);
-  font-weight:740;
-  font-size:clamp(1.75rem,3.2vw,2.6rem)!important;
-  line-height:1.08;
-}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-group {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:3px 7px;
-  margin:0;
-  font-size:.85rem;
-  font-weight:550;
-  color:var(--tt-secondary);
 }
 .schedule-v2 #expandSchedule {
   min-height:42px;
@@ -184,7 +155,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
   margin:0;
   accent-color:var(--accent);
 }
-.schedule-v2 .schedule-status,
 .schedule-v2 .schedule-empty {
   margin:0 0 12px;
   padding:10px 12px;
@@ -351,7 +321,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
 .schedule-v2 .campus-agenda > h2 {margin-top:0}
 .schedule-v2 .campus-agenda > button > span:last-child {min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px) {
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-hero {padding:15px;margin-top:10px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #expandSchedule {display:inline-flex}
   .schedule-v2 .schedule-week-control {flex-wrap:wrap;gap:4px 8px}
   .schedule-v2 .schedule-controls {gap:3px 10px}

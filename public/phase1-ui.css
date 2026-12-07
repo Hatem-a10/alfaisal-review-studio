@@ -121,7 +121,6 @@ dialog textarea{resize:vertical}
   .target-solver>[data-solve]{width:100%}
   #timerBar{left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;max-width:calc(100vw - 16px);flex-wrap:wrap}
   #etExamDock{left:10px;right:10px;max-width:calc(100vw - 20px);bottom:max(10px,env(safe-area-inset-bottom))}
-  :is(.guide-toc ol){columns:1}
 }
 @media (max-width:430px){
   :is(.stats,.checkpoint-metrics){grid-template-columns:repeat(2,minmax(0,1fr))}
