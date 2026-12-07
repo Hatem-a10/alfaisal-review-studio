@@ -23,6 +23,13 @@ For every production update, advance the last live site version by exactly 0.01.
 - Preserve per-account D1/R2 keys, the revision and conflict checks, the three individual review-pass timestamps, saved answers, mock attempts and scoring, account settings, Anki IDs and intervals, and private materials. Online startup verifies identity before restoring personal state. Keep authenticated APIs out of shared offline caches.
 - Keep UI and academic behavior outside the task stable. Reuse existing modules and supported entry points. Run focused checks for routine updates. Run the complete suite at 0.05 version milestones (v1.80, v1.85, v1.90) or when the owner explicitly requests it. Release checks include lint, the appropriate builds, privacy checks and relevant browser tests. Separate test evidence from unverified claims.
 
+## Design, screenshots and release notes
+
+- Read [the design brief](docs/DESIGN.md) before any visual change. It lists the owner's taste and rejected designs.
+- Each PR adds one line in `changes/<topic>.md` ([how](changes/README.md)). `node scripts/collect-changes.mjs` shows what the next release bundles.
+- UI-affecting PRs get an informational [screenshot diff](docs/cloudflare/SCREENSHOTS.md) (light, dark, phone) against the latest `cloudflare-staging` baseline.
+- [Rollback](docs/cloudflare/ROLLBACK.md) is one workflow run. Agents may rehearse it; only the owner starts a real rollback.
+
 ## Academic changes
 
 For every new course, follow the [course integration checklist](docs/ADDING-A-COURSE.md). Register its stable lecture IDs and reuse the shared screens. Course-specific document-only pages and parallel navigation are outside the integration contract.
