@@ -106,7 +106,7 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
   campusWeekEvents:s=>fixture.filter(e=>(e.date===tomorrow)===(s===tomorrow)),
   campusEventTitle:e=>({title:e.title,detail:''}),
   campusTime:n=>String(n),campusCategoryLabel:label,dayTaskPanels:()=>'',navGlyph:()=>'',
-  scoreExplanation:()=>'',heatmap:()=>'',
+  scoreExplanation:()=>'',heatmap:()=>'',timetableState:()=>'',
  };
  runInNewContext(home,ctx);
  let html=ctx.dashboard();
@@ -122,7 +122,8 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
  assert.doesNotMatch(html,/Lunch/);
  minutes=750;
  html=ctx.dashboard();
- assert.match(html,/All sessions have ended/);
+ assert.match(html,/data-agenda-state="past" data-campus-event="later"/);
+ assert.doesNotMatch(html,/data-agenda-state="(?:next|now)"/);
  assert.doesNotMatch(html,/data-agenda-state="(?:now|next)"/);
  ctx.day=tomorrow;
  html=ctx.dashboard();

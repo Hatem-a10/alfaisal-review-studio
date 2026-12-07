@@ -345,7 +345,7 @@ html:root body:not(.xp-exam-active) .qf-progress{display:flex;align-items:center
 html:root body:not(.xp-exam-active) .qf-count{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 html:root body:not(.xp-exam-active) .qf-count strong{font-size:1.15rem}
 html:root body:not(.xp-exam-active) .qf-count span{margin-left:3px;font-size:13px;color:var(--muted)}
-html:root body:not(.xp-exam-active) .qf-track{display:flex;align-items:center;gap:3px;flex:1;min-width:0;height:14px}
+html:root body:not(.xp-exam-active) .qf-track{display:flex;align-items:center;gap:3px;flex:1;min-width:0;height:20px;overflow-x:auto;scrollbar-width:thin}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg{flex:1;min-width:3px;height:6px;min-height:0;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--muted) 28%,transparent);box-shadow:none;cursor:pointer;transition:height .12s}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg:hover{height:10px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=done]{background:color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -461,9 +461,9 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
    Sizes start from the reader's own text size (--reading-size, phase1-ui.css) and shrink only when needed. */
 html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
 html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
-html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current>h3{font-size:calc(var(--reading-size,17px)*1.1*var(--qf-fit,1));margin-bottom:calc(clamp(12px,2vh,22px)*var(--qf-fit,1))}
+html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current>h3{font-size:max(15px,calc(var(--reading-size,17px)*1.1*var(--qf-fit,1)));margin-bottom:calc(clamp(12px,2vh,22px)*var(--qf-fit,1))}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .answer-options{gap:calc(clamp(8px,1.2vh,12px)*var(--qf-fit,1))}
-html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75));line-height:calc(1.25 + .45*var(--qf-fit,1))}
+html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:max(14px,calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75)));line-height:calc(1.25 + .45*var(--qf-fit,1))}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .question-image{max-height:calc(32vh*var(--qf-fit,1))}
 
 .ln-study-nav{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.3rem 1rem}

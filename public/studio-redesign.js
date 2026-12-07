@@ -61,12 +61,12 @@
    }
    states.push(state);(state==='past'?past:upcoming).push(agendaRow(e,state));
   }
-  const rows=upcoming.length?upcoming:past.slice(-2),earlier=upcoming.length?past:past.slice(0,-2),ended=isToday&&past.length>0&&!upcoming.length;
-  const title=isToday?'Today’s schedule':'Schedule';
-  const count=sessions.length+' '+(sessions.length===1?'session':'sessions');
-  return `<section class="home-insights-card home-agenda home-agenda-v2" aria-label="${title}" data-agenda-key="${isToday?'today':'selected'}:${states.join(',')}">
-   <div class="home-agenda-heading"><div class="home-agenda-date-tile" aria-hidden="true"><span>${esc(parts.month)}</span><strong>${esc(parts.day)}</strong></div><div class="home-agenda-title"><h2>${title}</h2><p>${esc(parts.weekday)} <span aria-hidden="true">·</span> ${esc(count)}</p></div><button type="button" class="home-agenda-link home-agenda-open" data-view="calendar" data-day="${esc(d)}"><span>Full schedule</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg></button></div>
-   <div class="home-agenda-body">${ended?'<p class="home-agenda-day-note">All sessions have ended.</p>':''}${rows.length?`<div class="home-agenda-list">${rows.slice(0,4).join('')}</div>`:'<p class="home-agenda-empty home-agenda-day-empty">No classes or events listed for this day.</p>'}${homeAgendaDisclosure(rows.slice(4),(rows.length-4)+' more sessions')}${homeAgendaDisclosure(earlier,'Earlier today · '+earlier.length)}</div>
+  const rows=upcoming.length?upcoming:past.slice(-2),earlier=upcoming.length?past:past.slice(0,-2);
+  const title=isToday?'Today’s schedule':'Schedule',status=timetableState();
+
+  return `<section class="home-insights-card home-agenda home-agenda-v2" aria-label="${title}" data-agenda-key="${d}:${sessions.map((e,i)=>esc(e.id)+':'+states[i]).join(',')}">
+   <div class="home-agenda-heading"><div class="home-agenda-date-tile" aria-hidden="true"><span>${esc(parts.month)}</span><strong>${esc(parts.day)}</strong></div><div class="home-agenda-title"><h2>${title}</h2><p>${esc(parts.weekday)}</p></div><button type="button" class="home-agenda-link home-agenda-open" data-view="calendar" data-day="${esc(d)}"><span>Full schedule</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6"/></svg></button></div>
+   <div class="home-agenda-body">${status}${rows.length?`<div class="home-agenda-list">${rows.slice(0,4).join('')}</div>`:(status?'':studioState('empty','No sessions scheduled.'))}${homeAgendaDisclosure(rows.slice(4),(rows.length-4)+' more sessions')}${homeAgendaDisclosure(earlier,'Earlier today · '+earlier.length)}</div>
    ${homeTomorrowClasses(d,isToday)}
   </section>`;
  }

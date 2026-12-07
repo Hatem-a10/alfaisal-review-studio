@@ -70,7 +70,7 @@
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
-   +'<div class="qf-progress"><span class="qf-count"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
+   +'<div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
    +(b.review?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
@@ -152,7 +152,7 @@
   list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
   const top=root.querySelector(':scope>.qf-top');
   const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
-  top?.querySelectorAll('.qf-seg').forEach((d,i)=>d.toggleAttribute('aria-current',i===n));
+  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
   shrink(root);paint(b,root);
@@ -177,9 +177,9 @@
  }
  function go(n){const b=batch(),root=box();if(!b||!root)return;clear();b.qfHl=null;show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
  // In "at the end" mode, go to the next question still waiting for an answer.
- function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;return Math.min(b.questions.length-1,i+1)}
- function finish(){
-  const b=batch();if(!b||b.submitted)return;
+ function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;for(let k=0;k<i;k++)if(!answered(b,k))return k;return i}
+ function finish(b,root){
+  if(batch()!==b||box()!==root||b.submitted||modeOf(b)!=='now')return;
   if(!b.questions.every((q,i)=>answered(b,i)))return;
   if(b.review){window.reviewSpaced?.finished(b);return}
   document.getElementById('submitConceptBatch')?.click();
@@ -193,11 +193,11 @@
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
    const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
-   if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(finish,1200);return}
+   if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
    if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
   }else{
    apply();
-   if(i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);
+   if(nextOpen(b,i)!==i)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);
   }
  });
  document.addEventListener('click',e=>{
@@ -209,10 +209,11 @@
   else if(t.dataset.qfStep)go((b.qfAt||0)+Number(t.dataset.qfStep));
   else if(t.dataset.qfGo)go(Number(t.dataset.qfGo));
   else if(t.dataset.qfReveal&&!b.submitted){
+   const root=box();clear();clearTimeout(finishing);
    reveal=t.dataset.qfReveal==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}
    const top0=box().querySelector(':scope>.qf-top');if(top0)top0.dataset.html='';apply();
    // Switching to "right after each question" shows the questions already answered.
-   if(reveal==='now'){const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(finish,600)}
+   if(reveal==='now'){const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(()=>finish(b,root),600)}
   }
  });
  const typing=el=>el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!(el.tagName==='INPUT'&&el.type==='radio'));
@@ -221,6 +222,7 @@
   if(document.getElementById('docPanel')?.contains(document.activeElement))return;
   const b=batch(),root=box();if(!b||!root||!root.offsetParent)return;
   const list=articles(root),el=list[b.qfAt||0];if(!el)return;
+  if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
   const k=e.key.toLowerCase();
   if(k==='u'){if(answered(b,b.qfAt||0)&&!b.submitted&&!b.review){e.preventDefault();undo(b.qfAt||0)}return}
   let idx=-1;if(/^[a-h]$/.test(k))idx=k.charCodeAt(0)-97;else if(/^[1-8]$/.test(k))idx=Number(k)-1;
