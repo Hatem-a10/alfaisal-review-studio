@@ -31,7 +31,7 @@ export async function PUT(request:Request){
  return writeSnapshot(id,data.revision,data.snapshot,undefined,true);
 }
 function validPointer(key:unknown,id:string):key is string{return typeof key==='string'&&key.startsWith('progress/'+id+'/')&&/^[0-9a-f-]{36}$/i.test(key.slice(('progress/'+id+'/').length))}
-async function readSnapshot(raw:string,id:string){
+async function readSnapshot(raw:string,id:string):Promise<SnapshotWire>{
  let snapshot=JSON.parse(raw);if(snapshot?.r2Snapshot){
   if(!env.BUCKET||!validPointer(snapshot.r2Snapshot,id))throw Error('Invalid snapshot reference');
   const obj=await env.BUCKET.get(snapshot.r2Snapshot);if(!obj)throw Error('Snapshot missing');
@@ -57,7 +57,7 @@ async function encodeLargeSnapshot(content:string,size:number,compress:boolean){
  }
  return {body:content,metadata:{},type:'application/json'};
 }
-async function writeSnapshot(id:string,revision:number,data:any,prior?:any,validated=false){
+async function writeSnapshot(id:string,revision:number,data:SnapshotWire,prior?:SnapshotWire,validated=false){
  // A5-241: PUT and PATCH already validated the body. Recheck only if the
  // receipt-recovery merge changes its structure before persistence.
  let requiresValidation=!validated;
@@ -86,15 +86,19 @@ async function writeSnapshot(id:string,revision:number,data:any,prior?:any,valid
 
 type LearningEntry = {q:string;c:string;ok:boolean;choice:number;at:unknown};
 type ProgressRecord = {title?:string;notes?:string;confidence?:number;difficult?:boolean;dates?:unknown[];done?:Record<string,unknown>;learning?:{results?:Record<string,LearningEntry>;read?:unknown[];attempts?:LearningEntry[]};resources?:unknown[];mcqs?:{id:string;total:number;correct:number;date:unknown;createdAt:unknown;source:string}[];sessions?:{startedAt:unknown;endedAt:unknown;seconds:number}[]};
-type SnapshotWire = {extras?:{version:number;stores:Record<string,{at:string;value:unknown}>};settings?:{studentGroup:string;studentSection:string;groupConfigured:boolean;profileName:string;studentNumber:string;profileCreatedAt:string|null;labGroup:string;labGroupConfigured:boolean;englishFrequency:number;englishStartTime:string;onboardingDate:string|null;legacyProfile:boolean;englishEnabled:boolean;examNames:Record<string,unknown>;calendarColors:Record<string,unknown>;profilePhoto:string};records:Record<string,ProgressRecord>};
+type CompanionEntry<Value = unknown> = {at:string;value:Value};
+type CompanionStores = Record<string,CompanionEntry> & {
+ options?:CompanionEntry<{answerReceipts?:unknown} | null>;
+};
+type SnapshotWire = {extras?:{version:number;stores:CompanionStores};settings?:{studentGroup:string;studentSection:string;groupConfigured:boolean;profileName:string;studentNumber:string;profileCreatedAt:string|null;labGroup:string;labGroupConfigured:boolean;englishFrequency:number;englishStartTime:string;onboardingDate:string|null;legacyProfile:boolean;englishEnabled:boolean;examNames:Record<string,unknown>;calendarColors:Record<string,unknown>;profilePhoto:string};records:Record<string,ProgressRecord>};
 // Validate the same companion-store envelope as the client, without changing historical IDs.
 function validCompanion(name:string,value:unknown):boolean{
  if(value===null)return true;
- const obj=(x:unknown):x is Record<string,any>=>!!x&&typeof x==='object'&&!Array.isArray(x);
+ const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const stamp=(x:unknown)=>typeof x==='string'&&Number.isFinite(Date.parse(x));
- const question=(q:unknown)=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every((id:unknown)=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every((v:unknown)=>typeof v==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
+ const question=(q:unknown)=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every((id:unknown)=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every((v:unknown)=>typeof v==='string')&&typeof q.answer==='number'&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
  const run=(x:unknown)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=200&&x.questions.every(question)&&obj(x.answers);
- if(name==='history')return Array.isArray(value)&&value.length<=100&&value.every(x=>obj(x)&&typeof x.id==='string'&&Number.isFinite(x.correct)&&Number.isFinite(x.total)&&x.correct>=0&&x.total>=x.correct);
+ if(name==='history')return Array.isArray(value)&&value.length<=100&&value.every(x=>obj(x)&&typeof x.id==='string'&&typeof x.correct==='number'&&typeof x.total==='number'&&Number.isFinite(x.correct)&&Number.isFinite(x.total)&&x.correct>=0&&x.total>=x.correct);
  if(!obj(value))return false;
  if(name==='mock')return run(value)&&Number.isFinite(value.deadline)&&obj(value.flags)&&typeof value.id==='string';
  if(name==='practice')return !value.set||run(value.set);

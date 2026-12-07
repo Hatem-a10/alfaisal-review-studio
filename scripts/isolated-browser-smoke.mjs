@@ -65,11 +65,11 @@ try{
    // A documented Renal weekday for this synthetic M1-A profile, independent of the runner's date.
    const scheduleDate='2026-11-30';
    await page.evaluate(()=>{if(location.hash!=='#dashboard')location.hash='dashboard'});
-   const useDate=date=>page.evaluate(value=>{
+   const setScheduleDate=date=>page.evaluate(value=>{
     const input=document.querySelector('#day');input.value=value;
     input.dispatchEvent(new Event('change',{bubbles:true}));
    },date);
-   await useDate(scheduleDate);
+   await setScheduleDate(scheduleDate);
    const homeSchedule=page.locator('#content .home-agenda');
    await homeSchedule.waitFor({state:'visible'});
    await homeSchedule.getByRole('button',{name:'Retry',exact:true}).click();
@@ -81,12 +81,12 @@ try{
    await eventDialog.waitFor({state:'visible'});
    assert.match(await eventDialog.innerText(),/(?:November|Nov)/i,'Home event opens its dated details.');
    await eventDialog.locator('#closeCampusEvent').click();
-   await useDate('2026-11-28'); // Saturday: Sunday's preview is the next teaching week.
+   await setScheduleDate('2026-11-28'); // Saturday: Sunday's preview is the next teaching week.
    await homeSchedule.locator('.home-agenda-tomorrow [data-campus-event]:visible').first().click();
    await eventDialog.waitFor({state:'visible'});
    assert.match(await eventDialog.innerText(),/29.*Nov/i,'Tomorrow opens the event across a week boundary.');
    await eventDialog.locator('#closeCampusEvent').click();
-   await useDate(scheduleDate);
+   await setScheduleDate(scheduleDate);
    await homeSchedule.getByRole('button',{name:'Full schedule',exact:true}).click();
    const schedulePage=page.locator('#content .schedule-page');
    await schedulePage.waitFor({state:'visible'});
@@ -110,7 +110,7 @@ try{
    const weekSelect=schedulePage.getByLabel('Jump to week');
    await weekSelect.selectOption('2026-12-06');
    assert.equal(await page.locator('#day').inputValue(),'2026-12-06');
-   await useDate(scheduleDate);
+   await setScheduleDate(scheduleDate);
    await schedulePage.locator('#scheduleOptions > summary').click();
    const shared=schedulePage.getByLabel('Shared evening labs');
    const sharedWasOn=await shared.isChecked();
