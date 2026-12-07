@@ -17,7 +17,27 @@
 .qe-status{margin:0;justify-self:end;font-size:.9rem;color:var(--qe-muted);text-align:end}
 .qe-status[data-kind=ok]{color:#2f9e63}.qe-status[data-kind=warn]{color:#c98a16}.qe-status[data-kind=error]{color:#d14b4b}
 .qe-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--qe-line);border-radius:999px;background:transparent;color:inherit}
-.qe-body{display:grid;grid-template-columns:250px minmax(300px,380px) minmax(0,1fr);min-height:0}
+.qe-body{--qe-side-w:250px;--qe-list-w:minmax(300px,380px);display:grid;grid-template-columns:var(--qe-side-w) var(--qe-list-w) minmax(0,1fr);min-height:0;transition:grid-template-columns .18s ease}
+/* Folding panels: a folded lecture or question list becomes a 44px rail with a button to open it again. */
+.qe-body.qe-no-side{--qe-side-w:44px}
+.qe-body.qe-no-list{--qe-list-w:44px}
+.qe-rail{display:none}
+.qe-no-side>.qe-side,.qe-no-list>.qe-column{padding:8px 4px;overflow:hidden}
+.qe-no-side>.qe-side>:not(.qe-rail),.qe-no-list>.qe-column>:not(.qe-rail){display:none}
+.qe-dialog .qe-no-side>.qe-side>.qe-rail,.qe-dialog .qe-no-list>.qe-column>.qe-rail{display:flex;flex-direction:column;align-items:center;gap:10px;width:36px;height:100%;padding:10px 0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--qe-muted)}
+.qe-dialog .qe-rail:hover{border-color:var(--qe-line);background:var(--qe-soft);color:var(--qe-ink)}
+.qe-rail span{writing-mode:vertical-rl;font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.qe-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qe-panel-head-list{padding:10px 12px 0}
+.qe-dialog .qe-fold,.qe-dialog .qe-head-toggle{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--qe-line);border-radius:8px;background:transparent;color:var(--qe-muted)}
+.qe-dialog .qe-fold:hover,.qe-dialog .qe-head-toggle:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
+.qe-dialog .qe-head-toggle{width:36px;height:36px}
+.qe-dialog .qe-head-toggle[aria-pressed=true]{border-color:var(--qe-accent);color:var(--qe-accent)}
+.qe-head-title{display:flex;align-items:center;gap:12px;min-width:0}
+.qe-head-title>div{min-width:0}
+.qe-dialog .qe-preview-toggle{margin-left:auto;padding:6px 12px;border:1px solid var(--qe-line);border-radius:999px;background:transparent;color:var(--qe-muted);font-size:.82rem;font-weight:600}
+.qe-dialog .qe-preview-toggle:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
+.qe-view-toggle{align-items:center}
 .qe-side,.qe-column{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--qe-line)}
 .qe-side{padding:12px;gap:10px}
 .qe-courses,.qe-sets,.qe-view-toggle{display:flex;flex-wrap:wrap;gap:6px}
@@ -113,7 +133,9 @@ textarea.qe-input{resize:vertical;line-height:1.45}
 @media (max-width:1180px){.qe-split{grid-template-columns:minmax(0,1fr)}.qe-side-preview{position:static}}
 @media (max-width:900px){
  .qe-dialog{width:calc(100vw / var(--studio-zoom,1));height:calc(100dvh / var(--studio-zoom,1));border-radius:0}
- .qe-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);overflow:auto}
+ .qe-body,.qe-body.qe-no-side,.qe-body.qe-no-list{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);overflow:auto}
+ .qe-dialog .qe-no-side>.qe-side>.qe-rail,.qe-dialog .qe-no-list>.qe-column>.qe-rail{flex-direction:row;width:100%;height:auto;padding:6px 10px}
+ .qe-rail span{writing-mode:horizontal-tb}
  .qe-side,.qe-column{border-right:0;border-bottom:1px solid var(--qe-line)}
  .qe-lectures{max-height:28vh}
  .qe-list{max-height:36vh}
