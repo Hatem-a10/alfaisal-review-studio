@@ -31,13 +31,15 @@
  function agendaRow(e,state='',preview=false){
   const time=n=>Number.isFinite(n)?campusTime(n):'';
   const room=e.room||'',detail=e.detail||'';
+  const doctor=typeof campusDoctor==='function'?campusDoctor(e):'';
+  const lecturer=doctor&&!e.title.toLowerCase().includes(doctor.toLowerCase())?`<span class="home-agenda-doctor"> – ${esc(doctor)}</span>`:'';
   const topic=detail&&detail.trim().toLowerCase()!==e.title.trim().toLowerCase()&&!e.title.toLowerCase().includes(detail.trim().toLowerCase())?detail:'';
   const meta=[agendaLabel(e.kind),room&&!topic.includes(room)?room:'',topic].filter(Boolean).join(' · ');
   const start=time(e.start),end=time(e.end);
   const clockLabel=t=>{const m=t.match(/^(.*)\s+(am|pm)$/i);return m?`${esc(m[1])}<span class="home-agenda-period"> ${esc(m[2])}</span>`:esc(t)};
   const stateText=state==='now'?'Now':state==='next'?'Next':state==='past'?'Ended':'';
   const kind=/^(anatomy|physiology|mol|lab|assessment|english|break|shared)$/.test(e.kind)?e.kind:'other';
-  const content=`<span class="home-agenda-clock">${start?`<strong>${clockLabel(start)}</strong>${!preview&&end?`<small><span class="home-agenda-visually-hidden">Ends at </span>${clockLabel(end)}</small>`:''}`:'<small>Untimed</small>'}</span><span class="home-agenda-rail" aria-hidden="true"></span><span class="home-agenda-copy"><strong>${esc(e.title)}</strong>${!preview?`<small>${esc(meta)}</small>`:''}</span>${stateText?`<span class="home-agenda-status">${stateText}</span>`:''}${e.timed?`<span class="home-agenda-chevron" aria-hidden="true">›</span>`:''}`;
+  const content=`<span class="home-agenda-clock">${start?`<strong>${clockLabel(start)}</strong>${!preview&&end?`<small><span class="home-agenda-visually-hidden">Ends at </span>${clockLabel(end)}</small>`:''}`:'<small>Untimed</small>'}</span><span class="home-agenda-rail" aria-hidden="true"></span><span class="home-agenda-copy"><strong>${esc(e.title)}${lecturer}</strong>${!preview?`<small>${esc(meta)}</small>`:''}</span>${stateText?`<span class="home-agenda-status">${stateText}</span>`:''}${e.timed?`<span class="home-agenda-chevron" aria-hidden="true">›</span>`:''}`;
   const attrs=` class="home-agenda-row" data-agenda-kind="${kind}"${state?` data-agenda-state="${state}"`:''}`;
   return e.timed?`<button type="button"${attrs} data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}">${content}</button>`:`<div${attrs}>${content}</div>`;
  }

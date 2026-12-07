@@ -34,6 +34,11 @@ body:not(.xp-exam-active) .ln-pills button{min-height:38px;padding:7px 18px;bord
 body:not(.xp-exam-active) .ln-pills button:hover{background:rgb(255 255 255/.14)}
 body:not(.xp-exam-active) .ln-pills button.selected{background:#fff;color:#2b2470}
 body:not(.xp-exam-active) .ln-pills button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* On the accent band the course switch is a frosted segmented control: the selected course is a white pill, never the dark accent-bg fill. */
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills{gap:2px;padding:3px;border:1px solid rgb(255 255 255/.24);background:rgb(255 255 255/.12);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 6px 18px -10px rgb(0 0 0/.45)}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button{padding:6px 18px;border:1px solid transparent;color:rgb(255 255 255/.86);font-weight:650;letter-spacing:.005em;transition:background-color .18s,color .18s,box-shadow .18s}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:not(.selected):hover{background:rgb(255 255 255/.14);color:#fff}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:is(.selected,[aria-pressed=true]){border-color:transparent;background:#fff;color:color-mix(in srgb,var(--accent,#5b4bd0) 62%,#120c2c);box-shadow:0 1px 2px rgb(0 0 0/.18),0 4px 12px -4px rgb(0 0 0/.3)}
 body:not(.xp-exam-active) .ln-subjects{display:grid;gap:10px;padding:14px}
 body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color .15s,transform .15s,box-shadow .15s}
 body:not(.xp-exam-active) .ln-subject:hover{border-color:color-mix(in srgb,var(--ln-tint) 55%,var(--rs-line,#ddd));transform:translateY(-1px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
@@ -259,7 +264,15 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 :is(button,summary):focus-vi
 .home-agenda-v2 .home-agenda-copy strong{font-size:.82rem;font-weight:690;line-height:1.22;color:var(--agenda-ink);overflow-wrap:anywhere}
 .home-agenda-v2 .home-agenda-copy small{margin:2px 0 0;font-size:.69rem;line-height:1.25;color:var(--agenda-quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-agenda-v2 .home-agenda-status{grid-row:1;grid-column:4;justify-self:end;color:var(--agenda-quiet);font-size:.64rem;font-weight:750;line-height:1;white-space:nowrap}
-.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{color:var(--agenda-running)}
+.home-agenda-v2 .home-agenda-doctor{font-weight:560;color:color-mix(in srgb,var(--agenda-ink) 72%,var(--agenda-quiet))}
+.home-agenda-v2 [data-agenda-state=past] .home-agenda-doctor{color:var(--agenda-quiet)}
+.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border:1px solid color-mix(in srgb,var(--agenda-running) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--agenda-running) 14%,transparent);color:var(--agenda-running)}
+.home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:home-agenda-live 2s ease-out infinite}
+@keyframes home-agenda-live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--agenda-running) 55%,transparent)}70%,100%{box-shadow:0 0 0 5px transparent}}
+@media (prefers-reduced-motion:reduce){.home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{animation:none}}
+/* The global live-period highlight (hub-upgrade.css) adds an outline and a "NOW ·" prefix; the agenda already shows its own Now badge. */
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row.period-live{outline:0!important;box-shadow:none!important}
+html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-row.period-live::before{content:none;display:none}
 .home-agenda-v2 [data-agenda-state=next] .home-agenda-status{padding:4px 5px;border:1px solid var(--agenda-line);border-radius:5px}
 .home-agenda-v2 .home-agenda-chevron{grid-row:1;grid-column:4;color:var(--agenda-quiet);font-size:1rem;line-height:1}
 .home-agenda-v2 .home-agenda-row[data-agenda-state] .home-agenda-chevron{display:none}

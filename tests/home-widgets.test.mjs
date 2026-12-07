@@ -88,7 +88,7 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
  const fixture=[
   {id:'finished',date:d,start:570,end:600,kind:'anatomy',title:'Short session'},
   {id:'running',date:d,start:510,end:645,kind:'lab',title:'Long lab',room:'Lab 5 & 6'},
-  {id:'future',date:d,start:660,end:690,kind:'physiology',title:'Next class'},
+  {id:'future',date:d,start:660,end:690,kind:'physiology',title:'Next class',doctor:'Dr. Anzhelika'},
   {id:'later',date:d,start:720,end:750,kind:'mol',title:'Later class'},
   {id:'preview',date:tomorrow,start:530,end:560,kind:'lab',title:'Sunday lab'},
   {id:'exclude',date:d,start:625,end:650,kind:'break',title:'Lunch'},
@@ -105,6 +105,7 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
   campusWeekStart:s=>s===tomorrow?tomorrow:'2026-11-29',
   campusWeekEvents:s=>fixture.filter(e=>(e.date===tomorrow)===(s===tomorrow)),
   campusEventTitle:e=>({title:e.title,detail:''}),
+  campusDoctor:e=>e.doctor||'',
   campusTime:n=>String(n),campusCategoryLabel:label,dayTaskPanels:()=>'',navGlyph:()=>'',
   scoreExplanation:()=>'',heatmap:()=>'',timetableState:()=>'',
  };
@@ -116,6 +117,8 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
  assert.match(html,/data-agenda-state="next" data-campus-event="future"/);
  assert.doesNotMatch(html,/data-agenda-state="next" data-campus-event="later"/);
  assert.match(html,/Lab 5 &amp; 6/);
+ assert.match(html,/Next class<span class="home-agenda-doctor"> – Dr\. Anzhelika<\/span><\/strong>/,'the lecturer follows the session code');
+ assert.doesNotMatch(html,/Long lab<span class="home-agenda-doctor"/,'no dash when the lecturer is unknown');
  assert.match(html,/Earlier today · 1/);
  assert.match(html,/Tomorrow <span>6 Dec/);
  assert.match(html,/data-campus-event="preview" data-campus-date="2026-12-06"/);
