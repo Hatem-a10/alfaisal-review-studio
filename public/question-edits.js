@@ -8,12 +8,16 @@
  'use strict';
  const endpoint='/api/control-center/student/question-edits',storeKey='review-question-edits-v1';
  const FIELDS=['question','options','answer','acceptedAnswers','explanation','reasons'];
+ // Extra fields (SAQ answers, images): an edit that sets one overrides it; otherwise the original value stays.
+ const EXTRA=['type','modelAnswer','saqExplanation','printedAnswer','sourceExplanation','media'];
  const KIND_OF={__booklet:'booklet',__instructor:'anzhelika',__pasttbl:'pasttbl',__bitesized:'bitesized'};
  const LABEL={booklet:'Booklet',anzhelika:'Anzhelika’s Questions',pasttbl:'Past TBL 2 questions',bitesized:'Bite-sized questions',lectureq:'Lecture question'};
  let edits=new Map(),orders=new Map(),version=0,lastLength=-1,lastVersion=-1,raw='';
  const originals=new Map(),removed=new Map(),created=new Map(),listeners=new Set();
  const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
- const snapshot=q=>Object.fromEntries(FIELDS.filter(k=>q[k]!==undefined).map(k=>[k,clone(q[k])]));
+ const snapshot=q=>Object.fromEntries([...FIELDS,...EXTRA].filter(k=>q[k]!==undefined).map(k=>[k,clone(q[k])]));
+ // An edited source SAQ keeps its own type ('saq', 'short' or 'ospe'); only added questions take the edit's type.
+ const setExtra=(q,fields,original)=>{for(const key of EXTRA){const value=key==='type'&&original?.type?original.type:fields&&Object.hasOwn(fields,key)?fields[key]:original?.[key];if(value===undefined)delete q[key];else q[key]=clone(value)}};
  const orderKey=(lectureId,kind,topic)=>lectureId+'|'+kind+(topic?'|'+topic:'');
  const mark=(q,rev)=>Object.defineProperty(q,'__qeRev',{value:rev,writable:true,configurable:true,enumerable:false});
 
@@ -31,7 +35,7 @@
   if((q.__qeRev||0)===stamp)return q;
   if(!originals.has(q.id)&&!created.has(q.id))originals.set(q.id,snapshot(q));
   const source=e?.fields||originals.get(q.id);
-  if(source)for(const key of FIELDS){if(source[key]===undefined)delete q[key];else q[key]=clone(source[key])}
+  if(source){for(const key of FIELDS){if(source[key]===undefined)delete q[key];else q[key]=clone(source[key])}setExtra(q,e?.fields,originals.get(q.id))}
   mark(q,stamp);
   return q;
  }
@@ -46,7 +50,7 @@
  function makeCreated(e,extra){
   let q=created.get(e.id);
   if(!q){q={id:e.id,lectureIds:[e.lectureId],adminAdded:true,...extra};created.set(e.id,q)}
-  if(e.fields&&(q.__qeRev||0)!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}mark(q,e.rev)}
+  if(e.fields&&(q.__qeRev||0)!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}setExtra(q,e.fields,null);mark(q,e.rev)}
   return e.fields?q:null;
  }
  // Lesson bank: patch every copy, take hidden questions out (kept for restoring) and add new lecture questions.
@@ -103,6 +107,7 @@
  function applyRaw(questions){return Array.isArray(questions)?questions.map(patch).filter(q=>!q||!isHidden(q.id)):questions}
  function notify(){
   for(const listener of listeners){try{listener()}catch{}}
+  try{decorateAll(document.querySelector('#content'))}catch{}
   applyBank();
   try{
    /* global render, view */
@@ -147,10 +152,42 @@
   (article.querySelector('[data-report-placement],.section-head,.xp-question-toolbar')||article).append(button);
  }
  function scan(root){if(!canEdit()||!root)return;if(root.matches?.('[data-question-id]'))addChip(root);root.querySelectorAll?.('[data-question-id]').forEach(addChip)}
+ // Images an admin added to a question: above or below the stem, and under the explanation once it shows.
+ const mediaFor=id=>{const m=edits.get(id)?.fields?.media;return Array.isArray(m)&&m.length?m:null};
+ function mediaBlock(items,place){
+  const box=document.createElement('div');box.className='qe-media qe-media-'+place;box.dataset.qeMedia=place;box.dataset.qeSig=JSON.stringify(items);
+  for(const item of items){
+   const link=document.createElement('a');link.href=item.src;link.target='_blank';link.rel='noopener';
+   const img=document.createElement('img');img.src=item.src;img.alt=item.alt||'Question image';img.loading='lazy';img.decoding='async';
+   link.append(img);box.append(link);
+  }
+  return box;
+ }
+ function decorate(article){
+  const id=article.dataset.questionId;if(!id)return;
+  const media=mediaFor(id)||[];
+  const stem=article.querySelector('#bookletStem,h3,h4');
+  const answer=article.querySelector('.answer-feedback,.et-explanation,.qe-saq-answer');
+  const want={above:stem,below:stem,explanation:answer};
+  for(const place of ['above','below','explanation']){
+   const items=media.filter(m=>m.place===place),sig=JSON.stringify(items);
+   const old=[...article.querySelectorAll('[data-qe-media="'+place+'"]')].filter(el=>el.closest('[data-question-id]')===article);
+   if(old.length===1&&old[0].dataset.qeSig===sig&&items.length)continue;
+   old.forEach(el=>el.remove());
+   const anchor=want[place];if(!items.length||!anchor)continue;
+   const box=mediaBlock(items,place);
+   if(place==='above')anchor.before(box);else if(place==='below')anchor.after(box);else anchor.append(box);
+  }
+ }
+ function decorateAll(root){
+  if(!root||!edits.size&&!root.querySelector?.('[data-qe-media]'))return;
+  const article=root.closest?.('[data-question-id]');if(article)decorate(article);
+  root.querySelectorAll?.('[data-question-id]').forEach(decorate);
+ }
  function style(){
   if(document.getElementById('qe-runtime-style'))return;
   const s=document.createElement('style');s.id='qe-runtime-style';
-  s.textContent='.qe-edit-chip{font:inherit;font-size:.85em;margin:.35rem 0 .35rem .4rem;padding:.38rem .75rem;border:1px solid var(--accent,#3575c5);border-radius:999px;background:color-mix(in srgb,var(--accent,#3575c5) 12%,transparent);color:inherit;cursor:pointer}.qe-edit-chip:hover{background:color-mix(in srgb,var(--accent,#3575c5) 22%,transparent)}html[data-ui=modern] body:not(.xp-exam-active) .ln-edit-btn{border-style:dashed}body:not(.xp-exam-active) .ln-edit-btn::after{content:\'Admin\';font-size:11px;font-weight:600;color:var(--muted)}';
+  s.textContent='.qe-media{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.qe-media a{display:block;max-width:100%}.qe-media img{display:block;max-width:100%;max-height:min(460px,60vh);width:auto;height:auto;border-radius:10px;border:1px solid var(--line,#8884);background:#fff}.qe-edit-chip{font:inherit;font-size:.85em;margin:.35rem 0 .35rem .4rem;padding:.38rem .75rem;border:1px solid var(--accent,#3575c5);border-radius:999px;background:color-mix(in srgb,var(--accent,#3575c5) 12%,transparent);color:inherit;cursor:pointer}.qe-edit-chip:hover{background:color-mix(in srgb,var(--accent,#3575c5) 22%,transparent)}html[data-ui=modern] body:not(.xp-exam-active) .ln-edit-btn{border-style:dashed}body:not(.xp-exam-active) .ln-edit-btn::after{content:\'Admin\';font-size:11px;font-weight:600;color:var(--muted)}';
   document.head.append(s);
  }
  document.addEventListener('click',event=>{
@@ -162,7 +199,10 @@
  function start(){
   style();sync();
   const host=document.querySelector('#content');
-  if(host)new MutationObserver(records=>{if(!canEdit())return;for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)scan(node)}).observe(host,{childList:true,subtree:true});
+  if(host){
+   decorateAll(host);
+   new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes){if(node.nodeType!==1||node.dataset?.qeMedia||node.closest?.('[data-qe-media]'))continue;decorateAll(node);if(canEdit())scan(node)}}).observe(host,{childList:true,subtree:true});
+  }
   window.addEventListener('review-admin-role',()=>{scan(document.querySelector('#content'));try{if(typeof render==='function'&&typeof view!=='undefined'&&view==='learning')render()}catch{}});
   first.then(()=>{if(lastVersion!==version)notify()});
  }

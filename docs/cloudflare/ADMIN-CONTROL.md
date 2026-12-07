@@ -38,6 +38,8 @@ Owners and Admins edit questions directly in the site. Open **Content → Questi
 
 - Browse course → lecture → set, filter lecture questions by topic, and search the set or every lecture question in the course.
 - Edit the stem, choices, correct answer, extra accepted answers, per-choice explanations and the explanation, with a live preview. Ctrl/⌘ S saves; Alt ↑/↓ moves between questions.
+- SAQs (short-answer and practical questions in the Booklet, Past TBL, Anzhelika's and Bite-sized sets) are edited too: the stem, the model answer and an optional explanation. Filter a set to MCQs or SAQs beside the set tabs. New questions in those sets can be either type; lecture question sets stay multiple choice. Students see SAQs as self-checks under the set and reveal the model answer.
+- Images: add images above the question, below it, or under the explanation (Add image, drag and drop, or paste). Each image gets a description and can be moved or removed. Uploads are PNG, JPEG, WebP or GIF up to 5 MB, stored once in R2 under `admin/question-images/<sha256>` and served only to signed-in users from `/api/control-center/student/question-image/<sha256>.<ext>`. A question can have 12 images.
 - Add questions (Bite-sized sets start empty and are filled this way), hide questions from students and show them again, and reorder a set or a lecture topic.
 - Every save keeps a version. **Undo last save**, **Version history → Restore** and **Restore original** go back; the last 25 versions are kept.
 

@@ -194,12 +194,14 @@ function confirmOwner(){
 // when the server requires it, then the request is sent again.
 export async function controlRequest(path,payload){
  if(payload===undefined)return request(path);
- try{return await request(path,json(payload));}
+ // A FormData payload (an image upload) is sent as multipart; the browser sets its content type.
+ const body=()=>typeof FormData!=='undefined'&&payload instanceof FormData?{method:'POST',body:payload}:json(payload);
+ try{return await request(path,body());}
  catch(error){
   if(error.status!==428)throw error;
   const verified=await confirmOwner();
   if(!verified)throw Object.assign(new Error('Owner confirmation is needed to save.'),{status:428});
-  return request(path,json(payload));
+  return request(path,body());
  }
 }
 export async function saveScheduleDefaultColors(colors){

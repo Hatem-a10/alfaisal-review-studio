@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../public/question-edits.js',import.meta.url)
 const q=(id,lecture,extra={})=>({id,lectureIds:[lecture],question:'Original '+id,options:['A','B','C','D'],answer:0,explanation:'Why',reasons:['','','',''],...extra});
 
 async function boot(data){
- const bank=[q('REN-P1:q1','REN-P1'),q('REN-P1:q2','REN-P1'),q('REN-P1:q3','REN-P1')];
+ const bank=[q('REN-P1:q1','REN-P1'),q('REN-P1:q2','REN-P1'),q('REN-P1:q3','REN-P1'),q('REN-P1:s4','REN-P1',{type:'saq',options:[],answer:null})];
  const topic={'REN-P1:t':[bank[1]]};
  const ctx={JSON,Promise,Map,Set,Object,Array,String,Number,Error,setTimeout,clearTimeout,console,
   localStorage:{getItem:()=>null,setItem(){}},
@@ -57,4 +57,22 @@ test('added questions join their topic or set, and saved order is followed',asyn
  assert.deepEqual(api.applySet(booklet,{id:'REN-P1'},'__booklet',{includeHidden:true}).map(x=>x.id),['b1','b2']);
  assert.deepEqual(api.applyRaw(booklet).map(x=>x.id),['b1']);
  assert.equal(api.applySet(booklet,{id:'REN-P1'},'__all'),booklet,'unknown sets are left alone');
+});
+
+test('SAQ answers and images override only what the edit sets, and come back on reset',async()=>{
+ const media=[{src:'/api/control-center/student/question-image/'+'b'.repeat(64)+'.png',place:'explanation'}];
+ const data={edits:[{id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',rev:1,fields:{...fields,media}},{id:'REN-P1:q3',lectureId:'REN-P1',kind:'booklet',rev:1,fields:{type:'short',question:'Name it',options:[],answer:null,explanation:'Femoral',reasons:[],modelAnswer:'Femoral',saqExplanation:'',printedAnswer:'Femoral',sourceExplanation:'Femoral',media:[]}}],orders:[]};
+ const {bank,api}=await boot(data);
+ bank[0].printedAnswer='A';
+ api.sync();
+ assert.deepEqual(JSON.parse(JSON.stringify(bank[0].media)),media);assert.equal(bank[0].printedAnswer,'A');
+ assert.equal(bank[2].type,'short');assert.equal(bank[2].printedAnswer,'Femoral');assert.deepEqual(JSON.parse(JSON.stringify(bank[2].options)),[]);
+ api.accept({edits:[],orders:[]});
+ assert.equal(bank[0].media,undefined);assert.equal(bank[2].type,undefined);assert.equal(bank[2].printedAnswer,undefined);assert.equal(bank[2].question,'Original REN-P1:q3');
+});
+
+test('an edited booklet SAQ keeps its own type',async()=>{
+ const data={edits:[{id:'REN-P1:s4',lectureId:'REN-P1',kind:'booklet',rev:1,fields:{type:'short',question:'Edited SAQ',options:[],answer:null,explanation:'X',reasons:[],modelAnswer:'X',saqExplanation:'',printedAnswer:'X',sourceExplanation:'X',media:[]}}],orders:[]};
+ const {bank,api}=await boot(data);api.sync();
+ assert.equal(bank[3].question,'Edited SAQ');assert.equal(bank[3].type,'saq');assert.equal(bank[3].printedAnswer,'X');
 });

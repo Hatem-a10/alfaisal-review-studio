@@ -28,7 +28,7 @@ function h(tag,attrs={},...children){
  return el;
 }
 const icon=d=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','qe-icon');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);return svg};
-const ICONS={panel:'M4 4h16v16H4zM9 4v16',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',undo:'M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
+const ICONS={panel:'M4 4h16v16H4zM9 4v16',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',undo:'M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',image:'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9.5a1.5 1.5 0 1 0 0-.01'};
 
 function lectures(){
  if(typeof DATA==='undefined')return [];
@@ -43,7 +43,10 @@ const setsFor=x=>{
  list.push('bitesized');
  return list;
 };
-const textOf=q=>[q.question,...(q.options||[]),q.explanation].join(' ').toLowerCase();
+const textOf=q=>[q.question,...(q.options||[]),q.explanation,q.printedAnswer].join(' ').toLowerCase();
+// Written questions (SAQs, OSPE-style stations) have no answer choices; students reveal a model answer.
+const isSaq=q=>!!q&&(q.type==='short'||q.type==='ospe'||q.type&&q.type!=='mcq'&&!(q.options||[]).length);
+const PLACES=[['above','Above the question'],['below','Below the question'],['explanation','Below the explanation']];
 
 let ensureStyle=()=>{if(!document.querySelector('link[href="/admin-question-editor.css"]'))document.head.append(h('link',{rel:'stylesheet',href:'/admin-question-editor.css'}))};
 let active=null;
@@ -56,7 +59,7 @@ export async function openQuestionEditor(target={}){
  if(active?.open){active.qeFocus?.(target);return active}
  if(!qe())throw Error('The question editor is unavailable on this page.');
  ensureStyle();
- const state={course:null,lecture:null,kind:'lectureq',topic:'',search:'',courseSearch:false,lectureFilter:'',list:[],topics:[],selected:null,draft:null,dirty:false,records:new Map(),orders:new Map(),loading:false,preview:false,showHidden:true};
+ const state={qtype:'',course:null,lecture:null,kind:'lectureq',topic:'',search:'',courseSearch:false,lectureFilter:'',list:[],topics:[],selected:null,draft:null,dirty:false,records:new Map(),orders:new Map(),loading:false,preview:false,showHidden:true};
  const dialog=h('dialog',{class:'qe-dialog','aria-labelledby':'qe-title'});
  active=dialog;
  const status=h('p',{class:'qe-status',role:'status','aria-live':'polite'});
@@ -76,8 +79,9 @@ export async function openQuestionEditor(target={}){
  const topicSelect=h('select',{class:'qe-input','aria-label':'Topic',onchange:e=>guard(()=>{state.topic=e.target.value;paintList()},()=>{e.target.value=state.topic})});
  const searchInput=h('input',{type:'search',class:'qe-input',placeholder:'Search stems, choices, explanations','aria-label':'Search questions',oninput:e=>{state.search=e.target.value.trim().toLowerCase();paintList()}});
  const courseSearch=h('input',{type:'checkbox',onchange:e=>{state.courseSearch=e.target.checked;paintList()}});
+ const typeSelect=h('select',{class:'qe-input','aria-label':'Question type',onchange:e=>{state.qtype=e.target.value;paintList()}},h('option',{value:''},'MCQs and SAQs'),h('option',{value:'mcq'},'MCQs only'),h('option',{value:'saq'},'SAQs only'));
  const addButton=h('button',{type:'button',class:'qe-add',onclick:()=>guard(newQuestion)},icon(ICONS.plus),'New question');
- const listHead=h('div',{class:'qe-list-head'},setTabs,h('div',{class:'qe-tools'},topicSelect,addButton),h('div',{class:'qe-search'},icon(ICONS.search),searchInput),h('label',{class:'qe-check'},courseSearch,'Search all lecture questions in this course'));
+ const listHead=h('div',{class:'qe-list-head'},setTabs,h('div',{class:'qe-tools'},topicSelect,typeSelect,addButton),h('div',{class:'qe-search'},icon(ICONS.search),searchInput),h('label',{class:'qe-check'},courseSearch,'Search all lecture questions in this course'));
  const list=h('ol',{class:'qe-list','aria-label':'Questions'});
  const listCount=h('p',{class:'qe-count'});
  const column=h('div',{class:'qe-column',role:'region','aria-label':'Question list'},h('div',{class:'qe-panel-head qe-panel-head-list'},h('span',{class:'qe-label',text:'Questions'}),fold('list','question list')),listHead,listCount,list);
@@ -97,6 +101,8 @@ export async function openQuestionEditor(target={}){
  document.body.append(dialog);
  dialog.showModal();
  dialog.addEventListener('cancel',event=>{event.preventDefault();attemptClose()});
+ // Pasting an image while a question is open adds it below the question.
+ dialog.addEventListener('paste',event=>{const files=[...(event.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(!files.length||!state.draft||state.draft.stub||!state.uploadImages)return;event.preventDefault();state.uploadImages(files)});
  // Shortcuts are caught before the app's own key handlers while the editor is open.
  const keys=event=>{
   if(!dialog.open)return;
@@ -164,10 +170,12 @@ export async function openQuestionEditor(target={}){
     state.topics=l&&typeof practiceTopics==='function'?practiceTopics(l):[];
     state.list=state.topics.flatMap(t=>t.questions.map(q=>({q,topic:t.id})));
    }else{
+    // Opened from the Control Center, the practice module may not be loaded yet.
+    if(!window.reviewLessonPracticeQuestions)await import('/learning-practice.mjs');
     if(kind==='booklet'||kind==='anzhelika')await window.reviewEnsurePracticeSources?.(x.course);
     if(kind==='pasttbl'&&typeof loadCourseAssessments==='function')await loadCourseAssessments('REN');
     state.topics=[];
-    state.list=(window.reviewLessonPracticeQuestions?.(x,CONCEPT[kind],{includeHidden:true})||[]).map(q=>({q,topic:''}));
+    state.list=(window.reviewLessonPracticeQuestions?.(x,CONCEPT[kind],{includeHidden:true,includeAll:true})||[]).map(q=>({q,topic:''}));
    }
   }catch(error){if(state.token===token){list.replaceChildren(h('li',{class:'qe-empty',text:'These questions could not load: '+error.message}));}return}
   if(state.token!==token)return;
@@ -195,11 +203,13 @@ export async function openQuestionEditor(target={}){
    const course=state.course+'-',seen=new Set();
    return (typeof LEARNING!=='undefined'?LEARNING.questions:[]).filter(q=>q?.lectureIds?.[0]?.startsWith(course)&&!seen.has(q.id)&&seen.add(q.id)&&textOf(q).includes(state.search)).slice(0,200).map(q=>({q,topic:'',foreign:q.lectureIds[0]!==state.lecture,lecture:q.lectureIds[0]}));
   }
-  return state.list.filter(item=>(!state.topic||item.topic===state.topic)&&(!state.search||textOf(item.q).includes(state.search)));
+  return state.list.filter(item=>(!state.topic||item.topic===state.topic)&&(!state.search||textOf(item.q).includes(state.search))&&(!state.qtype||(state.qtype==='saq')===isSaq(item.q)));
  }
- const canReorder=()=>!state.search&&!state.courseSearch&&(state.kind!=='lectureq'||!!state.topic);
+ const canReorder=()=>!state.search&&!state.qtype&&!state.courseSearch&&(state.kind!=='lectureq'||!!state.topic);
  function badges(q){
   const e=recordOf(q.id),out=[];
+  if(isSaq(q))out.push(h('span',{class:'qe-tag qe-tag-saq',text:'SAQ'}));
+  if(q.media?.length||e?.fields?.media?.length)out.push(h('span',{class:'qe-tag qe-tag-img',text:'Images'}));
   if(e?.created)out.push(h('span',{class:'qe-tag qe-tag-new',text:'New'}));
   else if(e?.fields)out.push(h('span',{class:'qe-tag qe-tag-edit',text:'Edited'}));
   if(e?.hidden)out.push(h('span',{class:'qe-tag qe-tag-hidden',text:'Hidden'}));
@@ -207,7 +217,7 @@ export async function openQuestionEditor(target={}){
  }
  function paintList(){
   const items=visible(),reorder=canReorder();
-  listCount.textContent=items.length+(items.length===1?' question':' questions')+(state.kind==='lectureq'&&!state.topic&&!state.search?' · pick a topic to reorder':'');
+  listCount.textContent=items.length+(state.qtype==='saq'?(items.length===1?' SAQ':' SAQs'):state.qtype==='mcq'?(items.length===1?' MCQ':' MCQs'):items.length===1?' question':' questions')+(state.kind==='lectureq'&&!state.topic&&!state.search?' · pick a topic to reorder':'');
   list.replaceChildren(...items.map((item,index)=>{
    const q=item.q,on=state.selected===q.id;
    const row=h('li',{class:'qe-row'+(on?' is-on':'')+(isHidden(q.id)?' is-hidden':''),'data-qid':q.id},
@@ -220,14 +230,15 @@ export async function openQuestionEditor(target={}){
      h('button',{type:'button','aria-label':'Move down',disabled:index===items.length-1,onclick:()=>move(q.id,1)},icon(ICONS.down))):null);
    return row;
   }));
-  if(!items.length)list.append(h('li',{class:'qe-empty',text:state.search?'No questions match your search.':['booklet','anzhelika','pasttbl'].includes(state.kind)?'No '+SETS[state.kind]+' questions are linked to this lecture, or they could not load. You can still add one with New question.':'This set has no questions yet. Use New question to add one.'}));
+  if(!items.length)list.append(h('li',{class:'qe-empty',text:state.search?'No questions match your search.':state.qtype?'No '+(state.qtype==='saq'?'SAQs':'MCQs')+' in this set.':['booklet','anzhelika','pasttbl'].includes(state.kind)?'No '+SETS[state.kind]+' questions are linked to this lecture, or they could not load. You can still add one with New question.':'This set has no questions yet. Use New question to add one.'}));
  }
  function select(id){
   const item=state.list.find(entry=>entry.q.id===id);if(!item)return;
   state.selected=id;state.dirty=false;
   const q=item.q;
   state.draft={question:q.question||'',options:[...(q.options||[])],answer:Number.isInteger(q.answer)?q.answer:0,acceptedAnswers:Array.isArray(q.acceptedAnswers)?[...q.acceptedAnswers]:[],explanation:q.explanation||'',reasons:(q.options||[]).map((_,i)=>q.reasons?.[i]||''),
-   baseCount:(qe().original(id)?.options||q.options||[]).length,topic:item.topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText};
+   baseCount:(qe().original(id)?.options||q.options||[]).length,topic:item.topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText,
+   type:isSaq(q)?'short':'mcq',modelAnswer:q.modelAnswer??(q.printedAnswer||q.sourceExplanation||q.explanation||''),saqExplanation:q.saqExplanation??(q.sourceExplanation&&q.printedAnswer&&q.sourceExplanation!==q.printedAnswer?q.sourceExplanation:''),media:clone(q.media||[])};
   if(recordOf(id)?.created)state.draft.baseCount=0;
   paintList();paintPane();
   list.querySelector('.is-on')?.scrollIntoView({block:'nearest'});
@@ -240,23 +251,73 @@ export async function openQuestionEditor(target={}){
   if(state.kind==='lectureq'&&!state.topics.length){say('This lecture has no topics to add a question to.','warn');return}
   const topic=state.kind==='lectureq'?(state.topic||state.topics[0].id):'';
   state.selected='__new__';state.dirty=true;
-  state.draft={question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],baseCount:0,topic,isNew:true};
+  state.draft={question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],baseCount:0,topic,isNew:true,type:state.qtype==='saq'&&state.kind!=='lectureq'?'short':'mcq',modelAnswer:'',saqExplanation:'',media:[]};
   paintList();paintPane();
   pane.querySelector('textarea')?.focus();
  }
  const markDirty=()=>{state.dirty=true;pane.querySelector('.qe-dirty')?.removeAttribute('hidden');refreshPreview()};
  let previewHost=null;
  function refreshPreview(){if(previewHost)previewHost.replaceChildren(preview(state.draft))}
+ const pvMedia=(d,place)=>{const items=(d.media||[]).filter(m=>m.place===place);return items.length?h('div',{class:'qe-pv-media'},...items.map(m=>h('img',{src:m.src,alt:m.alt||'Question image'}))):null};
  function preview(d){
   const accepted=new Set([d.answer,...d.acceptedAnswers]);
+  const figures=[...(d.figures||[]).filter(f=>f?.image).map(f=>h('img',{class:'question-image',src:f.image,alt:f.alt||'Question figure'})),
+   d.image&&!(d.figures||[]).some(f=>f?.image===d.image)?h('img',{class:'question-image',src:d.image,alt:'Question figure'}):null];
+  if(d.type==='short')return h('article',{class:'qe-preview-card'},
+   h('span',{class:'qe-pv-kind',text:'Short answer'}),
+   pvMedia(d,'above'),h('h3',{text:d.question||'Question stem'}),pvMedia(d,'below'),
+   d.caseText?h('p',{class:'qe-case',text:d.caseText}):null,...figures,
+   h('div',{class:'qe-pv-feedback'},h('strong',{text:'Model answer'}),h('p',{text:d.modelAnswer||'No model answer yet.'}),
+    d.saqExplanation?h('div',{},h('h4',{text:'Explanation'}),h('p',{text:d.saqExplanation})):null,pvMedia(d,'explanation')));
   return h('article',{class:'qe-preview-card'},
-   h('h3',{text:d.question||'Question stem'}),
-   d.caseText?h('p',{class:'qe-case',text:d.caseText}):null,
-   ...(d.figures||[]).filter(f=>f?.image).map(f=>h('img',{class:'question-image',src:f.image,alt:f.alt||'Question figure'})),
+   pvMedia(d,'above'),h('h3',{text:d.question||'Question stem'}),pvMedia(d,'below'),
+   d.caseText?h('p',{class:'qe-case',text:d.caseText}):null,...figures,
    d.image&&!(d.figures||[]).some(f=>f?.image===d.image)?h('img',{class:'question-image',src:d.image,alt:'Question figure'}):null,
    h('div',{class:'qe-pv-options'},...d.options.map((o,i)=>h('div',{class:'qe-pv-option'+(accepted.has(i)?' is-correct':'')},h('span',{class:'qe-pv-letter',text:letter(i)}),h('span',{text:o||'Choice '+letter(i)})))),
    h('div',{class:'qe-pv-feedback'},h('strong',{text:'Explanation'}),h('p',{text:d.explanation||'No explanation yet.'}),
-    d.reasons.some(Boolean)?h('div',{},h('h4',{text:'Why each choice fits or fails'}),...d.options.map((_,i)=>d.reasons[i]?h('p',{},h('b',{text:letter(i)+'. '+(accepted.has(i)?'Correct. ':'')}),d.reasons[i]):null)):null));
+    d.reasons.some(Boolean)?h('div',{},h('h4',{text:'Why each choice fits or fails'}),...d.options.map((_,i)=>d.reasons[i]?h('p',{},h('b',{text:letter(i)+'. '+(accepted.has(i)?'Correct. ':'')}),d.reasons[i]):null)):null,pvMedia(d,'explanation')));
+ }
+ // Images: upload, then place each above or below the question, or under the explanation.
+ function imagesField(d){
+  const box=h('div',{class:'qe-field qe-images'},h('span',{text:'Images'}));
+  const paint=()=>{
+   box.replaceChildren(h('span',{text:'Images'}),...PLACES.map(([place,label])=>{
+    const items=d.media.filter(m=>m.place===place);
+    const picker=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/gif',multiple:true,hidden:true,onchange:ev=>{upload([...ev.target.files],place);ev.target.value=''}});
+    const group=h('div',{class:'qe-image-group','data-place':place,
+     ondragover:ev=>{if([...ev.dataTransfer.types].includes('Files')){ev.preventDefault();group.classList.add('is-drop')}},
+     ondragleave:()=>group.classList.remove('is-drop'),
+     ondrop:ev=>{ev.preventDefault();group.classList.remove('is-drop');upload([...ev.dataTransfer.files],place)}},
+     h('div',{class:'qe-image-head'},h('b',{text:label}),h('button',{type:'button',class:'qe-ghost',onclick:()=>picker.click()},icon(ICONS.image),'Add image'),picker),
+     items.length?h('ol',{class:'qe-image-list'},...items.map((m,k)=>{
+      const at=d.media.indexOf(m);
+      const alt=h('input',{class:'qe-input',value:m.alt||'',placeholder:'Describe the image (for screen readers)','aria-label':'Image description',oninput:ev=>{m.alt=ev.target.value;markDirty()}});alt.value=m.alt||'';
+      const move=delta=>{const other=items[k+delta];if(!other)return;const j=d.media.indexOf(other);[d.media[at],d.media[j]]=[d.media[j],d.media[at]];markDirty();paint()};
+      const where=h('select',{class:'qe-input','aria-label':'Image position',onchange:ev=>{m.place=ev.target.value;markDirty();paint()}},...PLACES.map(([value,text])=>h('option',{value,selected:value===m.place},text)));
+      return h('li',{class:'qe-image'},h('a',{href:m.src,target:'_blank',rel:'noopener'},h('img',{src:m.src,alt:m.alt||'Question image'})),
+       h('div',{class:'qe-image-fields'},alt,where),
+       h('div',{class:'qe-image-tools'},
+        h('button',{type:'button',class:'qe-ghost','aria-label':'Move image up',disabled:k===0,onclick:()=>move(-1)},icon(ICONS.up)),
+        h('button',{type:'button',class:'qe-ghost','aria-label':'Move image down',disabled:k===items.length-1,onclick:()=>move(1)},icon(ICONS.down)),
+        h('button',{type:'button',class:'qe-ghost qe-danger','aria-label':'Remove image',onclick:()=>{d.media.splice(at,1);markDirty();paint()}},icon(ICONS.trash))));
+     })):h('p',{class:'qe-image-empty',text:'Drop an image here or use Add image.'}));
+    return group;
+   }));
+  };
+  state.uploadImages=files=>upload(files,'below');
+  async function upload(files,place){
+   files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;
+   if(d.media.length+files.length>12){say('A question can have up to 12 images.','warn');return}
+   for(const file of files){
+    if(file.size>5*1024*1024){say(file.name+' is over 5 MB.','warn');continue}
+    say('Uploading '+file.name+'…');
+    try{const form=new FormData();form.append('file',file,file.name);const result=await controlRequest('questions/image',form);
+     d.media.push({src:result.src,place,alt:''});markDirty();paint();say('Image added. Save to show it to students.','ok')}
+    catch(error){say(error.message,'error')}
+   }
+  }
+  paint();
+  return box;
  }
  function paintPane(){
   previewHost=null;
@@ -291,11 +352,23 @@ export async function openQuestionEditor(target={}){
   const addChoice=h('button',{type:'button',class:'qe-ghost',disabled:d.options.length>=8,onclick:()=>{d.options.push('');d.reasons.push('');markDirty();paintChoices();choices.lastElementChild?.querySelector('input.qe-input')?.focus()}},icon(ICONS.plus),'Add choice');
   const note=d.baseCount?h('p',{class:'qe-note',text:'Original choices can be reworded but not removed or reordered: students’ saved answers point to them. Students see the choices shuffled in lecture sets.'}):null;
   const explanation=h('textarea',{class:'qe-input',rows:5,'aria-label':'Explanation',oninput:ev=>{d.explanation=ev.target.value;markDirty()}});explanation.value=d.explanation;
+  const modelAnswer=h('textarea',{class:'qe-input',rows:5,'aria-label':'Model answer',placeholder:'The answer students compare theirs with. Use one line per marking point.',oninput:ev=>{d.modelAnswer=ev.target.value;markDirty()}});modelAnswer.value=d.modelAnswer||'';
+  const saqExplanation=h('textarea',{class:'qe-input',rows:3,'aria-label':'SAQ explanation',placeholder:'Why the answer is right, common mistakes (optional)',oninput:ev=>{d.saqExplanation=ev.target.value;markDirty()}});saqExplanation.value=d.saqExplanation||'';
+  // A new question can be either type, except in lecture question sets, which are multiple choice only.
+  const typeSwitch=state.selected==='__new__'&&state.kind!=='lectureq'?h('div',{class:'qe-field'},h('span',{text:'Question type'}),h('div',{class:'qe-type-switch',role:'radiogroup','aria-label':'Question type'},
+   ...[['mcq','Multiple choice'],['short','Short answer (SAQ)']].map(([value,label])=>h('button',{type:'button',role:'radio','aria-checked':String(d.type===value),class:d.type===value?'is-on':'',onclick:()=>{if(d.type!==value){d.type=value;markDirty();paintPane()}}},label)))):null;
   const editor=h('div',{class:'qe-form'},
-   h('label',{class:'qe-field'},h('span',{text:'Question'}),stem),
-   d.caseText||d.figures?.length||d.image?h('p',{class:'qe-note',text:'This question has a case or figure, shown in the preview. Figures are not edited here.'}):null,
-   h('div',{class:'qe-field'},h('span',{text:'Answer choices · click a letter to mark the correct one'}),choices,addChoice,note),
-   h('label',{class:'qe-field'},h('span',{text:'Explanation'}),explanation));
+   typeSwitch,
+   h('label',{class:'qe-field'},h('span',{text:d.type==='short'?'Question (SAQ)':'Question'}),stem),
+   d.caseText||d.figures?.length||d.image?h('p',{class:'qe-note',text:'This question has a case or source figure, shown in the preview. Add your own images below.'}):null,
+   ...(d.type==='short'?[
+    h('label',{class:'qe-field'},h('span',{text:'Model answer'}),modelAnswer),
+    h('label',{class:'qe-field'},h('span',{text:'Explanation · optional'}),saqExplanation)
+   ]:[
+    h('div',{class:'qe-field'},h('span',{text:'Answer choices · click a letter to mark the correct one'}),choices,addChoice,note),
+    h('label',{class:'qe-field'},h('span',{text:'Explanation'}),explanation)
+   ]),
+   imagesField(d));
   previewHost=h('div',{class:'qe-preview'});refreshPreview();
   // The live preview beside the form is the only preview; it can be hidden for a wider form (Alt 3).
   const toggle=h('div',{class:'qe-view-toggle'},
@@ -325,6 +398,7 @@ export async function openQuestionEditor(target={}){
  }
  function check(d){
   if(!d.question.trim())return 'Write the question stem.';
+  if(d.type==='short')return d.modelAnswer.trim()?'':'Write the model answer.';
   if(d.options.some(o=>!o.trim()))return 'Fill in every choice, or remove the empty one.';
   if(new Set(d.options.map(o=>o.trim().toLowerCase())).size!==d.options.length)return 'Two choices are the same.';
   return '';
@@ -333,7 +407,9 @@ export async function openQuestionEditor(target={}){
  async function save(){
   const d=state.draft;if(!d||d.stub||saving)return;
   const problem=check(d);if(problem){say(problem,'warn');return}
-  const fields={question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,explanation:d.explanation,reasons:d.reasons};
+  const media=d.media.map(m=>({src:m.src,place:m.place,alt:m.alt||undefined}));
+  const fields=d.type==='short'?{type:'short',question:d.question,modelAnswer:d.modelAnswer,saqExplanation:d.saqExplanation,media}
+   :{question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,explanation:d.explanation,reasons:d.reasons,media};
   saving=true;say('Saving…');
   try{
    if(state.selected==='__new__'){
