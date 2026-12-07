@@ -9,8 +9,9 @@ test('every current Renal practice check has a unique ID, checked answer, and fo
  const pack=renalTeachingPack();
  assert.equal(renalLessons.length,23);
  assert.equal(renalPhysiology.length,4);
- assert.equal(pack.questions.length,434);
- assert.equal(new Set(pack.questions.map(question=>question.id)).size,434);
+ // 434 lecture and TBL checks, plus the mega lessons' 85 copies and 12 synthesis checks.
+ assert.equal(pack.questions.length,531);
+ assert.equal(new Set(pack.questions.map(question=>question.id)).size,531);
  for(const q of pack.questions){
   assert.equal(q.options.length,4,q.id);
   assert.equal(q.reasons.length,q.options.length,q.id);
@@ -39,7 +40,7 @@ test('the validator fails closed for incomplete distractor explanations',()=>{
 test('Renal teaching concepts cover every objective and identify lecturer-confirmed scope',()=>{
  const {guides,sources}=renalTeachingPack();
  const knownSources=new Set(sources.map(source=>source.id));
- assert.equal(Object.keys(guides).length,25);
+ assert.equal(Object.keys(guides).length,27);
  assert.equal(guides['REN-A4'].underDevelopment,false);
  assert.deepEqual(guides['REN-A4'].sections.map(section=>section.id),['REN-A4-section','REN-A4-segments','REN-A4-clinical']);
  assert.equal(guides['REN-A3'].underDevelopment,false);
@@ -57,7 +58,8 @@ test('Renal teaching concepts cover every objective and identify lecturer-confir
    assert.ok(concept.references.every(ref=>knownSources.has(ref.source)&&Number.isInteger(ref.page)&&ref.page>0),id);
   }
  }
- const sections=Object.values(guides).flatMap(guide=>guide.sections);
+ // Mega lessons repeat their source lectures' topics, so count each topic once.
+ const sections=Object.values(guides).flatMap(guide=>guide.sections).filter(section=>!section.sourceSection);
  assert.deepEqual([...new Set(sections.flatMap(section=>section.transcript?[section.transcript]:[]))].length,8);
  const cues=sections.flatMap(section=>section.recordedExamCue?[section.recordedExamCue]:[]);
  assert.deepEqual(cues.map(cue=>[cue.label,cue.time]),[['Identify the lining of a blood vessel','25:13']]);
