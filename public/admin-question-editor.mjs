@@ -28,7 +28,7 @@ function h(tag,attrs={},...children){
  return el;
 }
 const icon=d=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','qe-icon');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);return svg};
-const ICONS={up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',undo:'M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
+const ICONS={panel:'M4 4h16v16H4zM9 4v16',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',undo:'M3 7v6h6M3 13a9 9 0 1 0 3-6.7L3 9',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
 
 function lectures(){
  if(typeof DATA==='undefined')return [];
@@ -47,6 +47,10 @@ const textOf=q=>[q.question,...(q.options||[]),q.explanation].join(' ').toLowerC
 
 let ensureStyle=()=>{if(!document.querySelector('link[href="/admin-question-editor.css"]'))document.head.append(h('link',{rel:'stylesheet',href:'/admin-question-editor.css'}))};
 let active=null;
+// Which panels are folded away (lecture list, question list, live preview), remembered in this browser.
+const LAYOUT_KEY='review-question-editor-layout';
+const readLayout=()=>{try{const v=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}');return {side:v.side===true,list:v.list===true,preview:v.preview===true}}catch{return {side:false,list:false,preview:false}}};
+const saveLayout=layout=>{try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch{}};
 
 export async function openQuestionEditor(target={}){
  if(active?.open){active.qeFocus?.(target);return active}
@@ -58,11 +62,16 @@ export async function openQuestionEditor(target={}){
  const status=h('p',{class:'qe-status',role:'status','aria-live':'polite'});
  const crumbs=h('p',{class:'qe-crumbs'});
  const closeButton=h('button',{type:'button',class:'qe-close','aria-label':'Close question editor',onclick:()=>attemptClose()},icon(ICONS.close));
- const header=h('div',{class:'qe-head'},h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs),status,closeButton);
+ const panelsButton=h('button',{type:'button',class:'qe-head-toggle',title:'Hide or show the lecture and question lists (Alt 1, Alt 2)',onclick:()=>{const open=!layout.side||!layout.list;layout.side=open;layout.list=open;applyLayout()}},icon(ICONS.panel));
+ const header=h('div',{class:'qe-head'},h('div',{class:'qe-head-title'},panelsButton,h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs)),status,closeButton);
  const courseBar=h('div',{class:'qe-courses',role:'tablist','aria-label':'Course'});
  const lectureFilter=h('input',{type:'search',placeholder:'Find a lecture',class:'qe-input','aria-label':'Find a lecture',oninput:e=>{state.lectureFilter=e.target.value.toLowerCase();paintLectures()}});
  const lectureList=h('div',{class:'qe-lectures',role:'navigation','aria-label':'Lectures'});
- const side=h('div',{class:'qe-side'},courseBar,lectureFilter,lectureList);
+ const layout=readLayout();
+ // A folded panel leaves a slim rail with a button to open it again, like the app's own sidebar toggle.
+ const fold=(key,label)=>h('button',{type:'button',class:'qe-fold','aria-label':'Hide '+label,title:'Hide '+label+' (Alt '+(key==='side'?'1':'2')+')',onclick:()=>toggleLayout(key)},icon(ICONS.left));
+ const rail=(key,label)=>h('button',{type:'button',class:'qe-rail','aria-label':'Show '+label,title:'Show '+label+' (Alt '+(key==='side'?'1':'2')+')',onclick:()=>toggleLayout(key)},icon(ICONS.right),h('span',{text:label}));
+ const side=h('div',{class:'qe-side'},rail('side','Lectures'),h('div',{class:'qe-panel-head'},h('span',{class:'qe-label',text:'Lectures'}),fold('side','lectures')),courseBar,lectureFilter,lectureList);
  const setTabs=h('div',{class:'qe-sets',role:'tablist','aria-label':'Question set'});
  const topicSelect=h('select',{class:'qe-input','aria-label':'Topic',onchange:e=>guard(()=>{state.topic=e.target.value;paintList()},()=>{e.target.value=state.topic})});
  const searchInput=h('input',{type:'search',class:'qe-input',placeholder:'Search stems, choices, explanations','aria-label':'Search questions',oninput:e=>{state.search=e.target.value.trim().toLowerCase();paintList()}});
@@ -71,9 +80,18 @@ export async function openQuestionEditor(target={}){
  const listHead=h('div',{class:'qe-list-head'},setTabs,h('div',{class:'qe-tools'},topicSelect,addButton),h('div',{class:'qe-search'},icon(ICONS.search),searchInput),h('label',{class:'qe-check'},courseSearch,'Search all lecture questions in this course'));
  const list=h('ol',{class:'qe-list','aria-label':'Questions'});
  const listCount=h('p',{class:'qe-count'});
- const column=h('div',{class:'qe-column',role:'region','aria-label':'Question list'},listHead,listCount,list);
+ const column=h('div',{class:'qe-column',role:'region','aria-label':'Question list'},rail('list','Questions'),h('div',{class:'qe-panel-head qe-panel-head-list'},h('span',{class:'qe-label',text:'Questions'}),fold('list','question list')),listHead,listCount,list);
  const pane=h('div',{class:'qe-pane',role:'region','aria-label':'Selected question'});
- dialog.append(header,h('div',{class:'qe-body'},side,column,pane));
+ const body=h('div',{class:'qe-body'},side,column,pane);
+ dialog.append(header,body);
+ function applyLayout(){
+  body.classList.toggle('qe-no-side',layout.side);body.classList.toggle('qe-no-list',layout.list);
+  panelsButton.setAttribute('aria-pressed',String(layout.side&&layout.list));
+  panelsButton.setAttribute('aria-label',layout.side&&layout.list?'Show lecture and question lists':'Hide lecture and question lists');
+  saveLayout(layout);
+ }
+ function toggleLayout(key){layout[key]=!layout[key];if(key==='preview'){saveLayout(layout);paintPane();return}applyLayout();(layout[key]?body.querySelector((key==='side'?'.qe-side':'.qe-column')+' .qe-rail'):body.querySelector((key==='side'?'.qe-side':'.qe-column')+' .qe-fold'))?.focus()}
+ applyLayout();
  document.body.append(dialog);
  dialog.showModal();
  dialog.addEventListener('cancel',event=>{event.preventDefault();attemptClose()});
@@ -82,6 +100,7 @@ export async function openQuestionEditor(target={}){
   if(!dialog.open)return;
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();event.stopPropagation();save();}
   else if(event.altKey&&(event.key==='ArrowDown'||event.key==='ArrowUp')){event.preventDefault();event.stopPropagation();step(event.key==='ArrowDown'?1:-1)}
+  else if(event.altKey&&['1','2','3'].includes(event.key)||event.altKey&&['Digit1','Digit2','Digit3'].includes(event.code)){event.preventDefault();event.stopPropagation();toggleLayout({1:'side',2:'list',3:'preview'}[event.code?.slice(-1)||event.key])}
  };
  window.addEventListener('keydown',keys,true);
  dialog.addEventListener('close',()=>{
@@ -240,7 +259,7 @@ export async function openQuestionEditor(target={}){
  function paintPane(){
   previewHost=null;
   const d=state.draft;
-  if(!d){pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:state.lecture?'Choose a question to edit, or add a new one.':'Choose a lecture to start.'}),h('p',{class:'qe-keys',text:'Ctrl/⌘ S saves · Alt ↑/↓ moves between questions'})));return}
+  if(!d){pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:state.lecture?'Choose a question to edit, or add a new one.':'Choose a lecture to start.'}),h('p',{class:'qe-keys',text:'Ctrl/⌘ S saves · Alt ↑/↓ moves between questions · Alt 1, 2, 3 fold the lectures, the question list and the preview'})));return}
   if(d.stub){
    const e=recordOf(state.selected);
    pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:'This question is hidden from students.'}),h('p',{class:'qe-stub',text:e?.preview||''}),h('button',{type:'button',class:'primary',onclick:()=>hide(false)},'Show it again')));return;
@@ -278,7 +297,8 @@ export async function openQuestionEditor(target={}){
   previewHost=h('div',{class:'qe-preview'});refreshPreview();
   const toggle=h('div',{class:'qe-view-toggle',role:'tablist'},
    h('button',{type:'button',role:'tab','aria-selected':String(!state.preview),class:state.preview?'':'is-on',onclick:()=>{state.preview=false;paintPane()}},'Edit'),
-   h('button',{type:'button',role:'tab','aria-selected':String(state.preview),class:state.preview?'is-on':'',onclick:()=>{state.preview=true;paintPane()}},icon(ICONS.eye),'Preview'));
+   h('button',{type:'button',role:'tab','aria-selected':String(state.preview),class:state.preview?'is-on':'',onclick:()=>{state.preview=true;paintPane()}},icon(ICONS.eye),'Preview'),
+   state.preview?null:h('button',{type:'button',class:'qe-preview-toggle','aria-pressed':String(!layout.preview),title:'Alt 3',onclick:()=>toggleLayout('preview')},layout.preview?'Show live preview':'Hide live preview'));
   const history=e?.history?.length>1||e&&!e.created?h('details',{class:'qe-history'},h('summary',{text:'Version history'}),
    h('ol',{},...(e.history||[]).map(v=>h('li',{},h('span',{text:'v'+v.rev+' · '+v.action+' · '+(v.by||'')+' · '+fmt(v.at)}),v.rev===e.rev?h('em',{text:'current'}):h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(v.rev)},'Restore'))),
     !e.created?h('li',{},h('span',{text:'Original question'}),h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(0)},'Restore original')):null)):null;
@@ -287,7 +307,7 @@ export async function openQuestionEditor(target={}){
    h('button',{type:'button',class:'qe-ghost',onclick:discard},'Discard changes'),
    e&&e.rev>=1&&(e.history||[]).length?h('button',{type:'button',class:'qe-ghost',onclick:undoLast,title:'Go back to the version before the last save'},icon(ICONS.undo),'Undo last save'):null,
    state.selected!=='__new__'?h('button',{type:'button',class:'qe-ghost qe-danger',onclick:()=>hide(!e?.hidden)},e?.hidden?'Show to students':'Hide from students'):null);
-  pane.replaceChildren(meta,toggle,state.preview?previewHost:h('div',{class:'qe-split'},editor,h('div',{class:'qe-side-preview'},h('p',{class:'qe-label',text:'Live preview'}),previewHost)),history,actions);
+  pane.replaceChildren(meta,toggle,state.preview?previewHost:layout.preview?editor:h('div',{class:'qe-split'},editor,h('div',{class:'qe-side-preview'},h('p',{class:'qe-label',text:'Live preview'}),previewHost)),history,actions);
  }
  function discard(){
   if(state.selected==='__new__'){state.selected=null;state.draft=null;state.dirty=false;paintList();paintPane();return}
