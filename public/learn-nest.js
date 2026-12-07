@@ -510,7 +510,7 @@
   // The nest's bite-sized counterpart, at the bottom of Videos and Questions.
   function bite(){
    const b=BITE[kind];if(!b)return '';
-   const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length}catch{return 0}})():0;
+   const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized',{includeAll:true})||[]).length}catch{return 0}})():0;
    const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
    const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
    return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';
@@ -823,7 +823,7 @@
    if(x.placeholder){mode='nest';nest=k;toLearn();return}
    if(x.parts){mode='nest';nest=k;toLearn();if(window.reviewCourseLoaded?.(x.course)===false)Promise.resolve(window.reviewEnsureCourses?.([x.course])).then(()=>{if(mode==='nest'&&lecture===x.id)render()},()=>{});return}
    if(k==='lectureq'){openLecture(id,()=>{mode='reader';readerNest='lectureq';learnTab='quiz';conceptBatch=null},'quiz');return}
-   const bite=k==='bquestions'&&(window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length>0;
+   const bite=k==='bquestions'&&(window.reviewLessonPracticeQuestions?.(x,'__bitesized',{includeAll:true})||[]).length>0;
    if(k==='booklet'||k==='anzhelika'||k==='pasttbl'||bite){
     const concept=k==='booklet'?'__booklet':k==='pasttbl'?'__pasttbl':bite?'__bitesized':'__instructor';
     openLecture(id,()=>{mode='reader';readerNest=k;learnTab='quiz';const l=lessonById(id);if(l&&typeof makeConceptBatch==='function')conceptBatch=makeConceptBatch(x,l,concept)},'quiz');

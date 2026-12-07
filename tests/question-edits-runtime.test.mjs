@@ -58,3 +58,15 @@ test('added questions join their topic or set, and saved order is followed',asyn
  assert.deepEqual(api.applyRaw(booklet).map(x=>x.id),['b1']);
  assert.equal(api.applySet(booklet,{id:'REN-P1'},'__all'),booklet,'unknown sets are left alone');
 });
+
+test('SAQ answers and images override only what the edit sets, and come back on reset',async()=>{
+ const media=[{src:'/api/control-center/student/question-image/'+'b'.repeat(64)+'.png',place:'explanation'}];
+ const data={edits:[{id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',rev:1,fields:{...fields,media}},{id:'REN-P1:q3',lectureId:'REN-P1',kind:'booklet',rev:1,fields:{type:'short',question:'Name it',options:[],answer:null,explanation:'Femoral',reasons:[],modelAnswer:'Femoral',saqExplanation:'',printedAnswer:'Femoral',sourceExplanation:'Femoral',media:[]}}],orders:[]};
+ const {bank,api}=await boot(data);
+ bank[0].printedAnswer='A';
+ api.sync();
+ assert.deepEqual(JSON.parse(JSON.stringify(bank[0].media)),media);assert.equal(bank[0].printedAnswer,'A');
+ assert.equal(bank[2].type,'short');assert.equal(bank[2].printedAnswer,'Femoral');assert.deepEqual(JSON.parse(JSON.stringify(bank[2].options)),[]);
+ api.accept({edits:[],orders:[]});
+ assert.equal(bank[0].media,undefined);assert.equal(bank[2].type,undefined);assert.equal(bank[2].printedAnswer,undefined);assert.equal(bank[2].question,'Original REN-P1:q3');
+});

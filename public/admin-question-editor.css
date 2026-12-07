@@ -65,8 +65,8 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-lecture.is-on b{color:var(--qe-accent)}
 .qe-badge{color:var(--qe-accent);font-size:.75rem;font-weight:600}
 .qe-list-head{display:grid;gap:10px;padding:10px 14px 12px;border-bottom:1px solid var(--qe-line)}
-.qe-tools{display:flex;gap:8px}
-.qe-tools select{flex:1;min-width:0}
+.qe-tools{display:flex;flex-wrap:wrap;gap:8px}
+.qe-tools select{flex:1 1 130px;min-width:0}
 .qe-tools select[hidden]{display:none}
 .qe-add{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 12px;border:1px solid var(--qe-accent);border-radius:10px;background:var(--qe-soft);color:inherit;font-weight:600;font-size:.85rem;white-space:nowrap}
 .qe-dialog .qe-add:hover{background:var(--qe-accent);color:var(--on-accent,#fff)}
@@ -190,6 +190,37 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-dialog .qe-close{padding:0}
 .qe-dialog .qe-close svg{width:18px;height:18px;max-width:none;flex:none}
 
+.qe-tag-saq{background:color-mix(in srgb,#8b5cf6 20%,transparent);color:#a78bfa}
+.qe-tag-img{background:color-mix(in srgb,#0ea5e9 18%,transparent);color:#38bdf8}
+/* New question type switch. */
+.qe-type-switch{display:inline-flex;width:max-content;max-width:100%;padding:3px;border:1px solid var(--qe-line);border-radius:10px;background:var(--qe-field)}
+.qe-dialog .qe-type-switch button{padding:6px 14px;border:0;border-radius:7px;background:transparent;color:var(--qe-muted);font-size:.86rem;font-weight:650}
+:root .qe-dialog .qe-type-switch button{background:transparent;color:var(--qe-muted)}
+:root .qe-dialog .qe-type-switch button.is-on{background:var(--qe-accent);color:var(--on-accent,#fff)}
+/* Images: three drop zones (above, below, explanation), each a list of thumbnails with a description and position. */
+.qe-images{gap:10px}
+.qe-image-group{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--qe-line);border-radius:12px;background:var(--qe-raise);transition:border-color .15s,background .15s}
+.qe-image-group.is-drop{border-color:var(--qe-accent);background:var(--qe-soft)}
+.qe-image-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qe-image-head b{font-size:.84rem;font-weight:650}
+.qe-image-head .qe-ghost{padding:5px 10px;font-size:.8rem}
+.qe-image-empty{margin:0;font-size:.78rem;color:var(--qe-muted)}
+.qe-image-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.qe-image{display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;padding:6px;border:1px solid var(--qe-line);border-radius:10px;background:var(--qe-bg)}
+.qe-image>a{grid-row:1/3}
+.qe-image-fields{display:contents}
+.qe-image-fields>input{grid-column:2/4;grid-row:1}
+.qe-image-fields>select{grid-column:2;grid-row:2}
+.qe-image-tools{grid-column:3;grid-row:2}
+.qe-image a{display:block}
+.qe-image img{display:block;width:96px;height:72px;object-fit:contain;border-radius:7px;background:#fff}
+.qe-image-fields .qe-input{padding:6px 9px;font-size:.82rem}
+.qe-image-tools{display:flex;gap:4px}
+.qe-dialog .qe-image-tools .qe-ghost{padding:6px;color:var(--qe-muted)}
+.qe-pv-media{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.qe-pv-feedback .qe-pv-media{margin:12px 0 0}
+.qe-pv-media img{display:block;max-width:100%;max-height:360px;width:auto;height:auto;border-radius:10px;border:1px solid var(--qe-line);background:#fff}
+.qe-pv-kind{display:inline-block;margin:0 0 10px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,#8b5cf6 20%,transparent);color:#a78bfa;font-size:.72rem;font-weight:700}
 /* Dark themes paint every button and field (html[data-theme] :is(...,button)); these win back the editor's own look. */
 :root .qe-dialog :is(.qe-lecture,.qe-row-main,.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle,.qe-ghost,.qe-courses button,.qe-sets button){background:transparent;box-shadow:none}
 :root .qe-dialog :is(.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle){color:var(--qe-muted)}

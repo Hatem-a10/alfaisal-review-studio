@@ -73,3 +73,33 @@ test('question fields are validated',()=>{
  assert.deepEqual(cleanFields({...fields,acceptedAnswers:[2]}).acceptedAnswers,[0,2]);
  assert.equal(cleanFields({...fields,reasons:undefined}).reasons.length,4);
 });
+
+const IMG='/api/control-center/student/question-image/'+'a'.repeat(64)+'.png';
+test('SAQs keep a model answer and fill the fields student pages read; images must be uploaded here',()=>{
+ const saq=cleanFields({type:'short',question:' Name the nerve. ',modelAnswer:'Femoral nerve',saqExplanation:'It supplies iliacus.',media:[{src:IMG,place:'below',alt:'Diagram'}]});
+ assert.equal(saq.type,'short');assert.equal(saq.question,'Name the nerve.');assert.deepEqual(saq.options,[]);assert.equal(saq.answer,null);
+ assert.equal(saq.printedAnswer,'Femoral nerve');assert.equal(saq.sourceExplanation,'Femoral nerve\n\nIt supplies iliacus.');assert.equal(saq.explanation,saq.sourceExplanation);
+ assert.deepEqual(saq.media,[{src:IMG,place:'below',alt:'Diagram'}]);
+ assert.throws(()=>cleanFields({type:'short',question:'Q',modelAnswer:'  '}),/model answer/);
+ assert.deepEqual(cleanFields(fields).media,[]);
+ for(const media of [[{src:'https://evil.test/x.png',place:'below'}],[{src:IMG,place:'side'}],Array(13).fill({src:IMG,place:'above'})])
+  assert.throws(()=>cleanFields({...fields,media}));
+});
+
+test('question images are checked, stored once by content and served only to signed-in users',async()=>{
+ const f=fixture(),store=new Map();
+ const BUCKET={async head(k){return store.has(k)?{}:null},async put(k,v){store.set(k,new Uint8Array(v))},async get(k){return store.has(k)?{body:store.get(k)}:null}};
+ const env={DB:f.db,BUCKET};
+ const png=new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]);
+ const upload=bytes=>{const form=new FormData();form.append('file',new Blob([bytes],{type:'image/png'}),'x.png');
+  return questionAdmin({request:new Request('https://studio.test/api/control-center/questions/image',{method:'POST',body:form}),env,user,row,role:'admin',section:'questions',action:'image',data:null,mutate:f.mutate})};
+ assert.equal((await upload(new Uint8Array([1,2,3,4,5,6,7,8,9]))).status,400);
+ const first=await (await upload(png)).json(),again=await (await upload(png)).json();
+ assert.match(first.src,/^\/api\/control-center\/student\/question-image\/[0-9a-f]{64}\.png$/);assert.equal(again.src,first.src);assert.equal(store.size,1);
+ assert.deepEqual(f.audits.at(-1)[0],'question.image');
+ assert.equal((await questionAdmin({request:new Request('https://studio.test/x',{method:'POST'}),env,user,row,role:'editor',section:'questions',action:'image',mutate:f.mutate})).status,403);
+ const read=u=>questionStudent({request:new Request('https://studio.test'+first.src),env,user:u,path:first.src});
+ assert.equal((await read(null)).status,401);
+ const served=await read(user);assert.equal(served.status,200);assert.equal(served.headers.get('content-type'),'image/png');
+ assert.equal((await questionStudent({request:new Request('https://studio.test/x'),env,user,path:'/api/control-center/student/question-image/../../secret'})).status,404);
+});

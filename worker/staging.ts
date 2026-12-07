@@ -33,7 +33,7 @@ async function controlHandlers(student:boolean,section:string){
   return [];
  }
  // Edited questions are read by every signed-in student at startup; only that handler is loaded for them.
- if(section==='question-edits')return [(await import('../lib/admin-questions.mjs')).questionStudent];
+ if(section==='question-edits'||section==='question-image')return [(await import('../lib/admin-questions.mjs')).questionStudent];
  const [academic,content,resource]=await Promise.all([
   import('../lib/admin-academics.mjs'),
   import('../lib/admin-content.mjs'),
