@@ -1,0 +1,98 @@
+# Per-PR preview link: each PR into cloudflare-staging gets its own Cloudflare Worker Preview
+# at https://pr-<number>-review-studio-staging-20261117.hatema2169.workers.dev, updated on every push
+# and deleted when the PR closes. Previews use the staging D1/R2 (synthetic data) and synthetic
+# sign-in, never Clerk, production, production secrets or student data.
+#
+# Needs a GitHub environment named "preview" (see docs/cloudflare/PREVIEWS.md). Until it has the
+# secrets, the job only prints a notice and passes, so it never blocks a PR.
+name: PR preview
+on:
+  pull_request:
+    branches: [cloudflare-staging]
+    types: [opened, synchronize, reopened, closed]
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    # Fork PRs never get Cloudflare credentials.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    timeout-minutes: 15
+    env:
+      NAME: pr-${{ github.event.pull_request.number }}
+      PR: ${{ github.event.pull_request.number }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PREVIEW_STAGING_SESSION_SECRET: ${{ secrets.PREVIEW_STAGING_SESSION_SECRET }}
+      PREVIEW_STAGING_ACCOUNTS: ${{ secrets.PREVIEW_STAGING_ACCOUNTS }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the preview environment is set up
+        id: ready
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$PREVIEW_STAGING_SESSION_SECRET" ] && [ -n "$PREVIEW_STAGING_ACCOUNTS" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::PR previews are not set up yet (docs/cloudflare/PREVIEWS.md). Skipping."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v7
+        if: steps.ready.outputs.ok == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+        if: steps.ready.outputs.ok == 'true'
+
+      - name: Delete the preview of a closed PR
+        if: steps.ready.outputs.ok == 'true' && github.event.action == 'closed'
+        run: npx --no-install wrangler preview delete --name "$NAME" --worker-name review-studio-staging-20261117 --skip-confirmation || echo "No preview to delete"
+
+      - name: Build staging and write the preview config
+        id: config
+        if: steps.ready.outputs.ok == 'true' && github.event.action != 'closed'
+        run: |
+          npm run build:staging
+          echo "url=$(node scripts/preview-cloudflare-staging.mjs config "$NAME")" >> "$GITHUB_OUTPUT"
+      - name: Deploy the preview
+        id: deploy
+        if: steps.ready.outputs.ok == 'true' && github.event.action != 'closed'
+        run: |
+          umask 077
+          node -e 'require("fs").writeFileSync(process.argv[1],JSON.stringify({REVIEW_STUDIO_STAGING_SESSION_SECRET:process.env.PREVIEW_STAGING_SESSION_SECRET,REVIEW_STUDIO_STAGING_ACCOUNTS:process.env.PREVIEW_STAGING_ACCOUNTS}))' "$RUNNER_TEMP/preview-secrets.json"
+          npx --no-install wrangler preview --config dist/server/wrangler.preview.json --name "$NAME" \
+            --tag "${GITHUB_SHA:0:7}" --message "PR #$PR at ${GITHUB_SHA:0:7}" \
+            --secrets-file "$RUNNER_TEMP/preview-secrets.json" --json > "$RUNNER_TEMP/preview.json"
+          rm -f "$RUNNER_TEMP/preview-secrets.json"
+          URL=$(node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");const j=JSON.parse(t.slice(t.indexOf("{")));console.log((j.preview?.urls||j.urls||[])[0]||"")' "$RUNNER_TEMP/preview.json" || true)
+          echo "url=${URL:-${{ steps.config.outputs.url }}}" >> "$GITHUB_OUTPUT"
+      - name: Wait for the preview to answer
+        if: steps.deploy.outcome == 'success'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in $(seq 1 12); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/staging/health?pr=$PR-$i" || true)
+            echo "attempt $i: health $CODE"; [ "$CODE" = "200" ] && exit 0; sleep 5
+          done
+          echo "::warning::The preview did not answer yet. It may still be starting."
+      - name: Comment the preview link
+        if: steps.deploy.outcome == 'success'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          BODY="$RUNNER_TEMP/comment.md"
+          {
+            echo '<!-- pr-preview -->'
+            echo "### Preview"
+            echo "$URL"
+            echo
+            echo "Built from \`${GITHUB_SHA:0:7}\`. Sign in with the synthetic preview account. It shares the staging database and files, which hold synthetic data only. Deleted when this PR closes."
+          } > "$BODY"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '[.[]|select(.body|startswith("<!-- pr-preview -->"))][0].id // empty')
+          if [ -n "$ID" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@"$BODY" >/dev/null
+          else gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$BODY" >/dev/null; fi
+          echo "Preview: $URL" >> "$GITHUB_STEP_SUMMARY"

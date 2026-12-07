@@ -51,7 +51,8 @@ jobs:
     concurrency:
       group: production-release-job
       cancel-in-progress: false
-    timeout-minutes: 30
+    # 30 for the release plus the 15-minute error watch at the end.
+    timeout-minutes: 50
     env:
       SHA: ${{ inputs.commit_sha }}
       ACCESS_MODE: ${{ inputs.access_mode }}
@@ -151,8 +152,10 @@ jobs:
           echo "Uploaded version: $VID"
 
       - name: Deploy new version
+        id: deployed
         if: ${{ inputs.deploy }}
         run: |
+          echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           # A freshly uploaded version can take a few seconds to become visible to the API.
           for i in $(seq 1 12); do
             if npx --no-install wrangler versions deploy "${{ steps.upload.outputs.version }}@100%" --name "$WORKER" \
@@ -207,3 +210,9 @@ jobs:
             echo "- Verification: ${{ steps.verify.outcome }}"
             echo "- Migrations: none"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Watch production errors for 15 minutes
+        # Last step, so a spike never triggers the automatic rollback above. It fails this run
+        # (GitHub notifies the owner) and the summary points to docs/cloudflare/ROLLBACK.md.
+        if: ${{ inputs.deploy && steps.verify.outcome == 'success' }}
+        run: node scripts/production-error-watch.mjs --since "${{ steps.deployed.outputs.at }}" --minutes 15

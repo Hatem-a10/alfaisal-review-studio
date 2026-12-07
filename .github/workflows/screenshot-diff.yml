@@ -1,0 +1,91 @@
+# Screenshots of the key pages (light, dark, phone) for every PR into cloudflare-staging,
+# compared with the latest cloudflare-staging baseline. Informational: a visual change never
+# fails this check, it is reported in the run summary, a PR comment and the "screenshots" artifact.
+# Runs on an isolated local Worker with synthetic accounts. No hosting credentials, no deploys.
+name: Screenshot diff
+on:
+  pull_request:
+    branches: [cloudflare-staging]
+  push:
+    branches: [cloudflare-staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+concurrency:
+  group: screenshot-diff-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build:staging
+      - name: Install pinned browser runner in disposable directory
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/review-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture key pages
+        env:
+          REVIEW_BROWSER_MODULE: ${{ runner.temp }}/review-browser/node_modules/playwright
+        run: node scripts/screenshot-pages.mjs capture "$RUNNER_TEMP/shots/current"
+
+      - name: Keep as the new baseline
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-baseline
+          path: ${{ runner.temp }}/shots/current
+          retention-days: 30
+
+      - name: Find the latest cloudflare-staging baseline
+        id: base
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screenshot-diff.yml/runs?branch=cloudflare-staging&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id // empty' || true)
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          [ -n "$RUN" ] && echo "Baseline from run $RUN" || echo "::notice::No baseline yet. One is saved after the next merge to cloudflare-staging."
+      - name: Download baseline
+        if: steps.base.outputs.run != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ steps.base.outputs.run }}" -R "$GITHUB_REPOSITORY" -n screenshots-baseline -D "$RUNNER_TEMP/shots/baseline"
+      - name: Compare with baseline
+        if: github.event_name == 'pull_request'
+        env:
+          REVIEW_BROWSER_MODULE: ${{ runner.temp }}/review-browser/node_modules/playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots/baseline"
+          node scripts/screenshot-pages.mjs diff "$RUNNER_TEMP/shots/baseline" "$RUNNER_TEMP/shots/current" "$RUNNER_TEMP/shots/diff"
+          cat "$RUNNER_TEMP/shots/diff/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload before, after and diff images
+        if: github.event_name == 'pull_request'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+      - name: Comment on the PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          BODY="$RUNNER_TEMP/comment.md"
+          { echo '<!-- screenshot-diff -->'; cat "$RUNNER_TEMP/shots/diff/report.md"; echo; echo "[Download screenshots]($ARTIFACT_URL) · commit ${GITHUB_SHA:0:7}"; } > "$BODY"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '[.[]|select(.body|startswith("<!-- screenshot-diff -->"))][0].id // empty')
+          if [ -n "$ID" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@"$BODY" >/dev/null
+          else gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$BODY" >/dev/null; fi
