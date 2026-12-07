@@ -54,11 +54,21 @@ function tissueOf(id){
 export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,modelLabel='heart'}={}){
  let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
- try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();onError?.('3D rendering was interrupted. Retry the model to continue. Your completed activity is saved.')})}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},setParts(){}}}
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},setParts(){}}}
  renderer.domElement.setAttribute('aria-label','Interactive '+modelLabel+'. Drag to rotate, pinch to zoom. Arrow keys rotate; plus and minus zoom; Enter selects the highlighted candidate.');renderer.domElement.tabIndex=0;
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=12;controls.enablePan=true;// Lighting (owner, 2026-12-05: models looked washed out): a soft studio environment for form and sheen, a warm key,
  // a cool fill and a rim light, with neutral tone mapping so colours keep their saturation.
- try{const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;pmrem.dispose()}catch{}
+ function environment(){try{scene.environment?.dispose();const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;pmrem.dispose()}catch{}}
+ environment();
+ // A lost WebGL context (GPU reset, GPU switch, sleep) leaves an empty stage. If it is lost while the model is still
+ // loading, the ready callback must not hide the error, or the page looks ready with nothing drawn (owner, 2026-12-07:
+ // the posterior wall model "disappeared"). When the browser restores the context, rebuild the lighting, draw again
+ // and report ready again so the page clears its error.
+ let lost=false,loaded=false;
+ const readyIds=()=>meshes.map(mesh=>mesh.userData.structure);
+ function ready(){try{onReady?.(readyIds())}catch(e){onError?.(e.message)}}
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(disposed)return;lost=true;onError?.('3D rendering was interrupted. Retry the model to continue. Your completed activity is saved.')});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{if(disposed)return;lost=false;environment();render();if(loaded)ready()});
  scene.add(new THREE.HemisphereLight(0xf4f1ea,0x1e2433,.9));const key=new THREE.DirectionalLight(0xfff4e6,2.4);key.position.set(3.5,6,5);scene.add(key);const fill=new THREE.DirectionalLight(0xbcd2ff,.8);fill.position.set(-5,1.5,2);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,1.3);rim.position.set(-2,4,-6);scene.add(rim);
  function render(){if(disposed||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(!disposed)renderer.render(scene,camera)})}
  let programmatic=false;controls.addEventListener('change',()=>{if(!programmatic)onViewChange?.('custom');render()});const resize=new ResizeObserver(()=>{const width=Math.max(1,stage.clientWidth),height=Math.max(1,stage.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();render()});resize.observe(stage);
@@ -155,9 +165,9 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
   else{
    const box=new THREE.Box3().setFromObject(model);
    model.position.sub(box.getCenter(new THREE.Vector3()));
-   scene.add(model);showAll();onReady?.(meshes.map(mesh=>mesh.userData.structure));render();
+   scene.add(model);showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }
  }catch(e){if(!signal?.aborted)onError?.(e.message);}
 
- return {select,setView,showAll,setOpacity,isolate,setQuiz,setParts,dispose(){disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.domElement.remove()}};
+ return {select,setView,showAll,setOpacity,isolate,setQuiz,setParts,dispose(){disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}};
 }
