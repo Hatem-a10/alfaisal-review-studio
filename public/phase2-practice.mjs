@@ -213,6 +213,8 @@ const practiceCards=[
  ['formulas','Formulas','grades',true],
  ['weak','Weak areas','weakness',true],
 ];
+// One-line descriptions under each Practice hub card title.
+const practiceBlurbs={mock:'Exam-style questions against the clock',original:'Past papers and TBLs from earlier batches',smart:'A mixed set built from what you most need to see again',sets:'Choose a lecture or topic and drill it',wrong:'Retry the questions you got wrong',previous:'Scores and review of past attempts'};
 const practiceTools=new Map(practiceCards.map(tool=>[tool[0],tool]));
 function toolAvailable(id){
  if(id==='weak')return (window.reviewAdmin===true||window.reviewAdminRole==='admin')&&storeOptions()?.adminWeakAreas===true;
@@ -229,7 +231,7 @@ function practiceStart(){
  const savedPaper=originalRun&&!originalRun.finishedAt&&availableOriginalRun();
  const savedMock=etExam&&!etExam.cancelled&&(!window.reviewArchivedStudyItem?.(etExam)||window.reviewCourseScope==='CVP');
  const cards=practiceCards.filter(([id])=>toolAvailable(id));
- const toolCard=([id,title,icon,extra])=>`<button type="button" class="practice-tool-card" data-practice-fresh="${id}" data-${extra?'p2':'et'}-tab="${id}"><span class="practice-card-icon" aria-hidden="true">${navGlyph(icon)}</span><strong>${title}</strong></button>`;
+ const toolCard=([id,title,icon,extra])=>`<button type="button" class="practice-tool-card" data-practice-fresh="${id}" data-${extra?'p2':'et'}-tab="${id}"><span class="practice-card-icon" aria-hidden="true">${navGlyph(icon)}</span><strong>${title}</strong>${practiceBlurbs[id]?`<small>${practiceBlurbs[id]}</small>`:''}</button>`;
  const advanced=cards.filter(([id])=>['formulas','weak'].includes(id));
  return `<div class="practice-start">
   ${studioPageHeading('Practice')}
