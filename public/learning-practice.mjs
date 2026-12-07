@@ -9,9 +9,10 @@ const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new M
 // opens from its slice; once the whole bank has loaded (Booklet page, mocks, Review), the bank is used instead.
 const slices=new Map(),sliceQuestions=new Map();
 window.reviewMolCoreQuestions=molCoreQuestions;
-const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions',__pasttbl:'Past TBL 2 questions'};
+const labels={__core:'Core check',__all:'Full lecture bank',__booklet:'Booklet',__instructor:'Anzhelika’s Questions',__pasttbl:'Past TBL 2 questions',__bitesized:'Bite-sized questions'};
 // Kinds whose questions come from source files rather than the lesson itself.
-const SOURCE_KINDS=['__booklet','__instructor','__pasttbl'];
+// Bite-sized questions are added by Admins in the question editor (question-edits.js); they need no download.
+const SOURCE_KINDS=['__booklet','__instructor','__pasttbl','__bitesized'];
 // Earlier batches' TBL papers live in the REN assessments bank, like Anzhelika's questions.
 const pastTblReady=()=>ORIGINAL_EXAMS.sets.some(set=>/^ren-\d+-tbl-/.test(set.id));
 const physiology=x=>x.course==='REN'&&/^REN-P[1-8]$/.test(x.id);
@@ -20,7 +21,7 @@ const instructorBank=()=>ORIGINAL_EXAMS.sets.some(set=>set.id===INSTRUCTOR);
 const sliceName=(x,kind)=>(kind==='__booklet'?'booklet|':'instructor|')+x.id;
 // Lecture slices exist for the private MOL/REN booklets and Anzhelika's questions; CVP's booklet is a public file.
 const sliced=(x,kind)=>!!x.id&&(kind==='__instructor'?physiology(x):['REN','MOL'].includes(x.course));
-const sourceKey=(x,kind)=>kind==='__pasttbl'?'assessments':sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
+const sourceKey=(x,kind)=>kind==='__bitesized'?'bitesized':kind==='__pasttbl'?'assessments':sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
 function fromSlice(x,kind){
  const name=sliceName(x,kind),rows=slices.get(name);if(!rows)return null;
  if(!sliceQuestions.has(name))sliceQuestions.set(name,rows.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
@@ -53,9 +54,11 @@ function sourcesFor(x,kind){
  }
  return [];
 }
-const sourceReady=(x,kind)=>kind==='__pasttbl'?pastTblReady():kind==='__booklet'?packs.has(x.course)||slices.has(sliceName(x,kind)):instructorBank()||slices.has(sliceName(x,kind));
-window.reviewLessonPracticeQuestions=(x,kind)=>SOURCE_KINDS.includes(kind)
- ?sourcesFor(x,kind).filter(ExamEngine.usable):undefined;
+const sourceReady=(x,kind)=>kind==='__bitesized'?true:kind==='__pasttbl'?pastTblReady():kind==='__booklet'?packs.has(x.course)||slices.has(sliceName(x,kind)):instructorBank()||slices.has(sliceName(x,kind));
+// Admin edits (question-edits.js) are applied to every set: edited text, hidden and added questions, set order.
+// The question editor passes {includeHidden:true} to list hidden questions too.
+window.reviewLessonPracticeQuestions=(x,kind,options)=>SOURCE_KINDS.includes(kind)
+ ?(window.reviewQuestionEdits?window.reviewQuestionEdits.applySet(sourcesFor(x,kind),x,kind,options):sourcesFor(x,kind)).filter(ExamEngine.usable):undefined;
 
 function loadSource(x,kind,quiet){
  const key=sourceKey(x,kind);
@@ -127,7 +130,8 @@ export function markup(x,l,s){
   next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});
   conceptBatch=b=next;
  }
- const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[])];
+ const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized')||[]).length||b.concept==='__bitesized';
+ const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);

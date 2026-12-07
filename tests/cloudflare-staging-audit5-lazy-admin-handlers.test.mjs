@@ -37,6 +37,10 @@ test('A5-043 lazy loading returns identical ordered Student and Admin handlers a
   assert.deepEqual(Array.from(content),[originals[modules[1]].contentAdmin]);
  }
  assert.deepEqual(loads,[modules[1],modules[1]]);
+ loads=[];const questionModule={questionAdmin:()=>7,questionStudent:()=>8};ctx.fakeImport=async p=>{loads.push(p);return p==='../lib/admin-questions.mjs'?questionModule:originals[p]};
+ assert.deepEqual(Array.from(await ctx.get(false,'questions')),[questionModule.questionAdmin]);
+ assert.deepEqual(Array.from(await ctx.get(true,'question-edits')),[questionModule.questionStudent]);
+ assert.deepEqual(loads,['../lib/admin-questions.mjs','../lib/admin-questions.mjs']);
  loads=[];for(const section of ['overview','students','roles','analytics','audit','site','unknown']){
   assert.deepEqual(Array.from(await ctx.get(false,section)),[]);
  }

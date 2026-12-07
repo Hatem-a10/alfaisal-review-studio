@@ -14,12 +14,18 @@ export function reviewedBookletLoader(course,{loadPack=bookletLoader(activeBookl
   return validateActiveBooklet(reviewed,activeBookletMeta[course]);
  };
 }
+// Admin question edits (question-edits.js) are applied to the checked pack, so the Booklet, mocks and lecture sets
+// all show the edited wording and keys. Hidden questions are left out. Without the edit layer the pack is unchanged.
+async function withAdminEdits(pack){
+ const edits=globalThis.reviewQuestionEdits;if(!edits||!Array.isArray(pack?.questions))return pack;
+ await edits.ready;return {...pack,questions:edits.applyRaw(pack.questions)};
+}
 const loaders={MOL:reviewedBookletLoader('MOL'),REN:reviewedBookletLoader('REN')},packs=new Map();
 export const hasBookletPack=course=>Object.hasOwn(loaders,course);
 // A failed load is forgotten, so the next request retries it.
 export function loadBookletPack(course){
  if(!loaders[course])return Promise.reject(Error('No booklet for '+course));
- if(!packs.has(course))packs.set(course,loaders[course]().catch(error=>{packs.delete(course);throw error}));
+ if(!packs.has(course))packs.set(course,loaders[course]().then(withAdminEdits).catch(error=>{packs.delete(course);throw error}));
  return packs.get(course);
 }
 
@@ -35,7 +41,7 @@ function sliceRequest(kind,course,lecture,check){
 }
 export function loadBookletSlice(course,lecture){
  if(!loaders[course])return Promise.reject(Error('No booklet for '+course));
- return sliceRequest('booklet',course,lecture,slice=>validateBookletSlice(slice,activeBookletMeta[course],{course,lecture}));
+ return sliceRequest('booklet',course,lecture,slice=>validateBookletSlice(slice,activeBookletMeta[course],{course,lecture})).then(withAdminEdits);
 }
 // Anzhelika's questions get the browser's usual completeness checks for their shape.
 export function validateInstructorSlice(slice,{lecture}={}){

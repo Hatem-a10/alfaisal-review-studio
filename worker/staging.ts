@@ -29,8 +29,11 @@ async function controlHandlers(student:boolean,section:string){
   if(section==='academics')return [(await import('../lib/admin-academics.mjs')).academicAdmin];
   if(section==='resources'||section==='storage')return [(await import('../lib/admin-resources.mjs')).resourceAdmin];
   if(section==='reports'||section==='announcements')return [(await import('../lib/admin-content.mjs')).contentAdmin];
+  if(section==='questions')return [(await import('../lib/admin-questions.mjs')).questionAdmin];
   return [];
  }
+ // Edited questions are read by every signed-in student at startup; only that handler is loaded for them.
+ if(section==='question-edits')return [(await import('../lib/admin-questions.mjs')).questionStudent];
  const [academic,content,resource]=await Promise.all([
   import('../lib/admin-academics.mjs'),
   import('../lib/admin-content.mjs'),
@@ -197,7 +200,7 @@ const stagingWorker = {
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
    const accountKey=auth.user?.id?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('review-studio:'+auth.user.id))),v=>v.toString(16).padStart(2,'0')).join(''):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(accountKey?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+accountKey+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(accountKey?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+accountKey+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;
