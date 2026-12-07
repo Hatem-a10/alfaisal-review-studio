@@ -5,7 +5,7 @@ const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'
 const apiRoot = '/api/control-center/';
 const tabs = {
  overview:'Overview', students:'Students', roles:'Roles & Permissions', academics:'Academic Management',coverage:'Course Coverage',
- resources:'Resource Library', reports:'Question Bank & Reports', announcements:'Announcements',
+ resources:'Resource Library', questions:'Question Editor', reports:'Question Bank & Reports', announcements:'Announcements',
  analytics:'Analytics', storage:'Storage & Backups', audit:'Security & Audit Logs', site:'Site Controls',
 };
 const classes = ['M1','M2','F1','F2'];
@@ -16,6 +16,7 @@ const sectionIcons={
  academics:'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z M8 2v4 M16 2v4 M3 10h18 M8 14h3 M8 17h6',
  coverage:'M3 4h18v16H3z M7 9l1 1 2-2 M7 15l1 1 2-2 M13 9h4 M13 15h4',
  resources:'M3 4h4v16H3z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z',
+ questions:'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
  reports:'M4 4h16v12H8l-4 4z M12 7v4 M12 13.5h.01',
  announcements:'M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14',
  analytics:'M3 20h18 M6 16v-5 M11 16V7 M16 16v-8 M21 16V4',
@@ -24,8 +25,8 @@ const sectionIcons={
  site:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4',
 };
 // Navigation groups: Overview, then people, content, insights and site settings.
-const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','reports','announcements'],['Insights','analytics','storage','audit'],['Site','site']];
-const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Opt-in study activity',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
+const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','questions','reports','announcements'],['Insights','analytics','storage','audit'],['Site','site']];
+const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',questions:'Edit, add and reorder questions',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Opt-in study activity',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',sectionIcons[section]||sectionIcons.overview);svg.append(path);return svg;
@@ -188,6 +189,18 @@ const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uplo
 let active;
 function confirmOwner(){
  return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('challenge',json(values)));
+}
+// Control Center request for other Admin tools (the question editor): an owner is asked for the Admin phrase
+// when the server requires it, then the request is sent again.
+export async function controlRequest(path,payload){
+ if(payload===undefined)return request(path);
+ try{return await request(path,json(payload));}
+ catch(error){
+  if(error.status!==428)throw error;
+  const verified=await confirmOwner();
+  if(!verified)throw Object.assign(new Error('Owner confirmation is needed to save.'),{status:428});
+  return request(path,json(payload));
+ }
 }
 export async function saveScheduleDefaultColors(colors){
  const options=json(colors);
@@ -798,7 +811,7 @@ export async function openAdminCenter(){
   catch(error){status.textContent=error.message;}
  }
  const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
-  academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),reports:v=>reports(v),announcements:v=>announcements(v),
+  academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
   analytics,storage,audit:v=>audit(0,v),site};
  async function load(section){
   selected=section;const version=++viewVersion;
@@ -815,6 +828,19 @@ export async function openAdminCenter(){
  for(const section of access.sections.filter(section=>!nav.has(section))){const element=button(tabs[section],()=>load(section));element.prepend(sectionIcon(section));nav.set(section,element);navigation.append(element);}
  await load('overview');
 
+ // Question Editor: opens the full-screen editor; this panel lists the latest changes.
+ async function questions(version){
+  const data=await request('questions/list');
+  if(version!==viewVersion)return;
+  const open=(target={})=>{dialog.close();import('/admin-question-editor.mjs?v=1').then(m=>m.openQuestionEditor(target)).catch(error=>{status.textContent=error.message})};
+  const start=button('Open question editor',()=>open(),'primary');
+  panel.append(node('p','Browse every lecture’s question sets, then edit wording, choices, the correct answer and explanations, add or hide questions and change their order. Students see saved changes the next time a set opens. Question IDs and choice positions stay the same, so saved answers keep their meaning.',{class:'acc-empty'}),actions(start));
+  const recent=(data.edits||[]).slice().sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,25);
+  panel.append(node('h4','Recent changes'),table(['Question','Set','Change','By','When',''],recent.map(edit=>[
+   edit.preview||edit.id,edit.lectureId+' · '+({lectureq:'Lecture questions',booklet:'Booklet',anzhelika:'Anzhelika',pasttbl:'Past TBL',bitesized:'Bite-sized'}[edit.kind]||edit.kind),
+   edit.history?.[0]?.action||'edit',edit.updatedBy||'—',formatDate(edit.updatedAt),
+   button('Open',()=>open({lectureId:edit.lectureId,kind:edit.kind,questionId:edit.id}))]),'No questions have been edited yet.'));
+ }
  // Content controls share the same confirmation and server-side challenge flow.
  async function reports(version, params=new URLSearchParams(), page=0){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));

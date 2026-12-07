@@ -32,6 +32,17 @@ Report Question is available in question views, including Examplify, with no ans
 
 Announcements can be drafted, previewed, scheduled, updated and archived. Delivery is filtered by the student's verified assignment and the publication window.
 
+### Question Editor
+
+Owners and Admins edit questions directly in the site. Open **Content → Question Editor** in the Control Center, the **Edit** tile beside a set on a lecture's Questions page (Booklet, Lecture questions, Anzhelika's, Past TBL, Bite-sized), or the **Edit** chip on a question in practice. Content Editors, Moderators and students see none of these, and the server rejects their requests.
+
+- Browse course → lecture → set, filter lecture questions by topic, and search the set or every lecture question in the course.
+- Edit the stem, choices, correct answer, extra accepted answers, per-choice explanations and the explanation, with a live preview. Ctrl/⌘ S saves; Alt ↑/↓ moves between questions.
+- Add questions (Bite-sized sets start empty and are filled this way), hide questions from students and show them again, and reorder a set or a lecture topic.
+- Every save keeps a version. **Undo last save**, **Version history → Restore** and **Restore original** go back; the last 25 versions are kept.
+
+Edits are an overlay in D1 `control_settings` (`qedit:<question id>` and `qorder:<set>` keys, no schema change) on top of the static question data, and survive deploys. Question IDs and choice positions never change: original choices can be reworded but not removed, so saved answers keep pointing at the same choice. Taken mock exams keep their own copy of each question. Signed-in students read the compact overlay from `/api/control-center/student/question-edits` (no history); `public/question-edits.js` applies it to the lesson bank, the MOL/REN booklet packs and the lecture sets. Writes are rate-limited and audited (`question.edit`, `question.create`, `question.hide`, `question.restore`, `question.revert`, `question.order`); owner writes need the Admin phrase like other owner writes. The CVP archive booklet and OSPE stations are not covered.
+
 ## Analytics and operational data
 
 Study counts are off by default and the server checks current consent on every refresh. The dashboard suppresses study totals for cohorts with fewer than five participating accounts. Operational counts and report categories are aggregate. Audit entries store role, operation, target reference and time, with a 90-day application retention window.

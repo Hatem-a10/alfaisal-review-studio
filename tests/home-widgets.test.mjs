@@ -73,7 +73,7 @@ test('lecture recordings from the batch channel are well-formed YouTube IDs on k
 });
 test('Anzhelika’s questions show only on REN physiology lectures and open her practice set',()=>{
  assert.match(nest,/const hasAnzhelika=x=>x\?\.course==='REN'&&\/\^REN-P\[1-8\]\$\/\.test\(x\.id\|\|''\);/);
- assert.match(nest,/const concept=k==='booklet'\?'__booklet':k==='pasttbl'\?'__pasttbl':'__instructor';/);
+ assert.match(nest,/const concept=k==='booklet'\?'__booklet':k==='pasttbl'\?'__pasttbl':bite\?'__bitesized':'__instructor';/);
  assert.match(nest,/cls\.toggle\('ln-booklet',view==='learning'&&mode==='reader'&&QUESTION_SETS\.includes\(readerNest\)\);/);
 });
 test('PowerPoint and Word files open in the document panel',()=>{

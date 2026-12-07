@@ -20,5 +20,5 @@ test('TBL Questions open the past TBL set and the nest is wired through learning
  const practice=readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8');
  assert.match(nest,/const PAST_TBL=new Set\(\['REN-TBL2'\]\);/);
  assert.match(nest,/k==='pasttbl'\?'__pasttbl'/);
- assert.match(practice,/const SOURCE_KINDS=\['__booklet','__instructor','__pasttbl'\];/);
+ assert.match(practice,/const SOURCE_KINDS=\['__booklet','__instructor','__pasttbl','__bitesized'\];/);
 });

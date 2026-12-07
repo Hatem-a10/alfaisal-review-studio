@@ -257,6 +257,11 @@
  const PAST_TBL=new Set(['REN-TBL2']);
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
  const QUESTION_SETS=['booklet','lectureq','anzhelika'];
+ // Owners and Admins get an Edit tile beside each question set, like the Review tile (question-edits.js opens the editor).
+ const EDIT_KIND={booklet:'booklet',lectureq:'lectureq',anzhelika:'anzhelika',pasttbl:'pasttbl',bquestions:'bitesized'};
+ const canEditQuestions=()=>window.reviewQuestionEdits?.canEdit?.()===true;
+ const editButton=(id,k,label)=>'<button type="button" class="ln-review-btn ln-edit-btn" data-ln-edit="'+esc(id)+'" data-ln-edit-kind="'+EDIT_KIND[k]+'" aria-label="Edit '+esc(label)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Edit</span></button>';
+ const withEdit=(html,id,k,label)=>{if(!EDIT_KIND[k]||!canEditQuestions())return html;const h=/--ln-h:(\d+)/.exec(html);return '<div class="ln-card-wrap"'+(h?' style="--ln-h:'+h[1]+'"':'')+'>'+html+editButton(id,k,label)+'</div>'};
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
  const hasAnzhelika=x=>x?.course==='REN'&&/^REN-P[1-8]$/.test(x.id||'');
  const questionSets=x=>isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x));
@@ -508,18 +513,18 @@
    const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length}catch{return 0}})():0;
    const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
    const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
-   return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'})+'</div>';
+   return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';
   }
   if(kind==='bvideos')return head+empty('Bite-sized videos for this lecture haven’t been added yet.');
   if(kind==='bquestions')return head+empty('Bite-sized questions for this lecture haven’t been added yet.');
   if(x.pending&&(kind==='questions'||kind==='summary'))return head+empty('The notes and questions for this lecture are still being prepared. Its slides and recordings are ready.');
   if(kind==='questions'&&x.parts){
    const sub={booklet:'Past-paper booklet questions for this part',lectureq:'Practice from this part’s teaching',anzhelika:'Dr Anzhelika’s practice questions for this part'};
-   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]})).join('')+'</div>').join('')+bite()+'</section>';
+   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>withEdit(card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]}),y.id,k,NESTS[k].title+' · '+y.code)).join('')+'</div>').join('')+bite()+'</section>';
   }
   if(kind==='questions'){
    const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':isTbl(x)?'Practice written for this TBL’s objectives':'The lecture’s own topic questions',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
-   return head+open+'<div class="ln-subjects">'+questionSets(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:x.placeholder?'ln-empty-nest':''})).join('')+'</div>'+bite()+'</section>';
+   return head+open+'<div class="ln-subjects">'+questionSets(x).map(k=>x.placeholder?card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:'ln-empty-nest'}):withEdit(card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]}),x.id,k,NESTS[k].title+' · '+x.code)).join('')+'</div>'+bite()+'</section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
   if(kind==='lectureq')return head+empty('Questions for this lecture haven’t been added yet.');
@@ -818,8 +823,9 @@
    if(x.placeholder){mode='nest';nest=k;toLearn();return}
    if(x.parts){mode='nest';nest=k;toLearn();if(window.reviewCourseLoaded?.(x.course)===false)Promise.resolve(window.reviewEnsureCourses?.([x.course])).then(()=>{if(mode==='nest'&&lecture===x.id)render()},()=>{});return}
    if(k==='lectureq'){openLecture(id,()=>{mode='reader';readerNest='lectureq';learnTab='quiz';conceptBatch=null},'quiz');return}
-   if(k==='booklet'||k==='anzhelika'||k==='pasttbl'){
-    const concept=k==='booklet'?'__booklet':k==='pasttbl'?'__pasttbl':'__instructor';
+   const bite=k==='bquestions'&&(window.reviewLessonPracticeQuestions?.(x,'__bitesized')||[]).length>0;
+   if(k==='booklet'||k==='anzhelika'||k==='pasttbl'||bite){
+    const concept=k==='booklet'?'__booklet':k==='pasttbl'?'__pasttbl':bite?'__bitesized':'__instructor';
     openLecture(id,()=>{mode='reader';readerNest=k;learnTab='quiz';const l=lessonById(id);if(l&&typeof makeConceptBatch==='function')conceptBatch=makeConceptBatch(x,l,concept)},'quiz');
    }else openLecture(id,()=>{mode='nest';nest=k});
    return;
