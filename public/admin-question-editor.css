@@ -18,14 +18,17 @@
 .qe-status[data-kind=ok]{color:#2f9e63}.qe-status[data-kind=warn]{color:#c98a16}.qe-status[data-kind=error]{color:#d14b4b}
 .qe-close{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--qe-line);border-radius:10px;background:transparent;color:var(--qe-muted)}
 .qe-dialog .qe-close:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
-.qe-body{--qe-side-w:250px;--qe-list-w:minmax(300px,370px);display:grid;grid-template-columns:var(--qe-side-w) var(--qe-list-w) minmax(0,1fr);min-height:0;transition:grid-template-columns .18s ease}
-/* Folding panels: a folded lecture or question list becomes a slim rail holding a tab like the app's side-panel tabs. */
-.qe-body.qe-no-side{--qe-side-w:52px}
-.qe-body.qe-no-list{--qe-list-w:52px}
-.qe-rail{display:none}
-.qe-no-side>.qe-side,.qe-no-list>.qe-column{align-items:center;padding:12px 0;overflow:hidden}
-.qe-no-side>.qe-side>:not(.qe-rail),.qe-no-list>.qe-column>:not(.qe-rail){display:none}
-.qe-dialog .qe-no-side>.qe-side>.qe-rail,.qe-dialog .qe-no-list>.qe-column>.qe-rail{display:flex;flex-direction:column;align-items:center;gap:10px;width:38px;max-height:100%;padding:16px 0 12px;border:1px solid var(--qe-line);border-radius:14px;background:var(--qe-bg);color:var(--qe-ink);font-weight:750;box-shadow:6px 0 22px -14px #000a;overflow:hidden;transition:border-color .15s,transform .15s}
+.qe-body{--qe-rails-w:0px;--qe-side-w:250px;--qe-list-w:minmax(300px,370px);display:grid;grid-template-columns:var(--qe-rails-w) var(--qe-side-w) var(--qe-list-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;transition:grid-template-columns .18s ease}
+.qe-rails{grid-column:1;grid-row:1}.qe-side{grid-column:2;grid-row:1}.qe-column{grid-column:3;grid-row:1}.qe-pane{grid-column:4;grid-row:1}
+/* Folding panels: a folded list leaves a tab in one slim column on the left, the tabs stacked like the app's side-panel tabs. */
+.qe-body:is(.qe-no-side,.qe-no-list){--qe-rails-w:50px}
+.qe-body.qe-no-side{--qe-side-w:0px}
+.qe-body.qe-no-list{--qe-list-w:0px}
+.qe-rails{display:none}
+.qe-body:is(.qe-no-side,.qe-no-list)>.qe-rails{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0;padding:12px 0;overflow:auto;border-right:1px solid var(--qe-line);background:var(--qe-raise)}
+.qe-no-side>.qe-side,.qe-no-list>.qe-column{display:none}
+.qe-body:not(.qe-no-side) .qe-rail[data-rail=side],.qe-body:not(.qe-no-list) .qe-rail[data-rail=list]{display:none}
+.qe-dialog .qe-rail{display:flex;flex-direction:column;align-items:center;gap:10px;width:38px;flex:none;padding:16px 0 12px;border:1px solid var(--qe-line);border-radius:14px;background:var(--qe-bg);color:var(--qe-ink);font-weight:750;box-shadow:6px 0 22px -14px #000a;overflow:hidden;transition:border-color .15s,transform .15s}
 .qe-dialog .qe-rail:hover{border-color:var(--qe-accent);transform:translateX(2px)}
 .qe-dialog .qe-rail .qe-icon{width:14px;height:14px;color:var(--qe-muted)}
 .qe-dialog .qe-rail:hover .qe-icon{color:var(--qe-accent)}
@@ -45,12 +48,8 @@
 .qe-courses button,.qe-sets button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--qe-line);border-radius:999px;background:transparent;color:inherit;font-size:.82rem;font-weight:600}
 .qe-courses button:hover,.qe-sets button:hover{border-color:var(--qe-accent)}
 .qe-courses button.is-on,.qe-sets button.is-on{border-color:var(--qe-accent);background:var(--qe-accent);color:var(--on-accent,#fff)}
-/* Edit / Preview: one segmented control. */
+/* Hide edit and Hide live preview toggles in the toolbar. */
 .qe-view-toggle{flex-wrap:nowrap;align-items:center;gap:8px}
-.qe-segment{display:inline-flex;padding:3px;border:1px solid var(--qe-line);border-radius:10px;background:var(--qe-field)}
-.qe-dialog .qe-segment button{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:0;border-radius:7px;background:transparent;color:var(--qe-muted);font-size:.85rem;font-weight:650}
-.qe-dialog .qe-segment button:hover{color:var(--qe-ink)}
-.qe-dialog .qe-segment button.is-on{background:var(--qe-accent);color:var(--on-accent,#fff)}
 .qe-dialog .qe-preview-toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--qe-line);border-radius:10px;background:transparent;color:var(--qe-muted);font-size:.82rem;font-weight:600;white-space:nowrap}
 .qe-dialog .qe-preview-toggle:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
 .qe-input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--qe-line);border-radius:10px;background:var(--qe-field);color:inherit;font:inherit;font-size:.92rem;transition:border-color .15s,box-shadow .15s}
@@ -109,7 +108,11 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-dirty[hidden]{display:none}
 .qe-split,.qe-solo{padding:20px var(--qe-pad) 4px}
 .qe-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.qe-solo>.qe-form,.qe-solo>.qe-preview{max-width:860px}
+/* With the form hidden the preview fills the pane edge to edge. */
+.qe-pane>.qe-solo-preview{flex:1;display:flex;flex-direction:column;padding:0}
+.qe-solo-preview>.qe-preview{flex:1;display:flex;flex-direction:column}
+.qe-dialog .qe-solo-preview .qe-preview-card{flex:1;width:100%;padding:24px var(--qe-pad) 28px;border:0;border-radius:0;background:transparent}
+.qe-dialog .qe-solo-preview .qe-preview-card h3{font-size:1.15rem}
 .qe-form{display:grid;gap:22px}
 .qe-field{display:grid;gap:8px}
 .qe-field>span,.qe-label{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--qe-muted);margin:0}
@@ -158,7 +161,6 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-preview-card img{max-width:100%;border-radius:8px;margin:6px 0}
 .qe-case{white-space:pre-wrap;font-size:.9rem}
 .qe-history{border:1px solid var(--qe-line);border-radius:12px;padding:10px 14px;background:var(--qe-raise)}
-.qe-solo>.qe-history{max-width:860px}
 .qe-history summary{cursor:pointer;font-weight:600;font-size:.88rem}
 .qe-history ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .qe-history li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.8rem}
@@ -172,9 +174,10 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 @media (max-width:640px){.qe-pane{--qe-pad:14px}}
 @media (max-width:900px){
  .qe-dialog{width:calc(100vw / var(--studio-zoom,1));height:calc(100dvh / var(--studio-zoom,1));border-radius:0}
- .qe-body,.qe-body.qe-no-side,.qe-body.qe-no-list{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);overflow:auto}
- .qe-no-side>.qe-side,.qe-no-list>.qe-column{padding:8px 12px;align-items:stretch}
- .qe-dialog .qe-no-side>.qe-side>.qe-rail,.qe-dialog .qe-no-list>.qe-column>.qe-rail{flex-direction:row;justify-content:space-between;width:100%;padding:8px 14px}
+ .qe-body,.qe-body.qe-no-side,.qe-body.qe-no-list{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);overflow:auto}
+ .qe-body>*{grid-column:1;grid-row:auto}
+ .qe-body:is(.qe-no-side,.qe-no-list)>.qe-rails{flex-direction:column;align-items:stretch;padding:8px 12px;gap:6px;border-right:0;border-bottom:1px solid var(--qe-line)}
+ .qe-dialog .qe-rail{flex-direction:row;justify-content:space-between;width:100%;padding:8px 14px}
  .qe-rail-text{writing-mode:horizontal-tb;transform:none}
  .qe-side,.qe-column{border-right:0;border-bottom:1px solid var(--qe-line)}
  .qe-lectures{max-height:28vh}
@@ -188,15 +191,15 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-dialog .qe-close svg{width:18px;height:18px;max-width:none;flex:none}
 
 /* Dark themes paint every button and field (html[data-theme] :is(...,button)); these win back the editor's own look. */
-:root .qe-dialog :is(.qe-lecture,.qe-row-main,.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle,.qe-ghost,.qe-courses button,.qe-sets button,.qe-segment button){background:transparent;box-shadow:none}
-:root .qe-dialog :is(.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle,.qe-segment button){color:var(--qe-muted)}
-:root .qe-dialog :is(.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle,.qe-segment button):hover{color:var(--qe-ink)}
+:root .qe-dialog :is(.qe-lecture,.qe-row-main,.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle,.qe-ghost,.qe-courses button,.qe-sets button){background:transparent;box-shadow:none}
+:root .qe-dialog :is(.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle){color:var(--qe-muted)}
+:root .qe-dialog :is(.qe-fold,.qe-head-toggle,.qe-close,.qe-preview-toggle):hover{color:var(--qe-ink)}
 :root .qe-dialog :is(.qe-lecture,.qe-row-main,.qe-ghost,.qe-courses button,.qe-sets button){color:inherit}
 :root .qe-dialog .qe-lecture:hover,:root .qe-dialog .qe-lecture.is-on{background:var(--qe-soft)}
 :root .qe-dialog .qe-lecture{border-color:transparent}
 :root .qe-dialog .qe-lecture.is-on{border-color:color-mix(in srgb,var(--qe-accent) 55%,transparent)}
 :root .qe-dialog .qe-row-main{border:0}
-:root .qe-dialog :is(.qe-courses,.qe-sets) button.is-on,:root .qe-dialog .qe-segment button.is-on{background:var(--qe-accent);color:var(--on-accent,#fff)}
+:root .qe-dialog :is(.qe-courses,.qe-sets) button.is-on{background:var(--qe-accent);color:var(--on-accent,#fff)}
 :root .qe-dialog .qe-head-toggle[aria-pressed=true]{background:var(--qe-soft);color:var(--qe-accent)}
 :root .qe-dialog .qe-add{background:var(--qe-soft);color:inherit;border-color:var(--qe-accent)}
 :root .qe-dialog .qe-add:hover{background:var(--qe-accent);color:var(--on-accent,#fff)}
