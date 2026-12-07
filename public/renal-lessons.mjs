@@ -14,6 +14,7 @@ import {renalLowerTractHistology} from './renal-lower-tract-histology.mjs';
 import {renalEmbryology} from './renal-embryology.mjs';
 import {renalSourceReview} from './renal-source-review.mjs';
 import {renalQuestionCoverage} from './renal-question-coverage.mjs';
+import {registerRenalMegaLessons,renalMegaLessonIds} from './renal-mega-lessons.mjs';
 
 // Authored study aids. Page and slide numbers refer to the private REN 123 source decks.
 const renalAnatomy = [
@@ -126,7 +127,7 @@ const bookletSource={
  unit:'page',url:'/api/site-assets/materials/ren123/past-paper-booklet.pdf',pages:[],
 };
 export function validateRenalLessons(entries=renalLessons){
- const expected=courses.REN.lectureCodes.filter(code=>![renalTbl1Id,renalTbl2Id].includes('REN-'+code)),seen=new Set();
+ const expected=courses.REN.lectureCodes.filter(code=>![renalTbl1Id,renalTbl2Id,...renalMegaLessonIds].includes('REN-'+code)),seen=new Set();
  for(const entry of entries){
   if(!entry?.code||!expected.includes(entry.code)||seen.has(entry.code))throw Error('Invalid or duplicate REN lesson code: '+String(entry?.code));
   seen.add(entry.code);
@@ -253,5 +254,7 @@ export function renalTeachingPack(entries=renalLessons) {
    if(fact){fact.teach=[fact.teach,...teaching].filter(Boolean).join(' ');fact.references=section.references;}
   }
  }
+ // Mega lessons copy the finished lectures, so they come last.
+ registerRenalMegaLessons(pack);
  return pack;
 }

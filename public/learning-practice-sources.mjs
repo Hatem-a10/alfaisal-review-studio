@@ -1,3 +1,4 @@
+import {renalMegaParts} from './renal-mega-parts.mjs';
 // Instructor activity labels identify the lecture or paired lecture. Paired
 // activities are split by the topic taught in each lecture, using stable IDs.
 const instructorParts = {
@@ -35,6 +36,8 @@ const renalBookletSections = [
 ];
 
 export function bookletMatchesLecture(question, lectureId) {
+ // A mega lesson's booklet set is every question of its source lectures.
+ if(Object.hasOwn(renalMegaParts,lectureId))return renalMegaParts[lectureId].some(id=>bookletMatchesLecture(question,id));
  if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
  const [course,code]=lectureId.split('-');
  if(course!=='MOL'&&course!=='REN')return false;

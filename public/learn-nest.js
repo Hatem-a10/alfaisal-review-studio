@@ -61,6 +61,7 @@
   if(all.every(visible))return {...g,group:all[0].group,parts:all,isGroup:true};
   return pending?{...g,group:all[0].group,parts:all,isGroup:true,pending:true,placeholder:true,hasSlides:true}:null;
  }
+ const megaPartItems=x=>(x?.megaParts||[]).map(id=>(DATA.items||[]).find(y=>y.id===id)).filter(Boolean);
  const groupOf=x=>{if(!x||x.isGroup)return x;const g=GROUPS.find(g=>g.parts.includes(x.id));return (g&&(groupItem(g)||groupItem(g,true)))||x};
  const itemById=id=>(DATA.items||[]).find(x=>x.id===id)||PLACEHOLDERS.find(x=>x.id===id)||(()=>{const g=GROUPS.find(g=>g.id===id);return g?groupItem(g)||groupItem(g,true)||undefined:undefined})();
  function courses(){
@@ -114,6 +115,8 @@
    if(!g.parts.every(id=>list.some(y=>y.id===id)))continue;const gi=groupItem(g);if(!gi)continue;
    list.splice(list.findIndex(y=>y.id===g.parts[0]),1,gi);for(const id of g.parts.slice(1))list.splice(list.findIndex(y=>y.id===id),1);
   }
+  // A subject's mega lesson leads its lectures (owner, 2026-12-07).
+  for(const list of groups.values())list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
@@ -319,6 +322,8 @@
  };
  function videosFor(x,raw){
   if(x?.parts)return x.parts.reduce((all,y)=>mergeVideos(all,videosFor(y)),[]);
+  // A mega lesson (all of a discipline's lectures in one) lists every source lecture's recordings, then its own links.
+  if(x?.megaParts)return mergeVideos(megaPartItems(x).reduce((all,y)=>mergeVideos(all,videosFor(y)),[]),linkedVideos(x,raw));
   const key=x?.id||raw?.id,listed=key&&RECORDINGS[key]?RECORDINGS[key].map(([id,title])=>({id,title,times:[]})):[];
   return mergeVideos(listed,linkedVideos(x,raw));
  }
@@ -337,8 +342,8 @@
   return [...found].map(([id,times])=>({id,times:[...times].sort((a,b)=>a-b)}));
  }
  function slidesFor(x,catalog){
-  if(x.parts){
-   const all=x.parts.map(y=>slidesFor(y,catalog)),seen=new Set(),uniq=list=>list.filter(r=>!seen.has(r.url.replace(/#.*$/,''))&&seen.add(r.url.replace(/#.*$/,'')));
+  if(x.parts||x.megaParts){
+   const all=(x.parts||megaPartItems(x)).map(y=>slidesFor(y,catalog)),seen=new Set(),uniq=list=>list.filter(r=>!seen.has(r.url.replace(/#.*$/,''))&&seen.add(r.url.replace(/#.*$/,'')));
    return {ready:all.every(v=>v.ready),slides:uniq(all.flatMap(v=>v.slides)),transcripts:uniq(all.flatMap(v=>v.transcripts))};
   }
   if(typeof libraryMaterials!=='function'||typeof libraryLookup!=='function'||typeof libraryDocuments!=='function')return {ready:true,slides:[],transcripts:[]};
