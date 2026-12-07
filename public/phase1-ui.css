@@ -83,6 +83,12 @@ dialog textarea{resize:vertical}
 .target-solver>label :is(input,select,textarea){width:100%;min-height:44px}
 .target-solver>[data-solve]{justify-self:start;min-width:120px}
 .target-solver>[data-result]{overflow-wrap:anywhere;color:var(--ink)}
+.target-solver>.target-scale-box{grid-column:1/-1;display:grid;align-content:start;gap:7px;min-width:0}
+.target-scale-note{margin:0;color:var(--muted,var(--ink));font-size:13px}
+.target-scale{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.target-scale li{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:999px;font-size:13px}
+.target-scale b{color:var(--ink)}
+.target-scale span{color:var(--muted,var(--ink));font-variant-numeric:tabular-nums}
 :is(.dialog-actions,.modal-actions){display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 /* Flexible layouts should shrink into tablets and split-screen widths. */
 :is(.grid,.threecol,.right-column,.learning-layout,.schedule-day-details,.readiness-grid,.document-grid,.atlas-grid,.et-filters,.stats,.checkpoint-metrics,.dashboard-grid){min-width:0}
@@ -117,7 +123,7 @@ dialog textarea{resize:vertical}
   .student-progress-row>label{min-height:44px}
   .student-wizard-progress :is(button,[data-step-indicator]){padding:5px 2px;font-size:11px}
   .target-solver{grid-template-columns:minmax(0,1fr)}
-  .target-solver>h2,.target-solver>[data-result]{grid-column:auto}
+  .target-solver>h2,.target-solver>[data-result],.target-solver>.target-scale-box{grid-column:auto}
   .target-solver>[data-solve]{width:100%}
   #timerBar{left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;max-width:calc(100vw - 16px);flex-wrap:wrap}
   #etExamDock{left:10px;right:10px;max-width:calc(100vw - 20px);bottom:max(10px,env(safe-area-inset-bottom))}

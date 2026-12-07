@@ -5,6 +5,16 @@ export const courses = {
  REN: { slug: 'renal', label: 'REN 123', lectureCodes: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','A12','A13','A14','A15','P1','P2','P3','P4','P5','P6','P7','P8','TBL1','TBL2','HISTO','EMBRYO'], unscheduled: true, assessmentPath: 'materials/ren123/interactive-assessments.json' },
 };
 
+// Letter grade boundaries from each course syllabus's "Grading Scale" table (Alfaisal College of Medicine scale),
+// as supplied by the owner on 2026-12-06: REN 123 Course Syllabus 2026-27 (block row) and MOL114 Syllabus 2026-27.
+// Each entry is the lowest course percentage for that letter. C is an "Administrative Pass" and F is below 65%,
+// so neither has a percentage target. Locked: students cannot edit these. CVP 112 is left out until its syllabus scale is supplied.
+const SYLLABUS_SCALE = Object.freeze([
+ Object.freeze({letter: 'A+', min: 90}), Object.freeze({letter: 'A', min: 85}), Object.freeze({letter: 'B+', min: 80}),
+ Object.freeze({letter: 'B', min: 75}), Object.freeze({letter: 'C+', min: 65}),
+]);
+export const gradeScales = Object.freeze({REN: SYLLABUS_SCALE, MOL: SYLLABUS_SCALE});
+
 export const lectureCourses = new Map(Object.entries(courses).flatMap(([course, config]) => {
  const codes = config.lectureCodes ?? config.lectureRanges.flatMap(([prefix, last]) =>
   Array.from({length:last}, (_, index) => prefix + (index + 1)));
