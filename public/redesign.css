@@ -919,3 +919,32 @@ html:root body:not(.xp-exam-active) .answer-option:has(input:disabled):not(.corr
 html:root body:not(.xp-exam-active) .answer-option.correct :is(.option-letter,.booklet-option-letter){background:#28a76d;color:#fff}
 html:root body:not(.xp-exam-active) .answer-option.incorrect :is(.option-letter,.booklet-option-letter){background:#d94a4a;color:#fff}
 @media(prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) .answer-option :is(.option-letter,.booklet-option-letter){transition:none}}
+
+/* Keep the question and its controls together on short screens. */
+html:root body:not(.xp-exam-active).qf-on #content .learning-heading{padding:10px 14px!important;gap:6px;display:flex;align-items:center;flex-wrap:wrap}
+html:root body:not(.xp-exam-active).qf-on #content .learning-heading>div:first-child{display:flex;align-items:center;gap:8px;flex:1 1 320px;min-width:0}
+html:root body:not(.xp-exam-active).qf-on #content .learning-heading h2{font-size:clamp(1rem,1.8vw,1.35rem)!important;line-height:1.24;margin:0;overflow-wrap:anywhere}
+html:root body:not(.xp-exam-active).qf-on #content .learning-heading :is(.reader-mastery,.coverage-summary,.learning-tabs){margin:0;padding:3px 0;line-height:1.35}
+html:root body:not(.xp-exam-active).qf-on #content .learning-heading .coverage-summary{flex:1 1 430px;border:0}
+html:root body:not(.xp-exam-active).qf-on #content .practice-library{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:8px 12px!important}
+html:root body:not(.xp-exam-active).qf-on #content .practice-library .section-head{display:none}
+html:root body:not(.xp-exam-active).qf-on #content .practice-library label{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;margin:0;font-size:14px}
+html:root body:not(.xp-exam-active).qf-on #content .practice-library select{flex:1;min-width:0;margin:0}
+html:root body:not(.xp-exam-active).qf-on #content .ln-crumbs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:0 0 6px}
+html:root body:not(.xp-exam-active).qf-on #content .ln-crumbs>*{flex-shrink:0}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card:not(:hover):not(:focus-visible){border:1px solid var(--rs-line,var(--line));background:var(--rs-surface,var(--panel));box-shadow:none}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card{padding:20px 14px;gap:12px}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-card-icon{width:56px;height:56px;border-radius:16px}
+@media(max-width:600px){
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-tool-card{padding:14px 8px;gap:8px}
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-card-icon{width:40px;height:40px;border-radius:12px;margin-bottom:0}
+ html:root body:not(.xp-exam-active) #content .practice-start .practice-card-icon svg{width:23px;height:23px}
+ html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding:18px!important;min-height:0;row-gap:8px}
+ html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .home-overline{margin-bottom:8px}
+ html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .home-spotlight-content button{margin-top:10px}
+ html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .ss-home.ss-hero-side .ss-heat{--cell:8px}
+ html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .ss-home.ss-hero-side{margin-top:0!important}
+ html:root body:not(.xp-exam-active).qf-on #content .practice-library .segmented{margin:0;width:100%;display:flex}
+ html:root body:not(.xp-exam-active).qf-on #content .practice-library .segmented button{flex:1;padding:8px 4px;font-size:14px}
+}
+html:root[data-deployment=staging] body:not(.xp-exam-active) #stagingNotice{position:static!important;margin:16px auto calc(100px + env(safe-area-inset-bottom));width:max-content}

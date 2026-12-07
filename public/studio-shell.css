@@ -384,6 +384,15 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(>
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{font-size:clamp(1.15rem,.45rem + .9vw + .7vh,1.8rem);line-height:1.35;margin-bottom:clamp(12px,2vh,22px)}
 html:root body:not(.xp-exam-active) .qf-paged .answer-options{gap:clamp(8px,1.2vh,12px)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .answer-option{padding:clamp(10px,2.2vh,22px) 20px;font-size:clamp(1rem,.55rem + .45vw + .45vh,1.35rem)}
+/* Mega lessons: the lesson card, then a drop-down with the lectures it combines (owner, 2026-12-07). */
+body:not(.xp-exam-active) .ln-mega{display:grid;gap:6px}
+body:not(.xp-exam-active) .ln-mega-toggle{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding:6px 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+body:not(.xp-exam-active) .ln-mega-toggle:hover,body:not(.xp-exam-active) .ln-mega-toggle:focus-visible{color:var(--text,inherit);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+body:not(.xp-exam-active) .ln-mega-arrow{display:inline-block;transition:transform .15s;transform:rotate(-90deg)}
+body:not(.xp-exam-active) .ln-mega.is-open .ln-mega-arrow{transform:none}
+body:not(.xp-exam-active) .ln-mega-parts{display:grid;gap:10px;margin-left:18px;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+body:not(.xp-exam-active) .ln-mega-parts[hidden]{display:none}
+@container ln (max-width:520px){body:not(.xp-exam-active) .ln-mega-parts{margin-left:6px;padding-left:8px;gap:8px}}
 /* Spaced review: a Review tile beside every subject and lecture card (spaced-review.mjs). */
 body:not(.xp-exam-active) .ln-card-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
 html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{display:grid;place-content:center;justify-items:center;gap:3px;width:108px;min-width:0;min-height:0;padding:10px 8px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rs-line,#e3e6eb));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:none;color:var(--rs-ink,inherit);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
