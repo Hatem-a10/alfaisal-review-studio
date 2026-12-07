@@ -524,3 +524,10 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-s
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-short .wk-ev-time {margin-top:0}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break {justify-content:center}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break .wk-ev-time {margin-top:0}
+/* Past sessions: fade with colour, not opacity, so text keeps WCAG AA contrast */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past {opacity:1;background:color-mix(in srgb,var(--ev) 7%,var(--tt-surface))!important;color:var(--tt-secondary)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past:hover {opacity:1}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past :is(.wk-ev-time,.wk-ev-doc,.wk-card-time small,.wk-card-kind) {opacity:1;color:var(--tt-muted)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card :is(.wk-card-time small,.wk-card-kind) {opacity:1;color:var(--tt-secondary)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev:not(.wk-ev-break) .wk-ev-time {opacity:1;color:var(--tt-secondary)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-agenda-now span,.wk-axis .wk-now span) {background:#c5221f}
