@@ -85,51 +85,22 @@ function campusEventTitle(event){
 }
 function campusLayout(events){const previous=campusLayout.snapshot,signature=events.map(e=>[e.date,e.start,e.end,e.id]);if(previous&&previous.signature.length===signature.length&&signature.every((value,i)=>value.every((v,j)=>Object.is(v,previous.signature[i][j])))){const reused=new Map();for(let i=0;i<events.length;i++)if(previous.geometry[i])reused.set(events[i],previous.geometry[i]);return reused}const result=new Map(),days=new Map();for(const e of events){if(!days.has(e.date))days.set(e.date,[]);days.get(e.date).push(e)}for(const rows of days.values()){const ordered=rows.slice().sort((a,b)=>a.start-b.start||a.end-b.end||String(a.id).localeCompare(String(b.id)));let group=[],ends=[],lastEnd=-1;const finish=()=>{const count=ends.length;for(const [e,lane] of group)result.set(e,{lane,count});group=[];ends=[]};for(const e of ordered){if(e.start>=lastEnd){finish();lastEnd=-1}let lane=ends.findIndex(end=>end<=e.start);if(lane<0)lane=ends.length;ends[lane]=e.end;lastEnd=Math.max(lastEnd,e.end);group.push([e,lane])}finish()}campusLayout.snapshot={signature,geometry:events.map(e=>result.get(e))};return result}
 function campusPersonalOverlap(e,layout){const p=layout.get(e);if(!p||p.count<2)return '';const width=100/p.count;return 'left:calc('+p.lane*width+'% + 3px);width:calc('+width+'% - 6px);'}
-function campusTimeBounds(events,shared,english){let min=480,max=shared?1200:english?1110:1020;for(const e of events){min=Math.min(min,Math.floor(e.start/60)*60);max=Math.max(max,Math.ceil(e.end/60)*60)}return {min,max}}
+function campusTimeBounds(events,shared,english){const timed=events.filter(e=>Number.isFinite(e.start)&&Number.isFinite(e.end)&&e.end>e.start);if(!timed.length)return {min:480,max:shared?1200:english?1110:1020};let min=1440,max=0;for(const e of timed){min=Math.min(min,Math.floor(e.start/60)*60);max=Math.max(max,Math.ceil(e.end/60)*60)}return {min,max}}
 
 function campusRange(a,b){const s=campusTime(a),e=campusTime(b),ps=s.slice(-2),pe=e.slice(-2);return ps===pe?s.slice(0,-3)+' – '+e:s+' – '+e}
-function campusClock(n){return campusTime(n).replace(/ (am|pm)$/,'')}
-function campusPeriod(n){return campusTime(n).slice(-2)}
+function campusHourLabel(n){const h=Math.floor(n/60),m=n%60;return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h>=12&&h<24?' PM':' AM')}
 function campusLecturerTag(e,title){const doctor=campusDoctor(e);return doctor&&!title.toLowerCase().includes(doctor.toLowerCase())?doctor:''}
 function campusPhase(e,clock){if(!clock||!clock.date)return '';if(e.date<clock.date)return 'past';if(e.date>clock.date)return '';return e.end<=clock.minute?'past':e.start<=clock.minute?'live':''}
-function campusDuration(n){const h=Math.floor(n/60),m=n%60;return (h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
-function campusNextUp(events,clock){
- if(!clock?.date)return '';
- const next=events.filter(e=>e.kind!=='break'&&(e.date>clock.date||e.date===clock.date&&e.end>clock.minute)).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start)[0];
- if(!next)return '';
- const label=campusEventTitle(next),lecturer=campusLecturerTag(next,label.title),live=next.date===clock.date&&next.start<=clock.minute;
- const days=Math.round((Date.parse(next.date+'T12:00:00Z')-Date.parse(clock.date+'T12:00:00Z'))/864e5);
- const when=live?'Happening now':next.date===clock.date?'in '+campusDuration(next.start-clock.minute):days===1?'Tomorrow':new Date(next.date+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'long'});
- const meta=[lecturer,next.room].filter(Boolean).map(esc).join(' · ');
- return `<button type="button" class="wk-next campus-${esc(next.kind)}${live?' is-live':''}" data-campus-event="${esc(next.id)}" data-campus-date="${esc(next.date)}"><span class="wk-next-eyebrow">${live?'<i aria-hidden="true"></i>':''}${live?'Happening now':'Up next · '+esc(when)}</span><span class="wk-next-main"><strong>${esc(label.title)}</strong>${meta?`<small>${meta}</small>`:''}</span><span class="wk-next-time"><b>${campusClock(next.start)}<span> ${campusPeriod(next.start)}</span></b><small>until ${campusTime(next.end)}</small></span></button>`;
-}
-function campusCard(e,clock){
- const label=campusEventTitle(e),lecturer=campusLecturerTag(e,label.title),phase=campusPhase(e,clock),len=e.end-e.start;
- const state=(phase==='past'?' is-past':'')+(phase==='live'?' is-live':'');
- if(e.kind==='break')return `<button type="button" class="wk-ev wk-ev-break campus-${esc(e.kind)}${state}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}" data-start="${e.start}" data-end="${e.end}" aria-label="${esc(label.title)}, ${campusRange(e.start,e.end)}"><span>${campusClock(e.start)}</span><strong>${esc(label.title.replace(/ and /i,' & '))}</strong><span>${campusDuration(len)}</span></button>`;
- return `<button type="button" class="wk-ev campus-${esc(e.kind)}${state}" style="--len:${len}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}" data-start="${e.start}" data-end="${e.end}" aria-label="${esc(label.title)}${lecturer?', '+esc(lecturer):''}, ${campusRange(e.start,e.end)}"><span class="wk-ev-time"><b>${campusClock(e.start)}</b> ${campusPeriod(e.start)}<span class="wk-ev-len">${campusDuration(len)}</span></span><strong class="wk-ev-title">${esc(label.title).replace(/(\w)-(\w)/g,'$1\u2011$2')}</strong>${lecturer?`<span class="wk-ev-doc">${esc(lecturer)}</span>`:''}<span class="wk-ev-kind"><i aria-hidden="true"></i>${esc(campusCategoryLabel(e.kind))}${e.room?' · '+esc(e.room):''}${phase==='live'?'<em>Now</em>':''}</span></button>`;
-}
-function campusDayList(list,date,clock){
- const isToday=date===clock.date;let nowPlaced=!isToday,out='',prevEnd=null;
- const nowRow=`<div class="wk-nowrow" aria-hidden="true"><span>Now ${campusTime(clock.minute)}</span></div>`;
- for(const e of list){
-  if(!nowPlaced&&e.start>clock.minute){out+=nowRow;nowPlaced=true}
-  else if(!nowPlaced&&e.end>clock.minute)nowPlaced=true;
-  if(prevEnd!==null&&e.start-prevEnd>=60&&e.kind!=='break')out+=`<div class="wk-gap" aria-hidden="true">${campusDuration(e.start-prevEnd)} free</div>`;
-  out+=campusCard(e,clock);prevEnd=Math.max(prevEnd??0,e.end);
- }
- if(!nowPlaced&&list.length)out+=nowRow;
- return out;
-}
+function campusNowMarkup(min,max,scale,clock,label=true){if(!clock||!Number.isFinite(clock.minute)||clock.minute<min||clock.minute>max)return '';const top=(clock.minute-min)*scale;return `<div class="wk-now" style="top:${top}px" aria-hidden="true">${label?`<span>${campusTime(clock.minute).replace(/ (am|pm)$/,'')}</span>`:''}<i></i></div>`}
 function campusBoard(start){
  const allDays=Array.from({length:5},(_,i)=>add(start,i));
  const mobile=matchMedia('(max-width:700px)').matches,compact=mobile&&!scheduleMobileWeek;
  const clock=typeof assessmentClock==='function'?assessmentClock():{date:typeof today==='function'?today():'',minute:NaN};
  const current=clock.date;
- const events=campusWeekEvents(start);
+ const events=campusWeekEvents(start),{min,max}=campusTimeBounds(events,scheduleShared,settings.englishEnabled!==false);
  const eventsByDate=new Map(),dueByDate=new Map();
  for(const e of events){
-  if(!(e.end>e.start))continue;
+  if(!(e.start<max&&e.end>min))continue;
   const date=e.date;
   if(!eventsByDate.has(date))eventsByDate.set(date,[]);
   eventsByDate.get(date).push(e);
@@ -138,21 +109,38 @@ function campusBoard(start){
  const activeEvents=eventsByDate.get(day)||[];
  const longDays=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
  const shortDays=['Sun','Mon','Tue','Wed','Thu'];
+ const dueDot=date=>{const n=dueByDate.get(date)||0;return n?`<span class="wk-due" title="${n} ${n===1?'review':'reviews'} due"><i></i>${n}</span>`:''};
  const dayLabel=(date,i)=>{const n=dueByDate.get(date)||0;return `${longDays[i]}, ${esc(fmt(date))}${date===current?', today':''}${n?', '+n+' reviews due':''}`};
- const nextUp=campusNextUp(events,clock);
  const picker=mobile?`<div class="schedule-mobile-picker">${compact?`<div class="schedule-day-pills wk-strip" role="group" aria-label="Select a day">${allDays.map((date,i)=>`<button type="button" class="${date===current?'wk-today':''}" data-day="${date}" aria-label="${dayLabel(date,i)}" aria-pressed="${date===day}"><span>${shortDays[i]}</span><b>${Number(date.slice(-2))}</b>${dueByDate.get(date)?'<i class="wk-strip-dot" aria-hidden="true"></i>':''}</button>`).join('')}</div>`:''}<button type="button" id="scheduleMobileView" aria-pressed="${scheduleMobileWeek}">${scheduleMobileWeek?'Day':'Week'}</button></div>`:'';
  if(compact){
   const sorted=activeEvents.slice().sort((a,b)=>a.start-b.start||a.end-b.end);
-  const agenda=sorted.length?campusDayList(sorted,day,clock):'';
-  return picker+nextUp+`<section class="schedule-mobile-agenda schedule-agenda-primary wk-agenda" aria-label="Assigned classes for the selected day"><div class="schedule-agenda-head"><h2>${longDays[allDays.indexOf(day)]||''} <span>${esc(fmt(day))}</span></h2><span>${sorted.filter(e=>e.kind!=='break').length} classes</span></div>${agenda||'<p class="schedule-empty">No sessions scheduled for this day.</p>'}</section>`;
+  const isToday=day===current;let nowPlaced=!isToday;
+  const nowRow=()=>`<div class="wk-agenda-now" aria-hidden="true"><span>Now · ${campusTime(clock.minute)}</span></div>`;
+  const agenda=sorted.map(e=>{
+   const label=campusEventTitle(e),lecturer=campusLecturerTag(e,label.title),phase=campusPhase(e,clock);
+   const meta=[campusCategoryLabel(e.kind),e.room].filter(Boolean).map(esc).join(' · ');
+   let lead='';if(!nowPlaced&&(e.start>clock.minute||phase==='live')){nowPlaced=true;if(phase!=='live')lead=nowRow()}
+   if(e.kind==='break')return lead+`<button type="button" class="campus-agenda-card wk-card wk-card-break campus-${esc(e.kind)}${phase==='past'?' is-past':''}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}"><span class="wk-card-time"><b>${campusTime(e.start)}</b></span><span class="wk-card-body"><strong>${esc(label.title)}</strong><small>${campusRange(e.start,e.end)}</small></span></button>`;
+   return lead+`<button type="button" class="campus-agenda-card wk-card campus-${esc(e.kind)}${phase==='past'?' is-past':''}${phase==='live'?' is-live':''}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}"><span class="wk-card-time"><b>${campusTime(e.start)}</b><small>${campusTime(e.end)}</small></span><span class="wk-card-body"><small class="wk-card-kind">${meta}${phase==='live'?'<em>Now</em>':''}</small><strong>${esc(label.title)}${lecturer?`<span class="wk-doc"> – ${esc(lecturer)}</span>`:''}</strong></span><span class="wk-card-arrow" aria-hidden="true">›</span></button>`;
+  }).join('')+(!nowPlaced&&sorted.length?nowRow():'');
+  return picker+`<section class="schedule-mobile-agenda schedule-agenda-primary wk-agenda" aria-label="Assigned classes for the selected day"><div class="schedule-agenda-head"><h2>${longDays[allDays.indexOf(day)]||''} <span>${esc(fmt(day))}</span></h2><span>${sorted.length} ${sorted.length===1?'session':'sessions'}</span></div>${agenda||'<p class="schedule-empty">No sessions scheduled for this day.</p>'}</section>`;
  }
- const columns=allDays.map((date,i)=>{
-  const list=(eventsByDate.get(date)||[]).slice().sort((a,b)=>a.start-b.start||a.end-b.end),classes=list.filter(e=>e.kind!=='break');
-  const n=dueByDate.get(date)||0,isNow=date===current,past=current&&date<current;
-  const span=classes.length?campusClock(classes[0].start)+' – '+campusTime(classes.at(-1).end):'Free day';
-  return `<section class="wk-col${isNow?' wk-today':''}${date===day?' wk-sel':''}${past?' wk-past':''}" aria-label="${dayLabel(date,i)}"><button type="button" class="wk-day" data-day="${date}" aria-pressed="${date===day}" aria-label="${dayLabel(date,i)}"><span class="wk-date">${Number(date.slice(-2))}</span><span class="wk-day-text"><span class="wk-dow">${isNow?'Today':shortDays[i]}</span><small title="${esc(span)}">${classes.length?classes.length+(classes.length===1?' class':' classes'):'Free'}</small></span>${n?`<span class="wk-due" title="${n} ${n===1?'review':'reviews'} due">${n}</span>`:''}</button><div class="wk-list">${list.length?campusDayList(list,date,clock):'<p class="wk-free">Nothing scheduled</p>'}</div></section>`;
+ const scale=1.4,height=(max-min)*scale,hours=Array.from({length:(max-min)/60+1},(_,i)=>min+i*60);
+ const layout=campusLayout(events);
+ const dayHead=allDays.map((date,i)=>{
+  const isNow=date===current;
+  return `<button type="button" class="wk-day${isNow?' wk-today':''}${date===day?' wk-sel':''}" data-day="${date}" aria-pressed="${date===day}" aria-label="${dayLabel(date,i)}"><span class="wk-dow">${shortDays[i]}</span><span class="wk-date">${Number(date.slice(-2))}</span>${dueDot(date)}</button>`;
  }).join('');
- return (mobile?picker+nextUp:nextUp+picker)+`<div class="schedule-scroll wk-scroll" role="region" aria-label="Weekly timetable, Riyadh time" tabindex="0"><div class="wk">${columns}</div></div>`;
+ const columns=allDays.map(date=>`<div class="wk-col${date===current?' wk-today':''}${date===day?' wk-sel':''}" style="height:${height}px">${(eventsByDate.get(date)||[]).map(e=>{
+  const label=campusEventTitle(e),top=(Math.max(e.start,min)-min)*scale;
+  const h=Math.max(1,(Math.min(e.end,max)-Math.max(e.start,min))*scale-3);
+  const lecturer=campusLecturerTag(e,label.title),time=campusRange(e.start,e.end),phase=campusPhase(e,clock);
+  const size=h<34?' wk-ev-tiny':h<56?' wk-ev-short':'';
+  const kind=e.kind==='break'?' wk-ev-break':'';
+  return `<button type="button" class="wk-ev campus-${esc(e.kind)}${kind}${size}${phase==='past'?' is-past':''}" style="top:${top}px;height:${h}px;${campusPersonalOverlap(e,layout)}" data-campus-event="${esc(e.id)}" data-campus-date="${esc(date)}" data-start="${e.start}" data-end="${e.end}" aria-label="${esc(label.title)}${lecturer?', '+esc(lecturer):''}, ${esc(fmt(date))}, ${time}" title="${esc(label.title+(lecturer?' – '+lecturer:'')+' · '+time)}"><strong class="wk-ev-title">${esc(label.title)}</strong>${lecturer&&!kind?`<span class="wk-ev-doc">${esc(lecturer)}</span>`:''}<span class="wk-ev-time">${time}</span>${h>=96&&e.room?`<span class="wk-ev-room">${esc(e.room)}</span>`:''}</button>`;
+ }).join('')}${date===current?campusNowMarkup(min,max,scale,clock,false):''}</div>`).join('');
+ const nowLabel=allDays.includes(current)?campusNowMarkup(min,max,scale,clock,true):'';
+ return picker+`<div class="schedule-scroll wk-scroll" role="region" aria-label="Weekly timetable, Riyadh time" tabindex="0"><div class="wk" data-min="${min}" data-max="${max}" data-scale="${scale}" style="--wk-height:${height}px;--wk-hour:${60*scale}px"><div class="wk-head"><div class="wk-zone" title="Arabia Standard Time (Riyadh)">AST</div>${dayHead}</div><div class="wk-body"><div class="wk-axis" style="height:${height}px">${hours.map(n=>`<span style="top:${(n-min)*scale}px">${campusHourLabel(n)}</span>`).join('')}${nowLabel}</div>${columns}</div></div></div>`;
 }
 function campusDailyDetails(){
  const reviews=DATA.items.filter(x=>dates(x).includes(day)&&!globalThis.reviewCourseClosed?.(x.course,day));
@@ -197,7 +185,7 @@ function openCampusEvent(id,date=day,shared=scheduleShared){
   ${event.custom?'<p class="section-sub">Change recurring English classes in Site Settings.</p>':''}`;
  if(!dialog.open)dialog.showModal();
 }
-const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();document.body.classList.toggle('schedule-expanded',view==='calendar'&&scheduleExpanded);if(view==='calendar'&&scheduleMobileWeek){const scroller=document.querySelector('.schedule-v2 .wk-scroll'),col=scroller?.querySelector('.wk-col.wk-sel');if(scroller&&col&&scroller.scrollWidth>scroller.clientWidth)scroller.scrollLeft=col.offsetLeft-12}if(view==='calendar'){const extras=$('#navExtras');if(extras&&!extras.querySelector?.('button.active'))extras.open=false}};
+const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();document.body.classList.toggle('schedule-expanded',view==='calendar'&&scheduleExpanded);if(view==='calendar'){const extras=$('#navExtras');if(extras&&!extras.querySelector?.('button.active'))extras.open=false}};
 function focusScheduleControl(selector){$(selector)?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -224,9 +212,9 @@ paintSyncSummary($('#syncState').textContent);render();
 
 matchMedia('(max-width:700px)').addEventListener('change',()=>{if(view==='calendar')render()});
 function campusTickNow(){
- if(view!=='calendar'||document.hidden||document.querySelector('dialog[open]')||document.activeElement?.closest?.('.schedule-v2 select,.schedule-v2 details'))return;
- const clock=typeof assessmentClock==='function'?assessmentClock():null;if(!clock)return;
- const key=clock.date+':'+clock.minute;if(campusTickNow.last===key)return;campusTickNow.last=key;
- const scroll=document.querySelector('.schedule-v2 .wk-scroll')?.scrollLeft,y=window.scrollY;render();const el=document.querySelector('.schedule-v2 .wk-scroll');if(el&&scroll)el.scrollLeft=scroll;window.scrollTo(0,y);
+ const board=document.querySelector('.schedule-v2 .wk');if(!board||typeof assessmentClock!=='function')return;
+ const clock=assessmentClock(),min=Number(board.dataset.min),max=Number(board.dataset.max),scale=Number(board.dataset.scale);
+ board.querySelectorAll('.wk-now').forEach(n=>{const out=clock.minute<min||clock.minute>max;n.hidden=out;if(out)return;n.style.top=(clock.minute-min)*scale+'px';const s=n.querySelector('span');if(s)s.textContent=campusTime(clock.minute).replace(/ (am|pm)$/,'')});
+ board.querySelectorAll('.wk-col.wk-today .wk-ev').forEach(el=>el.classList.toggle('is-past',Number(el.dataset.end)<=clock.minute));
 }
-setInterval(campusTickNow,60000);
+setInterval(campusTickNow,30000);
