@@ -505,8 +505,18 @@ export function mount(host){
   const viewport=viewer?.viewport;
   if(!viewport)return;
   selected=label.id;
-  viewport.panTo(new globalThis.OpenSeadragon.Point(label.x/slideInfo.width,label.y/slideInfo.width));
-  viewport.zoomTo(Math.max(viewport.getMinZoom(),Math.min(viewport.getMaxZoom(),slideInfo.width/label.zoom)));
+  const W=stage.clientWidth,H=stage.clientHeight;
+  // In a quiz the answer card covers part of the stage, so the structure is framed in the free area
+  // beside it (or above it on narrow screens) instead of the centre (owner, 2026-12-07).
+  let free={x:0,y:0,w:W,h:H};
+  if(quiz&&quizCard&&W&&H){
+   const card=quizCard.getBoundingClientRect(),box=stage.getBoundingClientRect();
+   free=quizCard.classList.contains('is-docked')?{x:0,y:0,w:W,h:Math.max(80,card.top-box.top)}:{x:0,y:0,w:Math.max(120,card.left-box.left),h:H};
+  }
+  const zoom=Math.max(viewport.getMinZoom(),Math.min(viewport.getMaxZoom(),slideInfo.width/label.zoom*Math.min(1,free.w/(W||1),free.h/(H||1))));
+  const perPixel=1/(zoom*(W||1)),target={x:free.x+free.w/2,y:free.y+free.h/2};
+  viewport.zoomTo(zoom,null,false);
+  viewport.panTo(new globalThis.OpenSeadragon.Point(label.x/slideInfo.width+(W/2-target.x)*perPixel,label.y/slideInfo.width+(H/2-target.y)*perPixel));
   refreshPins();
  }
  function renderStructures(){
@@ -529,20 +539,13 @@ export function mount(host){
   const done=quiz.index+(quiz.result?1:0);
   progress.textContent=quiz.index>=quiz.order.length?'Quiz finished.':`Structure ${quiz.index+1} of ${quiz.order.length} · ${quiz.correct} of ${done} right so far.`;
  }
+ // The card keeps a fixed corner so it never moves over the structure: bottom right, docked along the
+ // bottom on narrow stages, and centred for the final score.
  function placeQuizCard(){
-  if(!quizCard||!viewer||!slideInfo)return;
-  const label=quiz?.order[quiz.index],narrow=stage.clientWidth<560;
-  quizCard.classList.toggle('is-docked',narrow);
-  if(narrow){quizCard.style.left=quizCard.style.top='';return}
-  // The score card sits in the middle of the slide.
-  if(!label){quizCard.style.left=(stage.clientWidth-quizCard.offsetWidth)/2+'px';quizCard.style.top=(stage.clientHeight-quizCard.offsetHeight)/2+'px';return}
-  const pixel=viewer.viewport.pixelFromPoint(new globalThis.OpenSeadragon.Point(label.x/slideInfo.width,label.y/slideInfo.width),true);
-  const w=quizCard.offsetWidth,h=quizCard.offsetHeight,W=stage.clientWidth,H=stage.clientHeight,gap=28;
-  let left=pixel.x+gap;
-  if(left+w>W-8)left=pixel.x-gap-w;
-  left=Math.max(8,Math.min(W-w-8,left));
-  const top=Math.max(8,Math.min(H-h-8,pixel.y-h/2));
-  quizCard.style.left=left+'px';quizCard.style.top=top+'px';
+  if(!quizCard)return;
+  const finished=!quiz?.order[quiz.index];
+  quizCard.classList.toggle('is-docked',stage.clientWidth<560);
+  quizCard.classList.toggle('is-center',finished&&stage.clientWidth>=560);
  }
  function renderQuizCard(){
   if(!quiz)return;
@@ -572,13 +575,14 @@ export function mount(host){
     <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
   }
   updateQuizProgress();
-  requestAnimationFrame(()=>{placeQuizCard();quizCard?.querySelector('input,button.primary')?.focus({preventScroll:true})});
+  placeQuizCard();
+  requestAnimationFrame(()=>{quizCard?.querySelector('input,button.primary')?.focus({preventScroll:true})});
  }
  function askQuestion(){
   const label=quiz.order[quiz.index];
   quiz.result=null;quiz.answer='';
+  renderQuizCard();placeQuizCard();
   if(label)flyTo(label);else{selected=null;fitSlide?.();refreshPins()}
-  renderQuizCard();
  }
  function checkQuiz(reveal=false){
   const label=quiz?.order[quiz.index];
