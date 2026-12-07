@@ -295,6 +295,50 @@ export function stripEdgeInk(pixels,width,height){
  return pixels;
 }
 
+// Quiz answers: case, punctuation, a leading article and a trailing plural "s" are ignored, small typos
+// are forgiven, and either half of "A (B)" or "A / B" is accepted, as is the name without the bracket.
+const normalAnswer=text=>String(text||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'')
+ .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'').split(' ').map(word=>word.length>3?word.replace(/(es|s)$/,''):word).join(' ');
+export function answerCandidates(name){
+ const out=new Set([name]);
+ const plain=name.replace(/\s*\([^)]*\)\s*/g,' ').trim();
+ out.add(plain);
+ // "Interlobular (cortical radiate) vessel" also accepts "cortical radiate vessel".
+ out.add(name.replace(/\S+\s*\(([^)]+)\)/,'$1'));
+ for(const [,inner] of name.matchAll(/\(([^)]+)\)/g))if(!/^(several|many|one|two)$/i.test(inner.trim()))out.add(inner);
+ for(const text of [...out])if(text.includes('/'))for(const part of text.split('/'))out.add(part);
+ return [...out].map(normalAnswer).filter(Boolean);
+}
+function distance(a,b){
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const next=[i];
+  for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+  row=next;
+ }
+ return row[b.length];
+}
+// Returns 'exact', 'close' (a small typo) or false.
+export function checkAnswer(answer,name){
+ const given=normalAnswer(answer);
+ if(!given)return false;
+ let close=false;
+ for(const candidate of answerCandidates(name)){
+  if(given===candidate)return 'exact';
+  if(candidate.length>=5&&distance(given,candidate)<=Math.max(1,Math.floor(candidate.length/7)))close=true;
+ }
+ return close?'close':false;
+}
+export function quizOrder(labels,random=Math.random){
+ const order=[...labels];
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ return order;
+}
+// Displayed slide names leave out the accession code and scan number.
+export function displayName(slide){
+ return slide.specimen||String(slide.name||'').replace(/\s*·\s*Scan \d+$/i,'');
+}
+
 const isLabelScan=slide=>/-scan-1$/i.test(slide.id)||/\bScan\s+1\s*$/i.test(slide.name);
 export function microscopeCards(group){
  const specimens=new Map();
@@ -314,7 +358,7 @@ export function microscopeCards(group){
   const cover='<img data-cover="'+escape(first.sourceSlide||first.id)+'"'+(fallback?' data-fallback="'+escape(fallback)+'"':'')+' src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Slide label and specimen" decoding="async">';
   const detail=first.name.replace(/ · Scan \d+$/,'');
   const copy=`${cover}<span class="microscope-card-copy"><strong>${escape(title)}</strong>
-   <small>${[first.accession,detail].filter(Boolean).map(escape).join(' · ')}</small></span>`;
+   ${detail&&detail!==title?`<small>${escape(detail)}</small>`:''}</span>`;
   return `<article class="microscope-card">${primary
    ?`<button class="microscope-card-cover" type="button" data-slide="${escape(primary.id)}" aria-pressed="false">${copy}</button>`
    :`<div class="microscope-card-cover">${copy}<small class="microscope-card-copy">No tissue scan available</small></div>`}
@@ -433,10 +477,10 @@ export function mount(host){
  const labelTools=host.querySelector('.microscope-label-tools'),labelsButton=host.querySelector('[data-labels]'),quizButton=host.querySelector('[data-quiz]'),editorButton=host.querySelector('[data-editor]');
  const structures=host.querySelector('[data-structures]'),structureList=host.querySelector('[data-structure-list]'),labelNote=host.querySelector('[data-label-note]');
  const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
- let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=false,editing=false,pending=null,selected=null;
- const revealed=new Set();
+ let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
-  pins=[];slideInfo=null;selected=null;pending=null;revealed.clear();structures.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
+  pins=[];slideInfo=null;selected=null;pending=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
+  structures.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
  // Staff see the label editor. It only builds JSON in this browser; nothing is saved to the server.
  fetch('/api/control-center/access',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null)
   .then(access=>{if(access?.role&&!controller.signal.aborted)editorButton.hidden=false}).catch(()=>{});
@@ -445,12 +489,16 @@ export function mount(host){
   const visibleWidth=viewer.viewport.getBounds(true).width*slideInfo.width;
   for(const pin of pins){
    const {label,element}=pin,isSelected=selected===label.id;
-   element.hidden=!(showLabels||isSelected||editing)||(!isSelected&&visibleWidth>label.zoom*3.5);
+   // In a quiz only the structure being asked about is shown.
+   element.hidden=quiz?!isSelected:!(showLabels||isSelected||editing)||(!isSelected&&visibleWidth>label.zoom*3.5);
    element.classList.toggle('is-selected',isSelected);
-   const named=!quiz||revealed.has(label.id);
+   const named=!quiz||quiz.result;
    element.querySelector('.microscope-pin-name').textContent=named?label.name:'?';
-   element.setAttribute('aria-label',named?label.name:'Hidden structure. Select to reveal.');
+   element.classList.toggle('is-right',Boolean(quiz?.result&&quiz.result!=='wrong'));
+   element.classList.toggle('is-wrong',quiz?.result==='wrong');
+   element.setAttribute('aria-label',named?label.name:'Structure to name');
   }
+  placeQuizCard();
   for(const button of structureList.querySelectorAll('[data-label]'))button.setAttribute('aria-pressed',String(button.dataset.label===selected));
  }
  function flyTo(label){
@@ -468,10 +516,96 @@ export function mount(host){
   const reviewed=items.length&&items.every(label=>label.reviewed);
   labelNote.textContent=reviewed?'':'Draft labels, not yet checked by faculty. Compare with your lab guide.';
   labelNote.hidden=reviewed||!items.length;
-  structureList.innerHTML=quiz?'<p class="muted">Find each structure, then tap its “?” pin to check.</p>'
+  structureList.innerHTML=quiz?'<p class="muted" data-quiz-progress></p>'
    :items.map(label=>'<button type="button" data-label="'+escape(label.id)+'" aria-pressed="false">'+escape(label.name)+'</button>').join('');
   editorPanel.hidden=!editing;
+  updateQuizProgress();
   refreshPins();
+ }
+ // Quiz: the slide zooms to one structure at a time and a card beside it takes the typed answer.
+ function updateQuizProgress(){
+  const progress=structureList.querySelector('[data-quiz-progress]');
+  if(!progress||!quiz)return;
+  const done=quiz.index+(quiz.result?1:0);
+  progress.textContent=quiz.index>=quiz.order.length?'Quiz finished.':`Structure ${quiz.index+1} of ${quiz.order.length} · ${quiz.correct} of ${done} right so far.`;
+ }
+ function placeQuizCard(){
+  if(!quizCard||!viewer||!slideInfo)return;
+  const label=quiz?.order[quiz.index],narrow=stage.clientWidth<560;
+  quizCard.classList.toggle('is-docked',narrow);
+  if(narrow){quizCard.style.left=quizCard.style.top='';return}
+  // The score card sits in the middle of the slide.
+  if(!label){quizCard.style.left=(stage.clientWidth-quizCard.offsetWidth)/2+'px';quizCard.style.top=(stage.clientHeight-quizCard.offsetHeight)/2+'px';return}
+  const pixel=viewer.viewport.pixelFromPoint(new globalThis.OpenSeadragon.Point(label.x/slideInfo.width,label.y/slideInfo.width),true);
+  const w=quizCard.offsetWidth,h=quizCard.offsetHeight,W=stage.clientWidth,H=stage.clientHeight,gap=28;
+  let left=pixel.x+gap;
+  if(left+w>W-8)left=pixel.x-gap-w;
+  left=Math.max(8,Math.min(W-w-8,left));
+  const top=Math.max(8,Math.min(H-h-8,pixel.y-h/2));
+  quizCard.style.left=left+'px';quizCard.style.top=top+'px';
+ }
+ function renderQuizCard(){
+  if(!quiz)return;
+  if(!quizCard){
+   quizCard=document.createElement('form');quizCard.className='microscope-quiz-card';quizCard.noValidate=true;
+   quizCard.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();endQuiz()}});
+   quizCard.onsubmit=event=>{event.preventDefault();quiz?.result||quiz?.index>=quiz?.order.length?nextQuestion():checkQuiz()};
+   quizCard.onclick=event=>{
+    const action=event.target.closest('[data-quiz-action]')?.dataset.quizAction;
+    if(action==='reveal')checkQuiz(true);else if(action==='next')nextQuestion();else if(action==='again')startQuiz();else if(action==='exit')endQuiz();
+   };
+   stage.append(quizCard);
+  }
+  const label=quiz.order[quiz.index],total=quiz.order.length;
+  if(!label){
+   quizCard.innerHTML=`<p class="microscope-quiz-step">Quiz finished</p><p class="microscope-quiz-score"><strong>${quiz.correct} of ${total}</strong> named correctly.</p>
+    <div class="microscope-quiz-actions"><button type="submit" class="primary">Try again</button><button type="button" data-quiz-action="exit">Done</button></div>`;
+  }else if(!quiz.result){
+   quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
+    <label>What is this structure?<input data-quiz-answer autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer"></label>
+    <div class="microscope-quiz-actions"><button type="submit" class="primary">Check</button><button type="button" data-quiz-action="reveal">Show answer</button></div>`;
+  }else{
+   const right=quiz.result!=='wrong',last=quiz.index+1>=total;
+   quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
+    <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.answer?'Not quite.':'Answer')}</strong>
+    ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}It is <b>${escape(label.name)}</b>.</span>`}</p>
+    <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
+  }
+  updateQuizProgress();
+  requestAnimationFrame(()=>{placeQuizCard();quizCard?.querySelector('input,button.primary')?.focus({preventScroll:true})});
+ }
+ function askQuestion(){
+  const label=quiz.order[quiz.index];
+  quiz.result=null;quiz.answer='';
+  if(label)flyTo(label);else{selected=null;fitSlide?.();refreshPins()}
+  renderQuizCard();
+ }
+ function checkQuiz(reveal=false){
+  const label=quiz?.order[quiz.index];
+  if(!label||quiz.result)return;
+  const answer=reveal?'':quizCard.querySelector('[data-quiz-answer]')?.value.trim()||'';
+  if(!reveal&&!answer){quizCard.querySelector('[data-quiz-answer]')?.focus();return}
+  const result=reveal?false:checkAnswer(answer,label.name);
+  quiz.answer=answer;quiz.result=result||'wrong';
+  if(result)quiz.correct++;
+  refreshPins();renderQuizCard();
+ }
+ function nextQuestion(){
+  if(!quiz)return;
+  if(quiz.index>=quiz.order.length)return startQuiz();
+  quiz.index++;askQuestion();
+ }
+ function startQuiz(){
+  if(!slideInfo?.labels.length)return;
+  quiz={order:quizOrder(slideInfo.labels),index:0,correct:0,result:null,answer:''};
+  quizButton.setAttribute('aria-pressed','true');
+  renderStructures();askQuestion();
+ }
+ function endQuiz(){
+  quiz=null;selected=null;quizCard?.remove();quizCard=null;
+  quizButton.setAttribute('aria-pressed','false');
+  if(slideInfo)renderStructures();
+  fitSlide?.();
  }
  function addPin(create,label){
   const element=document.createElement('button');
@@ -480,7 +614,7 @@ export function mount(host){
   viewer.addOverlay({element,location:new create.Point(label.x/slideInfo.width,label.y/slideInfo.width),placement:create.Placement.CENTER,checkResize:false});
   new create.MouseTracker({element,clickHandler:event=>{
    event.preventDefaultAction=true;
-   if(quiz)revealed.add(label.id);
+   if(quiz){quizCard?.querySelector('input')?.focus();return}
    selected=label.id;refreshPins();
   }});
   pins.push({label,element});
@@ -569,9 +703,12 @@ export function mount(host){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);
     if(!slide||isLabelScan(slide))return;
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
-    if(matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
-    open(slide.specimen?[slide.specimen,slide.accession,slide.name.match(/Scan \d+$/)?.[0]].filter(Boolean).join(' · '):slide.name,()=>sharedSlide(slide),slide.id);
+    if(!event.auto&&matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
+    open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
+   // The viewer is never empty: the first slide in the library opens unless one is already open.
+   const first=list.querySelector('button[data-slide]');
+   if(first&&!generation)list.onclick({target:first,auto:true});
   }).catch(error=>{
    if(controller.signal.aborted)return;
    list.textContent=error.message+' ';
@@ -595,12 +732,7 @@ export function mount(host){
   if(label)flyTo(label);
  };
  labelsButton.onclick=()=>{showLabels=!showLabels;labelsButton.setAttribute('aria-pressed',String(showLabels));refreshPins()};
- quizButton.onclick=()=>{
-  quiz=!quiz;revealed.clear();selected=null;
-  quizButton.setAttribute('aria-pressed',String(quiz));
-  if(quiz){showLabels=true;labelsButton.setAttribute('aria-pressed','true')}
-  renderStructures();
- };
+ quizButton.onclick=()=>quiz?endQuiz():startQuiz();
  editorButton.onclick=()=>{
   editing=!editing;editorButton.setAttribute('aria-pressed',String(editing));
   if(!editing){editorForm.hidden=true;pending=null}
