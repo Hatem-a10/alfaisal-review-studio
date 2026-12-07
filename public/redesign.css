@@ -548,8 +548,9 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-right .microscope-pin-dot{background:#15803d;box-shadow:0 0 0 3px #fff,0 0 0 5px #15803d}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-wrong .microscope-pin-dot{background:#b91c1c;box-shadow:0 0 0 3px #fff,0 0 0 5px #b91c1c}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected:not(.is-right,.is-wrong) .microscope-pin-dot{animation:microscope-pulse 1.4s ease-out infinite}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card{position:absolute;z-index:5;width:min(19rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32);transition:left .2s ease,top .2s ease}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;top:auto!important;width:auto}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card{position:absolute;z-index:5;right:12px;bottom:12px;width:min(17.5rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32)}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;width:auto;padding:.6rem .7rem;gap:.4rem}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card.is-center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card p{margin:0}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-step{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card label{display:grid;gap:.4rem;font-weight:600}
