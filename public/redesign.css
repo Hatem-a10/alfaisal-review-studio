@@ -519,6 +519,14 @@ html:root body:not(.xp-exam-active) :is(.question-kind,.et-question-kind).questi
 
 html:root body:not(.xp-exam-active) .booklet-question-meta{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
 html:root body:not(.xp-exam-active) .booklet-question-meta p{flex:1 1 9rem;min-width:0;margin:0}
+html:root body:not(.xp-exam-active) .booklet-repeat{display:inline-block;margin-inline-start:.35em;padding:.05em .45em;border:1px solid currentColor;border-radius:999px;color:var(--muted);font-size:.82em;font-weight:700;white-space:nowrap}
+html:root body:not(.xp-exam-active) .booklet-versions>summary{display:inline-grid;place-items:center;min-width:44px;min-height:44px;list-style:none;cursor:pointer}
+html:root body:not(.xp-exam-active) .booklet-versions>summary::-webkit-details-marker{display:none}
+html:root body:not(.xp-exam-active) .booklet-versions[open]{flex:1 0 100%}
+html:root body:not(.xp-exam-active) .booklet-versions-content{display:grid;gap:8px;padding:10px;border:1px solid var(--rs-line);border-radius:8px}
+html:root body:not(.xp-exam-active) .booklet-versions-content ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none}
+html:root body:not(.xp-exam-active) .booklet-versions-content button{min-height:44px}
+html:root body:not(.xp-exam-active) .booklet-versions-content button[aria-pressed=true]{font-weight:700;border-color:var(--accent-border);background:var(--rs-accent-tint)}
 html:root body:not(.xp-exam-active) .booklet-question-meta .rs-report-trigger{margin:0 0 0 auto;white-space:nowrap;min-height:44px}
 html:root body:not(.xp-exam-active) .booklet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:14px 8px}
 html:root body:not(.xp-exam-active) .booklet-actions button{min-height:44px}

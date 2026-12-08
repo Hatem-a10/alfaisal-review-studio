@@ -1,3 +1,4 @@
+import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
 import {renalMegaParts} from './renal-mega-parts.mjs';
 // Instructor activity labels identify the lecture or paired lecture. Paired
 // activities are split by the topic taught in each lecture, using stable IDs.
@@ -78,4 +79,23 @@ export function sourcePracticeQuestion(question, lectureId, source) {
   explanation:decodeEntities(question.explanation||question.sourceExplanation||question.printedAnswer||''),
   reasons:question.options?.map((_,index)=>decodeEntities(question.reasons?.[index]||''))||[],
  };
+}
+
+// Keep existing draft choices on their original question IDs and with their original grading.
+export function lessonBookletRows(questions,course,saved={}){
+ if(course!=='REN')return questions;
+ return groupBookletRepeats({questions},course).questions.flatMap(group=>{
+  const versions=(group.bookletVersions||[group]).flatMap(q=>[q,...(q.bookletCopies||[])]);
+  if(versions.length<2)return [group];
+  const answered=versions.filter(q=>{
+   const selected=Object.hasOwn(saved,q.id)?saved[q.id]?.c:null;
+   return Number.isInteger(selected)&&selected>=0&&selected<q.options.length;
+  });
+  return (answered.length?answered:[versions[0]]).map(current=>({
+   ...current,
+   lessonBookletVersions:versions,
+   lessonBookletMainId:versions[0].id,
+   lessonBookletRepeatCount:bookletRepeatCount(group),
+  }));
+ });
 }
