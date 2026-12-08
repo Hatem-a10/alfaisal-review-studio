@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {createSliceService,bookletSlice} from '../lib/question-slices.mjs';
 import {validateBookletSlice} from '../public/active-booklet-core.mjs';
 import {validateInstructorSlice} from '../public/booklet-pack.mjs';
-import {bookletMatchesLecture} from '../public/learning-practice-sources.mjs';
+import {bookletMatchesLecture,lessonBookletRows} from '../public/learning-practice-sources.mjs';
 
 const meta={version:3,pages:294};
 // A synthetic Renal pack with exactly the 645 MCQs the real pack declares.
@@ -88,4 +88,23 @@ test('the browser opens lecture sets from slices and warms them near a set',()=>
  assert.match(nest,/reviewWarmLectureSources\?\.\(items\)/);
  assert.match(worker,/path==='api\/question-slice'&&request\.method==='GET'/);
  assert.match(worker,/if\(!request\.headers\.has\('oai-authenticated-user-id'\)\)return new Response\('Sign in required',\{status:401/);
+});
+
+test('lecture Booklet groups variants while preserving answered question IDs',()=>{
+ const main={id:'ren-booklet-p15-q42',type:'mcq',page:15,question:'Which synthetic option fits?',options:['First','Second'],answer:0};
+ const alternate={...main,id:'ren-booklet-p37-q5',page:37,options:['Third','Fourth'],answer:1,caseText:'An alternate case'};
+ const other={...main,id:'other',question:'Separate question'};
+ const source=[main,alternate,other],fresh=lessonBookletRows(source,'REN');
+ assert.deepEqual(fresh.map(q=>q.id),[main.id,other.id]);
+ assert.deepEqual(fresh[0].lessonBookletVersions,[main,alternate]);
+ assert.equal(fresh[0].lessonBookletRepeatCount,2);
+ const draft={ [alternate.id]:{c:1,o:[0,1]} };
+ const resumed=lessonBookletRows(source,'REN',draft);
+ assert.deepEqual(resumed.map(q=>q.id),[alternate.id,other.id]);
+ assert.equal(resumed[0].lessonBookletMainId,main.id);
+ assert.equal(resumed[0].answer,1);
+ assert.equal(resumed[0].caseText,'An alternate case');
+ assert.deepEqual(lessonBookletRows(source,'REN',{...draft,[main.id]:{c:0,o:[0,1]}}).map(q=>q.id),[main.id,alternate.id,other.id]);
+ assert.deepEqual(lessonBookletRows(source,'REN',{[alternate.id]:{c:9}}).map(q=>q.id),[main.id,other.id]);
+ assert.equal(lessonBookletRows(source,'MOL'),source);
 });
