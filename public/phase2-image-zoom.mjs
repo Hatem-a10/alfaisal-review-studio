@@ -5,26 +5,31 @@ export function comparisonIndex(length,primary,requested){
  return Number.isSafeInteger(requested)&&requested>=0&&requested<length&&requested!==primary?requested:(primary+1)%length;
 }
 function figurePane(viewport,report){
- let figure,width=0,height=0,scale=1,minimum=.02;
+ let figure,width=0,height=0,scale=1,minimum=.02,fitted=1;
  const pointers=new Map();
+ // The page body is CSS-zoomed; pointer coordinates are in window pixels, scroll offsets in layout pixels.
+ const ratio=()=>viewport.getBoundingClientRect().width/viewport.offsetWidth||1;
  function zoom(next,x=viewport.clientWidth/2,y=viewport.clientHeight/2){
   if(!width)return;
-  const old=scale,left=viewport.scrollLeft,top=viewport.scrollTop;
-  scale=Math.max(minimum,Math.min(6,next));
+  const old=scale,px=(viewport.scrollLeft+x-figure.offsetLeft)/old,py=(viewport.scrollTop+y-figure.offsetTop)/old;
+  scale=Math.max(minimum,Math.min(Math.max(6,fitted*4),next));
   figure.style.width=width*scale+'px';figure.style.height=height*scale+'px';
-  viewport.scrollTo((left+x)*scale/old-x,(top+y)*scale/old-y);
+  viewport.scrollTo(px*scale+figure.offsetLeft-x,py*scale+figure.offsetTop-y);
  }
+ // Scale the figure to fill the stage (enlarging small figures too), centred with a small margin.
  function fit(){
   if(!width||!viewport.clientWidth||!viewport.clientHeight)return;
-  minimum=Math.max(.02,Math.min(1,viewport.clientWidth/width,viewport.clientHeight/height));
-  zoom(minimum);viewport.scrollTo(0,0);
+  const gap=Math.min(32,viewport.clientWidth*.04);
+  fitted=Math.max(.02,Math.min((viewport.clientWidth-gap)/width,(viewport.clientHeight-gap)/height));
+  minimum=Math.min(fitted,1);scale=fitted;
+  figure.style.width=width*scale+'px';figure.style.height=height*scale+'px';viewport.scrollTo(0,0);
  }
  function clear(){pointers.clear();figure=null;width=height=0;viewport.replaceChildren();}
  function display(source){
   clear();if(!source)return;
   const clone=source.cloneNode(true);
   for(const attr of ['tabindex','role','style','id','srcset','sizes'])clone.removeAttribute(attr);
-  clone.style.cssText='display:block;max-width:none;max-height:none;margin:0';
+  clone.style.cssText='display:block;flex:none;max-width:none;max-height:none;margin:auto';
   viewport.replaceChildren(clone);figure=clone;scale=1;minimum=.02;
   const ready=()=>{
    if(figure!==clone)return;
@@ -48,8 +53,17 @@ function figurePane(viewport,report){
   const p=pointers.get(e.pointerId);if(!p)return;
   const was=pointers.size===2?distance():0;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(was>0){const [a,b]=pointers.values(),box=viewport.getBoundingClientRect();zoom(scale*distance()/was,(a.x+b.x)/2-box.left,(a.y+b.y)/2-box.top)}
-  else{viewport.scrollLeft-=e.clientX-p.x;viewport.scrollTop-=e.clientY-p.y}
+  if(was>0){const [a,b]=pointers.values(),box=viewport.getBoundingClientRect(),k=ratio();zoom(scale*distance()/was,((a.x+b.x)/2-box.left)/k,((a.y+b.y)/2-box.top)/k)}
+  else{const k=ratio();viewport.scrollLeft-=(e.clientX-p.x)/k;viewport.scrollTop-=(e.clientY-p.y)/k}
+ });
+ viewport.addEventListener('wheel',e=>{
+  if(!width)return;e.preventDefault();
+  const box=viewport.getBoundingClientRect(),k=ratio();
+  zoom(scale*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))/300),(e.clientX-box.left)/k,(e.clientY-box.top)/k);
+ },{passive:false});
+ viewport.addEventListener('dblclick',e=>{
+  const box=viewport.getBoundingClientRect(),k=ratio();
+  if(scale>fitted*1.05)fit();else zoom(fitted*2.5,(e.clientX-box.left)/k,(e.clientY-box.top)/k);
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(event,e=>pointers.delete(e.pointerId));
  viewport.addEventListener('keydown',e=>{
@@ -63,7 +77,7 @@ export function installImageZoom(){
  if(document.getElementById('phase2ImageZoom'))return;
  const dialog=document.createElement('dialog');
  dialog.id='phase2ImageZoom';dialog.setAttribute('aria-label','Question figure zoom and comparison');
- dialog.innerHTML='<div class="phase2-zoom-toolbar"><strong>Study figures</strong><button type="button" data-zoom="previous" aria-label="Previous figure">‹</button><button type="button" data-zoom="next" aria-label="Next figure">›</button><button type="button" data-zoom="compare" aria-pressed="false" hidden>Compare</button><button type="button" data-zoom="contrast" aria-pressed="false">Light background</button><button type="button" data-zoom="close" aria-label="Close figure">✕</button></div><div class="phase2-zoom-panes"><section class="phase2-zoom-pane"><div class="phase2-zoom-controls"><strong data-primary-label></strong><button type="button" data-pane="primary" data-zoom="out" aria-label="Zoom out first figure">−</button><button type="button" data-pane="primary" data-zoom="fit">Reset</button><button type="button" data-pane="primary" data-zoom="in" aria-label="Zoom in first figure">+</button></div><p data-primary-status role="status"></p><div class="phase2-zoom-viewport" data-primary tabindex="0" aria-label="Pan first figure; plus and minus zoom"></div></section><section class="phase2-zoom-pane" data-compare-pane hidden><div class="phase2-zoom-controls"><label>Compare with <select data-compare-select aria-label="Comparison figure"></select></label><button type="button" data-pane="secondary" data-zoom="out" aria-label="Zoom out comparison figure">−</button><button type="button" data-pane="secondary" data-zoom="fit">Reset</button><button type="button" data-pane="secondary" data-zoom="in" aria-label="Zoom in comparison figure">+</button></div><p data-secondary-status role="status"></p><div class="phase2-zoom-viewport" data-secondary tabindex="0" aria-label="Pan comparison figure; plus and minus zoom"></div></section></div>';
+ dialog.innerHTML='<div class="phase2-zoom-toolbar"><strong>Study figures</strong><button type="button" data-zoom="previous" aria-label="Previous figure">‹</button><button type="button" data-zoom="next" aria-label="Next figure">›</button><button type="button" data-zoom="compare" aria-pressed="false" hidden>Compare</button><button type="button" data-zoom="contrast" aria-pressed="false">Light background</button><button type="button" data-zoom="close" aria-label="Close figure">✕</button></div><div class="phase2-zoom-panes"><div class="phase2-zoom-pane"><div class="phase2-zoom-controls"><strong data-primary-label></strong><button type="button" data-pane="primary" data-zoom="out" aria-label="Zoom out first figure">−</button><button type="button" data-pane="primary" data-zoom="fit">Reset</button><button type="button" data-pane="primary" data-zoom="in" aria-label="Zoom in first figure">+</button></div><p data-primary-status role="status"></p><div class="phase2-zoom-viewport" data-primary tabindex="0" aria-label="Pan first figure; plus and minus zoom"></div></div><div class="phase2-zoom-pane" data-compare-pane hidden><div class="phase2-zoom-controls"><label>Compare with <select data-compare-select aria-label="Comparison figure"></select></label><button type="button" data-pane="secondary" data-zoom="out" aria-label="Zoom out comparison figure">−</button><button type="button" data-pane="secondary" data-zoom="fit">Reset</button><button type="button" data-pane="secondary" data-zoom="in" aria-label="Zoom in comparison figure">+</button></div><p data-secondary-status role="status"></p><div class="phase2-zoom-viewport" data-secondary tabindex="0" aria-label="Pan comparison figure; plus and minus zoom"></div></div></div>';
  document.body.append(dialog);
  const q=s=>dialog.querySelector(s),compare=q('[data-zoom=compare]'),contrast=q('[data-zoom=contrast]'),picker=q('[data-compare-select]'),other=q('[data-compare-pane]');
  const primary=figurePane(q('[data-primary]'),message=>q('[data-primary-status]').textContent=message);
@@ -95,6 +109,7 @@ export function installImageZoom(){
   dialog.showModal();display();q('[data-zoom=close]').focus({preventScroll:true});
  };
  dialog.addEventListener('click',e=>{
+  if(e.target===dialog){dialog.close();return}
   const button=e.target.closest('[data-zoom]'),action=button?.dataset.zoom;
   if(action==='close')dialog.close();
   if(action==='compare'){comparing=!comparing;comparison()}
