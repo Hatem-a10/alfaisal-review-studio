@@ -130,7 +130,7 @@
   const list=courses();if(list.length<2)return '';
   return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(c=>{
    const label=COURSE_NAMES[c]||c,code=window.reviewCourseConfig?.(c)?.label||c;
-   return '<button type="button" data-ln-course="'+esc(c)+'" aria-pressed="'+(c===active)+'" class="'+(c===active?'selected':'')+'" title="'+esc(code)+'">'+esc(label)+'</button>';
+   return '<button type="button" data-ln-course="'+esc(c)+'" aria-pressed="'+(c===active)+'" class="ln-pill'+(c===active?' selected':'')+'" title="'+esc(code)+'">'+esc(label)+'</button>';
   }).join('')+'</div>';
  }
  function subjectCard(c,s,map){
