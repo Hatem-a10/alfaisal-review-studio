@@ -446,7 +446,7 @@
  }
  function lectureStudyPages(x){
   return (x.parts||[x]).flatMap(item=>{
-   const lesson=lessonById(item.id),guide=guideFor(item.id),sections=guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[];
+   const lesson=lessonById(item.id),guide=guideFor(item.id),sections=(studyPageModule.withObjectiveFigures||((id,list)=>list))(item.id,guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[]);
    if(!sections.length)return [];
    return studyPageModule.lessonStudyPages(item.id,sections).map(page=>({...page,item,guide,sections,
     detail:[x.parts?item.code:'',page.indices.length>1?page.indices.map(i=>sections[i].title).join(' · '):''].filter(Boolean).join(' · ')}));
@@ -460,10 +460,11 @@
    const scope=pages.map(({item,guide})=>{
     if(seen.has(item.id)||!guide)return '';
     seen.add(item.id);
-    const links=studyPageModule.lessonObjectiveLinks[item.id]||{};
-    const objectives=(guide.objectives||[]).map(objective=>{
-     const covered=[links[objective]].flat().filter(Boolean);
-     const linked=pages.map((page,i)=>({page,i})).filter(({page})=>page.item===item&&page.indices.some(i=>covered.includes(page.sections[i].id)));
+    const links=studyPageModule.lessonObjectiveLinks[item.id]||{},mapped=studyPageModule.objectiveSections?.[item.id]||[];
+    const objectives=(guide.objectives||[]).map((objective,o)=>{
+     const covered=[links[objective],mapped[o]].flat().filter(Boolean);
+     const teaches=(page,i)=>covered.includes(page.sections[i].id)||(page.concepts?page.sections[i].concepts.slice(...page.concepts):page.sections[i].concepts||[]).some(concept=>concept.objective===objective);
+     const linked=pages.map((page,i)=>({page,i})).filter(({page})=>page.item===item&&page.indices.some(i=>teaches(page,i)));
      return '<li>'+esc(objective)+(linked.length?'<div>'+linked.map(({page,i})=>pageButton(i,page.title)).join('')+'</div>':'')+'</li>';
     }).join('');
     return '<section class="ln-study-scope">'+(x.parts?'<h3>'+esc(item.code+' · '+lectureTitle(item))+'</h3>':'')+
