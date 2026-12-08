@@ -1,6 +1,6 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, esc, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
 import {archiveViews,renalViews,workspaceRoute,isCvpStudyItem} from './course-workspace-core.mjs';
-import {courses} from './course-registry.mjs';
+import {courses,progressLectureCourses,validProgressDates} from './course-registry.mjs';
 import {renalTeachingPack} from './renal-lessons.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-lesson.mjs';
 
@@ -27,7 +27,9 @@ if(window.REVIEW_STUDIO_FRESH_ACCOUNTS){
 }
 window.reviewCourseConfig=id=>typeof id==='string'&&Object.hasOwn(courses,id)?courses[id]:undefined;
 window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(!enabled()?registryCourseEntries:context?.course==='CVP'?archiveCourseEntries:lessonCourseEntries).map(([id,c])=>[id,c.label])];
-window.reviewAllowsUnscheduledDates=id=>typeof id==='string'&&window.reviewCourseConfig(id.split('-')[0])?.unscheduled===true;
+window.reviewProgressLectureCourse=id=>progressLectureCourses.get(id);
+window.reviewAllowsUnscheduledDates=id=>progressLectureCourses.get(id)?.unscheduled===true;
+window.reviewValidProgressDates=(dates,id)=>validProgressDates(dates,window.reviewAllowsUnscheduledDates(id));
 window.reviewCvpArchived=enabled;
 window.reviewArchiveEnabled=archiveEnabled;
 window.reviewViewingArchive=()=>context?.course==='CVP';

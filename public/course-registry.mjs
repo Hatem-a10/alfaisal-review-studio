@@ -21,3 +21,17 @@ export const lectureCourses = new Map(Object.entries(courses).flatMap(([course, 
   Array.from({length:last}, (_, index) => prefix + (index + 1)));
  return codes.map(code => [course + '-' + code, config]);
 }));
+
+// Keep saved records from retired lesson pages eligible for sync.
+export const progressLectureCourses = new Map([
+ ...lectureCourses,
+ ['REN-HISTO', courses.REN],
+ ['REN-EMBRYO', courses.REN],
+]);
+
+export function validProgressDates(dates, unscheduled = false) {
+ return Array.isArray(dates) && (dates.length === 3 || (unscheduled && dates.length === 0)) &&
+  dates.every(value => (unscheduled && (value == null || value === '')) ||
+   (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value));
+}
