@@ -63,7 +63,11 @@
    }
    const value=await r.json();
    if(managed){
-    managedRole=value.role;admin.hidden=false;admin.style.removeProperty('display');unlocked=managedRole==='owner'&&value.unlocked===true;
+    managedRole=value.role;
+    const staff=['owner','admin','editor','moderator'].includes(managedRole);
+    admin.hidden=!staff;admin.style.display=staff?'':'none';
+    if(!staff)unlockForm.hidden=true;
+    unlocked=managedRole==='owner'&&value.unlocked===true;
     adminContent.hidden=true;
    } else {
     unlocked=value.admin===true;

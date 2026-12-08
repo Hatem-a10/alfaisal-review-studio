@@ -40,13 +40,13 @@ function activeAttempt(){
 }
 function resumeCard(){
  const saved=options();
- if(saved.dashboardContinueStudying!==true)return;
+ if(saved.dashboardContinueStudying!==true){content()?.querySelector('#studyNextResume')?.remove();return;}
  const entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
  const booklet=saved.studyNextBooklet;if(booklet)entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
  const lesson=saved.studyNextLesson;
  if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
  const slots=entries.filter(e=>e&&!(e.course==='CVP'&&window.reviewCvpArchived?.()));
- if(!slots.length)return;
+ if(!slots.length){content()?.querySelector('#studyNextResume')?.remove();return;}
  html('studyNextResume','<h2>Continue studying</h2><div class="study-next-resume">'+slots.map(e=>{
   const position=e.detail|| (e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):Number.isInteger(e.position)?'Question '+(e.position+1)+(e.total?' of '+e.total:''):e.answered+' of '+e.total+' answered');
   return `<button data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}"><strong>${esc(e.title)}</strong><span>${esc([label(e.course),position].filter(Boolean).join(' · '))}</span></button>`;
@@ -431,8 +431,9 @@ function dashboardResumeSetting(){
   frame.append(panel);
   input=panel.querySelector('input');
   input.addEventListener('change',()=>{
-   saveOption('dashboardContinueStudying',input.checked);
-   if(view==='dashboard')render();
+   try{saveOption('dashboardContinueStudying',input.checked)}
+   catch{input.checked=options().dashboardContinueStudying===true;toast('Could not save this Home setting.');return}
+   if(view==='dashboard')resumeCard();
   });
  }
  input.checked=options().dashboardContinueStudying===true;

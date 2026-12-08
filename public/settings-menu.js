@@ -12,11 +12,16 @@
   {id:'reading',label:'Reading',hint:'Text size, spacing and motion',icon:'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-5a2 2 0 0 0-2 2 M13 20a2 2 0 0 1 2-2h5V5'},
   {id:'study',label:'Profile & schedule',hint:'Group, lab and English classes',icon:'M4 6h16v14H4z M8 3v5 M16 3v5 M4 11h16'},
   {id:'sync',label:'Sync & storage',hint:'Cloud backup and downloads',icon:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z M12 12v6 M9.5 15.5 12 18l2.5-2.5'},
-  {id:'advanced',label:'Advanced',hint:'Repair tools and admin',icon:'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 5v4 M10 15v4'},
+  {id:'advanced',label:'Advanced',hint:'Repair tools',icon:'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 5v4 M10 15v4'},
+  {id:'admin',label:'Admin',hint:'Control Center',icon:'M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10z M9 12l2 2 4-4'},
  ];
  const ids=new Set(PANES.map(p=>p.id));
+ const canSeeAdmin=()=>window.reviewAdminRole==='owner'||window.reviewAdminRole==='admin'||
+  window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true;
+ const isAdminPanel=el=>el.matches('.admin-tools,[data-study-readiness]');
  // Where each panel belongs. Anything not listed lands in Advanced.
  const paneOf=el=>{
+  if(isAdminPanel(el))return canSeeAdmin()?'admin':'advanced';
   if(el.matches('.hub-appearance,.sm-theme')||el.querySelector('#dashboardContinueStudying'))return 'appearance';
   if(el.matches('.reading-settings'))return 'reading';
   if(el.matches('#studentGroupSettings,.sm-planning'))return 'study';
@@ -71,6 +76,10 @@
    const brk=frame.querySelector('.hub-appearance .hub-break-control');
    if(brk){planning.append(brk);if(!planning.isConnected)bodies.study.append(planning)}
    for(const el of [...frame.children]){if(shell.has(el)||el===dialog)continue;bodies[paneOf(el)].append(el)}
+   for(const el of [...bodies.admin.children,...bodies.advanced.children].filter(isAdminPanel)){
+    const pane=bodies[paneOf(el)];
+    if(el.parentElement!==pane)pane.append(el);
+   }
    // Plain names: the section already says Appearance, and Home is what the sidebar calls the dashboard.
    const accentTitle=bodies.appearance.querySelector('.hub-appearance>h3');if(accentTitle&&accentTitle.textContent!=='Accent colour')accentTitle.textContent='Accent colour';
    const homeTitle=bodies.appearance.querySelector('#dashboardContinueStudying')?.closest('section')?.querySelector('h2');if(homeTitle&&homeTitle.textContent!=='Home')homeTitle.textContent='Home';
@@ -80,9 +89,8 @@
     if(sorted.some((el,i)=>el!==items[i]))pane.append(...sorted);
    }
    for(const [id,pane] of Object.entries(bodies)){
-    // A pane with nothing visible (Advanced for most students) hides its tab.
     const empty=![...pane.children].some(el=>!el.matches('.sm-pane-title')&&!el.hidden);
-    tabs[id].hidden=empty&&id!=='appearance';
+    tabs[id].hidden=id==='admin'&&!canSeeAdmin()||empty&&id!=='appearance';
    }
    if(tabs[current]?.hidden)show('appearance',false);
   }finally{sorting=false}
@@ -107,6 +115,7 @@
   if(next){e.preventDefault();show(next.dataset.pane,true)}
  });
 
+ window.addEventListener('review-admin-role',sort);
  new MutationObserver(()=>queueMicrotask(sort)).observe(frame,{childList:true});
  // Panels appear and disappear as admin access or sync state changes.
  new MutationObserver(()=>{if(dialog.open)queueMicrotask(sort)}).observe(panes,{subtree:true,attributes:true,attributeFilter:['hidden']});

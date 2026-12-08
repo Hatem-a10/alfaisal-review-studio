@@ -125,7 +125,10 @@ html:root body:not(.xp-exam-active) #siteAdmin #offlineCourseManager>div{display
 html:root body:not(.xp-exam-active) #siteAdmin #offlineCourseManager>div>p{flex:1 1 100%;margin:0;font-size:.84rem;color:var(--rs-muted)}
 html:root body:not(.xp-exam-active) #siteAdmin #offlineCourseManager>div>button{min-height:34px;padding:0 12px;border-radius:8px;font-size:.84rem}
 
-/* Admin: a plain disclosure row at the end of Advanced. */
+/* Admin is last in the tab strip and anchored at the foot of the desktop list. */
+@media (min-width:681px){
+ html:root body:not(.xp-exam-active) #siteAdmin .sm-nav #smTab-admin{margin-top:auto}
+}
 html:root body:not(.xp-exam-active) #siteAdmin .sm-pane>section.admin-tools{padding:6px}
 html:root body:not(.xp-exam-active) #siteAdmin .sm-pane #toggleAdminSettings{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--rs-ink);box-shadow:none;font-size:.95rem;font-weight:700}
 html:root body:not(.xp-exam-active) #siteAdmin .sm-pane #toggleAdminSettings:hover{background:var(--rs-sunken)}
