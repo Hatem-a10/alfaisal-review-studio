@@ -73,16 +73,16 @@ function lessonBookletVersionMarkup(q,revealed){
  if(!q.lessonBookletVersions?.length)return '';
  const versions=q.lessonBookletVersions.filter(version=>version.id!==q.id);
  return `<details class="lesson-booklet-versions"><summary aria-label="Question versions, ${q.lessonBookletRepeatCount} appearances">×${q.lessonBookletRepeatCount}</summary>
-  <strong>${q.id===q.lessonBookletMainId?'Main version':'Saved version'}</strong>
+  <strong>${q.id===q.lessonBookletMainId?'Main':'Saved version'}</strong>
   ${versions.map(version=>{
    const index=q.lessonBookletVersions.indexOf(version),page=Number(version.page);
-   return `<details><summary>${index?'Alternative '+index:'Main'} · p. ${page}</summary>
+   return `<div class="lesson-booklet-version"><strong>${index?'Alternative '+index:'Main'} · p. ${page}</strong>
     <p>${esc(version.question)}</p>${version.caseText?`<p class="lesson-booklet-case">${esc(version.caseText)}</p>`:''}
     ${(version.figures||[]).map(f=>practiceSourceFigure(f,'Question figure')).join('')}
     ${version.image&&!version.figures?.some(f=>f.image===version.image)?practiceSourceFigure({image:version.image,alt:version.imageAlt},'Question figure'):''}
     <ol type="A">${version.options.map((option,i)=>`<li>${esc(option)}${revealed&&ExamEngine.isCorrect(version,i)?' <strong>· Correct</strong>':''}</li>`).join('')}</ol>
     <a href="/api/site-assets/materials/ren123/past-paper-booklet.pdf#page=${page}" target="_blank" rel="noopener">Source page ${page}</a>
-   </details>`;
+   </div>`;
   }).join('')}</details>`;
 }
 function conceptQuestionMarkup(q,i,batch){const choice=batch.answers[i],order=batch.orders[i];return `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="${batch.submitted?'review':'practice'}" id="concept-question-${i}"><div class="section-head"><span class="pill">${i+1} / ${batch.questions.length}</span></div><h3>${esc(q.question)}</h3>${lessonBookletVersionMarkup(q,batch.submitted)}${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}${(q.figures||[]).map(f=>practiceSourceFigure(f,'Question figure')).join('')}${q.image&&!q.figures?.some(f=>f.image===q.image)?`<img class="question-image" src="${esc(q.image)}" alt="${esc(q.imageAlt||'Question figure')}">`:''}<div class="answer-options">${order.map((idx,j)=>`<label class="answer-option ${batch.submitted?(ExamEngine.isCorrect(q,idx)?'correct':idx===choice?'incorrect':''):''}"><input type="radio" name="batchAnswer-${i}" data-batch-question="${i}" value="${idx}" ${choice===idx?'checked':''} ${batch.submitted?'disabled':''}><span class="option-letter">${String.fromCharCode(65+j)}</span><span>${esc(q.options[idx])}</span></label>`).join('')}</div>${q.kind?`<p class="question-kind question-kind-foot">${esc(q.kind)}</p>`:''}${batch.submitted?`<div class="answer-feedback ${ExamEngine.isCorrect(q,choice)?'success':'retry'}"><strong>${ExamEngine.isCorrect(q,choice)?'✓ Correct':choice===undefined?'Unanswered':'Review this answer'}</strong><p>${esc(q.explanation)}</p>${q.explanationFigure?guideFigure(q.explanationFigure,"Explanation diagram"):""}${(q.reviewFigures||[]).map(f=>practiceSourceFigure(f,"Explanation figure")).join("")}${q.reasons?.some(Boolean)?'<h4>Why each choice fits or fails</h4>'+order.map((idx,j)=>q.reasons[idx]?`<p><b>${String.fromCharCode(65+j)}. ${ExamEngine.isCorrect(q,idx)?'Correct. ':''}</b>${esc(q.reasons[idx])}</p>`:'').join(''):''}${q.sourceIssue?`<p class="notice">${esc(q.sourceIssue)}</p>`:''}</div>`:''}${batch.submitted?questionProvenance(q):''}</article>`}
