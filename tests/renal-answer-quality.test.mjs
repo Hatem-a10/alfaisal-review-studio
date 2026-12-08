@@ -9,9 +9,9 @@ test('every current Renal practice check has a unique ID, checked answer, and fo
  const pack=renalTeachingPack();
  assert.equal(renalLessons.length,23);
  assert.equal(renalPhysiology.length,4);
- // 434 lecture and TBL checks, plus the histology (A9) and embryology (A14) closing topics' 12 checks.
- assert.equal(pack.questions.length,446);
- assert.equal(new Set(pack.questions.map(question=>question.id)).size,446);
+ // 438 lecture and TBL checks, plus the histology (A9) and embryology (A14) closing topics' 12 checks.
+ assert.equal(pack.questions.length,450);
+ assert.equal(new Set(pack.questions.map(question=>question.id)).size,450);
  for(const q of pack.questions){
   assert.equal(q.options.length,4,q.id);
   assert.equal(q.reasons.length,q.options.length,q.id);

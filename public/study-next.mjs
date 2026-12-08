@@ -372,7 +372,7 @@ async function readinessPreview(){
   const lessons=DATA.items.filter(item=>item.course===course),ids=new Set(lessons.map(l=>l.id));
   const labs=data[2]?.modules?.filter(m=>m.course===course)||[];
   if(course==='REN'&&loaded[0].status==='fulfilled'){
-   const module=await import('./renal-labs.mjs');labs.push(...module.renalLabs(TEACHING.guides,LEARNING.questions).modules);
+   const {renalLabs}=await import('./renal-labs.mjs');labs.push(...renalLabs(TEACHING.guides,LEARNING.questions).modules);
   }
   const stations=data[3]?.stations||[];
   const questions=data[4]?.questions||[],figures=[
