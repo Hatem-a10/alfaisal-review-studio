@@ -1,8 +1,9 @@
 import {duplicateGroups} from './phase2-question-quality.mjs';
+import {renalBookletVariants} from './renal-booklet-variants.mjs';
 
 const tidy=value=>typeof value==='string'?value.normalize('NFKC').replace(/\s+/g,' ').trim():'';
 const choice=value=>tidy(value).toLowerCase();
-const groupedPacks=new WeakMap();
+const groupedPacks=new WeakMap(),renalPacks=new WeakMap();
 const questionType=q=>q.type==='short'?(q.id.startsWith('cvp19-ospe-')?'ospe':'saq'):q.type;
 
 function comparison(q){
@@ -35,8 +36,9 @@ function occurrences(questions){
 }
 
 // Booklet presentation only. The source pack remains intact for mocks, lecture sets and context.
-export function groupBookletRepeats(pack){
- if(groupedPacks.has(pack))return groupedPacks.get(pack);
+export function groupBookletRepeats(pack,course){
+ const cache=course==='REN'?renalPacks:groupedPacks;
+ if(cache.has(pack))return cache.get(pack);
  const buckets=new Map(),replacements=new Map();
  for(const question of pack.questions){
   const key=comparison(question);
@@ -58,16 +60,38 @@ export function groupBookletRepeats(pack){
    for(const copy of copies)replacements.set(copy.id,null);
   }
  }
- const questions=pack.questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+ const unique=pack.questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+ const questions=course==='REN'?groupBookletVariants(unique,renalBookletVariants):unique;
  const counts={mcq:0,saq:0,ospe:0};
  for(const q of questions)counts[questionType(q)]++;
  const grouped={...pack,questions,counts};
- groupedPacks.set(pack,grouped);
+ cache.set(pack,grouped);
  return grouped;
 }
 
+
+// Keep the audited families scoped to Renal. A missing or newly rewritten row stays independent.
+const variantStem=q=>tidy(q.question).toLowerCase().replace(/^\d+[a-z]?[.)]\s*/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export function groupBookletVariants(questions,families){
+ const byId=new Map(questions.map(q=>[q.id,q])),replacements=new Map(),claimed=new Set();
+ for(const ids of families){
+  const versions=ids.map(id=>byId.get(id)),main=versions[0];
+  if(!main||versions.some(q=>q?.type!=='mcq'||claimed.has(q.id)||variantStem(q)!==variantStem(main)))continue;
+  const group={
+   ...main,
+   bookletVersions:versions,
+   disciplines:[...new Set(versions.flatMap(q=>[q.discipline,...(q.disciplines||[])]).filter(Boolean))],
+   sourceLocations:occurrences(versions),
+  };
+  // Preserve the family's first chronological position independently of which item is Main.
+  const position=questions.find(q=>ids.includes(q.id)).id;
+  for(const id of ids){claimed.add(id);replacements.set(id,id===position?group:null);}
+ }
+ return questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+}
+
 export function bookletRepeatCount(q){
- return Math.max(1,q.sourceLocations?.length||0);
+ return Math.max(1,q.sourceLocations?.length||0,q.bookletVersions?.length||0);
 }
 
 export function bookletCopyAnswer(question,copy,answer){

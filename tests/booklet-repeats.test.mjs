@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {bookletRepeatCount,groupBookletRepeats} from '../public/booklet-repeats.mjs';
-import {bookletAnnotation,bookletEntry,previousBooklet,resolveBookletNavigation,selectBooklet} from '../public/phase2-practice-core.mjs';
-import {bookletRepeatBadge} from '../public/phase2-practice.mjs';
+import {bookletRepeatCount,groupBookletRepeats,groupBookletVariants} from '../public/booklet-repeats.mjs';
+import {bookletAnnotation,bookletEntry,bookletGroupEntry,previousBooklet,resolveBookletNavigation,selectBooklet} from '../public/phase2-practice-core.mjs';
+import {bookletCheckResult,bookletRepeatBadge,bookletVersionPicker} from '../public/phase2-practice.mjs';
 
 const stem='Which response is most likely to occur when the pressure in the renal artery rises suddenly during the initial phase of this described laboratory experiment?';
 const first={id:'first',type:'mcq',page:2,number:5,group:'P1',discipline:'Physiology',
@@ -63,4 +63,38 @@ test('saved copy results, reordered selections, flags, notes and navigation carr
  assert.deepEqual(state.bookletHistory,['first']);
  assert.equal(previousBooklet(questions,state).bookletViewId,'first');
  assert.deepEqual(nav,before);
+});
+
+test('a reviewed Renal family uses Main while preserving every variant and its independent grade',()=>{
+ const alternative={...copy,question:stem,options:['Increased resistance','Increased filtration','Reduced perfusion'],answer:2,
+  figures:[{image:'/alternative.jpg'}],sourceLocations:undefined};
+ const other={...first,id:'unrelated',question:'Another question'};
+ const source=[alternative,other,first];
+ const [group,next]=groupBookletVariants(source,[['first','copy']]);
+ assert.equal(group.id,'first');
+ assert.equal(next.id,'unrelated');
+ assert.deepEqual(group.bookletVersions,[first,alternative]);
+ assert.equal(bookletRepeatCount(group),3);
+ const entries={copy:bookletCheckResult(alternative,2)};
+ assert.equal(bookletCheckResult(first,2).correct,false);
+ assert.equal(bookletGroupEntry(group,entries).correct,true);
+ assert.equal(bookletEntry(group.bookletVersions[0],entries),undefined);
+ assert.equal(bookletEntry(group.bookletVersions[1],entries).answer,2);
+ const state=resolveBookletNavigation([group,next],{filter:'completed',booklet:entries,bookletViewId:'copy'});
+ assert.equal(state.bookletViewId,'first');
+ assert.deepEqual(selectBooklet([group,next],state).list,[group]);
+ assert.deepEqual(selectBooklet([group,next],{...state,filter:'flagged',bookletAnnotations:{copy:{flagged:true,flagAt:'2026-12-01'}}}).list,[group]);
+ const html=bookletVersionPicker(group,alternative,'/source.pdf',entries);
+ assert.match(html,/<summary[^>]+Question versions[^>]*>.*×3/);
+ assert.match(html,/data-booklet-version="first" aria-pressed="false">Main/);
+ assert.match(html,/data-booklet-version="copy" aria-pressed="true">Alternative 1 · p\. 13 · Correct/);
+ assert.match(html,/href="\/source\.pdf#page=13"/);
+ assert.equal(source.length,3);
+ assert.equal(source[0].figures[0].image,'/alternative.jpg');
+});
+
+test('an incomplete or rewritten family never hides its remaining source questions',()=>{
+ const changed={...copy,question:'A replacement question asks something else.'};
+ assert.deepEqual(groupBookletVariants([first,changed],[['first','copy']]),[first,changed]);
+ assert.deepEqual(groupBookletVariants([first],[['first','copy']]),[first]);
 });
