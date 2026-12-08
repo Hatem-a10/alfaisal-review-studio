@@ -21,7 +21,7 @@ test('every gallery card has a thumbnail, lesson mapping and a deferred model',(
   assert.doesNotMatch(atlas.isRenal(id)?archive:renal,pattern);
   assert.match(model[3],/^[AP]\d+( [AP]\d+)*$/);
   assert.equal(readModel(id+'.webp').toString('ascii',8,12),'WEBP');
-  if(id!=='heart'&&id!=='complete')assert.ok(labels[model[5]||id]);
+  if(!['heart','complete','renal-complete'].includes(id))assert.ok(labels[model[5]||id]);
  }
  assert.doesNotMatch(renal+archive,/\.glb|heart-viewer/);
  assert.equal(atlas.models.airway[5],'lungs');
@@ -129,6 +129,37 @@ const bounds=(id,name)=>{
  const accessor=doc.accessors[doc.meshes[node.mesh].primitives[0].attributes.POSITION];
  return {min:accessor.min,max:accessor.max,mid:accessor.min.map((value,axis)=>(value+accessor.max[axis])/2)};
 };
+
+test('renal complete model combines the gross renal models in one frame, each structure once',()=>{
+ const renal=atlas.gallery();
+ assert.match(renal,/^[\s\S]*?<button class="atlas-card atlas-featured"[^>]*data-atlas-model="renal-complete"/);
+ assert.equal((renal.match(/atlas-featured/g)||[]).length,1);
+ const layout=JSON.parse(readModel('renal-complete.json'));
+ // The kidney section and nephron are schematics at their own scale; the lumbar spine model repeats the posterior wall.
+ assert.deepEqual(Object.keys(layout).sort(),['renal-iliac-bed','renal-lower-tract','renal-posterior-wall','renal-relations','renal-urinary','renal-vessels']);
+ const composite=[];
+ for(const [key,placement] of Object.entries(layout)){
+  assert.ok(placement.scale>0&&placement.offset.length===3&&placement.offset.every(Number.isFinite));
+  for(const part of placement.omit||[])assert.ok(Object.hasOwn(labels[key],part),key+'/'+part);
+  for(const part of Object.keys(labels[key]))if(!placement.omit?.includes(part))composite.push(key+'/'+part);
+ }
+ const names=composite.map(id=>{const [key,part]=id.split('/');return labels[key][part];});
+ assert.equal(new Set(names).size,names.length,'a structure appears twice');
+ for(const part of ['right-kidney','left-ureter','urinary-bladder','left-renal-vein','liver','prostate','right-external-iliac-artery','l1-vertebra'])
+  assert.equal(composite.filter(id=>id.endsWith('/'+part)).length,1,part);
+ const groups=atlas.groupParts('renal-complete',composite);
+ assert.ok(groups.every(([name])=>name!=='Other structures'));
+ assert.equal(groups.reduce((sum,[,parts])=>sum+parts.length,0),composite.length,'a structure sits in two layers');
+ // Each structure keeps its explanation card in the composite (the key after the source prefix).
+ const insights=JSON.parse(read('public/structure-insights.json')).atlas;
+ assert.deepEqual(composite.filter(id=>!atlas.insightIn(insights,id.split('/')[1])),[]);
+ // Registration: the same source kidney from another model lands on the posterior wall kidney.
+ const placed=(key,part)=>{const b=bounds(key,part),{scale,offset}=layout[key];return [...b.min,...b.max].map((v,i)=>v*scale+offset[i%3]);};
+ for(const key of ['renal-urinary','renal-vessels','renal-relations']){
+  const a=placed(key,'left-kidney'),b=placed('renal-posterior-wall','left-kidney');
+  assert.ok(a.every((v,i)=>Math.abs(v-b[i])<.01),key);
+ }
+});
 
 test('lecture models cover the mediastinal nerves, kidney relations and the intercostal bundle',()=>{
  for(const part of ['heart','thymus','left-phrenic-nerve','right-phrenic-nerve','left-vagus-nerve','right-vagus-nerve',
