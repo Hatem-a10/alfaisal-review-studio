@@ -34,7 +34,7 @@ test('every redesign rule is scoped away from a running Examplify exam', () => {
 
 test('approved feature styles follow redesign and its self-hosted fonts exist', () => {
   const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"?]+)/g)].map(m => m[1]);
-  assert.deepEqual(sheets.slice(-5), ['redesign.css','hero-patterns.css','schedule-refresh.css','grade-calculator.css','settings-menu.css']);
+  assert.deepEqual(sheets.slice(-6), ['redesign.css','hero-patterns.css','schedule-refresh.css','grade-calculator.css','sidebar-marks.css','settings-menu.css']);
   for (const font of [...css.matchAll(/url\('(\/fonts\/[^']+)'\)/g)].map(m => m[1])) {
     assert.ok(existsSync(new URL('.' + font, root)), `missing font ${font}`);
   }
