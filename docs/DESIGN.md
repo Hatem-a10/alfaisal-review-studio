@@ -27,6 +27,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 | Microscope quiz | A card covering the structure being asked | Card docked bottom-right (bottom on narrow), view framed beside it |
 | Slide names | Accession codes, "· Scan N" | Plain structure / slide names |
 | Loading | "Counting…" placeholders | Instant counts from saved data |
+| Settings | One long scroll of stacked cards with every control visible | A side list of five sections (tab strip on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
 | Welcome | A "Welcome to 2.0" tour | Nothing; changes speak for themselves |
 
 ## Rules of the system
