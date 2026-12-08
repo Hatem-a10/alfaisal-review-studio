@@ -10,6 +10,7 @@
      carries on where you were (owner, 2026-12-06).
    - "Undo answer" (or U) clears the current question's answer so it can be tried again, until the set is recorded (owner, 2026-12-06).
    - ← on the question you answered last does the same undo; anywhere else ← still goes back (owner, 2026-12-07).
+   - With "After each" on, → answers the option highlighted with ↑ ↓ (like Enter); the next → moves on (owner, 2026-12-08).
    Works on the existing concept-batch markup, so recording, scoring and stored answers are unchanged. */
 (()=>{
  if(window.reviewQuestionFlow)return;
@@ -237,6 +238,11 @@
    const input=b.qfHl?.at===b.qfAt?radios(el)[b.qfHl.i]:null;
    if(input&&!input.disabled&&!input.checked){e.preventDefault();b.qfHl=null;input.click();return}
    if(e.key==='Enter')return;
+  }
+  if(e.key==='ArrowRight'&&modeOf(b)==='now'&&!b.submitted){
+   // With "After each" on, → answers the highlighted option first (same as Enter); the next → moves on.
+   const at=b.qfAt||0,input=b.qfHl?.at===at&&!answered(b,at)?radios(el)[b.qfHl.i]:null;
+   if(input&&!input.disabled&&!input.checked){e.preventDefault();b.qfHl=null;input.click();return}
   }
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go((b.qfAt||0)+1)}
   else if(e.key==='ArrowLeft'){
