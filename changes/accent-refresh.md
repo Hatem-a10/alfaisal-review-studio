@@ -1,0 +1,1 @@
+Changed: the accent picker has 31 gradients in four full rows (new Lavender, Twilight, Royal gold, Spruce, Mocha and Rosewood), look-alike accents were retired or recoloured, and five hero motifs were redrawn.
