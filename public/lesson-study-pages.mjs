@@ -1,4 +1,5 @@
 export {lessonStudyExample} from './lesson-study-examples.mjs';
+export {objectiveSections,withObjectiveFigures} from './lesson-objective-figures.mjs';
 // Chapter boundaries follow the current, source-linked MOL teaching order.
 const molChapters={
  1:[[4,'Polarity and hydrogen bonding'],[3,'Hydration and membrane assembly'],[3,'Acids, bases and pH']],

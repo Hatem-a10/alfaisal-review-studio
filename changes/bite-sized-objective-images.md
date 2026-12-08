@@ -1,0 +1,1 @@
+Added: every Bite-sized lecture objective now links to its pages and shows an image (slide crops, OpenStax CC BY figures and new diagrams); fixed missing spaces before numbers in the metabolism lectures.
