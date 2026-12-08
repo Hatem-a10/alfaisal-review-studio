@@ -1,1 +1,0 @@
-Changed: Settings is split into five sections (Appearance, Reading, Profile & schedule, Sync & storage, Advanced) with a side list, or tabs on phones, so only one section shows at a time; on/off options are switches and Theme has a Light/Dark switch.
