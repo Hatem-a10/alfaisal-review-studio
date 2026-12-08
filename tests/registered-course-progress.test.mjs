@@ -5,7 +5,7 @@ import {registerHooks} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {courses,lectureCourses} from '../public/course-registry.mjs';
+import {courses,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
 import {archiveViews,workspaceRoute} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
@@ -83,9 +83,37 @@ test('progress PUT and PATCH preserve archived history and accept Renal records 
  assert.equal((await call(PATCH,{revision:1,patch})).status,409);
  assert.equal((await call(PATCH,{revision:2,patch:[{path:['records','REN-X99'],value:{notes:'Unknown lecture'}}]})).status,400);
  assert.equal((await call(PUT,{revision:2,snapshot:{...next,records:{'REN-A1':{dates:['wrong']}}}})).status,400);
+ // Applying spacing after R1 on an unscheduled Renal lecture leaves the original R1 date absent.
+ const lesson=items.find(item=>item.id==='REN-P5');
+ const study=runInNewContext(read('public/engine.js')+'\n;Study');
+ const completed={done:{0:at},notes:'Keep this note'};
+ const partial=[];
+ for(const [pass,date] of Object.entries(study.suggestions(lesson,completed,'2026-11-24').dates))partial[pass]=date;
+ const partialWire=JSON.parse(JSON.stringify(partial));
+ assert.deepEqual(partialWire,[null,'2026-11-26','2026-11-30']);
+ const retired={'REN-HISTO':{done:{0:at},notes:'Keep older histology notes'},'REN-EMBRYO':{dates:[]}};
+ const updated={...next,records:{...next.records,...retired,'REN-P5':{...completed,dates:partialWire}}};
+ const partialSave=await call(PATCH,{revision:2,patch:ProgressDelta.diff(next,updated)});
+ assert.equal(partialSave.status,200,JSON.stringify(await partialSave.json()));
+ assert.equal((await call(PUT,{revision:3,snapshot:updated})).status,200);
+ assert.equal((await call(PUT,{revision:4,snapshot:{...updated,records:{'MOL-1':{dates:partialWire}}}})).status,400);
  const remote=await (await call(GET)).json();
- assert.equal(remote.revision,2);
- assert.deepEqual(remote.snapshot.records,next.records);
+ assert.equal(remote.revision,4);
+ assert.deepEqual(remote.snapshot.records,updated.records);
+ const source=read('public/app.js');
+ const validateBackup=runInNewContext(source.slice(source.indexOf('function validateBackup('),
+  source.indexOf("$('#file').onchange"))+';validateBackup',{
+  DATA:{items:[]},StudyVault:{valid(){}},validateExtras(){},
+  window:{reviewProgressLectureCourse:id=>progressLectureCourses.get(id),
+   reviewValidProgressDates:(dates,id)=>validProgressDates(dates,progressLectureCourses.get(id)?.unscheduled)}
+ });
+ const restored=validateBackup(remote.snapshot);
+ assert.equal(restored['REN-P5'].done[0],at);
+ assert.equal(restored['REN-P5'].notes,completed.notes);
+ assert.equal(restored['REN-P5'].dates[0],null);
+ assert.equal(restored['REN-HISTO'].notes,retired['REN-HISTO'].notes);
+ assert.equal(restored['REN-EMBRYO'].dates.length,0);
+ assert.throws(()=>validateBackup({...updated,records:{'REN-X99':{}}}),/Unknown lecture/);
  assert.equal((await (await call(GET,undefined,'another-student')).json()).snapshot,null);
 });
 
