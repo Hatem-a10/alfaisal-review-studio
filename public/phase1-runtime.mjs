@@ -76,7 +76,7 @@ enhance();
 
 await import('./phase2-runtime.mjs?v=1504');
 
-await import("./phase3-runtime.mjs?v=2");
+await import("./phase3-runtime.mjs?v=3");
 await import("./course-workspace.mjs");
 /* Settings → Appearance: a gradient picker replaces the free colour input and the separate
    Auto accent checkbox. The old controls stay in the DOM, hidden, so existing handlers and
