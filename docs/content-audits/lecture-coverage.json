@@ -24824,9 +24824,9 @@
           "text": "Trace all five investment reactions and distinguish glucose trapping from the committed step.",
           "reviewedTopicIds": [],
           "candidateTopicIds": [
+            "MOL-15:0",
             "MOL-15:met-hexokinase",
-            "MOL-15:met-glut4",
-            "MOL-15:0"
+            "MOL-15:2"
           ]
         },
         {
@@ -24951,7 +24951,7 @@
         },
         {
           "id": "MOL-15:met-hexokinase",
-          "title": "Step1: trap glucose, but do not yet commit it",
+          "title": "Step 1: trap glucose, but do not yet commit it",
           "teaching": true,
           "takeaway": true,
           "traps": true,
@@ -25220,12 +25220,12 @@
       "objectives": [
         {
           "number": 1,
-          "text": "Trace steps6–10 and distinguish NADH formation from direct ATP formation.",
+          "text": "Trace steps 6–10 and distinguish NADH formation from direct ATP formation.",
           "reviewedTopicIds": [],
           "candidateTopicIds": [
             "MOL-16:met-gapdh",
-            "MOL-16:0",
-            "MOL-16:1"
+            "MOL-16:met-steps8-9",
+            "MOL-16:0"
           ]
         },
         {
@@ -25245,7 +25245,7 @@
           "candidateTopicIds": [
             "MOL-16:0",
             "MOL-16:2",
-            "MOL-16:1"
+            "MOL-16:met-pk-deficiency"
           ]
         },
         {
@@ -25273,7 +25273,7 @@
       "topics": [
         {
           "id": "MOL-16:met-gapdh",
-          "title": "Step6: oxidize G3P and conserve energy",
+          "title": "Step 6: oxidize G3P and conserve energy",
           "teaching": true,
           "takeaway": true,
           "traps": true,
@@ -25297,7 +25297,7 @@
         },
         {
           "id": "MOL-16:met-phosphoglycerate-kinase",
-          "title": "Step7: the first direct ATP production",
+          "title": "Step 7: the first direct ATP production",
           "teaching": true,
           "takeaway": true,
           "traps": true,
@@ -25313,7 +25313,7 @@
         },
         {
           "id": "MOL-16:met-steps8-9",
-          "title": "Steps8–9: rearrange phosphate and generate PEP",
+          "title": "Steps 8–9: rearrange phosphate and generate PEP",
           "teaching": true,
           "takeaway": true,
           "traps": true,
@@ -25329,7 +25329,7 @@
         },
         {
           "id": "MOL-16:met-pyruvate-kinase",
-          "title": "Step10: ATP production and coordinated control",
+          "title": "Step 10: ATP production and coordinated control",
           "teaching": true,
           "takeaway": true,
           "traps": true,
