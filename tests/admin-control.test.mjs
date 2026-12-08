@@ -391,6 +391,22 @@ test('the new-user walkthrough defaults off and only the owner can enable it',as
  assert.equal(await enabled(),false);
 });
 
+test('the extra Learn progress bars default off and only the owner can turn them on',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};
+ const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.extraProgressBars;
+ assert.equal(await enabled(),false);
+ assert.equal((await h.call('site/save',student,{...fields,extraProgressBars:true})).status,403);
+ await h.challenge();
+ assert.equal((await h.call('site/save',owner,{...fields,extraProgressBars:'yes'})).status,400);
+ assert.equal((await h.call('site/save',owner,{...fields,extraProgressBars:true})).status,200);
+ assert.equal(await enabled(),true);
+ assert.equal((await h.call('site/save',owner,fields)).status,200);
+ assert.equal(await enabled(),true);
+ assert.equal((await h.call('site/save',owner,{...fields,extraProgressBars:false})).status,200);
+ assert.equal(await enabled(),false);
+});
+
 test('schedule defaults are validated, owner-only and independent of other site settings',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const colors=Object.fromEntries(['anatomy','physiology','mol','lab','assessment','break','other','english'].map(kind=>[kind,'#aabbcc']));

@@ -105,8 +105,9 @@
    if(!currentStatus||!document.querySelector('#content'))return;
    const {flags,assignment,resetId}=currentStatus;
    window.reviewManagedAssignment=assignment;
-   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{});
+   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{}),previousBars=window.reviewManagedFlags?.extraProgressBars===true;
    window.reviewManagedFlags=flags;
+   if(previousBars!==(flags.extraProgressBars===true))window.dispatchEvent(new Event('review-learn-bars'));
    if(previousArchive!==flags.archiveCvp||previousEnds!==JSON.stringify(flags.courseEnds||{}))window.dispatchEvent(new Event('review-course-controls'));
    const key=JSON.stringify({flags,assignment,resetId});
    if(key!==appliedStatus){

@@ -125,6 +125,9 @@
   return {passes,totalPasses:real.length*3,mastered,total:list.length,real:real.length};
  }
  const pct=(n,d)=>d?Math.round(n/d*100):0;
+ // Subject cards show only "lectures mastered" and lecture cards only "review passes done"; the owner can bring back
+ // the second bar on each ("review passes done" / "topics at 85% or higher") with the extraProgressBars site setting.
+ const extraBars=()=>window.reviewManagedFlags?.extraProgressBars===true;
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
  function pills(active){
   const list=courses();if(list.length<2)return '';
@@ -138,7 +141,7 @@
   return '<button type="button" class="ln-subject" data-ln-course="'+esc(c)+'" data-ln-subject="'+esc(s.name)+'" style="--ln-h:'+m.hue+'">'
    +'<span class="ln-icon">'+m.icon+'</span>'
    +'<span class="ln-main"><strong>'+esc(s.name)+'</strong>'+(single?'<span class="ln-sub">'+esc(window.reviewCourseConfig?.(c)?.label||c)+' · all lectures</span>':'')
-   +'<span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.passes,st.totalPasses)+'%"></i></span><small><b>'+st.passes+'</b> of '+st.totalPasses+' review passes done</small></span>'
+   +'<span class="ln-metrics">'+(extraBars()?'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.passes,st.totalPasses)+'%"></i></span><small><b>'+st.passes+'</b> of '+st.totalPasses+' review passes done</small></span>':'')
    +'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.mastered,st.real)+'%"></i></span><small><b>'+st.mastered+'</b> of '+plural(st.real,'lecture','lectures')+' mastered</small></span></span></span>'
    +'<span class="ln-count"><b>'+st.total+'</b><small>'+(st.total===1?'lecture':'lectures')+'</small></span><span class="ln-chev" aria-hidden="true">›</span></button>';
  }
@@ -196,7 +199,7 @@
   if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:x.pending?'Slides and recordings ready · notes being prepared':x.hasSlides?'Slides ready · notes not added yet':'Lecture content not added yet',cls:x.hasSlides?'':'ln-empty-nest'});
   const s=statusOf(x,map),p=passesOf(x),dev=typeof guideFor==='function'&&(x.parts||[x]).some(y=>guideFor(y.id)?.underDevelopment);
   return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:lectureTitle(x),sub:dev?'Under development':'',cls:s.passed?'mastered':'',
-   metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
+   metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),...(extraBars()?[s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]:[])]});
  }
  const listCard=(x,map)=>x.placeholder?lectureCard(x,map):withReview(lectureCard(x,map),'lecture|'+x.id,codeOf(x)+' '+lectureTitle(x));
  function subjectPage(c,name){
@@ -851,4 +854,5 @@
  }
  window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
+ window.addEventListener('review-learn-bars',()=>{if(view==='dashboard'||view==='learning')render()});
 })();
