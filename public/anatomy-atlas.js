@@ -298,7 +298,7 @@ const AnatomyAtlas=(()=>{
   const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
   const activity=get('atlasActivity');
   let insightDoc=null;
-  const insightFor=part=>{const key=id==='complete'?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
+  const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
   const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
   // Students can fold the notes down to a small button; the choice is remembered.
   function foldInsight(open){insightCard.dataset.open=String(open);insightFold.setAttribute('aria-expanded',String(open));insightFold.textContent=open?'Hide notes':'Why it matters';}

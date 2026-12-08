@@ -150,6 +150,9 @@ test('renal complete model combines the gross renal models in one frame, each st
  const groups=atlas.groupParts('renal-complete',composite);
  assert.ok(groups.every(([name])=>name!=='Other structures'));
  assert.equal(groups.reduce((sum,[,parts])=>sum+parts.length,0),composite.length,'a structure sits in two layers');
+ // Each structure keeps its explanation card in the composite (the key after the source prefix).
+ const insights=JSON.parse(read('public/structure-insights.json')).atlas;
+ assert.deepEqual(composite.filter(id=>!atlas.insightIn(insights,id.split('/')[1])),[]);
  // Registration: the same source kidney from another model lands on the posterior wall kidney.
  const placed=(key,part)=>{const b=bounds(key,part),{scale,offset}=layout[key];return [...b.min,...b.max].map((v,i)=>v*scale+offset[i%3]);};
  for(const key of ['renal-urinary','renal-vessels','renal-relations']){
