@@ -52,9 +52,46 @@
   changeLogToggle.checked=options.adminLectureChanges===true;
   weakToggle.checked=options.adminWeakAreas===true;
   megaToggle.checked=options.adminMegaLessons===true;
-  window.reviewAdmin=unlocked;
-  window.reviewAdminRole=managedRole;
-  window.dispatchEvent(new CustomEvent('review-admin-role',{detail:{admin:unlocked,role:managedRole}}));
+  // Student view (crown in the top bar) is view-only: it hides admin and owner UI on this
+  // device but never changes the account's role or what the server allows.
+  const crownEligible=managedRole==='owner'||managedRole==='admin'||!managed&&unlocked;
+  const studentView=crownEligible&&readStudentView();
+  window.reviewStaffRole=managedRole;
+  window.reviewStudentView=studentView;
+  document.documentElement.classList.toggle('review-student-view',studentView);
+  const role=studentView?'student':managedRole,isAdmin=studentView?false:unlocked;
+  window.reviewAdmin=isAdmin;
+  window.reviewAdminRole=role;
+  paintStudentViewToggle(crownEligible,studentView);
+  window.dispatchEvent(new CustomEvent('review-admin-role',{detail:{admin:isAdmin,role,studentView}}));
+ }
+ const STUDENT_VIEW_KEY='review-student-view';
+ function readStudentView(){try{return localStorage.getItem(STUDENT_VIEW_KEY)==='1'}catch{return false}}
+ function writeStudentView(on){try{if(on)localStorage.setItem(STUDENT_VIEW_KEY,'1');else localStorage.removeItem(STUDENT_VIEW_KEY)}catch{}}
+ const CROWN_ICON='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 7.5l4.6 3.6L12 4l4.4 7.1L21 7.5 19 18H5z" fill="var(--crown-fill,none)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 21h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ let crownButton=null,crownWatcher=null;
+ function placeStudentViewToggle(){
+  if(!crownButton)return false;
+  const search=document.getElementById('phase1SearchButton');
+  if(!search)return false;
+  if(crownButton.nextElementSibling!==search)search.before(crownButton);
+  return true;
+ }
+ function paintStudentViewToggle(eligible,on){
+  if(!crownButton){
+   if(!eligible)return;
+   crownButton=document.createElement('button');crownButton.type='button';crownButton.id='studentViewToggle';crownButton.className='student-view-toggle';crownButton.innerHTML=CROWN_ICON;
+   crownButton.addEventListener('click',()=>{writeStudentView(!readStudentView());announce();try{if(typeof render==='function')render()}catch{}});
+  }
+  crownButton.hidden=!eligible;
+  crownButton.setAttribute('aria-pressed',String(on));
+  crownButton.setAttribute('aria-label','Student view');
+  crownButton.title=on?'Student view is on · click to return to admin view':'Admin view · click to see the site as a student';
+  if(!placeStudentViewToggle()&&!crownWatcher){
+   const header=document.querySelector('main > header')||document.body;
+   crownWatcher=new MutationObserver(()=>{if(placeStudentViewToggle()){crownWatcher.disconnect();crownWatcher=null}});
+   crownWatcher.observe(header,{childList:true,subtree:true});
+  }
  }
  function expandAdmin(){const opened=adminToggle.getAttribute('aria-expanded')==='true';adminToggle.setAttribute('aria-expanded',String(!opened));adminContent.hidden=opened;unlockForm.hidden=true;if(!opened)read()}
  async function refreshAdminAuthorization(){

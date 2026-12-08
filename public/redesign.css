@@ -499,6 +499,16 @@ html:root body:not(.xp-exam-active) #hubTopBody :is(.datecontrol,.appearance-con
 html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line)!important;border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface)!important;color:var(--rs-ink)!important;box-shadow:none!important;transform:none!important;line-height:1}
 html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle) :is(svg,span){width:19px;height:19px;margin:0!important;display:block;font-size:19px;line-height:19px}
 html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle):hover{border-color:var(--ax-b)!important;color:var(--ax-b)!important}
+/* Crown (owners and admins): gold = admin view, neutral outline = student view. View-only switch. */
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle{display:grid;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line);border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface);color:var(--rs-ink);box-shadow:none!important;transform:none!important;line-height:1;flex:none;position:sticky;left:0;z-index:2;touch-action:manipulation}
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[hidden]{display:none}
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle svg{width:19px;height:19px;display:block}
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#bd8420;border-color:color-mix(in oklab,#bd8420 55%,var(--rs-line));--crown-fill:color-mix(in oklab,#bd8420 35%,transparent)}
+html[data-theme=amoled]:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#f1c75b;border-color:color-mix(in oklab,#f1c75b 50%,var(--rs-line));--crown-fill:color-mix(in oklab,#f1c75b 30%,transparent)}
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:hover{border-color:var(--ax-b)}
+html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:not([hidden])+#phase1SearchButton{left:48px}
+/* Student view hides admin and owner controls that are not driven by the role event. */
+html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,.microscope-label-tools [data-editor],[data-study-readiness]){display:none!important}
 html:root body:not(.xp-exam-active) #hubTopBody :is(input[type=date],#today,.hub-time-chip){height:40px!important;min-height:40px!important;box-sizing:border-box;border-radius:var(--rs-r-ctl,10px)!important;margin:0!important;display:inline-flex;align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody{padding-block:4px;gap:8px}
 html:root body:not(.xp-exam-active) #hubTopBody .appearance-controls:empty{display:none}
