@@ -28,8 +28,6 @@ test('every mapped MOL objective lists sections and figures only fill gaps', () 
  const ren=withObjectiveFigures('REN-P7',[{id:'REN-P7-applied',concepts:[{title:'The descending limb loses water'},{title:'Build the corticomedullary gradient',figure:own}]}]);
  assert.equal(ren[0].concepts[0].figure,objectiveFigures['REN-P7#The descending limb loses water']);
  assert.equal(ren[0].concepts[1].figure,own);
- const mega=withObjectiveFigures('REN-HISTO',[{id:'REN-HISTO-x',concepts:[{title:'Draw the juxtaglomerular triangle'}]}]);
- assert.equal(mega[0].concepts[0].figure,objectiveFigures['REN-A6#Draw the juxtaglomerular triangle']);
  const same=[{id:'REN-A1-x'}];
  assert.equal(withObjectiveFigures('REN-A1',same),same);
 });

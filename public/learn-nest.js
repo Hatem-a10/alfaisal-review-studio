@@ -61,7 +61,6 @@
   if(all.every(visible))return {...g,group:all[0].group,parts:all,isGroup:true};
   return pending?{...g,group:all[0].group,parts:all,isGroup:true,pending:true,placeholder:true,hasSlides:true}:null;
  }
- const megaPartItems=x=>(x?.megaParts||[]).map(id=>(DATA.items||[]).find(y=>y.id===id)).filter(Boolean);
  const groupOf=x=>{if(!x||x.isGroup)return x;const g=GROUPS.find(g=>g.parts.includes(x.id));return (g&&(groupItem(g)||groupItem(g,true)))||x};
  const itemById=id=>(DATA.items||[]).find(x=>x.id===id)||PLACEHOLDERS.find(x=>x.id===id)||(()=>{const g=GROUPS.find(g=>g.id===id);return g?groupItem(g)||groupItem(g,true)||undefined:undefined})();
  function courses(){
@@ -115,24 +114,12 @@
    if(!g.parts.every(id=>list.some(y=>y.id===id)))continue;const gi=groupItem(g);if(!gi)continue;
    list.splice(list.findIndex(y=>y.id===g.parts[0]),1,gi);for(const id of g.parts.slice(1))list.splice(list.findIndex(y=>y.id===id),1);
   }
-  // A subject's mega lesson leads the list and holds its lectures, which open from its drop-down (owner, 2026-12-07).
-  for(const list of groups.values()){
-   for(const [k,x] of list.entries()){
-    if(!x.megaParts)continue;
-    const kids=list.filter(y=>x.megaParts.includes(y.id));
-    if(kids.length)list[k]={...x,children:kids};
-   }
-   for(let k=list.length-1;k>=0;k--)if(list.some(x=>x.children?.includes(list[k])))list.splice(k,1);
-   list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
-  }
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
  function lookup(){const map=new Map();if(typeof LEARNING!=='undefined')for(const l of LEARNING.lessons||[])if(!map.has(l.id))map.set(l.id,l);return map}
  function statusOf(x,map){if(x.parts){const all=x.parts.map(y=>statusOf(y,map));return {pending:all.every(v=>v.pending),passed:all.every(v=>v.passed),known:all.reduce((n,v)=>n+(v.known||0),0),total:all.reduce((n,v)=>n+(v.total||0),0)}}if(x.placeholder)return {pending:true,passed:false,known:0,total:0};try{return learningStatus(x.id,map)}catch{return {pending:true,passed:false,label:'Open the lecture to load progress'}}}
- const passesOf=x=>{if(x.parts)return x.parts.reduce((n,y)=>n+passesOf(y),0);if(x.placeholder)return 0;
-  if(x.megaParts&&typeof done==='function'){const parts=megaPartItems(x);try{return [0,1,2].filter(p=>done(x,p)||parts.length&&parts.every(y=>done(y,p))).length}catch{return 0}}
- try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
+ const passesOf=x=>{if(x.parts)return x.parts.reduce((n,y)=>n+passesOf(y),0);if(x.placeholder)return 0;try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
  function stats(list,map){
   const real=list.flatMap(x=>x.parts||[x]).filter(x=>!x.placeholder),passes=real.reduce((n,x)=>n+passesOf(x),0),mastered=real.filter(x=>statusOf(x,map).passed).length;
   return {passes,totalPasses:real.length*3,mastered,total:list.length,real:real.length};
@@ -212,14 +199,6 @@
    metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
  }
  const listCard=(x,map)=>x.placeholder?lectureCard(x,map):withReview(lectureCard(x,map),'lecture|'+x.id,codeOf(x)+' '+lectureTitle(x));
- // A mega lesson's own lectures stay folded under it until the student opens the drop-down.
- const openMegas=new Set();
- function megaCard(x,map){
-  const open=openMegas.has(x.id),codes=x.children.map(y=>y.code).join(', ');
-  return '<div class="ln-mega'+(open?' is-open':'')+'">'+listCard(x,map)
-   +'<button type="button" class="ln-mega-toggle" data-ln-mega-toggle="'+esc(x.id)+'" aria-expanded="'+open+'" aria-controls="ln-mega-'+esc(x.id)+'"><span class="ln-mega-arrow" aria-hidden="true">▾</span>'+(open?'Hide':'Show')+' the '+x.children.length+' lectures ('+esc(codes)+')</button>'
-   +'<div class="ln-mega-parts" id="ln-mega-'+esc(x.id)+'"'+(open?'':' hidden')+'>'+x.children.map(y=>listCard(y,map)).join('')+'</div></div>';
- }
  function subjectPage(c,name){
   const s=subjects(c).find(s=>s.name===name);
   if(!s){subject=null;return browser('learn')}
@@ -227,7 +206,7 @@
   const blocks=[[null,s.list]];
   return crumbs(subjects(c).length===1?[homeCrumb,{label:COURSE_TITLES[c]||c}]:[homeCrumb,courseCrumb(c),{label:name}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
    +band(name,plural(st.total,'lecture','lectures')+(st.real?' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered':''))
-   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>x.children?megaCard(x,map):listCard(x,map)).join('')).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>listCard(x,map)).join('')).join('')+'</div></section>';
  }
  // ---- Lecture level: Summary, Questions (Booklet, Lecture questions, Anzhelika's), Videos, PowerPoint ----
  const NESTS={
@@ -346,8 +325,6 @@
  };
  function videosFor(x,raw){
   if(x?.parts)return x.parts.reduce((all,y)=>mergeVideos(all,videosFor(y)),[]);
-  // A mega lesson (all of a discipline's lectures in one) lists every source lecture's recordings, then its own links.
-  if(x?.megaParts)return mergeVideos(megaPartItems(x).reduce((all,y)=>mergeVideos(all,videosFor(y)),[]),linkedVideos(x,raw));
   const key=x?.id||raw?.id,listed=key&&RECORDINGS[key]?RECORDINGS[key].map(([id,title])=>({id,title,times:[]})):[];
   return mergeVideos(listed,linkedVideos(x,raw));
  }
@@ -366,8 +343,8 @@
   return [...found].map(([id,times])=>({id,times:[...times].sort((a,b)=>a-b)}));
  }
  function slidesFor(x,catalog){
-  if(x.parts||x.megaParts){
-   const all=(x.parts||megaPartItems(x)).map(y=>slidesFor(y,catalog)),seen=new Set(),uniq=list=>list.filter(r=>!seen.has(r.url.replace(/#.*$/,''))&&seen.add(r.url.replace(/#.*$/,'')));
+  if(x.parts){
+   const all=x.parts.map(y=>slidesFor(y,catalog)),seen=new Set(),uniq=list=>list.filter(r=>!seen.has(r.url.replace(/#.*$/,''))&&seen.add(r.url.replace(/#.*$/,'')));
    return {ready:all.every(v=>v.ready),slides:uniq(all.flatMap(v=>v.slides)),transcripts:uniq(all.flatMap(v=>v.transcripts))};
   }
   if(typeof libraryMaterials!=='function'||typeof libraryLookup!=='function'||typeof libraryDocuments!=='function')return {ready:true,slides:[],transcripts:[]};
@@ -776,7 +753,6 @@
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
   if(b.dataset.lnReview){e.preventDefault();e.stopPropagation();reviewScope=b.dataset.lnReview;if(b.hasAttribute('data-ln-review-fresh')&&typeof conceptBatch!=='undefined')conceptBatch=null;mode='review';const c=reviewScope.split('|')[1]?.split('-')[0];if(c&&COURSE_NAMES[c])chooseCourse(c);toLearn();return}
   if(b.hasAttribute('data-ln-review-back')){e.preventDefault();const [kind,a,n]=String(reviewScope||'').split('|');if(typeof conceptBatch!=='undefined'&&conceptBatch?.review)conceptBatch=null;if(kind==='lecture'){mode='lecture';lecture=a;toLearn()}else{chooseCourse(a);mode='browse';subject=n;toLearn()}return}
-  if(b.dataset.lnMegaToggle){e.preventDefault();const id=b.dataset.lnMegaToggle;if(openMegas.has(id))openMegas.delete(id);else openMegas.add(id);render();document.querySelector('[data-ln-mega-toggle="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});return}
   if(b.dataset.studioRetry==='lesson-pages'){studyPageFailed=false;studyPageRetries++;render();return}
   if(b.hasAttribute('data-ln-lab-retry')){e.preventDefault();labFailed=false;render();return}
   if(b.dataset.lnOspe){e.preventDefault();chooseCourse(b.dataset.lnOspe);mode='ospe';toLearn();return}

@@ -1,20 +1,13 @@
-// Renal mega lessons: every histology lecture in one lesson, and every embryology lecture in another
-// (owner, 2026-12-07). Each mega lesson copies its source lectures' topics, concept cards and explained
-// questions in teaching order, then adds what the separate lectures leave out: one overview, a fuller
-// "What to remember" list and a cross-lecture synthesis topic with its own practice.
-//
-// The source lectures keep their stable IDs, questions and progress. Copied questions get new IDs under the
-// mega lesson (as Renal TBL 2 does), so a student's mega-lesson attempts are tracked separately and never
-// overwrite a lecture's own results. Copies keep the exact stem and choices, so the practice and mock
-// builders' exact-duplicate check still counts each question once.
-import {renalMegaParts} from './renal-mega-parts.mjs';
-
+// Fuller Bite-sized recaps and the closing cross-lecture topic for Renal histology and embryology.
+// These were written for the "mega lessons" (PR #477) that combined A5, A6, A9 and A8, A10, A14. The owner
+// asked on 2026-12-08 to drop the mega lessons and keep each lecture on its own, with this Bite-sized
+// teaching moved into the lectures: each `remember` list becomes that lecture's recap, and each synthesis
+// topic closes the discipline's last lecture (A9 for histology, A14 for embryology), with its own practice.
 const choiceOrder = (count, index, key) => Array.from({length:count}, (_, n) => (n+index+key.length)%count);
 
-const megaLessons = [
+const disciplineReviews = [
  {
-  id:'REN-HISTO', code:'All', title:'Histology mega lesson', group:'Histology',
-  overview:'All renal histology in one lesson, in the order urine is made and carried away: the kidney’s microscopic map (A5), the nephron, filtration barrier and juxtaglomerular apparatus (A6), then the urothelium-lined outflow tract to the urethral outlet (A9). It finishes with one topic that compares the lining at every level.',
+  lecture:'REN-A9',
   remember:{
    // A6's own summary lists its concept titles; these lines state what each concept teaches.
    'REN-A6':[
@@ -75,8 +68,7 @@ const megaLessons = [
   },
  },
  {
-  id:'REN-EMBRYO', code:'All', title:'Embryology mega lesson', group:'Embryology',
-  overview:'All renal embryology in one lesson: the three renal systems and reciprocal induction (A8), renal ascent and the cloaca to bladder and urethra (A10), then the clinical anomalies that follow when a step goes wrong (A14). It finishes with one topic that links each embryonic origin to its adult structure and its anomaly.',
+  lecture:'REN-A14',
   remember:{
    'REN-A14':[
     'Pelvic kidney means failed ascent. Horseshoe kidney means fused lower poles, with the isthmus held below the inferior mesenteric artery.',
@@ -130,79 +122,45 @@ const megaLessons = [
  },
 ];
 
-const clone = value => typeof structuredClone==='function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 const uniqueRefs = refs => [...new Map(refs.map(ref => [ref.source+'#'+ref.page, ref])).values()];
+const sectionById = (pack, id) => pack.guides[id.split('-').slice(0,2).join('-')]?.sections.find(entry => entry.id===id);
 
-// Adds the mega lessons to a built Renal teaching pack. Throws if a source lecture or topic is missing,
-// so a change to a source lecture can never silently drop content from its mega lesson.
-export function registerRenalMegaLessons(pack) {
- for (const mega of megaLessons) {
-  const parts = renalMegaParts[mega.id];
-  if (!parts?.length) throw Error('No source lectures for '+mega.id);
-  const sectionIds = new Map(), sections = [], objectives = [], summary = [], references = [], facts = [];
-  let underDevelopment = false;
-  for (const partId of parts) {
-   const item = pack.items.find(entry => entry.id===partId), guide = pack.guides[partId], lesson = pack.lessons.find(entry => entry.id===partId);
-   if (!item||!guide||!lesson) throw Error(mega.id+' is missing its source lecture '+partId);
-   underDevelopment ||= guide.underDevelopment===true;
-   for (const objective of guide.objectives) if (!objectives.includes(objective)) objectives.push(objective);
-   for (const line of [...(mega.remember[partId]||guide.summary)]) summary.push(item.code+': '+line);
-   references.push(...lesson.references);
-   for (const section of guide.sections) {
-    const id = mega.id+'-'+section.id.slice(4);
-    sectionIds.set(section.id, id);
-    const copy = {...clone(section), id, concept:id, title:item.code+' · '+section.title, sourceLecture:partId, sourceSection:section.id};
-    delete copy.legacyTopic;
-    sections.push(copy);
-    const fact = lesson.facts.find(entry => entry.id===section.id);
-    facts.push({...clone(fact||{}), id, concept:copy.title, prompt:'Explain '+section.title.toLowerCase()+'.',
-     answer:(section.keyPoints||[]).join(' '), references:copy.references});
-    if (!fact) delete facts.at(-1).legacyTopic;
-   }
+// Adds the recaps and closing topics to a built Renal teaching pack. Throws if a cited lecture or topic is
+// missing, so a change to a lecture can never silently drop this teaching.
+export function addRenalDisciplineReviews(pack) {
+ for (const review of disciplineReviews) {
+  for (const [lectureId, lines] of Object.entries(review.remember)) {
+   if (!pack.guides[lectureId]) throw Error('Missing Renal lecture '+lectureId);
+   pack.guides[lectureId].summary = [...lines];
   }
-  // Every explained question from every source lecture, under the copied topic it belongs to.
-  const copies = [];
-  for (const question of pack.questions) {
-   const partId = question.lectureIds?.find(id => parts.includes(id));
-   if (!partId) continue;
-   const concept = sectionIds.get(question.concept);
-   if (!concept) throw Error(question.id+' has no topic in '+mega.id);
-   copies.push({...clone(question), id:mega.id+'-'+question.id.slice(4), lectureIds:[mega.id], concept, copiedFrom:question.id});
-  }
-  // The synthesis topic: authored from the source lectures' teaching, cited to the same slides.
-  const s = mega.synthesis, topicId = mega.id+'-'+s.key;
-  const fromSections = s.from.map(id => {
-   const section = pack.guides[id.split('-').slice(0,2).join('-')]?.sections.find(entry => entry.id===id);
-   if (!section) throw Error(mega.id+' synthesis cites a missing topic '+id);
+  const id = review.lecture, guide = pack.guides[id], lesson = pack.lessons.find(entry => entry.id===id);
+  if (!guide||!lesson) throw Error('Missing Renal lecture '+id);
+  const s = review.synthesis, topicId = id+'-'+s.key;
+  const fromSections = s.from.map(ref => {
+   const section = sectionById(pack, ref);
+   if (!section) throw Error(id+' closing topic cites a missing topic '+ref);
    return section;
   });
   const topicRefs = uniqueRefs(fromSections.flatMap(section => section.references));
-  objectives.push(s.objective);
-  sections.push({id:topicId, concept:topicId, title:'All lectures · '+s.title, body:s.body, keyPoints:s.keyPoints, pitfalls:s.pitfalls,
-   references:topicRefs, concepts:[{title:s.title, objective:s.objective, text:s.body.join(' '), references:topicRefs}], examples:[s.example]});
+  guide.objectives = [...guide.objectives, s.objective];
+  // The body already teaches the topic, so its one concept card states the objective and carries the diagram.
+  guide.sections = [...guide.sections, {id:topicId, concept:topicId, title:s.title, body:s.body, keyPoints:s.keyPoints, pitfalls:s.pitfalls,
+   references:topicRefs, concepts:[{title:s.title, objective:s.objective, text:s.objective, references:topicRefs}], examples:[s.example]}];
+  guide.summary = [...guide.summary, ...s.keyPoints];
+  lesson.references = uniqueRefs([...lesson.references, ...topicRefs]);
+  lesson.facts.push({id:topicId, concept:s.title, prompt:'Explain '+s.title.toLowerCase()+'.', answer:s.keyPoints.join(' '),
+   teach:[...s.body,s.example].join(' '), references:topicRefs});
   for (const [index, [question, options, reasons, cites]] of s.checks.entries()) {
    const order = choiceOrder(options.length, index, s.key);
-   const refs = uniqueRefs(cites.flatMap(id => {
-    const section = fromSections.find(entry => entry.id===id) || pack.guides[id.split('-').slice(0,2).join('-')]?.sections.find(entry => entry.id===id);
-    if (!section) throw Error(mega.id+' question cites a missing topic '+id);
+   const refs = uniqueRefs(cites.flatMap(ref => {
+    const section = sectionById(pack, ref);
+    if (!section) throw Error(id+' question cites a missing topic '+ref);
     return section.references;
    }));
-   copies.push({id:topicId+'-check-'+(index+1), lectureIds:[mega.id], kind:'Application check · authored from slides',
+   pack.questions.push({id:topicId+'-check-'+(index+1), lectureIds:[id], kind:'Application check · authored from slides',
     difficulty:'medium', concept:topicId, objectiveTitle:s.objective, question,
     options:order.map(n => options[n]), answer:order.indexOf(0), explanation:reasons[0], reasons:order.map(n => reasons[n]), references:refs});
   }
-  summary.push(...s.keyPoints.map(line => 'All lectures: '+line));
-  facts.push({id:topicId, concept:sections.at(-1).title, prompt:'Explain '+s.title.toLowerCase()+'.', answer:s.keyPoints.join(' '),
-   teach:[...s.body,s.example].join(' '), references:topicRefs});
-
-  pack.items.push({id:mega.id, code:mega.code, course:'REN', title:mega.title, group:mega.group, dates:[], megaParts:[...parts]});
-  pack.guides[mega.id] = {underDevelopment, overview:mega.overview, objectives, sections, summary,
-   sourceNotes:['Combines '+parts.map(id => pack.items.find(entry => entry.id===id).code).join(', ')+'. Each lecture keeps its own lesson, questions and progress; this lesson tracks its own.',
-   ...parts.flatMap(id => (pack.guides[id].sourceNotes||[]).map(note => pack.items.find(entry => entry.id===id).code+': '+note))]};
-  pack.lessons.push({id:mega.id, scope:mega.overview, references:uniqueRefs(references), facts});
-  pack.questions.push(...copies);
  }
  return pack;
 }
-
-export const renalMegaLessonIds = megaLessons.map(entry => entry.id);
