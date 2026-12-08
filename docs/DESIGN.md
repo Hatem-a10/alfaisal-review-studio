@@ -14,6 +14,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 - **Booklet repeats.** Open all version details directly from the repeat badge. Keep version labels inside it.
 - **Lecture menus.** Put Questions directly below Bite-sized lecture, followed by Presentation and Videos.
 - **The thing itself first.** Opening a tool shows content right away: the Microscope Lab opens the first slide, the 3D lab model fills the page.
+- **3D lab cards show the real model.** Preview images are transparent renders from the lab's own viewer and lighting (not flat drawings), set in a small dark studio tinted by the model's tone, with a hard-edged copy panel and a solid "Open →" button. Each course's Complete Model is the wide featured card at the top.
 
 ## Rejected, do not bring back
 
