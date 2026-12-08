@@ -1025,3 +1025,11 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-act
 html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card:is(:hover,:focus-visible) .practice-card-icon{background:var(--rs-grad)!important;color:#fff!important;transform:scale(1.06)}
 @media(max-width:760px){html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-tool-card small{display:none}}
 @media (prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card,html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card::before{transition:none;transform:none!important}}
+/* Microscope Lab: what the selected structure is and why it matters, under the structure list. */
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--rs-grad-tint);border:1px solid var(--accent-border);max-width:72ch}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight[hidden]{display:none}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight strong{display:block;margin-bottom:4px}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p{margin:0 0 6px;font-size:.92rem;line-height:1.5}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p:last-child{margin-bottom:0}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
+:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-why{margin:.4rem 0 0;font-size:.88rem;line-height:1.45}

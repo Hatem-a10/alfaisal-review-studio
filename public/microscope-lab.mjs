@@ -2,7 +2,7 @@ import {escapeHTML as escape} from './html-escape.mjs';
 
 const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
 const labelsPath='/microscope-labels.json?v=2';
-let libraryRequest,viewerRequest,labelsRequest;
+let libraryRequest,viewerRequest,labelsRequest,insightsRequest;
 
 // Hide duplicate catalog entries. The Purple Kidney no-label entry duplicates the labeled specimen,
 // and the Kidney 22 full scan is listed under the corresponding mammal-kidney specimen. Kidney 2 is a smaller
@@ -21,6 +21,14 @@ export function slideLabels(doc,id,width,height){
  return entry.labels.filter(label=>typeof label?.id==='string'&&typeof label.name==='string'&&label.name.trim()&&
   Number.isFinite(label.x)&&Number.isFinite(label.y)&&label.x>=0&&label.y>=0&&label.x<=width&&label.y<=height&&
   Number.isFinite(label.zoom)&&label.zoom>0).map(label=>({...label,reviewed:label.reviewed===true}));
+}
+// Short "what it is / why it matters" notes per label id, shared with the 3D Anatomy Lab.
+function insights(){
+ return insightsRequest??=fetch('/structure-insights.json?v=1').then(response=>response.ok?response.json():null).catch(()=>null).then(doc=>{if(!doc)insightsRequest=null;return doc?.microscope||null});
+}
+export function insightFor(map,label){
+ const note=label&&map?.[label.id];
+ return Array.isArray(note)&&note.length===2?note:null;
 }
 function labels(){
  return labelsRequest??=fetch(labelsPath).then(response=>response.ok?response.json():null).catch(()=>null).then(doc=>{if(!doc)labelsRequest=null;return doc});
@@ -459,6 +467,7 @@ export function mount(host){
     <h3>Structures on this slide</h3>
     <p class="microscope-label-note" data-label-note></p>
     <div class="microscope-structure-list" data-structure-list></div>
+    <div class="microscope-insight" data-structure-insight aria-live="polite" hidden></div>
     <div class="microscope-editor" data-editor-panel hidden>
      <p>Click the slide to place a label, name it, then copy the labels for this slide.</p>
      <form data-editor-form hidden><label>Label name <input data-editor-name maxlength="80" required></label>
@@ -476,6 +485,9 @@ export function mount(host){
  const controls=[...host.querySelectorAll('[data-mag]')];
  const labelTools=host.querySelector('.microscope-label-tools'),labelsButton=host.querySelector('[data-labels]'),quizButton=host.querySelector('[data-quiz]'),editorButton=host.querySelector('[data-editor]');
  const structures=host.querySelector('[data-structures]'),structureList=host.querySelector('[data-structure-list]'),labelNote=host.querySelector('[data-label-note]');
+ const insightBox=host.querySelector('[data-structure-insight]');
+ let insightMap=null;
+ insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
  const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
  let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
@@ -499,6 +511,10 @@ export function mount(host){
    element.setAttribute('aria-label',named?label.name:'Structure to name');
   }
   placeQuizCard();
+  // Selecting a structure (outside a quiz) shows what it is and why it matters under the list.
+  const chosen=!quiz&&slideInfo.labels.find(label=>label.id===selected),note=insightFor(insightMap,chosen);
+  insightBox.hidden=!note;
+  insightBox.innerHTML=note?'<strong>'+escape(chosen.name)+'</strong><p><span>What it is</span>'+escape(note[0])+'</p><p><span>Why it matters</span>'+escape(note[1])+'</p>':'';
   for(const button of structureList.querySelectorAll('[data-label]'))button.setAttribute('aria-pressed',String(button.dataset.label===selected));
  }
  function flyTo(label){
@@ -572,6 +588,7 @@ export function mount(host){
    quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
     <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.answer?'Not quite.':'Answer')}</strong>
     ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}It is <b>${escape(label.name)}</b>.</span>`}</p>
+    ${insightFor(insightMap,label)?`<p class="microscope-quiz-why"><b>Why it matters:</b> ${escape(insightFor(insightMap,label)[1])}</p>`:''}
     <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
   }
   updateQuizProgress();
