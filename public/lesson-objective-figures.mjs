@@ -527,14 +527,14 @@ export const objectiveFigures={
 "caption": "Aldosterone actions on principal and intercalated cells",
 "credit": "Review Studio teaching diagram"
 },
-"REN-HISTO#Lining at every level, from Bowman capsule to the urethral outlet": {
+"REN-A9#Lining at every level, from Bowman capsule to the urethral outlet": {
 "image": "/lesson-figures/ren-histo-lining-pathway.svg",
 "width": 900,
 "height": 670,
 "caption": "Epithelial lining from Bowman capsule to the urethral outlet",
 "credit": "Review Studio teaching diagram"
 },
-"REN-EMBRYO#From embryonic origin to adult structure and anomaly": {
+"REN-A14#From embryonic origin to adult structure and anomaly": {
 "image": "/lesson-figures/ren-embryo-origins.svg",
 "width": 900,
 "height": 600,
@@ -550,9 +550,6 @@ export const objectiveFigures={
 }
 };
 
-// Renal mega lessons reuse the concept cards of their lectures under their own id.
-const conceptFigures=new Map(Object.entries(objectiveFigures).filter(([key])=>key.includes('#')).map(([key,figure])=>[key.slice(key.indexOf('#')+1),figure]));
-
 export function withObjectiveFigures(id, sections){
  if(!Array.isArray(sections))return sections;
  let changed=false;
@@ -561,7 +558,7 @@ export function withObjectiveFigures(id, sections){
   let concepts=section.concepts;
   if(concepts?.length){
    const next=concepts.map(concept=>{
-    const add=!concept.figure&&(objectiveFigures[id+'#'+concept.title]||id.startsWith('REN-')&&conceptFigures.get(concept.title));
+    const add=!concept.figure&&objectiveFigures[id+'#'+concept.title];
     return add?{...concept,figure:add}:concept;
    });
    if(next.some((concept,i)=>concept!==concepts[i]))concepts=next;

@@ -9,9 +9,9 @@ test('every current Renal practice check has a unique ID, checked answer, and fo
  const pack=renalTeachingPack();
  assert.equal(renalLessons.length,23);
  assert.equal(renalPhysiology.length,4);
- // 434 lecture and TBL checks, plus the mega lessons' 85 copies and 12 synthesis checks.
- assert.equal(pack.questions.length,531);
- assert.equal(new Set(pack.questions.map(question=>question.id)).size,531);
+ // 434 lecture and TBL checks, plus the histology (A9) and embryology (A14) closing topics' 12 checks.
+ assert.equal(pack.questions.length,446);
+ assert.equal(new Set(pack.questions.map(question=>question.id)).size,446);
  for(const q of pack.questions){
   assert.equal(q.options.length,4,q.id);
   assert.equal(q.reasons.length,q.options.length,q.id);
@@ -40,7 +40,7 @@ test('the validator fails closed for incomplete distractor explanations',()=>{
 test('Renal teaching concepts cover every objective and identify lecturer-confirmed scope',()=>{
  const {guides,sources}=renalTeachingPack();
  const knownSources=new Set(sources.map(source=>source.id));
- assert.equal(Object.keys(guides).length,27);
+ assert.equal(Object.keys(guides).length,25);
  assert.equal(guides['REN-A4'].underDevelopment,false);
  assert.deepEqual(guides['REN-A4'].sections.map(section=>section.id),['REN-A4-section','REN-A4-segments','REN-A4-clinical']);
  assert.equal(guides['REN-A3'].underDevelopment,false);
@@ -92,11 +92,12 @@ test('Renal embryology uses a single slide source and has five cited checks per 
  assert.deepEqual(deck[0].lectureIds,ids);
  assert.ok(ids.every(id=>items.find(item=>item.id===id)?.group==='Embryology'));
  for(const id of ids){
-  assert.equal(guides[id].sections.length,id==='REN-A10'?3:2);
+  // A14 ends with the embryology closing topic (six checks across A8, A10 and A14).
+  assert.equal(guides[id].sections.length,id==='REN-A8'?2:3);
   assert.ok(guides[id].sections.some(section=>section.figure));
   for(const topic of guides[id].sections){
    const checks=questions.filter(q=>q.concept===topic.id);
-   assert.equal(checks.length,5);
+   assert.equal(checks.length,topic.id==='REN-A14-origins'?6:5);
    assert.ok(checks.every(q=>q.references.every(r=>r.source===deck[0].id&&r.page>=1&&r.page<=64)));
   }
  }
