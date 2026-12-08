@@ -11,16 +11,26 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 {
   --tt-active:var(--rs-accent-tint);
   --tt-marker:color-mix(in srgb,var(--accent) 66%,var(--rs-ink));
   --tt-now:#e5372c;
-  --tt-ev-mix:15%;
-  --tt-ev-ink:40%;
+  /* Session tiles: a clean tint of the category hue, a hairline edge in the same hue and a slim
+     inset pill as the category marker. Text stays in the theme's ink so every hue reads the same. */
+  --tt-ev-base:var(--tt-surface);
+  --tt-ev-mix:11%;
+  --tt-ev-edge:30%;
+  --tt-ev-lift:0%;
+  --tt-ev-title:var(--tt-text);
+  --tt-ev-meta:var(--tt-secondary);
   display:grid;
   gap:14px;
   min-width:0;
 }
 html:root[data-theme=amoled] body:not(.xp-exam-active) #content .schedule-page.schedule-v2 {
   --tt-now:#ff5a4f;
-  --tt-ev-mix:21%;
-  --tt-ev-ink:28%;
+  --tt-ev-base:#1a1c22;
+  --tt-ev-mix:12%;
+  --tt-ev-edge:34%;
+  --tt-ev-lift:18%;
+  --tt-ev-title:#f3f4f7;
+  --tt-ev-meta:#b9bdc8;
 }
 .schedule-v2 .schedule-sr {
   position:absolute;
@@ -275,22 +285,37 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {
   gap:2px;
   min-height:0;
   margin:0;
-  padding:6px 8px 6px 11px;
+  padding:6px 8px 6px 15px;
   overflow:hidden;
-  border:0!important;
-  border-radius:10px!important;
-  background:color-mix(in srgb,var(--ev) var(--tt-ev-mix),var(--tt-surface))!important;
-  box-shadow:inset 3px 0 0 var(--ev)!important;
-  color:color-mix(in srgb,var(--ev) var(--tt-ev-ink),var(--tt-text))!important;
+  border:1px solid color-mix(in oklab,var(--ev) var(--tt-ev-edge),var(--tt-ev-base))!important;
+  border-radius:7px!important;
+  background:color-mix(in oklab,var(--ev) var(--tt-ev-mix),var(--tt-ev-base))!important;
+  box-shadow:0 1px 0 color-mix(in oklab,var(--ev) 16%,transparent)!important;
+  color:var(--tt-ev-title)!important;
   text-align:start;
   font:inherit;
   transform:none;
-  transition:filter .15s ease,opacity .15s ease,box-shadow .15s ease;
+  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
   cursor:pointer;
   z-index:1;
 }
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev:hover {filter:brightness(1.06) saturate(1.1);z-index:2}
-html:root:not([data-theme=amoled]) body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev:hover {filter:brightness(.97) saturate(1.15)}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card)::after {
+  content:"";
+  position:absolute;
+  left:5px;
+  top:6px;
+  bottom:6px;
+  width:3px;
+  border-radius:3px;
+  background:color-mix(in oklab,var(--ev),#fff var(--tt-ev-lift));
+  pointer-events:none;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-tiny::after {top:4px;bottom:4px}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card):not(.is-past,.wk-ev-break,.wk-card-break):hover {
+  border-color:color-mix(in oklab,var(--ev) 60%,var(--tt-ev-base))!important;
+  background:color-mix(in oklab,var(--ev) calc(var(--tt-ev-mix) + 5%),var(--tt-ev-base))!important;
+  z-index:2;
+}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-title {
   display:-webkit-box;
   -webkit-box-orient:vertical;
@@ -319,17 +344,19 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-s
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-tiny {flex-direction:row;align-items:center;gap:6px;padding-block:2px}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-tiny .wk-ev-title {-webkit-line-clamp:1;font-size:.7rem}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-tiny .wk-ev-time {flex:none}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break {
-  background:repeating-linear-gradient(135deg,transparent 0 6px,var(--tt-hair) 6px 7px)!important;
-  box-shadow:inset 0 0 0 1px var(--tt-hair)!important;
-  color:var(--tt-muted)!important;
+/* Breaks are free time: no fill, no marker, a dashed outline and quiet text */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev.wk-ev-break,.wk-card.wk-card-break) {
+  border:1px dashed var(--tt-line)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--tt-secondary)!important;
   justify-content:center;
 }
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break .wk-ev-title {font-weight:620!important;font-size:.72rem}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev.is-past {opacity:.5}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev.is-past:hover {opacity:.85}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev.wk-ev-break,.wk-card.wk-card-break)::after {content:none}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break .wk-ev-title {font-weight:600!important;font-size:.72rem}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev.period-live {
-  box-shadow:inset 3px 0 0 var(--ev),0 0 0 2px var(--ev),0 10px 24px -10px var(--ev)!important;
+  border-color:color-mix(in oklab,var(--ev),#fff var(--tt-ev-lift))!important;
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--ev),#fff var(--tt-ev-lift))!important;
   z-index:2;
 }
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).period-live {outline:0!important}
@@ -476,12 +503,13 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
     width:100%;
     min-height:62px;
     margin:0;
-    padding:10px 10px 10px 14px;
-    border:0!important;
-    border-radius:14px!important;
-    background:color-mix(in srgb,var(--ev) var(--tt-ev-mix),var(--tt-surface))!important;
-    box-shadow:inset 4px 0 0 var(--ev)!important;
-    color:color-mix(in srgb,var(--ev) var(--tt-ev-ink),var(--tt-text))!important;
+    position:relative;
+    padding:10px 10px 10px 18px;
+    border:1px solid color-mix(in oklab,var(--ev) var(--tt-ev-edge),var(--tt-ev-base))!important;
+    border-radius:10px!important;
+    background:color-mix(in oklab,var(--ev) var(--tt-ev-mix),var(--tt-ev-base))!important;
+    box-shadow:0 1px 0 color-mix(in oklab,var(--ev) 16%,transparent)!important;
+    color:var(--tt-ev-title)!important;
     text-align:start;
     transform:none;
   }
@@ -492,21 +520,14 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-body {display:grid;gap:3px;min-width:0}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-body strong {font-size:.88rem;font-weight:720;line-height:1.25}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-kind {display:flex;align-items:center;gap:6px;opacity:.75;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-kind em {padding:1px 6px;border-radius:999px;background:var(--ev);color:#fff;font-style:normal;letter-spacing:.04em;opacity:1}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-kind em {padding:1px 6px;border-radius:999px;background:var(--tt-now);color:#fff;font-style:normal;letter-spacing:.04em;opacity:1}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-arrow {opacity:.5;font-size:1.3rem}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card.is-past {opacity:.5}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card.is-live,
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card.period-live {box-shadow:inset 4px 0 0 var(--ev),0 0 0 2px var(--ev)!important}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break {
-    min-height:42px;
-    padding-block:7px;
-    background:repeating-linear-gradient(135deg,transparent 0 6px,var(--tt-hair) 6px 7px)!important;
-    box-shadow:inset 0 0 0 1px var(--tt-hair)!important;
-    color:var(--tt-muted)!important;
-  }
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card.period-live {border-color:color-mix(in oklab,var(--ev),#fff var(--tt-ev-lift))!important;box-shadow:0 0 0 1px color-mix(in oklab,var(--ev),#fff var(--tt-ev-lift))!important}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break {min-height:42px;padding-block:7px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break .wk-card-body {display:flex;align-items:baseline;gap:8px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break strong {font-size:.8rem;font-weight:640}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break small {opacity:.8;font-size:.7rem}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card-break small {font-size:.7rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-agenda-now {position:relative;display:flex;align-items:center;gap:8px;margin:2px 0}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-agenda-now::after {content:"";flex:1;height:2px;background:var(--tt-now);border-radius:2px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-agenda-now span {padding:2px 8px;border-radius:999px;background:var(--tt-now);color:#fff;font-size:.66rem;font-weight:760;white-space:nowrap}
@@ -516,7 +537,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
 
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card,.wk-now) {font-variant-numeric:normal}
 /* Round 3: one-line title, lecturer on its own line, roomier hours */
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {padding:7px 9px 7px 12px;gap:1px}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {padding:7px 9px 7px 15px;gap:1px}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev.wk-ev-break {padding-inline-start:10px}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-title {-webkit-line-clamp:1;font-size:.8rem}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-doc {overflow:hidden;color:inherit!important;opacity:.85;font-size:.7rem;font-weight:540;line-height:1.25;white-space:nowrap;text-overflow:ellipsis}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-time {margin-top:2px;font-size:.68rem}
@@ -525,9 +547,19 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-s
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break {justify-content:center}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-break .wk-ev-time {margin-top:0}
 /* Past sessions: fade with colour, not opacity, so text keeps WCAG AA contrast */
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past {opacity:1;background:color-mix(in srgb,var(--ev) 7%,var(--tt-surface))!important;color:var(--tt-secondary)!important}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past:hover {opacity:1}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past :is(.wk-ev-time,.wk-ev-doc,.wk-card-time small,.wk-card-kind) {opacity:1;color:var(--tt-muted)!important}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-card :is(.wk-card-time small,.wk-card-kind) {opacity:1;color:var(--tt-secondary)!important}
-html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev:not(.wk-ev-break) .wk-ev-time {opacity:1;color:var(--tt-secondary)!important}
+/* Tile text: title in ink, lecturer and time one step quieter, never faded with opacity */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev-doc,.wk-ev-time,.wk-ev-room,.wk-card-time small,.wk-card-kind) {opacity:1;color:var(--tt-ev-meta)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-doc {font-weight:560}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-time {font-weight:600}
+/* Past sessions: a plain neutral tile with a muted marker, so text keeps WCAG AA contrast */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past:not(.wk-ev-break,.wk-card-break) {
+  opacity:1;
+  border-color:var(--tt-line)!important;
+  background:var(--tt-surface)!important;
+  box-shadow:none!important;
+  color:var(--tt-secondary)!important;
+}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past::after {background:color-mix(in oklab,var(--ev) 45%,var(--tt-line))}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev,.wk-card).is-past :is(.wk-ev-time,.wk-ev-doc,.wk-ev-room,.wk-card-time small,.wk-card-kind) {color:var(--tt-muted)!important}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev-break,.wk-card-break).is-past {opacity:1;color:var(--tt-muted)!important}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-agenda-now span,.wk-axis .wk-now span) {background:#c5221f}
