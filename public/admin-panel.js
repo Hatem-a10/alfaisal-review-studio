@@ -35,6 +35,7 @@
  }
  const changeLogToggle=addStudyToggle('adminLectureChanges','Lecture change log');
  const weakToggle=addStudyToggle('adminWeakAreas','Weak areas');
+ const megaToggle=addStudyToggle('adminMegaLessons','Mega lectures');
  const canUseAdminStudyTools=()=>unlocked||managedRole==='admin';
  function applyPreference(input,key,event){
   input.addEventListener('change',()=>{
@@ -44,11 +45,13 @@
  }
  applyPreference(changeLogToggle,'adminLectureChanges','lecture-changelog-preference');
  applyPreference(weakToggle,'adminWeakAreas','weak-areas-preference');
+ applyPreference(megaToggle,'adminMegaLessons','mega-lessons-preference');
  let unlocked=false;
  function announce(){
   const options=storeOptions();
   changeLogToggle.checked=options.adminLectureChanges===true;
   weakToggle.checked=options.adminWeakAreas===true;
+  megaToggle.checked=options.adminMegaLessons===true;
   window.reviewAdmin=unlocked;
   window.reviewAdminRole=managedRole;
   window.dispatchEvent(new CustomEvent('review-admin-role',{detail:{admin:unlocked,role:managedRole}}));
