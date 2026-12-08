@@ -52,8 +52,8 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Bite-sized lecture, Presentation, Videos, Questions; TBLs have no Presentation',()=>{
- assert.match(nest,/const NEST_ORDER=\['summary','slides','videos','questions'\];/);
+test('lecture nests: Bite-sized lecture, Questions, Presentation, Videos; TBLs have no Presentation',()=>{
+ assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
  assert.match(nest,/const nestOrder=x=>isTbl\(x\)\?NEST_ORDER\.filter\(k=>k!=='slides'\):NEST_ORDER;/);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
