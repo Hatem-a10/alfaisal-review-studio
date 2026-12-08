@@ -1,1 +1,0 @@
-Added: Renal histology and embryology mega lectures are back as an option, off by default. The owner or an admin can show them just for themselves (Admin settings, "Mega lectures"), and the owner can show them to everyone (Site settings). They appear as their own cards beside the separate lectures, never nesting them.
