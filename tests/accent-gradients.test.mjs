@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {GRADIENTS,nearestGradient,chosenGradient,gradientById} from '../public/accent-gradients.mjs';
+import {GRADIENTS,RETIRED_GRADIENTS,nearestGradient,chosenGradient,gradientById} from '../public/accent-gradients.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
@@ -25,6 +25,16 @@ test('saved settings resolve to a gradient; legacy colours map to the nearest on
  assert.equal(nearestGradient('not a colour'),GRADIENTS[0]);
  assert.equal(gradientById('nope'),null);
  assert.match(read('public/app.js'),/accentPalette:typeof s\?\.accentPalette==='string'&&\/\^\[a-z0-9-\]\{1,32\}\$\/\.test/);
+});
+
+test('the picker fills whole rows of 8 and retired accents still resolve to a look-alike',()=>{
+ assert.equal((GRADIENTS.length+1)%8,0,'Auto plus every gradient fills rows of 8');
+ for(const [old,kept] of Object.entries(RETIRED_GRADIENTS)){
+  assert.equal(GRADIENTS.some(g=>g.id===old),false,old+' is retired');
+  assert.equal(gradientById(old).id,kept);
+  assert.equal(chosenGradient({accentAuto:false,accentPalette:old}).id,kept);
+ }
+ assert.equal(gradientById('__proto__'),null);
 });
 
 test('sync details and the damaged-data export live in Site settings',()=>{

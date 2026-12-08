@@ -1,0 +1,11 @@
+/* Sidebar cues: a gear on the sync card (it opens Settings) and a home mark above the name for non-staff. */
+#syncWidget>summary .sync-meta{position:absolute;top:9px;right:8px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#syncWidget>summary .sync-meta .sync-version{position:static!important;right:auto;bottom:auto;margin-right:4px}
+#syncWidget .sync-gear{display:block;width:13px;height:13px;flex:none;margin:0;color:inherit;transition:transform .35s ease,color .15s}
+#syncWidget>summary:hover .sync-gear,#syncWidget>summary:focus-visible .sync-gear{transform:rotate(60deg);color:var(--rs-ink,var(--ink))}
+#mainSidebar .profile-name .profile-home{display:inline-block;width:1.08em;height:1.08em;flex:none;margin:0;vertical-align:baseline;color:color-mix(in srgb,var(--accent,#5b4bd0) 70%,var(--rs-ink,#20223a))}
+#mainSidebar .profile-home svg{display:block;width:100%;height:100%}
+#mainSidebar .brand:hover .profile-home{color:var(--accent,#5b4bd0)}
+html[data-theme=amoled] #mainSidebar .profile-name .profile-home{color:color-mix(in srgb,var(--accent,#5b4bd0) 55%,#fff)}
+html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(in srgb,var(--accent,#5b4bd0) 35%,#fff)}
+@media(prefers-reduced-motion:reduce){#syncWidget .sync-gear{transition:none}}

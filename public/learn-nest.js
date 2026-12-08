@@ -247,10 +247,9 @@
  // Videos and Questions end with their bite-sized counterparts (owner, 2026-12-05).
  const BITE={videos:'bvideos',questions:'bquestions'};
  const BITE_PARENT={bvideos:'videos',bquestions:'questions'};
- // Owner (2026-12-05): the bite-sized lecture (the former Lesson) first, then Presentation (the lecturer's PowerPoints and
- // transcripts only), then Videos and Questions, which keep their bite-sized versions at the bottom.
+ // Show Questions immediately after Bite-sized lecture. Presentation and Videos follow.
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
- const NEST_ORDER=['summary','slides','videos','questions'];
+ const NEST_ORDER=['summary','questions','slides','videos'];
  const isTbl=x=>/^[A-Z]+-TBL\d+$/.test(x?.id||'');
  const nestOrder=x=>isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER;
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).

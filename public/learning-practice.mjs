@@ -1,5 +1,5 @@
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
-import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
+import {bookletMatchesLecture,instructorLectureIds,lessonBookletRows,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
 import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pack.mjs';
 import {PAST_TBL,pastTblIds} from './renal-tbl-past.mjs';
@@ -63,6 +63,12 @@ window.reviewLessonPracticeQuestions=(x,kind,options)=>{
  const list=window.reviewQuestionEdits?window.reviewQuestionEdits.applySet(sourcesFor(x,kind),x,kind,options):sourcesFor(x,kind);
  return options?.includeAll?list:list.filter(ExamEngine.usable);
 };
+
+// Keep the raw source list available to the question editor and spaced review.
+window.reviewLectureBookletQuestions=x=>lessonBookletRows(
+ window.reviewLessonPracticeQuestions(x,'__booklet'),x.course,
+ storeOptions().questionSetProgress?.[x.id+'|__booklet']?.a
+);
 
 function loadSource(x,kind,quiet){
  const key=sourceKey(x,kind);
@@ -128,7 +134,7 @@ export function markup(x,l,s){
  const key=source?sourceKey(x,b.concept):'';
  const ready=source&&sourceReady(x,b.concept);
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
- const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
+ const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:b.concept==='__booklet'?window.reviewLectureBookletQuestions(x):source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
  if(!b.submitted&&b.questions.map(q=>q.id).join('|')!==current.map(q=>q.id).join('|')){
   const previous=new Map(b.questions.map((q,i)=>[q.id,{order:b.orders[i],answer:b.answers[i]}])),next=makeConceptBatch(x,l,b.concept);
   next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});
