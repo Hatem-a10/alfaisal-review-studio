@@ -15,6 +15,7 @@ const AnatomyAtlas=(()=>{
   lungs:['Lungs & bronchopulmonary segments','Pulmonary','Isolate named segments and see how they surround the branching airway.','A16 A17 P16 P17 P23 P24','#4d6ca2'],
  };
  const renalModels={
+  'renal-complete':['Complete Model','Integrated renal atlas','Explore the kidneys, urinary tract, renal vessels, abdominal relations and the posterior abdominal wall together in one layered model.','A1 A2 A3 A4','#7a5a8e'],
   'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the section to trace the cortex, renal columns, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
@@ -154,12 +155,23 @@ const AnatomyAtlas=(()=>{
   'Diaphragm & upper abdominal organs':/^diaphragm\//,
   'Nasal cavity & sinuses':/^nose\//,Pharynx:/^pharynx\//,Larynx:/^larynx\//,
  };
- const defaultLayer=(id,name)=>id==='complete'?name!=='Intercostal muscles':
+ // Renal composite: the gross anatomy models share one BodyParts3D frame (renal-complete.json). The kidney section
+ // and nephron are schematics with their own scale, so they stay separate models.
+ const renalCompleteLayers={
+  'Kidneys & suprarenal glands':/-kidney$|adrenal/,'Ureters, bladder & urethra':/ureter|urinary-bladder|urethra/,
+  Arteries:/aorta|artery|celiac/,Veins:/vein|vena-cava/,
+  'Abdominal organs':/^renal-relations\/(?!diaphragm$)/,Diaphragm:/\/diaphragm$/,
+  'Prostate, seminal vesicles & rectum':/prostate|seminal|rectum/,
+  Muscles:/psoas|iliacus|quadratus/,'Lumbar spine & ribs':/vertebra|rib$/,'Pelvis & femur':/hip-bone|sacrum|femur/,
+ };
+ const compositeLayers={complete:completeLayers,'renal-complete':renalCompleteLayers};
+ const isComposite=id=>Object.hasOwn(compositeLayers,id);
+ const defaultLayer=(id,name)=>id==='complete'?name!=='Intercostal muscles':id==='renal-complete'?!['Abdominal organs','Diaphragm'].includes(name):
   id==='renal-lower-tract'?name!=='Bony pelvis':id==='renal-relations'?name!=='Diaphragm':id!=='ribcage'||!name.endsWith('intercostals');
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
   const fixed=fixedParts[id], always=fixed?ids.filter(part=>fixed.test(part)):[], free=ids.filter(part=>!always.includes(part));
-  const groups=Object.entries(id==='complete'?completeLayers:layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
+  const groups=Object.entries(compositeLayers[id]||layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
   const used=new Set(groups.flatMap(([,parts])=>parts)), other=free.filter(part=>!used.has(part));
   if(other.length)groups.push(['Other structures',other]);
   return always.length?groups.map(([name,parts])=>[name,[...parts,...always]]):groups;
@@ -188,10 +200,10 @@ const AnatomyAtlas=(()=>{
   const course=galleryCourse();
   return intro((course==='REN'?'REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
-   `<button class="atlas-card${id==='complete'?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
-    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=5" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
+   `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
+    <span class="atlas-art"><span class="atlas-category">${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
-    <span class="atlas-card-footer"><span class="atlas-codes">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">↗</span></span></span>
+    <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section>';
  }
  function exploreControls(prefix,highlight=true){
@@ -229,7 +241,7 @@ const AnatomyAtlas=(()=>{
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
-   id==='renal-posterior-wall'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
+   id==='renal-posterior-wall'||id==='renal-complete'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
    isRenal(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
@@ -269,7 +281,7 @@ const AnatomyAtlas=(()=>{
       <div id="atlasActivity" aria-live="polite" hidden></div>
       <div class="lab3d-foot"><p class="atlas-lessons"><span>Lectures</span>${lessons.split(' ').map(code=>`<button type="button" data-lesson="${course}-${code}">${code} ↗</button>`).join(' ')}</p>
       <details class="muted lab3d-credits"><summary>Model credits &amp; limitations</summary>
-      ${id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
+      ${id==='renal-complete'?'<p>Teaching composite of the REN 123 gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
       ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
@@ -286,7 +298,7 @@ const AnatomyAtlas=(()=>{
   const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
   const activity=get('atlasActivity');
   let insightDoc=null;
-  const insightFor=part=>{const key=id==='complete'?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
+  const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
   const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
   // Students can fold the notes down to a small button; the choice is remembered.
   function foldInsight(open){insightCard.dataset.open=String(open);insightFold.setAttribute('aria-expanded',String(open));insightFold.textContent=open?'Hide notes':'Why it matters';}
@@ -317,7 +329,7 @@ const AnatomyAtlas=(()=>{
   const orderedIds=()=>Object.keys(labels);
   const visibleIds=()=>[...new Set([...get('atlasLayers').querySelectorAll('input:checked')].flatMap(box=>groups[Number(box.value)][1]))];
   function noteFor(part){
-   const [source,key]=id==='complete'?(part||'').split('/'):[id,part];
+   const [source,key]=isComposite(id)?(part||'').split('/'):[id,part];
    if(source==='heart')return heartParts.find(row=>row.id===key)?.note||'';
    return source==='mediastinum'&&key==='esophagus'?'Trace the esophagus posterior to the trachea into the posterior mediastinum.':notes[key]||'';
   }
@@ -497,7 +509,7 @@ const AnatomyAtlas=(()=>{
    try{
     const [response,module,layoutResponse]=await Promise.all([
      fetch(root+'structures.json?v=10',{signal}),loadViewer(),
-     id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
+     isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');
     const all=await response.json();
@@ -606,5 +618,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isRenal,galleryCourse,models,back,gallery,page,mount,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {isRenal,isComposite,galleryCourse,models,back,gallery,page,mount,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();
