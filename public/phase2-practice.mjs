@@ -48,10 +48,10 @@ const renalPracticeQuestions=()=>{
 };
 const bookletStatus=course=>bookletErrors[course]?'error':activeBooklets[course]?'ready':'loading';
 const rawBookletPack=()=>activeBooklets[bookletCourse()]||(bookletCourse()==='CVP'?pack:null);
-function bookletPack(){
+const bookletPack=()=>{
  const source=rawBookletPack();
  return source?groupBookletRepeats(source):null;
-}
+};
 const startNav={filter:'unanswered',position:0};
 const navigationKey=()=>({REN:'renalNavigation',MOL:'molNavigation'})[bookletCourse()];
 function readBooklet(){
