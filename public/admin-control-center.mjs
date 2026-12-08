@@ -184,7 +184,7 @@ function openForm(title, fields, submitLabel='Save', submit) {
  });
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
-const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users'};
+const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards'};
 
 let active;
 function confirmOwner(){

@@ -55,6 +55,7 @@ body:not(.xp-exam-active) .ln-main{display:grid;gap:8px;min-width:0}
 body:not(.xp-exam-active) .ln-main>strong{font:700 1.12rem/1.25 var(--rs-display,inherit);color:var(--rs-ink,#111)}
 body:not(.xp-exam-active) .ln-sub{margin-top:-5px;color:var(--rs-muted,#667);font-size:.85rem}
 body:not(.xp-exam-active) .ln-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+body:not(.xp-exam-active) .ln-metrics>.ln-metric:only-child{grid-column:1/-1}
 body:not(.xp-exam-active) .ln-metric{display:grid;gap:5px;min-width:0}
 body:not(.xp-exam-active) .ln-metric small{color:var(--rs-muted,#667);font-size:.86rem}
 body:not(.xp-exam-active) .ln-metric b{color:var(--rs-ink,#111);font-weight:700}
