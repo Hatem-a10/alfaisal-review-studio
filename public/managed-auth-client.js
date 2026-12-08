@@ -1,11 +1,14 @@
 /* Included only by the independent managed-auth Worker. Never stores credentials. */
 (async()=>{
  const deadline=async(operation,ms=15000)=>{let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account service timed out.')),ms)})])}finally{clearTimeout(timer)}};
- const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');const cfg=await response.json();
- const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
- await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
- await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));
  const mode=document.body.dataset.authPage,mount=document.getElementById('managedAuthMount');
+ let cfg;
+ if(mode||window.REVIEW_STUDIO_SMOKE_SESSION!==true){
+  const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');cfg=await response.json();
+  const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
+  await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
+  await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));
+ }
  if(mode==='sign-out'){
   mount.replaceChildren();const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.textContent='Sign out on this device';status.setAttribute('role','status');button.onclick=async()=>{
    if(button.disabled)return;button.disabled=true;status.textContent='Signing out…';
@@ -179,7 +182,7 @@
    const status=document.createElement('p');status.setAttribute('role','status');
    const signout=document.createElement('a');signout.href='/auth/sign-out';signout.textContent='Sign out';
    panel.append(title,signout,status);frame.append(panel);
-   if(window.Clerk.user&&typeof window.Clerk.openUserProfile==='function'){
+   if(window.Clerk?.user&&typeof window.Clerk.openUserProfile==='function'){
     const methods=document.createElement('button');
     methods.type='button';
     methods.textContent='Manage sign-in methods';

@@ -1,4 +1,5 @@
 import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 
 const args = process.argv.slice(2);
 const value = (name) => {
@@ -36,24 +37,35 @@ if (ancestry.status !== 0) {
 if (!repository || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error('A valid GitHub repository is required.');
 const endpoint = new URL(`https://api.github.com/repos/${repository}/actions/workflows/${workflowFile}/runs`);
 endpoint.searchParams.set('head_sha', commit);
-endpoint.searchParams.set('event', 'push');
 endpoint.searchParams.set('branch', 'cloudflare-staging');
-const data = token
- ? await fetch(endpoint,{headers:{accept:'application/vnd.github+json',authorization:`Bearer ${token}`,'x-github-api-version':'2022-11-28'}}).then(async response => {
-  if(!response.ok)throw new Error(`GitHub staging-run lookup failed (${response.status}).`);
-  return response.json();
- })
- : JSON.parse(spawnSync('gh',['api',endpoint.pathname+endpoint.search],{encoding:'utf8'}).stdout||'{}');
-const successfulRun = data.workflow_runs?.find(run=>
- run.head_sha===commit && run.head_branch==='cloudflare-staging' &&
- run.status==='completed' && run.conclusion === 'success');
+async function runs(event) {
+ endpoint.searchParams.set('event',event);
+ const data = token
+  ? await fetch(endpoint,{headers:{accept:'application/vnd.github+json',authorization:`Bearer ${token}`,'x-github-api-version':'2022-11-28'}}).then(async response => {
+   if(!response.ok)throw new Error(`GitHub staging-run lookup failed (${response.status}).`);
+   return response.json();
+  })
+  : JSON.parse(spawnSync('gh',['api',endpoint.pathname+endpoint.search],{encoding:'utf8'}).stdout||'{}');
+ return (data.workflow_runs||[]).filter(run=>
+  run.head_sha===commit && run.head_branch==='cloudflare-staging' &&
+  run.status==='completed' && run.conclusion === 'success');
+}
+const [successfulRun] = await runs('push');
 if(!successfulRun)throw new Error(`No successful ${workflow} push run exists for ${commit}.`);
+
+const {siteVersion} = JSON.parse(readFileSync('public/site-release.json','utf8'));
+let milestoneRun;
+if(Number.isSafeInteger(siteVersion)&&siteVersion%5===0){
+ milestoneRun=(await runs('workflow_dispatch')).find(run=>run.display_title==='Milestone release candidate');
+ if(!milestoneRun)throw new Error(`No successful milestone suite exists for ${commit}. Dispatch Cloudflare staging checks with milestone=true on this exact candidate.`);
+}
 
 const receipt = {
   approvedCommit: commit,
   stagedRef: stagingRef,
   stagingWorkflow: workflow,
-  stagingRunId: successfulRun?.id ?? null,
+  stagingRunId: successfulRun.id,
+ milestoneRunId: milestoneRun?.id ?? null,
   githubVerified: Boolean(successfulRun),
   productionDeployment: false,
   productionMigration: false,

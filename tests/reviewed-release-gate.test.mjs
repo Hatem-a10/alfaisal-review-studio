@@ -34,6 +34,10 @@ test('release verifier requires exact checkout, staged ancestry and successful C
   assert.match(verifier, /merge-base', '--is-ancestor'/);
   assert.match(verifier, /head_sha/);
   assert.match(verifier, /conclusion === 'success'/);
+  assert.match(verifier, /runs\('push'\)/);
+  assert.match(verifier, /if\(Number.isSafeInteger\(siteVersion\)&&siteVersion%5===0\)/);
+  assert.match(verifier, /runs\('workflow_dispatch'\)/);
+  assert.match(verifier, /if\(!milestoneRun\)throw/);
   assert.match(verifier, /productionDeployment: false/);
   assert.match(verifier, /productionMigration: false/);
 });

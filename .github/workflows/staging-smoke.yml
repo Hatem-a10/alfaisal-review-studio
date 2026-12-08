@@ -1,0 +1,40 @@
+name: Hosted staging smoke
+on:
+  push:
+    branches: [cloudflare-staging]
+  workflow_dispatch:
+concurrency:
+  group: hosted-staging-smoke-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  hosted-staging:
+    if: github.ref == 'refs/heads/cloudflare-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging-smoke
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the pinned smoke runner
+        run: |
+          test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
+          npm install --prefix "$RUNNER_TEMP/review-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/review-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify the deployed commit and student pages
+        env:
+          REVIEW_BROWSER_MODULE: ${{ runner.temp }}/review-browser/node_modules/playwright
+          REVIEW_STUDIO_STAGING_SMOKE_TOKEN: ${{ secrets.REVIEW_STUDIO_STAGING_SMOKE_TOKEN }}
+          REVIEW_DIFF_BASE: ${{ github.event.before || '' }}
+        run: |
+          if [ -n "$REVIEW_DIFF_BASE" ] && git cat-file -e "$REVIEW_DIFF_BASE^{commit}" 2>/dev/null; then
+            node scripts/staging-smoke.mjs "$GITHUB_SHA" --base "$REVIEW_DIFF_BASE"
+          else
+            node scripts/staging-smoke.mjs "$GITHUB_SHA"
+          fi

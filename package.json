@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.13.0"
+    "node": "24.22.1",
+    "npm": "11.19.1"
   },
   "scripts": {
     "install:ci": "node scripts/install-ci.mjs",
@@ -53,5 +54,6 @@
     "miniflare": {
       "sharp": "0.35.4"
     }
-  }
+  },
+  "packageManager": "npm@11.19.1"
 }

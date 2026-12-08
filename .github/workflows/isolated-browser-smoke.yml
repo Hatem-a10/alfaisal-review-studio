@@ -2,9 +2,38 @@ name: Isolated browser smoke
 on:
   pull_request:
     branches: [cloudflare-staging]
-  push:
-    branches: [cloudflare-staging]
+    paths:
+      - 'public/*.css'
+      - 'public/index.html'
+      - 'public/app.js'
+      - 'public/*auth*'
+      - 'public/*profile*'
+      - 'public/*startup*'
+      - 'public/*sync*'
+      - 'public/*schedule*'
+      - 'public/*timetable*'
+      - 'public/*learn*'
+      - 'public/*lesson*'
+      - 'public/studio-*.js'
+      - 'public/device-storage.js'
+      - 'app/api/progress/**'
+      - 'worker/**'
+      - 'lib/*auth*'
+      - 'lib/*progress*'
+      - 'lib/managed-accounts.mjs'
+      - 'staging/**'
+      - 'drizzle/**'
+      - 'scripts/isolated-browser-smoke.mjs'
+      - 'scripts/*cloudflare*.mjs'
+      - 'scripts/client-*.mjs'
+      - '.github/workflows/isolated-browser-smoke.yml'
+      - '.nvmrc'
+      - 'package*.json'
+      - 'wrangler.staging.jsonc'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -15,8 +44,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
+          node-version-file: .nvmrc
           cache: npm
+      - name: Check the pinned npm version
+        run: test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
       - run: npm ci
       - run: npm run build:staging
       - name: Install pinned browser runner in disposable directory
