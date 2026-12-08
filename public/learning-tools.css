@@ -21,21 +21,6 @@ html[data-figure-captions=hidden] .lesson-figure figcaption,html[data-figure-cap
 .concept-sources summary{cursor:pointer;color:var(--muted)}
 
 /* 3D model gallery and shared explorer */
-.atlas-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-block:1.2rem}
-.atlas-gallery .atlas-card{min-width:0;padding:0;text-align:left;display:flex;flex-direction:column;overflow:hidden;border-radius:1rem;background:var(--panel);color:inherit;border:1px solid var(--line);transition:transform .18s,border-color .18s}
-.atlas-gallery .atlas-card:is(:hover,:focus-visible){border-color:var(--atlas-tone);transform:translateY(-3px)}
-.atlas-art{position:relative;display:grid;place-items:center;aspect-ratio:1.58;width:100%;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--atlas-tone) 74%,#1e2434),#141b2b 82%);overflow:hidden}
-.atlas-art::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at center,transparent 0 23px,#fff1 24px 25px);mask-image:linear-gradient(#000,transparent)}
-.atlas-art img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 9px #0006)}
-.atlas-category{position:absolute;z-index:1;top:.65rem;left:.65rem;background:#131a29d9;color:#fff;border:1px solid #fff3;border-radius:100px;padding:.24rem .55rem;font-size:.68rem}
-.atlas-copy{padding:.85rem 1rem;display:grid;align-content:start;gap:.44rem;width:100%;flex:1}
-.atlas-copy strong{font-size:1.03rem;line-height:1.24}
-.atlas-description{font-size:.84rem;color:var(--muted);line-height:1.45}
-.atlas-card-footer,.atlas-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.atlas-card-footer{justify-content:space-between;margin-top:.22rem}
-.atlas-codes{display:flex;gap:.26rem;flex-wrap:wrap}
-.atlas-codes span,.atlas-arrow{padding:.17rem .42rem;border-radius:.4rem;background:color-mix(in srgb,var(--atlas-tone) 17%,transparent);font-size:.72rem}
-.atlas-arrow{font-size:1rem}
 .atlas-back{margin-bottom:1rem}
 .atlas-stage #atlasStatus{padding:1rem}
 .atlas-controls label{display:flex;align-items:center;gap:.4rem}
@@ -46,7 +31,6 @@ html[data-figure-captions=hidden] .lesson-figure figcaption,html[data-figure-cap
 .atlas-part-list button{text-align:left}
 .atlas-part-list button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 .atlas-lessons{margin:.75rem 0}
-@media(prefers-reduced-motion:reduce){.atlas-gallery .atlas-card{transition:none;transform:none!important}}
 .atlas-modes{grid-column:1/-1}
 .atlas-modes [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .atlas-layer-menu{margin-block:.65rem}
@@ -64,12 +48,6 @@ html[data-figure-captions=hidden] .lesson-figure figcaption,html[data-figure-cap
 
 .atlas-layer-menu{min-width:0}
 
-.atlas-gallery .atlas-featured{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.atlas-featured .atlas-art{aspect-ratio:2.3}
-.atlas-featured .atlas-copy{align-content:center;padding:clamp(1rem,3vw,2rem)}
-.atlas-featured .atlas-copy strong{font-size:clamp(1.2rem,2.5vw,2rem)}
-@media(max-width:950px){.atlas-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.atlas-gallery{grid-template-columns:minmax(0,1fr)}.atlas-gallery .atlas-featured{grid-template-columns:minmax(0,1fr)}}
 
 .heart-hover-name{position:absolute;z-index:3;pointer-events:none;max-width:260px;padding:5px 10px;border-radius:8px;background:rgb(8 10 16/.92);color:#fff;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.18)}.heart-hover-name[hidden]{display:none}
 
@@ -228,3 +206,49 @@ body.lab3d-full-on{overflow:hidden}
  #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-insight{display:none!important}
  #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-insight-side:not([hidden]){display:block!important}
 }
+
+/* 3D lab gallery cards (2026-12-08 overhaul). Each card is a small dark "studio" in the model's tone with a lit floor,
+   the preview is a transparent render from the site's own viewer, and the copy sits on a solid panel with a hard edge. */
+.atlas-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-block:1.2rem}
+:root .atlas-gallery .atlas-card{position:relative;min-width:0;padding:0;margin:0;text-align:left;display:flex;flex-direction:column;overflow:hidden;
+ border-radius:14px;background:var(--panel);color:inherit;border:1px solid var(--line);box-shadow:0 2px 0 var(--line);
+ transition:transform .18s,border-color .18s,box-shadow .18s;font:inherit}
+:root .atlas-gallery .atlas-card:is(:hover,:focus-visible){border-color:var(--atlas-tone);transform:translateY(-3px);
+ box-shadow:0 5px 0 color-mix(in srgb,var(--atlas-tone) 70%,transparent)}
+:root .atlas-gallery .atlas-card:focus-visible{outline:3px solid var(--atlas-tone);outline-offset:2px}
+.atlas-art{position:relative;display:grid;place-items:center;aspect-ratio:1.7;width:100%;overflow:hidden;isolation:isolate;
+ border-bottom:4px solid var(--atlas-tone);
+ background:radial-gradient(ellipse 46% 9% at 50% 88%,#0009,transparent 75%),
+  radial-gradient(ellipse 62% 64% at 50% 40%,color-mix(in srgb,var(--atlas-tone) 62%,#202838),transparent 72%),
+  linear-gradient(180deg,color-mix(in srgb,var(--atlas-tone) 30%,#131a28),#0a0e17)}
+.atlas-art::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffffff1f 1px,transparent 1.4px) 0 0/16px 16px;
+ mask-image:linear-gradient(transparent 35%,#000 100%)}
+.atlas-art::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 40% 30% at 50% 0,#ffffff24,transparent 70%)}
+.atlas-art img{position:relative;width:100%;height:100%;object-fit:contain;padding:.35rem;filter:drop-shadow(0 12px 12px #0008);
+ transition:transform .25s}
+:root .atlas-gallery .atlas-card:is(:hover,:focus-visible) .atlas-art img{transform:scale(1.05)}
+:is(.atlas-category,.atlas-flag){position:absolute;z-index:1;top:.65rem;border-radius:6px;padding:.24rem .55rem;font-size:.7rem;font-weight:650;
+ letter-spacing:.01em;color:#fff;box-shadow:0 2px 0 #0007}
+.atlas-category{left:.65rem;background:color-mix(in srgb,var(--atlas-tone) 62%,#000)}
+.atlas-flag{right:.65rem;background:#0b0f18;border:1px solid color-mix(in srgb,var(--atlas-tone) 70%,#fff)}
+.atlas-copy{padding:.9rem 1rem 1rem;display:grid;align-content:start;gap:.45rem;width:100%;flex:1}
+.atlas-copy strong{font-size:1.06rem;line-height:1.24}
+.atlas-description{font-size:.84rem;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.atlas-card-footer,.atlas-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.atlas-card-footer{justify-content:space-between;margin-top:auto;padding-top:.3rem}
+.atlas-codes{display:flex;gap:.26rem;flex-wrap:wrap}
+.atlas-codes span{padding:.14rem .42rem;border-radius:6px;border:1px solid color-mix(in srgb,var(--atlas-tone) 55%,var(--line));font-size:.72rem;font-weight:600}
+.atlas-arrow{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:6px;font-size:.78rem;font-weight:700;color:#fff;
+ background:color-mix(in srgb,var(--atlas-tone) 72%,#000);box-shadow:0 2px 0 color-mix(in srgb,var(--atlas-tone) 40%,#000)}
+.atlas-arrow span{transition:transform .18s}
+:root .atlas-gallery .atlas-card:is(:hover,:focus-visible) .atlas-arrow span{transform:translateX(3px)}
+:root .atlas-gallery .atlas-featured{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.atlas-featured .atlas-art{aspect-ratio:2.1;border-bottom:0;border-right:4px solid var(--atlas-tone)}
+.atlas-featured .atlas-copy{align-content:center;padding:clamp(1rem,3vw,2.2rem);gap:.7rem}
+.atlas-featured .atlas-copy strong{font-size:clamp(1.3rem,2.5vw,2.1rem)}
+.atlas-featured .atlas-description{font-size:.95rem;-webkit-line-clamp:unset;line-clamp:none}
+.atlas-featured .atlas-card-footer{margin-top:.4rem}
+@media(max-width:950px){.atlas-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.atlas-gallery{grid-template-columns:minmax(0,1fr)}:root .atlas-gallery .atlas-featured{grid-template-columns:minmax(0,1fr)}
+ .atlas-featured .atlas-art{aspect-ratio:1.7;border-right:0;border-bottom:4px solid var(--atlas-tone)}}
+@media(prefers-reduced-motion:reduce){:root .atlas-gallery .atlas-card,.atlas-art img,.atlas-arrow span{transition:none;transform:none!important}}

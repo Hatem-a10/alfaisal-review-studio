@@ -1,0 +1,2 @@
+- Added: Renal 3D lab Complete Model that combines the kidneys, urinary tract, renal vessels, abdominal relations and posterior abdominal wall in one layered model.
+- Changed: 3D lab preview cards use new lit renders from the lab's own viewer and a refreshed card design.
