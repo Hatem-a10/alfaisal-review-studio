@@ -8,5 +8,5 @@ html:root body:not(.xp-exam-active) .lesson-booklet-versions>summary{display:inl
 html:root body:not(.xp-exam-active) .lesson-booklet-versions>summary::-webkit-details-marker{display:none}
 html:root body:not(.xp-exam-active) .lesson-booklet-versions[open]{max-height:42vh;overflow:auto;padding:8px;border:1px solid var(--rs-line);border-radius:8px}
 html:root body:not(.xp-exam-active) .lesson-booklet-versions[open]>strong{margin-inline:8px}
-html:root body:not(.xp-exam-active) .lesson-booklet-versions details{margin-top:8px}
+html:root body:not(.xp-exam-active) .lesson-booklet-version{margin-top:8px;padding-top:8px;border-top:1px solid var(--rs-line)}
 html:root body:not(.xp-exam-active) .lesson-booklet-case{white-space:pre-wrap}
