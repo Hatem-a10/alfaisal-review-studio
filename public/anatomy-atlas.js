@@ -164,6 +164,18 @@ const AnatomyAtlas=(()=>{
   if(other.length)groups.push(['Other structures',other]);
   return always.length?groups.map(([name,parts])=>[name,[...parts,...always]]):groups;
  }
+ // "What it does / why it matters" notes, shared with the Microscope Lab (public/structure-insights.json).
+ let insightRequest;
+ const loadInsights=()=>insightRequest??=fetch('/structure-insights.json?v=1').then(r=>r.ok?r.json():null).catch(()=>null).then(doc=>{if(!doc)insightRequest=null;return doc});
+ // Paired and numbered parts share one note: right-ureter → ureter, minor-calyx-3 → minor-calyx, upper-major-calyx → major-calyx.
+ function insightIn(map,key){
+  if(!map||!key)return null;
+  const plain=key.replace(/-\d+$/,'');
+  for(const k of [key,plain,plain.replace(/^(right|left)-/,''),plain.replace(/^(upper|lower)-/,'')])if(Array.isArray(map[k]))return map[k];
+  return null;
+ }
+ const insightHTML=(name,[does,matters])=>(name?'<strong class="lab3d-insight-name">'+esc(name)+'</strong>':'')+
+  '<p><span>What it does</span>'+esc(does)+'</p><p><span>Why it matters</span>'+esc(matters)+'</p>';
  function matchesLabel(answer,label){
   const aliases=[label,...label.split(' · ')];
   if(label.includes(' · '))aliases.push(label.split(' · ').reverse().join(' '));
@@ -245,11 +257,12 @@ const AnatomyAtlas=(()=>{
      </aside>
      <section class="panel anatomy-workspace atlas-viewport" aria-label="3D model">
       <div id="atlasStage" class="heart-stage atlas-stage"><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
+      <div id="atlasInsight" class="lab3d-insight" role="group" aria-label="About the selected structure" hidden><button type="button" id="atlasInsightFold" class="lab3d-insight-fold" aria-expanded="true">Hide notes</button><div id="atlasInsightBody"></div></div>
       ${exploreControls('atlas')}${gestures}
      </section>
      <aside id="atlasSidebar" class="panel heart-notes atlas-parts" aria-label="Structure sidebar">
       <div id="atlasExplore"><h2>Structures</h2>${structureSearch('atlas')}
-       <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p></div>
+       <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p><div id="atlasInsightSide" class="lab3d-insight-side" hidden></div></div>
        <div id="atlasParts" class="heart-structure-list atlas-part-list"></div>
       </div>
       <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
@@ -272,6 +285,14 @@ const AnatomyAtlas=(()=>{
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
   const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
   const activity=get('atlasActivity');
+  let insightDoc=null;
+  const insightFor=part=>{const key=id==='complete'?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
+  const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
+  // Students can fold the notes down to a small button; the choice is remembered.
+  function foldInsight(open){insightCard.dataset.open=String(open);insightFold.setAttribute('aria-expanded',String(open));insightFold.textContent=open?'Hide notes':'Why it matters';}
+  try{foldInsight(localStorage.getItem('atlas-insight')!=='closed');}catch{foldInsight(true);}
+  insightFold.addEventListener('click',()=>{const open=insightCard.dataset.open!=='true';foldInsight(open);try{localStorage.setItem('atlas-insight',open?'open':'closed')}catch{}});
+  loadInsights().then(doc=>{if(signal.aborted||!doc)return;insightDoc=doc;update();});
   // Desktop: the workspace fills the window below its own top edge, so the stage gets every spare pixel.
   function fitHeight(){
    const wide=matchMedia('(min-width:1050px)').matches, main=shell.closest('main');
@@ -329,6 +350,12 @@ const AnatomyAtlas=(()=>{
    const note=get('atlasNote');
    note.textContent=current?noteFor(current):'';
    note.hidden=!note.textContent;
+   const insight=ready&&current?insightFor(current):null;
+   insightCard.hidden=!insight;
+   get('atlasInsightBody').innerHTML=insight?insightHTML(labels[current],insight):'';
+   const side=get('atlasInsightSide');
+   side.hidden=!insight;
+   side.innerHTML=insight?insightHTML('',insight):'';
    if(isolated&&shown.length)viewer?.isolate(shown);
    else viewer?.showAll();
    viewer?.select(current,get('atlasHighlight').checked?[...new Set([...chosen,current])]:[]);
@@ -366,6 +393,7 @@ const AnatomyAtlas=(()=>{
    get('atlasExplore').hidden=!exploring;
    get('atlasSearchJump').hidden=!exploring;
    get('atlasSelected').hidden=true;
+   insightCard.hidden=true;
    get('atlasLayerTools').hidden=!exploring;
    get('atlasQuizNotes').hidden=exploring;
    get('atlasOpacity').disabled=!exploring;
@@ -449,6 +477,7 @@ const AnatomyAtlas=(()=>{
     '<h3>'+(labeling?'Name the highlighted structure':'Find: '+esc(labels[target]))+'</h3>'+
     (labeling?(result?'<p class="answer-feedback '+(result.correct?'success':'retry')+'">'+
       (result.correct?'Correct. ':'Review: ')+esc(labels[target])+ (noteFor(target)?' · '+esc(noteFor(target)):'')+
+      (insightFor(target)?'<span class="lab3d-insight-why"><b>Why it matters:</b> '+esc(insightFor(target)[1])+'</span>':'')+
       '</p><button type="button" class="primary" id="atlasNext" data-atlas-action="next">Next</button>':
       '<form id="atlasLabelForm"><label>Your label<input id="atlasAnswer" required autocomplete="off" maxlength="120"></label><button class="primary">Check label</button> <button type="button" data-atlas-action="reveal">Show answer</button></form>'):
       '<p>Select the structure on the model. Rotate or use the view menu to inspect another angle.</p><button type="button" data-atlas-action="finish">Finish &amp; review</button>')+
@@ -577,5 +606,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isRenal,galleryCourse,models,back,gallery,page,mount,groupParts,matchesLabel,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {isRenal,galleryCourse,models,back,gallery,page,mount,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();
