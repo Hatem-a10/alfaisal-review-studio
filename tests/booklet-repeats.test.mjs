@@ -98,3 +98,20 @@ test('an incomplete or rewritten family never hides its remaining source questio
  assert.deepEqual(groupBookletVariants([first,changed],[['first','copy']]),[first,changed]);
  assert.deepEqual(groupBookletVariants([first],[['first','copy']]),[first]);
 });
+
+test('standalone Renal groups choice-only variants and gives changed keys or contexts their own cards',()=>{
+ const main={...first,id:'ren-booklet-p34-q51'};
+ const alternative={...first,id:'ren-booklet-p34-q53',page:13,options:['Increased resistance','Decreased filtration'],sourceLocations:undefined};
+ const distinct={...alternative,id:'ren-booklet-p35-q57',page:15,answer:1,caseText:'Different experimental setup'};
+ const pack={questions:[main,alternative,distinct]};
+ const standalone=groupBookletRepeats(pack,'REN');
+ const lesson=groupBookletRepeats(pack,'REN',{lesson:true});
+ assert.deepEqual(standalone.questions.map(q=>q.id),[main.id,distinct.id]);
+ assert.deepEqual(standalone.questions[0].bookletVersions.map(q=>q.id),[main.id,alternative.id]);
+ assert.equal(standalone.questions[1],distinct);
+ assert.deepEqual(lesson.questions[0].bookletVersions.map(q=>q.id),[main.id,distinct.id,alternative.id]);
+ const progress={bookletViewId:distinct.id,booklet:{[distinct.id]:{answer:1,correct:true,completed:true}}};
+ const resumed=resolveBookletNavigation(standalone.questions,progress);
+ assert.equal(selectBooklet(standalone.questions,resumed).question.id,distinct.id);
+ assert.equal(bookletGroupEntry(standalone.questions[0],progress.booklet),undefined);
+});

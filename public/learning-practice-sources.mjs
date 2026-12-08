@@ -81,7 +81,7 @@ export function sourcePracticeQuestion(question, lectureId, source) {
 // Keep existing draft choices on their original question IDs and with their original grading.
 export function lessonBookletRows(questions,course,saved={}){
  if(course!=='REN')return questions;
- return groupBookletRepeats({questions},course).questions.flatMap(group=>{
+ return groupBookletRepeats({questions},course,{lesson:true}).questions.flatMap(group=>{
   const versions=(group.bookletVersions||[group]).flatMap(q=>[q,...(q.bookletCopies||[])]);
   if(versions.length<2)return [group];
   const answered=versions.filter(q=>{
