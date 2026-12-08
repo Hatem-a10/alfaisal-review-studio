@@ -4,7 +4,7 @@
 .practice-result{display:grid;place-items:center;margin:24px 0}.concept-batch .batch-submit-bar{justify-content:flex-end;flex-wrap:wrap}
 
 html:root body:not(.xp-exam-active) .lesson-booklet-versions{margin:12px 0 0}
-html:root body:not(.xp-exam-active) .lesson-booklet-versions>summary{display:inline-grid;place-items:center;min-width:44px;min-height:36px;border:1px solid var(--rs-line);border-radius:999px;font-weight:700;cursor:pointer}
+html:root body:not(.xp-exam-active) .lesson-booklet-versions>summary{display:inline-flex;align-items:center;padding:2px 7px;border:1px solid var(--rs-line);border-radius:999px;font-size:.82em;font-weight:700;line-height:1.2;list-style:none;cursor:pointer}
 html:root body:not(.xp-exam-active) .lesson-booklet-versions>summary::-webkit-details-marker{display:none}
 html:root body:not(.xp-exam-active) .lesson-booklet-versions[open]{max-height:42vh;overflow:auto;padding:8px;border:1px solid var(--rs-line);border-radius:8px}
 html:root body:not(.xp-exam-active) .lesson-booklet-versions[open]>strong{margin-inline:8px}
