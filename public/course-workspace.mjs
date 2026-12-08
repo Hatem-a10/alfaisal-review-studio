@@ -25,6 +25,31 @@ if(window.REVIEW_STUDIO_FRESH_ACCOUNTS){
  LEARNING.questions.push(...renalTeaching.questions);
  Object.assign(TEACHING.guides,renalTeaching.guides);
 }
+// Renal mega lectures are off by default (owner, 2026-12-08). The owner or an admin can show them to themselves
+// (the "Mega lectures" admin setting) or to everyone (the megaLectures site setting). They load only then, and
+// leave again when turned off.
+let megaPack=null,megaLoading=null,megaShown=false;
+const megaWanted=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&(window.reviewManagedFlags?.megaLectures===true
+ ||(window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))&&typeof storeOptions==='function'&&storeOptions()?.adminMegaLessons===true);
+function syncMegaLectures(){
+ const want=megaWanted();
+ if(want===megaShown)return false;
+ if(want&&!megaPack){
+  megaLoading||=import('./renal-mega-lessons.mjs').then(m=>{megaPack=m.renalMegaPack(renalTeaching);megaLoading=null;if(megaWanted())render()},error=>{megaLoading=null;console.warn('Mega lectures could not load',error)});
+  return false;
+ }
+ const ids=new Set(megaPack.items.map(x=>x.id)),drop=list=>{for(let k=list.length-1;k>=0;k--)if(ids.has(list[k]?.id)||list[k]?.lectureIds?.some(id=>ids.has(id)))list.splice(k,1)};
+ if(want){
+  DATA.items.push(...megaPack.items);LEARNING.lessons.push(...megaPack.lessons);LEARNING.questions.push(...megaPack.questions);Object.assign(TEACHING.guides,megaPack.guides);
+ }else{
+  drop(DATA.items);drop(LEARNING.lessons);drop(LEARNING.questions);for(const id of ids)delete TEACHING.guides[id];
+  if(ids.has(lessonId)){lessonId=renalLessonId=megaPack.items.find(x=>x.id===lessonId).megaParts[0];learnTab='lesson'}
+ }
+ megaShown=want;
+ return true;
+}
+window.reviewSyncMegaLectures=()=>{if(syncMegaLectures())render()};
+window.addEventListener('mega-lessons-preference',window.reviewSyncMegaLectures);
 window.reviewCourseConfig=id=>typeof id==='string'&&Object.hasOwn(courses,id)?courses[id]:undefined;
 window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(!enabled()?registryCourseEntries:context?.course==='CVP'?archiveCourseEntries:lessonCourseEntries).map(([id,c])=>[id,c.label])];
 window.reviewProgressLectureCourse=id=>progressLectureCourses.get(id);
@@ -156,6 +181,7 @@ function restore(){
 render=function(...args){
  if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return legacyRender(...args);
  if(!enabled())show(null);
+ syncMegaLectures();
  const content=document.getElementById('content');
  if(enabled()&&!context&&view!=='dashboard'&&renalViews.includes(view))show({course:'REN',view});
  document.body.classList.toggle('cvp-archive-view',enabled()&&context?.course==='CVP');
@@ -190,7 +216,7 @@ render=function(...args){
  window.mountOtherTools?.();
  return value;
 };
-window.addEventListener('review-admin-role',()=>{if(view==='learning'||view==='practice'&&etPracticeTab==='original')render()});
+window.addEventListener('review-admin-role',()=>{if(syncMegaLectures()){render();return}if(view==='learning'||view==='practice'&&etPracticeTab==='original')render()});
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-workspace]');
  if(button)open(...button.dataset.workspace.split('/'));

@@ -407,6 +407,22 @@ test('the extra Learn progress bars default off and only the owner can turn them
  assert.equal(await enabled(),false);
 });
 
+test('mega lectures for everyone default off and only the owner can turn them on',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};
+ const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.megaLectures;
+ assert.equal(await enabled(),false);
+ assert.equal((await h.call('site/save',student,{...fields,megaLectures:true})).status,403);
+ await h.challenge();
+ assert.equal((await h.call('site/save',owner,{...fields,megaLectures:'yes'})).status,400);
+ assert.equal((await h.call('site/save',owner,{...fields,megaLectures:true})).status,200);
+ assert.equal(await enabled(),true);
+ assert.equal((await h.call('site/save',owner,fields)).status,200);
+ assert.equal(await enabled(),true);
+ assert.equal((await h.call('site/save',owner,{...fields,megaLectures:false})).status,200);
+ assert.equal(await enabled(),false);
+});
+
 test('schedule defaults are validated, owner-only and independent of other site settings',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const colors=Object.fromEntries(['anatomy','physiology','mol','lab','assessment','break','other','english'].map(kind=>[kind,'#aabbcc']));

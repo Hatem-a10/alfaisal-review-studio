@@ -184,7 +184,7 @@ function openForm(title, fields, submitLabel='Save', submit) {
  });
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
-const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards'};
+const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
 
 let active;
 function confirmOwner(){
@@ -780,7 +780,7 @@ export async function openAdminCenter(){
  function studyPreferences(){
   const section=node('section',null,{class:'acc-card'});
   section.append(node('h4','My study tools'));
-  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas']]){
+  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas'],['adminMegaLessons','Mega lectures (Renal histology and embryology, only for you)']]){
    const existing=document.getElementById(id);
    const choice=field(id,label,{type:'checkbox',value:existing?.checked===true});
    choice.querySelector('input').disabled=!existing;
