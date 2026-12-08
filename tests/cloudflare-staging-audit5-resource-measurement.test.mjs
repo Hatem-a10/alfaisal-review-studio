@@ -68,16 +68,16 @@ test('A5-284 reads D1 meta.rows_read rather than assuming returned rows equal ro
 test('A5-285 measures actual full and ranged R2 response bytes using the authorized asset handler',async()=>{
  const asset={path:'materials/synthetic.pdf',size:1048576,sha:'a'.repeat(64)};
  const s=read('lib/site-assets.ts'),out=ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
- const module={exports:{}};new Function('require','module','exports',out)(name=>({
+ const fixture={exports:{}};new Function('require','module','exports',out)(name=>({
   './site-assets-manifest':{SITE_ASSETS:[asset]},'../public/renal-materials.json':[],'../public/batch19-transcripts.json':[],'./active-booklet-assets.json':[],
   './renal-booklet-asset.json':asset,'../public/mol-study-assets.json':{booklet:asset,assessments:asset,sources:[]},
   './renal-lesson-figures.json':[],'./microscope-assets.json':[],'./renal-assessment-assets.json':[]
- })[name],module,module.exports);
+ })[name],fixture,fixture.exports);
  const bucket={head:async()=>({size:asset.size}),get:async(_key,options)=>({size:asset.size,body:new Uint8Array(options?.range?.length??asset.size)})};
  const meter=new R2TransferMeter();
- const full=await module.exports.serveAsset(new Request('https://example.test/'+asset.path),bucket,asset.path);
+ const full=await fixture.exports.serveAsset(new Request('https://example.test/'+asset.path),bucket,asset.path);
  const fullBytes=(await full.arrayBuffer()).byteLength;meter.record('pdf',fullBytes);
- const ranged=await module.exports.serveAsset(new Request('https://example.test/'+asset.path,{headers:{Range:'bytes=0-65535'}}),bucket,asset.path);
+ const ranged=await fixture.exports.serveAsset(new Request('https://example.test/'+asset.path,{headers:{Range:'bytes=0-65535'}}),bucket,asset.path);
  const rangeBytes=(await ranged.arrayBuffer()).byteLength;meter.record('pdf',rangeBytes);
  assert.equal(full.status,200);assert.equal(ranged.status,206);
  assert.equal(fullBytes,1048576);assert.equal(rangeBytes,65536);

@@ -42,6 +42,16 @@ export async function GET(request:Request){
  const rows=results.slice(0,limit),nextCursor=results.length>limit&&rows.length?encodeMaterialCursor(rows[rows.length-1]):null;
  return json({materials:rows.map(withMaterialLectureLinks),nextCursor});
 }
+type ExtractedQuestion = {
+ question:unknown;
+ lectureId:unknown;
+ options:unknown;
+ answer:unknown;
+ explanation:unknown;
+ reasons:unknown;
+};
+type ExtractedFigure = {page:unknown;image:unknown};
+
 export async function POST(request:Request){
  const user=request.headers.get('oai-authenticated-user-id');if(!user)return json({error:'Sign in to upload materials.'},401);
  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return json({error:'Invalid origin.'},403);
@@ -52,7 +62,19 @@ export async function POST(request:Request){
  const lectureId=String(form.get('lectureId')||'');if(!lectureCourses.has(lectureId))return json({error:'Choose a known lecture.'},400);
  let parsed;const raw=String(form.get('extraction')||'');if(raw.length>8000000)return json({error:'Extracted text is too large; split the document.'},413);try{parsed=JSON.parse(raw)}catch{return json({error:'Document text could not be parsed.'},400)}
  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.pages)||parsed.pages.length<1||parsed.pages.length>1200||parsed.pages.some((p:{page:number;text:string},i:number)=>!p||!Number.isInteger(p.page)||p.page!==i+1||typeof p.text!=='string'||p.text.length>100000))return json({error:'Invalid extracted pages.'},400);
- if(parsed.pack!==null&&parsed.pack!==undefined){const q=parsed.pack.questions;if(!Array.isArray(q)||!q.length||q.length>500||q.some((x:any)=>!x||typeof x.question!=='string'||!x.question.trim()||!lectureCourses.has(x.lectureId)||!Array.isArray(x.options)||x.options.length<2||x.options.length>8||x.options.some((v:unknown)=>typeof v!=='string'||!v.trim())||!Number.isInteger(x.answer)||x.answer<0||x.answer>=x.options.length||typeof x.explanation!=='string'||!x.explanation.trim()||!Array.isArray(x.reasons)||x.reasons.length!==x.options.length||x.reasons.some((v:unknown)=>typeof v!=='string'||!v.trim())))return json({error:'Invalid explained question pack.'},400)}
+ if(parsed.pack!==null&&parsed.pack!==undefined){
+  const questions:unknown=parsed.pack.questions;
+  if(!Array.isArray(questions)||!questions.length||questions.length>500||questions.some((question:ExtractedQuestion|null)=>{
+   if(!question)return true;
+   const {question:stem,lectureId,options,answer,explanation,reasons}=question;
+   return typeof stem!=='string'||!stem.trim()
+    ||typeof lectureId!=='string'||!lectureCourses.has(lectureId)
+    ||!Array.isArray(options)||options.length<2||options.length>8||options.some(value=>typeof value!=='string'||!value.trim())
+    ||typeof answer!=='number'||!Number.isInteger(answer)||answer<0||answer>=options.length
+    ||typeof explanation!=='string'||!explanation.trim()
+    ||!Array.isArray(reasons)||reasons.length!==options.length||reasons.some(value=>typeof value!=='string'||!value.trim());
+  }))return json({error:'Invalid explained question pack.'},400);
+ }
  const ext=file.name.toLowerCase().split('.').pop();
  if(!['pdf','txt','md','json','pptx','docx'].includes(ext||''))return json({error:'Use PDF, PPTX, DOCX, TXT, Markdown or a question-pack JSON file.'},400);
  if(ext==='pdf'&&!await hasPdfHeader(file)||['pptx','docx'].includes(ext||'')&&!await hasZipHeader(file))return json({error:'The file contents do not match its document type.'},400);
@@ -71,7 +93,12 @@ export async function POST(request:Request){
  if(!await withinPersonalQuota(env.DB,user,file.size))return quotaError();
  const name=file.name.slice(0,250),pageCount=parsed.pages.length;
  const submittedFigures=Array.isArray(parsed.figures)?parsed.figures:[];
- const figures=submittedFigures.filter((f:any)=>f&&Number.isInteger(f.page)&&f.page>0&&f.page<=pageCount&&typeof f.image==='string'&&f.image.length<200000&&/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(f.image)).slice(0,60);
+ const figures=submittedFigures.filter((figure:ExtractedFigure|null)=>{
+  if(!figure)return false;
+  const {page,image}=figure;
+  return typeof page==='number'&&Number.isInteger(page)&&page>0&&page<=pageCount
+   &&typeof image==='string'&&image.length<200000&&/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(image);
+ }).slice(0,60);
  const clientOmitted=parsed.omittedFigures===undefined?0:parsed.omittedFigures;if(!Number.isSafeInteger(clientOmitted)||clientOmitted<0||clientOmitted>100000)return json({error:'Invalid omitted figure count.'},400);const omittedFigures=clientOmitted+submittedFigures.length-figures.length;
  try{
   if(known)await env.BUCKET.put(base+'/original-alias',JSON.stringify({key:known.key,sha,bytes:bytes.byteLength}),{httpMetadata:{contentType:'application/json'}});else await env.BUCKET.put(base+'/original',bytes,{httpMetadata:{contentType:mime},customMetadata:{sha256:sha}});
