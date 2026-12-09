@@ -55,6 +55,7 @@ function libraryMaterials(item, lesson, sources) {
    : /slide|(?:supplied|original) lecture$/i.test(source.kind || '') && !/notes|quiz|syllabus/i.test(source.kind || '') || /^cvp-w3-/.test(id) ? 'slides'
    : source.lectureId === item.id ? (/transcri|transcript|^A7\. Blood Vessel Histology\.pdf$|^P10\. Heart sounds\.pdf$|^A10\. Lecture 3 Microcirculation Histology|^A15\. Intercostal Space, Diaphragm - Dr\. Olena - by Merehan Soliman/i.test(source.name) ? 'transcript' : /slides|presentation|\.pptx?$/i.test(source.name) || suppliedLectureForFile(source.name) === item.id ? 'slides' : null) : null;
   if (!category || (source.lectureIds?.length && !source.lectureIds.includes(item.id))) continue;
+  if (category === 'transcript' && source.presentationLectureIds && !source.presentationLectureIds.includes(item.id)) continue;
   const reference = refs.find(ref => ref.source === id);
   const range = Array.isArray(source.lectureRanges) && source.lectureRanges.find(entry => entry.lectureId === item.id);
   const matchingCoverage = category === 'slides' ? coverage?.slideSources?.some(entry => entry.source === id) : coverage?.transcriptSource === id;
@@ -91,13 +92,14 @@ function renalManifestSources(rows, sources) {
  const ids=new Set(),paths=new Set(),existingIds=new Set(sources.map(s=>s.id)),existingURLs=new Set(sources.map(s=>s.url)),added=[];
  for(const row of rows){
   if(!row||typeof row.id!=='string'||!/^[a-z0-9][a-z0-9-]*$/i.test(row.id)||typeof row.title!=='string'||!row.title.trim()||typeof row.path!=='string'||!/^materials\/ren123\/[a-z0-9][a-z0-9._-]*\.(?:pdf|pptx?|docx|txt)$/i.test(row.path)||!['lecture','lab','overview','booklet'].includes(row.kind)||!Array.isArray(row.sessions)||row.sessions.some(code=>typeof code!=='string'||!/^[A-Z]+\d+$/.test(code)))throw Error('Invalid Renal document entry.');
+  if(row.presentationSessions&&(!/\.txt$/i.test(row.path)||!Array.isArray(row.presentationSessions)||!row.presentationSessions.length||row.presentationSessions.some(code=>!row.sessions.includes(code))))throw Error('Invalid Renal transcript placement.');
   if(ids.has(row.id)||paths.has(row.path))throw Error('Duplicate Renal document entry.');
   ids.add(row.id);paths.add(row.path);
   const id='ren123-'+row.id,url='/api/site-assets/'+row.path;
   // Existing canonical course sources take precedence. Never create a second source with the same identity.
   if(existingURLs.has(url)||existingIds.has(id))continue;
   const file=row.path.split('/').at(-1),lectureIds=[...new Set(row.sessions)].map(code=>'REN-'+code);
-  added.push({id,name:file,displayName:row.title,course:'REN',kind:/\.txt$/i.test(file)?'Lecture transcript':row.kind==='lecture'&&lectureIds.length?'Original lecture':row.kind,lectureIds,unit:/\.pptx?$/i.test(file)?'slide':'page',url,pages:[]});
+  added.push({id,name:file,displayName:row.title,course:'REN',kind:/\.txt$/i.test(file)?'Lecture transcript':row.kind==='lecture'&&lectureIds.length?'Original lecture':row.kind,lectureIds,presentationLectureIds:row.presentationSessions?.map(code=>'REN-'+code),unit:/\.pptx?$/i.test(file)?'slide':'page',url,pages:[]});
  }
  return added;
 }
