@@ -659,7 +659,7 @@
    const agenda=window.reviewHomeAgenda?.()||'';
    const actions=[['learning','Learn'],['practice','Practice'],['planner','Study plan'],['activity','Progress']];
    return studioPageHeading('Home')+(agenda?'<div class="home-feature-grid home-feature-schedule">'+agenda+'</div>':'')+
-    '<div class="studio-hub-strip home-study-links" aria-label="Study tools">'+actions.map(([route,label])=>
+    '<div class="studio-hub-strip home-study-links" role="group" aria-label="Study tools">'+actions.map(([route,label])=>
      '<button type="button" data-view="'+route+'">'+label+'</button>').join('')+'</div>';
   }}
   if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
