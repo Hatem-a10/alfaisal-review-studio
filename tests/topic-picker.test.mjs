@@ -11,9 +11,10 @@ function harness(){
  const listeners={},ctx={DATA:{items},LEARNING:{questions:bank},etBank:()=>bank,etScope:'REN',etMockScope:'REN',etAccurate:false,view:'practice',
   title:x=>x.title,esc:String,render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
-  etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({})}};
+  etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
+  mode:'sets',etMockCustomize:false,phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
  ctx.window=ctx;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
- runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js'),ctx);
+ runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;',ctx);
  const tick=(attr,id,checked=true)=>listeners.change({target:{checked,dataset:{[attr]:id}}});
  const click=data=>listeners.click({target:{closest:()=>({dataset:data})}});
  return {ctx,tick,click};
@@ -36,4 +37,21 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
 test('a set the picker did not start keeps the old panel',()=>{
  const {ctx}=harness();ctx.etSet={debrief:true,questions:[]};
  assert.equal(ctx.etConceptPanel(),'old panel');
+});
+
+test('timed mock: picker first, then the mock settings without the old course and lesson controls',()=>{
+ const {ctx,tick,click}=harness();ctx.mode='mock';
+ assert.match(ctx.etMockPanel(),/Choose subjects/);
+ click({tpAllSubjects:'all'});click({tpNext:''});
+ assert.match(ctx.etMockPanel(),/Choose lectures/);assert.match(ctx.etMockPanel(),/Whole course/);
+ click({tpSetup:''});
+ let html=ctx.etMockPanel();
+ assert.match(html,/etStartMock/);assert.match(html,/Whole course/);assert.match(html,/et-mode-switch/);
+ assert.doesNotMatch(html,/Coverage|lesson-mix/);
+ assert.equal(ctx.lessonMix.mock.enabled,false);
+ click({tpLectures:''});ctx.etAccurate=true;tick('tpLecture','REN-P1',false);click({tpSetup:''});
+ html=ctx.etMockPanel();
+ assert.match(html,/2 lectures/);assert.doesNotMatch(html,/et-mode-switch/);
+ assert.equal(ctx.etAccurate,false);assert.equal(ctx.lessonMix.mock.enabled,true);
+ assert.deepEqual(Array.from(ctx.lessonMix.mock.ids).sort(),['REN-A1','REN-A2']);
 });
