@@ -108,7 +108,7 @@
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:navGlyph('hourglass')}]],
-   ['Progress',[{id:'activity',label:'Progress',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
+   ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
