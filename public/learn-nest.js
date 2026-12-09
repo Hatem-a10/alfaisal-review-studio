@@ -476,7 +476,7 @@
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
   return crumbs([...upCrumbs(x),{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
-   +band(codeOf(x)+' · '+lectureTitle(x),x.pending?x.parts.map(y=>y.code).join(' + ')+', taught as one lecture · notes being prepared':x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes'+(x.parts?' · '+x.parts.map(y=>y.code).join(' + ')+', taught as one lecture':''))+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
+   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  const studyPositions=new Map();
  let studyPageModule=null,studyPageRequest=null,studyPageFailed=false,studyPageRetries=0;

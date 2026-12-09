@@ -273,7 +273,8 @@ try{
     return tile;
    }
    const modelLink=await openVisualLesson('REN-A3-4','Anatomy','3D Anatomy Lab','REN-A4');
-   await modelLink.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>renalLibraryReady&&batch19TranscriptState==='ready');
+   await modelLink.evaluate(node=>node.scrollIntoView({block:'nearest'}));
    const readPosition=await page.evaluate(()=>scrollY);
    const visual=page.locator('#lessonVisualViewer');
    await modelLink.click();
