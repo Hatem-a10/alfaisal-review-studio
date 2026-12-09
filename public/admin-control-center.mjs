@@ -184,6 +184,7 @@ function openForm(title, fields, submitLabel='Save', submit) {
  });
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
+const practiceTileLabels=[['mock','Timed mock'],['original','Previous exams & TBLs'],['smart','Smart Review'],['sets','Practice a topic'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
 const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
 
 let active;
@@ -672,6 +673,11 @@ export async function openAdminCenter(){
    }
    form.append(box);
   }
+  // Practice hub tiles hidden from students. The rest close up and the last row centres itself.
+  const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
+  tiles.append(node('legend','Practice hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
+  for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
+  form.append(tiles);
   form.append(node('button','Save site controls',{type:'submit',class:'primary'}));
   form.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -680,6 +686,8 @@ export async function openAdminCenter(){
     values.courseEnds={...(data.flags.courseEnds||{})};
     for(const key of Object.keys(values).filter(k=>k.startsWith('courseEnd:'))){values.courseEnds[key.slice(10)]=values[key];delete values[key];}
    }
+   values.hiddenPracticeTiles=practiceTileLabels.map(([id])=>id).filter(id=>values['hideTile:'+id]===true);
+   for(const key of Object.keys(values).filter(k=>k.startsWith('hideTile:')))delete values[key];
    if(!await confirm('Apply site controls?','These controls take effect across this environment.'))return;
    event.submitter.disabled=true;
    try{if(await mutation('site/save',values)){status.textContent='Site controls saved.';window.dispatchEvent(new Event('review-managed-controls-refresh'));}}

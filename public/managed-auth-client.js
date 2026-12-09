@@ -105,10 +105,11 @@
    if(!currentStatus||!document.querySelector('#content'))return;
    const {flags,assignment,resetId}=currentStatus;
    window.reviewManagedAssignment=assignment;
-   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{}),previousBars=window.reviewManagedFlags?.extraProgressBars===true,previousMega=window.reviewManagedFlags?.megaLectures===true;
+   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{}),previousBars=window.reviewManagedFlags?.extraProgressBars===true,previousMega=window.reviewManagedFlags?.megaLectures===true,previousTiles=JSON.stringify(window.reviewManagedFlags?.hiddenPracticeTiles||[]);
    window.reviewManagedFlags=flags;
    if(previousBars!==(flags.extraProgressBars===true))window.dispatchEvent(new Event('review-learn-bars'));
    if(previousMega!==(flags.megaLectures===true))window.dispatchEvent(new Event('mega-lessons-preference'));
+   if(previousTiles!==JSON.stringify(flags.hiddenPracticeTiles||[]))window.dispatchEvent(new Event('review-practice-tiles'));
    if(previousArchive!==flags.archiveCvp||previousEnds!==JSON.stringify(flags.courseEnds||{}))window.dispatchEvent(new Event('review-course-controls'));
    const key=JSON.stringify({flags,assignment,resetId});
    if(key!==appliedStatus){
