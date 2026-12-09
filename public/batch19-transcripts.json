@@ -41,6 +41,16 @@
   },
   {
     "lectureIds": [
+      "REN-A14"
+    ],
+    "videoId": "SyUvxJRqY0Q",
+    "title": "REN 123: Urinary Clinical Embryology - Dr. Paul",
+    "path": "materials/batch19-transcripts/ren-a14-youtube-transcript.txt",
+    "size": 28284,
+    "sha": "3c07fdd871335ea924ccb262d96e88fc93951082cf0813e211dacc6a1e8f16a5"
+  },
+  {
+    "lectureIds": [
       "REN-P3"
     ],
     "videoId": "20eDOJg2MzQ",

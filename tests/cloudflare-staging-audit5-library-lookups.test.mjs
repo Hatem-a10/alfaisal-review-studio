@@ -56,6 +56,11 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const forLecture=(course,id)=>api.libraryMaterials({id},null,api.libraryDocuments(api.libraryLookup(course))).transcript;
  assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
  assert.match(forLecture('REN','REN-A8')[0].source.url,/\/api\/site-assets\/.*\.txt$/);
+ const a14=forLecture('REN','REN-A14').map(({source})=>source);
+ assert.equal(a14.length,1);
+ assert.equal(a14[0].id,'batch19-recording-SyUvxJRqY0Q');
+ assert.equal(a14[0].url,'/api/site-assets/materials/batch19-transcripts/ren-a14-youtube-transcript.txt');
+ assert.equal(forLecture('MOL','REN-A14').length,0);
  assert.equal(forLecture('MOL','REN-A8').length,0);
  assert.equal(forLecture('MOL','MOL-25')[0].source.url,forLecture('MOL','MOL-26')[0].source.url);
  assert.equal(forLecture('REN','REN-LAB-kidney-histology-1').length,1);
