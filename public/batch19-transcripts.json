@@ -7,7 +7,8 @@
     "title": "REN 123: Ureters + Urinary Bladder - Dr. Olena (earlier recording)",
     "path": "materials/batch19-transcripts/ren-a7-youtube-transcript.txt",
     "size": 31934,
-    "sha": "9893d5b6d514bf33b1f87ab372573243dd3763b6973a11c82a4f3d56d0c8b368"
+    "sha": "9893d5b6d514bf33b1f87ab372573243dd3763b6973a11c82a4f3d56d0c8b368",
+    "supersededBy": "batch19-recording-aiS0b0NAoE4"
   },
   {
     "lectureIds": [
@@ -57,7 +58,8 @@
     "title": "Mass balances continued: renal clearance · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p3-youtube-transcript.txt",
     "size": 23304,
-    "sha": "cf8dd951218d49d020f29c3e3a002a656b040d2fea6b6217211bb53f7f1f7075"
+    "sha": "cf8dd951218d49d020f29c3e3a002a656b040d2fea6b6217211bb53f7f1f7075",
+    "supersededBy": "ren123-renal-clearance-class-review"
   },
   {
     "lectureIds": [
@@ -67,7 +69,8 @@
     "title": "Glomerular filtration and renal plasma flow I · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p4-youtube-transcript.txt",
     "size": 27157,
-    "sha": "c0deb76d7b436be54ab6be79dc93294318a6a58c693e9caa9d59271b6f6bf885"
+    "sha": "c0deb76d7b436be54ab6be79dc93294318a6a58c693e9caa9d59271b6f6bf885",
+    "supersededBy": "ren123-glomerular-filtration-class-review"
   },
   {
     "lectureIds": [
@@ -118,7 +121,8 @@
     "title": "Posterior abdominal wall I · Dr. Olena",
     "path": "materials/batch19-transcripts/ren-a1-youtube-transcript.txt",
     "size": 33923,
-    "sha": "188a83e7d8e26da5fe63a1b2630ed3a54a06dc0676998dadc2bd925a76ca10c7"
+    "sha": "188a83e7d8e26da5fe63a1b2630ed3a54a06dc0676998dadc2bd925a76ca10c7",
+    "supersededBy": "ren123-posterior-wall-1-transcript"
   },
   {
     "lectureIds": [
@@ -128,7 +132,8 @@
     "title": "Posterior abdominal wall II · Dr. Olena",
     "path": "materials/batch19-transcripts/ren-a2-youtube-transcript.txt",
     "size": 21425,
-    "sha": "2b8e2838c562dc561e2ea034bc03517fb951fb0b27fe1ebc76f2b0cea9145bda"
+    "sha": "2b8e2838c562dc561e2ea034bc03517fb951fb0b27fe1ebc76f2b0cea9145bda",
+    "supersededBy": "ren123-posterior-wall-2-transcript"
   },
   {
     "lectureIds": [
@@ -138,7 +143,8 @@
     "title": "Anatomy of the kidney I · Dr. Olena",
     "path": "materials/batch19-transcripts/ren-a3-youtube-transcript.txt",
     "size": 41596,
-    "sha": "94ed9d751bb6cc8129efaaf04a892fe59776ab9c9e13a1181976a0161984030d"
+    "sha": "94ed9d751bb6cc8129efaaf04a892fe59776ab9c9e13a1181976a0161984030d",
+    "supersededBy": "ren123-kidney-anatomy-1-transcript"
   },
   {
     "lectureIds": [
@@ -148,7 +154,8 @@
     "title": "Anatomy of the kidney II · Dr. Olena",
     "path": "materials/batch19-transcripts/ren-a4-youtube-transcript.txt",
     "size": 23060,
-    "sha": "288843b814b1091416418d6fbab28171e449442f59dd52f3f355964071501079"
+    "sha": "288843b814b1091416418d6fbab28171e449442f59dd52f3f355964071501079",
+    "supersededBy": "ren123-kidney-anatomy-2-transcript"
   },
   {
     "lectureIds": [
@@ -158,7 +165,8 @@
     "title": "Histological organization of the kidney · Dr. Ani",
     "path": "materials/batch19-transcripts/ren-a5-youtube-transcript.txt",
     "size": 37884,
-    "sha": "a08ce8caa7c8af2b47c8d8562e5e199f50a4ca1a2c083b5826d90f6593b28b03"
+    "sha": "a08ce8caa7c8af2b47c8d8562e5e199f50a4ca1a2c083b5826d90f6593b28b03",
+    "supersededBy": "ren123-kidney-histology-1-transcript"
   },
   {
     "lectureIds": [
@@ -168,7 +176,8 @@
     "title": "Histology of the nephron · Dr. Ani",
     "path": "materials/batch19-transcripts/ren-a6-youtube-transcript.txt",
     "size": 39587,
-    "sha": "c46c0bf8ccbf3bbff35d6c09918886450b2508936734ee8066813b7080e19ef4"
+    "sha": "c46c0bf8ccbf3bbff35d6c09918886450b2508936734ee8066813b7080e19ef4",
+    "supersededBy": "ren123-kidney-histology-2-transcript"
   },
   {
     "lectureIds": [
@@ -228,7 +237,8 @@
     "title": "Kidney structure and function · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p1-youtube-transcript.txt",
     "size": 20136,
-    "sha": "9bb6e48445f885ed64866c7a4de7455f30b26ee4162e40426089e8a698aab929"
+    "sha": "9bb6e48445f885ed64866c7a4de7455f30b26ee4162e40426089e8a698aab929",
+    "supersededBy": "ren123-kidney-functions-transcript"
   },
   {
     "lectureIds": [
@@ -238,7 +248,8 @@
     "title": "Mass balances · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p2-youtube-transcript.txt",
     "size": 28447,
-    "sha": "da47ea35eeddbfd9e6c3b9de7936dc5b6041bd51ff0a1af91521b8cad506a744"
+    "sha": "da47ea35eeddbfd9e6c3b9de7936dc5b6041bd51ff0a1af91521b8cad506a744",
+    "supersededBy": "ren123-mass-balance-transcript"
   },
   {
     "lectureIds": [

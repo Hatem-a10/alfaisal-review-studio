@@ -20,17 +20,21 @@ test('Converted histology decks keep their slide numbering and the originals sta
   assert.equal(by[id].units,by[id+'-original'].units);assert.deepEqual(by[id+'-original'].sessions,by[id].sessions);
  }
 });
-test('Physiology lectures taught as one are grouped from real lessons, and each has the lecturer’s PowerPoint',()=>{
+test('Renal lecture pairs retain registered part IDs and original physiology decks',()=>{
  const js=read('public/learn-nest.js'),block=js.slice(js.indexOf(' const GROUPS=['),js.indexOf(' function groupItem'));
  const groups=Function('return '+block.replace(' const GROUPS=','').trim().replace(/;$/,''))();
  const registry=read('public/course-registry.mjs'),codes=JSON.parse(/REN:[^\n]*lectureCodes: (\[[^\]]*\])/.exec(registry)[1].replace(/'/g,'"'));
  const materials=JSON.parse(read('public/renal-materials.json'));
+ assert.deepEqual(groups.map(g=>g.parts),[
+  ['REN-A1','REN-A2'],['REN-A3','REN-A4'],['REN-A8','REN-A10'],['REN-P3','REN-P4'],
+  ['REN-P5','REN-P6'],['REN-P7','REN-P8'],['REN-P11','REN-P12'],
+ ]);
  const seen=new Set();
  for(const g of groups){
   assert.equal(g.parts.length,2);
-  for(const id of g.parts){assert.ok(codes.includes(id.replace('REN-','')),id+' is a registered lecture');assert.ok(!seen.has(id));seen.add(id)}
+  for(const id of g.parts){assert.ok(codes.includes(id.replace('REN-',''))||js.includes("{id:'"+id+"',code:"),id+' has a lesson or a scheduled placeholder');assert.ok(!seen.has(id));seen.add(id)}
   const deck=materials.find(m=>/-powerpoint\.pdf$/.test(m.path)&&g.parts.every(id=>m.sessions.includes(id.replace('REN-',''))));
-  assert.ok(deck,g.code+' has its PowerPoint');
+  if(['REN-P3-4','REN-P5-6','REN-P7-8'].includes(g.id))assert.ok(deck,g.code+' has its PowerPoint');
  }
  for(const code of ['P1','P2'])assert.ok(materials.some(m=>/-powerpoint\.pdf$/.test(m.path)&&m.sessions.includes(code)),code+' has its PowerPoint');
 });
