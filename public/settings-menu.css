@@ -10,11 +10,13 @@ html:root body:not(.xp-exam-active) #siteAdmin[open]{
 }
 /* Backdrop: a plain, even dim. A blurred backdrop over the drifting hero patterns made Safari repaint
    it in patches, so parts of Home showed through un-dimmed. While Settings is open the page behind it
-   also holds still: its looping animations pause, so nothing under the backdrop keeps repainting. */
+   also holds still: its looping animations pause, so nothing under the backdrop keeps repainting.
+   Dialogs are left running: the Control Center and other dialogs open on top of Settings, and their
+   fade-in starts at opacity 0, so pausing it left an invisible modal that blocked the whole page. */
 html:root body:not(.xp-exam-active) #siteAdmin::backdrop{background:rgb(6 9 14 / .62);-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(#siteAdmin,#siteAdmin *),
-html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(#siteAdmin,#siteAdmin *)::before,
-html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(#siteAdmin,#siteAdmin *)::after{animation-play-state:paused!important}
+html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(dialog,dialog *,[popover],[popover] *),
+html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(dialog,dialog *,[popover],[popover] *)::before,
+html:root body:not(.xp-exam-active):has(#siteAdmin[open]) :not(dialog,dialog *,[popover],[popover] *)::after{animation-play-state:paused!important}
 /* Clicking around the side list or the title must not select their text. */
 html:root body:not(.xp-exam-active) #siteAdmin :is(.sm-nav,.admin-frame>.section-head,.site-settings-close){-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html:root body:not(.xp-exam-active) #siteAdmin .admin-frame{
