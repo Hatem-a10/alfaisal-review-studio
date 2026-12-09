@@ -22,7 +22,7 @@ test('each practice tool has a standalone screen with a back button and no share
  t.after(()=>{delete globalThis.studioPageHeading});
  const {practiceNavigation}=await import('../public/phase2-practice.mjs');
  const main=practiceNavigation('Timed mock','<div class="et-practice-tabs"><button data-et-tab="sets">Sets</button></div><section>Existing</section>');
- assert.match(main,/data-practice-home[^>]*>← Practice Home/);assert.match(main,/<h1>Timed mock<\/h1>/);
+ assert.match(main,/data-practice-home[^>]*>← Booklet home/);assert.match(main,/<h1>Timed mock<\/h1>/);
  assert.match(main,/<section>Existing<\/section>/);assert.doesNotMatch(main,/et-practice-tabs|data-et-tab="sets"/);
  assert.match(practiceNavigation('Previous mocks','<section><h2>Previous mocks</h2>Saved mocks</section>'),/<h1>Previous mocks<\/h1>[\s\S]*<section>Saved mocks/);
 });

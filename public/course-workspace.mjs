@@ -4,7 +4,7 @@ import {courses,progressLectureCourses,validProgressDates} from './course-regist
 import {renalTeachingPack} from './renal-lessons.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-lesson.mjs';
 
-const labels={dashboard:'Overview',learning:'Lessons',booklet:'Booklets',practice:'Practice & exams',labs:'Labs',ospe:'OSPE',library:'Materials',anatomy:'3D Anatomy Lab'};
+const labels={dashboard:'Overview',learning:'Lessons',booklet:'Booklet questions',practice:'Booklet',labs:'Labs',ospe:'OSPE',library:'Materials',anatomy:'3D Anatomy Lab'};
 // A5-133: immutable course registry order is stable; compute it once, not on every selector render.
 const registryCourseEntries=Object.entries(courses);
 const orderedCourses=registryCourseEntries.slice().sort(([a],[b])=>Number(b==='REN')-Number(a==='REN'));
@@ -73,6 +73,8 @@ function courseSelector(route){
  if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
  if(route==='practice'&&document.querySelector('#etMockScope,#etScope'))return '';
  const active=context?.course||'REN';
+ // The Booklet hub carries its own course switch in its band; the archive keeps its way back.
+ if(route==='practice'&&document.querySelector('#content .practice-hub'))return active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'';
  const options=(active==='CVP'?archiveCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
   .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
  return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'+options.map(([key,label])=>
@@ -87,7 +89,7 @@ const archiveLink=()=>courseButton('archive','index','CVP archive');
 function archiveIndex(){
  return intro('CVP 112','Course archive','')+
   '<section class="panel"><h2>Cardiovascular & Respiratory</h2><div class="course-workspace-links">'+
-  [...archiveViews,'anatomy'].map(route=>courseButton('archive',route,labels[route])).join('')+'</div></section>';
+  [...archiveViews.filter(route=>route!=='booklet'),'anatomy'].map(route=>courseButton('archive',route,labels[route])).join('')+'</div></section>';
 }
 function show(route){
  if(route?.view==='library'&&context?.course!==route.course){libraryTab='documents';documentId=null;sourceSearch='';sourceLecture='all';}

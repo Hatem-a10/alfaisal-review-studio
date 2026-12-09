@@ -7,8 +7,9 @@
  const otherIcon=navGlyph('more');
  const countdownIcon=railIcon('<path d="M9 2h6M12 2v3m6.5 2 1.5-1.5"/><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/>');
  const mobileRoutes=['dashboard','learning','practice','calendar'];
- const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar'],['countdowns','Countdowns','hourglass'],['booklet','Booklet','booklet']];
- const desktopOnly=['countdowns','booklet'];
+ // The old Booklet tab now lives inside the Booklet hub (the practice route), which students see as "Booklet" (owner, 2026-12-09).
+ const desktopRoutes=[['learning','Learn','book'],['practice','Booklet','booklet'],['calendar','Schedule','calendar'],['countdowns','Countdowns','hourglass']];
+ const desktopOnly=['countdowns'];
  const mobileLayout=matchMedia('(max-width:760px)');
  const profile=sidebar.querySelector('.brand');
  const routeButton=(root,id)=>root.querySelector('button[data-view="'+id+'"]');
@@ -45,7 +46,7 @@
   }
   if(profile){if(view==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
   const mobileNav=document.querySelector('.ui-mobile-nav');
-  const primaryView=['labs','ospe'].includes(view)?'learning':view;
+  const primaryView=['labs','ospe'].includes(view)?'learning':view==='booklet'?'practice':view;
   function markCurrent(rail,selected){
    if(!rail)return;
    for(const button of rail.querySelectorAll(':scope > button')){
@@ -101,10 +102,9 @@
    ['Progress',[{id:'activity',label:'Study stats',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')},...(window.reviewArchiveEnabled?.()?[{id:'archive',label:'Archive',icon:navGlyph('archive')}]:[])]],
   ];
-  // OSPE and Labs live in Learn; Booklet has its own sidebar link (and appears here on phones).
-  groups[0][1].push({id:'booklet',label:'Booklet',icon:navGlyph('booklet')});
+  // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
   const included=new Set([...desktopOnly,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
-  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
+  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.filter(tool=>mobileLayout.matches||!desktopOnly.includes(tool.id)).map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
   if(sync){sync.hidden=!mobileLayout.matches;sync.removeAttribute('data-mobile-extra');grid.append(sync);}

@@ -53,19 +53,19 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   ]).then(()=>{mockBanksLoaded=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();}).catch(()=>{mockBanksPending=null;mockBanksFailed=true;window.reviewMockSourcesFailed=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();});
  }
  if((view==='practice'||view==='booklet')&&!practiceReady){
-  const section=view==='booklet'?'Booklet':'Practice';
+  const section='Booklet';
   document.getElementById('content').innerHTML=studioPageHeading(section)+(practiceFailed?studioState('error',section+' could not open.','practice'):studioState('loading','Opening '+section.toLowerCase()+'…'));
   if(!practiceFailed&&!practicePending){
    const query=practiceRetries?'&retry='+practiceRetries:'';
    practiceInsights??=import('./study-insights.js?v=1499'+query).catch(error=>{practiceInsights=null;throw error});
-   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=4'+query))
+   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=5'+query))
     .then(module=>{module.install();practiceReady=true;})
     .catch(error=>{practiceFailed=true;console.error(error);})
     .finally(()=>{practicePending=null;if(view==='practice'||view==='booklet')render()});
   }
   return;
  }
- if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='booklet'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)document.getElementById('content').prepend(tabs)}return value};
+ if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)document.getElementById('content').prepend(tabs)}return value};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-studio-retry=practice]')){practiceFailed=false;practiceRetries++;render();return;}
  if(!event.target.closest('#retryMockSources'))return;

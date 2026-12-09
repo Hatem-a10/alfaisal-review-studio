@@ -50,7 +50,7 @@ test('unseen questions only come from taught lectures, and an empty history stil
  assert.equal(core.build({pool:[],records:{},now,count:10}).length,0);
 });
 
-test('Smart Review is a Practice Home tool and loads after the practice wrappers',()=>{
+test('Smart Review is a Booklet hub tool and loads after the practice wrappers',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.ok(html.indexOf('smart-review.js')>html.indexOf('study-workflows.js'));
  assert.match(readFileSync(new URL('../public/phase2-practice.mjs',import.meta.url),'utf8'),/\['smart','Smart Review'/);
