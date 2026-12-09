@@ -6,6 +6,7 @@ export function resetCatalog(){
 resetCatalog();
 export function catalogKind(set){
  const title=set.title||'';
+ if(/^ren-ajr-review-(?:original|adapted)$/.test(set.id||'')&&catalogCourse(set)==='REN')return 'ajr';
  if(set.adapted||isBookletSet(set))return 'other';
  if(set.category==='ospe'||set.category==='saq')return set.category;
  if(set.category==='tbl')return 'tbl';
@@ -21,6 +22,7 @@ export function catalogCourse(set){return Object.hasOwn(courses,set.course)?set.
 export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>!isBookletSet(set)&&catalogCourse(set)===course&&!(course==='REN'&&catalogKind(set)==='tbl'&&assessmentFamily(set,'tbl').number===3)&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
 export function catalogGroups(set){return /corrected\s+booklet/i.test(set.title||'')||/^cvp19-(?!tbl)/.test(set.id||'')?['topics','19']:[batchFor(set)]}
 export function batchFor(set) {
+ if(catalogKind(set)==='ajr')return '19';
  if(/shams/i.test(set.id+' '+set.title))return '19';
  if (set.category === 'topic') return 'topics';
  if (set.id === 'mol-academic-aid-mock-2026') return '19';
@@ -44,7 +46,7 @@ function paperCard(set) {
  const batch=titleFor(batchFor(set)),title=displayPaperTitle(examSetTitle(set)),run=originalRuns[set.id];
  const renamed=settings.examNames?.[set.id];
  const displayTitle=renamed?title:title.replace(/^\d+(?:st|nd|rd|th) batch\s*[·:–-]\s*/i,'')||title;
- const action=run?(run.finishedAt?'View saved results':'Resume saved set'):set.adapted?'Open mock exam':'Open original set';
+ const action=run?(run.finishedAt?'View saved results':'Resume saved set'):catalogKind(set)==='ajr'?'Open review set':set.adapted?'Open mock exam':'Open original set';
  const canRename=globalThis.reviewAdmin===true;
  return `<article${canRename?' class="assessment-paper-editable"':''}>
   ${canRename?`<button type="button" class="rename-set-button" data-rename-set="${esc(set.id)}" aria-label="Rename ${esc(title)}" title="Rename assessment">
@@ -61,10 +63,11 @@ function paperCard(set) {
  </article>`;
 }
 
-const kinds=[['all','All'],['other','Other'],['past','Exams'],['tbl','TBLs'],['ospe','OSPE'],['saq','SAQs']];
+const kinds=[['all','All'],['ajr',"AJR's Review"],['other','Other'],['past','Exams'],['tbl','TBLs'],['ospe','OSPE'],['saq','SAQs']];
 
 function assessmentFamily(set,kind){
  const label=set.title||'';
+ if(kind==='ajr')return {title:"AJR's Review"};
  if(kind==='tbl'){
   const number=Number(label.match(/\bTBL[\s-]*(\d+)/i)?.[1]||set.id?.match(/(?:^|-)tbl-(\d+)$/i)?.[1]);
   return number?{title:'TBL '+number,number}:{title:'Other TBL material'};
@@ -112,6 +115,7 @@ export function assessmentGroups(sets,schedule=[],date='',minute=0){
  if(next){next.upcoming=true;next.date=tblDates.get(nextNumber).date;}
  return [
   ...(other.length?[{kind:'other',title:'Other',sets:other}]:[]),
+  ...[...groups.values()].filter(group=>group.kind==='ajr'),
   ...(next?[next]:[]),...exams,...tbls.filter(group=>group!==next),
   ...['ospe:OSPE','saq:SAQs'].map(key=>groups.get(key)).filter(Boolean),
  ];
@@ -127,7 +131,7 @@ export function catalog() {
  queueMicrotask(()=>mount(sets));
  return `<section class="original-library assessment-library">
   <div class="assessment-library-controls">
-   <div role="group" aria-label="Assessment type">${kinds.map(([id,label])=>`<button type="button" data-assessment-kind="${id}" aria-pressed="${selectedKind===id}">${label}</button>`).join('')}</div>
+   <div role="group" aria-label="Assessment type">${kinds.filter(([id])=>id!=='ajr'||selectedCourse==='REN'&&sets.some(set=>catalogKind(set)==='ajr')).map(([id,label])=>`<button type="button" data-assessment-kind="${id}" aria-pressed="${selectedKind===id}">${label}</button>`).join('')}</div>
    <label>Search assessments<input type="search" id="originalSearch" value="${esc(search)}" placeholder="Assessment title"></label>
    <label>Batch<select id="originalBatchFilter"><option value="all">All batches</option>${batches.map(batch=>`<option value="${esc(batch)}" ${batch===selectedBatch?'selected':''}>${esc(titleFor(batch))}</option>`).join('')}</select></label>
    ${scope?'':`<label>Course<select id="originalCourseFilter">${Object.keys(courses).filter(c=>c!=='REN'&&(c!=='CVP'||!globalThis.reviewCvpArchived?.())).map(c=>`<option value="${c}" ${selectedCourse===c?'selected':''}>${courses[c].label}</option>`).join('')}</select></label>`}
