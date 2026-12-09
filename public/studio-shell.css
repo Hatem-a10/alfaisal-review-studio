@@ -285,9 +285,9 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview .home-a
 /* Question sets one at a time, on one screen (question-flow.js). The set fills the window below the crumbs;
    only a very long question or explanation scrolls inside its own column. */
 html:root body.qf-on:not(.xp-exam-active) .ln-band-only,html:root body.qf-on:not(.xp-exam-active) .concept-batch-header.qf-header:not(:has(.muted:not(#batchAnswered))){display:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question:not(.qf-current){display:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
+html:root body:not(.xp-exam-active) .qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question:not(.qf-current){display:none}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{position:absolute;top:8px;right:0;margin:0;z-index:1}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head>.pill{display:none}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .rs-report-trigger{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
@@ -363,7 +363,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-foot .batch-submit-bar b
  html:root body:not(.xp-exam-active) .qf-nav-next{order:2}
  html:root body:not(.xp-exam-active) .qf-reveal{order:3;flex-basis:100%;justify-content:center}
  html:root body:not(.xp-exam-active) .qf-keys{display:none}
- html:root body:not(.xp-exam-active) .concept-batch.qf-paged{padding:10px 14px 0}
+ html:root body:not(.xp-exam-active) .qf-paged{padding:10px 14px 0}
  html:root body:not(.xp-exam-active) .qf-foot{margin:6px -14px 0;padding:6px 14px;justify-content:flex-end;min-height:0}
  html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar)){display:none}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{padding-right:0;margin-top:30px;font-size:1.05rem}
@@ -443,12 +443,12 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
 
 /* Question sets fit the screen without a scroll bar: question-flow.js sets --qf-fit (0.55–1) on the current question.
    Sizes start from the reader's own text size (--reading-size, phase1-ui.css) and shrink only when needed. */
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
 html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current>h3{font-size:max(15px,calc(var(--reading-size,17px)*1.1*var(--qf-fit,1)));margin-bottom:calc(clamp(12px,2vh,22px)*var(--qf-fit,1))}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .answer-options{gap:calc(clamp(8px,1.2vh,12px)*var(--qf-fit,1))}
 html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:max(14px,calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75)));line-height:calc(1.25 + .45*var(--qf-fit,1))}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .question-image{max-height:calc(32vh*var(--qf-fit,1))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current :is(.question-image,.et-question-image,.original-question-figure img){max-height:calc(32vh*var(--qf-fit,1))}
 
 .ln-study-nav{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.3rem 1rem}
 .ln-study-nav:last-child{margin-block:1rem .15rem}
@@ -677,3 +677,41 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-h
 @container homespot (max-width:593px){html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-month:nth-child(-n+3 of :not(.ss-month-short)){display:none}}
 @container homespot (max-width:520px){html:root body:not(.xp-exam-active) #content .ss-hero-side{--cell:10px}html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-heat{--cell:10px}}
 @media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding-bottom:22px!important}}
+/* Timed mock and previous papers page like a lecture's question set (question-flow.js, owner 2026-12-09):
+   the segment strip replaces the number grid, and Cancel / Finish sit in the footer. */
+html:root body:not(.xp-exam-active) :is(.et-workspace,.original-run):has(>.ex-batch)>:is(.et-exam-nav,.et-exam-actions,.section-sub,#etFinishMockBottom,.original-jumps,.original-written-heading,.original-submit,p.muted:not(#originalAnswered)){display:none}
+html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar{margin-bottom:8px}
+html:root body:not(.xp-exam-active) .ex-batch.qf-paged{margin:0 -18px;border-top:1px solid var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question{border-top:0;scroll-margin-top:0}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{display:flex;align-items:center;gap:8px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head [data-et-flag]{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .question-kind{display:none}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag]{background:#e0a100}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag][aria-current]{background:#e0a100;box-shadow:0 0 0 2px color-mix(in srgb,#e0a100 40%,transparent)}
+html:root body:not(.xp-exam-active) .ex-batch .batch-submit-bar{display:flex;gap:8px}
+@media(max-width:899px){
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch){padding:10px 12px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -12px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar{position:static;flex-wrap:nowrap;padding:8px 12px;margin-bottom:6px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar>div{display:none}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar #etCountdown{font-size:20px;margin-right:auto}
+}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>#originalAnswered,html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch small{display:none}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch{align-items:center;padding:8px 12px;margin:8px 0}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label{display:flex;align-items:center;gap:8px}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch input{width:80px}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head{margin:4px 0}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -18px}
+@media(max-width:899px){
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch){padding:10px 12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.eyebrow{display:none}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head{flex-wrap:nowrap;gap:8px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head h2{font-size:15px;margin:0}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head button{flex:none;min-height:0;padding:6px 10px;font-size:12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch{flex-wrap:nowrap;gap:8px;padding:6px 10px;margin:6px 0}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label{font-size:0;gap:6px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label::before{content:'Timer (min)';font-size:11px;white-space:nowrap}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch input{width:56px;min-height:0;padding:6px;font-size:14px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch button{min-height:0;padding:8px 12px;font-size:13px}
+}

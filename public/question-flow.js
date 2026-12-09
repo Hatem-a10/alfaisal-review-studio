@@ -97,7 +97,7 @@
   let s=1;el.style.setProperty('--qf-fit','1');el.classList.remove('qf-overflow');
   while(s>0.55&&el.scrollHeight>el.clientHeight+1){s=Math.round((s-0.05)*100)/100;el.style.setProperty('--qf-fit',String(s))}
   if(el.scrollHeight>el.clientHeight+1)el.classList.add('qf-overflow');
-  for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{const r=box();if(r)shrink(r)},{once:true})}
+  for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{if(root.isConnected)shrink(root)},{once:true})}
  }
  // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
  // at once, so it has no undo.
@@ -125,8 +125,8 @@
   apply();root.querySelector('.qf-current')?.focus?.({preventScroll:true});
  }
  function apply(){
-  const b=batch(),root=box();
-  document.body.classList.toggle('qf-on',!!(b&&root&&b.questions?.length));
+  const exam=examApply(),b=batch(),root=box();
+  document.body.classList.toggle('qf-on',exam||!!(b&&root&&b.questions?.length));
   if(!b||!root||!b.questions?.length)return;
   let list=articles(root);if(list.length!==b.questions.length)return;
   if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
@@ -148,7 +148,7 @@
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
   fit(root);
  }
- addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root)});
+ addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root);const ex=document.querySelector('#content .ex-batch');if(ex)fit(ex)});
  function show(b,root,list,n,scroll){
   n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
   list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
@@ -252,6 +252,75 @@
    if(b.qfLast===at&&answered(b,at)&&!b.submitted&&!b.review)undo(at);else go(at-1);
   }
  });
+ // ---- Timed mock and previous papers: the same one-at-a-time page while they are being sat (owner, 2026-12-09) ----
+ // Answers stay hidden until Submit. Timer, flags, Submit, saving and active-time tracking stay with exam-tools.js and
+ // original-exams.js: this only moves the question articles into a paged box and shows one of them.
+ const EXAMS=[{kind:'mock',root:'.et-workspace',actions:'#etDiscardMock'},{kind:'original',root:'.original-run',actions:'.original-submit>button'}];
+ const examAt=new Map();
+ function examRun(){
+  if(document.body.classList.contains('xp-exam-active'))return null;
+  for(const x of EXAMS){
+   const root=document.querySelector('#content '+x.root);if(!root)continue;
+   const list=[...root.querySelectorAll(':scope>[id^="'+x.kind+'-question-"],:scope>.ex-batch>[id^="'+x.kind+'-question-"]')].filter(a=>a.dataset.questionContext==='active-exam');
+   if(list.length)return {...x,root,list,key:x.kind==='mock'?(typeof etExam!=='undefined'&&etExam?.id||''):(typeof originalRun!=='undefined'&&originalRun?.setId||'')};
+  }
+  return null;
+ }
+ const examDone=a=>!!(a.querySelector('input[type=radio]:checked')||a.querySelector('textarea')?.value.trim());
+ const examFlag=(r,i)=>r.kind==='mock'?!!r.list[i].querySelector('[data-et-flag][aria-pressed=true]'):!!(typeof originalRun!=='undefined'&&originalRun?.xp?.flags?.[i]);
+ const EXAM_KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>F</kbd> flag</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
+ function examApply(){
+  const r=examRun();if(!r)return false;
+  let box=r.root.querySelector(':scope>.ex-batch');
+  if(!box){box=document.createElement('div');box.className='ex-batch qf-paged';r.list[0].before(box)}
+  for(const a of r.list){a.classList.add('concept-question');if(a.parentElement!==box)box.append(a)}
+  let top=box.querySelector(':scope>.qf-top');if(!top){top=document.createElement('div');top.className='qf-top';box.prepend(top)}
+  const n=r.list.length,track=r.list.map((a,i)=>{const done=examDone(a),flag=examFlag(r,i);return '<button type="button" class="qf-seg" data-ex-go="'+i+'"'+(done?' data-state="done"':'')+(flag?' data-flag=""':'')+' aria-label="Question '+(i+1)+(done?', answered':', unanswered')+(flag?', flagged':'')+'"></button>'}).join('');
+  const html='<div class="qf-bar" role="group" aria-label="Move between questions"><button type="button" class="qf-nav" data-ex-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button><div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div><button type="button" class="qf-nav qf-nav-next" data-ex-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
+  if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  let foot=box.querySelector(':scope>.qf-foot');
+  if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=EXAM_KEYS+'<div class="batch-submit-bar"></div>'}
+  const actions=foot.querySelector('.batch-submit-bar');for(const b of r.root.querySelectorAll(r.actions))if(!actions.contains(b))actions.append(b);
+  if(box.lastElementChild!==foot)box.append(foot);
+  let at=examAt.get(r.key);if(!Number.isInteger(at)){const first=r.list.findIndex(a=>!examDone(a));at=first<0?0:first}
+  examShow(r,box,at);
+  if(!box.dataset.qfFit){box.dataset.qfFit='1';scrollTo({top:0})}
+  fit(box);return true;
+ }
+ function examShow(r,box,n){
+  n=Math.max(0,Math.min(r.list.length-1,n));examAt.set(r.key,n);
+  r.list.forEach((a,i)=>a.classList.toggle('qf-current',i===n));
+  const top=box.querySelector(':scope>.qf-top'),count=top?.querySelector('[data-qf-count]');if(count&&count.textContent!==String(n+1))count.textContent=String(n+1);
+  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  const back=top?.querySelector('[data-ex-step="-1"]'),next=top?.querySelector('[data-ex-step="1"]');if(back)back.disabled=n===0;if(next)next.disabled=n===r.list.length-1;
+  shrink(box);
+ }
+ let examTimer=0;
+ function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);r.list[examAt.get(r.key)].scrollTop=0}
+ document.addEventListener('click',e=>{
+  const t=e.target.closest?.('[data-ex-step],[data-ex-go]');
+  if(t){const r=examRun();if(r)examGo(t.dataset.exGo!==undefined?Number(t.dataset.exGo):(examAt.get(r.key)||0)+Number(t.dataset.exStep));return}
+  if(e.target.closest?.('[data-et-flag],[data-et-jump],[data-original-jump],#etFirstUnanswered'))setTimeout(()=>{const r=examRun();if(!r)return;const j=e.target.closest('[data-et-jump],[data-original-jump]');if(j)examAt.set(r.key,Number(j.dataset.etJump??j.dataset.originalJump));else if(e.target.closest('#etFirstUnanswered')){const i=r.list.findIndex(a=>!examDone(a));if(i>=0)examAt.set(r.key,i)}apply()},0);
+ });
+ // Answering moves on to the next question still waiting for an answer, as "At the end" does in a lecture.
+ document.addEventListener('change',e=>{
+  const t=e.target;if(t?.type!=='radio'||!t.closest?.('#content .ex-batch'))return;
+  const r=examRun();if(!r)return;apply();
+  const i=examAt.get(r.key),open=[...r.list.keys()].slice(i+1).concat([...r.list.keys()].slice(0,i)).find(k=>!examDone(r.list[k]));
+  clearTimeout(examTimer);if(open!==undefined)examTimer=setTimeout(()=>{if(examAt.get(r.key)===i)examGo(open)},280);
+ });
+ // Runs before exam-tools' own keys (which page by scrolling), so ← → and Space move between pages here.
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||document.querySelector('dialog[open]'))return;
+  const r=examRun();if(!r||!r.root.querySelector(':scope>.ex-batch')?.offsetParent)return;
+  const at=examAt.get(r.key)||0,el=r.list[at],k=e.key.toLowerCase();
+  if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
+  if(k==='arrowright'||k===' '||k==='enter'){e.preventDefault();examGo(at+1);return}
+  if(k==='arrowleft'){e.preventDefault();examGo(at-1);return}
+  if(k==='f'){if(r.kind==='mock'){e.preventDefault();el.querySelector('[data-et-flag]')?.click()}else setTimeout(apply,0);return}
+  const idx=/^[a-h]$/.test(k)?k.charCodeAt(0)-97:/^[1-8]$/.test(k)?Number(k)-1:-1;
+  if(idx>=0){const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];if(input&&!input.disabled){e.preventDefault();input.click()}}
+ },true);
  let queued=0;
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
