@@ -24,6 +24,22 @@ test('dashboard includes Renal progress when dates or earned completions exist b
  const courses=runInNewContext(source.slice(start,end)+src.slice(a,b)+'\nhomeCourses',context);
  assert.deepEqual(Array.from(courses()),['MOL','REN']);items[1].dates=[];assert.deepEqual(Array.from(courses()),['MOL']);items[1].done=1;assert.deepEqual(Array.from(courses()),['MOL','REN']);
 });
-test('calendar enhancement falls back if the underlying agenda markup has changed',()=>{
- assert.match(source,/if\(start<0\)return html/);assert.match(read('workspace-refinements.js'),/sort\(compareDatedReviews\)/);
+test('Schedule links to the planner and renders only events outside the timetable or agenda',()=>{
+ const schedule=read('schedule-ui.js'),a=schedule.indexOf('function campusDailyDetails('),b=schedule.indexOf('function campusRangeTitle(',a);
+ const classRow={id:'class',date:today,start:500,end:550,title:'Weekly class'};
+ const weekend={id:'weekend',date:'2026-11-27',start:500,end:550,title:'Friday event'};
+ const dateOnly={date:today,title:'Date-only exam',detail:'Room pending',type:'Exam'};
+ const ctx={day:today,add:(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),
+  matchMedia:()=>({matches:false}),scheduleMobileWeek:false,campusAuthoritativeEvents:x=>x,
+  DATA:{events:[dateOnly]},CAMPUS_SCHEDULE:{events:[]},esc:String,campusRange:()=>'',campusEventTitle:x=>x};
+ const extra=runInNewContext(schedule.slice(a,b)+'\ncampusDailyDetails',ctx);
+ assert.match(extra('2026-11-22',[classRow,weekend]),/Date-only exam/);
+ assert.doesNotMatch(extra('2026-11-22',[classRow,weekend]),/Weekly class|Friday event/);
+ ctx.day=weekend.date;
+ assert.match(extra('2026-11-22',[classRow,weekend]),/data-campus-event="weekend"/);
+ ctx.matchMedia=()=>({matches:true});
+ assert.equal(extra('2026-11-22',[classRow,weekend]),'','Phone agenda already shows the selected day');
+ assert.match(schedule,/data-view="planner">Open My Study Plan/);
+ assert.doesNotMatch(schedule.slice(a,b),/dayTaskPanels|remaining.*review/i);
+ assert.match(read('workspace-refinements.js'),/sort\(compareDatedReviews\)/);
 });

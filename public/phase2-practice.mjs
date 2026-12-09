@@ -228,7 +228,7 @@ function previousMarkup(){
   const grade=row.mock?ExamEngine.grade(row.run):row.grade;
   const result=row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+(row.mock?grade.total:grade.answered)+' correct':row.run.ids.length+' questions';
   return `<article><div class="section-head"><h2>${escapeHTML(row.title)}</h2><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p class="muted">${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><div class="attempt-history-actions"><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}</div>${show?attemptAnswerReview(row):''}</article>`;
- }).join('')||'<p>No completed attempts yet.</p>'}</section>`;
+ }).join('')||'<p>No completed attempts yet.</p>'}${etHistoryMarkup(new Set(rows.filter(row=>row.mock).map(row=>row.run.id)))}</section>`;
 }
 function weakMarkup(){const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
  if(archive&&!pack){load();return '<section class="panel">Loading analytics…</section>'}
@@ -267,9 +267,9 @@ function toolAvailable(id){
 const oldPracticeBar=/<div class="et-practice-tabs">[\s\S]*?<\/div>/;
 // Students see this section as "Booklet" (owner, 2026-12-09); the route and saved data keep the practice id.
 const practiceBack=()=>'<button type="button" class="practice-back" data-view="practice" data-practice-home>← Booklet home</button>';
-export function practiceNavigation(title,content){
+export function practiceNavigation(title,content,actions=''){
  const body=content.replace(oldPracticeBar,'').replace(/<h2>([^<]+)<\/h2>/,(heading,text)=>text===escapeHTML(title)?'':heading);
- return '<div class="phase2-practice practice-tool">'+studioPageHeading(title,'',practiceBack())+body+'</div>';
+ return '<div class="phase2-practice practice-tool">'+studioPageHeading(title,'',practiceBack()+actions)+body+'</div>';
 }
 // The course the hub shows. Fresh accounts are always inside a course workspace; older accounts only have CVP.
 const hubCourse=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true?(window.reviewCourseScope||'REN'):'CVP';
@@ -413,7 +413,9 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   if(etPracticeTab==='start'&&selected==='main')return practiceStart();
   const tool=selected==='main'?etPracticeTab:selected;
   const markup=tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
-  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong')&&!etSet?resumePracticeSetButton(tool):'')+markup);
+  const attemptsLink=tool==='mock'&&toolAvailable('previous')&&(!etExam||etExam.finishedAt||etMockLanding)?
+   '<button type="button" data-p2-tab="previous">Your Attempts</button>':'';
+  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong')&&!etSet?resumePracticeSetButton(tool):'')+markup,attemptsLink);
  };
  document.addEventListener('click',event=>{
   if(view!=='booklet'||!event.target.closest('[data-studio-retry=booklet]'))return;
