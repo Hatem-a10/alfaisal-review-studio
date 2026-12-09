@@ -829,9 +829,7 @@
   baseGo('learning');scrollTo({top:0});
   if(typeof lessonById==='function'&&!lessonById(x.id)&&typeof window.reviewEnsureCourses==='function'&&window.reviewCourseLoaded?.(x.course)===false)Promise.resolve(window.reviewEnsureCourses([x.course])).then(()=>{if(mode==='lecture'&&lecture===x.id)render()},()=>{});
  },true);
- // Learn is on Home now (owner, 2026-12-02): hide its sidebar item; the view stays for Learn's inner pages.
  // The Today tab is gone (owner, 2026-12-02): its widgets live in My Study Plan; old #today links land on Home.
- document.querySelector('#mainSidebar nav > [data-view="learning"]')?.setAttribute('hidden','');
  if(location.hash==='#today')history.replaceState(null,'','#dashboard');
  async function coverage(courseId){
   if(window.reviewAdmin!==true&&window.reviewAdminRole!=='admin')throw Error('Administrator access required.');

@@ -120,8 +120,7 @@ body:not(.xp-exam-active) .ln-summary>.guide-section+.guide-section{padding-top:
 body:not(.xp-exam-active) .ln-summary [data-guide-read]{display:none}
 @media(max-width:760px){body:not(.xp-exam-active) .ln-panel{margin:10px;padding:16px}}
 body:not(.xp-exam-active) .ln-band-only{margin-bottom:18px}
-/* Learn lives on Home (owner, 2026-12-02): no Learn tab, no Lessons/Labs/OSPE switch inside Learn's pages. */
-#mainSidebar nav>[data-view="learning"],.ui-mobile-nav [data-view="learning"]{display:none!important}
+/* Learn keeps its own practical navigation inside the shared workspace. */
 body.ln-learn-area:not(.xp-exam-active) .learning-kind-switch,body.ln-learn-area:not(.xp-exam-active) .workspace-course-select{display:none!important}
 body:not(.xp-exam-active) .ln-context-bar{margin-bottom:4px}
 /* The lab bench opened from an OSPE practical: just the practical, no lab catalog or course tabs. */
