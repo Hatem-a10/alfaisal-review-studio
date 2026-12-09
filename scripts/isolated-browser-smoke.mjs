@@ -68,8 +68,8 @@ try{
    await page.locator('.home-spotlight').waitFor({state:'visible'});
    await page.locator('[data-ln-where="home"]').waitFor({state:'visible'});
    await openMore();
-   await more.getByRole('button',{name:'Progress',exact:true}).click();
-   await page.getByRole('heading',{name:'Progress',exact:true}).waitFor({state:'visible'});
+   await more.getByRole('button',{name:'Statistics',exact:true}).click();
+   await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor({state:'visible'});
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
    await page.locator('#content [data-progress-wrong]').click();

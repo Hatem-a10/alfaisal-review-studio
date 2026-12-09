@@ -6,7 +6,7 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/const desktopRoutes=\[\['learning','Learn','book'\],\['practice','Practice','practice'\],\['calendar','Schedule','calendar'\],\['countdowns','Countdowns','hourglass'\]\]/);
  assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe'\]\)/);
  assert.match(source,/\['Resources',\[\{id:'library',label:'Library'/);
- assert.match(source,/\{id:'activity',label:'Progress'/);
+ assert.match(source,/\{id:'activity',label:'Statistics'/);
  assert.match(source,/\.\.\.\(anatomy\?\[toolFrom\(anatomy\)\]:\[\]\),microscope/);
  assert.match(source,/view==='booklet'\?'practice'/);
  assert.match(source,/#other\//);

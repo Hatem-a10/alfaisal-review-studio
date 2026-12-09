@@ -216,7 +216,7 @@ export function statsView(){
  const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
- return '<div class="ss-root"><header class="ss-head"><div><h1>Progress</h1></div>'
+ return '<div class="ss-root"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
   +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
   +'<div class="studio-hub-strip"><button type="button" id="progressRepair" aria-expanded="'+showRepair+'" aria-controls="progressRepairPanel">Topics to revisit</button>'
@@ -241,7 +241,7 @@ export function statsView(){
    +'<ul class="ss-legend ss-legend-col"><li><i data-tone="3"></i>Mature (3+ weeks) <b>'+mature+'</b></li><li><i data-tone="2"></i>Young <b>'+young+'</b></li><li><i data-tone="1"></i>Learning <b>'+learning+'</b></li></ul></div>':'<p class="ss-empty">Questions join spaced review after you answer them in a lecture.</p>')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Reviews coming up</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:170,label:'Spaced reviews due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
   +'</div>'
-  +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Activity calendar</h2><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
+  +'<section class="ss-card ss-wide"><div class="ss-card-head ss-cal-head"><h2>Activity calendar</h2><span class="ss-best">Longest streak <b>'+plural(best,'day')+'</b></span><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
   +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>'
   +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers and time from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>'
   +'</div>';

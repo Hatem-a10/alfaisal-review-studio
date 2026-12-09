@@ -29,7 +29,7 @@ test('stats count only recorded answers, by period and course, booklet included'
 
 test('the page draws tiles, charts, calendar and the lecture table from those numbers',()=>{
  const html=m.statsView();
- assert.match(html,/<h1>Progress<\/h1>/);
+ assert.match(html,/<h1>Statistics<\/h1>/);
  // 2 + 5 + 1 booklet = 8 answers, 6 correct.
  assert.match(html,/<strong>75%<\/strong><span>6 correct answers of 8/);
  assert.match(html,/class="ss-cols"/);// daily columns
@@ -37,6 +37,7 @@ test('the page draws tiles, charts, calendar and the lecture table from those nu
  assert.match(html,/class="ss-seg"/);// review passes
  assert.match(html,/class="ss-donut"/);// spaced review cards
  assert.match(html,/class="ss-heat"/);// calendar
+ assert.match(html,/<h2>Activity calendar<\/h2><span class="ss-best">Longest streak <b>4 days<\/b>/);// Dec 1–4
  assert.match(html,/<table class="ss-table">/);
  assert.match(html,/<th scope="row"><b>A1<\/b> Wall I<\/th>/);
  // Every chart mark has a readable tooltip and the table keeps every value.
@@ -50,7 +51,7 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  finally{globalThis.state=saved;options=o}
 });
 
-test('Home shows the compact calendar and Progress gives access to repair',()=>{
+test('Home shows the compact calendar and Statistics gives access to repair',()=>{
  const home=m.homeCalendar();
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
