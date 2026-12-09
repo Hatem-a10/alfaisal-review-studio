@@ -9,7 +9,8 @@
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={
   Anatomy:{hue:22,icon:svg('<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M7 10h10"/>')},
-  Histology:{hue:330,icon:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')},
+  // Tissue cells, so Histology doesn't share the Microscope Lab icon.
+  Histology:{hue:330,icon:svg('<path d="M12 3l4 2.3v4.6L12 12 8 9.9V5.3zM8 9.9l-4 2.3v4.6L8 19l4-2.2M16 9.9l4 2.3v4.6L16 19l-4-2.2M12 12v4.8"/>')},
   Embryology:{hue:168,icon:svg('<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="2.2"/><circle cx="14.5" cy="10" r="2.2"/><circle cx="12" cy="14.6" r="2.2"/>')},
   Physiology:{hue:212,icon:svg('<path d="M3 12h4l2-5 4 10 2-5h6"/>')},
   'Team-based learning':{hue:42,icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
@@ -26,7 +27,9 @@
  const ORDER=Object.keys(SUBJECTS);
  // Owner's choice (2026-12-01): no TBL card for now.
  const HIDDEN=new Set(['Team-based learning']);
- const OSPE_ICON=svg('<path d="M7 3h5v8H7zM9 11v3M15 7a7 7 0 0 1 0 14H4m0-7h9"/>');
+ // Stethoscope for OSPE and a route between stations for station practice (both were microscopes).
+ const OSPE_ICON=svg('<path d="M5 3v6a4 4 0 0 0 8 0V3M9 13v2a5 5 0 0 0 10 0v-2M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>');
+ const STATIONS_ICON=svg('<path d="M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/>');
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
  function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practicals and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
@@ -224,14 +227,15 @@
   booklet:{title:'Booklet',icon:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')},
   videos:{title:'Videos',icon:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>')},
   questions:{title:'Questions',icon:svg('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2zM9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 14.5h.01"/>')},
-  lectureq:{title:'Lecture questions',icon:svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')},
-  pasttbl:{title:'Past TBL 2 questions',icon:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')},
+  lectureq:{title:'Lecture questions',icon:svg('<path d="M10 6h10M10 12h10M10 18h10M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/>')},
+  pasttbl:{title:'Past TBL 2 questions',icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
   anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
   slides:{title:'Presentation',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
-  summary:{title:'Bite-sized lecture',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
+  // A bitten cookie: "bite-sized", and no longer the Previous exams page icon.
+  summary:{title:'Bite-sized lecture',icon:svg('<path d="M21 12a9 9 0 1 1-9-9 3 3 0 0 0 4 4 3 3 0 0 0 5 5zM8.5 10h.01M10 15h.01M15 14.5h.01"/>')}
  };
- NESTS.bvideos={title:'Bite-sized videos',icon:NESTS.videos.icon};
- NESTS.bquestions={title:'Bite-sized questions',icon:NESTS.questions.icon};
+ NESTS.bvideos={title:'Bite-sized videos',icon:svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>')};
+ NESTS.bquestions={title:'Bite-sized questions',icon:svg('<path d="M3 5h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-6"/>')};
  // Practicals keep their own nest names.
  const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
  // Videos and Questions end with their bite-sized counterparts (owner, 2026-12-05).
@@ -563,7 +567,7 @@
  }
  function ospePage(c){
   const head=crumbs([homeCrumb,courseCrumb(c),{label:'OSPE'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('OSPE','Practicals and timed station practice');
-  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:OSPE_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
+  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:STATIONS_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
   const pack=labPack();
   if(!pack)return head+open+'<div class="ln-subjects">'+stations+'<div class="ln-panel" role="status">'+(labFailed?'Practicals could not load. <button type="button" data-ln-lab-retry>Try again</button>':'Loading practicals…')+'</div></div></section>';
   const d=labData(),mods=practicalsFor(c),groups=new Map();

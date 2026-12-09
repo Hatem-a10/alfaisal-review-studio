@@ -243,10 +243,10 @@ const practiceCards=[
  ['mock','Timed mock','timer'],
  ['original','Previous exams & TBLs','exam'],
  ['smart','Smart Review','methods'],
- ['sets','Practice a topic','book'],
- ['wrong','Wrong answers','practice'],
- ['previous','Your Attempts','calendar',true],
- ['formulas','Formulas','grades',true],
+ ['sets','Practice a topic','layers'],
+ ['wrong','Wrong answers','wrongs'],
+ ['previous','Your Attempts','trophy',true],
+ ['formulas','Formulas','sigma',true],
  ['weak','Weak areas','weakness',true],
 ];
 // One-line descriptions under each Booklet hub card title.
