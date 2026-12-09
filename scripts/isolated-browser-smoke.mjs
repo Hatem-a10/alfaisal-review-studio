@@ -253,7 +253,7 @@ try{
     const old=window.REVIEW_STUDIO_FRESH_ACCOUNTS;
     const {renalTeachingPack}=await import('/renal-lessons.mjs');
     const pack=renalTeachingPack();
-    for(const id of ['REN-A4','REN-A5']){
+    for(const id of ['REN-A3','REN-A4','REN-A5']){
      if(!DATA.items.some(item=>item.id===id))DATA.items.push(pack.items.find(item=>item.id===id));
      if(!LEARNING.lessons.some(lesson=>lesson.id===id))LEARNING.lessons.push(pack.lessons.find(lesson=>lesson.id===id));
      TEACHING.guides[id]??=pack.guides[id];
@@ -262,16 +262,17 @@ try{
     go('dashboard');
     return old;
    });
-   async function openVisualLesson(lecture,subject,title){
+   async function openVisualLesson(lecture,subject,title,target=lecture){
     await page.evaluate(()=>go('dashboard'));
     await page.locator('#content .ln-pills [data-ln-course="REN"]').click();
     await page.locator('#content [data-ln-subject="'+subject+'"]').click();
     await page.locator('#content [data-ln-lecture="'+lecture+'"]').click();
-    const tile=page.locator('#content [data-ln-nest="questions"] + button.ln-subject[data-lesson-visual="'+lecture+'"]');
+    await page.locator('#content [data-ln-nest="questions"] + button.ln-subject[data-lesson-visual]').waitFor();
+    const tile=page.locator('#content button.ln-subject[data-lesson-visual="'+target+'"]');
     await tile.getByText(title,{exact:true}).waitFor();
     return tile;
    }
-   const modelLink=await openVisualLesson('REN-A4','Anatomy','3D Anatomy Lab');
+   const modelLink=await openVisualLesson('REN-A3-4','Anatomy','3D Anatomy Lab','REN-A4');
    await modelLink.scrollIntoViewIfNeeded();
    const readPosition=await page.evaluate(()=>scrollY);
    const visual=page.locator('#lessonVisualViewer');

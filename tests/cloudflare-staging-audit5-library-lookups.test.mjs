@@ -47,7 +47,7 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  });
  let resolveRendered;
  const rendered=new Promise(resolve=>{resolveRendered=resolve});
- vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials}',context);
+ vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials,renalManifestSources}',context);
  const {api}=context;
  const pending=api.loadBatch19Transcripts();
  assert.equal(api.loadBatch19Transcripts(),pending);
@@ -68,4 +68,13 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A8')));
  assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A10')));
  assert.ok(!shared.some(source=>source.id==='personal-ren'));
+ const renalMaterials=JSON.parse(readFileSync(new URL('../public/renal-materials.json',import.meta.url),'utf8'));
+ vm.runInContext('this.renalSources=LEARNING.sources',context);
+ context.renalSources.push(...api.renalManifestSources(renalMaterials,context.renalSources));
+ const ids=id=>Array.from(forLecture('REN',id),({source})=>source.id);
+ assert.deepEqual(ids('REN-A3'),['ren123-kidney-anatomy-1-transcript']);
+ assert.deepEqual(ids('REN-A4'),['ren123-kidney-anatomy-2-transcript']);
+ assert.deepEqual(ids('REN-A7'),['supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
+ assert.deepEqual(ids('REN-P3'),['ren123-glomerular-filtration-class-review']);
+ assert.deepEqual(ids('REN-P4'),['batch19-recording-FbAQHwVZp8k']);
 });

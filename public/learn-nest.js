@@ -37,7 +37,7 @@
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
- const lessonVisual=id=>view==='learning'&&mode==='lecture'&&lecture===id&&window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
+ const lessonVisual=id=>window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
  const visualIcons={
   model:svg('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>'),
   slide:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')
@@ -83,18 +83,22 @@
   {id:'REN-P14',code:'P14',course:'REN',title:'Renal physiology review',group:'Physiology',placeholder:true}
  ];
  const placeholders=c=>PLACEHOLDERS.filter(x=>x.course===c&&!(DATA.items||[]).some(y=>y.id===x.id));
- // Physiology lectures the professor teaches as one (her folders Physio3-4, Physio5-6, Physio7-8) are listed as one lecture (owner, 2026-12-02).
+ // Explicit Renal Part I and II pairs share one student-facing menu.
  // Each part keeps its own lesson, questions and progress; the group only gathers them.
  const GROUPS=[
+  {id:'REN-A1-2',code:'A1–2',course:'REN',title:'Posterior abdominal wall',parts:['REN-A1','REN-A2']},
+  {id:'REN-A3-4',code:'A3–4',course:'REN',title:'Anatomy of the kidney',parts:['REN-A3','REN-A4']},
+  {id:'REN-A8-10',code:'A8 + A10',course:'REN',title:'Development of the renal system',parts:['REN-A8','REN-A10']},
   {id:'REN-P3-4',code:'P3–4',course:'REN',title:'Glomerular filtration and renal blood flow',parts:['REN-P3','REN-P4']},
   {id:'REN-P5-6',code:'P5–6',course:'REN',title:'Tubular functions',parts:['REN-P5','REN-P6']},
-  {id:'REN-P7-8',code:'P7–8',course:'REN',title:'Urine concentration and dilution',parts:['REN-P7','REN-P8']}
+  {id:'REN-P7-8',code:'P7–8',course:'REN',title:'Urine concentration and dilution',parts:['REN-P7','REN-P8']},
+  {id:'REN-P11-12',code:'P11–12',course:'REN',title:'Acid–base disturbances and their compensations',parts:['REN-P11','REN-P12']}
  ];
  // A group whose lessons are still marked under development is listed anyway (owner, 2026-12-02: "include all"),
  // with its slides and recordings; its notes and questions open once the lessons are released.
  function groupItem(g,pending){
-  const all=g.parts.map(id=>(DATA.items||[]).find(y=>y.id===id));if(all.some(y=>!y))return null;
-  if(all.every(visible))return {...g,group:all[0].group,parts:all,isGroup:true};
+  const all=g.parts.map(id=>(DATA.items||[]).find(y=>y.id===id)||PLACEHOLDERS.find(y=>y.id===id));if(all.some(y=>!y))return null;
+  if(all.every(x=>!x.placeholder&&visible(x)))return {...g,group:all[0].group,parts:all,isGroup:true};
   return pending?{...g,group:all[0].group,parts:all,isGroup:true,pending:true,placeholder:true,hasSlides:true}:null;
  }
  const megaPartItems=x=>(x?.megaParts||[]).map(id=>(DATA.items||[]).find(y=>y.id===id)).filter(Boolean);
@@ -447,25 +451,27 @@
  const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.length||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Each part’s booklet, lecture and Anzhelika’s questions':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Booklet and lecture questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  const target=lessonVisual(x.id);
-  const visualCard=target?card({
-   attrs:'data-lesson-visual="'+esc(x.id)+'" aria-haspopup="dialog"',
-   hue:m.hue,
-   icon:visualIcons[target.kind],
-   title:target.kind==='model'?'3D Anatomy Lab':'Microscope Lab',
-   sub:target.label
-  }):'';
-  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCard:'')).join('');
+  const visualCards=(x.parts||[x]).map(part=>{
+   const target=lessonVisual(part.id);
+   return target?card({
+    attrs:'data-lesson-visual="'+esc(part.id)+'" aria-haspopup="dialog"',
+    hue:m.hue,
+    icon:visualIcons[target.kind],
+    title:target.kind==='model'?'3D Anatomy Lab':'Microscope Lab',
+    sub:(x.parts?part.code+' · ':'')+target.label
+   }):'';
+  }).join('');
+  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
   if(x.id!==id)lecture=x.id;
-  const name=subjectOf(x),list=(subjects(x.course).find(s=>s.name===name)?.list||[]).flatMap(y=>[y,...(y.children||[])]),i=list.findIndex(y=>y.id===id);
+  const name=subjectOf(x),list=(subjects(x.course).find(s=>s.name===name)?.list||[]).flatMap(y=>[y,...(y.children||[])]),i=list.findIndex(y=>y.id===x.id);
   const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null;
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
@@ -823,7 +829,9 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
   if(b.dataset.lessonVisual){
-   const target=lessonVisual(b.dataset.lessonVisual);
+   const current=view==='learning'&&mode==='lecture'?itemById(lecture):null;
+   const part=(current?.parts||(current?[current]:[])).find(item=>item.id===b.dataset.lessonVisual);
+   const target=part&&lessonVisual(part.id);
    if(target)openVisual(b,target);
    return;
   }

@@ -68,6 +68,9 @@ function libraryMaterials(item, lesson, sources) {
   selections[category].push({source, page: sharedStart || range?.start || (id.startsWith('depth-t-') ? 1 : reference?.page) || 1,
    rank: source.kind === 'Automatic recording transcript' ? -1 : Number(id === 'depth-t-6' && item.id === 'CVP-P18') * 6 + Number(!!matchingCoverage) * 4 + Number(!!source.lectureIds?.includes(item.id)) * 2 + Number(!!source.url && source.url !== '#library')});
  }
+ // Hide an alternate copy only when its preferred transcript is available for this lesson.
+ const transcriptIds=new Set(selections.transcript.map(({source})=>source.id));
+ selections.transcript=selections.transcript.filter(({source})=>!transcriptIds.has(source.supersededBy));
  for (const list of Object.values(selections)) list.sort((a,b) => b.rank - a.rank);
  return selections;
 }
@@ -134,6 +137,7 @@ function loadBatch19Transcripts({retry=false}={}) {
     course: row.lectureIds[0].split('-')[0],
     kind: 'Automatic recording transcript',
     lectureIds: row.lectureIds,
+    supersededBy: row.supersededBy,
     url: '/api/site-assets/' + row.path,
     pages: [],
    }));
