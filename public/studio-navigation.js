@@ -7,13 +7,16 @@
  const otherIcon=navGlyph('more');
  const mobileRoutes=['dashboard','learning','practice','calendar'];
  // The old Booklet tab now lives inside the practice hub (owner, 2026-12-09); the rail keeps the Practice name and icon.
- const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar']];
- const nestedTools=new Set(['archive','countdowns','studyhub','microscope','labs','ospe']);
+ const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar'],['countdowns','Countdowns','hourglass']];
+ const desktopOnly=['countdowns'];
+ const nestedTools=new Set(['archive','countdowns','studyhub','labs','ospe']);
  const mobileLayout=matchMedia('(max-width:760px)');
  const profile=sidebar.querySelector('.brand');
  const routeButton=(root,id)=>root.querySelector('button[data-view="'+id+'"]');
  const toolFrom=b=>({id:b.dataset.view,label:b.textContent.trim(),icon:b.querySelector('svg')?.outerHTML||navGlyph('extras')});
+ const microscope={id:'microscope',label:'Microscope Lab',icon:railIcon('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')};
  const tools=[...(extras?.querySelectorAll('button[data-view]')||[])].map(toolFrom);
+ tools.push(microscope);
  tools.sort((a,b)=>Number(b.id==='activity')-Number(a.id==='activity'));
  const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness'].includes(id)&&!nestedTools.has(id)),'lectures']);
  const other=document.createElement('button');other.type='button';other.id='otherToolsNav';
@@ -43,7 +46,7 @@
   }
   if(profile){if(view==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
   const mobileNav=document.querySelector('.ui-mobile-nav');
-  const primaryView=['labs','ospe','microscope'].includes(view)?'learning':view==='countdowns'?'calendar':view==='booklet'?'practice':view;
+  const primaryView=['labs','ospe'].includes(view)?'learning':view==='booklet'?'practice':view;
   function markCurrent(rail,selected){
    if(!rail)return;
    for(const button of rail.querySelectorAll(':scope > button')){
@@ -75,11 +78,7 @@
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
-  if(legacy==='microscope'){
-   if(view!==legacy){view=legacy;render()}
-   return;
-  }
-  const id=legacy==='studyhub'?'activity':otherRoute;
+  const id=legacy==='studyhub'?'activity':legacy==='microscope'?legacy:otherRoute;
   if(!ids.has(id))return;
   selectOther(id);
   if(id==='lectures'&&typeof filters==='object'&&filters?.status==='weak')filters.status='all';
@@ -105,10 +104,10 @@
  function populate(){
   const groups=[
    ['Study',[
-    ...(anatomy?[toolFrom(anatomy)]:[]),
+    ...(anatomy?[toolFrom(anatomy)]:[]),microscope,
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
-   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')}]],
+   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:navGlyph('hourglass')}]],
    ['Progress',[{id:'activity',label:'Progress',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
@@ -116,7 +115,7 @@
   const included=new Set([...nestedTools,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
   groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
-  grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
+  grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.filter(tool=>mobileLayout.matches||!desktopOnly.includes(tool.id)).map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
   if(sync){sync.hidden=!mobileLayout.matches;sync.removeAttribute('data-mobile-extra');grid.append(sync);}
  }
  function openMore(){
