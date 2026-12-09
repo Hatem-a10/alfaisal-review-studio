@@ -105,6 +105,12 @@ window.reviewWarmPracticeSources=(course,instructor)=>{
  if(['REN','MOL','CVP'].includes(course)&&!packs.has(course)&&!failed.has(course))loadSource(x,'__booklet',true);
  if(instructor&&course==='REN'&&!failed.has('instructor')&&!instructorBank())loadSource(x,'__instructor',true);
 };
+// Practice's Booklet picker (topic-picker.js) lists every lecture's booklet set, so it loads the course's whole booklet.
+window.reviewLoadLectureBooklets=(course,retry)=>{
+ if(retry)failed.delete(course);
+ if(!packs.has(course)&&!failed.has(course)&&!requests.has(course))loadSource({course},'__booklet');
+ return {status:packs.has(course)?'ready':failed.has(course)?'error':'loading',wait:requests.get(course)};
+};
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
  const x={course},waits=[];

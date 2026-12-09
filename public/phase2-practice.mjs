@@ -315,7 +315,8 @@ function practiceStart(){
  const row=([id,title,glyphName])=>{
   let count=null,countLabel='',metric='',open='data-practice-fresh="'+id+'" data-'+(practiceTools.get(id)[3]?'p2':'et')+'-tab="'+id+'"',tile=null,name=title;
   if(id==='booklet'){
-   const stats=hubBookletStats(course);name=bookletTitles[course]||title;open=bookletOpenAttrs(course);
+   // The row opens Practice's lecture picker (topic-picker.js); the Progress tile still opens the full booklet page.
+   const stats=hubBookletStats(course);name=bookletTitles[course]||title;
    if(stats){count=stats.total;countLabel=stats.total===1?'question':'questions';metric='<span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:'+hubPct(stats.done,stats.total)+'%"></i></span><small><b>'+stats.done+'</b> of '+stats.total+' completed</small></span></span>';}
    tile=side(bookletOpenAttrs(course)+' data-bk-progress="'+course+'" aria-label="Booklet progress by lecture"','Progress',bars,'By lecture');
   }
@@ -323,7 +324,7 @@ function practiceStart(){
   if(id==='original')tile=savedPaper?side('data-et-tab="original" data-practice-resume','Resume',play,'Open paper'):null;
   if(id==='wrong'){const n=wrongCount();if(n){count=n;countLabel='to retry';}}
   if(id==='previous'){const n=attempts();if(n){count=n;countLabel=n===1?'attempt':'attempts';}}
-  if(['sets','wrong'].includes(id)&&typeof resumePracticeSetButton==='function'&&resumePracticeSetButton(id)){
+  if(['sets','wrong','booklet'].includes(id)&&typeof resumePracticeSetButton==='function'&&resumePracticeSetButton(id)){
    tile=side('data-resume-practice-set="'+id+'"','Resume',play,'Saved set');
   }
   const hidden=practiceTileHidden(id)?'<em class="practice-tile-hidden">Hidden from students</em>':'';
@@ -405,16 +406,29 @@ function handleBookletKey(event){
  if(action&&!action.disabled){event.preventDefault();action.click()}
 }
 
-export function install(){if(installed)return;installed=true;window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
+// Booklet questions answered in a lecture's Booklet set (or Practice's Booklet picker) count toward the booklet's
+// progress (owner, 2026-12-09). A correct entry is never replaced by a later wrong one.
+export function recordBookletAnswers(entries,questions,answers,at=new Date().toISOString()){
+ const next={...(entries||{})};let changed=false;
+ questions.forEach((q,i)=>{
+  const answer=answers[i];if(!q?.id||!Number.isInteger(answer))return;
+  let result;try{result=bookletCheckResult(q,answer,at)}catch{return}
+  const old=next[q.id];if(old?.completed&&old.correct!==false&&result.correct===false)return;
+  next[q.id]={...old,...result};changed=true;
+ });
+ return changed?next:null;
+}
+export function install(){if(installed)return;installed=true;
+ window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
  practice=function(){
   if(selected!=='main'&&!toolAvailable(selected))selected='main';
   if(etPracticeTab==='start'&&selected==='main')return practiceStart();
   const tool=selected==='main'?etPracticeTab:selected;
-  const markup=tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
+  const markup=tool==='booklet'?window.reviewBookletPractice?.()||'':tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
   const attemptsLink=tool==='mock'&&toolAvailable('previous')&&(!etExam||etExam.finishedAt||etMockLanding)?
    '<button type="button" data-p2-tab="previous">Your Attempts</button>':'';
-  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong')&&!etSet?resumePracticeSetButton(tool):'')+markup,attemptsLink);
+  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong'||tool==='booklet')&&!etSet?resumePracticeSetButton(tool):'')+markup,attemptsLink);
  };
  document.addEventListener('click',event=>{
   if(view!=='booklet'||!event.target.closest('[data-studio-retry=booklet]'))return;
@@ -438,6 +452,7 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   switch(button.dataset.practiceFresh){
    case 'original':resetOriginalView();break;
    case 'mock':etMockLanding=true;etMockCustomize=false;break;
+   case 'booklet':window.reviewBookletScope=hubCourse();resetPracticeSetView('booklet');break;
    case 'sets':
    case 'wrong':resetPracticeSetView(button.dataset.practiceFresh);break;
    case 'formulas':resetFormulaView();break;

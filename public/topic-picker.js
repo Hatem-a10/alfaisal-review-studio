@@ -4,24 +4,34 @@
    Step 2: the lectures of the ticked subjects, same rows with tick boxes.
    Practice a topic ("sets"): step 2 has the "Answers" choice (after each / at the end) and Start; the set runs
    through etSet / etSetMarkup, so recording, scoring and resume are unchanged.
+   Booklet ("booklet"): the same picker over each lecture's Booklet set (learning-practice.mjs), started as one set.
    Timed mock ("mock"): step 2's Next opens the usual mock settings (count, time, sources, Accurate Mode when the
    whole course is ticked) and its own Generate button.
    Lecture counts and question pools come from lesson-mix-controls.js (mixRows / lessonMix), the same pools the
    old "Lesson selection" panels used. */
 (()=>{
  if(typeof etConceptPanel!=='function'||typeof etMockPanel!=='function'||typeof mixRows!=='function')return;
- const REVEAL_KEY='review-question-reveal';// shared with question-flow.js, so Learn and Practice remember one choice
  const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set()});
- const picks={sets:fresh(),mock:fresh()};
- let reveal='now';try{if(localStorage.getItem(REVEAL_KEY)==='end')reveal='end'}catch{}
+ const picks={sets:fresh(),mock:fresh(),booklet:fresh()};
+ // The runner is question-flow.js, which owns the After each / At the end choice; the picker just sets it up front.
+ const reveal=()=>window.reviewQuestionFlow?.reveal||'now';
  const meta=name=>window.reviewLearnNest?.meta?.(name)||{hue:250,icon:''};
  const subjectName=x=>/-Booklet$/.test(x.id)?'Other booklet questions':window.reviewSubjectOf?.(x)||'Lectures';
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
- const scope=mode=>mode==='mock'?etMockScope:etScope;
+ let bookletScope=null;
+ const scope=mode=>mode==='mock'?etMockScope:mode==='booklet'?bookletScope:etScope;
+ const setScope=(mode,c)=>{if(mode==='mock'){etMockScope=c;etAccurate=false}else if(mode==='booklet')bookletScope=c;else etScope=c};
+ const lectureVisible=x=>globalThis.reviewStudyItemVisible?.(x)!==false&&globalThis.reviewLessonVisible?.(x.id)!==false;
+ // A lecture's Booklet set, exactly as the lecture shows it (MCQs; written questions stay on the full booklet page).
+ const bookletQuestions=x=>window.reviewLectureBookletQuestions?.(x)||[];
+ function rowsFor(mode){
+  if(mode!=='booklet')return mixRows(mode);
+  return DATA.items.filter(x=>x.course===bookletScope&&lectureVisible(x)).map(item=>({item,count:bookletQuestions(item).length})).filter(r=>r.count);
+ }
  function groups(mode){
   const order=window.reviewSubjectOrder||[],rank=s=>{const i=order.indexOf(s);return i<0?order.length:i};
   const map=new Map();
-  for(const row of mixRows(mode)){const s=subjectName(row.item);if(!map.has(s))map.set(s,[]);map.get(s).push(row)}
+  for(const row of rowsFor(mode)){const s=subjectName(row.item);if(!map.has(s))map.set(s,[]);map.get(s).push(row)}
   return [...map].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,rows])=>({name,rows,questions:rows.reduce((n,r)=>n+r.count,0)}));
  }
  const lectureIds=(mode,all=groups(mode))=>all.filter(g=>picks[mode].subjects.has(g.name)).flatMap(g=>g.rows.map(r=>r.item.id));
@@ -34,7 +44,7 @@
   for(const id of [...p.lectures])if(!ids.has(id))p.lectures.delete(id);
   // A mock over every lecture is the whole-course mock (Accurate Mode stays available).
   const every=all.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
-  lessonMix[mode].enabled=mode==='sets'||!every;lessonMix[mode].ids=[...p.lectures];
+  if(lessonMix[mode]){lessonMix[mode].enabled=mode==='sets'||!every;lessonMix[mode].ids=[...p.lectures]}
   if(mode==='mock'&&!every)etAccurate=false;
   return every;
  }
@@ -51,14 +61,22 @@
   return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(([c])=>'<button type="button" data-tp-course="'+c+'" class="'+(c===scope(mode)?'selected':'')+'" aria-pressed="'+(c===scope(mode))+'">'+name(c)+'</button>').join('')+'</div>';
  }
  const revealSwitch=()=>'<div class="qf-reveal"><span class="qf-reveal-label" id="tpRevealLabel">Answers</span><span class="qf-switch" role="radiogroup" aria-labelledby="tpRevealLabel">'
-  +'<button type="button" role="radio" data-tp-reveal="now" data-qf-reveal="now" aria-checked="'+(reveal==='now')+'" title="Show each answer as soon as you choose">After each</button>'
-  +'<button type="button" role="radio" data-tp-reveal="end" data-qf-reveal="end" aria-checked="'+(reveal==='end')+'" title="Show all answers when you finish the set">At the end</button></span></div>';
+  +'<button type="button" role="radio" data-tp-reveal="now" data-qf-reveal="now" aria-checked="'+(reveal()==='now')+'" title="Show each answer as soon as you choose">After each</button>'
+  +'<button type="button" role="radio" data-tp-reveal="end" data-qf-reveal="end" aria-checked="'+(reveal()==='end')+'" title="Show all answers when you finish the set">At the end</button></span></div>';
  const arrow=' <span aria-hidden="true">→</span>';
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
-  if(!list.some(([c])=>c===course)){if(mode==='mock')etMockScope=list[0]?.[0]||'CVP';else etScope=list[0]?.[0]||'CVP'}
+  if(!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
   const p=picks[mode],all=groups(mode),every=sync(mode,all),chosen=all.filter(g=>p.subjects.has(g.name));
   const subjects=p.step==='subjects',noun=mode==='mock'?'mock':'set';
+  if(mode==='booklet'&&!notice){
+   // Every lecture's Booklet set comes from the course's whole booklet, loaded once.
+   // Lecture question sets live in learning-practice.mjs, which Learn loads on demand; same URL, same module.
+   if(!window.reviewLoadLectureBooklets)import('/learning-practice.mjs').then(()=>{if(modeHere()==='booklet')render()},()=>{});
+   const load=window.reviewLoadLectureBooklets?.(scope(mode))||{status:'loading'};
+   if(load?.status==='loading'){load.wait?.then(()=>{if(modeHere()==='booklet')render()});notice='<div class="tp-notice"><p role="status">Loading booklet questions…</p></div>'}
+   else if(load?.status==='error')notice='<div class="tp-notice"><p role="alert">Booklet questions could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
+  }
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick every subject you want questions from.':'Tick the lectures to mix into one '+noun+'.')+'</p></div>'+(subjects?courseSwitch(mode):'')+'</div>';
   let body,foot;
@@ -75,19 +93,29 @@
     +chosen.map(g=>{const m=meta(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
     +g.rows.map(({item:x,count})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,title:title(x),sub:plural(count,'question','questions'),on:p.lectures.has(x.id)})).join('')+'</div></div>'}).join('');
    const status='<span class="tp-status">'+(mode==='mock'&&every?'Whole course':plural(p.lectures.size,'lecture','lectures')+' selected')+'</span>';
-   if(mode==='sets'){
-    const qs=p.lectures.size?etSetQuestions().length:0;
-    body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
+   if(mode!=='mock'){
+    const qs=p.lectures.size?startQuestions(mode).length:0;
+    if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
     foot='<button type="button" data-tp-back>← Subjects</button>'+revealSwitch()+status
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }else foot='<button type="button" data-tp-back>← Subjects</button>'+status+'<button type="button" class="primary" data-tp-setup'+(p.lectures.size?'':' disabled')+'>Next'+arrow+'</button>';
   }
   return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
  }
+ function startQuestions(mode){
+  if(mode==='sets'){sync('sets');return etSetQuestions()}
+  const seen=new Set();
+  return DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions).filter(q=>!seen.has(q.id)&&seen.add(q.id));
+ }
+ // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
+ const runPanel=()=>etSetMarkup();
+ window.reviewBookletPractice=()=>{
+  if(!bookletScope)bookletScope=window.reviewBookletScope||globalThis.reviewCourseScope||'CVP';
+  return etSet?.bookletRun?runPanel():picker('booklet');
+ };
  const panelBeforePicker=etConceptPanel;
  etConceptPanel=function(){
-  if(etSet?.picked)return '<section class="panel et-workspace tp-run"><div class="section-head"><div><span class="eyebrow muted">Practice a topic</span><h2>'
-   +plural(etSet.lectures?.length||0,'lecture','lectures')+' · '+plural(etSet.questions.length,'question','questions')+'</h2></div></div>'+etSetMarkup()+'</section>';
+  if(etSet?.picked&&!etSet.bookletRun)return runPanel();
   return etSet?panelBeforePicker():picker('sets');
  };
  const mockBeforePicker=etMockPanel;
@@ -109,7 +137,7 @@
  };
  // Opening a tool fresh from the hub starts at step 1 again.
  const resetBeforePicker=resetPracticeSetView;
- resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets')picks.sets=fresh()};
+ resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets')picks.sets=fresh();if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
  window.addEventListener('click',e=>{if(e.target.closest?.('[data-practice-fresh=mock]'))picks.mock=fresh()},true);
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
  document.addEventListener('change',e=>{
@@ -123,8 +151,7 @@
   if(d.tpLectures!==undefined){picks.mock.step='lectures';render();scrollTo({top:0});return}
   const mode=modeHere();if(!mode)return;const p=picks[mode];
   if(d.tpCourse&&d.tpCourse!==scope(mode)){
-   if(mode==='mock'){etMockScope=d.tpCourse;etAccurate=false}else etScope=d.tpCourse;
-   picks[mode]=fresh();render();
+   setScope(mode,d.tpCourse);picks[mode]=fresh();render();
   }
   else if(d.tpNext!==undefined&&p.subjects.size){
    // Step 2 starts with every lecture of the ticked subjects ticked; untick to narrow.
@@ -133,12 +160,15 @@
   else if(d.tpAllSubjects){p.subjects=new Set(d.tpAllSubjects==='all'?groups(mode).map(g=>g.name):[]);render()}
   else if(d.tpAll){p.lectures=new Set(d.tpAll==='all'?lectureIds(mode):[]);render()}
   else if(d.tpSetup!==undefined&&p.lectures.size){p.step='setup';etMockCustomize=true;sync('mock');render();scrollTo({top:0})}
-  else if(d.tpReveal){reveal=d.tpReveal==='end'?'end':'now';try{localStorage.setItem(REVEAL_KEY,reveal)}catch{}render()}
-  else if(d.tpStart!==undefined&&mode==='sets'){
-   sync('sets');
-   const qs=etSetQuestions();if(!qs.length)return;
-   parkedPracticeSets.delete('sets');
-   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,reveal,lectures:[...p.lectures]};
+  else if(d.tpReveal){if(window.reviewQuestionFlow)window.reviewQuestionFlow.reveal=d.tpReveal;render()}
+  else if(d.tpRetry!==undefined){window.reviewLoadLectureBooklets?.(scope(mode),true);render()}
+  else if(d.tpStart!==undefined&&mode!=='mock'){
+   const qs=startQuestions(mode);if(!qs.length)return;
+   parkedPracticeSets.delete(mode);
+   // Booklet keeps the booklet's own order and option order, like the lecture's Booklet set.
+   etSet=mode==='booklet'
+    ?{questions:qs,answers:{},finished:false,picked:true,bookletRun:true,recordLabel:'Lecture booklet questions',title:'Booklet · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]}
+    :{questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Practice a topic · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});
   }
  },true);

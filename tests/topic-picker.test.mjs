@@ -12,7 +12,7 @@ function harness(){
   title:x=>x.title,esc:String,render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
   etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
-  mode:'sets',etMockCustomize:false,phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
+  mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
  ctx.window=ctx;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
  runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;',ctx);
  const tick=(attr,id,checked=true)=>listeners.change({target:{checked,dataset:{[attr]:id}}});
@@ -29,9 +29,9 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  html=ctx.etConceptPanel();
  assert.match(html,/Choose lectures/);assert.match(html,/data-tp-lecture="REN-A1"/);assert.doesNotMatch(html,/REN-P1/);
  tick('tpLecture','REN-A2',false);click({tpReveal:'end'});click({tpStart:''});
- assert.equal(ctx.etSet.picked,true);assert.equal(ctx.etSet.reveal,'end');
+ assert.equal(ctx.etSet.picked,true);assert.equal(ctx.reviewQuestionFlow.reveal,'end');
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['a1']);
- assert.match(ctx.etConceptPanel(),/1 lecture · 1 question/);
+ assert.equal(ctx.etConceptPanel(),'set');assert.match(ctx.etSet.title,/1 lecture/);
 });
 
 test('a set the picker did not start keeps the old panel',()=>{
@@ -54,4 +54,15 @@ test('timed mock: picker first, then the mock settings without the old course an
  assert.match(html,/2 lectures/);assert.doesNotMatch(html,/et-mode-switch/);
  assert.equal(ctx.etAccurate,false);assert.equal(ctx.lessonMix.mock.enabled,true);
  assert.deepEqual(Array.from(ctx.lessonMix.mock.ids).sort(),['REN-A1','REN-A2']);
+});
+
+test('booklet answers from a lecture count toward booklet progress without undoing a correct answer',async()=>{
+ const {recordBookletAnswers}=await import('../public/phase2-practice.mjs');
+ const q=(id,answer)=>({id,options:['a','b','c'],answer});
+ const qs=[q('b1',0),q('b2',1),q('b3',2)];
+ const next=recordBookletAnswers({b2:{answer:1,correct:true,completed:true}},qs,[0,0,undefined]);
+ assert.equal(next.b1.correct,true);assert.equal(next.b1.completed,true);
+ assert.equal(next.b2.correct,true,'a correct entry stays correct');
+ assert.equal(next.b3,undefined);
+ assert.equal(recordBookletAnswers({},qs,[]),null);
 });

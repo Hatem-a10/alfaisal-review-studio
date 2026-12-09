@@ -1,0 +1,1 @@
+Changed: Booklet in Practice now uses the subject and lecture picker, Practice sets (topic, booklet, wrong answers) solve exactly like a lecture's question set, and booklet questions answered inside a lecture count toward booklet progress.
