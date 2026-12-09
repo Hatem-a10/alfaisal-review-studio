@@ -242,7 +242,6 @@ const practiceCards=[
  ['booklet','Booklet questions','booklet'],
  ['mock','Timed mock','timer'],
  ['original','Previous exams & TBLs','exam'],
- ['smart','Smart Review','methods'],
  ['sets','Practice a topic','layers'],
  ['wrong','Wrong answers','wrongs'],
  ['previous','Your Attempts','trophy',true],
@@ -250,7 +249,7 @@ const practiceCards=[
  ['weak','Weak areas','weakness',true],
 ];
 // Each hub row has its own neon tint, like the subject cards in Learn.
-const practiceHues={booklet:268,mock:22,original:42,smart:168,sets:212,wrong:330,previous:250,formulas:118,weak:0};
+const practiceHues={booklet:268,mock:22,original:42,sets:212,wrong:330,previous:250,formulas:118,weak:0};
 const practiceTools=new Map(practiceCards.map(tool=>[tool[0],tool]));
 // Owners can hide any Booklet hub tile for students (Control Center > Site settings). Owners and
 // admins in admin view still see hidden tiles, marked, so they can check them; student view hides them.
