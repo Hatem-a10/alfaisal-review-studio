@@ -37,14 +37,10 @@
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
  const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
- const lessonVisual=(id,section)=>{
-  if(view!=='learning'||typeof section!=='string'||!section.startsWith(id+'-')||!Object.hasOwn(renalLessonVisuals,section))return null;
-  if(window.reviewLessonVisible?.(id)===false)return null;
-  return renalLessonVisuals[section];
- };
- window.reviewLessonVisualMarkup=(id,section)=>{
-  const target=lessonVisual(id,section);
-  return target?'<button type="button" class="lesson-visual-shortcut" data-lesson-visual="'+esc(section)+'" data-visual-lecture="'+esc(id)+'">'+esc(target.label)+'</button>':'';
+ const lessonVisual=id=>view==='learning'&&mode==='lecture'&&lecture===id&&window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
+ const visualIcons={
+  model:svg('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>'),
+  slide:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')
  };
  function openVisual(trigger,target){
   if(document.getElementById('lessonVisualViewer')||document.querySelector('dialog[open]'))return;
@@ -441,7 +437,15 @@
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})).join('');
+  const target=lessonVisual(x.id);
+  const visualCard=target?card({
+   attrs:'data-lesson-visual="'+esc(x.id)+'" aria-haspopup="dialog"',
+   hue:m.hue,
+   icon:visualIcons[target.kind],
+   title:target.kind==='model'?'3D Anatomy Lab':'Microscope Lab',
+   sub:target.label
+  }):'';
+  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCard:'')).join('');
  }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
@@ -804,7 +808,7 @@
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
   if(b.dataset.lessonVisual){
-   const target=lessonVisual(b.dataset.visualLecture,b.dataset.lessonVisual);
+   const target=lessonVisual(b.dataset.lessonVisual);
    if(target)openVisual(b,target);
    return;
   }

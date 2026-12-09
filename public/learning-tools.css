@@ -274,10 +274,8 @@ body.lab3d-full-on{overflow:hidden}
   padding: .5rem .75rem;
   background: var(--rs-canvas, var(--paper));
 }
-:root :is(.lesson-visual-shortcut, #lessonVisualViewer .lesson-visual-bar button) { min-height: 44px; }
-.lesson-visual-shortcut { margin-block: .35rem .65rem; }
+:root #lessonVisualViewer .lesson-visual-bar button { min-height: 44px; }
 #lessonVisualViewer [data-lesson-visual-host] { padding: 0 .5rem .5rem; }
 #lessonVisualViewer #atlasFull,
 #lessonVisualViewer .microscope-library[hidden] { display: none; }
 #lessonVisualViewer .lesson-microscope .microscope-layout { grid-template-columns: minmax(0, 1fr); }
-@media print { .lesson-visual-shortcut { display: none; } }
