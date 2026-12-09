@@ -913,7 +913,7 @@
     emptyTopics:topics.filter(topic=>!topic.questions.length).map(topic=>topic.title)};
   });
  }
- window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
+ window.reviewLearnNest={courses,subjects,subjectOf,meta,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
  window.addEventListener('review-learn-bars',()=>{if(view==='dashboard'||view==='learning')render()});
 })();
