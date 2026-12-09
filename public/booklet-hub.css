@@ -56,7 +56,7 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabl
    booklet page's own Show / Include / Random controls under the lectures (owner, 2026-12-09). */
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-wrap{display:flex;justify-content:center;padding:18px 14px 6px}
 html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-all-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,420px);min-height:72px;padding:12px 24px;border-radius:18px;font-size:22px;font-weight:800;letter-spacing:.02em}
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-big small{font-size:13px;font-weight:500;opacity:.9;letter-spacing:0;color:inherit}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-big small{font-size:13px;font-weight:500;opacity:.9;letter-spacing:0;color:inherit!important}
 html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .ln-band .tp-progress{margin-left:auto;flex:none;min-height:0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13px;font-weight:600;position:relative;z-index:1}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls{display:grid;gap:10px;margin:14px 14px 4px;padding:14px;border:1px solid var(--rs-line,var(--line));border-radius:14px}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls>label{display:grid;gap:6px;font-size:13px;color:var(--muted);max-width:360px}
