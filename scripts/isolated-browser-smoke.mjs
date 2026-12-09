@@ -96,7 +96,9 @@ try{
     return item.id;
    });
    await page.evaluate(()=>go('dashboard'));
-   await page.locator('.home-study-links [data-view="learning"]').click();
+   const primaryLearn=page.locator('#mainSidebar nav [data-view="learning"]:visible, .ui-mobile-nav [data-view="learning"]:visible');
+   assert.equal(await primaryLearn.count(),1,'Learn has one visible primary navigation entry on this viewport.');
+   await primaryLearn.click();
    const renal=page.locator('.ln-pills [data-ln-course="REN"]');
    if(await renal.isVisible())await renal.click();
    await page.locator('#content [data-ln-ospe="REN"]').click();
