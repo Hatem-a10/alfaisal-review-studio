@@ -87,7 +87,7 @@ window.reviewCourseSelector=courseSelector;
 const courseButton=(course,route,label)=>'<button type="button" data-workspace="'+course+'/'+route+'">'+esc(label)+'</button>';
 const archiveLink=()=>courseButton('archive','index','CVP archive');
 function archiveIndex(){
- return intro('CVP 112','Course archive','')+
+ return studioPageHeading('Archived courses','','<button type="button" data-workspace="renal/library">← Library</button>')+
   '<section class="panel"><h2>Cardiovascular & Respiratory</h2><div class="course-workspace-links">'+
   [...archiveViews.filter(route=>route!=='booklet'),'anatomy'].map(route=>courseButton('archive',route,labels[route])).join('')+'</div></section>';
 }

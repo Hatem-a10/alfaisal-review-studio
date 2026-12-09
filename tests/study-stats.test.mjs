@@ -29,7 +29,7 @@ test('stats count only recorded answers, by period and course, booklet included'
 
 test('the page draws tiles, charts, calendar and the lecture table from those numbers',()=>{
  const html=m.statsView();
- assert.match(html,/<h1>Study stats<\/h1>/);
+ assert.match(html,/<h1>Progress<\/h1>/);
  // 2 + 5 + 1 booklet = 8 answers, 6 correct.
  assert.match(html,/<strong>75%<\/strong><span>6 correct answers of 8/);
  assert.match(html,/class="ss-cols"/);// daily columns
@@ -50,14 +50,16 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  finally{globalThis.state=saved;options=o}
 });
 
-test('Home gets the same activity calendar, and Study stats keeps it',()=>{
+test('Progress owns the full activity calendar and gives access to repair',()=>{
  const home=m.homeCalendar();
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
  assert.doesNotMatch(home,/<h2|<select|ss-daydetail|questions this week/);assert.doesNotMatch(home,/undefined|NaN/);
  assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
- assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
+ assert.doesNotMatch(nest,/window\.reviewStudyStats\?\.home/);
+ assert.match(m.statsView(),/id="progressRepair" aria-expanded="false"/);
+ assert.match(m.statsView(),/data-progress-wrong/);
  // In the Next assessment card: the last three months only (owner, 2026-12-05).
  const three=m.homeCalendar(3),months=[...three.matchAll(/class="ss-month" data-month="([\d-]+)"/g)].length;
  assert.ok(months>=3&&months<=4,'three full months, plus at most the current one: '+months);

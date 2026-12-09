@@ -22,3 +22,22 @@
 
 .workspace-course-select { display:inline-flex; align-items:center; gap:.5rem; margin-block:.35rem .75rem; }
 .workspace-course-select select { min-height:40px; }
+
+/* Short links and contextual entry points shared by the study hubs. */
+:root #content .studio-hub-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .8rem;
+}
+:root #content .studio-hub-strip button { min-height: 44px; }
+:root #content .schedule-upcoming {
+  justify-content: space-between;
+  padding: .55rem .8rem;
+  border: 1px solid var(--rs-line, var(--line));
+  border-radius: 8px;
+}
+.schedule-upcoming > div { display: flex; align-items: baseline; gap: .4rem .65rem; flex-wrap: wrap; }
+.schedule-upcoming :is(small, span) { color: var(--rs-muted, var(--muted)); }
+:root #content #progressRepairPanel:not([hidden]) { margin-block: .65rem; }

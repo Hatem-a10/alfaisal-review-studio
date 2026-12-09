@@ -72,6 +72,7 @@
    ${homeTomorrowClasses(d,isToday)}
   </section>`;
  }
+ window.reviewHomeAgenda=homeDaySchedule;
  // Refresh only when a session changes state. While someone is using the card, leave its focus and disclosures alone.
  function tickHomeAgenda(){
   if(view!=='dashboard'||document.hidden)return;
