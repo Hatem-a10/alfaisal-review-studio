@@ -216,9 +216,12 @@ export function statsView(){
  const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
- return '<div class="ss-root"><header class="ss-head"><div><h1>Study stats</h1><p>Everything you have answered, reviewed and studied'+(course?' in '+e(course):'')+'.</p></div>'
+ return '<div class="ss-root"><header class="ss-head"><div><h1>Progress</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
   +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
+  +'<div class="studio-hub-strip"><button type="button" id="progressRepair" aria-expanded="'+showRepair+'" aria-controls="progressRepairPanel">Topics to revisit</button>'
+  +((!Array.isArray(window.reviewManagedFlags?.hiddenPracticeTiles)||!window.reviewManagedFlags.hiddenPracticeTiles.includes('wrong')||window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))?'<button type="button" data-view="practice" data-progress-wrong>Wrong answers</button>':'')
+  +'</div><div id="progressRepairPanel"'+(showRepair?'':' hidden')+'>'+(showRepair&&typeof studyRepairPanel==='function'?studyRepairPanel():'')+'</div>'
   +(empty?'<section class="ss-card ss-empty-card"><h2>Nothing recorded yet'+(n?' in the last '+e(label):'')+'</h2><p>Answer a question set, finish a review pass or start a spaced review, and your charts appear here.</p></section>':'')
   +'<section class="ss-tiles">'
   +tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
@@ -272,6 +275,7 @@ export function homeCalendar(months){
 
 // ---- Events (installed once) ----
 let installed=false;
+let showRepair=false;
 export function install(){
  if(installed)return;installed=true;
  try{const saved=JSON.parse(localStorage.getItem('study-stats-view')||'null');if(saved){if(PERIODS.some(p=>p[0]===saved.period))period=saved.period;if(MEASURES.some(m=>m[0]===saved.measure))measure=saved.measure}}catch{}
@@ -280,7 +284,8 @@ export function install(){
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
-  if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
+  if(b.id==='progressRepair'){showRepair=!showRepair;render();document.getElementById('progressRepair')?.focus({preventScroll:true})}
+  else if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
   else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;go('activity')}
   else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
@@ -295,5 +300,3 @@ export function install(){
  document.addEventListener('pointerleave',hideTip);
 }
 window.reviewStudyStats={view:statsView,install,home:homeCalendar};
-// Home may have drawn before this module loaded: draw it again once, now with the calendar.
-if(typeof view!=='undefined'&&view==='dashboard'&&document.getElementById('content')&&!document.querySelector('#content .ss-home'))try{render()}catch{}

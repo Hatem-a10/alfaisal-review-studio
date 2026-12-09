@@ -446,7 +446,7 @@ async function coverFor(scans,title,detail){
 export function mount(host){
  let viewer=null,generation=0;
  const controller=new AbortController();
- host.innerHTML=`<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1></div>
+ host.innerHTML=`<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1><button type="button" data-ln-ospe="REN">← Practicals</button></div>
  <div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
    <div class="section-head"><h2 data-slide-title>Slide viewer</h2><div class="microscope-tools">

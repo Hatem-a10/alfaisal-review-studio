@@ -62,6 +62,55 @@ try{
    await welcome.locator('[data-next]').click();
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
+   // Use the same real routes on both viewport sizes; no production account or records.
+   await page.locator('.home-study-links [data-view="activity"]').click();
+   await page.getByRole('heading',{name:'Progress',exact:true}).waitFor({state:'visible'});
+   await page.locator('#progressRepair').click();
+   await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
+   await page.locator('#content [data-progress-wrong]').click();
+   await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
+   await page.locator('#content [data-practice-home]').click();
+   await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
+   assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
+   await page.evaluate(()=>go('calendar'));
+   await page.getByRole('button',{name:'Upcoming dates',exact:true}).click();
+   await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
+   await page.getByRole('button',{name:'← Schedule',exact:true}).click();
+   await page.locator('.schedule-page').waitFor({state:'visible'});
+   await page.evaluate(()=>go('library'));
+   await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
+   const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
+   // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
+   await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};render()});
+   assert.equal(await page.locator('#content [data-view="archive"]').count(),0);
+   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
+   await page.getByRole('button',{name:'Archived courses',exact:true}).click();
+   await page.getByRole('heading',{name:'Archived courses',exact:true}).waitFor({state:'visible'});
+   await page.getByRole('button',{name:'← Library',exact:true}).click();
+   await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
+   const fixtureId=await page.evaluate(async()=>{
+    if(DATA.items.some(item=>item.course==='REN'))return null;
+    const {renalTeachingPack}=await import('/renal-lessons.mjs');
+    const item=renalTeachingPack().items.find(row=>row.id==='REN-A1');
+    DATA.items.push(item);
+    return item.id;
+   });
+   await page.evaluate(()=>go('dashboard'));
+   await page.locator('.home-study-links [data-view="learning"]').click();
+   const renal=page.locator('.ln-pills [data-ln-course="REN"]');
+   if(await renal.isVisible())await renal.click();
+   await page.locator('#content [data-ln-ospe="REN"]').click();
+   await page.getByRole('button',{name:'Microscope Lab',exact:true}).click();
+   await page.getByRole('heading',{name:'Microscope Lab',exact:true}).waitFor({state:'visible'});
+   await page.getByRole('button',{name:'← Practicals',exact:true}).click();
+   await page.getByRole('button',{name:'Station practice',exact:true}).waitFor({state:'visible'});
+   await page.evaluate(({flags,fresh,fixtureId})=>{
+    if(fixtureId)DATA.items.splice(DATA.items.findIndex(item=>item.id===fixtureId),1);
+    window.REVIEW_STUDIO_FRESH_ACCOUNTS=fresh;window.reviewManagedFlags=flags;go('dashboard');
+   },{...savedArchiveConfig,fixtureId});
+   console.log('PASS',label,'Simplified study navigation and archive visibility.');
+   if(process.argv.includes('--study-navigation')){assert.deepEqual(errors,[]);continue;}
+
    // A documented Renal weekday for this synthetic M1-A profile, independent of the runner's date.
    const scheduleDate='2026-11-30';
    await page.evaluate(()=>{if(location.hash!=='#dashboard')location.hash='dashboard'});
@@ -135,6 +184,7 @@ try{
     await window.reviewEnsureCourses?.(['MOL']);
     location.hash='dashboard';
    });
+   await page.locator('.home-study-links [data-view="learning"]').click();
    await page.locator('.ln-pills button[data-ln-course="MOL"]').click();
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();

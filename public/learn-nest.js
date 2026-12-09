@@ -1,4 +1,4 @@
-/* Nested Learn on Home (course → subject → lecture → nests; OSPE → practical → nests) and the Home / My Study Plan split.
+/* Nested Learn (course → subject → lecture → nests) and the Home / My Study Plan split.
    Presentation and navigation only: lesson data, progress, the lesson reader and the lab bench are unchanged. */
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
@@ -29,10 +29,11 @@
  const HIDDEN=new Set(['Team-based learning']);
  // Stethoscope for OSPE and a route between stations for station practice (both were microscopes).
  const OSPE_ICON=svg('<path d="M5 3v6a4 4 0 0 0 8 0V3M9 13v2a5 5 0 0 0 10 0v-2M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>');
+ const MICROSCOPE_ICON=svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>');
  const STATIONS_ICON=svg('<path d="M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/>');
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
- function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practicals and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
+ function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>Practicals</strong></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
  let reviewScope=null;
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
@@ -553,7 +554,7 @@
  const practicalsFor=c=>(labPack()?.modules||[]).filter(m=>m.course===c);
  const practicalById=id=>(labPack()?.modules||[]).find(m=>m.id===id);
  const labSubject=m=>/histo/i.test(String(m.category||'')+' '+m.title)?'Histology':/embryo/i.test(String(m.category||'')+' '+m.title)?'Embryology':/physio/i.test(String(m.category||''))?'Physiology':'Anatomy';
- const ospeCrumb=c=>({label:'OSPE',attrs:'data-ln-ospe="'+esc(c)+'"'});
+ const ospeCrumb=c=>({label:'Practicals',attrs:'data-ln-ospe="'+esc(c)+'"'});
  const practicalCrumb=m=>({label:m.title,attrs:'data-ln-practical="'+esc(m.id)+'"'});
  const labQuestions=m=>m.topics.reduce((n,t)=>n+(t.questions?.length||0),0);
  const labSource=m=>{const ids=[m.source,...(m.sources||[])].filter(Boolean);return ids.map(id=>(typeof LEARNING!=='undefined'?LEARNING.sources:[]).find(s=>s.id===id)).filter(Boolean)};
@@ -566,17 +567,18 @@
     kind:/transcript/i.test(source.kind||'')?'Transcript':'Lab handout'})).filter(row=>row.url);
  }
  function ospePage(c){
-  const head=crumbs([homeCrumb,courseCrumb(c),{label:'OSPE'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('OSPE','Practicals and timed station practice');
-  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:STATIONS_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
+  const head=crumbs([homeCrumb,courseCrumb(c),{label:'Practicals'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('Practicals','');
+  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:STATIONS_ICON,title:'Station practice',sub:''});
+  const microscope=c==='REN'?card({attrs:'data-view="microscope"',hue:286,icon:MICROSCOPE_ICON,title:'Microscope Lab'}):'';
   const pack=labPack();
-  if(!pack)return head+open+'<div class="ln-subjects">'+stations+'<div class="ln-panel" role="status">'+(labFailed?'Practicals could not load. <button type="button" data-ln-lab-retry>Try again</button>':'Loading practicals…')+'</div></div></section>';
+  if(!pack)return head+open+'<div class="ln-subjects">'+stations+microscope+'<div class="ln-panel" role="status">'+(labFailed?'Practicals could not load. <button type="button" data-ln-lab-retry>Try again</button>':'Loading practicals…')+'</div></div></section>';
   const d=labData(),mods=practicalsFor(c),groups=new Map();
   for(const m of mods){const k=labSubject(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
   const rows=[...groups].map(([k,list])=>'<h3 class="ln-block">'+esc(k)+'</h3>'+list.map(m=>{
    const stable=d?m.topics.filter(t=>{try{return LabCore.mastered(d,t)}catch{return false}}).length:0;
    return card({attrs:'data-ln-practical="'+esc(m.id)+'"',hue:meta(k).hue,icon:meta(k).icon,title:m.title,metrics:[metric(stable,m.topics.length,'topics stable')],count:labQuestions(m)||null,countLabel:labQuestions(m)===1?'question':'questions'});
   }).join('')).join('');
-  return head+open+'<div class="ln-subjects">'+stations+(rows||'<div class="ln-panel ln-empty-state"><p>No practicals have been added for this course yet.</p></div>')+'</div></section>';
+  return head+open+'<div class="ln-subjects">'+stations+microscope+(rows||'<div class="ln-panel ln-empty-state"><p>No practicals have been added for this course yet.</p></div>')+'</div></section>';
  }
  function practicalPage(id){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
@@ -654,23 +656,11 @@
    return at<0?head+html:html.slice(0,at)+head+html.slice(at);
   }}
   if(dashboard!==myDashboard){homeBase=dashboard;myDashboard=dashboard=function(){
-   const html=homeBase.apply(this,arguments),t=document.createElement('template');t.innerHTML=html;
-   // Owner (2026-12-02): Home keeps only Next assessment, today's schedule, tomorrow's classes
-   // and Learn; the shortcuts, daily goal, reviews, progress and readiness live in My Study Plan.
-   const kids=[...t.content.children];
-   kids.filter(n=>n.matches(PLAN_PARTS)).forEach(n=>n.remove());
-   // The date, group and summary header goes too (owner, 2026-12-02): Home opens on Next assessment.
-   kids.filter(n=>n.matches('.home-top')).forEach(n=>n.remove());
-   const grid=kids.find(n=>n.matches('.home-feature-grid'));
-   // The activity calendar from Study stats sits, small and tinted to match, in the Next assessment card:
-   // up to six recent months, as many as fit, at the card's bottom right (owner, 2026-12-05); without that card
-   // it stays below Learn.
-   const spot=grid?.querySelector('.home-spotlight');
-   let activity='';try{activity=window.reviewStudyStats?.home?.(spot?6:0)||''}catch(error){console.warn('Home activity calendar',error)}
-   if(spot&&activity){spot.classList.add('has-ss-side');spot.querySelector('.home-spotlight-content')?.insertAdjacentHTML('afterend',activity.replace('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'));activity=''}
-   if(grid)grid.insertAdjacentHTML('afterend',browser('home')+activity);
-   const box=document.createElement('div');box.append(t.content.cloneNode(true));
-   return studioPageHeading('Home')+box.innerHTML+(grid?'':browser('home')+activity);
+   const agenda=window.reviewHomeAgenda?.()||'';
+   const actions=[['learning','Learn'],['practice','Practice'],['planner','Study plan'],['activity','Progress']];
+   return studioPageHeading('Home')+(agenda?'<div class="home-feature-grid home-feature-schedule">'+agenda+'</div>':'')+
+    '<div class="studio-hub-strip home-study-links" aria-label="Study tools">'+actions.map(([route,label])=>
+     '<button type="button" data-view="'+route+'">'+label+'</button>').join('')+'</div>';
   }}
   if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
    let html='';try{html=homeBase?homeBase.apply(this,arguments):''}catch(error){console.warn('Study plan widgets unavailable',error)}
@@ -680,8 +670,7 @@
    parts.forEach(n=>n.querySelectorAll('[data-view="planner"]').forEach(b=>b.remove()));
    // Today's schedule stays on Home only (owner, 2026-12-02).
    parts.forEach(n=>n.querySelectorAll('.home-agenda').forEach(b=>b.remove()));
-   // Learn sits on Home, so the Lessons shortcut goes.
-   parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
+
    return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
   }}
  }
