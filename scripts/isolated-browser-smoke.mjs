@@ -110,7 +110,7 @@ try{
    const renal=page.locator('.ln-pills [data-ln-course="REN"]');
    if(await renal.isVisible())await renal.click();
    await page.locator('#content [data-ln-ospe="REN"]').click();
-   await page.getByRole('button',{name:'Station practice',exact:true}).waitFor({state:'visible'});
+   await page.locator('#content [data-ln-stations="REN"]').waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-view="microscope"]').count(),0);
    await openMore();
    await more.getByRole('button',{name:'Microscope Lab',exact:true}).click();
