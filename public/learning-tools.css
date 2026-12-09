@@ -252,3 +252,32 @@ body.lab3d-full-on{overflow:hidden}
 @media(max-width:580px){.atlas-gallery{grid-template-columns:minmax(0,1fr)}:root .atlas-gallery .atlas-featured{grid-template-columns:minmax(0,1fr)}
  .atlas-featured .atlas-art{aspect-ratio:1.5;border-right:0;border-bottom:4px solid var(--atlas-tone)}}
 @media(prefers-reduced-motion:reduce){:root .atlas-gallery .atlas-card,.atlas-art img,.atlas-arrow span{transition:none;transform:none!important}}
+
+/* Lesson visuals use the lab viewers without leaving the current reading position. */
+:root #lessonVisualViewer {
+  width: min(calc(100% - 1rem), 78rem);
+  max-width: 100%;
+  max-height: calc((100dvh - 1rem) / var(--studio-zoom, 1));
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--rs-ink, var(--ink));
+  background: var(--rs-canvas, var(--paper));
+  border: 1px solid var(--rs-line, var(--line));
+  border-radius: 12px;
+}
+#lessonVisualViewer::backdrop { background: rgb(0 0 0 / .66); }
+#lessonVisualViewer .lesson-visual-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: .5rem .75rem;
+  background: var(--rs-canvas, var(--paper));
+}
+:root :is(.lesson-visual-shortcut, #lessonVisualViewer .lesson-visual-bar button) { min-height: 44px; }
+.lesson-visual-shortcut { margin-block: .35rem .65rem; }
+#lessonVisualViewer [data-lesson-visual-host] { padding: 0 .5rem .5rem; }
+#lessonVisualViewer #atlasFull,
+#lessonVisualViewer .microscope-library[hidden] { display: none; }
+#lessonVisualViewer .lesson-microscope .microscope-layout { grid-template-columns: minmax(0, 1fr); }
+@media print { .lesson-visual-shortcut { display: none; } }

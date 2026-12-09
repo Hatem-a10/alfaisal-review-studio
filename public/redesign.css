@@ -544,61 +544,61 @@ html:root body:not(.xp-exam-active) .booklet-actions{display:flex;gap:8px;flex-w
 html:root body:not(.xp-exam-active) .booklet-actions button{min-height:44px}
 html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.08rem;font-weight:650;min-height:44px;align-content:center}
 
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(16.5rem,1.25fr);gap:14px;align-items:start}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-stage{height:clamp(290px,58dvh,720px);background:#fff;border:1px solid var(--rs-line);border-radius:12px;overflow:hidden}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools [role=group]{display:flex;gap:6px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-tools button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin{position:relative;width:14px;height:14px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin[hidden]{display:none!important}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin-dot{position:absolute;inset:0;border-radius:50%;background:#1d4ed8;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected .microscope-pin-dot{background:#d9480f;box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin-name{position:absolute;left:20px;top:50%;transform:translateY(-50%);max-width:16rem;width:max-content;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.94);color:#111827;font:600 .8rem/1.25 var(--font-sans,system-ui);text-align:start;white-space:normal;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-structures{margin-top:12px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-structures h3{margin:0 0 .4rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-label-note{margin:0 0 .5rem;color:var(--muted);font-size:.85rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-structure-list{display:flex;flex-wrap:wrap;gap:6px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-structure-list button{min-height:36px;text-align:start}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-structure-list button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-editor{display:grid;gap:8px;margin-top:12px;padding:10px;border:1px dashed var(--rs-line);border-radius:10px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-editor p{margin:0}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-editor form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-stage .navigator{background:#fff!important}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected{z-index:2}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-stage{position:relative}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-right .microscope-pin-dot{background:#15803d;box-shadow:0 0 0 3px #fff,0 0 0 5px #15803d}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-wrong .microscope-pin-dot{background:#b91c1c;box-shadow:0 0 0 3px #fff,0 0 0 5px #b91c1c}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin.is-selected:not(.is-right,.is-wrong) .microscope-pin-dot{animation:microscope-pulse 1.4s ease-out infinite}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card{position:absolute;z-index:5;right:12px;bottom:12px;width:min(17.5rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;width:auto;padding:.6rem .7rem;gap:.4rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card.is-center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card p{margin:0}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-step{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card label{display:grid;gap:.4rem;font-weight:600}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card input{width:100%;min-height:40px;font:inherit;font-weight:400}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-actions{display:flex;flex-wrap:wrap;gap:.5rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-actions button{min-height:38px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-feedback{display:grid;gap:.25rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-feedback.is-right strong{color:#16a34a}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-feedback.is-wrong strong{color:#dc2626}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-score{font-size:1.05rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(16.5rem,1.25fr);gap:14px;align-items:start}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage{height:clamp(290px,58dvh,720px);background:#fff;border:1px solid var(--rs-line);border-radius:12px;overflow:hidden}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-tools [role=group]{display:flex;gap:6px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-tools button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin{position:relative;width:14px;height:14px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin[hidden]{display:none!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-dot{position:absolute;inset:0;border-radius:50%;background:#1d4ed8;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected .microscope-pin-dot{background:#d9480f;box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-name{position:absolute;left:20px;top:50%;transform:translateY(-50%);max-width:16rem;width:max-content;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.94);color:#111827;font:600 .8rem/1.25 var(--font-sans,system-ui);text-align:start;white-space:normal;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structures{margin-top:12px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structures h3{margin:0 0 .4rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-label-note{margin:0 0 .5rem;color:var(--muted);font-size:.85rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list{display:flex;flex-wrap:wrap;gap:6px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button{min-height:36px;text-align:start}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor{display:grid;gap:8px;margin-top:12px;padding:10px;border:1px dashed var(--rs-line);border-radius:10px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor p{margin:0}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage .navigator{background:#fff!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected{z-index:2}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage{position:relative}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-right .microscope-pin-dot{background:#15803d;box-shadow:0 0 0 3px #fff,0 0 0 5px #15803d}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-wrong .microscope-pin-dot{background:#b91c1c;box-shadow:0 0 0 3px #fff,0 0 0 5px #b91c1c}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected:not(.is-right,.is-wrong) .microscope-pin-dot{animation:microscope-pulse 1.4s ease-out infinite}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card{position:absolute;z-index:5;right:12px;bottom:12px;width:min(17.5rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;width:auto;padding:.6rem .7rem;gap:.4rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card p{margin:0}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-step{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card label{display:grid;gap:.4rem;font-weight:600}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card input{width:100%;min-height:40px;font:inherit;font-weight:400}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-actions button{min-height:38px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-feedback{display:grid;gap:.25rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-feedback.is-right strong{color:#16a34a}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-feedback.is-wrong strong{color:#dc2626}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-score{font-size:1.05rem}
 @keyframes microscope-pulse{0%{box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}70%{box-shadow:0 0 0 3px #fff,0 0 0 16px rgba(217,72,15,0)}100%{box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}}
-@media(prefers-reduced-motion:reduce){:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-pin-dot{animation:none!important}:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-card{transition:none}}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover img[data-cover]:not([data-ready]){background:linear-gradient(90deg,#f1f2f4,#f8f9fa,#f1f2f4)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-library h3{margin:.9rem 0 .45rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));gap:10px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card{min-width:0;overflow:hidden;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-surface)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover{width:100%;padding:0;border:0;border-radius:0;text-align:start;background:transparent}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-cover img{display:block;width:100%;height:auto;aspect-ratio:3 / 1;object-fit:contain;background:#fff}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-copy{display:grid;gap:.25rem;padding:.65rem .8rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card-copy small{color:var(--muted);white-space:normal}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-scan-options{display:flex;gap:.35rem;flex-wrap:wrap;padding:0 .8rem .65rem}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-scan-options button{min-height:36px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-card:has(button[aria-pressed=true]){border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-library button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-import{display:grid;margin-top:18px}
-@media(max-width:760px){:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-layout{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-dot{animation:none!important}:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card{transition:none}}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-cover img[data-cover]:not([data-ready]){background:linear-gradient(90deg,#f1f2f4,#f8f9fa,#f1f2f4)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-library h3{margin:.9rem 0 .45rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));gap:10px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card{min-width:0;overflow:hidden;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-surface)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-cover{width:100%;padding:0;border:0;border-radius:0;text-align:start;background:transparent}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-cover img{display:block;width:100%;height:auto;aspect-ratio:3 / 1;object-fit:contain;background:#fff}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-copy{display:grid;gap:.25rem;padding:.65rem .8rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-copy small{color:var(--muted);white-space:normal}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-scan-options{display:flex;gap:.35rem;flex-wrap:wrap;padding:0 .8rem .65rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-scan-options button{min-height:36px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card:has(button[aria-pressed=true]){border-color:var(--accent-border)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-library button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-import{display:grid;margin-top:18px}
+@media(max-width:760px){:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-layout{grid-template-columns:minmax(0,1fr)}}
 html:root body:not(.xp-exam-active) .booklet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px}
 html:root body:not(.xp-exam-active) .booklet-toolbar :is(.practice-back,.workspace-course-select){margin:0}
 html:root body:not(.xp-exam-active) .booklet-toolbar .workspace-course-select{order:1;margin-inline-start:auto}
@@ -1044,13 +1044,13 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-act
 @media(max-width:760px){html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-tool-card small{display:none}}
 @media (prefers-reduced-motion:reduce){html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card,html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card::before{transition:none;transform:none!important}}
 /* Microscope Lab: what the selected structure is and why it matters, under the structure list. */
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--rs-grad-tint);border:1px solid var(--accent-border);max-width:72ch}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight[hidden]{display:none}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight strong{display:block;margin-bottom:4px}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p{margin:0 0 6px;font-size:.92rem;line-height:1.5}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p:last-child{margin-bottom:0}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
-:where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-why{margin:.4rem 0 0;font-size:.88rem;line-height:1.45}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--rs-grad-tint);border:1px solid var(--accent-border);max-width:72ch}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight[hidden]{display:none}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight strong{display:block;margin-bottom:4px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight p{margin:0 0 6px;font-size:.92rem;line-height:1.5}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight p:last-child{margin-bottom:0}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-insight p span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-why{margin:.4rem 0 0;font-size:.88rem;line-height:1.45}
 
 /* Practice hub: a tile the owner hid from students, as owners/admins see it in admin view. */
 html:root body:not(.xp-exam-active) #content .practice-tool-card .practice-tile-hidden{display:inline-block;margin-top:10px;padding:2px 9px;border:1px dashed var(--rs-line,var(--line));border-radius:999px;font-size:.74rem;font-style:normal;font-weight:600;line-height:1.5;color:var(--rs-ink,var(--ink))}
