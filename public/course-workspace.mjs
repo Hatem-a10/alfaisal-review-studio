@@ -4,7 +4,7 @@ import {courses,progressLectureCourses,validProgressDates} from './course-regist
 import {renalTeachingPack} from './renal-lessons.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-lesson.mjs';
 
-const labels={dashboard:'Overview',learning:'Lessons',booklet:'Booklet questions',practice:'Booklet',labs:'Labs',ospe:'OSPE',library:'Materials',anatomy:'3D Anatomy Lab'};
+const labels={dashboard:'Overview',learning:'Lessons',booklet:'Booklet questions',practice:'Practice',labs:'Labs',ospe:'OSPE',library:'Materials',anatomy:'3D Anatomy Lab'};
 // A5-133: immutable course registry order is stable; compute it once, not on every selector render.
 const registryCourseEntries=Object.entries(courses);
 const orderedCourses=registryCourseEntries.slice().sort(([a],[b])=>Number(b==='REN')-Number(a==='REN'));
