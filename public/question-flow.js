@@ -255,5 +255,5 @@
  let queued=0;
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
- window.reviewQuestionFlow={get reveal(){return reveal},apply};
+ window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply};
 })();
