@@ -1,0 +1,1 @@
+Changed: Practice hub is titled Practice again, Practice a topic is renamed Extra Practice, and the Booklet picker gets a big All button that opens the whole booklet, the booklet's Show / Include MCQs, SAQs, OSPE / Random order controls (SAQs and OSPE open in the booklet page), and a Progress by lecture button.
