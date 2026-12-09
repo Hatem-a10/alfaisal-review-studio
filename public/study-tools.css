@@ -6,9 +6,6 @@
 .sr-summary{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .sr-summary p{margin:0}
 .sr-summary p button{margin-left:8px}
-html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:1100px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:1fr 1fr}html:root body:not(.xp-exam-active) .home-shortcuts.has-smart .home-shortcut:last-child{grid-column:auto}}
-@media(max-width:520px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-columns:1fr}}
 .q-annot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
 .q-annot>button,.q-annot summary{font-size:13px;padding:6px 12px;min-height:34px}
 .q-annot .q-flag[aria-pressed=true]{border-color:#d9547f;color:#d9547f}
@@ -61,7 +58,6 @@ html:root body:not(.xp-exam-active) .home-shortcuts.has-smart{grid-template-colu
 .cal-actions{display:flex;justify-content:flex-end}
 html[data-theme=amoled]:root body:not(.xp-exam-active) .guide-toolbar .segmented button.selected{background:color-mix(in srgb,var(--green) 24%,transparent);border-color:var(--green);color:inherit}
 /* Learn moved onto Home, so the Lessons tile is gone: three tiles share the row. */
-@media(min-width:1101px){html:root body:not(.xp-exam-active) .home-shortcuts.has-smart:not(:has(> :nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Home (owner, 2026-12-02): today's schedule sits beside Next assessment; tomorrow's classes form one compact row under them. */
 html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{margin:0;display:flex;flex-direction:column;min-width:0}
 html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda .home-agenda-heading{margin-top:0}
