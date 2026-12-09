@@ -423,6 +423,23 @@ test('mega lectures for everyone default off and only the owner can turn them on
  assert.equal(await enabled(),false);
 });
 
+test('hidden Practice hub tiles default to none, are owner-only and validated',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};
+ const hidden=async()=>(await (await h.call('student/status',student)).json()).flags.hiddenPracticeTiles;
+ assert.deepEqual(await hidden(),[]);
+ assert.equal((await h.call('site/save',student,{...fields,hiddenPracticeTiles:['previous']})).status,403);
+ await h.challenge();
+ assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:['nope']})).status,400);
+ assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:'previous'})).status,400);
+ assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:['previous','mock','previous']})).status,200);
+ assert.deepEqual(await hidden(),['mock','previous']);
+ assert.equal((await h.call('site/save',owner,fields)).status,200);
+ assert.deepEqual(await hidden(),['mock','previous'],'a save without the field keeps the list');
+ assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:[]})).status,200);
+ assert.deepEqual(await hidden(),[]);
+});
+
 test('schedule defaults are validated, owner-only and independent of other site settings',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const colors=Object.fromEntries(['anatomy','physiology','mol','lab','assessment','break','other','english'].map(kind=>[kind,'#aabbcc']));

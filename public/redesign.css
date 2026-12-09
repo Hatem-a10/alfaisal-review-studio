@@ -1053,3 +1053,6 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-act
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p:last-child{margin-bottom:0}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-insight p span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
 :where(body:not(.xp-exam-active)) #microscopeWorkspace .microscope-quiz-why{margin:.4rem 0 0;font-size:.88rem;line-height:1.45}
+
+/* Practice hub: a tile the owner hid from students, as owners/admins see it in admin view. */
+html:root body:not(.xp-exam-active) #content .practice-tool-card .practice-tile-hidden{display:inline-block;margin-top:10px;padding:2px 9px;border:1px dashed var(--rs-line,var(--line));border-radius:999px;font-size:.74rem;font-style:normal;font-weight:600;line-height:1.5;color:var(--rs-ink,var(--ink))}

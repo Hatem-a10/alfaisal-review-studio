@@ -77,3 +77,16 @@ test('student view hides admin controls that are not driven by the role event',(
  assert.match(css,/html\.review-student-view body:not\(\.xp-exam-active\) :is\(#siteAdmin \.admin-tools,\.qe-edit-chip/);
  assert.match(css,/#studentViewToggle\[aria-pressed=false\]\{color:#bd8420/);
 });
+
+test('hidden Practice tiles: hidden for students and in student view, marked for staff',async()=>{
+ const practice=readFileSync('public/phase2-practice.mjs','utf8');
+ assert.match(practice,/if\(practiceTileHidden\(id\)&&!staffView\(\)\)return false;/);
+ assert.match(practice,/Hidden from students/);
+ assert.match(practice,/addEventListener\('review-practice-tiles'/);
+ const tiles=[...practice.matchAll(/^ \['(\w+)','[^']+','\w+'/gm)].map(m=>m[1]);
+ const {practiceTileIds}=await import('../lib/admin-control.mjs');
+ assert.deepEqual(tiles,practiceTileIds,'server tile ids match the Practice hub cards');
+ assert.match(readFileSync('public/managed-auth-client.js','utf8'),/new Event\('review-practice-tiles'\)/);
+ // The hub row is a centred flex wrap, so hiding a tile closes the gap and centres the last row.
+ assert.match(css,/\.practice-start-actions\{[^}]*flex-wrap:wrap;justify-content:center/);
+});
