@@ -5,10 +5,11 @@
  const railIcon=path=>'<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
  const homeIcon=railIcon('<path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 21v-6a2 2 0 0 1 4 0v6"/>');
  const otherIcon=navGlyph('more');
- const countdownIcon=railIcon('<path d="M9 2h6M12 2v3m6.5 2 1.5-1.5"/><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/>');
+ // Hourglass, so Countdowns doesn't look like the Timed mock stopwatch.
+ const countdownIcon=navGlyph('hourglass');
  const mobileRoutes=['dashboard','learning','practice','calendar'];
- // The old Booklet tab now lives inside the Booklet hub (the practice route), which students see as "Booklet" (owner, 2026-12-09).
- const desktopRoutes=[['learning','Learn','book'],['practice','Booklet','booklet'],['calendar','Schedule','calendar'],['countdowns','Countdowns','hourglass']];
+ // The old Booklet tab now lives inside the practice hub (owner, 2026-12-09); the rail keeps the Practice name and icon.
+ const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar'],['countdowns','Countdowns','hourglass']];
  const desktopOnly=['countdowns'];
  const mobileLayout=matchMedia('(max-width:760px)');
  const profile=sidebar.querySelector('.brand');
