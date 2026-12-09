@@ -3,7 +3,7 @@ import {bookletMatchesLecture} from './learning-practice-sources.mjs';
 export async function reviewedAnswerCoverage(course){
  // The active-course overlays explicitly identify reviewed MCQs.
  if(!['REN','MOL'].includes(course))return null;
- const {loadActiveBooklet}=await import('./phase2-practice.mjs?v=4');
+ const {loadActiveBooklet}=await import('./phase2-practice.mjs?v=5');
  const pack=await loadActiveBooklet(course);
  if(!pack)return null;
  const questions=pack.questions.filter(q=>q.type==='mcq'&&!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id));

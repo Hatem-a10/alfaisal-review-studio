@@ -179,7 +179,8 @@ try{
      for(const view of axeViews){
       await page.evaluate(v=>{location.hash=v},view);await delay(1500);
       if(['dashboard','practice','calendar'].includes(view)||view==='learning'&&await page.locator('[data-ln-where=learn]').count()){
-       const heading=page.locator('#content .studio-page-heading h1');
+       // The Booklet hub (practice) titles its page in the Learn-style band.
+       const heading=page.locator('#content :is(.studio-page-heading,.practice-hub .ln-band) h1');
        await heading.waitFor();
        assert.equal(await heading.count(),1);
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8),theme+'/'+view+' has horizontal overflow.');

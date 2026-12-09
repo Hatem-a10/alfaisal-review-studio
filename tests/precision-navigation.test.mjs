@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {visibleCatalogSets,catalogKind,assessmentGroups} from '../public/original-catalog.mjs';
-test('practice home uses three uniform centred columns with a centred final row and restricts weak areas to admins',()=>{
+test('Booklet hub lists every tool as a Learn-style row and restricts weak areas to admins',()=>{
  const src=fs.readFileSync(new URL('../public/phase2-practice.mjs',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/redesign.css',import.meta.url),'utf8');
- assert.match(src,/const practiceCards=\[[\s\S]*?\['mock','Timed mock'[\s\S]*?\['original','Previous exams & TBLs'[\s\S]*?\['sets','Practice a topic'[\s\S]*?\['wrong','Wrong answers'[\s\S]*?\['previous','Your Attempts'/);
- assert.equal(src.match(/class="practice-start-actions"/g)?.length,1);
- assert.match(css,/\.practice-start-actions\{[^}]*--pt-cols:3[^}]*justify-content:center/);
- assert.match(css,/\.practice-tool-card\{flex:0 0 calc\(\(100% - \(var\(--pt-cols\) - 1\) \* var\(--pt-gap\)\) \/ var\(--pt-cols\)\)[^}]*align-items:center[^}]*text-align:center/);
+ assert.match(src,/const practiceCards=\[\s*\['booklet','Booklet questions'[\s\S]*?\['mock','Timed mock'[\s\S]*?\['original','Previous exams & TBLs'[\s\S]*?\['sets','Practice a topic'[\s\S]*?\['wrong','Wrong answers'[\s\S]*?\['previous','Your Attempts'/);
+ assert.match(src,/<div class="ln-band"><h1>Booklet<\/h1>\$\{hubPills\(course\)\}<\/div>/);
+ assert.match(src,/class="ln-subject bk-card"/);
+ assert.match(src,/class="ln-card-wrap" data-practice-tile=/);
+ assert.doesNotMatch(src,/Practice results/);
  assert.doesNotMatch(css,/\.practice-tool-card\[data-/);
- assert.doesNotMatch(src,/\['booklet'|Practice results/);
  assert.match(src,/if\(id==='weak'\)return \(window.reviewAdmin===true\|\|window.reviewAdminRole==='admin'\).*adminWeakAreas===true/);
  assert.match(src,/practiceCards.filter\(\(\[id\]\)=>toolAvailable\(id\)\)/);
 });

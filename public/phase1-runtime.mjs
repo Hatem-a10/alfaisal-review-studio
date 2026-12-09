@@ -10,7 +10,7 @@ preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);
 await import("./mobile-dock.js?v=1498");
-await import("./studio-navigation.js?v=1504");
+await import("./studio-navigation.js?v=1505");
 await import("./sidebar-resize.js?v=1");
 await import("./doc-panel.js?v=7");
 await import("./learn-nest.js?v=20");
@@ -74,9 +74,9 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
-await import('./phase2-runtime.mjs?v=1504');
+await import('./phase2-runtime.mjs?v=1505');
 
-await import("./phase3-runtime.mjs?v=3");
+await import("./phase3-runtime.mjs?v=4");
 await import("./course-workspace.mjs");
 /* Settings → Appearance: a gradient picker replaces the free colour input and the separate
    Auto accent checkbox. The old controls stay in the DOM, hidden, so existing handlers and

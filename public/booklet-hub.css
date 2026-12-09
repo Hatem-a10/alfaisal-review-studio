@@ -1,0 +1,22 @@
+/* Booklet hub (the practice route, shown to students as "Booklet", owner 2026-12-09).
+   Laid out like the Learn section on Home: accent band with the course switch, then full-width rows with a
+   neon icon, progress or blurb, a count and a chevron, and a side tile. Row styles come from .ln-* in studio-shell.css. */
+html:root body:not(.xp-exam-active) #content .practice-hub{display:grid;gap:14px}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-browser{margin-top:6px}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{margin:0;color:#fff!important;font:750 clamp(1.35rem,2vw,1.7rem)/1.15 var(--rs-display,inherit);letter-spacing:-.01em}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:empty{border-left-color:transparent}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-sub{margin-top:-4px}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{padding:6px 24px 0;font-size:.78rem}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-more{padding-top:8px}
+html:root body:not(.xp-exam-active) #content .practice-hub .practice-resume{display:flex;flex-wrap:wrap;gap:10px;padding:14px 14px 0}
+/* Side tile: same footprint as Learn's Review tile, in the row's own hue. */
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side{font-family:var(--rs-text,inherit);text-align:center}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-size:11px;font-weight:600;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub div.bk-side{cursor:default;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub div.bk-side svg{color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub .practice-tile-hidden{justify-self:start;padding:2px 9px;border:1px dashed var(--rs-line,var(--line));border-radius:999px;font-size:.74rem;font-style:normal;font-weight:600;line-height:1.5;color:var(--rs-ink,var(--ink))}
+@media(max-width:760px){
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{padding:4px 16px 0}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-sub{font-size:.8rem}
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side-spacer{visibility:hidden}

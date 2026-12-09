@@ -19,6 +19,8 @@ const bookletCourse=()=>globalThis.reviewBookletCourse?.()||'CVP';
 const isRenalBooklet=()=>bookletCourse()==='REN';
 const activeBookletLoaders={MOL:()=>loadBookletPack('MOL'),REN:()=>loadBookletPack('REN')};
 const activeBooklets={},bookletRequests={},bookletErrors={},mockBanks={};
+// The Booklet hub shows booklet progress, so it repaints once a booklet pack arrives.
+function onHub(){try{return view==='practice'&&etPracticeTab==='start'&&selected==='main'}catch{return false}}
 function loadActiveBooklet(course){
  if(activeBooklets[course])return Promise.resolve(activeBooklets[course]);
  if(bookletRequests[course])return bookletRequests[course];
@@ -35,7 +37,7 @@ function loadActiveBooklet(course){
   return null;
  }).finally(()=>{
   delete bookletRequests[course];
-  if(view==='booklet'&&bookletCourse()===course||view==='practice'&&etPracticeTab==='mock'&&etMockScope===course)render();
+  if(view==='booklet'&&bookletCourse()===course||view==='practice'&&etPracticeTab==='mock'&&etMockScope===course||onHub())render();
  });
 }
 function reviewedMockQuestions(course){
@@ -75,7 +77,7 @@ function load(){
  cvpBookletFailed=false;
  return loading=loadCvpBooklet().then(value=>{pack=value;render()}).catch(error=>{
   loading=null;cvpBookletFailed=true;console.error(error);
-  if(view==='booklet'&&bookletCourse()==='CVP')render();
+  if(view==='booklet'&&bookletCourse()==='CVP'||onHub())render();
  });
 }
 let bookletVersion=null;
@@ -237,6 +239,7 @@ function weakPreview(){const d=read();const archive=globalThis.reviewCourseScope
  const rows=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),
   archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items.filter(x=>archive||x.course!=='CVP')).filter(x=>!x.id.startsWith('Discipline: ')).slice(0,3);if(!rows.length)return '';return `<section class="panel"><h2>Weakest lectures</h2>${rows.map(r=>`<p>${escapeHTML(r.id)} · ${Math.round(r.accuracy*100)}% (${r.correct}/${r.total})</p>`).join('')}<button id="p2weak" class="primary">Practice weakest lectures</button></section>`}
 const practiceCards=[
+ ['booklet','Booklet questions','booklet'],
  ['mock','Timed mock','timer'],
  ['original','Previous exams & TBLs','exam'],
  ['smart','Smart Review','methods'],
@@ -246,10 +249,12 @@ const practiceCards=[
  ['formulas','Formulas','grades',true],
  ['weak','Weak areas','weakness',true],
 ];
-// One-line descriptions under each Practice hub card title.
-const practiceBlurbs={mock:'Exam-style questions against the clock',original:'Past papers and TBLs from earlier batches',smart:'A mixed set built from what you most need to see again',sets:'Choose a lecture or topic and drill it',wrong:'Retry the questions you got wrong',previous:'Scores and review of past attempts'};
+// One-line descriptions under each Booklet hub card title.
+const practiceBlurbs={booklet:'The batch booklet, question by question, with your answers saved',mock:'Exam-style questions against the clock',original:'Past papers and TBLs from earlier batches',smart:'A mixed set built from what you most need to see again',sets:'Choose a lecture or topic and drill it',wrong:'Retry the questions you got wrong',previous:'Scores and review of past attempts',formulas:'Equations with units and worked rearrangements',weak:'Your lowest-scoring lectures, ranked'};
+// Each hub row has its own neon tint, like the subject cards in Learn.
+const practiceHues={booklet:268,mock:22,original:42,smart:168,sets:212,wrong:330,previous:250,formulas:118,weak:0};
 const practiceTools=new Map(practiceCards.map(tool=>[tool[0],tool]));
-// Owners can hide any Practice hub tile for students (Control Center > Site settings). Owners and
+// Owners can hide any Booklet hub tile for students (Control Center > Site settings). Owners and
 // admins in admin view still see hidden tiles, marked, so they can check them; student view hides them.
 const staffView=()=>window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole);
 export function practiceTileHidden(id,flags=window.reviewManagedFlags){
@@ -262,25 +267,90 @@ function toolAvailable(id){
  return true;
 }
 const oldPracticeBar=/<div class="et-practice-tabs">[\s\S]*?<\/div>/;
-const practiceBack=()=>'<button type="button" class="practice-back" data-view="practice" data-practice-home>← Practice Home</button>';
+// Students see this section as "Booklet" (owner, 2026-12-09); the route and saved data keep the practice id.
+const practiceBack=()=>'<button type="button" class="practice-back" data-view="practice" data-practice-home>← Booklet home</button>';
 export function practiceNavigation(title,content){
  const body=content.replace(oldPracticeBar,'').replace(/<h2>([^<]+)<\/h2>/,(heading,text)=>text===escapeHTML(title)?'':heading);
  return '<div class="phase2-practice practice-tool">'+studioPageHeading(title,'',practiceBack())+body+'</div>';
 }
+// The course the hub shows. Fresh accounts are always inside a course workspace; older accounts only have CVP.
+const hubCourse=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true?(window.reviewCourseScope||'REN'):'CVP';
+const hubCourseNames={REN:'Renal',MOL:'MOL',CVP:'CVP'};
+function hubPills(active){
+ if(window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true||active==='CVP')return '';
+ // Same courses, in the same order, as the switch on Home's Learn band.
+ const list=(window.reviewLearnCourses?.()||(window.reviewLessonCourseOptions?.()||[]).map(([id])=>id)).filter(id=>id!=='all'&&id!=='CVP');
+ if(list.length<2)return '';
+ return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(c=>{
+  const slug=window.reviewCourseConfig?.(c)?.slug;if(!slug)return '';
+  return '<button type="button" class="ln-pill'+(c===active?' selected':'')+'" aria-pressed="'+(c===active)+'" data-workspace="'+escapeHTML(slug)+'/practice" title="'+escapeHTML(window.reviewCourseConfig(c).label||c)+'">'+escapeHTML(hubCourseNames[c]||c)+'</button>';
+ }).join('')+'</div>';
+}
+// Opening the booklet itself: inside the course workspace when there is one, so #renal/booklet, #mol/booklet and #booklet links keep working.
+function bookletOpenAttrs(course){
+ const slug=window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewCourseConfig?.(course)?.slug;
+ return slug?'data-workspace="'+escapeHTML(slug)+'/booklet"':'data-view="booklet"';
+}
+const bookletTitles={REN:'REN 123 booklet',MOL:'MOL 114 · 18th batch booklet',CVP:'Corrected 19th booklet'};
+function hubBookletStats(course){
+ const source=course==='CVP'?pack:activeBooklets[course];
+ if(!source){
+  if(course==='CVP'){if(!cvpBookletFailed&&!loading)load();}
+  else if(activeBookletLoaders[course]&&!bookletErrors[course]&&!bookletRequests[course])loadActiveBooklet(course);
+  return null;
+ }
+ const questions=groupBookletRepeats(source,course).questions,entries=read().booklet||{};
+ const done=questions.filter(q=>{const x=bookletGroupEntry(q,entries);return x?.completed&&x.correct!==false}).length;
+ return {done,total:questions.length};
+}
+const hubPct=(n,d)=>d?Math.round(n/d*100):0;
 function practiceStart(){
  const savedPaper=originalRun&&!originalRun.finishedAt&&availableOriginalRun();
  const savedMock=etExam&&!etExam.cancelled&&(!window.reviewArchivedStudyItem?.(etExam)||window.reviewCourseScope==='CVP');
- const cards=practiceCards.filter(([id])=>toolAvailable(id));
- const toolCard=([id,title,icon,extra])=>`<button type="button" class="practice-tool-card" data-practice-fresh="${id}" data-${extra?'p2':'et'}-tab="${id}"><span class="practice-card-icon" aria-hidden="true">${navGlyph(icon)}</span><strong>${title}</strong>${practiceBlurbs[id]?`<small>${practiceBlurbs[id]}</small>`:''}${practiceTileHidden(id)?'<em class="practice-tile-hidden">Hidden from students</em>':''}</button>`;
- const advanced=cards.filter(([id])=>['formulas','weak'].includes(id));
- return `<div class="practice-start">
-  ${studioPageHeading('Practice')}
-  ${savedMock||savedPaper?`<div class="practice-resume">
-   ${savedMock?`<button type="button" class="primary" data-et-tab="mock" data-practice-resume>${etExam.finishedAt?'Review latest mock':'Resume timed mock'}</button>`:''}
-   ${savedPaper?'<button type="button" class="primary" data-et-tab="original" data-practice-resume>Resume previous paper</button>':''}
+ const course=hubCourse(),cards=practiceCards.filter(([id])=>toolAvailable(id));
+ const icon=name=>navGlyph(name).replace(' class="nav-icon"','');
+ const glyph=(d,size=16)=>'<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+ const play='M8 5v14l11-7z',bars='M4 20V10m5 10V4m6 16v-7m5 7V7',star='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
+ const side=(attrs,label,path,detail)=>'<button type="button" class="ln-review-btn bk-side" '+attrs+'>'+glyph(path)+'<span>'+label+'</span>'+(detail?'<small>'+escapeHTML(detail)+'</small>':'')+'</button>';
+ const quiet=(label,path)=>'<div class="ln-review-btn bk-side" data-state="empty" aria-hidden="true">'+glyph(path)+'<span>'+label+'</span></div>';
+ const attempts=()=>{try{return attemptRows(storeOptions()).length}catch{return 0}};
+ const wrongCount=()=>{try{return typeof wrongEntriesInView==='function'?wrongEntriesInView().length:0}catch{return 0}};
+ // Rows follow the Learn card: neon icon, title, a progress bar or blurb, a count and a chevron, then a side tile.
+ const row=([id,title,glyphName])=>{
+  let count=null,countLabel='',metric='',open='data-practice-fresh="'+id+'" data-'+(practiceTools.get(id)[3]?'p2':'et')+'-tab="'+id+'"',tile=null,name=title;
+  if(id==='booklet'){
+   const stats=hubBookletStats(course);name=bookletTitles[course]||title;open=bookletOpenAttrs(course);
+   if(stats){count=stats.total;countLabel=stats.total===1?'question':'questions';metric='<span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:'+hubPct(stats.done,stats.total)+'%"></i></span><small><b>'+stats.done+'</b> of '+stats.total+' completed</small></span></span>';}
+   tile=side(bookletOpenAttrs(course)+' data-bk-progress="'+course+'" aria-label="Booklet progress by lecture"','Progress',bars,'By lecture');
+  }
+  if(id==='mock')tile=savedMock?side('data-et-tab="mock" data-practice-resume',etExam.finishedAt?'Review':'Resume',play,etExam.finishedAt?'Latest mock':'Mock running'):quiet('Resume',play);
+  if(id==='original')tile=savedPaper?side('data-et-tab="original" data-practice-resume','Resume',play,'Open paper'):quiet('Resume',play);
+  if(id==='wrong'){const n=wrongCount();if(n){count=n;countLabel='to retry';}}
+  if(id==='previous'){const n=attempts();if(n){count=n;countLabel=n===1?'attempt':'attempts';}}
+  if(['smart','sets','wrong','previous'].includes(id)){
+   const parked=['sets','wrong'].includes(id)&&typeof resumePracticeSetButton==='function'&&resumePracticeSetButton(id);
+   tile=parked?side('data-resume-practice-set="'+id+'"','Resume',play,'Saved set'):id==='previous'?quiet('Starred',star):quiet('Resume',play);
+  }
+  const hidden=practiceTileHidden(id)?'<em class="practice-tile-hidden">Hidden from students</em>':'';
+  const main='<span class="ln-main"><strong>'+escapeHTML(name)+'</strong>'+(metric||'<span class="ln-sub">'+escapeHTML(practiceBlurbs[id]||'')+'</span>')+hidden+'</span>';
+  const card='<button type="button" class="ln-subject bk-card" '+open+' style="--ln-h:'+practiceHues[id]+'"><span class="ln-icon">'+icon(glyphName)+'</span>'+main
+   +'<span class="ln-count"'+(count==null?' aria-hidden="true"':'')+'>'+(count==null?'':'<b>'+count+'</b><small>'+escapeHTML(countLabel)+'</small>')+'</span><span class="ln-chev" aria-hidden="true">›</span></button>';
+  // Rows without a side tile keep an invisible one, so every row ends at the same edge.
+  return '<div class="ln-card-wrap" data-practice-tile="'+id+'" style="--ln-h:'+practiceHues[id]+'">'+card+(tile||'<div class="ln-review-btn bk-side bk-side-spacer" aria-hidden="true"></div>')+'</div>';
+ };
+ const advanced=cards.filter(([id])=>['formulas','weak'].includes(id)),main=cards.filter(card=>!advanced.includes(card));
+ // A resume whose own row is hidden from this student still needs a way back in.
+ const shown=new Set(cards.map(([id])=>id));
+ const orphanMock=savedMock&&!shown.has('mock'),orphanPaper=savedPaper&&!shown.has('original');
+ return `<div class="practice-hub">
+  <section class="ln-browser bk-browser" data-ln-where="practice"><div class="ln-band"><h1>Booklet</h1>${hubPills(course)}</div>
+  ${orphanMock||orphanPaper?`<div class="practice-resume">
+   ${orphanMock?`<button type="button" class="primary" data-et-tab="mock" data-practice-resume>${etExam.finishedAt?'Review latest mock':'Resume timed mock'}</button>`:''}
+   ${orphanPaper?'<button type="button" class="primary" data-et-tab="original" data-practice-resume>Resume previous paper</button>':''}
   </div>`:''}
-  <div class="practice-start-actions">${cards.filter(card=>!advanced.includes(card)).map(toolCard).join('')}</div>
-  ${advanced.length?`<details class="studio-options"><summary>More practice tools</summary><div class="practice-extra-tools">${advanced.map(toolCard).join('')}</div></details>`:''}
+  <div class="ln-subjects bk-rows">${main.map(row).join('')}</div>
+  ${advanced.length?`<h2 class="ln-block">More tools</h2><div class="ln-subjects bk-rows bk-more">${advanced.map(row).join('')}</div>`:''}
+  </section>
  </div>`;
 }
 export function bookletScrollOffset(target,top,bottom){
@@ -351,6 +421,13 @@ export function install(){if(installed)return;installed=true;window.reviewRenalP
   if(bookletCourse()==='CVP')load();else loadActiveBooklet(bookletCourse());
   render();
  });
+ // The Progress tile beside the booklet row opens the booklet on its lecture progress page. Window capture runs
+ // before the navigation handlers render the booklet, so the first paint is already the progress page.
+ window.addEventListener('click',e=>{
+  const button=e.target.closest?.('button');if(!button)return;
+  if(button.dataset.bkProgress)bookletProgressCourse=button.dataset.bkProgress;
+  else if(button.closest('.bk-card[data-workspace],.bk-card[data-view=booklet]'))bookletProgressCourse=null;
+ },true);
  document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   if(button.matches('[data-et-tab],[data-view=practice]'))selected='main';

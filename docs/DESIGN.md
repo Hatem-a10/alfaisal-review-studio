@@ -15,6 +15,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 - **Top bar.** Owners and admins get a crown directly left of search: gold = admin view, neutral outline = student view (view-only, per device, `admin-panel.js`).
 - **Settings.** Keep the Admin tab at the foot of the Settings sidebar for owners and administrators.
 - **Lecture menus.** Put Questions directly below Bite-sized lecture, followed by Presentation and Videos.
+- **Booklet hub (Dec 2026).** Students see the practice route as "Booklet" (sidebar, phone dock, Home shortcut). Its hub uses the Learn band and rows from Home: accent band with the course switch, one full-width row per tool (neon icon, progress bar or blurb, count, chevron) and a side tile (Progress, Resume, Starred). The batch booklet is the first row; there is no separate Booklet tab. `booklet-hub.css`, `practiceStart()` in `phase2-practice.mjs`.
 - **The thing itself first.** Opening a tool shows content right away: the Microscope Lab opens the first slide, the 3D lab model fills the page.
 - **3D lab cards show the real model.** Preview images are transparent renders from the lab's own viewer and lighting (not flat drawings), set in a small dark studio tinted by the model's tone, with a hard-edged copy panel and a solid "Open →" button. Each course's Complete Model is the wide featured card at the top.
 
@@ -32,6 +33,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 | Loading | "Counting…" placeholders | Instant counts from saved data |
 | Settings | One long scroll of stacked cards with every control visible | A side list of five sections (tab strip on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
 | Welcome | A "Welcome to 2.0" tour | Nothing; changes speak for themselves |
+| Practice hub | A grid of big centred tool tiles under a plain page heading, and a separate Booklet tab in the sidebar (Dec 2026) | The Booklet hub: Learn-style band and rows, booklet folded in as the first row |
 | Learn lecture lists | "Mega lessons" that fold a discipline's lectures under one combined card with a drop-down (Dec 2026, owner disliked it) | Every lecture as its own card; cross-lecture review lives inside the lecture as a closing Bite-sized topic |
 
 ## Rules of the system

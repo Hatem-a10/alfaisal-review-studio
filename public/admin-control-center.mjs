@@ -184,7 +184,7 @@ function openForm(title, fields, submitLabel='Save', submit) {
  });
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
-const practiceTileLabels=[['mock','Timed mock'],['original','Previous exams & TBLs'],['smart','Smart Review'],['sets','Practice a topic'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
+const practiceTileLabels=[['booklet','Booklet questions'],['mock','Timed mock'],['original','Previous exams & TBLs'],['smart','Smart Review'],['sets','Practice a topic'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
 const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
 
 let active;
@@ -673,9 +673,9 @@ export async function openAdminCenter(){
    }
    form.append(box);
   }
-  // Practice hub tiles hidden from students. The rest close up and the last row centres itself.
+  // Booklet hub rows hidden from students. The rest close up.
   const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
-  tiles.append(node('legend','Practice hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
+  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
   for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
   form.append(tiles);
   form.append(node('button','Save site controls',{type:'submit',class:'primary'}));

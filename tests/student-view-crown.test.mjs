@@ -78,7 +78,7 @@ test('student view hides admin controls that are not driven by the role event',(
  assert.match(css,/#studentViewToggle\[aria-pressed=false\]\{color:#bd8420/);
 });
 
-test('hidden Practice tiles: hidden for students and in student view, marked for staff',async()=>{
+test('hidden Booklet hub rows: hidden for students and in student view, marked for staff',async()=>{
  const practice=readFileSync('public/phase2-practice.mjs','utf8');
  assert.match(practice,/if\(practiceTileHidden\(id\)&&!staffView\(\)\)return false;/);
  assert.match(practice,/Hidden from students/);
@@ -87,6 +87,6 @@ test('hidden Practice tiles: hidden for students and in student view, marked for
  const {practiceTileIds}=await import('../lib/admin-control.mjs');
  assert.deepEqual(tiles,practiceTileIds,'server tile ids match the Practice hub cards');
  assert.match(readFileSync('public/managed-auth-client.js','utf8'),/new Event\('review-practice-tiles'\)/);
- // The hub row is a centred flex wrap, so hiding a tile closes the gap and centres the last row.
- assert.match(css,/\.practice-start-actions\{[^}]*flex-wrap:wrap;justify-content:center/);
+ // Hub rows stack in one column, so a hidden row simply closes up.
+ assert.match(practice,/practiceCards\.filter\(\(\[id\]\)=>toolAvailable\(id\)\)/);
 });
