@@ -63,3 +63,11 @@ test('account switch while saving the repair backup prevents reconciliation or u
  const repair=c.ctx.repairCloudSync();store.set('test-account','account-b');release();
  await assert.rejects(repair,/Account changed/);assert.equal(requests,0);
 });
+test('unchanged inline snapshots are not loaded, R2 pointers and changed revisions are',async()=>{
+ const {DatabaseSync}=await import('node:sqlite'),db=new DatabaseSync(':memory:');
+ db.exec('CREATE TABLE study_snapshots (user_id TEXT PRIMARY KEY, revision INTEGER, snapshot TEXT, updated_at TEXT)');
+ const inline=JSON.stringify({app:'alfaisal-review-studio',version:2,records:{}}),pointer=JSON.stringify({r2Snapshot:'progress/x/00000000-0000-4000-8000-000000000000'});
+ db.prepare('INSERT INTO study_snapshots VALUES (?,?,?,?)').run('inline',3,inline,'t');db.prepare('INSERT INTO study_snapshots VALUES (?,?,?,?)').run('r2',3,pointer,'t');
+ const sql=read('app/api/progress/route.ts').match(/prepare\(`(SELECT revision, updated_at, CASE[^`]*)`\)/)[1],get=(since,id)=>db.prepare(sql).get(id,since).snapshot;
+ assert.equal(get(3,'inline'),'');assert.equal(get(3,'r2'),pointer);assert.equal(get(2,'inline'),inline);assert.equal(get(-1,'inline'),inline);
+});

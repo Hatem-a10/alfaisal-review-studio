@@ -8,13 +8,15 @@ const json=(body:unknown,status=200)=>Response.json(body,{status,headers:RESPONS
 export async function GET(request:Request){
  const id=request.headers.get('oai-authenticated-user-id');if(!id)return json({error:'Sign in to sync your study progress.'},401);
  if(!env.DB)return json({error:'Cloud saving is unavailable.'},503);
+ // Same key as accountKey() in lib/offline-account.mjs; inline because many tests load this route with hand-written import stubs.
  const accountKey=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('review-studio:'+id)))).map(v=>v.toString(16).padStart(2,'0')).join('');
  // Small authenticated revision check avoids loading unchanged multi-megabyte snapshots from D1/R2.
- const since=new URL(request.url).searchParams.get('since');
- const row=await env.DB.prepare('SELECT revision, snapshot, updated_at FROM study_snapshots WHERE user_id = ?').bind(id).first<{revision:number;snapshot:string;updated_at:string}>();
- if(since!==null&&/^\d+$/.test(since)&&Number.isSafeInteger(Number(since))){
+ const since=new URL(request.url).searchParams.get('since'),sinceRevision=since!==null&&/^\d+$/.test(since)&&Number.isSafeInteger(Number(since))?Number(since):-1;
+ // One read either way: an unchanged inline snapshot (up to 1.5 MB) is not loaded, only an R2 pointer is.
+ const row=await env.DB.prepare(`SELECT revision, updated_at, CASE WHEN revision = ?2 AND substr(snapshot,1,14) <> '{"r2Snapshot":' THEN '' ELSE snapshot END AS snapshot FROM study_snapshots WHERE user_id = ?1`).bind(id,sinceRevision).first<{revision:number;snapshot:string;updated_at:string}>();
+ if(sinceRevision>=0){
   const head=row;
-  if(head&&head.revision===Number(since)){try{const pointer=JSON.parse(head.snapshot);if(pointer?.r2Snapshot&&(!env.BUCKET||!validPointer(pointer.r2Snapshot,id)||!await env.BUCKET.head(pointer.r2Snapshot)))throw Error('Snapshot missing');return json({revision:head.revision,updatedAt:head.updated_at,unchanged:true,acceptsPatch:true,accountKey})}catch{return json({error:'Cloud snapshot is unavailable. Your device copy is retained.'},503)}}
+  if(head&&head.revision===sinceRevision){try{const pointer=head.snapshot?JSON.parse(head.snapshot):null;if(pointer?.r2Snapshot&&(!env.BUCKET||!validPointer(pointer.r2Snapshot,id)||!await env.BUCKET.head(pointer.r2Snapshot)))throw Error('Snapshot missing');return json({revision:head.revision,updatedAt:head.updated_at,unchanged:true,acceptsPatch:true,accountKey})}catch{return json({error:'Cloud snapshot is unavailable. Your device copy is retained.'},503)}}
  }
  let snapshot;try{snapshot=row?await readSnapshot(row.snapshot,id):null}catch{return json({error:'Cloud snapshot is unavailable or damaged. Your device copy is retained; retry or contact support.'},503)}
  return json(row?{revision:row.revision,snapshot,updatedAt:row.updated_at,acceptsPatch:true,accountKey}:{revision:0,snapshot:null,acceptsPatch:true,accountKey});

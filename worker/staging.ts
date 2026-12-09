@@ -14,7 +14,7 @@ import {createSliceService,questionSliceEtag} from '../lib/question-slices.mjs';
 (globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
 import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
-import {stampOfflineAccount} from '../lib/offline-account.mjs';
+import {accountKey,stampOfflineAccount} from '../lib/offline-account.mjs';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
 import {withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
@@ -44,9 +44,11 @@ async function controlHandlers(student:boolean,section:string){
 
 const stagingWorker = {
  async scheduled(controller:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){
-  // No production schedule or writes; this is a staging-only audit of academic objects.
-  if(env.REVIEW_STUDIO_DEPLOYMENT!=='staging'||!env.BUCKET)return;
-  ctx.waitUntil((async()=>{const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment:'staging',...report}));const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment:'staging',...retention}))})());
+  // Staging also audits academic objects. Production only reviews old progress backups, as a dry run
+  // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set (production config does not set it).
+  const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
+  if(!['staging','production'].includes(environment)||!env.BUCKET)return;
+  ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
   const environment = env.REVIEW_STUDIO_DEPLOYMENT as string;
@@ -134,6 +136,8 @@ const stagingWorker = {
       return adminResponse(log);
      }
     }catch{return adminResponse({error:'Lecture change log unavailable.'},503);}
+    // D1 roles decide here; the older route behind this would still accept a legacy R2 admin marker.
+    return adminResponse({error:'Admin authorization required.'},403);
    }
    if(canonical==='auth/admin/accounts'){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
@@ -199,8 +203,8 @@ const stagingWorker = {
   if(response.headers.get('content-type')?.includes('text/html')&&['','index.html'].includes(path)){
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
-   const accountKey=auth.user?.id?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('review-studio:'+auth.user.id))),v=>v.toString(16).padStart(2,'0')).join(''):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(accountKey?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+accountKey+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const key=auth.user?.id?await accountKey(auth.user.id):'';
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;
