@@ -55,12 +55,12 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   ]).then(()=>{mockBanksLoaded=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();}).catch(()=>{mockBanksPending=null;mockBanksFailed=true;window.reviewMockSourcesFailed=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();});
  }
  if((view==='practice'||view==='booklet')&&!practiceReady){
-  const section='Booklet';
+  const section=view==='booklet'?'Booklet':'Practice';
   document.getElementById('content').innerHTML=studioPageHeading(section)+(practiceFailed?studioState('error',section+' could not open.','practice'):studioState('loading','Opening '+section.toLowerCase()+'…'));
   if(!practiceFailed&&!practicePending){
    const query=practiceRetries?'&retry='+practiceRetries:'';
    practiceInsights??=import('./study-insights.js?v=1499'+query).catch(error=>{practiceInsights=null;throw error});
-   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=7'+query))
+   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=8'+query))
     .then(module=>{module.install();practiceReady=true;})
     .catch(error=>{practiceFailed=true;console.error(error);})
     .finally(()=>{practicePending=null;if(view==='practice'||view==='booklet')render()});

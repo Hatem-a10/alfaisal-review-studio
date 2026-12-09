@@ -52,3 +52,12 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
 /* Timed mock settings, after the picker: a way back to the lectures and what the mock covers. */
 html:root body:not(.xp-exam-active) #content .tp-setup-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+/* Booklet picker: a big centred "All" that opens the whole booklet, Progress by lecture in the band, and the
+   booklet page's own Show / Include / Random controls under the lectures (owner, 2026-12-09). */
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-wrap{display:flex;justify-content:center;padding:18px 14px 6px}
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-all-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,420px);min-height:72px;padding:12px 24px;border-radius:18px;font-size:22px;font-weight:800;letter-spacing:.02em}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-big small{font-size:13px;font-weight:500;opacity:.9;letter-spacing:0;color:inherit}
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .ln-band .tp-progress{margin-left:auto;flex:none;min-height:0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13px;font-weight:600;position:relative;z-index:1}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls{display:grid;gap:10px;margin:14px 14px 4px;padding:14px;border:1px solid var(--rs-line,var(--line));border-radius:14px}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls>label{display:grid;gap:6px;font-size:13px;color:var(--muted);max-width:360px}
+html:root body:not(.xp-exam-active) #content .booklet-limit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
