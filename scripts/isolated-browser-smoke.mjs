@@ -277,6 +277,8 @@ try{
    const visual=page.locator('#lessonVisualViewer');
    await modelLink.click();
    await visual.getByRole('heading',{name:'Kidneys & posterior abdominal wall',exact:true}).waitFor({state:'visible'});
+   const bounds=await visual.boundingBox();
+   assert.ok(bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1,'The model dialog fits the current viewport, including desktop zoom.');
    await visual.locator('[data-part="right-psoas-major"][aria-pressed=true]').waitFor({state:'visible'});
    await visual.getByRole('button',{name:'← Back to lesson',exact:true}).click();
    await visual.waitFor({state:'detached'});

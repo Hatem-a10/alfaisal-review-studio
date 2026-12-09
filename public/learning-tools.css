@@ -257,7 +257,7 @@ body.lab3d-full-on{overflow:hidden}
 :root #lessonVisualViewer {
   width: min(calc(100% - 1rem), 78rem);
   max-width: 100%;
-  max-height: calc(100dvh - 1rem);
+  max-height: calc((100dvh - 1rem) / var(--studio-zoom, 1));
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
