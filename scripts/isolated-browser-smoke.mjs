@@ -248,6 +248,66 @@ try{
    await current.locator('.answer-option').first().waitFor({state:'visible'});
    assert.ok(await questionCards.count()>4,'The full bank must remain available');
    console.log('PASS',label,'paged MOL lesson and core/full question sets.');
+   // The synthetic application starts in legacy mode. Supply only the two official lesson fixtures locally.
+   const priorFresh=await page.evaluate(async()=>{
+    const old=window.REVIEW_STUDIO_FRESH_ACCOUNTS;
+    const {renalTeachingPack}=await import('/renal-lessons.mjs');
+    const pack=renalTeachingPack();
+    for(const id of ['REN-A1','REN-A5']){
+     if(!DATA.items.some(item=>item.id===id))DATA.items.push(pack.items.find(item=>item.id===id));
+     if(!LEARNING.lessons.some(lesson=>lesson.id===id))LEARNING.lessons.push(pack.lessons.find(lesson=>lesson.id===id));
+     TEACHING.guides[id]??=pack.guides[id];
+    }
+    window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;
+    go('dashboard');
+    return old;
+   });
+   async function openVisualLesson(lecture,subject,topic){
+    await page.evaluate(()=>go('dashboard'));
+    await page.locator('#content .ln-pills [data-ln-course="REN"]').click();
+    await page.locator('#content [data-ln-subject="'+subject+'"]').click();
+    await page.locator('#content [data-ln-lecture="'+lecture+'"]').click();
+    await page.locator('#content [data-ln-nest="summary"]').click();
+    await page.locator('#content .ln-study-outline button').first().click();
+    return page.locator('#content [data-lesson-visual="'+topic+'"]');
+   }
+   const modelLink=await openVisualLesson('REN-A1','Anatomy','REN-A1-muscles');
+   await modelLink.scrollIntoViewIfNeeded();
+   const readPosition=await page.evaluate(()=>scrollY);
+   const visual=page.locator('#lessonVisualViewer');
+   await modelLink.click();
+   await visual.getByRole('heading',{name:'Kidneys & posterior abdominal wall',exact:true}).waitFor({state:'visible'});
+   await visual.locator('[data-part="right-psoas-major"][aria-pressed=true]').waitFor({state:'visible'});
+   await visual.getByRole('button',{name:'← Back to lesson',exact:true}).click();
+   await visual.waitFor({state:'detached'});
+   assert.ok(await modelLink.evaluate(node=>node===document.activeElement));
+   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-readPosition)<4,'Closing the model preserves the reading scroll position.');
+
+   // A small synthetic tile exercises the same range-read and specimen selection path in both browsers.
+   const slideURL='/api/site-assets/materials/ren123/microscope/browser-test-kidney.rslide';
+   const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aN9sAAAAASUVORK5CYII=','base64');
+   const index=Buffer.from(JSON.stringify({width:1,height:1,tileSize:1,overlap:1,tiles:{'0/0_0':[0,tile.length]}}));
+   const header=Buffer.alloc(4);header.writeUInt32BE(index.length);
+   const slide=Buffer.concat([header,index,tile]);
+   await page.route('**/microscope/catalog-v4.json',route=>route.fulfill({json:[{title:'Kidney',slides:[
+    {id:'another-scan-2',name:'Unrelated scan',url:slideURL,size:slide.length},
+    {id:'purple-kidney-40x-scan-2',name:'Purple Kidney 40x · Scan 2',specimen:'Mouse kidney · sagittal whole-organ section',url:slideURL,size:slide.length}
+   ]}]}));
+   await page.route('**/browser-test-kidney.rslide',route=>{
+    const [,start,end]=/^bytes=(\d+)-(\d+)$/.exec(route.request().headers().range)||[];
+    assert.ok(start!==undefined&&end!==undefined,'The microscope requests a byte range.');
+    return route.fulfill({status:206,body:slide.subarray(Number(start),Number(end)+1)});
+   });
+   const slideLink=await openVisualLesson('REN-A5','Histology','REN-A5-map');
+   await slideLink.click();
+   await visual.getByRole('heading',{name:'Mouse kidney · sagittal whole-organ section',exact:true}).waitFor({state:'visible'});
+   await visual.getByRole('button',{name:'Fit',exact:true}).waitFor({state:'visible'});
+   await page.waitForFunction(()=>!document.querySelector('#lessonVisualViewer [data-mag="in"]')?.disabled);
+   await visual.getByRole('button',{name:'← Back to lesson',exact:true}).click();
+   await visual.waitFor({state:'detached'});
+   assert.ok(await slideLink.evaluate(node=>node===document.activeElement));
+   await page.evaluate(old=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=old;go('dashboard')},priorFresh);
+   console.log('PASS',label,'Lesson-specific 3D structure, exact microscope specimen and reading return.');
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});
     for(const theme of ['light','amoled']){

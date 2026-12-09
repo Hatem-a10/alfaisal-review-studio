@@ -443,10 +443,11 @@ async function coverFor(scans,title,detail){
  return url;
 }
 
-export function mount(host){
+export function mount(host,{initialSlide}={}){
  let viewer=null,generation=0;
  const controller=new AbortController();
- host.innerHTML=`<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1></div>
+ host.classList.toggle('lesson-microscope',Boolean(initialSlide));
+ host.innerHTML=`${initialSlide?'':'<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1></div>'}
  <div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
    <div class="section-head"><h2 data-slide-title>Slide viewer</h2><div class="microscope-tools">
@@ -476,7 +477,7 @@ export function mount(host){
     </div>
    </section>
   </section>
-  <section class="panel microscope-library"><h2>Slide library</h2>
+  <section class="panel microscope-library" ${initialSlide?'hidden':''}><h2>Slide library</h2>
    <div data-slide-library role="group" aria-label="Shared Renal slides"><p>Opening the slide library…</p></div>
    <label class="microscope-import">Open a local slide<input type="file" accept=".rslide,image/jpeg,image/png,image/webp"></label>
   </section>
@@ -700,6 +701,12 @@ export function mount(host){
   libraryRequest.then(groups=>{
    if(controller.signal.aborted)return;
    groups=libraryGroups(groups);
+   if(initialSlide){
+    const slide=groups.flatMap(group=>group.slides).find(item=>item.id===initialSlide&&!isLabelScan(item));
+    if(!slide)throw Error('This lesson slide is unavailable.');
+    open(displayName(slide),()=>sharedSlide(slide),slide.id);
+    return;
+   }
    list.innerHTML=groups.map(microscopeCards).join('');
    const specimens=new Map();
    for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
@@ -732,10 +739,12 @@ export function mount(host){
    if(first&&!generation)list.onclick({target:first,auto:true});
   }).catch(error=>{
    if(controller.signal.aborted)return;
-   list.textContent=error.message+' ';
-   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=loadLibrary;list.append(retry);
+   const target=initialSlide?status:list;
+   target.textContent=error.message+' ';
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=loadLibrary;target.append(retry);
   });
  }
+ if(initialSlide)status.textContent='Finding the lesson slide…';
  loadLibrary();
  host.querySelector('input[type=file]').onchange=event=>{
   const file=event.target.files[0];event.target.value='';

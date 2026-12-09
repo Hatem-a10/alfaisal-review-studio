@@ -6,6 +6,8 @@ import {mountAcademicAdmin} from './phase1-academic-admin.mjs';
 import {installSearch} from './phase1-search.mjs';
 import {preloadCriticalModules} from './phase1-critical-preloads.mjs';
 import {installAdaptivePrefetch} from './adaptive-prefetch.mjs';
+import {renalLessonVisuals} from './renal-lesson-visual-targets.mjs';
+window.reviewRenalLessonVisuals=renalLessonVisuals;
 preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);

@@ -36,6 +36,43 @@
  let reviewScope=null;
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
+ const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
+ const lessonVisual=(id,section)=>{
+  if(view!=='learning'||typeof section!=='string'||!section.startsWith(id+'-')||!Object.hasOwn(renalLessonVisuals,section))return null;
+  if(window.reviewLessonVisible?.(id)===false)return null;
+  return renalLessonVisuals[section];
+ };
+ window.reviewLessonVisualMarkup=(id,section)=>{
+  const target=lessonVisual(id,section);
+  return target?'<button type="button" class="lesson-visual-shortcut" data-lesson-visual="'+esc(section)+'" data-visual-lecture="'+esc(id)+'">'+esc(target.label)+'</button>':'';
+ };
+ function openVisual(trigger,target){
+  if(document.getElementById('lessonVisualViewer')||document.querySelector('dialog[open]'))return;
+  const dialog=document.createElement('dialog'),top=scrollY,left=scrollX;
+  dialog.id='lessonVisualViewer';
+  dialog.setAttribute('aria-label',target.kind==='model'?'Lesson 3D model':'Lesson microscope slide');
+  dialog.innerHTML='<div class="lesson-visual-bar"><button type="button" autofocus>← Back to lesson</button></div><div data-lesson-visual-host><p role="status">Opening visual…</p></div>';
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  const returnToLesson=()=>{
+   window.removeEventListener('popstate',closeOnNavigation);
+   dialog.remove();
+   if(view!=='learning')return;
+   if(trigger.isConnected)trigger.focus({preventScroll:true});
+   else document.querySelector('[data-lesson-visual="'+CSS.escape(trigger.dataset.lessonVisual)+'"]')?.focus({preventScroll:true});
+   window.scrollTo({top,left,behavior:'instant'});
+  };
+  const closeOnNavigation=()=>{if(dialog.open)dialog.close()};
+  window.addEventListener('popstate',closeOnNavigation);
+  dialog.addEventListener('close',returnToLesson,{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+  import('./lesson-visual-viewer.mjs').then(module=>{
+   if(dialog.open)module.openLessonVisual(dialog,target);
+  }).catch(()=>{
+   if(dialog.open)dialog.querySelector('[role=status]').textContent='The visual could not load. Close this view to retry.';
+  });
+ }
+
  const items=()=>(DATA.items||[]).filter(visible);
  // Renal lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02). Slides, when supplied, still open from the PowerPoint nest.
  const PLACEHOLDERS=[
@@ -766,6 +803,11 @@
  document.addEventListener('pointerover',warmFrom,{passive:true});document.addEventListener('focusin',warmFrom);
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
+  if(b.dataset.lessonVisual){
+   const target=lessonVisual(b.dataset.visualLecture,b.dataset.lessonVisual);
+   if(target)openVisual(b,target);
+   return;
+  }
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
   if(b.dataset.lnReview){e.preventDefault();e.stopPropagation();reviewScope=b.dataset.lnReview;if(b.hasAttribute('data-ln-review-fresh')&&typeof conceptBatch!=='undefined')conceptBatch=null;mode='review';const c=reviewScope.split('|')[1]?.split('-')[0];if(c&&COURSE_NAMES[c])chooseCourse(c);toLearn();return}
