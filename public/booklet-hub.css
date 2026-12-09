@@ -47,3 +47,8 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-wi
  html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{flex:1 1 auto;min-width:0}
  html:root body:not(.xp-exam-active) #content .tp-picker .tp-row{gap:12px;padding:14px}
 }
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 20px 0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
+/* Timed mock settings, after the picker: a way back to the lectures and what the mock covers. */
+html:root body:not(.xp-exam-active) #content .tp-setup-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
