@@ -346,6 +346,8 @@ test('owner audit filters are parameterized and preserve last-90-day boundary',a
  assert.deepEqual(await list('role=admin'),[]);
  assert.equal((await h.call('audit?role=unknown',owner)).status,400);
  assert.equal((await h.call('audit?from=2026-11-25&to=2026-11-20',owner)).status,400);
+ const day=today.slice(0,10);assert.deepEqual((await list('from='+day+'&to='+day)).sort(),['audit-1','audit-2']);
+ assert.equal((await h.call('audit?from=2026-1-5',owner)).status,400);
  assert.equal((await h.call('audit?action=student.%27%20OR%201%3D1',owner)).status,400);
  assert.equal((await h.call('audit?q=student-one',student)).status,403);
 });

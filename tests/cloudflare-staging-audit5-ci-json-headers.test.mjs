@@ -33,7 +33,7 @@ test('A5-249 repeated authorized and denied responses reuse one immutable header
 test('A5-104 staging uses a single concurrent test invocation and includes both groups at milestones',()=>{
  const workflow=read('.github/workflows/cloudflare-staging-check.yml');
  const runner=read('scripts/run-reviewed-tests.mjs');
- assert.match(workflow,/run: node scripts\/run-reviewed-tests\.mjs > existing-tests\.log/);
+ assert.match(workflow,/run: node scripts\/run-reviewed-tests\.mjs --full > existing-tests\.log/);
  assert.doesNotMatch(workflow,/run: node --test/);
  assert.match(runner,/siteVersion%5===0/);
  assert.match(runner,/file.endsWith\('\.test\.mjs'\)/);
