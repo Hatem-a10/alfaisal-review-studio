@@ -163,5 +163,15 @@
     "path": "materials/ren123/assessments/ren-17-final.pdf",
     "size": 20579707,
     "sha": "bcc55f69db2b6d7105d3ae6da0a7a872e99ab41ab34aa5eeff01c424450efc64"
+  },
+  {
+    "path": "materials/ren123/batch19-mock-sources.json",
+    "size": 99842,
+    "sha": "0b50c0106488176066af906004c7aa57399ec43eff7394c964fabffe094b19a9"
+  },
+  {
+    "path": "materials/ren123/assessments/ren-19-tbl-2-glucose-titration.jpg",
+    "size": 67408,
+    "sha": "62a595964c9f2006e6df8ef70fb59c3c3c3556da00c91b08e9a69ab2a3e37833"
   }
 ]

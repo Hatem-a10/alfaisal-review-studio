@@ -9,7 +9,7 @@ import {snapshotDay,dayCompletion,mergeDaily} from './phase2-daily.mjs';
 import {mergePractice} from './phase2-practice-core.mjs';
 import {catalogKind} from './original-catalog.mjs?v=11';
 import {mergeAttemptEntries,originalAttemptId} from './attempt-history.mjs';
-let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false;
+let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false,renMockSources=null;
 window.mergePhase2Options=(older,recent,merged)=>({...merged,...((older.originalAttemptHistory||recent.originalAttemptHistory)?{originalAttemptHistory:mergeAttemptEntries(older.originalAttemptHistory,recent.originalAttemptHistory)}:{}),...((older.attemptStars||recent.attemptStars)?{attemptStars:mergeAttemptEntries(older.attemptStars,recent.attemptStars)}:{}),dailyBaselines:mergeDaily(older.dailyBaselines,recent.dailyBaselines),...((older.phase2Practice||recent.phase2Practice)?{phase2Practice:mergePractice(older.phase2Practice,recent.phase2Practice)}:{})});
 window.reviewRecordOriginalAttempt=(run)=>{
  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===run.setId);
@@ -53,6 +53,12 @@ const before=render;render=function(...args){if(document.documentElement.dataset
    import('./faculty-questions.mjs').then(module=>module.loadFacultyQuestions()),
    import('./tbl19-runtime.mjs').then(module=>module.loadTbl19()),
   ]).then(()=>{mockBanksLoaded=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();}).catch(()=>{mockBanksPending=null;mockBanksFailed=true;window.reviewMockSourcesFailed=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();});
+ }
+ // Renal mock extras live in the private REN assessments; load them once when the Renal mock opens.
+ if(view==='practice'&&etPracticeTab==='mock'&&etMockScope==='REN'&&!renMockSources&&typeof loadCourseAssessments==='function'){
+  window.reviewPreparingMockSources=true;
+  renMockSources=Promise.all([import('./ren-mock-sources.mjs'),loadCourseAssessments('REN')]).catch(error=>console.error(error))
+   .finally(()=>{window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render()});
  }
  if((view==='practice'||view==='booklet')&&!practiceReady){
   const section=view==='booklet'?'Booklet':'Practice';

@@ -344,8 +344,6 @@ html:root body:not(.xp-exam-active) #content .phase3-tabs > span:not([class]):fi
 
 body:not(.xp-exam-active) .mobile-tools-grid{display:grid;gap:10px}
 body:not(.xp-exam-active) .mobile-tools-grid button{min-height:48px;text-align:left}
-body:not(.xp-exam-active) #etMockCustomize{margin-block:14px}
-body:not(.xp-exam-active) #etMockCustomize>summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
 body:not(.xp-exam-active) #mobileToolsMenu{width:min(420px,calc(100vw - 24px));max-height:80dvh;overflow:auto}
 body:not(.xp-exam-active) .mobile-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 body:not(.xp-exam-active) .mobile-tools-grid button{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
