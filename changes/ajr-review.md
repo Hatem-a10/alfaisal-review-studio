@@ -1,1 +1,1 @@
-Added: AJR's Review can appear as a separate Renal assessment collection and optional Timed mock source once its protected question pack is available.
+Added: AJR's Review can appear as a separate Renal assessment collection and optional Timed mock source, with reviewed answers and individual option explanations, once its protected question pack is available.
