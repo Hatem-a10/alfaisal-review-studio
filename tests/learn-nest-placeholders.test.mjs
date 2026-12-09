@@ -45,11 +45,22 @@ test('recordings and transcripts agree on the Renal lecture taught in each video
  const js=read('public/learn-nest.js'),start=js.indexOf(' const RECORDINGS='),end=js.indexOf(' function videosFor',start);
  const videos=Function('return '+js.slice(start,end).replace(' const RECORDINGS=','').trim())();
  const captions=JSON.parse(read('public/batch19-transcripts.json'));
- for(const [lecture,id] of [['REN-P4','FbAQHwVZp8k'],['REN-P5','9GbjJP2BYno'],['REN-A8','OccGH0Dx-u8'],['REN-A10','jS-HE2cT7wU'],['REN-A14','SyUvxJRqY0Q']]){
-  const recordedLectures=Object.keys(videos).filter(key=>videos[key].some(([videoId])=>videoId===id));
-  assert.deepEqual(recordedLectures,[lecture]);
-  assert.deepEqual(captions.find(row=>row.videoId===id).lectureIds,[lecture]);
+ const renalCaptionRows=captions.filter(row=>row.lectureIds.every(id=>id.startsWith('REN-')));
+ const earlierA7='KF5bujhEo48';
+ for(const row of renalCaptionRows){
+  const lectures=Object.keys(videos).filter(key=>videos[key].some(([videoId])=>videoId===row.videoId));
+  assert.deepEqual(lectures,row.videoId===earlierA7?[]:row.lectureIds,row.videoId);
  }
+ for(const [lecture,entries] of Object.entries(videos).filter(([id])=>id.startsWith('REN-'))){
+  for(const [videoId] of entries)assert.ok(renalCaptionRows.some(row=>row.videoId===videoId&&row.lectureIds.includes(lecture)),lecture+' '+videoId);
+ }
+ const placements=Object.fromEntries(renalCaptionRows.map(row=>[row.videoId,row.lectureIds]));
+ assert.deepEqual(placements['20eDOJg2MzQ'],['REN-P2']);
+ assert.deepEqual(placements.pn61UzDvuC0,['REN-P3']);
+ assert.deepEqual(placements.FbAQHwVZp8k,['REN-P4']);
+ assert.deepEqual(placements.aiS0b0NAoE4,['REN-A7']);
+ assert.deepEqual(placements['gezC-MVQTB0'],['REN-A9','REN-LAB-kidney-histology-1']);
+ assert.deepEqual(placements.VHXGM3Fn9W8,['REN-P11','REN-P12']);
 });
 
 test('Question sets: up/down arrows highlight an option and Enter or Space chooses it',()=>{

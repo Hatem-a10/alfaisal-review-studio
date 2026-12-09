@@ -4,7 +4,7 @@
       "REN-A7"
     ],
     "videoId": "KF5bujhEo48",
-    "title": "REN 123: Ureters + Urinary Bladder - Dr. Olena",
+    "title": "REN 123: Ureters + Urinary Bladder - Dr. Olena (earlier recording)",
     "path": "materials/batch19-transcripts/ren-a7-youtube-transcript.txt",
     "size": 31934,
     "sha": "9893d5b6d514bf33b1f87ab372573243dd3763b6973a11c82a4f3d56d0c8b368"
@@ -51,23 +51,23 @@
   },
   {
     "lectureIds": [
-      "REN-P3"
+      "REN-P2"
     ],
     "videoId": "20eDOJg2MzQ",
-    "title": "REN 123: Glomerular Filtration & Renal Plasma Flow I - Dr. Angelika",
+    "title": "Mass balances continued: renal clearance · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p3-youtube-transcript.txt",
-    "size": 23314,
-    "sha": "fef8d2ddaad86474bcf6620a9524b84946cbc340a37e72810d3779fb7d080aca"
+    "size": 23304,
+    "sha": "cf8dd951218d49d020f29c3e3a002a656b040d2fea6b6217211bb53f7f1f7075"
   },
   {
     "lectureIds": [
-      "REN-P4"
+      "REN-P3"
     ],
     "videoId": "pn61UzDvuC0",
-    "title": "REN 123: Glomerular Filtration & Renal Plasma Flow II - Dr. Angelika",
+    "title": "Glomerular filtration and renal plasma flow I · Dr. Anzhelika",
     "path": "materials/batch19-transcripts/ren-p4-youtube-transcript.txt",
-    "size": 27163,
-    "sha": "00d05a3e48b358057b9f45d2825c05b17371d80a366c649e23c6072a8a4dc121"
+    "size": 27157,
+    "sha": "c0deb76d7b436be54ab6be79dc93294318a6a58c693e9caa9d59271b6f6bf885"
   },
   {
     "lectureIds": [
@@ -91,6 +91,7 @@
   },
   {
     "lectureIds": [
+      "REN-A9",
       "REN-LAB-kidney-histology-1"
     ],
     "videoId": "gezC-MVQTB0",
@@ -108,6 +109,197 @@
     "path": "materials/batch19-transcripts/mol-18-youtube-transcript.txt",
     "size": 23661,
     "sha": "5c6c5f5668c8154f0c35127aa77f94f8e1768ee11b2d3c8ff89ee5c14734948c"
+  },
+  {
+    "lectureIds": [
+      "REN-A1"
+    ],
+    "videoId": "gQtrpQmK2Qc",
+    "title": "Posterior abdominal wall I · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a1-youtube-transcript.txt",
+    "size": 33923,
+    "sha": "188a83e7d8e26da5fe63a1b2630ed3a54a06dc0676998dadc2bd925a76ca10c7"
+  },
+  {
+    "lectureIds": [
+      "REN-A2"
+    ],
+    "videoId": "Sv4gsPxlQ0Y",
+    "title": "Posterior abdominal wall II · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a2-youtube-transcript.txt",
+    "size": 21425,
+    "sha": "2b8e2838c562dc561e2ea034bc03517fb951fb0b27fe1ebc76f2b0cea9145bda"
+  },
+  {
+    "lectureIds": [
+      "REN-A3"
+    ],
+    "videoId": "316ZBTijTTs",
+    "title": "Anatomy of the kidney I · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a3-youtube-transcript.txt",
+    "size": 41596,
+    "sha": "94ed9d751bb6cc8129efaaf04a892fe59776ab9c9e13a1181976a0161984030d"
+  },
+  {
+    "lectureIds": [
+      "REN-A4"
+    ],
+    "videoId": "ghj0Zzco5Yw",
+    "title": "Anatomy of the kidney II · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a4-youtube-transcript.txt",
+    "size": 23060,
+    "sha": "288843b814b1091416418d6fbab28171e449442f59dd52f3f355964071501079"
+  },
+  {
+    "lectureIds": [
+      "REN-A5"
+    ],
+    "videoId": "yvHHN9FklCw",
+    "title": "Histological organization of the kidney · Dr. Ani",
+    "path": "materials/batch19-transcripts/ren-a5-youtube-transcript.txt",
+    "size": 37884,
+    "sha": "a08ce8caa7c8af2b47c8d8562e5e199f50a4ca1a2c083b5826d90f6593b28b03"
+  },
+  {
+    "lectureIds": [
+      "REN-A6"
+    ],
+    "videoId": "GxTmFVtMokc",
+    "title": "Histology of the nephron · Dr. Ani",
+    "path": "materials/batch19-transcripts/ren-a6-youtube-transcript.txt",
+    "size": 39587,
+    "sha": "c46c0bf8ccbf3bbff35d6c09918886450b2508936734ee8066813b7080e19ef4"
+  },
+  {
+    "lectureIds": [
+      "REN-A7"
+    ],
+    "videoId": "aiS0b0NAoE4",
+    "title": "Ureters and urinary bladder · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a7-current-youtube-transcript.txt",
+    "size": 40641,
+    "sha": "27ec4ae4b7594eb2f1eacc7fbffc1710f306581db680eccc9ec41f47aa4a643a"
+  },
+  {
+    "lectureIds": [
+      "REN-A12"
+    ],
+    "videoId": "H3nPUMlKdTo",
+    "title": "Cross-sectional anatomy of the renal system · Dr. Olena",
+    "path": "materials/batch19-transcripts/ren-a12-youtube-transcript.txt",
+    "size": 31374,
+    "sha": "d61a631ba02fd91b394235aafc7d585e6dd9a9236cf417a904494dd25323e633"
+  },
+  {
+    "lectureIds": [
+      "REN-A13"
+    ],
+    "videoId": "Kh2l6QH8Fow",
+    "title": "Renal clinical anatomy · Dr. Vlad",
+    "path": "materials/batch19-transcripts/ren-a13-youtube-transcript.txt",
+    "size": 42388,
+    "sha": "dd3f68bf02dfe952caef7152b638364fb32cf41a15e3a3723a3a2df93b1c6b6f"
+  },
+  {
+    "lectureIds": [
+      "REN-A15"
+    ],
+    "videoId": "lH4vH9d2scw",
+    "title": "Innervation of the urinary system organs · Dr. Vlad",
+    "path": "materials/batch19-transcripts/ren-a15-youtube-transcript.txt",
+    "size": 36903,
+    "sha": "92883f3df575cec2b6f7c8cdc16898f8b13d22ba501a16132f4e035bf462621b"
+  },
+  {
+    "lectureIds": [
+      "REN-A16"
+    ],
+    "videoId": "_ioGV3xFC3c",
+    "title": "Medical images in renal anatomy · Dr. Atif",
+    "path": "materials/batch19-transcripts/ren-a16-youtube-transcript.txt",
+    "size": 33135,
+    "sha": "21f1b5caa9e040069ea97fda26b8163ec6c90452640d20ff6220659cf026c3b5"
+  },
+  {
+    "lectureIds": [
+      "REN-P1"
+    ],
+    "videoId": "dx6H1HnD1Sk",
+    "title": "Kidney structure and function · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p1-youtube-transcript.txt",
+    "size": 20136,
+    "sha": "9bb6e48445f885ed64866c7a4de7455f30b26ee4162e40426089e8a698aab929"
+  },
+  {
+    "lectureIds": [
+      "REN-P2"
+    ],
+    "videoId": "zrJ7e2eCUMs",
+    "title": "Mass balances · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p2-youtube-transcript.txt",
+    "size": 28447,
+    "sha": "da47ea35eeddbfd9e6c3b9de7936dc5b6041bd51ff0a1af91521b8cad506a744"
+  },
+  {
+    "lectureIds": [
+      "REN-P6"
+    ],
+    "videoId": "HbpIAswFLk4",
+    "title": "Tubular functions II · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p6-tubular-ii-youtube-transcript.txt",
+    "size": 23920,
+    "sha": "f9b7f66f772c4c6ab77a36d9871619baa84d9dfa59184b21f9feb0bee033bf23"
+  },
+  {
+    "lectureIds": [
+      "REN-P7"
+    ],
+    "videoId": "3Y7Gd-pYKX0",
+    "title": "Urine concentration and dilution I · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p7-youtube-transcript.txt",
+    "size": 22448,
+    "sha": "9b80290439a0771c4762da40e1479e1b5f2a48e4ce4effce41416f81865e1c1e"
+  },
+  {
+    "lectureIds": [
+      "REN-P8"
+    ],
+    "videoId": "1ku0V8KfwbE",
+    "title": "Urine concentration and dilution II and salt–water balance · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p8-youtube-transcript.txt",
+    "size": 28683,
+    "sha": "0b85b62cfd5cedd3a5d8784e2f96af015ec9ee9df6c2353fbaac41423f41445e"
+  },
+  {
+    "lectureIds": [
+      "REN-P9"
+    ],
+    "videoId": "VZi1ifxMISo",
+    "title": "ECF and ICF volume and osmolarity · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p9-youtube-transcript.txt",
+    "size": 23032,
+    "sha": "e0e14570050e9b96790e37f20f3f0a1983c992f117e07c001b18ee2bcd02bfc6"
+  },
+  {
+    "lectureIds": [
+      "REN-P10"
+    ],
+    "videoId": "lrwC_fkOc7w",
+    "title": "Acid–base balance and buffering · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p10-youtube-transcript.txt",
+    "size": 14864,
+    "sha": "a2396546222a1c9c50cfe7d73c935231cfe91dda240955d4538484622c914630"
+  },
+  {
+    "lectureIds": [
+      "REN-P11",
+      "REN-P12"
+    ],
+    "videoId": "VHXGM3Fn9W8",
+    "title": "Acid–base disturbances and compensation · shared case review · Dr. Anzhelika",
+    "path": "materials/batch19-transcripts/ren-p11-youtube-transcript.txt",
+    "size": 28086,
+    "sha": "76fe3e9147516e44ccbbb4e1d0b596b9e9fcf5e92b2292df30ea1fc36052f74a"
   },
   {
     "lectureIds": [
