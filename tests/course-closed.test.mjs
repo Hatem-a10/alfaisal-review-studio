@@ -39,9 +39,20 @@ test('every scheduler skips closed courses', () => {
     ['public/app.js', 'courseClosed(t.x.course)'],
     ['public/app.js', 'Study.closedCourseFilter'],
     ['public/study-autopilot.js', 'reviewCourseClosed'],
-    ['public/schedule-ui.js', 'reviewCourseClosed'],
     ['public/profile-entry.js', 'reviewCourseClosed']
   ]) assert.ok(readFileSync(new URL('../' + file, import.meta.url), 'utf8').includes(needle), `${file} uses ${needle}`);
+});
+
+test('Schedule review badges use the shared queue that excludes unfinished reviews in closed courses', () => {
+  const schedule = readFileSync(new URL('../public/schedule-ui.js', import.meta.url), 'utf8');
+  assert.match(schedule, /for\(const t of tasks\(\)\)if\(!t.done\)dueByDate/);
+  const ctx = load([{date: '2026-12-01', title: 'CVP Final', course: 'CVP'}], []);
+  vm.runInContext(source.slice(source.indexOf('function tasks('), source.indexOf('\n', source.indexOf('function tasks('))), ctx);
+  ctx.courseClosed = course => course === 'CVP';
+  ctx.dates = () => ['2026-12-01', '2026-12-02', '2026-12-03'];
+  ctx.done = (item, pass) => item.course === 'CVP' && pass === 0;
+  const unfinished = ctx.tasks([{course: 'CVP'}, {course: 'REN'}]).filter(task => !task.done);
+  assert.deepEqual(Array.from(unfinished, task => task.x.course), ['REN', 'REN', 'REN']);
 });
 
 test('admin course end override wins over the calendar, in either direction', () => {

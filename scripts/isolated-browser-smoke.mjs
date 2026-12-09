@@ -77,6 +77,18 @@ try{
    await page.locator('#content [data-practice-home]').click();
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
+   const previousHistory=await page.evaluate(()=>{
+    const prior=etHistory;
+    etHistory=[{id:'summary-fixture',scope:'Older synthetic mock',finishedAt:'2026-11-30T09:00:00Z',correct:3,total:4}];
+    return prior;
+   });
+   await page.locator('#content [data-practice-fresh="mock"]').click();
+   assert.equal(await page.locator('#content .et-history').count(),0);
+   await page.locator('#content [data-p2-tab="previous"]').click();
+   await page.getByRole('heading',{name:'Your Attempts',exact:true}).waitFor({state:'visible'});
+   await page.getByText('Additional mock summaries', {exact:false}).click();
+   await page.getByText('Older synthetic mock',{exact:false}).waitFor({state:'visible'});
+   await page.evaluate(history=>{etHistory=history},previousHistory);
    if(viewport.width<=760){
     await openMore();
     await more.getByRole('button',{name:'Countdowns',exact:true}).click();
@@ -86,6 +98,10 @@ try{
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
    await page.getByRole('button',{name:'← Schedule',exact:true}).click();
    await page.locator('.schedule-page').waitFor({state:'visible'});
+   assert.equal(await page.locator('.schedule-page .day-main-tasks, .schedule-page .schedule-day-details').count(),0);
+   await page.getByRole('button',{name:'Open My Study Plan',exact:true}).click();
+   await page.getByRole('heading',{name:'My Study Plan',exact:true}).waitFor({state:'visible'});
+   await page.locator('#content .day-main-tasks').waitFor({state:'visible'});
    await page.evaluate(()=>go('library'));
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));

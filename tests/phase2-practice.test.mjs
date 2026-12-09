@@ -49,3 +49,21 @@ test('merged booklet entries count old progress once and remap choices and navig
  assert.deepEqual(state,original);
  assert.equal(bookletEntry(merged,{other:state.booklet.other}).answer,undefined);
 });
+
+
+test('additional mock summaries preserve legacy scores without duplicating visible full attempts',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/exam-tools.js',import.meta.url),'utf8');
+ const start=source.indexOf('function etHistoryMarkup('),end=source.indexOf('function etPracticeWorkspace(',start);
+ const summary=(id,scope)=>({id,scope,correct:3,total:4,finishedAt:'2026-12-09'});
+ const html=runInNewContext(source.slice(start,end)+';etHistoryMarkup(new Set(["visible"]))',{
+  etHistory:[summary('visible','Visible full attempt'),summary('legacy','Legacy score')],esc:String,stamp:String
+ });
+ assert.match(html,/Legacy score/);
+ assert.match(html,/id="exportMockHistory"/);
+ assert.doesNotMatch(html,/Visible full attempt/);
+ const mock=source.slice(source.indexOf('function etMockPanel('),start);
+ assert.match(mock,/Resume timed mock/);
+ assert.doesNotMatch(mock,/etHistoryMarkup\(|exportMockHistory/);
+});
