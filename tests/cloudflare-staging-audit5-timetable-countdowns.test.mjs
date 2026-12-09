@@ -11,7 +11,7 @@ function board(source,mobile,week){
  let taskCalls=0,eventReads=0;
  const events=Array.from({length:600},(_,i)=>({id:'e'+i,get date(){eventReads++;return add(start,i%7)},start:i%17===0?NaN:480+i%8*60,end:540+i%8*60,kind:'lab',title:'Event '+i,detail:'Detail '+i}));
  const rows=Array.from({length:4000},(_,i)=>({date:add(start,i%10),done:i%3===0}));
- const ctx=vm.createContext({add,matchMedia:()=>({matches:mobile}),scheduleMobileWeek:week,day:add(start,2),campusWeekEvents:()=>events,campusTimeBounds:()=>({min:480,max:1020}),scheduleShared:false,settings:{},campusLayout:()=>new Map(),campusTime:String,tasks:()=>{taskCalls++;return rows},campusEventTitle:e=>e,campusPersonalOverlap:()=>'',esc:String,fmt:String,campusDoctor:()=>'',campusCategoryLabel:String});
+ const ctx=vm.createContext({add,innerHeight:900,campusFitChrome:400,matchMedia:()=>({matches:mobile}),scheduleMobileWeek:week,day:add(start,2),campusWeekEvents:()=>events,campusTimeBounds:()=>({min:480,max:1020}),scheduleShared:false,settings:{},campusLayout:()=>new Map(),campusTime:String,tasks:()=>{taskCalls++;return rows},campusEventTitle:e=>e,campusPersonalOverlap:()=>'',esc:String,fmt:String,campusDoctor:()=>'',campusCategoryLabel:String});
  vm.runInContext(source+';this.run=campusBoard',ctx);
  return {run:()=>ctx.run(start),counts:()=>({taskCalls,eventReads})};
 }
@@ -22,7 +22,7 @@ const eventIds=(html,cls)=>[...html.matchAll(/<button[^>]*>/g)].map(([button])=>
 const eventGeometry=(html,cls='campus-event')=>[...html.matchAll(new RegExp('<button[^>]*class="'+cls+' [^"]*" style="top:([\\d.]+)px;height:([\\d.]+)px;[^"]*" data-campus-event="([^"]+)"','g'))]
  .map(([,top,height,id])=>({id,top:+top,height:+height}));
 test('A5-121/A5-131 timetable keeps session identity, duration, and indexed lookups in the refreshed board',()=>{
- const candidate=['campusRange','campusHourLabel','campusLecturerTag','campusPhase','campusNowMarkup','campusBoard'].map(name=>source('schedule-ui.js',name)).join('\n');
+ const candidate=['campusFitScale','campusRange','campusHourLabel','campusLecturerTag','campusPhase','campusNowMarkup','campusBoard'].map(name=>source('schedule-ui.js',name)).join('\n');
  for(const [mobile,week] of [[false,false],[true,false],[true,true]]){
   const a=board(oldBoard,mobile,week),b=board(candidate,mobile,week);
   const actual=b.run(),baselineMarkup=a.run();
@@ -31,7 +31,9 @@ test('A5-121/A5-131 timetable keeps session identity, duration, and indexed look
    assert.match(actual,/schedule-mobile-agenda schedule-agenda-primary/);
    assert.doesNotMatch(actual,/class="campus-board/);
   }else{
-   // Dec 2026 week view: events are .wk-ev buttons drawn at 1.4px per minute.
+   // Dec 2026 week view: .wk-ev buttons; desktop scale fits the viewport (900-400)/540, mobile week stays 1.4.
+   const scale=+actual.match(/data-scale="([\d.]+)"/)[1];
+   assert.equal(scale,mobile?1.4:.93);
    assert.deepEqual(eventIds(actual,'wk-ev'),eventIds(baselineMarkup,'campus-event'));
    const before=eventGeometry(baselineMarkup),after=eventGeometry(actual,'wk-ev');
    assert.equal(before.length,after.length);
@@ -39,8 +41,8 @@ test('A5-121/A5-131 timetable keeps session identity, duration, and indexed look
    after.forEach((event,i)=>{
     const prior=before[i];
     assert.equal(event.id,prior.id);
-    assert.ok(Math.abs(event.top/1.4-prior.top/1.05)<.001,'start time unchanged');
-    assert.ok(Math.abs((event.height+3)/1.4-(prior.height+5)/1.05)<.001,'duration unchanged');
+    assert.ok(Math.abs(event.top/scale-prior.top/1.05)<.001,'start time unchanged');
+    assert.ok(Math.abs((event.height+3)/scale-(prior.height+5)/1.05)<.001,'duration unchanged');
    });
   }
   if(mobile)assert.match(actual,/data-day="2026-11-24" [^>]*aria-pressed="true"/);
