@@ -1,0 +1,1 @@
+Changed: the timed mock opens straight on a cleaner setup card (no subject or lecture picker, no Customize drop-down) and the Renal mock can also draw from Anzhelika's questions, AJR's review session and this batch's REN TBL 1 and 2.

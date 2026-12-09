@@ -49,6 +49,52 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-wi
 }
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 20px 0}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
-/* Timed mock settings, after the picker: a way back to the lectures and what the mock covers. */
-html:root body:not(.xp-exam-active) #content .tp-setup-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+/* Timed mock setup (owner, 2026-12-09): one tidy card, no lecture picker. Count and time as two big fields,
+   modes as equal toggle tiles, sources as chips that are always visible, Generate at the bottom right. */
+html:root body:not(.xp-exam-active) #content .mock-setup{display:grid;gap:22px;padding:clamp(18px,3vw,30px)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-head{margin:0;padding:0;background:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+html:root body:not(.xp-exam-active) #content .mock-setup #etMockSummary{margin:0;font-family:var(--rs-display,inherit);font-size:clamp(1.15rem,2.2vw,1.45rem);font-weight:700;letter-spacing:-.01em;color:var(--rs-ink,inherit)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-course{display:flex;align-items:center;gap:10px;margin:0;font-weight:600;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-course select{width:auto;min-width:130px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field{display:grid;gap:6px;margin:0;padding:16px 18px;border:1px solid var(--rs-line,var(--line));border-radius:var(--rs-r-md,16px);background:var(--rs-sunken,transparent);cursor:text}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-title,html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{margin:0;padding:0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field input{width:100%;min-height:0!important;height:auto!important;margin:0;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:none;font-family:var(--rs-display,inherit);font-size:clamp(1.9rem,4vw,2.4rem);font-weight:700;line-height:1.1;color:var(--rs-ink,inherit);font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field small{font-size:.88rem;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-group{display:grid;gap:10px}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{display:flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:10px 14px!important;max-width:none;border:1px solid var(--rs-line,var(--line))!important;border-radius:var(--rs-r-ctl,12px);background:var(--rs-surface,transparent)!important;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label:has(input:checked),html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip:has(input:checked){border-color:color-mix(in srgb,var(--accent) 65%,transparent)!important;background:var(--rs-accent-tint,transparent)!important}
+html:root body:not(.xp-exam-active) #content .mock-setup :is(.mock-mode-row,.mock-source-toggles) input{flex:none;width:18px!important;height:18px!important;margin:0!important;accent-color:var(--accent)}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{float:left;width:100%;margin-bottom:10px}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend small{margin-left:6px;font-weight:600;letter-spacing:0;text-transform:none}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{min-height:40px;padding:7px 14px!important;border-radius:999px;font-size:.95rem}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip-all{font-weight:700}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-menu{margin:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-status p{margin:0;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding-top:20px;border-top:1px solid var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-note{flex:1 1 280px;max-width:60ch;margin:0;font-size:.9rem;line-height:1.5;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-go{display:grid;justify-items:end;gap:8px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-go small{font-size:.82rem;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{min-width:230px;min-height:52px;font-size:1.05rem}
+html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+@media(max-width:560px){
+ html:root body:not(.xp-exam-active) #content .mock-setup{gap:18px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .ms-field{padding:12px 14px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label{flex-direction:column;justify-content:center;gap:6px;padding:10px 6px!important;font-size:.85rem;text-align:center}
+ html:root body:not(.xp-exam-active) #content .mock-setup .ms-go,html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{width:100%;justify-items:stretch;text-align:center}
+}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{align-items:stretch}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex!important;flex-flow:row wrap}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.ms-chip{flex:0 0 auto;width:auto!important}
+@media(max-width:560px){html:root body:not(.xp-exam-active) #content .mock-setup .ms-foot{display:grid;gap:14px}}
+@media(max-width:560px){
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.ms-chip{width:100%!important;min-height:46px;padding:8px 10px!important;border-radius:12px;font-size:.86rem;line-height:1.2}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{grid-column:1/-1;margin-bottom:2px}
+}

@@ -36,6 +36,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 | Settings | One long scroll of stacked cards with every control visible | A side list of five sections (tab strip on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
 | Welcome | A "Welcome to 2.0" tour | Nothing; changes speak for themselves |
 | Practice hub | A grid of big centred tool tiles under a plain page heading, and a separate Booklet tab in the sidebar (Dec 2026) | The Booklet hub: Learn-style band and rows, booklet folded in as the first row |
+| Timed mock setup | The subject and lecture picker in front of the mock; a "Customize" drop-down hiding the count, time and modes; sources folded in a menu (Dec 2026, "ugly") | One card: course summary, two big Questions / Time limit fields, mode tiles, source chips always visible, Generate bottom right (`.mock-setup` in booklet-hub.css) |
 | Learn lecture lists | "Mega lessons" that fold a discipline's lectures under one combined card with a drop-down (Dec 2026, owner disliked it) | One card per lecture or explicit Part I/II pair. Keep each part’s progress separate. Cross-lecture review lives inside the lecture as a closing Bite-sized topic |
 
 ## Rules of the system

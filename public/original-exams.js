@@ -62,13 +62,19 @@ function loadCourseAssessments(course){
   if(midterm){midterm.batch=18;midterm.title='18th batch · recalled MOL midterm';}
   for(const set of ORIGINAL_EXAMS.sets)if(['mol-exam-1','mol-exam-2','mol-exam-16'].includes(set.id))set.sourceInAssessment=true;
  }
+ // A course can add a second private file (REN: AJR's review and this batch's TBLs). It is optional: if it is
+ // missing or broken the main assessments still load.
+ const extra=config.extraAssessmentPath?fetch('/api/site-assets/'+config.extraAssessmentPath).then(r=>r.ok?r.json():null)
+  .then(more=>more?.version===1&&['sets','questions','sources'].every(k=>Array.isArray(more[k]))?more:null).catch(()=>null):null;
  const request=fetch('/api/site-assets/'+config.assessmentPath+'?v=4').then(response=>{
   // A missing file cannot fix itself, so it is not retried or reloaded automatically.
   if(response.status===404||response.status===401||response.status===403)throw Object.assign(Error('Assessments are not available ('+response.status+').'),{permanent:true});
   if(!response.ok)throw Error('Assessments could not load.');
   return response.json();
- }).then(data=>{
+ }).then(async data=>{
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
+  const more=await extra;
+  if(more)data={...data,sets:data.sets.concat(more.sets),questions:data.questions.concat(more.questions),sources:data.sources.concat(more.sources)};
   for(const [key,items] of Object.entries({
    sets:data.sets.map(set=>({...set,course,sourceInAssessment:true})),
    questions:data.questions.map(question=>{

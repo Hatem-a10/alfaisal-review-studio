@@ -39,21 +39,10 @@ test('a set the picker did not start keeps the old panel',()=>{
  assert.equal(ctx.etConceptPanel(),'old panel');
 });
 
-test('timed mock: picker first, then the mock settings without the old course and lesson controls',()=>{
- const {ctx,tick,click}=harness();ctx.mode='mock';
- assert.match(ctx.etMockPanel(),/Choose subjects/);
- click({tpAllSubjects:'all'});click({tpNext:''});
- assert.match(ctx.etMockPanel(),/Choose lectures/);assert.match(ctx.etMockPanel(),/Whole course/);
- click({tpSetup:''});
- let html=ctx.etMockPanel();
- assert.match(html,/etStartMock/);assert.match(html,/Whole course/);assert.match(html,/et-mode-switch/);
- assert.doesNotMatch(html,/Coverage|lesson-mix/);
+test('the timed mock keeps its own setup screen, with no subject or lecture picker',()=>{
+ const {ctx}=harness();const panel=ctx.etMockPanel();
+ assert.match(panel,/etStartMock/);assert.doesNotMatch(panel,/Choose subjects|Choose lectures/);
  assert.equal(ctx.lessonMix.mock.enabled,false);
- click({tpLectures:''});ctx.etAccurate=true;tick('tpLecture','REN-P1',false);click({tpSetup:''});
- html=ctx.etMockPanel();
- assert.match(html,/2 lectures/);assert.doesNotMatch(html,/et-mode-switch/);
- assert.equal(ctx.etAccurate,false);assert.equal(ctx.lessonMix.mock.enabled,true);
- assert.deepEqual(Array.from(ctx.lessonMix.mock.ids).sort(),['REN-A1','REN-A2']);
 });
 
 test('booklet answers from a lecture count toward booklet progress without undoing a correct answer',async()=>{
