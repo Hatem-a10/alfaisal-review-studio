@@ -50,14 +50,14 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  finally{globalThis.state=saved;options=o}
 });
 
-test('Progress owns the full activity calendar and gives access to repair',()=>{
+test('Home shows the compact calendar and Progress gives access to repair',()=>{
  const home=m.homeCalendar();
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
  assert.doesNotMatch(home,/<h2|<select|ss-daydetail|questions this week/);assert.doesNotMatch(home,/undefined|NaN/);
  assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
- assert.doesNotMatch(nest,/window\.reviewStudyStats\?\.home/);
+ assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
  assert.match(m.statsView(),/id="progressRepair" aria-expanded="false"/);
  assert.match(m.statsView(),/data-progress-wrong/);
  // In the Next assessment card: the last three months only (owner, 2026-12-05).

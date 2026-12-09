@@ -300,3 +300,5 @@ export function install(){
  document.addEventListener('pointerleave',hideTip);
 }
 window.reviewStudyStats={view:statsView,install,home:homeCalendar};
+// Refresh the Home calendar when the stats module arrives after the first paint.
+if(typeof view!=='undefined'&&view==='dashboard'&&document.getElementById('content')&&!document.querySelector('#content .ss-home'))try{render()}catch{}

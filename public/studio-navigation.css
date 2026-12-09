@@ -23,7 +23,7 @@
 .workspace-course-select { display:inline-flex; align-items:center; gap:.5rem; margin-block:.35rem .75rem; }
 .workspace-course-select select { min-height:40px; }
 
-/* Short links and contextual entry points shared by the study hubs. */
+/* Contextual entry points for Schedule and Progress. */
 :root #content .studio-hub-strip {
   display: flex;
   flex-wrap: wrap;

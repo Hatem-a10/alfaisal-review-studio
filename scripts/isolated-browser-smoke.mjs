@@ -63,7 +63,12 @@ try{
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
    // Use the same real routes on both viewport sizes; no production account or records.
-   await page.locator('.home-study-links [data-view="activity"]').click();
+   const openMore=()=>page.locator('#otherToolsNav:visible, #mobileMoreTools:visible').click();
+   const more=page.locator('#mobileToolsMenu');
+   await page.locator('.home-spotlight').waitFor({state:'visible'});
+   await page.locator('[data-ln-where="home"]').waitFor({state:'visible'});
+   await openMore();
+   await more.getByRole('button',{name:'Progress',exact:true}).click();
    await page.getByRole('heading',{name:'Progress',exact:true}).waitFor({state:'visible'});
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
@@ -72,8 +77,12 @@ try{
    await page.locator('#content [data-practice-home]').click();
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
-   await page.evaluate(()=>go('calendar'));
-   await page.getByRole('button',{name:'Upcoming dates',exact:true}).click();
+   if(viewport.width<=760){
+    await openMore();
+    await more.getByRole('button',{name:'Countdowns',exact:true}).click();
+   }else{
+    await page.locator('#mainSidebar nav [data-view="countdowns"]').click();
+   }
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
    await page.getByRole('button',{name:'← Schedule',exact:true}).click();
    await page.locator('.schedule-page').waitFor({state:'visible'});
@@ -97,15 +106,15 @@ try{
    });
    await page.evaluate(()=>go('dashboard'));
    const primaryLearn=page.locator('#mainSidebar nav [data-view="learning"]:visible, .ui-mobile-nav [data-view="learning"]:visible');
-   assert.equal(await primaryLearn.count(),1,'Learn has one visible primary navigation entry on this viewport.');
-   await primaryLearn.click();
+   assert.equal(await primaryLearn.count(),0,'Learn belongs on Home on this viewport.');
    const renal=page.locator('.ln-pills [data-ln-course="REN"]');
    if(await renal.isVisible())await renal.click();
    await page.locator('#content [data-ln-ospe="REN"]').click();
-   await page.getByRole('button',{name:'Microscope Lab',exact:true}).click();
+   await page.locator('#content [data-ln-stations="REN"]').waitFor({state:'visible'});
+   assert.equal(await page.locator('#content [data-view="microscope"]').count(),0);
+   await openMore();
+   await more.getByRole('button',{name:'Microscope Lab',exact:true}).click();
    await page.getByRole('heading',{name:'Microscope Lab',exact:true}).waitFor({state:'visible'});
-   await page.getByRole('button',{name:'← Practicals',exact:true}).click();
-   await page.getByRole('button',{name:'Station practice',exact:true}).waitFor({state:'visible'});
    await page.evaluate(({flags,fresh,fixtureId})=>{
     if(fixtureId)DATA.items.splice(DATA.items.findIndex(item=>item.id===fixtureId),1);
     window.REVIEW_STUDIO_FRESH_ACCOUNTS=fresh;window.reviewManagedFlags=flags;go('dashboard');
@@ -186,7 +195,6 @@ try{
     await window.reviewEnsureCourses?.(['MOL']);
     location.hash='dashboard';
    });
-   await page.locator('.home-study-links [data-view="learning"]').click();
    await page.locator('.ln-pills button[data-ln-course="MOL"]').click();
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();

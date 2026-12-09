@@ -4,13 +4,14 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
 const nest=read('learn-nest.js'),home=read('studio-redesign.js'),navigation=read('studio-navigation.js');
-test('Home keeps the live agenda and links directly to study tools',()=>{
- assert.match(home,/window\.reviewHomeAgenda=homeDaySchedule/);
+test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s classes and Learn',()=>{
+ assert.doesNotMatch(home,/Review queue/,'the Review queue card is replaced by the schedule');
+ assert.match(home,/home-spotlight[\s\S]*\$\{homeDaySchedule\(\)\}<\/div>/,'schedule sits beside Next assessment');
  assert.match(home,/\$\{homeTomorrowClasses\(d,isToday\)\}/,'next-day preview is part of the schedule card');
- const homeRenderer=nest.slice(nest.indexOf('myDashboard=dashboard=function'),nest.indexOf('if(planner!==myPlanner)'));
- assert.match(homeRenderer,/reviewHomeAgenda\?\.\(\)/);
- for(const route of ['learning','practice','planner','activity'])assert.ok(homeRenderer.includes("['"+route+"',"));
- assert.doesNotMatch(homeRenderer,/browser\('home'\)|reviewStudyStats|homeBase\.apply/);
+ assert.match(nest,/const PLAN_PARTS='\.home-shortcuts,\.home-today-strip,\.home-content-grid';/);
+ assert.match(nest,/kids\.filter\(n=>n\.matches\(PLAN_PARTS\)\)\.forEach\(n=>n\.remove\(\)\)/,'Home drops the widgets that moved');
+ assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\+activity\);/,'Learn follows the feature cards');
+ assert.match(nest,/spot\.querySelector\('\.home-spotlight-content'\)\?\.insertAdjacentHTML\('afterend',activity\.replace\('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'\)\)/,'the activity calendar sits on the right of the Next assessment card');
 });
 test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=>{
  assert.match(nest,/myPlanner=planner=function\(\)\{/);
@@ -18,7 +19,8 @@ test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=
  assert.doesNotMatch(nest,/todayMode|dataset\.view='today'/);
  assert.doesNotMatch(navigation,/id:'today'/);
 });
-test('My Study Plan keeps the agenda on Home',()=>{
+test('Home drops its date header; My Study Plan drops today\'s schedule (owner, 2026-12-02)',()=>{
+ assert.match(nest,/kids\.filter\(n=>n\.matches\('\.home-top'\)\)\.forEach\(n=>n\.remove\(\)\)/);
  assert.match(nest,/querySelectorAll\('\.home-agenda'\)\.forEach\(b=>b\.remove\(\)\)/);
 });
 test('Learn lists Renal first and splits MOL into topics',()=>{
