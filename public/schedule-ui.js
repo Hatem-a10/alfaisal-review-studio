@@ -1,5 +1,5 @@
 'use strict';
-let scheduleExpanded=false,scheduleShared=false,scheduleMobileWeek=false;
+let scheduleExpanded=false,scheduleShared=false,scheduleMobileWeek=false,campusFitChrome=420,campusFitting=false;
 function paintSyncSummary(message){const s=String(message||''),bad=!storageOK||/paused|choose|unavailable|failed|sign in|saving unavailable/i.test(s),pending=/waiting|new changes|close.*editor/i.test(s),busy=/syncing|connecting/i.test(s),offline=/offline/i.test(s);let label=bad?'Needs attention':pending?'Changes pending':busy?'Syncing…':offline?'Saved locally':/Cloud saved/i.test(s)?'Up to date':/Cloud ready/i.test(s)?'Cloud ready':s||'Connecting…';const summary=$('#syncSummary'),indicator=$('#syncIndicator');if(summary){summary.textContent=label;summary.title=s}if(indicator)indicator.dataset.state=bad?'error':pending?'pending':busy?'busy':offline?'local':'ok';if(/paused|choose the copy/i.test(s))$('#syncWidget').open=true}
 function campusTime(n){const h=Math.floor(n/60),m=n%60;return (h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' pm':' am')}
 function campusWeekStart(value){return add(value,-new Date(value+'T12:00:00Z').getUTCDay())}
@@ -92,6 +92,8 @@ function campusHourLabel(n){const h=Math.floor(n/60),m=n%60;return (h%12||12)+(m
 function campusLecturerTag(e,title){const doctor=campusDoctor(e);return doctor&&!title.toLowerCase().includes(doctor.toLowerCase())?doctor:''}
 function campusPhase(e,clock){if(!clock||!clock.date)return '';if(e.date<clock.date)return 'past';if(e.date>clock.date)return '';return e.end<=clock.minute?'past':e.start<=clock.minute?'live':''}
 function campusNowMarkup(min,max,scale,clock,label=true){if(!clock||!Number.isFinite(clock.minute)||clock.minute<min||clock.minute>max)return '';const top=(clock.minute-min)*scale;return `<div class="wk-now" style="top:${top}px" aria-hidden="true">${label?`<span>${campusTime(clock.minute).replace(/ (am|pm)$/,'')}</span>`:''}<i></i></div>`}
+// Desktop week grid shrinks (down to .6 px/min) so the whole page fits the viewport; campusFitChrome is the measured non-grid height.
+function campusFitScale(span){return Math.round(Math.min(1.2,Math.max(.6,(innerHeight-campusFitChrome)/span))*100)/100}
 function campusBoard(start){
  const allDays=Array.from({length:5},(_,i)=>add(start,i));
  const mobile=matchMedia('(max-width:700px)').matches,compact=mobile&&!scheduleMobileWeek;
@@ -125,7 +127,7 @@ function campusBoard(start){
   }).join('')+(!nowPlaced&&sorted.length?nowRow():'');
   return picker+`<section class="schedule-mobile-agenda schedule-agenda-primary wk-agenda" aria-label="Assigned classes for the selected day"><div class="schedule-agenda-head"><h2>${longDays[allDays.indexOf(day)]||''} <span>${esc(fmt(day))}</span></h2><span>${sorted.length} ${sorted.length===1?'session':'sessions'}</span></div>${agenda||'<p class="schedule-empty">No sessions scheduled for this day.</p>'}</section>`;
  }
- const scale=1.4,height=(max-min)*scale,hours=Array.from({length:(max-min)/60+1},(_,i)=>min+i*60);
+ const scale=mobile?1.4:campusFitScale(max-min),height=(max-min)*scale,hours=Array.from({length:(max-min)/60+1},(_,i)=>min+i*60);
  const layout=campusLayout(events);
  const dayHead=allDays.map((date,i)=>{
   const isNow=date===current;
@@ -190,7 +192,17 @@ function openCampusEvent(id,date=day,shared=scheduleShared){
   ${event.custom?'<p class="section-sub">Change recurring English classes in Site Settings.</p>':''}`;
  if(!dialog.open)dialog.showModal();
 }
-const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();document.body.classList.toggle('schedule-expanded',view==='calendar'&&scheduleExpanded);if(view==='calendar'){const extras=$('#navExtras');if(extras&&!extras.querySelector?.('button.active'))extras.open=false}};
+const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();document.body.classList.toggle('schedule-expanded',view==='calendar'&&scheduleExpanded);if(view==='calendar'){const extras=$('#navExtras');if(extras&&!extras.querySelector?.('button.active'))extras.open=false}campusFit()};
+function campusFit(){
+ const grid=$('.wk-body');
+ if(view!=='calendar'||campusFitting||!grid||matchMedia('(max-width:700px)').matches)return;
+ // Everything on the page that is not the hour grid; when the page already fits this only overestimates, which keeps the same scale.
+ // An opened Customize panel may push the page past the screen; it shouldn't shrink the grid.
+ const opts=$('#scheduleOptions[open]'),chrome=document.scrollingElement.scrollHeight-grid.offsetHeight-(opts?opts.offsetHeight-opts.querySelector('summary').offsetHeight:0);
+ if(Math.abs(chrome-campusFitChrome)<=4)return;
+ campusFitChrome=chrome;campusFitting=true;try{render()}finally{campusFitting=false}
+}
+let campusFitTimer;addEventListener('resize',()=>{clearTimeout(campusFitTimer);campusFitTimer=setTimeout(()=>{const wk=$('.wk');if(view==='calendar'&&wk&&+wk.dataset.scale!==campusFitScale(wk.dataset.max-wk.dataset.min))render()},150)});
 function focusScheduleControl(selector){$(selector)?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
