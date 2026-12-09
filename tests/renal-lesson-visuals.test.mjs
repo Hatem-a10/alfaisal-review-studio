@@ -13,8 +13,9 @@ test('each Renal shortcut has a distinct taught section and a registered visual 
  const labels=json('../public/microscope-labels.json').slides;
  const assets=json('../lib/microscope-assets.json');
  const lectures=new Set();
- for(const [topic,target] of Object.entries(renalLessonVisuals)){
-  const [,lecture]=/^(REN-A\d+)-/.exec(topic);
+ for(const [lecture,target] of Object.entries(renalLessonVisuals)){
+  const topic=target.section;
+  assert.ok(topic.startsWith(lecture+'-'),topic);
   assert.ok(!lectures.has(lecture),'One entry per lecture');
   lectures.add(lecture);
   assert.ok(guides[lecture].sections.find(section=>section.id===topic&&section.references.length),topic);
