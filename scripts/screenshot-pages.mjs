@@ -17,7 +17,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
 
-export const PAGES=['dashboard','learning','practice','calendar','grades','library'];
+export const PAGES=['dashboard','learning','practice','calendar','grades','library','activity'];
 export const MODES=[
  {name:'desktop-light',viewport:{width:1440,height:960},theme:'light'},
  {name:'desktop-dark',viewport:{width:1440,height:960},theme:'amoled'},
