@@ -1,4 +1,4 @@
-export const RELEASE_CACHE='review-studio-sw-v2.05';
+export const RELEASE_CACHE='review-studio-sw-v2.06';
 // Text transcripts are staff-only and never available through an offline download.
 export function rawCourseTranscriptPath(path){
  try{path=decodeURIComponent(path)}catch{return false}
