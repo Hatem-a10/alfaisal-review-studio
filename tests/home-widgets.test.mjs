@@ -13,15 +13,31 @@ test('Home keeps the header, Next assessment, today\'s schedule, tomorrow\'s cla
  assert.match(nest,/if\(grid\)grid\.insertAdjacentHTML\('afterend',browser\('home'\)\+activity\);/,'Learn follows the feature cards');
  assert.match(nest,/spot\.querySelector\('\.home-spotlight-content'\)\?\.insertAdjacentHTML\('afterend',activity\.replace\('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'\)\)/,'the activity calendar sits on the right of the Next assessment card');
 });
-test('My Study Plan shows the widgets that left Home; the Today tab is gone',()=>{
- assert.match(nest,/myPlanner=planner=function\(\)\{/);
- assert.match(nest,/\.filter\(n=>n\.matches\(PLAN_PARTS\)\)/);
+test('My Study Plan uses saved review dates directly and keeps classes on Home',()=>{
+ const focus=read('daily-focus.js'),start=focus.indexOf('const planItems='),end=focus.indexOf('function setPlanDay',start);
+ const day='2026-12-10',x={id:'REN-A1',code:'A1',course:'REN'};
+ const rows=[
+  {x,p:0,date:day},{x,p:1,date:'2026-12-08'},{x,p:2,date:day,done:'2026-12-10T10:00:00Z'},
+  {x:{id:'REN-A2',code:'A2'},p:0,date:'2026-12-11'},{x:{id:'REN-A3',code:'A3'},p:0,date:day,unscheduled:true},
+ ];
+ const context={
+  window:{},DATA:{items:[x]},day,add:(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),
+  tasks:()=>rows,reviewCalendarDay:d=>/^2026-12-\d\d$/.test(d),fmt:String,esc:String,
+  datedReviewItem:t=>'<p data-fixture-pass="'+t.p+'">'+t.x.id+'</p>',compareDatedReviews:()=>0,
+  settings:{catchup:false},studioPageHeading:title=>'<h1>'+title+'</h1>',planControls:()=>'',
+ };
+ const html=runInNewContext(focus.slice(start,end)+';planner()',context);
+ assert.match(html,/data-plan-tab="due" aria-pressed="true">Due <b>1<\/b>/);
+ assert.match(html,/data-plan-tab="overdue" aria-pressed="false">Overdue <b>1<\/b>/);
+ assert.match(html,/data-plan-tab="complete" aria-pressed="false">Completed <b>1<\/b>/);
+ assert.match(html,/data-fixture-pass="0">REN-A1/);
+ assert.match(html,/data-plan-date="2026-12-11"/);
+ assert.doesNotMatch(html,/Today’s schedule|home-agenda|REN-A3/);
  assert.doesNotMatch(nest,/todayMode|dataset\.view='today'/);
  assert.doesNotMatch(navigation,/id:'today'/);
 });
-test('Home drops its date header; My Study Plan drops today\'s schedule (owner, 2026-12-02)',()=>{
+test('Home drops its date header',()=>{
  assert.match(nest,/kids\.filter\(n=>n\.matches\('\.home-top'\)\)\.forEach\(n=>n\.remove\(\)\)/);
- assert.match(nest,/querySelectorAll\('\.home-agenda'\)\.forEach\(b=>b\.remove\(\)\)/);
 });
 test('Learn lists Renal first and splits MOL into topics',()=>{
  assert.match(nest,/order\.sort\(\(a,b\)=>\(b==='REN'\)-\(a==='REN'\)\)/);

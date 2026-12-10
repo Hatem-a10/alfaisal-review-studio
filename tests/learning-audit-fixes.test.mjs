@@ -68,7 +68,7 @@ test('lecture rows keep original slide and transcription actions and omit text r
   {id:'full-transcript',name:'A8. Thoracic Wall Transcript - Adam Elmorsy.pdf',lectureId:item.id},
  ];
  const ctx = {
-  reviewCourseScope:'CVP', DATA:{items:[item]}, LEARNING:{sources:sources.slice(0,1)}, uploads:sources.slice(1),
+  history:{state:{libraryCategory:'cvp-a'}},reviewCourseScope:'CVP', DATA:{items:[item]}, LEARNING:{sources:sources.slice(0,1)}, uploads:sources.slice(1),
   lessonById:()=>({}), title:()=> 'Thoracic wall', esc:String,
   sourceTarget:({source,page})=>({url:sources.find(x=>x.id===source).url || '/api/materials/'+source,page}),
   sourcePageURL:({url,page})=>url+'#page='+page,
