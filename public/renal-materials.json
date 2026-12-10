@@ -896,31 +896,5 @@
     "units": 9,
     "size": 9579428,
     "sha": "5ec0cb0475b86398adf2f34f85f114ce44a0651951c6cf23858078a0989d7750"
-  },
-  {
-    "id": "kidney-lab-3",
-    "title": "Lower urinary tract histology lab · Dr. Anikó",
-    "kind": "lab",
-    "sessions": [
-      "A9"
-    ],
-    "path": "materials/ren123/kidney-lab-3.pptx",
-    "units": 8,
-    "size": 16652933,
-    "sha": "14a49cd1ac605ae6fd52813f23be7ce95323a673a8222c0105cd33e99d679560"
-  },
-  {
-    "id": "kidney-lab-combined",
-    "title": "Combined kidney lab book · Dr. Anikó",
-    "kind": "lab",
-    "sessions": [
-      "A5",
-      "A6",
-      "A9"
-    ],
-    "path": "materials/ren123/kidney-lab-combined.pptx",
-    "units": 16,
-    "size": 32097759,
-    "sha": "b28bf69cba01530e7d78fec4ff59064e6ea7f440949e45fa87114adc9c678e77"
   }
 ]
