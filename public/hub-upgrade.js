@@ -104,15 +104,21 @@
  function gradeField(r,k,label,extra=''){const id='g-'+k+'-'+r.id,locked=k==='weight'&&r.lockedWeight;if(locked)extra+=' readonly aria-readonly="true" title="Set by the course syllabus"';return `<label class="grade-field grade-field-${k}${locked?' is-locked':''}" for="${id}"><span>${label}${locked?'<em class="grade-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Syllabus</em>':''}</span><input id="${id}" data-grade-field="${k}" data-grade-id="${r.id}" type="${k==='name'?'text':'number'}" ${k==='name'?'maxlength="80" autocomplete="off"':'min="0" inputmode="decimal" step="any"'}${k==='weight'?' max="100"':''}${extra} value="${esc(r[k]??'')}"></label>`}
  function gradeSwitch(r,k,label,hint){return `<label class="grade-switch"><input type="checkbox" role="switch" id="g-${k}-${r.id}" data-grade-field="${k}" data-grade-id="${r.id}" ${r[k]?'checked':''}><span class="grade-switch-track" aria-hidden="true"></span><span class="grade-switch-text"><b>${label}</b><small>${hint}</small></span></label>`}
  function gradeCard(r){const total=Number(r.total),earned=Number(r.earned),pct=r.completed&&total>0&&Number.isFinite(earned)?earned/total*100:null,status=r.completed?(pct===null?'Completed':`${gradeNum(earned,2)} / ${gradeNum(total,2)} · ${gradeNum(pct)}%`):'Upcoming';return `<details class="grade-assessment ${r.completed?'is-done':'is-upcoming'}" data-grade-detail="${r.id}" ${r.name==='New assessment'?'open':''}><summary><span class="grade-status-dot" aria-hidden="true">${r.completed?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>'}</span><span class="grade-card-title"><strong>${esc(r.name||'Untitled assessment')}</strong><small>${status}</small></span><span class="grade-weight-chip">${gradeNum(Number(r.weight),2)}%</span>${pct===null?'':`<span class="grade-score-bar" aria-hidden="true"><i style="width:${Math.min(100,Math.max(0,pct)).toFixed(1)}%"></i></span>`}<span class="grade-chevron" aria-hidden="true"></span></summary><div class="grade-row">${gradeField(r,'name','Assessment name')}${gradeField(r,'weight','Weight %')}${r.completed?gradeField(r,'earned','Marks earned'):''}${gradeField(r,'total','Total marks')}${!r.completed&&r.equalMarks?gradeField(r,'questions','Question count',' step="1"'):''}<div class="grade-switches">${gradeSwitch(r,'completed','Completed','I have my result')}${r.completed?'':gradeSwitch(r,'equalMarks','Equal marks per question','Shows how many questions you can miss')}</div><button type="button" class="grade-remove" data-delete-grade="${r.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Remove</button></div></details>`}
+ function syllabusGradeRows(course,saved){
+  return gradeScheme(course).map(part=>{
+   const row=saved.find(r=>r.scheme===part.id)||saved.find(r=>!r.scheme&&r.name?.trim().toLowerCase()===part.name.toLowerCase());
+   return {...row,id:row?.id||part.id,course,name:part.name,weight:part.weight,total:row?.total??100,completed:row?.completed===true,scheme:part.id};
+  });
+ }
+ window.reviewSyllabusGradeRows=()=>{
+  const saved=(opts().grades||[]).filter(r=>!r.deleted);
+  return Object.keys(GRADE_SCHEMES).flatMap(course=>syllabusGradeRows(course,saved.filter(r=>r.course===course)));
+ };
  function gradePage(){
   const rows=(opts().grades||[]).filter(r=>!r.deleted),courses=openGradeCourses();
   if(!courses.length)return studioPageHeading('Grade Calculator')+'<section class="panel"><p>No current courses.</p></section>';
   if(!courses.includes(gradeTab))gradeTab=courses.find(c=>rows.some(r=>r.course===c))||courses[0];
-  const course=gradeTab,code=course+' '+GRADE_CODES[course],saved=rows.filter(r=>r.course===course);
-  const scheme=gradeScheme(course),list=scheme.map(part=>{
-   const row=saved.find(r=>r.scheme===part.id)||saved.find(r=>!r.scheme&&r.name?.trim().toLowerCase()===part.name.toLowerCase());
-   return {...row,id:row?.id||part.id,name:part.name,weight:part.weight,total:row?.total??100,completed:row?.completed===true,scheme:part.id};
-  });
+  const course=gradeTab,code=course+' '+GRADE_CODES[course],saved=rows.filter(r=>r.course===course),list=syllabusGradeRows(course,saved);
   const result=HubDomain.grades(list),custom=saved.filter(row=>!list.some(part=>part.id===row.id));
   const tabs=courses.length>1?`<nav class="grade-tabs" aria-label="Course">${courses.map(c=>`<button type="button" data-grade-tab="${c}" aria-pressed="${c===course}" class="${c===course?'active':''}"><b>${c} ${GRADE_CODES[c]}</b></button>`).join('')}</nav>`:'';
   const [headline,description]=gradeHeadline(code,list,result);
@@ -122,7 +128,7 @@
    <label>Earned<input type="number" name="earned" min="0" step="any" inputmode="decimal" required value="${row.completed?esc(row.earned??''):''}"></label>
    <label>Out of<input type="number" name="total" min="0.01" step="any" inputmode="decimal" required value="${esc(row.total)}"></label>
    <div class="grade-simple-actions"><button type="submit">Save</button>${row.completed?'<button type="button" data-clear-grade-marks>Clear</button>':''}</div></form>`).join('')}</div></section>
-  ${result.valid?`<details class="panel grade-targets" data-grade-detail="simple-targets"><summary>Grade targets</summary>${GRADE_LETTERS[course].map(([letter,target])=>gradeTargetCard(course,list,target,letter)).join('')}</details>`:''}
+  ${result.valid?`<details class="panel grade-targets" data-grade-detail="simple-targets"><summary>Grade targets</summary>${GRADE_LETTERS[course].map(([letter,target])=>gradeTargetCard(course,list,target,letter)).join('')}<div data-grade-solver-host></div></details>`:''}
   ${custom.length?`<details class="panel" data-grade-detail="saved-custom"><summary>Saved custom assessments (${custom.length})</summary><p class="muted">These entries are stored separately from the syllabus calculation.</p>${custom.map(gradeCard).join('')}</details>`:''}
   </div>`;
  }

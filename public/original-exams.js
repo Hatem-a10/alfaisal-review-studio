@@ -124,7 +124,7 @@ function instructorViewer(set,run,questions,grade){
  const index=question?run.ids.indexOf(question.id):-1,flagged=!!run.xp?.flags?.[index];
  return `<section class="panel original-run instructor-viewer"><div class="section-head"><h2>${esc(examSetTitle(set))}</h2><button id="originalClose">${done?'Back to sets':'Save & return'}</button></div>
   <div class="instructor-nav"><button type="button" data-instructor-jump="${position-1}" ${position===0?'disabled':''} aria-label="Previous question">←</button>
-  <label><input id="instructorQuestion" type="number" min="1" max="${shown.length}" value="${question?position+1:''}" ${question?'':'disabled'} aria-label="Question number"> / ${shown.length}</label>
+  <form class="instructor-jump"><label><input id="instructorQuestion" type="number" min="1" max="${shown.length}" value="${question?position+1:''}" ${question?'':'disabled'} required aria-label="Question number"> / ${shown.length}</label><button type="submit" ${question?'':'disabled'}>Go</button></form>
   <button type="button" data-instructor-jump="${position+1}" ${position>=shown.length-1?'disabled':''}>Next →</button>
   ${done?'':`<button type="button" data-instructor-first>First unanswered</button><span id="originalAnswered">${originalAnswerCount(run)} / ${questions.length} responses saved on this device.</span>`}
   ${question&&!done?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'Unflag':'Flag'} question</button>`:''}</div>
@@ -143,9 +143,6 @@ document.addEventListener('keydown',event=>{
  const page=document.querySelector('.instructor-viewer');
  if(view!=='practice'||!page||event.defaultPrevented||event.isComposing||event.altKey||event.metaKey||event.ctrlKey||
     document.querySelector('dialog[open]'))return;
- if(event.target.id==='instructorQuestion'&&event.key==='Enter'){
-  event.preventDefault();commitInstructorPosition(event.target);return;
- }
  if(event.target.closest?.('textarea,select,[contenteditable=true],input:not([data-original-answer])'))return;
  const {key}=event,vertical=key==='ArrowUp'||key==='ArrowDown';
  if(vertical||/^[a-e1-5]$/i.test(key)){
@@ -179,13 +176,11 @@ document.addEventListener('click',event=>{
   instructorGo(i);
  }else instructorGo(Number(button.dataset.instructorJump));
 });
-function commitInstructorPosition(field){
- const index=Number(field.value)-1;
- if(field.value&&field.validity.valid){if(index!==instructorPosition)instructorGo(index)}
- else field.value=instructorPosition+1;
-}
-document.addEventListener('change',event=>{
- if(event.target.id==='instructorQuestion')commitInstructorPosition(event.target);
+document.addEventListener('submit',event=>{
+ if(!event.target.matches('.instructor-jump'))return;
+ event.preventDefault();
+ const field=event.target.querySelector('#instructorQuestion');
+ if(field.value&&field.validity.valid)instructorGo(Number(field.value)-1);
 });
 function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);

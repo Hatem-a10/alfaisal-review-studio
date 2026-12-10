@@ -102,6 +102,7 @@ html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:1 1
 .grade-simple-row input{width:100%}
 .grade-simple-actions{display:flex;gap:4px;flex-wrap:wrap}
 .instructor-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.instructor-jump{display:flex;align-items:center;gap:6px;margin:0}
 .instructor-nav label{display:flex;align-items:center;gap:5px;margin:0}
 .instructor-nav input{width:4.5rem}
 .instructor-viewer .original-question{margin-top:10px}

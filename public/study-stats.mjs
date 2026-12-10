@@ -312,12 +312,18 @@ export function fitStatistics(){
  const root=document.querySelector('.ss-workspace');
  if(!root)return;
  root.style.zoom='';
- const rect=root.getBoundingClientRect(),viewport=window.visualViewport;
- const dock=document.querySelector('.ui-mobile-nav');
+ const viewport=window.visualViewport,dock=document.querySelector('.ui-mobile-nav');
  const dockTop=dock?.getBoundingClientRect().top;
- const bottom=Math.min(viewport?.height??innerHeight,dockTop>rect.top?dockTop:Infinity);
- const available=bottom-rect.top-8;
- if(available>0&&rect.height>available)root.style.zoom=String(available/rect.height);
+ const viewportBottom=Math.min(innerHeight,viewport?.height??innerHeight);
+ let scale=1;
+ // A narrower layout can wrap text again after applying CSS zoom.
+ for(let pass=0;pass<3;pass++){
+  const rect=root.getBoundingClientRect(),bottom=Math.min(viewportBottom,dockTop>rect.top?dockTop:Infinity);
+  const available=bottom-rect.top-10;
+  if(available<=0||rect.height<=available)break;
+  scale*=available/rect.height;
+  root.style.zoom=String(scale);
+ }
 }
 if(typeof document!=='undefined'){
  window.addEventListener('resize',fitStatistics);
