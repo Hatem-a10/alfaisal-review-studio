@@ -211,6 +211,12 @@ const renalDocumentSessions = [
  {id:'REN-A10',title:'Development of the renal system II'},
  {id:'REN-A14',title:'Urinary clinical embryology'},
  {id:'REN-TBL2',title:'Renal Team-Based Learning 2'},
+ {id:'REN-A16',title:'Medical images in renal anatomy'},
+ {id:'REN-P9',title:'Salt–water balance'},
+ {id:'REN-P10',title:'Acid, base and buffering'},
+ {id:'REN-P11',title:'Acid–base disturbances and their compensations I'},
+ {id:'REN-P12',title:'Acid–base disturbances and their compensations II'},
+ {id:'REN-P13',title:'Micturition'},
 ];
 
 function libraryLectureLists() {

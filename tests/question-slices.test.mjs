@@ -108,3 +108,12 @@ test('lecture Booklet groups variants while preserving answered question IDs',()
  assert.deepEqual(lessonBookletRows(source,'REN',{[alternate.id]:{c:9}}).map(q=>q.id),[main.id,other.id]);
  assert.equal(lessonBookletRows(source,'MOL'),source);
 });
+
+
+test('Week 3 instructor activities use the original Moodle lecture groupings',async()=>{
+ const {instructorLectureIds}=await import('../public/learning-practice-sources.mjs');
+ const lectures=id=>instructorLectureIds({id:'ren-19-anzhelika-'+id+'-aa',source:'ren-19-anzhelika-'+id});
+ assert.deepEqual(lectures('638155'),['REN-P9']);
+ assert.deepEqual(lectures('638156'),['REN-P10','REN-P11','REN-P12']);
+ assert.deepEqual(lectures('638162'),['REN-P13']);
+});

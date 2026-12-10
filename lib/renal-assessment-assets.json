@@ -51,8 +51,8 @@
   },
   {
     "path": "materials/ren123/interactive-assessments.json",
-    "size": 3569801,
-    "sha": "c090f15fb7105492bf15eb3f0e5d4e907981d5cda9aae9921181287db6c1af81"
+    "size": 3623408,
+    "sha": "9185980c299a6e6de598186b4febc9744907e07045fbd4c5b5d17fa32e3d635b"
   },
   {
     "path": "materials/ren123/assessments/anzhelika/06ad3834add5afa9244cff09f6cb1ea7b82b614b18023dfcb19ebf5293855e8f.png",
@@ -173,5 +173,70 @@
     "path": "materials/ren123/assessments/ren-19-tbl-2-glucose-titration.jpg",
     "size": 67408,
     "sha": "62a595964c9f2006e6df8ef70fb59c3c3c3556da00c91b08e9a69ab2a3e37833"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/dd1d16e6f2bb9da488ce4efd8e89f2479013df03f79cba085d1a5a4218915849.png",
+    "size": 55113,
+    "sha": "dd1d16e6f2bb9da488ce4efd8e89f2479013df03f79cba085d1a5a4218915849"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/b81b62a20eb4b9215071c69f311998335c1cac96511c487d9a46a439089d3f87.png",
+    "size": 53784,
+    "sha": "b81b62a20eb4b9215071c69f311998335c1cac96511c487d9a46a439089d3f87"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/35c78b06839141cee9748aef589da154ac366a22f74cccec6f30d7359edd3b67.png",
+    "size": 49250,
+    "sha": "35c78b06839141cee9748aef589da154ac366a22f74cccec6f30d7359edd3b67"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/b0d312c7bc264372b7c7ea9bbddd08e75d65cd8c575f9e1c0aacddc2697d9525.png",
+    "size": 26403,
+    "sha": "b0d312c7bc264372b7c7ea9bbddd08e75d65cd8c575f9e1c0aacddc2697d9525"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/b63cc0b1517aadb3dcdce21aae41225631383449ac355f7080135629067e426a.png",
+    "size": 59943,
+    "sha": "b63cc0b1517aadb3dcdce21aae41225631383449ac355f7080135629067e426a"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/880fd680bfe33dab3e26c753bebbcfdf5659e472ccc3a3b9da8722ffacf32630.png",
+    "size": 5672,
+    "sha": "880fd680bfe33dab3e26c753bebbcfdf5659e472ccc3a3b9da8722ffacf32630"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/b81aed6efcb79b7d3b9ca3ecd464f771cee8a8474445d5310d37765a414c354a.png",
+    "size": 23820,
+    "sha": "b81aed6efcb79b7d3b9ca3ecd464f771cee8a8474445d5310d37765a414c354a"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/e55fdc6162ac7684f8b9b678f69740d9675e1d3c8a711b92c18aee8e3a2c83de.png",
+    "size": 51396,
+    "sha": "e55fdc6162ac7684f8b9b678f69740d9675e1d3c8a711b92c18aee8e3a2c83de"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/905a30d4e89035b55b19acb66b308dbc1f1c73d374659596e00f01d265c6466f.png",
+    "size": 21809,
+    "sha": "905a30d4e89035b55b19acb66b308dbc1f1c73d374659596e00f01d265c6466f"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/54a0c169f6c2b6bfa4791bfc322b124862b2ee368dac5d073704e17bde2eedca.jpg",
+    "size": 27416,
+    "sha": "54a0c169f6c2b6bfa4791bfc322b124862b2ee368dac5d073704e17bde2eedca"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/43a5e455098cb5d2f6c9455f076252ff21eb70d3e9b332e6c3dde57346268c41.png",
+    "size": 22456,
+    "sha": "43a5e455098cb5d2f6c9455f076252ff21eb70d3e9b332e6c3dde57346268c41"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/cc284521b6b487bb5549284b6f68843736a9222f37468336ebfa310af8c6b9d9.png",
+    "size": 68109,
+    "sha": "cc284521b6b487bb5549284b6f68843736a9222f37468336ebfa310af8c6b9d9"
+  },
+  {
+    "path": "materials/ren123/assessments/anzhelika/95e88ef777fd1c01dd4c617402004c0d0a10b69b235293ca9e3682e1a9ffba6f.png",
+    "size": 137941,
+    "sha": "95e88ef777fd1c01dd4c617402004c0d0a10b69b235293ca9e3682e1a9ffba6f"
   }
 ]
