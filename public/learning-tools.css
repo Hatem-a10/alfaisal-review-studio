@@ -349,3 +349,9 @@ body.lab3d-full-on{overflow:hidden}
 #microscopeWorkspace.scope3d .microscope-quiz-card input{color:var(--g-ink);background:rgb(255 255 255/.08);border:1px solid var(--g-line)}
 #microscopeWorkspace.scope3d .microscope-quiz-card button:not(.primary,[type=submit]){color:var(--g-ink);background:rgb(255 255 255/.1);border:1px solid var(--g-line);box-shadow:none}
 #microscopeWorkspace.scope3d .microscope-quiz-card :is(strong,label){color:var(--g-ink)}
+/* Picker: the lab opens on the slide library, laid out over the whole page; choosing a slide opens the viewer. */
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-library{display:block;inset:60px 12px 12px;width:auto;max-height:none;padding:18px}
+#microscopeWorkspace.scope3d[data-picker=on] :is(.microscope-stage,.microscope-structures,[data-slide-status],[aria-label=Magnification],.microscope-label-tools,.scope-toggles){display:none!important}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-library h2{font-size:18px}
+@media(max-width:1049px){#microscopeWorkspace.scope3d[data-picker=on]:not(.scope-full) .microscope-library{position:static;order:1}}

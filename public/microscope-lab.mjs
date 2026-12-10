@@ -448,10 +448,10 @@ export function mount(host,{initialSlide}={}){
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
  // Standalone page = the 3D Lab look (owner, 2026-12-10): slide fills the page, controls float over it on glass.
- host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';
+ host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';host.dataset.picker=initialSlide?'off':'on';
  host.innerHTML=`<div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
-   <div class="section-head"><div class="scope-title"><h1 class="scope-eyebrow">Microscope Lab</h1><h2 data-slide-title>Slide viewer</h2></div><div class="microscope-tools">
+   <div class="section-head"><div class="scope-title"><h1 class="scope-eyebrow">Microscope Lab</h1><h2 data-slide-title>${initialSlide?'Slide viewer':'Choose a slide'}</h2></div><div class="microscope-tools">
     <div role="group" aria-label="Labels" class="microscope-label-tools" hidden>
      <button type="button" data-labels aria-pressed="true">Labels</button>
      <button type="button" data-quiz aria-pressed="false">Quiz me</button>
@@ -509,7 +509,7 @@ export function mount(host,{initialSlide}={}){
   fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
   addEventListener('keydown',event=>{if(event.key==='Escape'&&host.classList.contains('scope-full'))full(false)},{signal:controller.signal});
   controller.signal.addEventListener('abort',()=>document.body.classList.remove('lab3d-full-on'));
-  host.closeSlides=()=>fold('slides',slidesButton,false);
+  host.closeSlides=()=>{host.dataset.picker='off';fold('slides',slidesButton,false)};
   host.sideToggle=sideButton;
  }
  let sharedSlides=new Map();
@@ -768,9 +768,6 @@ export function mount(host,{initialSlide}={}){
     if(!event.auto&&matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
-   // The viewer is never empty: the first slide in the library opens unless one is already open.
-   const first=list.querySelector('button[data-slide]');
-   if(first&&!generation)list.onclick({target:first,auto:true});
   }).catch(error=>{
    if(controller.signal.aborted)return;
    const target=initialSlide?status:list;
@@ -783,6 +780,7 @@ export function mount(host,{initialSlide}={}){
  host.querySelector('input[type=file]').onchange=event=>{
   const file=event.target.files[0];event.target.value='';
   if(!file)return;
+  host.closeSlides?.();
   if(!/[.]rslide$/i.test(file.name)&&!['image/jpeg','image/png','image/webp'].includes(file.type)){
    status.textContent='Choose a converted .rslide, JPEG, PNG or WebP file.';return;
   }
