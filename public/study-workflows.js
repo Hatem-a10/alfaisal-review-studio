@@ -75,7 +75,7 @@ wrongBankPanel=function(){
 };
 function practiceWrong(entries){
  const selected=entries.filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource);
- if(!selected.length)return;
+ if(!selected.length){toast('No eligible questions match these filters.');return;}
  etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,title:'Wrong answers'};
  etPracticeTab='wrong';
  savePracticeDraft();render();

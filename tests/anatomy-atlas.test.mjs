@@ -177,7 +177,14 @@ test('lecture models cover the mediastinal nerves, kidney relations and the inte
  const [vein,artery,nerve,needle]=['posterior-intercostal-vein','posterior-intercostal-artery','intercostal-nerve','safe-needle-path'].map(part=>bounds('intercostal-space',part).mid[1]);
  assert.ok(vein>artery&&artery>nerve&&nerve>needle);
  assert.ok(bounds('intercostal-space','safe-needle-path').mid[1]>bounds('intercostal-space','rib-below').max[1]);
- assert.match(atlas.page('intercostal-space'),/teaching schematic/);
- assert.match(atlas.page('mediastinum'),/mediastinum-credits\.txt/);
+ assert.doesNotMatch(atlas.page('intercostal-space'),/lab3d-credits|atlas-lessons/);
+ assert.doesNotMatch(atlas.page('mediastinum'),/lab3d-credits|atlas-lessons/);
+ app.reviewViewingArchive=()=>true;
+ try{
+  const gallery=atlas.gallery();
+  assert.match(gallery,/Model attribution/);
+  assert.match(gallery,/Intercostal space & safe needle path<\/summary>[\s\S]*?teaching schematic/);
+  assert.match(gallery,/mediastinum-credits\.txt/);
+ }finally{delete app.reviewViewingArchive}
  for(const file of ['mediastinum-credits.txt','intercostal-space-credits.txt'])assert.ok(readModel(file).length>200);
 });
