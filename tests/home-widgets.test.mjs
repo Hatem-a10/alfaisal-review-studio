@@ -134,3 +134,11 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
  assert.doesNotMatch(html,/data-agenda-state="(?:past|now|next)"/);
  assert.match(html,/data-day="2026-12-06"><span>Full schedule/);
 });
+
+test('the sidebar folds away off Home and peeks back from the left edge',()=>{
+ const js=read('sidebar-autofold.js'),css=read('studio-shell.css');
+ assert.match(js,/view!=='dashboard'/);
+ assert.match(js,/sidebarSwitch/);
+ assert.match(css,/body\.sidebar-autofold:not\(\.sidebar-peek\)>#mainSidebar\{transform:translateX\(-100%\)/);
+ assert.match(read('phase1-runtime.mjs'),/sidebar-autofold\.js/);
+});
