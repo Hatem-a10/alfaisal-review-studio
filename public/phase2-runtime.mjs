@@ -41,7 +41,10 @@ let enteringPracticeDestination=false;
 function openPracticeDestination(tab){
  enteringPracticeDestination=true;
  etPracticeTab=tab;window.reviewResetPracticePage?.();
- try{return go('practice');}finally{enteringPracticeDestination=false;}
+ try{
+  if(tab==='start'&&window.reviewOpenPracticeWorkspace?.())return;
+  return go('practice');
+ }finally{enteringPracticeDestination=false;}
 }
 window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
 window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
