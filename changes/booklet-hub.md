@@ -1,1 +1,0 @@
-Changed: Practice is now called Booklet and looks like the Learn section on Home (course switch in the band, one row per tool with a progress bar, count and side tile); the separate Booklet tab is gone and the booklet opens from the first row, with old booklet links still working.

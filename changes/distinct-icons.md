@@ -1,1 +1,0 @@
-Changed: the sidebar, phone bar and Home shortcut say Practice again with the clipboard icon, and repeated icons are replaced so each tool has its own (Countdowns, study plan, study stats, flashcards, Histology, OSPE, bite-sized nests, and the Practice hub rows).

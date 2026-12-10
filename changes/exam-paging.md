@@ -1,1 +1,0 @@
-Changed: Timed mock and Previous exams & TBLs now show one question at a time, fitted to the screen, with the same question bar, keys and footer as a lecture's question set. Timer, flags, Submit, Cancel and Examplify mode are unchanged.
