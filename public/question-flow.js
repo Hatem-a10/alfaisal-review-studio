@@ -92,11 +92,15 @@
  }
  // The set fills the window below what sits above it, so nothing on the page scrolls.
  function fit(root){
-  const z=document.body.currentCSSZoom||1,dock=document.querySelector('.mobile-dock-shell')||document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
-  const top=root.getBoundingClientRect().top+scrollY,h=Math.floor((innerHeight-dockH-12)/z-top/z);
-  const value=Math.max(dockH?180:340,h)+'px';
+  const z=document.body.currentCSSZoom||1;
+  const dock=document.querySelector('.mobile-dock-shell')||document.querySelector('.ui-mobile-nav');
+  const bounds=root.getBoundingClientRect(),nav=dock?.getClientRects().length?dock.getBoundingClientRect():null;
+  // A landscape side rail already has its own column and does not take vertical space.
+  const dockHeight=nav&&nav.left<bounds.right&&nav.right>bounds.left?Math.max(0,innerHeight-nav.top):0;
+  const top=bounds.top+scrollY,h=Math.floor((innerHeight-dockHeight-12-top)/z);
+  const value=Math.max(nav||innerHeight<=550?180:340,h)+'px';
   if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
-  root.classList.toggle('qf-with-dock',dockH>0);
+  root.classList.toggle('qf-with-dock',dockHeight>0);
   shrink(root);
  }
  // A long question is drawn smaller until it fits, so the set never needs a scroll bar (owner, 2026-12-03).

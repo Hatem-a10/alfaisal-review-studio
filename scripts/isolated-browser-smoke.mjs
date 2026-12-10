@@ -181,7 +181,7 @@ try{
    await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
    if(engine===webkit){
     const dock=page.locator('.mobile-dock-shell');
-    for(const [layout,width,height] of [['portrait',820,1180],['landscape',1366,1024],['Split View',507,768]]){
+    for(const [layout,width,height] of [['portrait',820,1180],['iPad landscape',1366,1024],['phone landscape',844,390],['short phone landscape',667,375],['Split View',507,768]]){
      await page.setViewportSize({width,height});
      const tablet=width>760;
      await dock.waitFor();
@@ -193,7 +193,7 @@ try{
      const clearsDock=()=>page.waitForFunction(()=>{
       const set=document.querySelector('#content .concept-batch').getBoundingClientRect();
       const nav=document.querySelector('.mobile-dock-shell').getBoundingClientRect();
-      return set.bottom<=nav.top;
+      return set.bottom<=nav.top||set.right<=nav.left;
      },null,{timeout:5000});
      try{await clearsDock()}catch(error){
       const geometry=await page.evaluate(()=>{
@@ -204,10 +204,18 @@ try{
       });
       throw new Error(layout+' Booklet overlaps the dock: '+JSON.stringify(geometry),{cause:error});
      }
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),layout+' must fit the viewport width');
+     if(height<550){
+      const rows=await dock.locator('.ui-mobile-nav > button:visible').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().top));
+      assert.ok(rows.every((top,index)=>index===0||top-rows[index-1]>=44),layout+' must stack four full-size controls');
+      const [toolbar,rail]=await Promise.all([viewer.locator('.qf-top').boundingBox(),dock.boundingBox()]);
+      assert.ok(toolbar.x+toolbar.width<=rail.x,layout+' must reserve space for the side rail');
+      assert.ok(toolbar.y+toolbar.height<height,layout+' Booklet controls must stay in view');
+     }
      await filters.tap();
      await filterDialog.getByRole('button',{name:'Cancel',exact:true}).tap();
     }
-    await page.setViewportSize({width:1180,height:820});
+    await page.setViewportSize({width:844,height:390});
     await page.locator('#etCancelSet').click();
     const sample=await page.evaluate(()=>window.syntheticBookletMcqs[0]);
     await page.evaluate(question=>window.Phase2Exam.start([question],1,15,{scope:'Synthetic tablet mock'}),sample);
@@ -303,6 +311,17 @@ try{
    const [anatomyCard,microscopeCard]=await Promise.all([anatomyChoice.boundingBox(),microscopeChoice.boundingBox()]);
    assert.ok(anatomyCard.x+anatomyCard.width<=microscopeCard.x,'Lab cards fit side by side');
    const preview=anatomyChoice.locator('.lab-choice-preview');
+   const image=preview.locator('img');
+   assert.equal(await image.evaluate(node=>getComputedStyle(node).objectFit),'cover');
+   if(engine===webkit){
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForFunction(()=>{
+     const cards=document.querySelector('.lab-selector-grid').getBoundingClientRect();
+     const rail=document.querySelector('.mobile-dock-shell').getBoundingClientRect();
+     return cards.right<=rail.left&&cards.bottom<=innerHeight;
+    });
+    await page.setViewportSize(viewport);
+   }
    assert.equal(await preview.evaluate(node=>getComputedStyle(node).filter),'grayscale(1)');
    if(engine===chromium){
     await anatomyChoice.hover();
