@@ -90,22 +90,30 @@ try{
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
    const restoreBookletFixture=await page.evaluateHandle(()=>{
-    const keys=['reviewLoadLectureBooklets','reviewBookletAllQuestions','reviewBookletSettings','reviewSaveBookletSettings'];
+    const keys=['reviewLoadLectureBooklets','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
     const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
-    window.reviewBookletAllQuestions=()=>[
-     {id:'synthetic-mcq',type:'mcq',lectureIds:['REN-A1'],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
+    const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)).id;
+    const sample=[
+     {id:'synthetic-mcq',type:'mcq',lectureIds:[lecture],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
      {id:'synthetic-saq',type:'saq',question:'Synthetic written question',explanation:'Sample written answer'},
      {id:'synthetic-ospe',type:'ospe',question:'Synthetic practical question',explanation:'Sample practical answer'},
     ];
+    window.reviewLectureBookletQuestions=x=>x.id===lecture?(window.syntheticBookletMcqs||sample.slice(0,1)):[];
+    window.reviewLessonPracticeQuestions=x=>x.id===lecture?sample.slice(1):[];
     // Recover users whose earlier setup left all question types turned off.
     window.reviewBookletSettings=()=>({filter:'unanswered',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
     window.reviewSaveBookletSettings=()=>{};
     return prior;
    });
+   const startBooklet=async()=>{
+    await page.locator('#content [data-tp-subject]').first().check({force:true});
+    await page.locator('#content [data-tp-next]').click();
+    await page.locator('#content [data-tp-start]').click();
+   };
    await page.locator('#content [data-practice-fresh="booklet"]').click();
    assert.equal(await page.locator('#content [data-booklet-filters], #content [data-tp-setting]').count(),0);
-   await page.locator('#content [data-tp-booklet-all]').click();
+   await startBooklet();
    const viewer=page.locator('#content .concept-batch');
    const filters=viewer.getByRole('button',{name:'Filters',exact:true});
    await filters.click();
@@ -137,11 +145,13 @@ try{
    await page.locator('#etCancelSet').click();
 
    await page.evaluate(()=>{
-    const sample=window.reviewBookletAllQuestions()[0];
-    window.reviewBookletAllQuestions=()=>Array.from({length:240},(_,i)=>({...sample,id:'large-synthetic-'+i,question:'Synthetic booklet question '+(i+1)}));
+    const sample=window.syntheticBookletMcqs?.[0]||window.reviewLectureBookletQuestions(DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)))[0];
+    window.syntheticBookletMcqs=Array.from({length:240},(_,i)=>({...sample,id:'large-synthetic-'+i,question:'Synthetic booklet question '+(i+1)}));
     window.reviewBookletSettings=()=>({filter:'all'});
    });
-   await page.locator('#content [data-tp-booklet-all]').click();
+   await page.locator('#content [data-practice-home]').click();
+   await page.locator('#content [data-practice-fresh="booklet"]').click();
+   await startBooklet();
    const jump=viewer.getByRole('spinbutton',{name:'Jump to question number'});
    await jump.fill('185');
    await jump.press('Enter');
