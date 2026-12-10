@@ -49,6 +49,11 @@ try{
    const session=await context.request.get(origin+'/staging/session');assert.equal((await session.json()).authenticated,true);
    await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});await page.locator('#content').waitFor({state:'visible'});
    assert.ok((await page.locator('#content').innerText()).trim().length>0,'Dashboard is empty.');
+   const rawTranscript='materials/batch19-transcripts/ren-a3-youtube-transcript.txt';
+   for(const url of ['/'+rawTranscript,'/api/site-assets/'+rawTranscript]){
+    const denied=await context.request.get(origin+url);
+    assert.equal(denied.status(),403,'Students cannot fetch a raw transcript directly');
+   }
    const welcome=page.locator('#studentProfileSetup');
    await welcome.waitFor({state:'visible',timeout:30000});
    await welcome.locator('[name=name]').fill('Synthetic Student');
@@ -87,6 +92,15 @@ try{
     });
     assert.ok(await pin.locator('.sidebar-pin-icon').isVisible());
     assert.ok((await mainBox()).left<2,'Hover previews the sidebar above the page');
+    const sidebarEdge=page.locator('#sidebarEdge');
+    const handle=await sidebarEdge.boundingBox(),width=await sidebar.evaluate(node=>node.offsetWidth);
+    const edgeX=handle.x+handle.width/2,edgeY=handle.y+handle.height/2;
+    await page.mouse.move(edgeX,edgeY);
+    await page.mouse.down();
+    await page.mouse.move(edgeX+55,edgeY,{steps:6});
+    await page.mouse.up();
+    assert.ok(await sidebar.evaluate((node,initial)=>node.offsetWidth>initial+35,width));
+    assert.ok((await mainBox()).left<2,'Resizing the unpinned sidebar preserves the overlay');
     await pin.click();
     await page.waitForFunction(()=>{
      const panel=document.querySelector('#mainSidebar').getBoundingClientRect();
@@ -310,6 +324,17 @@ try{
    if(engine===chromium)await page.waitForFunction(()=>document.activeElement?.id==='labSelectorTitle');
    const [anatomyCard,microscopeCard]=await Promise.all([anatomyChoice.boundingBox(),microscopeChoice.boundingBox()]);
    assert.ok(anatomyCard.x+anatomyCard.width<=microscopeCard.x,'Lab cards fit side by side');
+   async function checkLabViewport(){
+    const fit=await page.evaluate(()=>{
+     const bounds=document.getElementById('labSelector').getBoundingClientRect();
+     const nav=document.querySelector('.mobile-dock-shell');
+     const dock=nav?.getClientRects().length?nav.getBoundingClientRect():null;
+     scrollTo(0,100);
+     return {top:bounds.top,bottom:bounds.bottom,limit:dock&&dock.left<bounds.right?dock.top:innerHeight,scroll:scrollY};
+    });
+    assert.ok(fit.top>=0&&fit.bottom<=fit.limit+1&&fit.scroll===0,'The Labs page fits without scrolling: '+JSON.stringify(fit));
+   }
+   await checkLabViewport();
    const preview=anatomyChoice.locator('.lab-choice-preview');
    const image=preview.locator('img');
    assert.equal(await image.evaluate(node=>getComputedStyle(node).objectFit),'cover');
@@ -320,6 +345,7 @@ try{
      const rail=document.querySelector('.mobile-dock-shell').getBoundingClientRect();
      return cards.right<=rail.left&&cards.bottom<=innerHeight;
     });
+    await checkLabViewport();
     await page.setViewportSize(viewport);
    }
    assert.equal(await preview.evaluate(node=>getComputedStyle(node).filter),'grayscale(1)');
@@ -485,12 +511,15 @@ try{
     await tile.getByText(title,{exact:true}).waitFor();
     return tile;
    }
-   const modelLink=await openVisualLesson('REN-A3-4','Anatomy','3D Anatomy Lab','REN-A4');
-   await page.waitForFunction(()=>renalLibraryReady&&batch19TranscriptState==='ready');
+   const modelLink=await openVisualLesson('REN-A3-4','Anatomy','3D Anatomy Lab','REN-A3');
+   await page.waitForFunction(()=>renalLibraryReady);
    await modelLink.evaluate(node=>node.scrollIntoView({block:'nearest'}));
    const readPosition=await page.evaluate(()=>scrollY);
    const visual=page.locator('#lessonVisualViewer');
    await modelLink.click();
+   await visual.getByRole('heading',{name:'Choose a 3D model',exact:true}).waitFor();
+   assert.equal(await visual.locator('[data-lesson-model]').count(),4);
+   await visual.getByRole('button',{name:'Kidney section & collecting system',exact:true}).click();
    await visual.getByRole('heading',{name:'Kidney section & collecting system',exact:true}).waitFor({state:'visible'});
    const bounds=await visual.boundingBox();
    assert.ok(bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1,'The model dialog fits the current viewport, including desktop zoom.');

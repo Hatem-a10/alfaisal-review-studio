@@ -279,3 +279,11 @@ body.lab3d-full-on{overflow:hidden}
 #lessonVisualViewer #atlasFull,
 #lessonVisualViewer .microscope-library[hidden] { display: none; }
 #lessonVisualViewer .lesson-microscope .microscope-layout { grid-template-columns: minmax(0, 1fr); }
+
+:root #lessonVisualViewer.lesson-model-picker{width:min(calc(100% - 1rem),48rem)}
+#lessonVisualViewer.lesson-model-picker [data-lesson-visual-host]{padding:0 .75rem .75rem}
+#lessonVisualViewer .lesson-model-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.65rem}
+#lessonVisualViewer .lesson-model-options button{
+ display:grid;grid-template-rows:88px auto;align-items:center;gap:.4rem;padding:.65rem;
+}
+#lessonVisualViewer .lesson-model-options img{width:100%;height:100%;object-fit:contain}

@@ -41,7 +41,7 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const existing={id:'supplied-ren',name:'supplied.pdf',course:'REN',kind:'Lecture transcript',lectureId:'REN-A7',url:'/api/site-assets/materials/supplied.pdf'};
  const context=vm.createContext({
   LEARNING:{sources:[existing],lessons:[]},
-  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,
+  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,reviewAdminRole:'admin',
   render:()=>resolveRendered(),fetch:async()=>({ok:true,json:async()=>rows}),
   sourcePageURL:target=>target.url,
  });
@@ -77,4 +77,7 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  assert.deepEqual(ids('REN-A7'),['supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
  assert.deepEqual(ids('REN-P3'),['ren123-glomerular-filtration-class-review']);
  assert.deepEqual(ids('REN-P4'),['batch19-recording-FbAQHwVZp8k']);
+ context.reviewAdminRole='student';
+ assert.equal(forLecture('REN','REN-A8').length,0);
+ assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
 });

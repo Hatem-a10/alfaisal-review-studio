@@ -1,8 +1,14 @@
 'use strict';
 
+function canViewRawTranscripts(){
+ return !globalThis.reviewStudentView&&(globalThis.reviewAdmin||['owner','admin'].includes(globalThis.reviewAdminRole));
+}
+function rawTranscriptFile(value){return /\.txt(?:$|[?#])/i.test(value||'')}
+
 function libraryDocumentURL(source, page = 1, lookup) {
  if (!source) return null;
  const target = sourceTarget({source: source.id, page},lookup);
+ if(!canViewRawTranscripts()&&(rawTranscriptFile(source.name)||rawTranscriptFile(target?.url)))return null;
  if (!target || !/^(?:\/api\/(?:materials|study-assets)\/[\w-]+(?:[?#]|$)|\/(?:api\/site-assets\/)?(?:materials|study_material)\/|https:\/\/)/.test(target.url)) return null;
  if (!/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(target.url) && !/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(source.name)) return null;
  return sourcePageURL(target);
@@ -123,6 +129,7 @@ function loadRenalLibrary() {
 }
 let batch19TranscriptSources = [], batch19TranscriptState = 'idle', batch19TranscriptRequest;
 function loadBatch19Transcripts({retry=false}={}) {
+ if(!canViewRawTranscripts())return;
  if (batch19TranscriptRequest || batch19TranscriptState === 'ready') return batch19TranscriptRequest;
  if (batch19TranscriptState === 'error' && !retry) return;
  batch19TranscriptState = 'loading';
@@ -155,7 +162,7 @@ function loadBatch19Transcripts({retry=false}={}) {
 
 // A snapshot is owned by one synchronous list render, never retained across account or catalog changes.
 function libraryLookup(scope=globalThis.reviewCourseScope,{includeUploads=true}={}) {
- const sources=LEARNING.sources.concat(includeUploads?uploads:[],batch19TranscriptSources),byId=new Map();let referenceIds;
+ const sources=LEARNING.sources.concat(includeUploads?uploads:[],canViewRawTranscripts()?batch19TranscriptSources:[]),byId=new Map();let referenceIds;
  for(const source of sources)if(!byId.has(source.id))byId.set(source.id,source);
  return {scope,sources,lookup:id=>byId.get(id),references:()=>{if(!referenceIds){referenceIds=new Set();for(const lesson of LEARNING.lessons)if(lesson.id.startsWith(scope+'-'))for(const ref of lesson.references||[])referenceIds.add(ref.source)}return referenceIds}};
 }
