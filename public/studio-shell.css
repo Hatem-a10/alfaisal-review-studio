@@ -288,6 +288,8 @@ html:root body.qf-on:not(.xp-exam-active) .ln-band-only,html:root body.qf-on:not
 html:root body:not(.xp-exam-active) .qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
 html:root body:not(.xp-exam-active) .qf-paged.qf-with-dock{min-height:180px}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question:not(.qf-current){display:none}
+/* Navigation focuses the article for keyboard and screen reader continuity. Only interactive controls need a ring. */
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:focus-visible{outline:none!important}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{position:absolute;top:8px;right:0;margin:0;z-index:1}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head>.pill{display:none}
