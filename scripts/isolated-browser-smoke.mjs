@@ -124,7 +124,7 @@ try{
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
    const restoreBookletFixture=await page.evaluateHandle(()=>{
-    const keys=['reviewLoadLectureBooklets','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
+    const keys=['reviewLoadLectureBooklets','reviewBookletAllQuestions','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
     const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
     const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)).id;
@@ -135,6 +135,7 @@ try{
     ];
     window.reviewLectureBookletQuestions=x=>x.id===lecture?(window.syntheticBookletMcqs||sample.slice(0,1)):[];
     window.reviewLessonPracticeQuestions=x=>x.id===lecture?sample.slice(1):[];
+    window.reviewBookletAllQuestions=()=>sample;
     // Recover users whose earlier setup left all question types turned off.
     window.reviewBookletSettings=()=>({filter:'unanswered',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
     window.reviewSaveBookletSettings=()=>{};
