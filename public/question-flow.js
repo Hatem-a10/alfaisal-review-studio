@@ -21,7 +21,8 @@
  const modeOf=b=>b?.review?'now':reveal;
  const batch=()=>typeof conceptBatch!=='undefined'?conceptBatch:null;
  const box=()=>document.querySelector('#content .concept-batch');
- const articles=b=>[...b.querySelectorAll(':scope>.concept-question')];
+ const articles=root=>[...root.querySelectorAll(':scope>.concept-question')];
+ const articleAt=(b,root,i)=>b.bookletRun?root.querySelector('#concept-question-'+i):articles(root)[i];
  const answered=(b,i)=>Number.isInteger(b.answers[i]);
  const revealed=(b,i)=>b.submitted||!!b.qfRevealed?.[i];
  const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
@@ -66,13 +67,19 @@
  }
  const chevron=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
  function bar(b,n){
-  const track=b.questions.map((q,i)=>{
-   const state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
+  // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
+  const size=b.bookletRun?Math.min(21,n):n;
+  const start=b.bookletRun?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
+  const track=Array.from({length:size},(_,offset)=>{
+   const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
    return '<button type="button" class="qf-seg" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
-   +'<div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
+   +'<div class="qf-progress">'
+   +(size<n?'<form class="qf-count qf-jump" data-qf-jump><input type="number" inputmode="numeric" min="1" max="'+n+'" step="1" aria-label="Jump to question number" title="Enter a question number to jump" required><span>/ '+n+'</span></form>'
+    :'<span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span>')
+   +'<div class="qf-track'+(n>60&&!b.bookletRun?' qf-dense':'')+'">'+track+'</div></div>'
    +(b.bookletPool&&!b.submitted?'<button type="button" class="qf-nav qf-booklet-filters" aria-haspopup="dialog" data-booklet-filters>Filters</button>':b.review||b.bookletPool?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
@@ -102,8 +109,9 @@
  // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
  // at once, so it has no undo.
  const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo answer</span>';
- function undoButtons(b,list){
-  list.forEach((el,i)=>{
+ function undoButtons(b,list,offset=0){
+  list.forEach((el,index)=>{
+   const i=index+offset;
    const head=el.querySelector(':scope>.section-head');if(!head)return;
    const want=!b.submitted&&!b.review&&answered(b,i),btn=head.querySelector(':scope>.qf-undo');
    if(want&&!btn){const u=document.createElement('button');u.type='button';u.className='qf-undo';u.dataset.qfUndo=String(i);u.title='Clear your answer and try this question again (U)';u.setAttribute('aria-label','Undo answer to question '+(i+1));u.innerHTML=UNDO;head.prepend(u)}
@@ -117,7 +125,7 @@
   delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
-  const el=articles(root)[i],t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
+  const el=articleAt(b,root,i),t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
   const fresh=t.content.firstElementChild;if(el&&fresh)el.replaceWith(fresh);
   const count=document.getElementById('batchAnswered');if(count)count.textContent=Object.keys(b.answers).length+' / '+b.questions.length+' answered';
   remember(b);
@@ -128,15 +136,34 @@
   const exam=examApply(),b=batch(),root=box();
   document.body.classList.toggle('qf-on',exam||!!(b&&root&&b.questions?.length));
   if(!b||!root||!b.questions?.length)return;
-  let list=articles(root);if(list.length!==b.questions.length)return;
-  if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
-  undoButtons(b,list);
+  const count=b.questions.length;
+  if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=count){
+   const first=b.questions.findIndex((_,i)=>!answered(b,i));b.qfAt=first<0?0:first;
+  }
+  let list=articles(root);
+  if(b.bookletRun){
+   const i=b.qfAt;
+   let el=list[0];
+   if(el?.id!=='concept-question-'+i){
+    const t=document.createElement('template');
+    t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
+    const next=t.content.firstElementChild;
+    if(el)el.replaceWith(next);else root.prepend(next);
+    el=next;
+   }
+   if(!b.submitted&&modeOf(b)==='now'&&b.qfRevealed?.[i]&&!el.dataset.qfRevealed)el=patch(b,el,i);
+   el.tabIndex=-1;
+   list=[el];
+  }else{
+   if(list.length!==count)return;
+   if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
+  }
+  undoButtons(b,list,b.bookletRun?b.qfAt:0);
   root.classList.add('qf-paged');
-  if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=list.length){const first=b.questions.findIndex((q,i)=>!answered(b,i));b.qfAt=first<0?0:first}
   document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
   let top=root.querySelector(':scope>.qf-top');
   if(!top){top=document.createElement('div');top.className='qf-top';root.prepend(top)}
-  const html=bar(b,list.length);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  const html=bar(b,count);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
   // Keys and the set's submit button sit in a footer at the bottom of the screen.
   let foot=root.querySelector(':scope>.qf-foot');
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
@@ -150,13 +177,15 @@
  }
  addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root);const ex=document.querySelector('#content .ex-batch');if(ex)fit(ex)});
  function show(b,root,list,n,scroll){
-  n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
-  list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
+  n=Math.max(0,Math.min(b.questions.length-1,n));b.qfAt=n;
+  list.forEach((el,i)=>el.classList.toggle('qf-current',b.bookletRun||i===n));
   const top=root.querySelector(':scope>.qf-top');
   const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
-  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  const jump=top?.querySelector('[data-qf-jump] input');
+  if(jump&&document.activeElement!==jump)jump.value=label;
+  top?.querySelectorAll('.qf-seg').forEach(d=>Number(d.dataset.qfGo)===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
-  if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
+  if(back)back.disabled=n===0;if(next)next.disabled=n===b.questions.length-1;
   shrink(root);paint(b,root);
   if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
@@ -177,7 +206,20 @@
   pos=pos<0?(step>0?0:open.length-1):(pos+step+open.length)%open.length;
   b.qfHl={at:b.qfAt,i:open[pos]};paint(b,root);return true;
  }
- function go(n){const b=batch(),root=box();if(!b||!root)return;clear();b.qfHl=null;show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
+ function go(n){
+  const b=batch(),root=box();if(!b||!root)return;
+  clear();b.qfHl=null;
+  if(b.bookletRun){
+   b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
+  }else show(b,root,articles(root),n,true);
+  root.querySelector('.qf-current')?.focus?.({preventScroll:true});
+ }
+ document.addEventListener('submit',e=>{
+  if(!e.target.matches?.('[data-qf-jump]'))return;
+  e.preventDefault();
+  const n=e.target.querySelector('input').valueAsNumber;
+  if(Number.isInteger(n))go(n-1);
+ });
  // In "at the end" mode, go to the next question still waiting for an answer.
  function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;for(let k=0;k<i;k++)if(!answered(b,k))return k;return i}
  function finish(b,root){
@@ -193,7 +235,7 @@
   clear();rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
-   const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
+   const el=articleAt(b,root,i),fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
    if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
    if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
@@ -224,7 +266,7 @@
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||document.querySelector('dialog[open]'))return;
   if(document.getElementById('docPanel')?.contains(document.activeElement))return;
   const b=batch(),root=box();if(!b||!root||!root.offsetParent)return;
-  const list=articles(root),el=list[b.qfAt||0];if(!el)return;
+  const el=articleAt(b,root,b.qfAt||0);if(!el)return;
   if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
   const k=e.key.toLowerCase();
   if(k==='u'){if(answered(b,b.qfAt||0)&&!b.submitted&&!b.review){e.preventDefault();undo(b.qfAt||0)}return}

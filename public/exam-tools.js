@@ -66,8 +66,10 @@ function etSetMarkup(){
  if(typeof view==='undefined'||view!=='practice'||typeof conceptQuestionMarkup!=='function')return etSetListMarkup();
  const s=etSet;s.orders??=s.questions.map(q=>q.options.map((_,i)=>i));s.submitted=!!s.finished;conceptBatch=s;
  const n=s.questions.length,answered=Object.keys(s.answers).length,grade=s.finished?ExamEngine.grade(s):null;
+ const first=s.qfAt||0;
+ const visibleQuestions=s.bookletRun?conceptQuestionMarkup(s.questions[first],first,s):s.questions.map((q,i)=>conceptQuestionMarkup(q,i,s)).join('');
  return `${grade?'':`<nav class="ln-core-toggle" aria-label="Question set"><strong>${esc(s.title||'Question set')} · ${n} questions</strong><button type="button" id="etCancelSet">Close unfinished set</button></nav>`}<section class="panel concept-batch-header"><div class="section-head"><h3>${esc(s.title||'Question set')}</h3><span>${n} questions</span></div>${grade?`<p class="muted">${s.excludedLowScore?'Below 15% · this result was not saved to your tracker.':'Set checked · review the explanations below. '+s.logged+' new first-attempt results added to your tracker.'}</p>`:`<p id="batchAnswered" class="muted">${answered} / ${n} answered</p>`}</section>`
-  +`<section class="panel concept-batch">${s.questions.map((q,i)=>conceptQuestionMarkup(q,i,s)).join('')}${grade?'<div class="practice-result">'+scoreRing(grade.total?Math.round(grade.correct*1000/grade.total)/10:0,'Set score',grade.correct+' / '+grade.total+' correct')+'</div>':''}<div class="batch-submit-bar">${grade?'<button id="etResetSet">Close this set</button>':'<button class="primary" id="submitConceptBatch">Submit set & explain</button><button id="etSubmitSet" hidden></button>'}</div></section>`;
+  +`<section class="panel concept-batch">${visibleQuestions}${grade?'<div class="practice-result">'+scoreRing(grade.total?Math.round(grade.correct*1000/grade.total)/10:0,'Set score',grade.correct+' / '+grade.total+' correct')+'</div>':''}<div class="batch-submit-bar">${grade?'<button id="etResetSet">Close this set</button>':'<button class="primary" id="submitConceptBatch">Submit set & explain</button><button id="etSubmitSet" hidden></button>'}</div></section>`;
 }
 document.addEventListener('click',e=>{
  if(!e.target.closest?.('#submitConceptBatch')||typeof conceptBatch==='undefined'||!etSet||conceptBatch!==etSet)return;

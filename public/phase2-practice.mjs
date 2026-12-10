@@ -443,8 +443,16 @@ export function install(){if(installed)return;installed=true;
   return groupBookletRepeats(source,course).questions.map(group=>{const q=withQuestionContext(group.bookletVersions?.[0]||group,source);
    return {...q,preserveOptionOrder:true,explanation:q.explanation||q.sourceExplanation||q.printedAnswer||''}});
  };
- window.reviewBookletMarked=(q,kind)=>bookletHasAnnotation(q,read().bookletAnnotations,kind);
- window.reviewBookletEntryState=q=>{const x=bookletGroupEntry(q,read().booklet||{});return x?.correct===false?'wrong':x?.completed?'done':'open'};
+ window.reviewBookletFilter=filter=>{
+  if(filter==='all')return ()=>true;
+  const {booklet={},bookletAnnotations}=read();
+  if(filter==='flagged'||filter==='noted')return q=>bookletHasAnnotation(q,bookletAnnotations,filter==='flagged'?'flagged':'note');
+  return q=>{
+   const entry=bookletGroupEntry(q,booklet);
+   const state=entry?.correct===false?'wrong':entry?.completed?'done':'open';
+   return filter==='wrong'?state==='wrong':filter==='completed'?state==='done':state!=='done';
+  };
+ };
  practice=function(){
   if(selected!=='main'&&!toolAvailable(selected))selected='main';
   if(etPracticeTab==='start'&&selected==='main')return practiceStart();

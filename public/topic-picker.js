@@ -25,9 +25,14 @@
  const typeKey=q=>q.selfCheck?(isOspe(q)?'bookletIncludeOSPE':'bookletIncludeSAQ'):'bookletIncludeMCQ';
  const selfCheck=q=>({...q,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:[],preserveOptionOrder:true,selfCheck:true,kind:isOspe(q)?'OSPE · self-check':'Written · self-check'});
  function bookletQuestions(x){
+  // Reuse grouped lecture questions while this course's setup is open.
+  const cache=picks.booklet.lectureQuestions;
+  if(cache?.has(x.id))return cache.get(x.id);
   const mcq=window.reviewLectureBookletQuestions?.(x)||[];
   const written=(window.reviewLessonPracticeQuestions?.(x,'__booklet',{includeAll:true})||[]).filter(q=>!isMcq(q));
-  return mcq.concat(written.map(selfCheck));
+  const questions=mcq.concat(written.map(selfCheck));
+  cache?.set(x.id,questions);
+  return questions;
  }
  function rowsFor(mode){
   if(mode!=='booklet')return mixRows(mode);
@@ -74,8 +79,7 @@
  const selectOptions=(choices,selected)=>choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+label+'</option>').join('');
  const unique=questions=>{const seen=new Set();return questions.filter(q=>!seen.has(q.id)&&seen.add(q.id))};
  function matching(pool,settings){
-  const state=window.reviewBookletEntryState||(()=>'open'),marked=window.reviewBookletMarked||(()=>false);
-  const keep={all:()=>true,unanswered:q=>state(q)!=='done',wrong:q=>state(q)==='wrong',completed:q=>state(q)==='done',flagged:q=>marked(q,'flagged'),noted:q=>marked(q,'note')}[settings.filter]||(()=>true);
+  const keep=window.reviewBookletFilter?.(settings.filter)||(()=>true);
   return pool.filter(q=>settings[typeKey(q)]&&keep(q));
  }
  function launchBooklet(pool,lectures,title){
@@ -153,17 +157,18 @@
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
   if(!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
-  const p=picks[mode],all=groups(mode);sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
-  const subjects=p.step==='subjects';
+  const p=picks[mode];
   if(mode==='booklet'&&!notice){
    // Every lecture's Booklet set comes from the course's whole booklet, loaded once.
    // Lecture question sets live in learning-practice.mjs, which Learn loads on demand; same URL, same module.
    if(!window.reviewLoadLectureBooklets)import('/learning-practice.mjs').then(()=>{if(modeHere()==='booklet')render()},()=>{});
    const load=window.reviewLoadLectureBooklets?.(scope(mode))||{status:'loading'};
    if(load?.status==='loading'){load.wait?.then(()=>{if(modeHere()==='booklet')render()});notice='<div class="tp-notice"><p role="status">Loading booklet questions…</p></div>'}
+   else if(load?.status==='ready')p.lectureQuestions??=new Map();
    else if(load?.status==='error')notice='<div class="tp-notice"><p role="alert">Booklet questions could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
   }
-  const wholeReady=mode==='booklet'&&!notice;
+  const all=groups(mode);sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
+  const subjects=p.step==='subjects',wholeReady=mode==='booklet'&&!notice;
   const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick every subject you want questions from.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
