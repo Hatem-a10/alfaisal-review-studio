@@ -186,3 +186,23 @@ html:root body:not(.xp-exam-active) #content .grade-calc .grade-field.is-locked 
 html:root body:not(.xp-exam-active) #content .grade-add [data-grade-scheme-all]{min-height:42px;padding:9px 18px;border-radius:12px}
 html:root body:not(.xp-exam-active) #content .grade-add #addGrade.grade-add-other{background:transparent;color:var(--rs-ink-2);border:1px solid var(--rs-line-strong);box-shadow:none}
 html:root body:not(.xp-exam-active) .grade-target-goal small{display:block;margin-top:4px;font:700 .8rem/1 var(--rs-display,inherit);letter-spacing:0;opacity:.7}
+
+/* ---------- Polish 2026-12-10: static page title, compact mark rows ---------- */
+/* The global `header{position:sticky!important}` rule caught the page title and cut the summary card off. */
+html:root body:not(.xp-exam-active) #content:has(.grade-calc) .studio-page-heading{position:static!important;background:transparent;margin-bottom:6px}
+html:root body:not(.xp-exam-active) .grade-calc .grade-course>h2{margin:0 0 6px;font-size:1.15rem}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-list{gap:0}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row{
+  grid-template-columns:minmax(0,1fr) 104px 104px auto;gap:6px 12px;align-items:center;padding:12px 4px;border-top:1px solid var(--rs-line)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row:first-child{border-top:0}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row>div:first-child strong{font-size:1rem}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row>div:first-child small{margin-top:2px;font-size:.82rem}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row label{display:grid;gap:3px;margin:0;font-size:.72rem;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--rs-muted)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row input{min-height:38px;padding:6px 10px;font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;border-radius:10px;font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-simple-row button{min-height:38px;padding:6px 16px;font-size:.9rem;border-radius:10px}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-simple-row button[type=submit]{background:var(--rs-accent-tint);color:var(--accent-text,var(--accent));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);font-weight:700}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-simple-row button[type=submit]:hover{background:var(--rs-grad);color:var(--on-accent,#fff)}
+html:root body:not(.xp-exam-active) .grade-calc .grade-targets>summary{padding:4px 2px;font-size:1rem;font-weight:700;cursor:pointer}
+@media(max-width:680px){
+  html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+}
