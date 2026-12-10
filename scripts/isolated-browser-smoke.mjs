@@ -63,7 +63,8 @@ try{
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
    // Use the same real routes on both viewport sizes; no production account or records.
-   const openMore=()=>page.locator('#otherToolsNav:visible, #mobileMoreTools:visible').click();
+   // Off Home the desktop sidebar folds away; touching the left edge slides it back.
+   const openMore=async()=>{await page.mouse.move(2,300);await page.locator('#otherToolsNav:visible, #mobileMoreTools:visible').click()};
    const more=page.locator('#mobileToolsMenu');
    await page.locator('.home-spotlight').waitFor({state:'visible'});
    await page.locator('[data-ln-where="home"]').waitFor({state:'visible'});
