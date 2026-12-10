@@ -13,3 +13,15 @@ test('each filtered view promotes its nearest event and preserves accessible cat
 test('dashboard agenda hides prayer/lunch without removing events from schedule data',()=>{
  const src=read('studio-redesign.js'),fragment=src.slice(src.indexOf(' function dayClasses('),src.indexOf(' function tickHomeAgenda(')),list=[{id:'l',date:'2026-11-05',title:'Prayer and Lunch',start:720,kind:'break'},{id:'c',date:'2026-11-05',title:'CVP P20',start:660,kind:'physiology'}],before=JSON.stringify(list),ctx={assessmentClock:()=>({date:'2026-11-05',minute:600}),add:()=>'2026-11-06',day:'2026-11-05',campusWeekEvents:()=>list,campusWeekStart:x=>x,DATA:{events:[]},esc:String,fmt:String,campusTime:String,campusEventTitle:e=>({title:e.title}),campusCategoryLabel:String,timetableState:()=>''};const html=vm.runInNewContext(fragment+';homeDaySchedule()',ctx);assert.ok(!html.includes('Prayer and Lunch'));assert.ok(html.includes('CVP P20'));assert.equal(JSON.stringify(list),before);
 });
+
+test('countdown cards retain saved custom IDs even alongside identical assessments',()=>{
+ const source=read('hub-upgrade.js');
+ const start=source.indexOf(' function allAssessments(');
+ const catalog=vm.runInNewContext(read('assessment-plan.js')+';AssessmentPlan');
+ const official={date:'2099-12-15',title:'REN TBL 2',course:'REN'};
+ const first={...official,id:'custom-one',hubCustom:true,type:'TBL',detail:'08:00–08:00'};
+ const second={...first,id:'custom-two'};
+ const ctx={HubDomain:api,AssessmentPlan:catalog,DATA:{events:[official,first,second],items:[]},window:{}};
+ const list=vm.runInNewContext(source.slice(start,source.indexOf('\n',start))+';allAssessments()',ctx);
+ assert.deepEqual(Array.from(list,event=>event.id).sort(),['REN:tbl:2:2099-12-15','custom-one','custom-two']);
+});

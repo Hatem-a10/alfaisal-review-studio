@@ -3,7 +3,8 @@ const read=f=>fs.readFileSync(f,'utf8');
 test('desktop and phone keep primary study navigation with nested tools',()=>{
  const source=read('public/studio-navigation.js');
  assert.match(source,/const mobileRoutes=\['dashboard','learning','practice','calendar'\]/);
- assert.match(source,/const desktopRoutes=\[\['learning','Learn','book'\],\['practice','Practice','practice'\],\['calendar','Schedule','calendar'\],\['countdowns','Countdowns','hourglass'\]\]/);
+ assert.match(source,/const desktopRoutes=\[\['learning','Learn','book'\],\['practice','Practice','practice'\],\['calendar','Schedule','calendar'\]\]/);
+ assert.match(source,/\{id:'countdowns',label:'Countdowns',icon:navGlyph\('hourglass'\)\}/);
  assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe'\]\)/);
  assert.match(source,/\['Resources',\[\{id:'library',label:'Library'/);
  assert.match(source,/\{id:'activity',label:'Statistics'/);
