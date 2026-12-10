@@ -115,10 +115,19 @@ try{
     assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),false);
     assert.ok((await mainBox()).left<2,'Unpinning returns the reserved space to the page');
    }
-   await page.locator('#progressRepair').click();
-   await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
-   await page.locator('#progressRepairPanel').getByRole('button',{name:'Close',exact:true}).click();
-   await page.locator('#content [data-progress-wrong]').click();
+   const stats=page.locator('#content .ss-workspace');
+   assert.equal(await stats.locator('#progressRepair,[data-progress-wrong]').count(),0,'Removed Statistics shortcuts stay absent');
+   assert.ok(await stats.evaluate(node=>['hidden','clip'].includes(getComputedStyle(document.documentElement).overflowY)&&node.getBoundingClientRect().bottom<=innerHeight+2),'Statistics fits the viewport without page scrolling');
+   if(await stats.locator('.ss-compact-tabs').isVisible()){
+    for(const [panel,selector] of [['performance','.ss-grid2'],['calendar','.ss-calendar'],['lectures','.ss-lectures'],['overview','.ss-tiles']]){
+     await stats.locator('[data-ss-panel="'+panel+'"]').click();
+     await stats.locator(selector).waitFor({state:'visible'});
+    }
+   }else{
+    for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await stats.locator(selector).waitFor({state:'visible'});
+   }
+   await page.evaluate(()=>go('practice'));
+   await page.locator('#content [data-practice-tile="wrong"] button').first().click();
    await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
    await page.locator('#content [data-practice-home]').click();
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});

@@ -11,7 +11,8 @@ import {dayCompletion} from './phase2-daily.mjs';
 const DAY=86400000;
 const PERIODS=[['7','7 days'],['30','30 days'],['90','90 days'],['all','All time']];
 const MEASURES=[['questions','Questions answered'],['completion','Required daily study'],['reviews','Review passes'],['minutes','Minutes studied']];
-let period='30',course=null,measure='questions',sort={key:'code',dir:1},picked=null;
+let period='30',course=null,measure='questions',sort={key:'code',dir:1},picked=null,activePanel='overview';
+const PANELS=[['overview','Overview'],['performance','Performance'],['calendar','Activity'],['lectures','Lectures']];
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const riyadh=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -216,12 +217,10 @@ export function statsView(){
  const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
- return '<div class="ss-root ss-workspace"><header class="ss-head"><div><h1>Statistics</h1></div>'
+ return '<div class="ss-root ss-workspace" data-active-panel="'+activePanel+'"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
   +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
-  +'<div class="studio-hub-strip ss-actions"><button type="button" id="progressRepair" aria-expanded="'+showRepair+'" aria-controls="progressRepairPanel">Topics to revisit</button>'
-  +((!Array.isArray(window.reviewManagedFlags?.hiddenPracticeTiles)||!window.reviewManagedFlags.hiddenPracticeTiles.includes('wrong')||window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))?'<button type="button" data-view="practice" data-progress-wrong>Wrong answers</button>':'')
-  +'</div>'
+  +'<div class="ss-compact-tabs" role="group" aria-label="Statistics sections">'+PANELS.map(([id,label])=>'<button type="button" data-ss-panel="'+id+'" aria-pressed="'+(activePanel===id)+'">'+label+'</button>').join('')+'</div>'
   +'<section class="ss-tiles">'
   +tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
   +tile('Accuracy',acc===null?'–':acc+'%',answered?plural(correct,'correct answer')+' of '+answered.toLocaleString('en-GB'):'No answers yet',prevAcc===null||acc===null?'':delta(acc,prevAcc,' pts',label))
@@ -271,7 +270,6 @@ export function homeCalendar(months){
 
 // ---- Events (installed once) ----
 let installed=false;
-let showRepair=false;
 export function install(){
  if(installed)return;installed=true;
  try{const saved=JSON.parse(localStorage.getItem('study-stats-view')||'null');if(saved){if(PERIODS.some(p=>p[0]===saved.period))period=saved.period;if(MEASURES.some(m=>m[0]===saved.measure))measure=saved.measure}}catch{}
@@ -281,15 +279,12 @@ export function install(){
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
-  if(b.matches('[data-repair]')&&b.closest('.ss-repair-dialog')){b.closest('dialog').close();return;}
-  if(b.id==='progressRepair'&&typeof studyRepairPanel==='function'){
-   let dialog=document.getElementById('progressRepairPanel');
-   if(!dialog){dialog=document.createElement('dialog');dialog.id='progressRepairPanel';dialog.className='ss-repair-dialog';dialog.setAttribute('aria-label','Topics to revisit');document.body.append(dialog);dialog.addEventListener('close',()=>{showRepair=false;document.getElementById('progressRepair')?.setAttribute('aria-expanded','false')})}
-   dialog.innerHTML='<form method="dialog"><button>Close</button></form>'+studyRepairPanel();
-   showRepair=true;b.setAttribute('aria-expanded','true');dialog.showModal();
+  if(b.dataset.ssPanel&&PANELS.some(([id])=>id===b.dataset.ssPanel)){
+   activePanel=b.dataset.ssPanel;const workspace=b.closest('.ss-workspace');if(!workspace)return;
+   workspace.dataset.activePanel=activePanel;workspace.querySelectorAll('[data-ss-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ssPanel===activePanel)));
   }else if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
-  else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;go('activity')}
+  else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;activePanel='calendar';go('activity')}
   else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
  });
  document.addEventListener('change',ev=>{
