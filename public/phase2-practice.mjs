@@ -55,13 +55,13 @@ const bookletPack=()=>{
  const source=rawBookletPack();
  return source?groupBookletRepeats(source,bookletCourse()):null;
 };
-const startNav={filter:'all',position:0};
+const startNav={filter:'unanswered',position:0};
 // Practice's Booklet viewer shares the booklet's saved filter preferences.
 const navKeyFor=course=>({REN:'renalNavigation',MOL:'molNavigation'})[course];
 const bookletSettingKeys=['filter','bookletIncludeMCQ','bookletIncludeSAQ','bookletIncludeOSPE','bookletRandom'];
 function bookletSettings(course){
  const d=read(),k=navKeyFor(course),s=k?{...startNav,...d[k]}:{...startNav,...d};
- return {filter:s.filter||'all',bookletIncludeMCQ:s.bookletIncludeMCQ!==false,bookletIncludeSAQ:s.bookletIncludeSAQ!==false,bookletIncludeOSPE:s.bookletIncludeOSPE!==false,bookletRandom:!!s.bookletRandom};
+ return {filter:s.filter||'unanswered',bookletIncludeMCQ:s.bookletIncludeMCQ!==false,bookletIncludeSAQ:s.bookletIncludeSAQ!==false,bookletIncludeOSPE:s.bookletIncludeOSPE!==false,bookletRandom:!!s.bookletRandom};
 }
 function saveBookletSettings(course,settings){
  const d=read(),k=navKeyFor(course),nav=k?{...startNav,...d[k]}:d;
@@ -83,7 +83,7 @@ function writeBooklet(d){
 }
 
 let pack=null,loading=null,cvpBookletFailed=false,selected='main',admin=null,installed=false,capabilityRequest=null;
-function read(){return storeOptions().phase2Practice||{booklet:{},mocks:[],filter:'all',position:0}}
+function read(){return storeOptions().phase2Practice||{booklet:{},mocks:[],filter:'unanswered',position:0}}
 function write(d,navigate=true){if(navigate)d.navigationAt=new Date().toISOString();const o=storeOptions();o.phase2Practice=d;if(JSON.stringify(o).length>6900000){toast('Account storage limit reached; remove a saved mock before adding more.');return false}try{saveOptions(o);return true}catch(e){toast('Could not save practice progress: '+e.message);return false}}
 function load(){
  if(loading)return loading;
@@ -437,13 +437,6 @@ export function install(){if(installed)return;installed=true;
  window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
- // The whole booklet for Practice's "All" (every question, linked to a lecture or not); null while it loads.
- window.reviewBookletAllQuestions=course=>{
-  const source=course==='CVP'?pack:activeBooklets[course];
-  if(!source){if(course==='CVP')load();else if(!bookletErrors[course])loadActiveBooklet(course);return null}
-  return groupBookletRepeats(source,course).questions.map(group=>{const q=withQuestionContext(group.bookletVersions?.[0]||group,source);
-   return {...q,bookletDisplayStem:bookletDisplayStem(q),preserveOptionOrder:true,explanation:q.explanation||q.sourceExplanation||q.printedAnswer||''}});
- };
  window.reviewBookletFilter=filter=>{
   if(filter==='all')return ()=>true;
   const {booklet={},bookletAnnotations}=read();

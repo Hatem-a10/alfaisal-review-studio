@@ -1,3 +1,5 @@
+import {bookletLessonPlacement} from './booklet-lesson-placement.mjs';
+import {groupBookletRepeats} from './booklet-repeats.mjs';
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,lessonBookletRows,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
@@ -5,6 +7,17 @@ import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pa
 import {PAST_TBL,pastTblIds} from './renal-tbl-past.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
+window.reviewBookletLessonPlacement=bookletLessonPlacement;
+window.reviewBookletAllQuestions=course=>{
+ const pack=packs.get(course);
+ if(!pack)return null;
+ return groupBookletRepeats(pack,course).questions.map(group=>{
+  const current=group.bookletVersions?.[0]||group;
+  const question=current.contextSourceId||current.contextQuestionIds?.length?withQuestionContext(current,pack):current;
+  return {...group,...sourcePracticeQuestion(question,question.lectureIds?.[0]||question.lectureId,question.kind||'Booklet'),lectureIds:question.lectureIds||[]};
+ });
+};
+
 // One lecture's questions, cut on the server (booklet-pack.mjs loadBookletSlice/loadInstructorSlice). A lecture's set
 // opens from its slice; once the whole bank has loaded (Booklet page, mocks, Review), the bank is used instead.
 const slices=new Map(),sliceQuestions=new Map();

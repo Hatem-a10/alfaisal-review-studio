@@ -133,7 +133,7 @@ try{
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
    const restoreBookletFixture=await page.evaluateHandle(()=>{
-    const keys=['reviewLoadLectureBooklets','reviewBookletAllQuestions','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
+    const keys=['reviewLoadLectureBooklets','reviewBookletLessonPlacement','reviewBookletAllQuestions','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
     const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
     const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)).id;
@@ -145,6 +145,7 @@ try{
     window.reviewLectureBookletQuestions=x=>x.id===lecture?(window.syntheticBookletMcqs||sample.slice(0,1)):[];
     window.reviewLessonPracticeQuestions=x=>x.id===lecture?sample.slice(1):[];
     window.reviewBookletAllQuestions=()=>sample;
+    window.reviewBookletLessonPlacement=()=>lecture;
     // Recover users whose earlier setup left all question types turned off.
     window.reviewBookletSettings=()=>({filter:'unanswered',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
     window.reviewSaveBookletSettings=()=>{};
@@ -153,6 +154,8 @@ try{
    const startBooklet=async()=>{
     await page.locator('#content [data-tp-subject]').first().check({force:true});
     await page.locator('#content [data-tp-next]').click();
+    assert.equal(await page.locator('[data-tp-bk=filter]').inputValue(),'unanswered');
+    assert.equal(await page.getByText('Other booklet questions',{exact:true}).count(),0);
     await page.locator('#content [data-tp-start]').click();
    };
    await page.locator('#content [data-practice-fresh="booklet"]').click();
