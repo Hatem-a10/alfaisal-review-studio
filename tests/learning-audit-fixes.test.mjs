@@ -346,7 +346,6 @@ test('extra lecture practice preserves core order and excludes optional variants
  let added=0,held=0;
  for(const row of report.lectures){
   const ids=row.questions.unassignedToInlineTopic;
-  if(!ids.length)continue;
   const topics=teaching.guides[row.id].sections;
   const bank=[...questions.values()].filter(q=>q.lectureIds?.includes(row.id)).map(q=>q.objectiveByLecture?.[row.id]?{...q,objectiveId:q.objectiveByLecture[row.id]}:q);
   const baseline=group(topics,bank,checks),practice=group(topics,bank,checks,true);
@@ -354,7 +353,7 @@ test('extra lecture practice preserves core order and excludes optional variants
   practice.forEach((items,i)=>{
    assert.deepEqual(items.slice(0,baseline[i].length),baseline[i]);
    for(const q of items.slice(baseline[i].length)){
-    assert.ok(ids.includes(q.id)&&!q.duplicateOf&&!seen.has(q.id),q.id);
+    assert.ok(!ids.includes(q.id)&&!q.duplicateOf&&!seen.has(q.id),q.id);
     assert.ok(q.lectureIds.includes(row.id),q.id);
     seen.add(q.id);
    }

@@ -7,7 +7,7 @@
 - Application and visual counts use existing metadata and clear image-dependent stems. Medium difficulty needs a tag. The renderer-mapped figure count includes the referenced galleries the course renderers add. It is a source-level estimate. Device rendering and private file reachability need authorized browser checks.
 - Slides and transcripts count mapped documents with a registered, local or external path. Extracted reading and unregistered entries remain in the JSON. Prior mock-pool coverage is a separate [audit](../phase2-practice-audit.md).
 - 79 lectures meet the existing five-distinct-core-stems rule. 0 have no remaining machine flags. Every lecture is pending editorial review. This audit changed no student-facing content.
-- 305 duplicate candidate placements and 554 unassigned question placements are recorded in the JSON. Cross-lecture placements are counted separately.
+- 0 duplicate candidate placements, 305 declared similar-version variants (intentional, shown only under Similar versions) and 54 unassigned question placements are recorded in the JSON. Cross-lecture placements are counted separately.
 
 ## Priority queue
 

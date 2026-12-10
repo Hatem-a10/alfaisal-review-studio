@@ -4,6 +4,10 @@ The [core lecture audit](lecture-coverage.md) measures mastery groups. This revi
 
 All 305 duplicate candidates have explicit variant metadata. Of 554 placements outside the core groups, 183 were variants and 317 primary questions now have a practice topic. The remaining 54 need source review. No question keys or historical IDs changed.
 
+The audit now reports the same split: 0 true duplicates, 305 declared similar-version variants (intentional) and 54 unassigned placements. Earlier it counted variants as duplicates and ignored the curated practice placements.
+
+Dec 2026 triage of the 54: none has a clear-cut topic. Each lecture below either has no section that covers the question (for example collagen or denaturation in MOL-10/11, essential amino acids in MOL-8) or the question looks like it belongs to a neighbouring lecture (CVP-P12/P13 drills and booklet items). They stay unplaced until the owner decides.
+
 ## Outstanding source checks
 
 Check the original deck and the question's source page before changing a lecture association. For CVP P12 through P14, compare the old venous return, reflex and local flow sequence with the current P11 through P13 objectives. Keep cross-lecture questions out of automatic topic assignments until confirmed.
