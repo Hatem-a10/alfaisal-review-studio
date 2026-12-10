@@ -14,6 +14,7 @@ await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates
 await import("./mobile-dock.js?v=1498");
 await import("./studio-navigation.js?v=1506");
 await import("./sidebar-resize.js?v=1");
+await import("./sidebar-autofold.js?v=1");
 await import("./doc-panel.js?v=7");
 await import("./learn-nest.js?v=22");
 await import("./question-flow.js?v=13");

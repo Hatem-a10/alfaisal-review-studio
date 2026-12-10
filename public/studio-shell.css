@@ -715,3 +715,13 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
  html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch input{width:56px;min-height:0;padding:6px;font-size:14px}
  html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch button{min-height:0;padding:8px 12px;font-size:13px}
 }
+
+/* Auto-fold: off Home on desktop the sidebar slides out of the way and overlays the page when peeked. */
+@media(min-width:761px){
+ body.sidebar-autofold>main{margin-left:0!important;width:100%!important}
+ body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;pointer-events:none;box-shadow:none}
+ body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;box-shadow:0 0 44px rgb(0 0 0/.35)}
+ body.sidebar-autofold>.sidebar-edge{display:none}
+ body.sidebar-autofold #timerBar{left:25px!important}
+}
+@media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important}}
