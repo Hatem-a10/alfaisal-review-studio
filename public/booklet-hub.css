@@ -150,9 +150,11 @@ html:root body.qf-on:not(.xp-exam-active) #stagingNotice{display:none}
 @media(max-width:899px){html:root body.qf-on:not(.xp-exam-active) main{padding-bottom:0!important}}
 /* Wide screens: a question with pictures puts them on the left and the choices on the right, so neither needs a scroll. */
 @media(min-width:1000px){
- html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
- html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback))>*{grid-column:1;min-width:0}
- html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback))>.answer-options{grid-column:2;grid-row:1/span 20;align-self:start}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>*{grid-column:1;min-width:0}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>.section-head{position:static;grid-column:2;grid-row:1;justify-self:end;margin:0 0 8px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>.answer-options{grid-column:2;grid-row:2/span 20;align-self:start}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>h3{grid-row:1/span 2;padding-right:0}
 }
 /* Two or more pictures in one question share the height instead of pushing the choices off screen. */
 html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image~.question-image) .question-image{max-height:calc(20vh*var(--qf-fit,1))!important}

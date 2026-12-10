@@ -1,0 +1,1 @@
+Fixed: Booklet questions with a list of values (like the GFR one) show each value on its own line with the OCR slips corrected (mmHg, πGC, πBS), long stems sit beside the choices on wide screens, and Report/Edit no longer overlap the first choice.
