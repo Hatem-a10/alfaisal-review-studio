@@ -7,30 +7,32 @@
  body.classList.add('sidebar-autofold-ready');
  const EDGE=6,LEAVE=24;
  const folded=()=>body.classList.contains('sidebar-autofold');
- const peek=on=>body.classList.toggle('sidebar-peek',on&&folded());
+ // Opened by hand (button or Ctrl/⌘+B) the sidebar stays until closed by hand; opened by hover it follows the pointer.
+ const peek=(on,pin)=>{body.classList.toggle('sidebar-peek',on&&folded());if(!on||!folded())pinned=false;else if(pin)pinned=true};
+ let pinned=false;
  // `view` is the app's current route; Home is 'dashboard'.
- function sync(){const away=desktop.matches&&view!=='dashboard'&&body.dataset.sidebarStage!=='collapsed';body.classList.toggle('sidebar-autofold',away);if(!away)peek(false)}
+ function sync(){const on=(()=>{try{return localStorage.getItem('review-sidebar-autofold')!=='off'}catch{return true}})(),away=on&&desktop.matches&&view!=='dashboard'&&body.dataset.sidebarStage!=='collapsed';body.classList.toggle('sidebar-autofold',away);if(!away)peek(false)}
  new MutationObserver(sync).observe(document.getElementById('content'),{childList:true});
  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-sidebar-stage']});
- addEventListener('hashchange',sync);desktop.addEventListener('change',sync);
+ addEventListener('hashchange',sync);addEventListener('sidebar-autofold-change',sync);desktop.addEventListener('change',sync);
  document.addEventListener('pointermove',e=>{
   if(!folded()||e.pointerType!=='mouse')return;
   const z=sidebar.currentCSSZoom||1;
   if(!body.classList.contains('sidebar-peek')){if(e.clientX/z<=EDGE)peek(true)}
-  else if(e.clientX/z>sidebar.getBoundingClientRect().right/z+LEAVE&&!sidebar.contains(document.activeElement))peek(false);
+  else if(!pinned&&e.clientX/z>sidebar.getBoundingClientRect().right/z+LEAVE&&!sidebar.contains(document.activeElement))peek(false);
  },{passive:true});
- sidebar.addEventListener('focusin',()=>peek(true));
- sidebar.addEventListener('click',e=>{if(e.target.closest('nav button,.brand'))peek(false)});
+ sidebar.addEventListener('focusin',()=>{if(!pinned)peek(true)});
+ sidebar.addEventListener('click',e=>{if(!pinned&&e.target.closest('nav button,.brand'))peek(false)});
  document.addEventListener('pointerdown',e=>{if(!sidebar.contains(e.target)&&!e.target.closest('#sidebarSwitch'))peek(false)},true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&body.classList.contains('sidebar-peek'))peek(false);
   else if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='b'&&folded()&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
-   e.preventDefault();e.stopImmediatePropagation();peek(!body.classList.contains('sidebar-peek'));
+   e.preventDefault();e.stopImmediatePropagation();peek(!body.classList.contains('sidebar-peek'),true);
   }
  },true);
  // The sidebar button opens or closes the overlay instead of changing the saved stage.
  document.getElementById('sidebarSwitch')?.addEventListener('click',e=>{
-  if(!folded())return;e.stopImmediatePropagation();peek(!body.classList.contains('sidebar-peek'));
+  if(!folded())return;e.stopImmediatePropagation();peek(!body.classList.contains('sidebar-peek'),true);
  },true);
  sync();
 })();

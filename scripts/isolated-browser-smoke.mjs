@@ -71,6 +71,17 @@ try{
    await openMore();
    await more.getByRole('button',{name:'Statistics',exact:true}).click();
    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor({state:'visible'});
+   if(viewport.width>760){
+    // Folded sidebar: the page fills the freed space; a hand-opened sidebar stays open until closed by hand.
+    const mainBox=()=>page.evaluate(()=>{const r=document.querySelector('main').getBoundingClientRect();return {left:r.left,width:r.width}});
+    await page.mouse.move(700,500);
+    const box=await mainBox();assert.ok(box.left<2&&box.width>=viewport.width-20,'Folded sidebar frees its space: '+JSON.stringify(box));
+    await page.locator('#sidebarSwitch').click();await page.mouse.move(900,500);await delay(300);
+    assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),true,'Sidebar opened by hand stays open when the pointer leaves.');
+    await page.locator('#sidebarSwitch').click();
+    await page.mouse.move(700,500);await delay(300);
+    assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),false);
+   }
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
    await page.locator('#content [data-progress-wrong]').click();

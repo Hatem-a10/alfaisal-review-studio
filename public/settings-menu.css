@@ -67,7 +67,7 @@ html:root body:not(.xp-exam-active) #siteAdmin .sm-pane>section>p:not(.muted){co
 
 /* Rows: a label on the left, its control on the right, hairlines between. */
 html:root body:not(.xp-exam-active) #siteAdmin :is(.reading-settings-grid,#studentGroupSettings .student-group-fields){display:flex;flex-direction:column;gap:0}
-html:root body:not(.xp-exam-active) #siteAdmin .sm-pane :is(.reading-settings-grid>label,#studentGroupSettings label,.sm-planning>label,.sm-pane>div>label:has(#dashboardContinueStudying),.sm-pane>section>label:has(#dashboardContinueStudying)){
+html:root body:not(.xp-exam-active) #siteAdmin .sm-pane :is(.reading-settings-grid>label,#studentGroupSettings label,.sm-planning>label,.sm-sidebar>label,.sm-pane>div>label:has(#dashboardContinueStudying),.sm-pane>section>label:has(#dashboardContinueStudying)){
  display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,300px);align-items:center;gap:12px;min-height:48px;margin:0;padding:6px 0;
  border-top:1px solid var(--rs-line);font-size:.92rem;font-weight:500;color:var(--rs-ink)
 }
