@@ -447,10 +447,11 @@ export function mount(host,{initialSlide}={}){
  let viewer=null,generation=0;
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
- host.innerHTML=`${initialSlide?'':'<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1></div>'}
- <div class="anatomy-layout microscope-layout">
+ // Standalone page = the 3D Lab look (owner, 2026-12-10): slide fills the page, controls float over it on glass.
+ host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';
+ host.innerHTML=`<div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
-   <div class="section-head"><h2 data-slide-title>Slide viewer</h2><div class="microscope-tools">
+   <div class="section-head"><div class="scope-title"><h1 class="scope-eyebrow">Microscope Lab</h1><h2 data-slide-title>Slide viewer</h2></div><div class="microscope-tools">
     <div role="group" aria-label="Labels" class="microscope-label-tools" hidden>
      <button type="button" data-labels aria-pressed="true">Labels</button>
      <button type="button" data-quiz aria-pressed="false">Quiz me</button>
@@ -461,7 +462,7 @@ export function mount(host,{initialSlide}={}){
      <button type="button" data-mag="home" disabled>Fit</button>
      <button type="button" data-mag="in" aria-label="Zoom in" disabled>+</button>
     </div>
-   </div></div>
+   </div>${initialSlide?'':'<span class="scope-toggles"><button type="button" data-scope-slides aria-controls="scopeLibrary" aria-expanded="false">Slides</button><button type="button" data-scope-side aria-expanded="true" hidden>Structures</button><button type="button" data-scope-full aria-pressed="false">Full screen</button></span>'}</div>
    <div class="microscope-stage" data-slide-stage aria-label="Slide image"></div>
    <p role="status" data-slide-status>Select a slide to begin.</p>
    <section class="microscope-structures" data-structures hidden aria-label="Labelled structures">
@@ -477,7 +478,7 @@ export function mount(host,{initialSlide}={}){
     </div>
    </section>
   </section>
-  <section class="panel microscope-library" ${initialSlide?'hidden':''}><h2>Slide library</h2>
+  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2>Slide library</h2>
    <div data-slide-library role="group" aria-label="Shared Renal slides"><p>Opening the slide library…</p></div>
    <label class="microscope-import">Open a local slide<input type="file" accept=".rslide,image/jpeg,image/png,image/webp"></label>
   </section>
@@ -490,11 +491,32 @@ export function mount(host,{initialSlide}={}){
  let insightMap=null;
  insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
  const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
+ if(!initialSlide){
+  const [slidesButton,sideButton,fullButton]=['slides','side','full'].map(key=>host.querySelector('[data-scope-'+key+']'));
+  const fold=(key,button,open)=>{host.dataset[key]=open?'open':'closed';button.setAttribute('aria-expanded',String(open))};
+  // Desktop: the lab fills the window below its top edge and bleeds into the page padding, like the 3D Lab.
+  const fit=()=>{
+   const main=host.closest('main'),pad=matchMedia('(min-width:1050px)').matches&&main?getComputedStyle(main):null;
+   host.style.marginInline=pad?`calc(10px - ${pad.paddingLeft}) calc(10px - ${pad.paddingRight})`:'';
+   const z=host.currentCSSZoom||1;
+   host.style.setProperty('--lab-h',Math.max(520,Math.floor((innerHeight-host.getBoundingClientRect().top-scrollY)/z-10))+'px');
+  };
+  fit();addEventListener('resize',fit,{signal:controller.signal});
+  try{if(localStorage.getItem('scope-side')==='closed')fold('side',sideButton,false)}catch{}
+  slidesButton.onclick=()=>fold('slides',slidesButton,host.dataset.slides!=='open');
+  sideButton.onclick=()=>{const open=host.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('scope-side',open?'open':'closed')}catch{}};
+  const full=on=>{host.classList.toggle('scope-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fit()};
+  fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
+  addEventListener('keydown',event=>{if(event.key==='Escape'&&host.classList.contains('scope-full'))full(false)},{signal:controller.signal});
+  controller.signal.addEventListener('abort',()=>document.body.classList.remove('lab3d-full-on'));
+  host.closeSlides=()=>fold('slides',slidesButton,false);
+  host.sideToggle=sideButton;
+ }
  let sharedSlides=new Map();
  let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
   pins=[];slideInfo=null;selected=null;pending=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
-  structures.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
+  structures.hidden=true;if(host.sideToggle)host.sideToggle.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
  // Staff see the label editor. It only builds JSON in this browser; nothing is saved to the server.
  fetch('/api/control-center/access',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null)
   .then(access=>{if(access?.role&&!controller.signal.aborted)editorButton.hidden=false}).catch(()=>{});
@@ -540,6 +562,7 @@ export function mount(host,{initialSlide}={}){
  function renderStructures(){
   const items=slideInfo.labels;
   structures.hidden=!items.length&&!editing;
+  if(host.sideToggle)host.sideToggle.hidden=structures.hidden;
   labelTools.hidden=!items.length&&editorButton.hidden;
   const reviewed=items.length&&items.every(label=>label.reviewed);
   labelNote.textContent=reviewed?'':'Draft labels, not yet checked by faculty. Compare with your lab guide.';
@@ -741,6 +764,7 @@ export function mount(host,{initialSlide}={}){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);
     if(!slide||isLabelScan(slide))return;
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
+    host.closeSlides?.();
     if(!event.auto&&matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
