@@ -38,7 +38,7 @@
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
- const previousGo=go;go=function(v){if(v==='lectures'){planTab='tracker';v='planner'}if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
+ const previousGo=go;go=function(v){if(v==='lectures'){openTrackerTab();v='planner'}if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
  window.mountOtherTools=function(){
   const current=window.reviewViewingArchive?.()?'archive':view;
   const visible=ids.has(view)&&view!=='library'&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
@@ -90,15 +90,15 @@
    }else result=before.apply(this,args);
   }
   window.mountOtherTools();return result};
+ function openTrackerTab(){planTab='tracker';if(filters.status==='weak')filters.status='all'}
  function restore(){
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
-  if(legacy==='lectures'){planTab='tracker';view='planner';history.replaceState(null,'','#other/planner');render();return}
+  if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
   const id=legacy==='studyhub'?'activity':['microscope','lab-selector'].includes(legacy)?legacy:otherRoute;
   if(!ids.has(id))return;
   if(id!=='lab-selector')selectOther(id);
-  if(id==='lectures'&&typeof filters==='object'&&filters?.status==='weak')filters.status='all';
   if(view!==id){view=id;render()}
  }
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
