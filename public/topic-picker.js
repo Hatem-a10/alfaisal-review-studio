@@ -74,8 +74,7 @@
  const selectOptions=(choices,selected)=>choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+label+'</option>').join('');
  const unique=questions=>{const seen=new Set();return questions.filter(q=>!seen.has(q.id)&&seen.add(q.id))};
  function matching(pool,settings){
-  const state=window.reviewBookletEntryState||(()=>'open'),marked=window.reviewBookletMarked||(()=>false);
-  const keep={all:()=>true,unanswered:q=>state(q)!=='done',wrong:q=>state(q)==='wrong',completed:q=>state(q)==='done',flagged:q=>marked(q,'flagged'),noted:q=>marked(q,'note')}[settings.filter]||(()=>true);
+  const keep=window.reviewBookletFilter?.(settings.filter)||(()=>true);
   return pool.filter(q=>settings[typeKey(q)]&&keep(q));
  }
  function launchBooklet(pool,lectures,title){
