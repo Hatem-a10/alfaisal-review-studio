@@ -1,5 +1,5 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, esc, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
-import {archiveViews,renalViews,workspaceRoute,isCvpStudyItem} from './course-workspace-core.mjs';
+import {archiveViews,renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
 import {courses,progressLectureCourses,validProgressDates} from './course-registry.mjs';
 import {renalTeachingPack} from './renal-lessons.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-lesson.mjs';
@@ -68,6 +68,9 @@ window.reviewArchivedStudyItem=item=>enabled()&&(isCvpStudyItem(item)||Array.isA
 const hasReviewDates=item=>item.course!=='REN'||dates(item).some(Boolean);
 window.reviewActiveStudyItems=()=>DATA.items.filter(item=>hasReviewDates(item)&&(!enabled()||item.course!=='CVP'));
 let context=null,renalLessonId='REN-A1',lastMOLLesson='MOL-1';
+const practiceCourse=createPracticeCoursePreference(localStorage);
+const preferredPracticeCourse=()=>practiceCourse.resolve(context,archiveEnabled());
+const defaultWorkspaceCourse=route=>route==='practice'||route==='booklet'?practiceCourse.resolve(null):'REN';
 function courseSelector(route){
  if(!enabled()||!context||!scopedViews.has(route))return '';
  if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
@@ -94,6 +97,7 @@ function archiveIndex(){
 function show(route){
  if(route?.view==='library'&&context?.course!==route.course){libraryTab='documents';documentId=null;sourceSearch='';sourceLecture='all';}
  context=route;
+ if(enabled())practiceCourse.remember(route);
  window.reviewCourseScope=route?.course==='CVP'||(route?.course==='MOL'&&route.view!=='learning')||(route?.course==='REN'&&scopedViews.has(route.view))?route.course:null;
  if(route?.view==='dashboard'&&route.course==='REN'){context=null;view='dashboard';return;}
  if(route?.course==='CVP'&&route.view==='index'){view='dashboard';return;}
@@ -126,6 +130,12 @@ function open(course,route){
  render();
 }
 window.reviewOpenCourse=(course,route)=>courses[course]&&open(courses[course].slug,route);
+// The explicit Practice home shortcut should open the hub, not resume a different course's exam.
+window.reviewOpenPracticeWorkspace=()=>{
+ if(!enabled())return false;
+ open(courses[preferredPracticeCourse()].slug,'practice');
+ return true;
+};
 const beforeTasks=tasks;
 tasks=function(items=DATA.items){return beforeTasks(items.filter(item=>hasReviewDates(item)&&(!enabled()||item.course!=='CVP')));};
 const previousWeek=campusWeekEvents;
@@ -143,6 +153,7 @@ go=function(next){
  if(next==='practice'&&((etExam&&!etExam.finishedAt&&!window.reviewArchivedStudyItem(etExam))||(originalRun&&!originalRun.finishedAt&&!window.reviewArchivedStudyItem(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId))))){
   show(null);return legacyGo(next);
  }
+ if(next==='practice')return open(courses[preferredPracticeCourse()].slug,next);
  if(next==='learning'&&view==='learning'&&context&&typeof lessonId==='string'&&lessonId.startsWith(context.course+'-'))return render();
  if(next!=='dashboard'&&renalViews.includes(next))return open('renal',next);
  show(null);
@@ -178,14 +189,14 @@ function restore(){
   route=null;view='dashboard';if(window.reviewManagedFlags?.archiveCvp===false)history.replaceState(null,'','#dashboard');
  }
  show(route);
- if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:'REN',view});
+ if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
 }
 render=function(...args){
  if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return legacyRender(...args);
  if(!enabled())show(null);
  syncMegaLectures();
  const content=document.getElementById('content');
- if(enabled()&&!context&&view!=='dashboard'&&renalViews.includes(view))show({course:'REN',view});
+ if(enabled()&&!context&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
  document.body.classList.toggle('cvp-archive-view',enabled()&&context?.course==='CVP');
  if(context?.view==='index'){
   applyTheme();
