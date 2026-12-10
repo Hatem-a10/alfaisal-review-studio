@@ -593,3 +593,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .studio-options summary {min-height:0;padding-block:5px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .studio-options:not([open]) {margin-top:2px}
 }
+
+/* The Next up card's pulsing red glow spills past the card; lift it above the heading and week panel so they don't paint over it. */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-next {position:relative;z-index:2}
