@@ -936,7 +936,7 @@ html:root body:not(.xp-exam-active) #content .ss-workspace{
 #content .ss-workspace .ss-tile strong{font-size:clamp(20px,2vw,28px)}
 #content .ss-workspace .ss-tile small,#content .ss-workspace .ss-tile>span{font-size:11px}
 #content .ss-workspace .ss-spark{display:none}
-#content .ss-workspace .ss-grid2{gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#content .ss-workspace .ss-grid2{gap:8px;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}
 #content .ss-workspace .ss-bars{gap:5px}
 #content .ss-workspace .ss-bar-row{grid-template-columns:minmax(80px,36%) minmax(0,1fr) 35px;gap:5px}
 #content .ss-workspace .ss-bar-name,#content .ss-workspace .ss-bar-row b{font-size:12px}
@@ -972,7 +972,7 @@ html:root body:not(.xp-exam-active) #content .ss-workspace{
 #content .ss-workspace .ss-table thead button{font-size:11px}
 #content .ss-workspace .ss-acc{display:none}
 #content .ss-workspace[data-active-panel] > :is(.ss-tiles,.ss-trend,.ss-grid2,.ss-calendar,.ss-lectures){display:none}
-#content .ss-workspace[data-active-panel=overview]{grid-template-rows:auto auto auto minmax(0,1fr)}
+html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel=overview]{grid-template-rows:auto auto auto minmax(0,1fr)}
 #content .ss-workspace[data-active-panel=overview] > .ss-tiles,#content .ss-workspace[data-active-panel=performance] > .ss-grid2{display:grid}
 #content .ss-workspace[data-active-panel=overview] > .ss-trend,#content .ss-workspace[data-active-panel=calendar] > .ss-calendar{display:block}
 #content .ss-workspace[data-active-panel=lectures] > .ss-lectures{display:flex}
@@ -983,7 +983,7 @@ html:root body:not(.xp-exam-active) #content .ss-workspace{
 @container stats-viewport (min-width:1000px) and (min-height:610px){
  html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel]{
   grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-  grid-template-rows:auto auto minmax(155px,.85fr) minmax(0,1.5fr);
+  grid-template-rows:auto auto minmax(200px,.85fr) minmax(0,1.5fr);
   grid-template-areas:"head head" "tiles tiles" "trend calendar" "charts lectures";
  }
  #content .ss-workspace .ss-head{grid-area:head}
