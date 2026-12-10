@@ -720,10 +720,12 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
 /* Auto-fold: off Home on desktop the sidebar slides out of the way and overlays the page when peeked. */
 @media(min-width:761px){
  html[data-ui=modern] body.sidebar-autofold:not(.sidebar-peek-pinned):not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
- body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;pointer-events:none;box-shadow:none}
- body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important}
+ body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;opacity:0;pointer-events:none;box-shadow:none}
+ body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;opacity:1}
+ body.sidebar-autofold>#mainSidebar{transition:transform .17s ease-out,opacity .15s ease-out}
+ body.sidebar-autofold:not(.sidebar-peek-pinned).sidebar-peek>#mainSidebar{animation:sidebar-appear .17s ease-out}
  body.sidebar-autofold.sidebar-peek:not(.sidebar-peek-pinned)>#mainSidebar{box-shadow:0 0 44px rgb(0 0 0/.35)}
- body.sidebar-autofold:not(.sidebar-peek-pinned)>.sidebar-edge{display:none}
+ body.sidebar-autofold:not(.sidebar-peek)>.sidebar-edge{display:none}
  body.sidebar-autofold:not(.sidebar-peek-pinned) #timerBar{left:25px!important}
  html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage]{
   --pinned-sidebar-width:var(--rs-sidebar-w,282px);
@@ -741,7 +743,9 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
  }
  html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)[data-sidebar-stage=compact]>#mainSidebar{width:72px;padding-inline:8px}
 }
-@media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important}}
+@keyframes sidebar-appear{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important;animation:none!important}}
+html[data-reading-motion=reduce] body.sidebar-autofold>#mainSidebar{transition:none!important;animation:none!important}
 
 /* The desktop toggle becomes a pin inside the open overlay. */
 html:root body .sidebar-switch .sidebar-pin-icon,
@@ -778,18 +782,35 @@ html:root body.tablet-navigation .ui-mobile-nav button svg{width:20px;height:20p
 html[data-boot=loading] .mobile-dock-shell{visibility:hidden}
 html:root body:is(.xp-exam-active,:has(#content [data-question-context="active-exam"])) .mobile-dock-shell{display:none!important}
 
+/* The lab chooser uses the viewport left after the header and touch dock. */
+html[data-ui=modern]:has(#labSelector){overflow:hidden}
+html[data-ui=modern] body:has(#labSelector){height:calc(100dvh / var(--studio-zoom,1));overflow:clip;padding-bottom:0}
+html:root[data-ui=modern] body:has(#labSelector)>main{
+ display:flex;flex-direction:column;height:calc(100dvh / var(--studio-zoom,1));min-height:0;overflow:clip;
+ padding-bottom:10px!important;
+}
+html[data-ui=modern] body:has(#labSelector)>main>header{flex:none}
+html[data-ui=modern] body:has(#labSelector) #content{display:flex;flex:1;min-height:0;width:100%}
+@media(max-width:760px){
+ html:root[data-ui=modern] body:has(#labSelector)>main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+html:root[data-ui=modern] body.tablet-navigation:has(#labSelector)>main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+@media(orientation:landscape) and (max-height:550px) and (any-pointer:coarse){
+ html:root[data-ui=modern] body:has(#labSelector)>main{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+
 /* Labs launch from the sidebar and the touch navigation's More menu. */
 html[data-ui=modern] #labSelector{
  display:flex;flex-direction:column;align-items:stretch;gap:clamp(14px,3vw,28px);
- min-height:calc(100svh - 112px);color:var(--rs-ink);
+ flex:1;min-width:0;min-height:0;color:var(--rs-ink);
 }
 #labSelector h1{margin:0;font-size:clamp(1.65rem,3vw,2.45rem)}
 #labSelector .lab-selector-grid{
- display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.5vw,30px);padding:4px;
+ display:grid;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(10px,2.5vw,30px);padding:4px;
 }
 html[data-ui=modern] #labSelector .lab-choice{
  --lab-color:#4ed4ef;--lab-backdrop:#15394a;
- position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:clamp(300px,58svh,720px);padding:0;overflow:hidden;text-align:left;
+ position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;
  border:1px solid var(--rs-line-strong);border-radius:14px;box-shadow:none;
  background:var(--rs-surface);color:var(--rs-ink);
  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease;
@@ -811,10 +832,6 @@ html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:#f296ce;--l
  background:linear-gradient(0deg,#090b11 0%,#090b11e8 14%,#090b1160 34%,transparent 65%);
 }
 html[data-ui=modern] #labSelector .lab-choice :is(strong,small,svg){color:#fff}
-@media(max-width:760px){
- html[data-ui=modern] #labSelector{min-height:calc(100svh - 165px)}
- html[data-ui=modern] #labSelector .lab-choice{min-height:clamp(275px,53svh,500px)}
-}
 @media(max-width:380px){#labSelector .lab-choice-copy svg{display:none}#labSelector .lab-choice-copy strong{grid-column:1/-1}}
 #labSelector .lab-choice-copy{
  display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;
@@ -854,8 +871,7 @@ html[data-ui=modern] #labSelector .lab-choice :is(strong,small,svg){color:#fff}
  html:root body:not(.xp-exam-active) .qf-paged{min-height:180px}
  html:root body:not(.xp-exam-active) .qf-keys{display:none}
  html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar:not([hidden]))){display:none}
- html[data-ui=modern] #labSelector{gap:8px;min-height:calc(100svh - 74px)}
- html[data-ui=modern] #labSelector .lab-choice{min-height:clamp(152px,52svh,320px)}
+ html[data-ui=modern] #labSelector{gap:8px}
  #labSelector .lab-choice-copy{padding:12px}
  #labSelector .lab-choice-copy strong{font-size:clamp(1.05rem,3vw,1.7rem)}
 }

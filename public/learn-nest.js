@@ -42,7 +42,23 @@
   model:svg('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>'),
   slide:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')
  };
- function openVisual(trigger,target){
+ // Extra models cover the same landmarks, vessels or urinary structures as the lecture.
+ const relatedLessonModels={
+  'REN-A1':['renal-lumbar-spine'],'REN-A2':['renal-lumbar-spine'],
+  'REN-A3':['renal-urinary','renal-vessels'],'REN-A4':['renal-urinary','renal-vessels'],
+  'REN-A7':['renal-lower-tract'],'REN-A11':['renal-urinary'],
+  'REN-A12':['renal-relations'],'REN-A13':['renal-iliac-bed'],
+ };
+ function modelChoices(lecture){
+  const parts=lecture.parts||[lecture],targets=parts.map(part=>lessonVisual(part.id)).filter(target=>target?.kind==='model');
+  const choices=new Map(targets.map(target=>[target.id,target]));
+  for(const part of parts){
+   if(lessonVisual(part.id)?.kind!=='model')continue;
+   for(const id of relatedLessonModels[part.id]||[])if(!choices.has(id))choices.set(id,{kind:'model',id});
+  }
+  return [...choices.values()];
+ }
+ function openVisual(trigger,target,choices=[]){
   if(document.getElementById('lessonVisualViewer')||document.querySelector('dialog[open]'))return;
   const dialog=document.createElement('dialog'),top=scrollY,left=scrollX;
   dialog.id='lessonVisualViewer';
@@ -62,10 +78,28 @@
   dialog.addEventListener('close',returnToLesson,{once:true});
   document.body.append(dialog);
   dialog.showModal();
-  import('./lesson-visual-viewer.mjs').then(module=>{
-   if(dialog.open)module.openLessonVisual(dialog,target);
-  }).catch(()=>{
-   if(dialog.open)dialog.querySelector('[role=status]').textContent='The visual could not load. Close this view to retry.';
+  const host=dialog.querySelector('[data-lesson-visual-host]');
+  function load(selected){
+   dialog.classList.remove('lesson-model-picker');
+   host.innerHTML='<p role="status">Opening visual…</p>';
+   dialog.querySelector('.lesson-visual-bar button').focus({preventScroll:true});
+   import('./lesson-visual-viewer.mjs').then(module=>{
+    if(dialog.open)module.openLessonVisual(dialog,selected);
+   }).catch(()=>{
+    if(dialog.open)host.querySelector('[role=status]').textContent='The visual could not load. Close this view to retry.';
+   });
+  }
+  if(!choices.length){load(target);return}
+  dialog.classList.add('lesson-model-picker');
+  host.innerHTML='<h2>Choose a 3D model</h2><div class="lesson-model-options">'+choices.map(({id})=>{
+   const model=AnatomyAtlas.models[id];
+   return '<button type="button" data-lesson-model="'+esc(id)+'"><img alt="" src="/anatomy-models/'+esc(id)+'.webp"><span>'+esc(model?.[0]||id)+'</span></button>';
+  }).join('')+'</div>';
+  host.addEventListener('click',function choose(e){
+   const id=e.target.closest('[data-lesson-model]')?.dataset.lessonModel,selected=choices.find(option=>option.id===id);
+   if(!selected)return;
+   host.removeEventListener('click',choose);
+   load(selected);
   });
  }
 
@@ -456,15 +490,17 @@
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  const visualCards=(x.parts||[x]).map(part=>{
+  const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
+  const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
+  const visualCards=[...(model?[model]:[]),...visuals.filter(part=>lessonVisual(part.id).kind==='slide')].map(part=>{
    const target=lessonVisual(part.id);
-   return target?card({
+   return card({
     attrs:'data-lesson-visual="'+esc(part.id)+'" aria-haspopup="dialog"',
     hue:m.hue,
     icon:visualIcons[target.kind],
     title:target.kind==='model'?'3D Anatomy Lab':'Microscope Lab',
-    sub:(x.parts?part.code+' · ':'')+target.label
-   }):'';
+    sub:target.kind==='model'?'Choose a model for this lesson':target.label
+   });
   }).join('');
   return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
@@ -832,7 +868,7 @@
    const current=view==='learning'&&mode==='lecture'?itemById(lecture):null;
    const part=(current?.parts||(current?[current]:[])).find(item=>item.id===b.dataset.lessonVisual);
    const target=part&&lessonVisual(part.id);
-   if(target)openVisual(b,target);
+   if(target)openVisual(b,target,target.kind==='model'?modelChoices(current):[]);
    return;
   }
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};
@@ -923,7 +959,7 @@
   }
   // Coverage is for the shared curriculum. Personal uploads do not fill its gaps.
   await loadBatch19Transcripts({retry:true});
-  if(batch19TranscriptState!=='ready')throw Error('Recording transcript index could not load. Try again.');
+  if(canViewRawTranscripts()&&batch19TranscriptState!=='ready')throw Error('Recording transcript index could not load. Try again.');
   const snapshot=libraryLookup(courseId,{includeUploads:false}),documents=libraryDocuments(snapshot);
   return [...DATA.items.filter(item=>item.course===courseId),...placeholders(courseId)].map(item=>{
    const lesson=lessonById(item.id);

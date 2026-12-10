@@ -8,6 +8,7 @@ import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
+import {rawCourseTranscriptPath} from '../public/phase3-cache-policy.mjs';
 import {assetFor,serveAsset,integrityAssets,dataKey} from '../lib/site-assets';
 import {createSliceService,questionSliceEtag} from '../lib/question-slices.mjs';
 // Lets Admin → Storage compare the served course files with what R2 actually holds.
@@ -92,6 +93,8 @@ const stagingWorker = {
   return finish(await (async()=>{
 
   const request=auth.request;let path;try{path=decodeURIComponent(new URL(request.url).pathname).slice(1)}catch{return new Response('Invalid path',{status:400})}
+  const rawTranscript=rawCourseTranscriptPath('/'+path);
+  if(rawTranscript&&!managed)return adminResponse({error:'Administrator access required.'},403);
   let observe: ((response:Response)=>void)|undefined;
   let legacyAudit: ReturnType<typeof auditWriter>|undefined;
   // Client error reports are bounded, allowlisted and contain no arbitrary strings or URLs.
@@ -117,6 +120,17 @@ const stagingWorker = {
       ctx.waitUntil(env.DB.prepare('UPDATE review_accounts SET last_seen_at=? WHERE id=? AND last_seen_at<?').bind(new Date().toISOString(),auth.user.id,new Date(Date.now()-3600000).toISOString()).run().catch(()=>{}));
      }
     }catch{return adminResponse({error:'Account database unavailable.'},503);}
+   }
+   if(rawTranscript){
+    if(!auth.user)return adminResponse({error:'Sign in required.'},401);
+    let role;
+    try{role=await adminRole(env.DB,auth.user,row,owner)}catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
+    if(role!=='owner'&&role!=='admin')return adminResponse({error:'Administrator access required.'},403);
+    if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
+    const assetPath=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'');
+    const response=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),assetPath,request.method==='HEAD');
+    const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');
+    return new Response(response.body,{status:response.status,headers});
    }
    if(path==='auth/session'||path==='staging/session')return adminResponse({authenticated:!!auth.user});
    const canonical=path.replace(/\/+$/,'');
