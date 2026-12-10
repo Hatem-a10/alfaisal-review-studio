@@ -158,7 +158,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.sch
 
 /* Week grid */
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-scroll {
-  overflow:auto;
+  overflow-x:auto;
+  overflow-y:hidden;
   padding:0;
   margin:0;
   border:0;
@@ -582,7 +583,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dow {flex-basis:auto}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-date {min-width:1.7rem;height:1.7rem;margin:0;font-size:1.05rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-day.wk-today .wk-date {font-size:.95rem}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk {padding-bottom:4px}
+  /* room for the half-height last hour label, so the grid never needs its own vertical scrollbar */
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk {padding-bottom:10px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {padding:4px 8px 4px 13px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-title {font-size:.74rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev-doc,.wk-ev-time) {font-size:.64rem}
@@ -593,3 +595,6 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .studio-options summary {min-height:0;padding-block:5px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .studio-options:not([open]) {margin-top:2px}
 }
+
+/* The Next up card's pulsing red glow spills past the card; lift it above the heading and week panel so they don't paint over it. */
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-next {position:relative;z-index:2}
