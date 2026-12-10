@@ -38,6 +38,19 @@ function scopeItems(){
 function courseList(){return window.reviewLearnCourses?.()||[...new Set((DATA.items||[]).map(x=>x.course).filter(Boolean))]}
 const subjectOf=x=>window.reviewSubjectOf?.(x)||String(x.group||'Lectures');
 
+// Booklet answers and mock attempts of the selected course only (questions are matched by lecture ids, else their own id).
+function scopedPractice(practice){
+ if(!course||!practice)return practice;
+ const mine=q=>(q?.lectureIds?.length?q.lectureIds:[q?.id]).some(id=>String(id||'').toUpperCase().startsWith(course+'-'));
+ const cut=a=>{
+  const keep=(a?.questions||[]).map((q,i)=>mine(q)?i:-1).filter(i=>i>=0);
+  return {...a,questions:keep.map(i=>a.questions[i]),answers:keep.map(i=>a.answers?.[i]),xp:{...a.xp,answeredAt:keep.map(i=>a.xp?.answeredAt?.[i])}};
+ };
+ return {...practice,
+  booklet:Object.fromEntries(Object.entries(practice.booklet||{}).filter(([id])=>String(id).toUpperCase().startsWith(course))),
+  mocks:(practice.mocks||[]).filter(Boolean).map(m=>Array.isArray(m.attempts)?{...m,attempts:m.attempts.map(cut)}:{...m,snapshot:cut(m.snapshot)})};
+}
+
 // ---- Gather ----
 export function gather(){
  resolveCourse();
@@ -46,7 +59,7 @@ export function gather(){
  const inP=d=>d&&d<=date&&(!start||d>=start),inPrev=d=>prevStart&&d&&d>=prevStart&&d<start;
  // Day totals: questions per day exactly as the old activity page counted them (unique questions), reviews and minutes.
  const scoped=Object.fromEntries(Object.entries(state||{}).filter(([id])=>ids.has(id)));
- const days=HubDomain.activity(scoped),questions=questionHistory(scoped,course?{}:options.phase2Practice);
+ const days=HubDomain.activity(scoped),questions=questionHistory(scoped,scopedPractice(options.phase2Practice));
  for(const[d,q]of Object.entries(questions)){days[d]??={reviews:0,practice:0,minutes:0};days[d].practice=q}
  // Per lecture: answers (attempts, plus aggregate quiz results not already counted), passes, minutes, last studied.
  const lectures=items.map(x=>{
@@ -248,7 +261,7 @@ function homeDays(){
  resolveCourse();
  const options=storeOptions(),ids=new Set(scopeItems().map(x=>x.id));
  const scoped=Object.fromEntries(Object.entries(state||{}).filter(([id])=>ids.has(id)));
- const days=HubDomain.activity(scoped),questions=questionHistory(scoped,course?{}:options.phase2Practice);
+ const days=HubDomain.activity(scoped),questions=questionHistory(scoped,scopedPractice(options.phase2Practice));
  for(const[d,q]of Object.entries(questions)){days[d]??={reviews:0,practice:0,minutes:0};days[d].practice=q}
  return {options,date:today(),days};
 }

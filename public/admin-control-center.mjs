@@ -694,7 +694,7 @@ export async function openAdminCenter(){
    catch(error){status.textContent=error.message;}
    finally{event.submitter.disabled=false;}
   });
-  panel.append(cards([['Environment',data.environment],['Deployed version',info.displayVersion],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
+  panel.append(cards([['Environment',data.environment],['Deployed version',[info.displayVersion,info.sourceCommit?.slice(0,7)].filter(Boolean).join(' · ')],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
    node('h4','Recent source revisions'),table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.'));
  }
  async function storage(version){

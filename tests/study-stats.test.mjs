@@ -89,3 +89,13 @@ test('the calendar draws each month as its own block and shows a streak from 3 d
  assert.equal(streakOf(days,'2026-12-06'),0);
  assert.equal(streakOf({...days,'2026-12-02':{practice:0}},'2026-12-04'),2);
 });
+
+test('with a course selected, its Booklet and mock answers still reach the calendar',()=>{
+ const saved=options,mock=(id,lec)=>({snapshot:{finishedAt:at('2026-12-03'),questions:[{id:'x1',lectureIds:['MOL-1']},{id,lectureIds:[lec]}],answers:[0,1]}});
+ options={...saved,phase2Practice:{...saved.phase2Practice,mocks:[mock('r1','REN-A1')]}};
+ try{
+  const days=m.gather().days;
+  assert.equal(days['2026-12-04'].practice,2);// REN attempt + REN booklet answer, not MOL's
+  assert.equal(days['2026-12-03'].practice,2);// the REN question of the mock, plus the 12-03 REN attempt
+ }finally{options=saved}
+});
