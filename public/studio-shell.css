@@ -909,26 +909,29 @@ html:root body:not(.xp-exam-active) #content .ss-workspace{
  grid-template-rows:auto auto auto minmax(0,1.2fr) minmax(0,2.65fr) minmax(0,1.75fr) minmax(0,.8fr);
 }
 body:not(.xp-exam-active) .ss-workspace :is(.ss-head,.ss-actions){position:static;margin:0}
-body:not(.xp-exam-active) .ss-workspace .ss-actions{padding:0}
+html:root #content .ss-workspace .ss-actions{margin:0;padding:0}
 body:not(.xp-exam-active) .ss-workspace :is(.ss-card,.ss-tile){
  padding:clamp(5px,1dvh,13px) clamp(7px,1vw,16px);border-radius:12px;
 }
 body:not(.xp-exam-active) .ss-workspace .ss-card{min-height:0;overflow:auto;overscroll-behavior:contain}
 body:not(.xp-exam-active) .ss-workspace :is(.ss-tiles,.ss-grid2){gap:clamp(4px,1dvh,12px)}
 body:not(.xp-exam-active) .ss-workspace .ss-grid2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
-body:not(.xp-exam-active) .ss-workspace .ss-card-head{gap:6px;margin-bottom:5px}
+body:not(.xp-exam-active) .ss-workspace .ss-card-head{gap:6px;margin-bottom:4px}
+body:not(.xp-exam-active) .ss-workspace .ss-tile{line-height:1.25;gap:2px}
 body:not(.xp-exam-active) .ss-workspace :is(.ss-trend,.ss-grid2>.ss-card:last-child,.ss-lectures){display:flex;flex-direction:column}
 body:not(.xp-exam-active) .ss-workspace .ss-cols{flex:1;min-height:32px;grid-template-rows:minmax(0,1fr) 20px}
 body:not(.xp-exam-active) .ss-workspace .ss-yaxis{margin:0}
 body:not(.xp-exam-active) .ss-workspace .ss-donut{width:min(11dvh,115px);height:auto}
-body:not(.xp-exam-active) .ss-workspace .ss-big{font-size:clamp(15px,2.6dvh,30px);margin:0 0 4px}
+body:not(.xp-exam-active) .ss-workspace .ss-big{font-size:clamp(15px,2.4dvh,28px);margin:0 0 3px}
+body:not(.xp-exam-active) .ss-workspace .ss-big small{font-size:11px;line-height:1.12}
+body:not(.xp-exam-active) .ss-workspace .ss-legend li{line-height:1.15}
 body:not(.xp-exam-active) .ss-workspace :is(.ss-legend,.ss-bars){gap:3px 10px}
 body:not(.xp-exam-active) .ss-workspace .ss-legend:not(.ss-legend-col){margin-top:4px}
 body:not(.xp-exam-active) .ss-workspace .ss-legend{font-size:11px}
 body:not(.xp-exam-active) .ss-workspace .ss-seg{height:16px}
 body:not(.xp-exam-active) .ss-workspace .ss-calendar{container-type:size}
 body:not(.xp-exam-active) .ss-workspace .ss-heat-row{
- --cell:clamp(4px,calc((100cqh - 63px)/7),15px);
+ --cell:clamp(4px,calc((100cqh - 75px)/7),15px);
  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;
 }
 body:not(.xp-exam-active) .ss-workspace .ss-cal-head .ss-best{margin-left:auto}
@@ -945,6 +948,11 @@ body:not(.xp-exam-active) .ss-workspace .ss-table :is(th,td){padding:3px 6px}
  body:not(.xp-exam-active) .ss-workspace .ss-tile{gap:2px}
  body:not(.xp-exam-active) .ss-workspace .ss-tile>span{display:none}
  body:not(.xp-exam-active) .ss-workspace .ss-legend-col{gap:2px}
+ body:not(.xp-exam-active) .ss-workspace .ss-legend li{gap:3px}
+ body:not(.xp-exam-active) .ss-workspace .ss-legend i{width:7px;height:7px}
+ body:not(.xp-exam-active) .ss-workspace .ss-seg{height:12px}
+ body:not(.xp-exam-active) .ss-workspace .ss-seg span{font-size:9px}
+ body:not(.xp-exam-active) .ss-workspace .ss-big small{font-size:10px}
  body:not(.xp-exam-active) .ss-workspace .ss-tile :is(small,span){font-size:10px!important}
  body:not(.xp-exam-active) .ss-workspace .ss-tile strong{font-size:18px}
  body:not(.xp-exam-active) .ss-workspace .ss-card-head h2{font-size:13px}
