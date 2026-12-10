@@ -702,5 +702,113 @@
     "path": "materials/ren123/gfr-renal-blood-flow-transcription.pdf",
     "size": 694281,
     "sha": "f553f3512f1fb5f3fdff4eb32f92be8e60e117cbe0e3d06379346ca788fcdad2"
+  },
+  {
+    "id": "ureters-urinary-bladder-transcription-pdf",
+    "title": "Ureters and urinary bladder",
+    "kind": "transcript",
+    "sessions": [
+      "A7"
+    ],
+    "path": "materials/ren123/ureters-urinary-bladder-transcription.pdf",
+    "units": 30,
+    "size": 2481434,
+    "sha": "70028aa11e97acf8739afe0a160675f203fbee8d4b4ca7dfa30c1920d8ee557d"
+  },
+  {
+    "id": "renal-development-1-transcription-pdf",
+    "title": "Development of the renal system I",
+    "kind": "transcript",
+    "sessions": [
+      "A8"
+    ],
+    "path": "materials/ren123/renal-development-1-transcription.pdf",
+    "units": 27,
+    "size": 2737679,
+    "sha": "2f83af131a816b5434a2d43366d1e9ec014fb23112d93caf929c3eeb14ecf65a"
+  },
+  {
+    "id": "lower-urinary-tract-histology-transcription-pdf",
+    "title": "Lower urinary tract histology",
+    "kind": "transcript",
+    "sessions": [
+      "A9"
+    ],
+    "path": "materials/ren123/lower-urinary-tract-histology-transcription.pdf",
+    "units": 45,
+    "size": 2753331,
+    "sha": "0feaeadcd1a5004a95a6fe16cf9431a560a964ae79b3bc6f4ad3e8dbd0287844"
+  },
+  {
+    "id": "renal-development-2-transcription-pdf",
+    "title": "Development of the renal system II",
+    "kind": "transcript",
+    "sessions": [
+      "A10"
+    ],
+    "path": "materials/ren123/renal-development-2-transcription.pdf",
+    "units": 35,
+    "size": 2738309,
+    "sha": "ce7e9cfb30cf8037a6be9387aa65d3c91a2529e56be1c5fa526ba89aeef17894"
+  },
+  {
+    "id": "prostate-urethra-transcription-pdf",
+    "title": "Prostate and urethra",
+    "kind": "transcript",
+    "sessions": [
+      "A11"
+    ],
+    "path": "materials/ren123/prostate-urethra-transcription.pdf",
+    "units": 26,
+    "size": 986933,
+    "sha": "75f9bd550c69165a0a58ac3c23796b86bdf9eddb85d874c9c6d01c585eacd2a0"
+  },
+  {
+    "id": "urinary-clinical-embryology-transcription-pdf",
+    "title": "Clinical embryology of the urinary system",
+    "kind": "transcript",
+    "sessions": [
+      "A14"
+    ],
+    "path": "materials/ren123/urinary-clinical-embryology-transcription.pdf",
+    "units": 64,
+    "size": 12679700,
+    "sha": "9100daca551c45db55ee29c118cacaf7c449934550723261578cb6f5dbbab427"
+  },
+  {
+    "id": "tubular-functions-1-transcription-pdf",
+    "title": "Tubular functions I",
+    "kind": "transcript",
+    "sessions": [
+      "P5"
+    ],
+    "path": "materials/ren123/tubular-functions-1-transcription.pdf",
+    "units": 39,
+    "size": 1121576,
+    "sha": "6f2b85850e42c566cdfaafe2b04ca47e6cf52736f03ed42c02a76488b1f9dbf3"
+  },
+  {
+    "id": "tubular-functions-2-transcription-pdf",
+    "title": "Tubular functions II",
+    "kind": "transcript",
+    "sessions": [
+      "P6"
+    ],
+    "path": "materials/ren123/tubular-functions-2-transcription.pdf",
+    "units": 37,
+    "size": 3789977,
+    "sha": "44da70175c2348ac8a24a53fc2cd9e7818f18b35bee1e115052f68a63f2cc5a0"
+  },
+  {
+    "id": "urine-concentration-1-transcription-pdf",
+    "title": "Urine concentration and dilution I",
+    "kind": "transcript",
+    "sessions": [
+      "P7"
+    ],
+    "path": "materials/ren123/urine-concentration-1-transcription.pdf",
+    "units": 17,
+    "size": 604377,
+    "sha": "645805ff4b81ddd024d042d7bf6a41a72dd37dfa955293b8c1da13a5dbcd5347"
   }
 ]

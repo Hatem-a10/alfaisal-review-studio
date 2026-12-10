@@ -39,7 +39,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  const {renalLessons,renalTeachingPack}=await import('../public/renal-lessons.mjs');
  const resources=JSON.parse(read('public/renal-materials.json'));
  assert.equal(resources.filter(row=>row.kind!=='transcript').length,48);
- assert.equal(resources.filter(row=>row.kind==='transcript').length,10);
+ assert.equal(resources.filter(row=>row.kind==='transcript').length,19);
  assert.equal(new Set(resources.map(resource=>resource.sha)).size,resources.length);
  const figures=new Set(JSON.parse(read('lib/renal-lesson-figures.json')).map(figure=>'/api/site-assets/'+figure.path));
  for(const source of resources){
