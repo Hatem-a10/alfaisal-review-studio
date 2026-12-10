@@ -86,13 +86,20 @@ try{
      return toggle.left>=panel.left&&toggle.right<=panel.right&&toggle.top>=panel.top&&toggle.top<panel.top+44;
     });
     assert.ok(await pin.locator('.sidebar-pin-icon').isVisible());
+    assert.ok((await mainBox()).left<2,'Hover previews the sidebar above the page');
     await pin.click();
+    await page.waitForFunction(()=>{
+     const panel=document.querySelector('#mainSidebar').getBoundingClientRect();
+     const main=document.querySelector('main').getBoundingClientRect();
+     return Math.abs(main.left-panel.right)<2&&Math.abs(main.right-innerWidth)<3;
+    });
     await page.mouse.click(900,25);
     assert.equal(await page.getByRole('button',{name:'Unpin sidebar'}).getAttribute('aria-pressed'),'true');
     assert.ok(await sidebar.isVisible());
     await page.getByRole('button',{name:'Unpin sidebar'}).click();
     await page.mouse.move(700,500);await delay(300);
     assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),false);
+    assert.ok((await mainBox()).left<2,'Unpinning returns the reserved space to the page');
    }
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});

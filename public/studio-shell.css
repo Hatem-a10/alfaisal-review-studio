@@ -719,11 +719,27 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
 
 /* Auto-fold: off Home on desktop the sidebar slides out of the way and overlays the page when peeked. */
 @media(min-width:761px){
- html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
+ html[data-ui=modern] body.sidebar-autofold:not(.sidebar-peek-pinned):not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
  body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;pointer-events:none;box-shadow:none}
- body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;box-shadow:0 0 44px rgb(0 0 0/.35)}
- body.sidebar-autofold>.sidebar-edge{display:none}
- body.sidebar-autofold #timerBar{left:25px!important}
+ body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important}
+ body.sidebar-autofold.sidebar-peek:not(.sidebar-peek-pinned)>#mainSidebar{box-shadow:0 0 44px rgb(0 0 0/.35)}
+ body.sidebar-autofold:not(.sidebar-peek-pinned)>.sidebar-edge{display:none}
+ body.sidebar-autofold:not(.sidebar-peek-pinned) #timerBar{left:25px!important}
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage]{
+  --pinned-sidebar-width:var(--rs-sidebar-w,282px);
+ }
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage=compact]{--pinned-sidebar-width:72px}
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage]>main{
+  margin-left:var(--pinned-sidebar-width)!important;width:calc(100% - var(--pinned-sidebar-width))!important;
+ }
+ body.sidebar-peek-pinned:not(.xp-exam-active) #timerBar{left:calc(var(--pinned-sidebar-width) + 25px)!important}
+}
+@media(min-width:761px) and (max-width:850px){
+ html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)>#mainSidebar{
+  position:fixed;inset:0 auto 0 0;height:100dvh;overflow-y:auto;
+  border-right:1px solid var(--rs-line,var(--line));border-bottom:0;
+ }
+ html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)[data-sidebar-stage=compact]>#mainSidebar{width:72px;padding-inline:8px}
 }
 @media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important}}
 
@@ -785,6 +801,8 @@ html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:#f296ce;--l
  filter:grayscale(1);opacity:.64;transition:filter .22s ease,opacity .22s ease;
 }
 #labSelector .lab-choice-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
+#labSelector .lab-choice-anatomy .lab-choice-preview{background:linear-gradient(#dfdcd8 42%,#c7c2bc 65%,#3a332e 100%)}
+#labSelector .lab-choice-anatomy img{object-fit:contain;object-position:center 42%;height:86%}
 #labSelector .lab-choice-microscope img{object-position:53% 50%}
 #labSelector .lab-photo-credits{align-self:flex-end;font-size:.8rem;color:var(--rs-muted)}
 #labSelector .lab-photo-credits summary{cursor:pointer}

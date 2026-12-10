@@ -184,8 +184,19 @@
   if(ex)fit(ex);
  }
  addEventListener('resize',fitVisibleRuns);
- const dockShell=document.querySelector('.mobile-dock-shell');
- if(dockShell&&typeof ResizeObserver!=='undefined')new ResizeObserver(fitVisibleRuns).observe(dockShell);
+ const dockShell=document.querySelector('.mobile-dock-shell'),main=document.querySelector('body>main');
+ if(typeof ResizeObserver!=='undefined'){
+  let mainWidth;
+  const observer=new ResizeObserver(entries=>{
+   // Pinning the sidebar changes the available width without a window resize.
+   const changed=entries.some((entry)=>entry.target!==main||entry.contentRect.width!==mainWidth);
+   const mainEntry=entries.find(entry=>entry.target===main);
+   if(mainEntry)mainWidth=mainEntry.contentRect.width;
+   if(changed)requestAnimationFrame(fitVisibleRuns);
+  });
+  if(dockShell)observer.observe(dockShell);
+  if(main)observer.observe(main);
+ }
  function show(b,root,list,n,scroll){
   n=Math.max(0,Math.min(b.questions.length-1,n));b.qfAt=n;
   list.forEach((el,i)=>el.classList.toggle('qf-current',b.bookletRun||i===n));
