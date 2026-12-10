@@ -47,6 +47,7 @@ window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
 window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
 const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
 const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();
+ if(view==='practice'&&etPracticeTab==='mock')etUseAvailableMockScope();
  if(view==='practice'&&etPracticeTab==='mock'&&etMockScope==='CVP'&&!mockBanksLoaded&&!mockBanksFailed){
   window.reviewPreparingMockSources=true;
   mockBanksPending??=Promise.all([

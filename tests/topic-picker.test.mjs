@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {withoutBookletOverlap} from '../public/extra-question-sources.mjs';
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
 const q=(id,lectureIds)=>({id,lectureIds,question:id,options:['one','two'],answer:0,explanation:'ok',reasons:['yes','no'],kind:'Past exam'});
 const items=[{id:'REN-A1',course:'REN',code:'A1',title:'Wall',group:'Anatomy'},{id:'REN-A2',course:'REN',code:'A2',title:'Kidney',group:'Anatomy'},{id:'REN-P1',course:'REN',code:'P1',title:'Flow',group:'Physiology'}];
@@ -12,9 +13,9 @@ function harness(){
   title:x=>x.title,esc:String,render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
   etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
-  mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
+  practiceFilters:{},withoutBookletOverlap,mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
  ctx.window=ctx;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
- runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;',ctx);
+ runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;extraSourceLoads.set("REN",{status:"ready"});extraSourcePools.set("REN",{booklet:{questions:[]},sources:{withoutBookletOverlap},imported:[]});',ctx);
  const tick=(attr,id,checked=true)=>listeners.change({target:{checked,dataset:{[attr]:id}}});
  const click=data=>listeners.click({target:{closest:()=>({dataset:data})}});
  return {ctx,tick,click};
@@ -24,8 +25,10 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  const {ctx,tick,click}=harness();
  let html=ctx.etConceptPanel();
  assert.match(html,/Choose subjects/);assert.match(html,/data-tp-subject="Anatomy"/);assert.match(html,/data-tp-subject="Physiology"/);
- assert.match(html,/data-tp-next disabled/);
- tick('tpSubject','Anatomy');click({tpNext:''});
+ assert.match(html,/data-tp-subject="Anatomy" checked/);
+ assert.match(html,/data-tp-subject="Physiology" checked/);
+ assert.doesNotMatch(html,/data-tp-next disabled/);
+ tick('tpSubject','Physiology',false);click({tpNext:''});
  html=ctx.etConceptPanel();
  assert.match(html,/Choose lectures/);assert.match(html,/data-tp-lecture="REN-A1"/);assert.doesNotMatch(html,/REN-P1/);
  tick('tpLecture','REN-A2',false);click({tpReveal:'end'});click({tpStart:''});

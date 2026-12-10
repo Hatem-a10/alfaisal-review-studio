@@ -356,24 +356,31 @@ body.lab3d-full-on{overflow:hidden}
 #microscopeWorkspace.scope3d[data-picker=on] .anatomy-workspace>.section-head{
  position:static;padding:0 0 14px;background:none;border:0;color:var(--rs-ink);
 }
-#microscopeWorkspace.scope3d[data-picker=on] .scope-title :is(h1,h2){color:var(--rs-ink)}
+#microscopeWorkspace.scope3d[data-picker=on] .scope-title h1{
+ color:var(--rs-ink);font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;letter-spacing:normal;text-transform:none;
+}
+#microscopeWorkspace.scope3d[data-picker=on] .scope-title h2{display:none}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library{
  position:static;display:block;width:auto;max-height:none;overflow:visible;
- padding:clamp(12px,2vw,26px);border:1px solid var(--rs-line);
- border-radius:14px;background:var(--rs-raised);color:var(--rs-ink);box-shadow:none;
+ padding:0;border:0;background:transparent;color:var(--rs-ink);box-shadow:none;
 }
 #microscopeWorkspace.scope3d[data-picker=on] :is(.microscope-stage,.microscope-structures,[data-slide-status],.microscope-tools,.scope-toggles){display:none!important}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{
- grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,max(16rem,calc((100% - 48px)/4))),1fr));gap:16px;
 }
-#microscopeWorkspace.scope3d[data-picker=on] .microscope-library h2{font-size:1.25rem;color:var(--rs-ink)}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-library h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library h3{
- margin:1.15rem 0 .55rem;font-size:.85rem;letter-spacing:.02em;text-transform:none;color:var(--rs-ink)
+ margin:1.3rem 0 .65rem;font-size:1rem;letter-spacing:normal;text-transform:none;color:var(--rs-ink)
 }
-#microscopeWorkspace.scope3d[data-picker=on] .microscope-card{background:var(--rs-canvas);border-color:var(--rs-line)}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-card{background:var(--rs-raised);border-color:var(--rs-line)}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-card-cover img{height:clamp(130px,17vw,245px);aspect-ratio:auto;object-fit:cover;object-position:right center}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy{padding:.8rem 1rem;font-size:1rem}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:1rem}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library button{color:var(--rs-ink);border-color:var(--rs-line)}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy small{color:var(--rs-muted)}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card:has(button:is(:hover,:focus-visible)){border-color:var(--accent)}
 @media(max-width:520px){
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy{font-size:.9rem;padding:.55rem}
+ #microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:.55rem}
 }

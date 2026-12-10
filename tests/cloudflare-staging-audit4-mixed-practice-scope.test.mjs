@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {withoutBookletOverlap} from '../public/extra-question-sources.mjs';
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
 const q=(id,lectureIds,extra={})=>({id,lectureIds,question:id,options:['one','two'],answer:0,explanation:'ok',reasons:['yes','no'],kind:'Past exam',...extra});
 const items=[{id:'MOL-1',course:'MOL',code:'1',title:'Molecular'},{id:'REN-A1',course:'REN',code:'A1',title:'Renal'},{id:'CVP-P1',course:'CVP',code:'P1',title:'Archived'}];
 const bank=[q('m',['MOL-1']),q('r',['REN-A1']),q('c',['CVP-P1']),q('bad',['MOL-1'],{answer:99}),q('cross',['MOL-1','REN-A1'])];
 function harness(){
- const listeners={},ctx={DATA:{items},LEARNING:{questions:bank},TOPIC_CHECKS:{topic:[q('supplement',['MOL-1'])]},etBank:()=>[bank[0]],etScope:'MOL',etMockScope:'MOL',etMockType:'exam',etAccurate:false,reviewStudyItemVisible:x=>x.course!=='CVP'&&!x.lectureIds?.some(id=>id.startsWith('CVP-')),title:x=>x.title,esc:String,render(){},document:{addEventListener:(type,fn)=>listeners[type]=fn},etSet:{questions:[]}};
- const api=runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\n;({lessonMix,mixBank,mixEligible,mixRows,mixSelected,mixPool,mixControls})',ctx);
+ const listeners={},ctx={withoutBookletOverlap,DATA:{items},LEARNING:{questions:bank},TOPIC_CHECKS:{topic:[q('supplement',['MOL-1'])]},etBank:()=>[bank[0]],etScope:'MOL',etMockScope:'MOL',etMockType:'exam',etAccurate:false,reviewStudyItemVisible:x=>x.course!=='CVP'&&!x.lectureIds?.some(id=>id.startsWith('CVP-')),title:x=>x.title,esc:String,render(){},document:{addEventListener:(type,fn)=>listeners[type]=fn},etSet:{questions:[]}};
+ const api=runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\n;for(const c of ["REN","MOL"])extraSourcePools.set(c,{booklet:{questions:[]},sources:{withoutBookletOverlap},imported:[]});({lessonMix,mixBank,mixEligible,mixRows,mixSelected,mixPool,mixControls})',ctx);
  ctx.phase2MockPool=()=>[bank[0],q('orig',['MOL-1'])];return {ctx,api,listeners};
 }
 test('mixed set rows and questions are restricted to selected course and valid visible evidence',()=>{

@@ -4,11 +4,58 @@ function mixBank(){const bank=etBank().concat(typeof LEARNING==='undefined'?[]:L
 function mixScope(mode){return mode==='mock'?etMockScope:etScope}
 // Booklet-only questions: *-Booklet lectures, and corrected-booklet additions (a lecture question the booklet merely corrected keeps priorSource and stays).
 const mixIsBooklet=q=>q.lectureIds.some(id=>/-Booklet$/.test(id))||(q.source==='cvp19-corrected'&&!q.priorSource);
-function mixEligible(mode){if(mode==='mock')return phase2MockPool(true);const course=mixScope(mode);return ExamEngine.pool(mixBank(),'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&!mixIsBooklet(q))}
+const extraSourceLoads=new Map(),extraSourcePools=new Map();
+function extraSourceStatus(course,retry=false){
+ if(course==='CVP')return {status:'ready'};
+ if(retry){extraSourceLoads.delete(course);if(course==='REN')assessmentLoads.delete(course)}
+ const existing=extraSourceLoads.get(course);
+ if(existing)return existing;
+ const state={status:'loading'};
+ extraSourceLoads.set(course,state);
+ state.wait=Promise.all([
+  import('/extra-question-sources.mjs'),
+  window.reviewLoadMockBooklet(course),
+  course==='REN'?loadCourseAssessments('REN'):null,
+ ]).then(([sources,booklet])=>{
+  if(!booklet||course==='REN'&&assessmentLoads.get(course)!=='ready')throw Error('Practice sources unavailable');
+  const imported=course==='REN'?sources.renalExtraQuestions(ORIGINAL_EXAMS):[];
+  extraSourcePools.set(course,{sources,booklet,imported});
+  state.status='ready';
+ }).catch(()=>{state.status='error'}).finally(()=>{
+  if(view==='practice'&&etPracticeTab==='sets'&&etScope===course&&!etSet)render();
+ });
+ return state;
+}
+function mixEligible(mode){
+ if(mode==='mock')return phase2MockPool(true);
+ const course=mixScope(mode),bank=mixBank();
+ const pool=ExamEngine.pool(bank,'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&!mixIsBooklet(q));
+ const data=extraSourcePools.get(course);
+ if(!data)return course==='CVP'?pool:[];
+ // Authored questions can be edited in place. Compare again only when the displayed bank changes.
+ if(data.pool?.length===pool.length&&pool.every((q,i)=>q===data.pool[i]))return data.result;
+ data.pool=pool;
+ const eligible=ExamEngine.pool([...data.imported,...pool],'all','all')
+  .filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&(
+   globalThis.reviewStudyItemVisible?.(q)!==false
+   // The 19th-batch papers stay available after the timed TBL lesson has closed.
+   ||course==='REN'&&q.verifiedMockSource==='tbl19'&&!globalThis.reviewViewingArchive?.()
+  ));
+ data.result=data.sources.withoutBookletOverlap(eligible,data.booklet.questions);
+ return data.result;
+}
 function mixRows(mode,eligible=mixEligible(mode)){
  const course=mixScope(mode),counts=new Map();
  for(const question of eligible)for(const id of question.lectureIds)counts.set(id,(counts.get(id)||0)+1);
  const items=DATA.items.filter(x=>x.course===course&&globalThis.reviewStudyItemVisible?.(x)!==false);
+ if(mode==='sets'&&course==='REN'&&typeof renalDocumentSessions!=='undefined'){
+  const known=new Set(items.map(x=>x.id));
+  for(const session of renalDocumentSessions){
+   if(known.has(session.id)||!counts.has(session.id))continue;
+   const code=session.id.slice(4);
+   items.push({...session,course,code,group:code.startsWith('P')?'Physiology':'Anatomy'});
+  }
+ }
  if(counts.has(course+'-Booklet'))items.push({id:course+'-Booklet',code:'Booklet',title:'Other booklet questions'});
  return items.filter(item=>counts.has(item.id)).map(item=>({item,count:counts.get(item.id)}));
 }

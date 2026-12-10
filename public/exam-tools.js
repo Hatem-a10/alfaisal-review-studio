@@ -45,6 +45,12 @@ function etCourses(){
  return scope==='CVP'?[['CVP','CVP 112']]:globalThis.reviewCvpArchived?.()?
   [['REN','REN 123'],['MOL','MOL 114']]:[['CVP','CVP 112'],['MOL','MOL 114']];
 }
+function etUseAvailableMockScope(){
+ const available=etCourses();
+ if(available.some(([course])=>course===etMockScope))return;
+ etMockScope=available[0][0];
+ etAccurate=false;
+}
 function etCourseOptions(value){
  return etCourses().map(([id,name])=>`<option value="${id}" ${value===id?'selected':''}>${name}</option>`).join('');
 }
@@ -99,7 +105,8 @@ const renalAccurateBlueprint='<details class="mock-source-menu"><summary>REN 123
  '<p>MCQ mix: physiology 44.1%, anatomy 29.8%, histology 10.2%, embryology 12.7%, and other 3.2%. The mock prioritizes recurring concepts when eligible questions are available.</p>'+
  '<p>Physiology counts: filtration and clearance 37, tubular transport 36, acid–base 26, water balance 25, and micturition 15.</p>'+
  '<p>Written practice: the recalls average 9.4 clear SAQ subquestions across two or three cases, with anatomy and physiology in every batch. Four complete OSPEs averaged 12 anatomy, 6.5 histology and 1.5 embryology stations per 20.</p></details>';
-function etMockPanel(){if(etMockLanding&&etExam&&!etExam.finishedAt)return '<section class="panel et-workspace"><h2>Timed mock in progress</h2><p>The timer keeps running while you browse.</p><button class="primary" data-et-tab="mock" data-practice-resume>Resume timed mock</button></section>';if(!etMockLanding&&etExam&&(!globalThis.reviewArchivedStudyItem?.(etExam)||globalThis.reviewCourseScope==='CVP'))return etExam.finishedAt?etMockResults():etRunningExam();if(etExam&&!etExam.finishedAt&&globalThis.reviewArchivedStudyItem?.(etExam))return '<section class="panel"><p>A saved timed exam is still in progress.</p></section>';const eligible=phase2MockPool(true),pool=mockLessonSelection(eligible),renal=etMockScope==='REN',needsBooklet=(renal||etMockScope==='MOL')&&MockSources.choices().booklet,status=needsBooklet?window.reviewMockBookletStatus?.(etMockScope):null;if(needsBooklet&&status==='loading')window.reviewLoadMockBooklet?.(etMockScope);if((!etAccurate||renal)&&pool.length&&etMockCount>pool.length)etMockCount=pool.length;
+function etMockPanel(){if(etMockLanding&&etExam&&!etExam.finishedAt)return '<section class="panel et-workspace"><h2>Timed mock in progress</h2><p>The timer keeps running while you browse.</p><button class="primary" data-et-tab="mock" data-practice-resume>Resume timed mock</button></section>';if(!etMockLanding&&etExam&&(!globalThis.reviewArchivedStudyItem?.(etExam)||globalThis.reviewCourseScope==='CVP'))return etExam.finishedAt?etMockResults():etRunningExam();if(etExam&&!etExam.finishedAt&&globalThis.reviewArchivedStudyItem?.(etExam))return '<section class="panel"><p>A saved timed exam is still in progress.</p></section>';etUseAvailableMockScope();
+ const eligible=phase2MockPool(true),pool=mockLessonSelection(eligible),renal=etMockScope==='REN',needsBooklet=(renal||etMockScope==='MOL')&&MockSources.choices().booklet,status=needsBooklet?window.reviewMockBookletStatus?.(etMockScope):null;if(needsBooklet&&status==='loading')window.reviewLoadMockBooklet?.(etMockScope);if((!etAccurate||renal)&&pool.length&&etMockCount>pool.length)etMockCount=pool.length;
  // Owner, 2026-12-09: no lecture picker here; one card with the count, time, modes and sources always in view.
  const keys=renal?['booklet','anzhelika','ajr','tbl19']:['booklet','previous','shams','faculty','tbl'],courses=etCourses().length>1;
  const notice=etAccurate?(renal?'Renal Accurate Mode uses the five-batch subject mix as a target. Availability in the reviewed booklet can shift the mix.':'Balanced practice from your selected sources, all green repeat families, and 10–16 image questions. No category count limits.'):'This timer and question count are practice settings. Generated mocks do not predict the official question distribution.';
