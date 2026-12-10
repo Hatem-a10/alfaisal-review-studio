@@ -82,7 +82,7 @@ try{
     const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
     window.reviewBookletAllQuestions=()=>[
-     {id:'synthetic-mcq',type:'mcq',question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
+     {id:'synthetic-mcq',type:'mcq',lectureIds:['REN-A1'],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
      {id:'synthetic-saq',type:'saq',question:'Synthetic written question',explanation:'Sample written answer'},
      {id:'synthetic-ospe',type:'ospe',question:'Synthetic practical question',explanation:'Sample practical answer'},
     ];

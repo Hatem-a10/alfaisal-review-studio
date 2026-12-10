@@ -237,7 +237,12 @@
   else if(d.tpBookletAll!==undefined&&mode==='booklet'){
    const all=window.reviewBookletAllQuestions?.(bookletScope);
    if(!all){toast('The booklet is still loading. Try again in a moment.');return}
-   launchBooklet(all.map(q=>isMcq(q)?q:selfCheck(q)),[],'Booklet · whole booklet');
+   launchBooklet(all.map(q=>{
+    if(q.type!=='mcq'||!Array.isArray(q.options))return selfCheck(q);
+    const normalized={...q,lectureIds:q.lectureIds?.length?q.lectureIds:[bookletScope+'-Booklet'],
+     reasons:q.options.map((_,i)=>q.reasons?.[i]||'')};
+    return isMcq(normalized)?normalized:selfCheck(q);
+   }),[],'Booklet · whole booklet');
   }
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
