@@ -19,7 +19,7 @@ function studyPlanRows(rows){
 }
 planner=function(){
  if(planTab==='tracker')return studioPageHeading('My Study Plan')+
-  '<div class="plan-tracker-heading"><h2>Review Tracker</h2><button type="button" data-plan-tab="due">← Study plan</button></div>'+lectureFilters();
+  '<div class="plan-tracker-heading"><h2>Lesson Checklist</h2><button type="button" data-plan-tab="due">← Study plan</button></div>'+lectureFilters(true);
  const items=planItems(),dated=tasks(items).filter(t=>reviewCalendarDay(t.date)&&!t.unscheduled);
  const due=dated.filter(t=>!t.done&&t.date===day),overdue=dated.filter(t=>!t.done&&t.date<day),complete=dated.filter(t=>t.done&&t.date===day);
  const total=due.length+complete.length;
@@ -34,7 +34,7 @@ planner=function(){
   <label>Planning day <input type="date" id="planSelectedDay" value="${esc(day)}"></label>
   <button type="button" data-plan-offset="1" aria-label="Next planning day">→</button><button type="button" data-plan-today>Today</button></section>
   <div class="study-plan-layout"><section class="panel plan-checklist"><h2>Review checklist</h2>
-  <nav class="plan-status-tabs" aria-label="Review status">${groups.map(([id,label,rows])=>`<button type="button" data-plan-tab="${id}" aria-pressed="${planTab===id}">${label} <b>${rows.length}</b></button>`).join('')}<button type="button" data-plan-tab="tracker">Already done reviews</button></nav>
+  <nav class="plan-status-tabs" aria-label="Review status">${groups.map(([id,label,rows])=>`<button type="button" data-plan-tab="${id}" aria-pressed="${planTab===id}">${label} <b>${rows.length}</b></button>`).join('')}<button type="button" data-plan-tab="tracker">Lesson Checklist</button></nav>
   ${studyPlanRows(current[2])}</section>
   <div class="plan-side"><section class="panel"><h2>Selected day</h2><strong>${complete.length} / ${total} reviews complete</strong>
   <progress max="${Math.max(total,1)}" value="${complete.length}" aria-label="Review completion"></progress>
@@ -49,7 +49,7 @@ function setPlanDay(value){
 document.addEventListener('change',event=>{if(event.target.id==='planSelectedDay')setPlanDay(event.target.value)});
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(view!=='planner'||!b)return;
- if(b.dataset.planTab){planTab=b.dataset.planTab;render();document.querySelector(`[data-plan-tab="${planTab}"],.plan-tracker-heading button`)?.focus()}
+ if(b.dataset.planTab){planTab=b.dataset.planTab;if(planTab==='tracker')filters={q:'',course:'all',status:'all',due:'all'};render();document.querySelector(`[data-plan-tab="${planTab}"],.plan-tracker-heading button`)?.focus()}
  if(b.dataset.planDate)setPlanDay(b.dataset.planDate);
  if(b.dataset.planOffset)setPlanDay(add(day,Number(b.dataset.planOffset)));
  if(b.hasAttribute('data-plan-today'))setPlanDay(today());

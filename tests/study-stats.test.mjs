@@ -7,8 +7,8 @@ globalThis.window=globalThis;
 globalThis.DATA={items:[{id:'REN-A1',course:'REN',code:'A1',title:'Wall I',group:'Anatomy'},{id:'REN-P1',course:'REN',code:'P1',title:'Kidney',group:'Physiology'},{id:'MOL-1',course:'MOL',code:'1',title:'Water',group:'x'}],events:[]};
 globalThis.today=()=>'2026-12-04';
 globalThis.state={
- 'REN-A1':{done:{1:at('2026-12-01'),2:at('2026-12-03')},learning:{attempts:[{q:'a',ok:true,at:at('2026-12-04')},{q:'b',ok:false,at:at('2026-12-03')},{q:'c',ok:true,at:at('2026-10-01')}]},sessions:[{id:'s',seconds:1800,endedAt:at('2026-12-02')}]},
- 'REN-P1':{done:{1:at('2026-12-02'),2:at('2026-12-02'),3:at('2026-12-02')},learning:{attempts:[{q:'d',ok:true,at:at('2026-12-02')}]},mcqs:[{id:'quiz',correct:3,total:4,createdAt:at('2026-12-02',12)}]},
+ 'REN-A1':{done:{0:at('2026-12-01'),1:at('2026-12-03')},learning:{attempts:[{q:'a',ok:true,at:at('2026-12-04')},{q:'b',ok:false,at:at('2026-12-03')},{q:'c',ok:true,at:at('2026-10-01')}]},sessions:[{id:'s',seconds:1800,endedAt:at('2026-12-02')}]},
+ 'REN-P1':{done:{0:at('2026-12-02'),1:at('2026-12-02'),2:at('2026-12-02')},learning:{attempts:[{q:'d',ok:true,at:at('2026-12-02')}]},mcqs:[{id:'quiz',correct:3,total:4,createdAt:at('2026-12-02',12)}]},
  'MOL-1':{learning:{attempts:[{q:'m',ok:true,at:at('2026-12-04')}]}},
 };
 let options={phase2Practice:{booklet:{'REN-BK-1':{correct:true,at:at('2026-12-04')},'MOL-BK-1':{correct:false,at:at('2026-12-04')}}},spacedReview:{v:1,cards:{a:{streak:3,ivl:25,due:Date.parse(at('2026-12-20')),l:'REN-A1'},b:{streak:0,ivl:0,due:Date.parse(at('2026-12-01')),l:'REN-A1'},m:{streak:1,ivl:3,due:0,l:'MOL-1'}}},dailyBaselines:{}};

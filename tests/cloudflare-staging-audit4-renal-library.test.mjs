@@ -50,8 +50,10 @@ test('Renal document rows show the original files under their scheduled sessions
   ...context,history:{state:{libraryCategory:category}},
  });
  const home=render(''),anatomy=render('ren-a'),physiology=render('ren-p'),tbl=render('ren-tbl');
- assert.match(home,/data-library-category="ren-a"/);
- assert.doesNotMatch(home,/class="document-lecture-code"/);
+ assert.match(home,/data-discipline="anatomy"/);
+ assert.match(home,/data-discipline="physiology"/);
+ assert.match(home,/data-library-category="ren-tbl"/);
+ assert.doesNotMatch(home,/data-discipline="team-based-learning"/);
  assert.doesNotMatch(anatomy,/REN P9|data-discipline="physiology"/);
  assert.doesNotMatch(physiology,/REN A14|data-discipline="anatomy"/);
  const html=anatomy+physiology+tbl;

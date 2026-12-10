@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renalExtraQuestions,withoutBookletOverlap} from '../public/extra-question-sources.mjs';
+
+const q=(id,question,more={})=>({id,question,options:['One','Two'],answer:0,lectureIds:['REN-P1'],...more});
+test('Extra Questions takes source MCQs from Anzhelika, AJR and Batch 19 TBLs without booklet copies',()=>{
+ const instructor=q('ren-19-anzhelika-635612-a1','A unique instructor question',{source:'ren-19-anzhelika-635612',lectureIds:[]});
+ const ajr=q('ajr','Which change increases the rate of filtration?',{options:['One','Three']});
+ const written=q('ajr-written','An explanation',{type:'saq'});
+ const tbl=q('tbl','Which number marks the nephron?',{figures:[{image:'/figure-b.png',region:'question'}]});
+ const sets=[['ren-19-anzhelika-practice',[instructor.id]],['ren-ajr-review-original',[ajr.id,written.id]],['ren-19-tbl-2',[tbl.id]]];
+ const extras=renalExtraQuestions({sets:sets.map(([id,ids])=>({id,ids})),questions:[instructor,ajr,written,tbl]});
+ assert.deepEqual(extras.map(item=>item.id),[instructor.id,ajr.id,tbl.id]);
+ assert.equal(extras[2].image,'/figure-b.png');
+ const booklet=[q('book-1','Which change increases the rate of filtration ?'),q('book-2',tbl.question,{image:'/figure-a.png'})];
+ assert.deepEqual(withoutBookletOverlap(extras,booklet).map(item=>item.id),[instructor.id,tbl.id]);
+});
+
+
+test('overlap checks preserve different cases and recognize the same figure stored twice',()=>{
+ const stem='Which finding is expected in this case?';
+ const bookCase=q('book-case',stem,{caseText:'Patient A has low serum sodium'});
+ const extraCase=q('extra-case',stem,{caseText:'Patient B has high serum sodium'});
+ const picture=q('book-figure','What is labelled C?',{figure:{image:'/same.png'}});
+ const extraPicture=q('extra-figure',picture.question,{image:'/same.png',figures:[{image:'/same.png',region:'question'}]});
+ assert.deepEqual(withoutBookletOverlap([extraCase,extraPicture],[bookCase,picture]).map(row=>row.id),[extraCase.id]);
+});

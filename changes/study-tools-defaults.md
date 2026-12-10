@@ -1,0 +1,1 @@
+Show unscheduled Renal lessons in the Lesson Checklist, open the main Library resources by default, enlarge slide cards, fit Statistics to the viewport, and improve practice defaults and Extra Questions coverage.

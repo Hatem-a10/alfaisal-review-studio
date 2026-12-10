@@ -246,7 +246,7 @@ function libraryLectureLists() {
     <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${links(documents.handouts,'Handouts',true)}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];
-  return [{id:prefix.toLowerCase(),label,body:`<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`}];
+  return [{id:prefix.toLowerCase(),label,primary:['anatomy','physiology','molecular'].includes(discipline),body:`<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`}];
  });
 
  const links={batch:[],course:[],external:[]};
@@ -277,7 +277,8 @@ function libraryLectureLists() {
   ? '<p role="status">Could not load additional Renal documents. <button data-retry-renal-library>Retry</button></p>'
   : '<p role="status">Loading course documents…</p>':'';
  const current=sections.find(section=>section.id===globalThis.history?.state?.libraryCategory);
- if(current)return `<div class="library-category-page"><button type="button" data-library-category="">← All categories</button>${status}${current.body}</div>`;
- return status+(sections.length?`<nav class="library-category-links" aria-label="Library categories">${sections.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`
-  :status?'':'<p>No documents are available for this course yet.</p>');
+ if(current)return `<div class="library-category-page"><button type="button" data-library-category="">← Library</button>${status}${current.body}</div>`;
+ const primary=sections.filter(section=>section.primary),additional=sections.filter(section=>!section.primary);
+ return status+(additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'')
+  +primary.map(section=>section.body).join('')+(!sections.length&&!status?'<p>No documents are available for this course yet.</p>':'');
 }

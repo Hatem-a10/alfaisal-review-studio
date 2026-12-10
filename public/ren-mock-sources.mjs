@@ -25,4 +25,4 @@ export function renMockExtras(exams,active){
    }));
 }
 
-window.reviewRenMockExtras=active=>typeof ORIGINAL_EXAMS==='undefined'?[]:renMockExtras(ORIGINAL_EXAMS,active);
+if(typeof window!=='undefined')window.reviewRenMockExtras=active=>typeof ORIGINAL_EXAMS==='undefined'?[]:renMockExtras(ORIGINAL_EXAMS,active);

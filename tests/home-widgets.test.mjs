@@ -29,10 +29,10 @@ test('My Study Plan uses saved review dates directly and keeps classes on Home',
  const html=runInNewContext(focus.slice(start,end)+';planner()',context);
  assert.match(html,/data-plan-tab="due" aria-pressed="true">Due <b>1<\/b>/);
  assert.match(html,/data-plan-tab="overdue" aria-pressed="false">Overdue <b>1<\/b>/);
- assert.match(html,/data-plan-tab="tracker">Already done reviews/);
+ assert.match(html,/data-plan-tab="tracker">Lesson Checklist/);
  assert.match(html,/1 \/ 2 reviews complete/);
  const tracker=runInNewContext(focus.slice(start,end)+";planTab='tracker';planner()",{...context});
- assert.match(tracker,/<h1>My Study Plan<\/h1>.*<h2>Review Tracker<\/h2>.*id="results"/);
+ assert.match(tracker,/<h1>My Study Plan<\/h1>.*<h2>Lesson Checklist<\/h2>.*id="results"/);
  assert.match(html,/data-fixture-pass="0">REN-A1/);
  assert.match(html,/data-plan-date="2026-12-11"/);
  assert.doesNotMatch(html,/Today’s schedule|home-agenda|REN-A3/);
@@ -154,9 +154,10 @@ test('Home agenda follows the selected Riyadh day, real session end times and ne
  assert.match(html,/data-day="2026-12-06"><span>Full schedule/);
 });
 
-test('the sidebar folds away off Home and peeks back from the left edge',()=>{
+test('the sidebar starts unpinned and peeks back from the left edge',()=>{
  const js=read('sidebar-autofold.js'),css=read('studio-shell.css');
- assert.match(js,/view!=='dashboard'/);
+ assert.match(js,/let pinned=false/);
+ assert.doesNotMatch(js,/view!=='dashboard'/);
  assert.match(js,/sidebarSwitch/);
  assert.match(css,/body\.sidebar-autofold:not\(\.sidebar-peek\)>#mainSidebar\{transform:translateX\(-100%\)/);
  assert.match(read('phase1-runtime.mjs'),/sidebar-autofold\.js/);

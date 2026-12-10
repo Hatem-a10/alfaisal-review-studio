@@ -1,6 +1,5 @@
-/* Desktop sidebar folds away outside Home and slides back over the page (no reflow) when the pointer
-   touches the left screen edge. It leaves the saved stage (full / icons / hidden) untouched, so Home
-   and the manual controls behave as before. The sidebar button, Ctrl/⌘+B and keyboard focus also open it. */
+/* Desktop sidebar starts unpinned and slides back over the page (no reflow) when the pointer
+   touches the left screen edge. The saved full / icons / hidden preference stays independent of pinning. The sidebar button, Ctrl/⌘+B and keyboard focus also open it. */
 (()=>{
  const body=document.body,sidebar=document.getElementById('mainSidebar'),desktop=matchMedia('(min-width:761px)');
  if(!sidebar||body.classList.contains('sidebar-autofold-ready'))return;
@@ -16,8 +15,7 @@
   body.classList.toggle('sidebar-peek',open);
   body.classList.toggle('sidebar-peek-pinned',pinned);
  }
- // `view` is the app's current route; Home is 'dashboard'.
- function sync(){const on=(()=>{try{return localStorage.getItem('review-sidebar-autofold')!=='off'}catch{return true}})(),away=on&&desktop.matches&&!window.reviewTabletNavigation?.matches&&view!=='dashboard'&&body.dataset.sidebarStage!=='collapsed';body.classList.toggle('sidebar-autofold',away);if(!away)peek(false)}
+ function sync(){const on=(()=>{try{return localStorage.getItem('review-sidebar-autofold')!=='off'}catch{return true}})(),away=on&&desktop.matches&&!window.reviewTabletNavigation?.matches&&body.dataset.sidebarStage!=='collapsed';body.classList.toggle('sidebar-autofold',away);if(!away)peek(false)}
  new MutationObserver(sync).observe(document.getElementById('content'),{childList:true});
  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-sidebar-stage']});
  addEventListener('hashchange',sync);addEventListener('sidebar-autofold-change',sync);desktop.addEventListener('change',sync);window.reviewTabletNavigation?.addEventListener('change',sync);
