@@ -668,6 +668,31 @@ html:root body:not(.xp-exam-active) #content .countdown-featured :is(h2,.countdo
 html:root body:not(.xp-exam-active) #content .countdown-featured h2{margin-top:14px}
 html:root body:not(.xp-exam-active) #content .countdown-featured .countdown-unit b{font-size:clamp(1.7rem,4vw,2.8rem)}
 html:root body:not(.xp-exam-active) #content .countdown-card[data-assessment-type] .countdown-card-bottom{border-top-color:#ffffff24;padding-top:10px}
+/* Neon countdown tiles (all but the crimson Next up card): dark body, glowing category outline. */
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[class*=stain-][data-assessment-type]{
+ --neon:color-mix(in srgb,var(--count-accent) 85%,#fff 15%);
+ background:radial-gradient(ellipse at 100% -20%,color-mix(in srgb,var(--count-accent) 22%,transparent),transparent 65%),#0a0b0f;
+ border:1.5px solid var(--neon);
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--count-accent) 22%,transparent),0 0 18px -4px color-mix(in srgb,var(--count-accent) 65%,transparent),inset 0 0 16px -10px var(--count-accent);
+}
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[data-assessment-type] .course-token{background:transparent;color:var(--neon);border:1.5px solid var(--neon)}
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[data-assessment-type] .countdown-card-top>span:last-child{background:transparent;border-color:color-mix(in srgb,var(--count-accent) 55%,transparent)}
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[class*=stain-][data-assessment-type] .countdown-unit{background:transparent;border:1px solid color-mix(in srgb,var(--count-accent) 55%,transparent)}
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[class*=stain-][data-assessment-type] .countdown-unit b{color:color-mix(in srgb,var(--count-accent) 35%,#fff);text-shadow:0 0 12px color-mix(in srgb,var(--count-accent) 70%,transparent)}
+html:root body:not(.xp-exam-active) #content .countdown-card:not(.countdown-featured)[data-assessment-type] .countdown-card-bottom{border-top-color:color-mix(in srgb,var(--count-accent) 30%,transparent)}
+/* Schedule page: slim Next up card with a See more link to the full countdown screen. */
+html:root body:not(.xp-exam-active) #content .countdown-priority.schedule-next{display:flex;flex-direction:row;width:auto;align-items:center;gap:10px;margin:0 0 10px;max-width:none}
+html:root body:not(.xp-exam-active) #content .countdown-priority.schedule-next .countdown-card.countdown-featured[class*=stain-]{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"top title digits" "top date digits";gap:0 16px;align-items:center;padding:8px 16px;margin:0}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-card-top{grid-area:top}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-card-top>span:last-child,html:root body:not(.xp-exam-active) #content .schedule-next :is(.countdown-card-bottom,.countdown-elapsed){display:none}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-card h2{grid-area:title;margin:0;font-size:1.05rem;text-align:start}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-date{grid-area:date;margin:0;font-size:.8rem;text-align:start}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-digits{grid-area:digits;margin:0;gap:6px}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-featured .countdown-unit{padding:4px 8px;min-width:48px}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-featured .countdown-unit b{font-size:1.25rem}
+html:root body:not(.xp-exam-active) #content .schedule-next .countdown-unit small{margin-top:0}
+html:root body:not(.xp-exam-active) #content .schedule-next>button{min-height:0;padding:8px 14px;white-space:nowrap}
+@media (max-width:700px){html:root body:not(.xp-exam-active) #content .countdown-priority.schedule-next{flex-direction:column;align-items:stretch}html:root body:not(.xp-exam-active) #content .countdown-priority.schedule-next .countdown-card.countdown-featured[class*=stain-]{grid-template-columns:1fr auto;grid-template-areas:"title top" "date top" "digits digits";gap:4px 10px}}
 html:root[data-accent=auto] body:not(.xp-exam-active) .home-spotlight[class*=assessment-theme]{background:var(--rs-grad)}
 
 /* Learn and Booklet readers share the site's surface and accent tokens. */
