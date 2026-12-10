@@ -2,7 +2,9 @@
 const lessonMix={mock:{enabled:false,ids:[]},sets:{enabled:false,ids:[]}};
 function mixBank(){const bank=etBank().concat(typeof LEARNING==='undefined'?[]:LEARNING.questions||[],typeof TOPIC_CHECKS==='undefined'?[]:Object.values(TOPIC_CHECKS).flat());return [...new Map(bank.filter(q=>q&&!q.duplicateOf&&globalThis.reviewStudyItemVisible?.(q)!==false&&ExamEngine.usable(q)).map(q=>[q.id,q])).values()]}
 function mixScope(mode){return mode==='mock'?etMockScope:etScope}
-function mixEligible(mode){if(mode==='mock')return phase2MockPool(true);const course=mixScope(mode);return ExamEngine.pool(mixBank(),'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-')))}
+// Booklet-only questions: *-Booklet lectures, and corrected-booklet additions (a lecture question the booklet merely corrected keeps priorSource and stays).
+const mixIsBooklet=q=>q.lectureIds.some(id=>/-Booklet$/.test(id))||(q.source==='cvp19-corrected'&&!q.priorSource);
+function mixEligible(mode){if(mode==='mock')return phase2MockPool(true);const course=mixScope(mode);return ExamEngine.pool(mixBank(),'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&!mixIsBooklet(q))}
 function mixRows(mode,eligible=mixEligible(mode)){
  const course=mixScope(mode),counts=new Map();
  for(const question of eligible)for(const id of question.lectureIds)counts.set(id,(counts.get(id)||0)+1);

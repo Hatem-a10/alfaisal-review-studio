@@ -2,7 +2,7 @@
 /* Subject → lecture picker for Practice tools (owner, 2026-12-09).
    Step 1: the course's subjects as Learn-style rows with a tick box, and a Next button.
    Step 2: the lectures of the ticked subjects, same rows with tick boxes.
-   Extra Practice ("sets"): step 2 has the "Answers" choice (after each / at the end) and Start; the set runs
+   Extra Questions ("sets"): step 2 has the "Answers" choice (after each / at the end) and Start; the set runs
    through etSet / etSetMarkup, so recording, scoring and resume are unchanged.
    Booklet ("booklet"): the same picker over each lecture's Booklet set (learning-practice.mjs), started as one set.
    Lecture counts and question pools come from lesson-mix-controls.js (mixRows / lessonMix), the same pools the
@@ -265,7 +265,7 @@
    const qs=startQuestions(mode);if(!qs.length)return;
    if(mode==='booklet'){launchBooklet(unique(DATA.items.filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    parkedPracticeSets.delete(mode);
-   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Practice · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
+   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Questions · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});
   }
  },true);
