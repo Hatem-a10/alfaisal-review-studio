@@ -134,3 +134,34 @@ html:root .booklet-filter-selects select{min-height:42px;width:100%;margin:0;fon
 html:root body:not(.xp-exam-active) .qf-jump{display:inline-flex;align-items:center;gap:2px;margin:0}
 html:root body:not(.xp-exam-active) .qf-jump input{appearance:textfield;width:4ch;min-width:0;margin:0;padding:4px 2px;text-align:center;font-size:16px}
 html:root body:not(.xp-exam-active) .qf-jump input::-webkit-inner-spin-button{appearance:none;margin:0}
+
+/* While a Practice set runs (owner, 2026-12-10): the page title and the set title shrink to one slim row each, so the
+   question gets the screen. Pictures size to their own shape (no wide empty band), up to a share of the window. */
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading{position:static;height:auto;min-height:0;margin:0 0 4px;padding:0;gap:8px;flex-wrap:nowrap}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading h1{font-size:1.2rem;line-height:1.2}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading .practice-back{min-height:34px;margin:0;padding:4px 12px;font-size:13px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle{flex-wrap:nowrap;margin:0 0 6px;gap:8px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle strong{min-width:0;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle button{flex:none;min-height:34px;padding:4px 12px;font-size:13px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged .question-image,html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged .et-question-image{display:block;width:auto!important;height:auto;max-width:100%;margin-inline:auto;background:transparent}
+/* The staging banner sits below the page and would make a running set scroll; it comes back when the set closes. */
+html:root body.qf-on:not(.xp-exam-active) #stagingNotice{display:none}
+/* Phone: the set is already sized to stop above the bottom dock, so the page needs no dock padding of its own. */
+@media(max-width:899px){html:root body.qf-on:not(.xp-exam-active) main{padding-bottom:0!important}}
+/* Wide screens: a question with pictures puts them on the left and the choices on the right, so neither needs a scroll. */
+@media(min-width:1000px){
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback))>*{grid-column:1;min-width:0}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image):not(:has(>.answer-feedback))>.answer-options{grid-column:2;grid-row:1/span 20;align-self:start}
+}
+/* Two or more pictures in one question share the height instead of pushing the choices off screen. */
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image~.question-image) .question-image{max-height:calc(20vh*var(--qf-fit,1))!important}
+/* Phone: "Practice home" and "Close unfinished set" share one row; the set's own bar already says what is open. */
+@media(max-width:640px){
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading h1,html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.ln-core-toggle strong{display:none}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading{grid-column:1;margin:0 0 6px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading .studio-page-actions{margin-inline-start:0}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.ln-core-toggle{grid-column:2;margin:0 0 6px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.qf-paged{grid-column:1/-1}
+}
