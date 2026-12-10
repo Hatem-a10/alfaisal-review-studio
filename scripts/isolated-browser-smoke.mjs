@@ -68,7 +68,7 @@ try{
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
    // Use the same real routes on both viewport sizes; no production account or records.
-   // Off Home the desktop sidebar folds away; touching the left edge slides it back.
+   // The desktop sidebar starts unpinned; touching the left edge slides it back.
    const openMore=async()=>{await page.mouse.move(2,300);await page.locator('#otherToolsNav:visible, #mobileMoreTools:visible').click()};
    const more=page.locator('#mobileToolsMenu');
    await page.locator('.home-spotlight').waitFor({state:'visible'});
@@ -292,12 +292,16 @@ try{
    assert.equal(await plan.getByRole('button',{name:/Overdue/}).getAttribute('aria-pressed'),'true');
    await page.evaluate(()=>go('library'));
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
-   const categories=page.locator('nav[aria-label="Library categories"]');
+   const categories=page.getByRole('navigation',{name:'Other library categories'});
+   const lectureDocuments=page.locator('.document-library > .document-discipline');
+   await lectureDocuments.first().waitFor();
    await categories.locator('button').first().click();
    await page.locator('.library-category-page').waitFor();
    assert.equal(await categories.count(),0);
-   await page.getByRole('button',{name:'← All categories',exact:true}).click();
+   assert.equal(await lectureDocuments.count(),0);
+   await page.locator('.library-category-page').getByRole('button',{name:'← Library',exact:true}).click();
    await categories.waitFor();
+   await lectureDocuments.first().waitFor();
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
    await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};render()});
