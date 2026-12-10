@@ -25,9 +25,12 @@
   if(!folded()||e.pointerType!=='mouse'||body.classList.contains('sidebar-resizing'))return;
   const z=sidebar.currentCSSZoom||1;
   if(!body.classList.contains('sidebar-peek')){if(e.clientX/z<=EDGE)peek(true)}
-  else if(!pinned&&e.clientX/z>sidebar.getBoundingClientRect().right/z+LEAVE&&!sidebar.contains(document.activeElement))peek(false);
+  else if(!pinned&&e.clientX/z>sidebar.getBoundingClientRect().right/z+LEAVE&&!sidebar.querySelector(':focus-visible'))peek(false);
  },{passive:true});
- sidebar.addEventListener('focusin',()=>{if(!pinned)peek(true)});
+ // Only keyboard focus opens it; a mouse click inside must not keep it open once the pointer leaves.
+ sidebar.addEventListener('focusin',e=>{if(!pinned&&e.target.matches(':focus-visible'))peek(true)});
+ // Leaving the window sends no pointermove, so close on exit too.
+ document.documentElement.addEventListener('mouseleave',()=>{if(!pinned)peek(false)});
  sidebar.addEventListener('click',e=>{if(!pinned&&e.target.closest('nav button,.brand'))peek(false)});
  document.addEventListener('pointerdown',e=>{if(!pinned&&!sidebar.contains(e.target)&&!e.target.closest('#sidebarSwitch,#sidebarEdge'))peek(false)},true);
  document.addEventListener('keydown',e=>{
