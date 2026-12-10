@@ -761,3 +761,64 @@ html:root body.tablet-navigation .ui-mobile-nav button{
 html:root body.tablet-navigation .ui-mobile-nav button svg{width:20px;height:20px;flex:none}
 html[data-boot=loading] .mobile-dock-shell{visibility:hidden}
 html:root body:is(.xp-exam-active,:has(#content [data-question-context="active-exam"])) .mobile-dock-shell{display:none!important}
+
+/* Labs launch from the sidebar and the touch navigation's More menu. */
+html[data-ui=modern] #labSelector{
+ display:flex;flex-direction:column;align-items:stretch;gap:clamp(14px,3vw,28px);
+ min-height:calc(100svh - 112px);color:var(--rs-ink);
+}
+#labSelector h1{margin:0;font-size:clamp(1.65rem,3vw,2.45rem)}
+#labSelector .lab-selector-grid{
+ display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.5vw,30px);padding:4px;
+}
+html[data-ui=modern] #labSelector .lab-choice{
+ --lab-color:#4ed4ef;--lab-backdrop:#15394a;
+ position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:clamp(300px,58svh,720px);padding:0;overflow:hidden;text-align:left;
+ border:1px solid var(--rs-line-strong);border-radius:14px;box-shadow:none;
+ background:var(--rs-surface);color:var(--rs-ink);
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease;
+}
+html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:#f296ce;--lab-backdrop:#583347}
+#labSelector .lab-choice-preview{
+ position:absolute;inset:0;z-index:-2;display:block;overflow:hidden;
+ background:radial-gradient(ellipse at center,var(--lab-backdrop),#14131a 85%);
+ filter:grayscale(1);opacity:.64;transition:filter .22s ease,opacity .22s ease;
+}
+#labSelector .lab-choice-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
+#labSelector .lab-choice::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(0deg,#090b11 0%,#090b11e8 14%,#090b1160 34%,transparent 65%);
+}
+html[data-ui=modern] #labSelector .lab-choice :is(strong,small,svg){color:#fff}
+@media(max-width:760px){
+ html[data-ui=modern] #labSelector{min-height:calc(100svh - 165px)}
+ html[data-ui=modern] #labSelector .lab-choice{min-height:clamp(275px,53svh,500px)}
+}
+@media(max-width:380px){#labSelector .lab-choice-copy svg{display:none}#labSelector .lab-choice-copy strong{grid-column:1/-1}}
+#labSelector .lab-choice-copy{
+ display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;
+ width:100%;column-gap:8px;row-gap:6px;padding:clamp(10px,3vw,32px);overflow-wrap:anywhere;
+}
+#labSelector .lab-choice-copy svg{width:18px;height:18px;flex:none}
+#labSelector .lab-choice-copy strong{font-size:clamp(1rem,3.3vw,2.5rem);line-height:1.14}
+#labSelector .lab-choice-copy small{grid-column:1/-1;font-size:clamp(.78rem,1.4vw,1.08rem);line-height:1.35}
+html[data-ui=modern] #labSelector .lab-choice:is(:focus-visible,:active){
+ z-index:1;transform:translateY(-3px);border-color:var(--lab-color);
+ box-shadow:0 0 0 1px var(--lab-color),0 6px 18px color-mix(in srgb,var(--lab-color) 28%,transparent);
+}
+#labSelector .lab-choice:is(:focus-visible,:active) .lab-choice-preview{filter:none;opacity:1}
+#labSelector .lab-selector-grid:has(.lab-choice:focus-visible) .lab-choice:not(:focus-visible){opacity:.68;transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){
+ html[data-ui=modern] #labSelector .lab-selector-grid:not(:has(.lab-choice:focus-visible)) .lab-choice:hover{
+  z-index:1;transform:translateY(-3px);border-color:var(--lab-color);
+  box-shadow:0 0 0 1px var(--lab-color),0 6px 18px color-mix(in srgb,var(--lab-color) 28%,transparent);
+ }
+ #labSelector .lab-selector-grid:not(:has(.lab-choice:focus-visible)) .lab-choice:hover .lab-choice-preview{filter:none;opacity:1}
+ #labSelector .lab-selector-grid:has(.lab-choice:hover):not(:has(.lab-choice:focus-visible)) .lab-choice:not(:hover){opacity:.68;transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui=modern] #labSelector .lab-selector-grid .lab-choice,
+ html[data-ui=modern] #labSelector .lab-choice-preview{transition:none!important;transform:none!important}
+}
+html[data-reading-motion=reduce] #labSelector .lab-selector-grid .lab-choice,
+html[data-reading-motion=reduce] #labSelector .lab-choice-preview{transition:none!important;transform:none!important}

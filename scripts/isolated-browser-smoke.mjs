@@ -279,8 +279,44 @@ try{
    await page.locator('#content [data-ln-ospe="REN"]').click();
    await page.locator('#content [data-ln-stations="REN"]').waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-view="microscope"]').count(),0);
-   await openMore();
-   await more.getByRole('button',{name:'Microscope Lab',exact:true}).click();
+   if(engine===chromium){
+    await page.mouse.move(2,300);
+    await page.locator('#labSelectorNav').click();
+   }else{
+    await openMore();
+    await more.getByRole('button',{name:'Labs',exact:true}).tap();
+   }
+   const labSelector=page.getByRole('region',{name:'Labs',exact:true});
+   const anatomyChoice=labSelector.getByRole('button',{name:/3D Lab/});
+   const microscopeChoice=labSelector.getByRole('button',{name:/Microscope Lab/});
+   await anatomyChoice.waitFor();
+   await microscopeChoice.waitFor();
+   assert.equal(new URL(page.url()).hash,'#lab-selector');
+   if(engine===chromium)await page.waitForFunction(()=>document.activeElement?.id==='labSelectorTitle');
+   const [anatomyCard,microscopeCard]=await Promise.all([anatomyChoice.boundingBox(),microscopeChoice.boundingBox()]);
+   assert.ok(anatomyCard.x+anatomyCard.width<=microscopeCard.x,'Lab cards fit side by side');
+   const preview=anatomyChoice.locator('.lab-choice-preview');
+   assert.equal(await preview.evaluate(node=>getComputedStyle(node).filter),'grayscale(1)');
+   if(engine===chromium){
+    await anatomyChoice.hover();
+    await page.waitForFunction(()=>{
+     const a=document.querySelector('.lab-choice-anatomy .lab-choice-preview');
+     const m=document.querySelector('.lab-choice-microscope');
+     return getComputedStyle(a).filter==='none'&&Number(getComputedStyle(m).opacity)<1;
+    });
+    await page.mouse.move(700,60);
+    await anatomyChoice.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await anatomyChoice.evaluate(node=>node===document.activeElement),true);
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lab-choice-anatomy .lab-choice-preview')).filter==='none');
+    await page.keyboard.press('Enter');
+   }else await anatomyChoice.tap();
+   await page.locator('#otherToolsTabs [data-view="lab-selector"]').waitFor();
+   assert.equal(await labSelector.isVisible(),false);
+   await page.locator('#otherToolsTabs [data-view="lab-selector"]').click();
+   if(engine===webkit)await microscopeChoice.tap();
+   else await microscopeChoice.click();
    await page.getByRole('heading',{name:'Microscope Lab',exact:true}).waitFor({state:'visible'});
    await page.evaluate(({flags,fresh,fixtureId})=>{
     if(fixtureId)DATA.items.splice(DATA.items.findIndex(item=>item.id===fixtureId),1);
