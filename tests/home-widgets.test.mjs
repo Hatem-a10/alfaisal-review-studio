@@ -24,12 +24,15 @@ test('My Study Plan uses saved review dates directly and keeps classes on Home',
   window:{},DATA:{items:[x]},day,add:(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),
   tasks:()=>rows,reviewCalendarDay:d=>/^2026-12-\d\d$/.test(d),fmt:String,esc:String,
   datedReviewItem:t=>'<p data-fixture-pass="'+t.p+'">'+t.x.id+'</p>',compareDatedReviews:()=>0,
-  settings:{catchup:false},studioPageHeading:title=>'<h1>'+title+'</h1>',planControls:()=>'',
+  studioPageHeading:title=>'<h1>'+title+'</h1>',lectureFilters:()=>'<div id="results"></div>',
  };
  const html=runInNewContext(focus.slice(start,end)+';planner()',context);
  assert.match(html,/data-plan-tab="due" aria-pressed="true">Due <b>1<\/b>/);
  assert.match(html,/data-plan-tab="overdue" aria-pressed="false">Overdue <b>1<\/b>/);
- assert.match(html,/data-plan-tab="complete" aria-pressed="false">Completed <b>1<\/b>/);
+ assert.match(html,/data-plan-tab="tracker">Already done reviews/);
+ assert.match(html,/1 \/ 2 reviews complete/);
+ const tracker=runInNewContext(focus.slice(start,end)+";planTab='tracker';planner()",{...context});
+ assert.match(tracker,/<h1>My Study Plan<\/h1>.*<h2>Review Tracker<\/h2>.*id="results"/);
  assert.match(html,/data-fixture-pass="0">REN-A1/);
  assert.match(html,/data-plan-date="2026-12-11"/);
  assert.doesNotMatch(html,/Today’s schedule|home-agenda|REN-A3/);

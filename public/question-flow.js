@@ -344,7 +344,8 @@
   for(const a of r.list){a.classList.add('concept-question');if(a.parentElement!==box)box.append(a)}
   let top=box.querySelector(':scope>.qf-top');if(!top){top=document.createElement('div');top.className='qf-top';box.prepend(top)}
   const n=r.list.length,track=r.list.map((a,i)=>{const done=examDone(a),flag=examFlag(r,i);return '<button type="button" class="qf-seg" data-ex-go="'+i+'"'+(done?' data-state="done"':'')+(flag?' data-flag=""':'')+' aria-label="Question '+(i+1)+(done?', answered':', unanswered')+(flag?', flagged':'')+'"></button>'}).join('');
-  const html='<div class="qf-bar" role="group" aria-label="Move between questions"><button type="button" class="qf-nav" data-ex-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button><div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div><button type="button" class="qf-nav qf-nav-next" data-ex-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
+  const check=r.kind==='original'&&paperAfterEach()?'<button type="button" data-ex-check>Check answer</button>':'';
+  const html='<div class="qf-bar" role="group" aria-label="Move between questions"><button type="button" class="qf-nav" data-ex-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button><div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'+check+'<button type="button" class="qf-nav qf-nav-next" data-ex-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
   if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
   let foot=box.querySelector(':scope>.qf-foot');
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=EXAM_KEYS+'<div class="batch-submit-bar"></div>'}
@@ -364,8 +365,18 @@
   shrink(box);
  }
  let examTimer=0;
+ function confirmPaper(run,article){
+  if(!checkPaperAnswer(originalQuestionById(article?.dataset.questionId)))return false;
+  render();
+  apply();
+  const current=examRun()?.root.querySelector('.qf-current h3');
+  if(current){current.tabIndex=-1;current.focus({preventScroll:true})}
+  return true;
+ }
  function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);r.list[examAt.get(r.key)].scrollTop=0}
  document.addEventListener('click',e=>{
+  const check=e.target.closest?.('[data-ex-check]');
+  if(check){const r=examRun();if(r?.kind==='original')confirmPaper(r,r.list[examAt.get(r.key)||0]);return}
   const t=e.target.closest?.('[data-ex-step],[data-ex-go]');
   if(t){const r=examRun();if(r)examGo(t.dataset.exGo!==undefined?Number(t.dataset.exGo):(examAt.get(r.key)||0)+Number(t.dataset.exStep));return}
   if(e.target.closest?.('[data-et-flag],[data-et-jump],[data-original-jump],#etFirstUnanswered'))setTimeout(()=>{const r=examRun();if(!r)return;const j=e.target.closest('[data-et-jump],[data-original-jump]');if(j)examAt.set(r.key,Number(j.dataset.etJump??j.dataset.originalJump));else if(e.target.closest('#etFirstUnanswered')){const i=r.list.findIndex(a=>!examDone(a));if(i>=0)examAt.set(r.key,i)}apply()},0);
@@ -373,7 +384,7 @@
  // Answering moves on to the next question still waiting for an answer, as "At the end" does in a lecture.
  document.addEventListener('change',e=>{
   const t=e.target;if(t?.type!=='radio'||!t.closest?.('#content .ex-batch'))return;
-  const r=examRun();if(!r)return;apply();
+  const r=examRun();if(!r||r.kind==='original'&&paperAfterEach())return;apply();
   const i=examAt.get(r.key),open=[...r.list.keys()].slice(i+1).concat([...r.list.keys()].slice(0,i)).find(k=>!examDone(r.list[k]));
   clearTimeout(examTimer);if(open!==undefined)examTimer=setTimeout(()=>{if(examAt.get(r.key)===i)examGo(open)},280);
  });
@@ -383,8 +394,17 @@
   const r=examRun();if(!r||!r.root.querySelector(':scope>.ex-batch')?.offsetParent)return;
   const at=examAt.get(r.key)||0,el=r.list[at],k=e.key.toLowerCase();
   if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
-  if(k==='arrowright'||k===' '||k==='enter'){e.preventDefault();examGo(at+1);return}
-  if(k==='arrowleft'){e.preventDefault();examGo(at-1);return}
+  if(['arrowright','arrowleft',' ','enter'].includes(k)){
+   e.preventDefault();
+   if(r.kind==='original'&&paperAfterEach()&&confirmPaper(r,el))return;
+   examGo(at+(k==='arrowleft'?-1:1));return;
+  }
+  if(r.kind==='original'&&(k==='arrowup'||k==='arrowdown')){
+   e.preventDefault();
+   const choices=[...el.querySelectorAll('input[type=radio]:enabled')],selected=choices.findIndex(choice=>choice.checked),step=k==='arrowup'?-1:1;
+   const index=selected<0?(step===1?0:choices.length-1):(selected+step+choices.length)%choices.length;
+   choices[index]?.click();choices[index]?.focus({preventScroll:true});return;
+  }
   if(k==='f'){if(r.kind==='mock'){e.preventDefault();el.querySelector('[data-et-flag]')?.click()}else setTimeout(apply,0);return}
   const idx=/^[a-h]$/.test(k)?k.charCodeAt(0)-97:/^[1-8]$/.test(k)?Number(k)-1:-1;
   if(idx>=0){const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];if(input&&!input.disabled){e.preventDefault();input.click()}}

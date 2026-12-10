@@ -478,9 +478,8 @@ export function mount(host,{initialSlide}={}){
     </div>
    </section>
   </section>
-  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2>Slide library</h2>
+  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
    <div data-slide-library role="group" aria-label="Shared Renal slides"><p>Opening the slide library…</p></div>
-   <label class="microscope-import">Open a local slide<input type="file" accept=".rslide,image/jpeg,image/png,image/webp"></label>
   </section>
  </div>`;
  const stage=host.querySelector('[data-slide-stage]'),status=host.querySelector('[data-slide-status]'),title=host.querySelector('[data-slide-title]'),list=host.querySelector('[data-slide-library]');
@@ -503,7 +502,7 @@ export function mount(host,{initialSlide}={}){
   };
   fit();addEventListener('resize',fit,{signal:controller.signal});
   try{if(localStorage.getItem('scope-side')==='closed')fold('side',sideButton,false)}catch{}
-  slidesButton.onclick=()=>fold('slides',slidesButton,host.dataset.slides!=='open');
+  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus()};
   sideButton.onclick=()=>{const open=host.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('scope-side',open?'open':'closed')}catch{}};
   const full=on=>{host.classList.toggle('scope-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fit()};
   fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
@@ -777,18 +776,6 @@ export function mount(host,{initialSlide}={}){
  }
  if(initialSlide)status.textContent='Finding the lesson slide…';
  loadLibrary();
- host.querySelector('input[type=file]').onchange=event=>{
-  const file=event.target.files[0];event.target.value='';
-  if(!file)return;
-  host.closeSlides?.();
-  if(!/[.]rslide$/i.test(file.name)&&!['image/jpeg','image/png','image/webp'].includes(file.type)){
-   status.textContent='Choose a converted .rslide, JPEG, PNG or WebP file.';return;
-  }
-  for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed','false');
-  open(file.name,()=>/[.]rslide$/i.test(file.name)
-   ?slideSource((offset,length)=>file.slice(offset,offset+length).arrayBuffer(),file.size)
-   :Promise.resolve({type:'image',url:URL.createObjectURL(file)}));
- };
  structureList.onclick=event=>{
   const label=slideInfo?.labels.find(item=>item.id===event.target.closest('[data-label]')?.dataset.label);
   if(label)flyTo(label);

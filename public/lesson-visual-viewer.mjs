@@ -10,7 +10,7 @@ export async function openLessonVisual(dialog,target){
    if(!window.reviewMountLessonModel)throw Error('Model viewer unavailable');
    dispose=window.reviewMountLessonModel(host,target);
   }else{
-   const {mount}=await import('./microscope-lab.mjs?v=10');
+   const {mount}=await import('./microscope-lab.mjs?v=11');
    if(dialog.open)dispose=mount(host,{initialSlide:target.id});
   }
  }catch{

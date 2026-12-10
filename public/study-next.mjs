@@ -1,15 +1,15 @@
 import {escapeHTML as esc} from './html-escape.mjs';
-/* global render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, tasks, dates, done, state, rec, persist, AssessmentPlan, assessmentClock, syncMeta, storageOK, openEdit, settings, toast */
+/* global render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
 import {activeBookletPaths} from './active-booklet-core.mjs';
 import {courses} from './course-registry.mjs';
-import {catchupPreview,revisionQueue,topicCoverage,renalPlanPreview,practicalResumeEntries} from './study-next-core.mjs';
+import {revisionQueue,topicCoverage,practicalResumeEntries} from './study-next-core.mjs';
 
 const content=()=>document.getElementById('content');
 const label=code=>courses[code]?.label||code;
 const localTime=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleString():'No successful sync yet';
 const itemById=id=>DATA.items.find(item=>item.id===id);
 const hiddenCourse=course=>course==='CVP'&&window.reviewCvpArchived?.()&&!window.reviewArchiveEnabled?.();
-let issue=null,preview=null,budget=60,revision=null,seenSchedule=null,paintedLesson='';
+let issue=null,revision=null,seenSchedule=null,paintedLesson='';
 const html=(id,markup)=>{
  const host=content();if(!host||host.querySelector('#'+id))return;
  const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;host.prepend(element);
@@ -28,7 +28,7 @@ window.reviewPaintSyncDetails=message=>{
  (issue?`<p role="status">Check ${esc(issue.recordId||issue.area||'the backup')}. This copy is still on your device.</p><div class="study-next-actions">${itemById(issue.recordId)?'<button data-study-sync-edit>Review lesson record</button>':''}<button data-study-sync-export>Export backup</button><button data-study-sync-retry>Retry sync</button></div>`:'');
 };
 document.getElementById('syncWidget')?.addEventListener('toggle',()=>window.reviewPaintSyncDetails());
-window.addEventListener('review-profile-changed',()=>{issue=null;revision=null;preview=null;});
+window.addEventListener('review-profile-changed',()=>{issue=null;revision=null;});
 window.reviewNoteBookletPosition=(course,q,index)=>{
  const current=options().studyNextBooklet;
  if(current?.id!==q.id)saveOption('studyNextBooklet',{course,id:q.id,index,page:q.page,at:new Date().toISOString()});
@@ -118,73 +118,11 @@ function addRevision(){
  saveOption('requiredPlannerTasks',[...list,{id:crypto.randomUUID(),date:today(),title:'Revise '+entries.length+' exam mistakes',revisionKey:revision.key,entries,required:true}]);
  paintRevision();
 }
-function planInputs(){
- const clock=assessmentClock(),items=window.reviewActiveStudyItems?.()||DATA.items,catalog=AssessmentPlan.catalog(DATA.events,DATA.items);
- const targets=new Map(items.map(item=>[item.id,AssessmentPlan.target(item,catalog,clock.date,clock.minute)?.date]));
- return {date:today(),minutes:budget,events:DATA.events,targets,rows:tasks(items)};
-}
-function calculatePlan(){const input=planInputs();return catchupPreview(input.rows,input);}
-let renalPreview=null,renalTimetable=null,renalMinutes=90;
-function currentRenalPlan(){
- const profile=window.reviewManagedAssignment||{},clock=assessmentClock(),items=window.reviewActiveStudyItems?.()||DATA.items;
- const blockedDates=(options().customCountdowns||[]).filter(x=>!x.deleted&&x.blocksStudy===true&&x.date).map(x=>x.date);
- return renalPlanPreview(items,state,{events:renalTimetable?.events||[],group:profile.studentGroup??settings.studentGroup,section:profile.studentSection??settings.studentSection,date:clock.date,minute:clock.minute,minutes:renalMinutes,tasks:tasks(items),blockedDates});
-}
-function renalPlanPanel(){
- if(!DATA.items.some(i=>i.course==='REN'))return;
- html('studyNextRenalPlan',`<h2>REN 123 personal study plan</h2><p>Choose a daily review budget. Only released, currently unscheduled lessons are included; existing dates and completion evidence are retained. Review durations are 40, 30 and 20 minutes.</p><label>Daily review minutes <input id="renalPlanMinutes" type="number" min="20" max="720" step="5" value="${renalMinutes}"></label> <button type="button" data-study-renal-preview>Preview Renal plan</button><div data-renal-plan-output role="status"></div>`);
- paintRenalPlan();
-}
-function paintRenalPlan(){
- const node=content()?.querySelector('[data-renal-plan-output]');if(!node||!renalPreview)return;
- if(renalPreview.error){node.textContent=renalPreview.error;return}
- const {plans,unplaced,notReleased,final,ospe}=renalPreview;
- node.innerHTML=`<p>Final: ${esc(final)}${ospe?' · OSPE: '+esc(ospe):''}. ${plans.length} lessons can be scheduled; ${unplaced.length} do not fit before the deadline; ${notReleased.length} are not yet released for your group.</p>`+
- (plans.length?'<ul>'+plans.map(row=>`<li>${esc(row.title)} · ${row.dates.map(esc).join(' / ')}</li>`).join('')+'</ul><button type="button" data-study-renal-apply>Apply these personal dates</button>':'<p>No new dates to apply.</p>');
-}
-async function previewRenalPlan(){
- const input=document.getElementById('renalPlanMinutes');if(!input?.reportValidity())return;
- renalMinutes=Number(input.value);
- const node=content()?.querySelector('[data-renal-plan-output]');if(node)node.textContent='Reading the official group timetable…';
- const response=await fetch('/group-timetables.json',{cache:'no-cache',credentials:'same-origin'});
- if(!response.ok)throw Error('Timetable unavailable');
- renalTimetable=await response.json();
- if(view!=='planner')return;
- renalPreview=currentRenalPlan();paintRenalPlan();
-}
-function applyRenalPlan(){
- if(!renalPreview?.plans.length||view!=='planner')return;
- const current=currentRenalPlan();
- if(JSON.stringify(current.plans)!==JSON.stringify(renalPreview.plans)){renalPreview=current;paintRenalPlan();return}
- for(const row of current.plans){
-  const item=itemById(row.id);
-  if(!item||dates(item).length)continue;
-  state[item.id]={...rec(item),dates:row.dates};
- }
- renalPreview=null;persist();render();toast('Personal Renal review dates saved.');
-}
-window.addEventListener('review-profile-changed',()=>{renalPreview=null;renalTimetable=null});
 function planPanel(){
  const todayTasks=(options().requiredPlannerTasks||[]).filter(t=>t.date===today()&&!t.deleted&&t.revisionKey);
- html('studyNextPlan',`<h2>Catch-up plan</h2><label>Minutes available today <input id="studyNextBudget" type="number" min="5" max="720" step="5" value="${budget}"></label> <button data-study-preview>Preview changes</button><div data-study-plan-preview></div>`+
+ if(!todayTasks.length||document.querySelector('.plan-tracker-heading'))return;
+ html('studyNextPlan',
  (todayTasks.length?'<h3>Exam revision today</h3><ul>'+todayTasks.map(task=>`<li>${esc(task.title)}${task.completedAt?' · completed':` <button data-study-complete="${esc(task.id)}">Mark complete</button>`}<ul>${task.entries.map((entry,i)=>`<li><button data-study-plan-topic="${esc(task.id)}" data-entry="${i}">${esc(entry.title)}</button>${entry.questionId?` <button data-study-plan-question="${esc(entry.questionId)}" data-lecture="${esc(entry.lectureId)}">Try another question</button>`:''}</li>`).join('')}</ul></li>`).join('')+'</ul>':''));
-}
-function paintPlan(){
- const node=content()?.querySelector('[data-study-plan-preview]');if(!node||!preview)return;
- node.innerHTML=`<p>Keep ${preview.selected.length} reviews today (${preview.used} min). ${preview.unplaced.length} could not be moved within the next 14 days.</p>`+
- (preview.moved.length?'<ul>'+preview.moved.map(m=>`<li>${esc(m.title)} · Review ${m.pass+1} · ${m.from} → ${m.to}</li>`).join('')+'</ul><button data-study-apply>Apply these changes</button>':'');
-}
-function applyPlan(){
- if(!preview?.moved.length)return;
- const current=calculatePlan();
- if(JSON.stringify(preview.moved)!==JSON.stringify(current.moved)){preview=current;paintPlan();return;}
- for(const move of current.moved){
-  const item=itemById(move.id);
-  if(!item||done(item,move.pass)||dates(item)[move.pass]!==move.from||dates(item).length!==3)continue;
-  const record=rec(item),next=dates(item).slice();next[move.pass]=move.to;
-  state[item.id]={...record,dates:next};
- }
- preview=null;persist();render();
 }
 function scheduleAlerts(){
  const payload=window.reviewPublishedAcademic?.(),rows=payload?.changes;
@@ -275,7 +213,7 @@ function paint(){
   if(settings.groupConfigured&&settings.labGroupConfigured&&!settings.labGroup&&window.REVIEW_STUDIO_FRESH_ACCOUNTS)
    html('scheduleChooseLab','<p>Add your lab group to see your assigned labs. <button type="button" data-study-lab-settings>Open Site Settings</button></p>');
  }
- if(view==='planner'){planPanel();paintPlan();renalPlanPanel();}
+ if(view==='planner')planPanel();
  if(view==='practice')reviewPanel();
  if(view==='learning'&&itemById(lessonId)&&document.querySelector('.guide-section,.complete-guide,.teaching-card')){
   const position=guideTopicLesson===lessonId?Number(guideTopic)||0:Number(cardIndex)||0;
@@ -296,8 +234,6 @@ const actionHandlers={
  'build-revision':buildRevision,'add-revision':addRevision,
  'revision-topic':v=>{const t=revision?.rows[Number(v)]?.topic;if(t)return openTopic(t.lectureId,t.index);},
  'revision-practice':v=>{const q=revision?.rows[Number(v)]?.next;if(q)practiceAlternate(q);},
- 'preview':()=>{const input=document.getElementById('studyNextBudget');if(!input.reportValidity())return;budget=Number(input.value)||60;preview=calculatePlan();paintPlan();},
- 'apply':applyPlan,'renal-preview':previewRenalPlan,'renal-apply':applyRenalPlan,
  'complete':id=>{saveOption('requiredPlannerTasks',(options().requiredPlannerTasks||[]).map(t=>t.id===id?{...t,completedAt:new Date().toISOString()}:t));render();},
  'plan-question':async(id,button)=>{await window.reviewEnsureCourses?.([itemById(button.dataset.lecture)?.course].filter(Boolean));const q=allLearningQuestions().find(question=>question.id===id);if(q)practiceAlternate(q);},
  'plan-topic':(id,button)=>{const e=(options().requiredPlannerTasks||[]).find(t=>t.id===id)?.entries?.[Number(button.dataset.entry)];if(e)return openTopic(e.lectureId,e.index);},

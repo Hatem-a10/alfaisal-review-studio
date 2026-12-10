@@ -60,6 +60,8 @@ test('Question visuals stay visible in an attempt and explanation visuals appear
   reviewFigures:[{image:'/review.png', caption:'Explanation figure'}]};
  assert.match(context.originalQuestionMarkup(q,0), /question\.png/);
  assert.doesNotMatch(context.originalQuestionMarkup(q,0), /review\.png|#page=/);
+ assert.match(context.originalQuestionMarkup(q,0,null,true), /review\.png/);
+ assert.equal(originalRun.finishedAt,undefined,'per-question feedback leaves the attempt open');
  originalRun.finishedAt = '2026-11-26';
  assert.match(context.originalQuestionMarkup(q,0), /review\.png/);
  assert.match(context.originalQuestionMarkup(q,0), /Instructor’s answer/);

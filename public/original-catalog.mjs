@@ -56,7 +56,8 @@ function paperCard(set) {
   </div>
   <div class="assessment-paper-actions">
    ${set.sourceLedger?`<a href="${esc(set.sourceLedger)}" target="_blank" rel="noopener noreferrer">Corrected booklet question ledger ↗</a>`:''}
-   <button type="button" class="primary" data-original-start="${esc(set.id)}">${action}</button>
+   ${run?.finishedAt?'':`<button type="button" class="primary" data-original-start="${esc(set.id)}" data-launch-paper>${run?.xp?.presentation==='examplify'?'Resume Examplify mode':'Open in Examplify mode'}</button>`}
+   <button type="button" data-original-start="${esc(set.id)}">${action}</button>
   </div>
  </article>`;
 }
