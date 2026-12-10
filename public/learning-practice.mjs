@@ -119,12 +119,28 @@ window.reviewEnsurePracticeSources=course=>{
  return Promise.all(waits.filter(Boolean));
 };
 
+let displayedSelfChecks=new Map();
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('#content [data-lesson-self-mark]');
+ if(!button)return;
+ const question=displayedSelfChecks.get(button.closest('[data-question-id]')?.dataset.questionId);
+ if(!question)return;
+ const feedback=button.closest('details').querySelector('[data-self-mark-feedback]');
+ if(feedback.textContent)return;
+ const checked=window.reviewSelfCheckQuestion?.({...question,explanation:question.sourceExplanation||question.explanation||question.printedAnswer},
+  question.lectureIds,'Lesson · self-check');
+ if(!checked)return;
+ window.reviewRecordWrongResults?.([checked],[Number(button.dataset.lessonSelfMark)]);
+ feedback.textContent='Self-check recorded.';
+});
 function selfCheckMarkup(questions,booklet=true){
+ displayedSelfChecks=new Map(questions.map(q=>[q.id,q]));
  return questions.length?`<section class="panel"><h3>${booklet?'Booklet self-check':'Short-answer self-check'}</h3><p>Written, practical and source-review questions.</p>${questions.map(q=>
-  `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
+  `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.bookletDisplayStem||q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
    ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Booklet question figure')).join('')}
    ${q.options?.length?`<ol type="A">${q.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}
-   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p></details></article>`
+   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p>${q.sourceExplanation||q.explanation||q.printedAnswer?
+    '<div class="lesson-actions"><button type="button" data-lesson-self-mark="0">I got it right</button><button type="button" data-lesson-self-mark="1">I need to review it</button><span role="status" data-self-mark-feedback></span></div>':''}</details></article>`
  ).join('')}</section>`:'';
 }
 if(!document.getElementById('learningPracticeStyles')){const link=document.createElement('link');link.id='learningPracticeStyles';link.rel='stylesheet';link.href='/learning-practice.css?v=146';document.head.append(link)}

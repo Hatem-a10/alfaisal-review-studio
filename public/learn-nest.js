@@ -644,7 +644,7 @@
  let labLoading=null,labFailed=false;
  function labPack(){
   const p=window.reviewLabPack?.();if(p)return p;
-  if(!labLoading&&!labFailed)labLoading=import('/labs.js?v=5').then(()=>{outermost();return window.reviewLabLoad?.()}).then(()=>{if(!window.reviewLabPack?.())labFailed=true},()=>{labFailed=true}).finally(()=>{labLoading=null;if(view==='learning'&&['ospe','practical','pnest'].includes(mode))render()});
+  if(!labLoading&&!labFailed)labLoading=import('/labs.js?v=6').then(()=>{outermost();return window.reviewLabLoad?.()}).then(()=>{if(!window.reviewLabPack?.())labFailed=true},()=>{labFailed=true}).finally(()=>{labLoading=null;if(view==='learning'&&['ospe','practical','pnest'].includes(mode))render()});
   return null;
  }
  const labData=()=>{try{return LabCore.merge({},storeOptions().practical||{})}catch{return null}};

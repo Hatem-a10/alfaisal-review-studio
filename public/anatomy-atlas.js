@@ -204,7 +204,7 @@ const AnatomyAtlas=(()=>{
     <span class="atlas-art"><span class="atlas-category">${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
-   </button>`).join('')+'</section>';
+   </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
  }
  function exploreControls(prefix,highlight=true){
   const disabled=prefix==='atlas'?' disabled':'';
@@ -236,8 +236,8 @@ const AnatomyAtlas=(()=>{
   const value=total===undefined?known:known+' / '+total;
   return `<div class="anatomy-progress"><strong id="${id}" aria-live="polite">${value}</strong><small>Latest identification correct · separate from MCQ mastery</small></div>`;
  }
- function page(id,{inLesson=false}={}){
-  const [title,group,note,lessons,,shared]=models[id];
+ function attribution(id){
+  const [title,,,,,shared]=models[id];
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
@@ -246,6 +246,15 @@ const AnatomyAtlas=(()=>{
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
+  return `<details class="muted lab3d-credits"><summary>${title}</summary>
+      ${id==='renal-complete'?'<p>Teaching composite of the REN 123 gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
+      <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
+      ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
+      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
+      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>`;
+ }
+ function page(id,{inLesson=false}={}){
+  const [title,group,note]=models[id];
   const course=isRenal(id)?'REN':'CVP';
   // Model-first layout (owner, 2026-12-06: "the model real estate should be kept MAXIMIZED"): the stage fills the whole
   // page and everything else floats over it. Layers and Structures fold away; Full screen hides the app around it.
@@ -266,6 +275,7 @@ const AnatomyAtlas=(()=>{
       <p class="lab3d-about">${note}</p>
       <label class="heart-model-picker">Show<select id="atlasPreset" disabled><option value="all">Complete model</option><option value="custom" disabled>Custom layers</option></select></label>
       <fieldset class="atlas-layer-menu"><legend>Layers</legend><div id="atlasLayers"></div></fieldset>
+
      </aside>
      <section class="panel anatomy-workspace atlas-viewport" aria-label="3D model">
       <div id="atlasStage" class="heart-stage atlas-stage"><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
@@ -279,13 +289,7 @@ const AnatomyAtlas=(()=>{
       </div>
       <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
       <div id="atlasActivity" aria-live="polite" hidden></div>
-      <div class="lab3d-foot">${inLesson?'':`<p class="atlas-lessons"><span>Lectures</span>${lessons.split(' ').map(code=>`<button type="button" data-lesson="${course}-${code}">${code} ↗</button>`).join(' ')}</p>`}
-      <details class="muted lab3d-credits"><summary>Model credits &amp; limitations</summary>
-      ${id==='renal-complete'?'<p>Teaching composite of the REN 123 gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
-      <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
-      ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
-      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
-      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details></div>
+
     </aside>
    </div>`;
  }
@@ -437,13 +441,22 @@ const AnatomyAtlas=(()=>{
    if(mode==='practical')get('atlasStage').querySelector('canvas')?.focus({preventScroll:true});
    if(mode==='label')get('atlasAnswer')?.focus({preventScroll:true});
   }
+  function bankStructure(structure,correct){
+   const course=isRenal(id)?'REN':'CVP';
+   const [model,,,lectures]=models[id];
+   window.reviewRecordRecallResult?.({
+    id:'atlas:'+id+':'+structure,lectureIds:lectures?lectures.split(' ').map(code=>course+'-'+code):[course+'-Anatomy'],
+    question:'Identify the structure in '+model+'.',explanation:labels[structure]+(noteFor(structure)?' · '+noteFor(structure):''),
+    kind:'3D Lab',reviewInSource:'anatomy',
+   },correct);
+  }
   function record(answer){
    if(!run||run.finished||run.answers.length>run.index)return;
    if(run.deadline&&Date.now()>=run.deadline){finish();return;}
    const structure=run.ids[run.index];
    const correct=answer!==null&&(mode==='label'?matchesLabel(answer,labels[structure]):answer===structure);
    run.answers.push({structure,correct,answer});
-   if(mode==='label'){paint();get('atlasNext')?.focus({preventScroll:true});}else next();
+   if(mode==='label'){if(answer!==null)bankStructure(structure,correct);paint();get('atlasNext')?.focus({preventScroll:true});}else next();
   }
   function next(){
    if(++run.index>=run.ids.length)finish();else present();
@@ -451,6 +464,7 @@ const AnatomyAtlas=(()=>{
   function finish(){
    if(run.finished)return;
    clearInterval(timer);run.finished=true;
+   if(mode==='practical')for(const row of run.answers)if(row.answer!==null)bankStructure(row.structure,row.correct);
    for(const structure of run.ids.slice(run.answers.length))run.answers.push({structure,correct:false,answer:null});
    run.correct=run.answers.filter(answer=>answer.correct).length;
    run.saved=mode==='label'||run.correct/run.ids.length>=.15;

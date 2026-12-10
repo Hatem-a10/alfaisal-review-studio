@@ -70,6 +70,7 @@ document.addEventListener('submit', event => {
  if (!question || question.id !== form.dataset.retentionQuestion || typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value)) return;
  const choice = Number(value);
  if (!Number.isSafeInteger(choice) || choice >= question.options.length || typeof question.options[choice] !== 'string') return;
+ window.reviewRecordWrongResults?.([question],[choice]);
  saveOptions({...options, retentionAttempts: [...all, {
   id: crypto.randomUUID(), lesson: lesson.id, topic: topic.id, question: question.id, at: new Date().toISOString(),
   correct: choice === question.answer, feedback: question.reasons?.[choice] || question.explanation

@@ -22,7 +22,7 @@
  const batch=()=>typeof conceptBatch!=='undefined'?conceptBatch:null;
  const box=()=>document.querySelector('#content .concept-batch');
  const articles=root=>[...root.querySelectorAll(':scope>.concept-question')];
- const articleAt=(b,root,i)=>b.bookletRun?root.querySelector('#concept-question-'+i):articles(root)[i];
+ const articleAt=(b,root,i)=>b.renderOneQuestion?root.querySelector('#concept-question-'+i):articles(root)[i];
  const answered=(b,i)=>Number.isInteger(b.answers[i]);
  const revealed=(b,i)=>b.submitted||!!b.qfRevealed?.[i];
  const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
@@ -35,7 +35,7 @@
  function remember(b){
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
-  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{})}});
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:1}:{})}});
   if(!Object.keys(a).length){if(sets[key]){delete sets[key];writeSets(sets)}return}
   sets[key]={t:Date.now(),a};
   const keys=Object.keys(sets);
@@ -51,7 +51,7 @@
    const s=Object.hasOwn(saved,q?.id)?saved[q.id]:null,n=q?.options?.length||0;
    if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
-   b.answers[i]=s.c;if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:true};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
   });
   return b;
@@ -68,8 +68,8 @@
  const chevron=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
  function bar(b,n){
   // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
-  const size=b.bookletRun?Math.min(21,n):n;
-  const start=b.bookletRun?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
+  const size=b.renderOneQuestion?Math.min(21,n):n;
+  const start=b.renderOneQuestion?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
   const track=Array.from({length:size},(_,offset)=>{
    const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
    return '<button type="button" class="qf-seg" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
@@ -79,7 +79,7 @@
    +'<div class="qf-progress">'
    +(size<n?'<form class="qf-count qf-jump" data-qf-jump><input type="number" inputmode="numeric" min="1" max="'+n+'" step="1" aria-label="Jump to question number" title="Enter a question number to jump" required><span>/ '+n+'</span></form>'
     :'<span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span>')
-   +'<div class="qf-track'+(n>60&&!b.bookletRun?' qf-dense':'')+'">'+track+'</div></div>'
+   +'<div class="qf-track'+(n>60&&!b.renderOneQuestion?' qf-dense':'')+'">'+track+'</div></div>'
    +(b.bookletPool&&!b.submitted?'<button type="button" class="qf-nav qf-booklet-filters" aria-haspopup="dialog" data-booklet-filters>Filters</button>':b.review||b.bookletPool?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
@@ -128,7 +128,7 @@
   const b=batch(),root=box();if(!b||!root||b.submitted||b.review||!answered(b,i))return;
   clear();clearTimeout(finishing);finishing=0;
   try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
-  delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
+  delete b.answers[i];if(b.wrongBankGraded)delete b.wrongBankGraded[b.questions[i].id];if(b.qfLast===i)b.qfLast=null;
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
   const el=articleAt(b,root,i),t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
@@ -147,7 +147,7 @@
    const first=b.questions.findIndex((_,i)=>!answered(b,i));b.qfAt=first<0?0:first;
   }
   let list=articles(root);
-  if(b.bookletRun){
+  if(b.renderOneQuestion){
    const i=b.qfAt;
    let el=list[0];
    if(el?.id!=='concept-question-'+i){
@@ -164,7 +164,7 @@
    if(list.length!==count)return;
    if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
   }
-  undoButtons(b,list,b.bookletRun?b.qfAt:0);
+  undoButtons(b,list,b.renderOneQuestion?b.qfAt:0);
   root.classList.add('qf-paged');
   document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
   let top=root.querySelector(':scope>.qf-top');
@@ -203,7 +203,7 @@
  }
  function show(b,root,list,n,scroll){
   n=Math.max(0,Math.min(b.questions.length-1,n));b.qfAt=n;
-  list.forEach((el,i)=>el.classList.toggle('qf-current',b.bookletRun||i===n));
+  list.forEach((el,i)=>el.classList.toggle('qf-current',b.renderOneQuestion||i===n));
   const top=root.querySelector(':scope>.qf-top');
   const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
   const jump=top?.querySelector('[data-qf-jump] input');
@@ -211,8 +211,8 @@
   top?.querySelectorAll('.qf-seg').forEach(d=>Number(d.dataset.qfGo)===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===b.questions.length-1;
-  shrink(root);paint(b,root);
-  if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
+  paint(b,root);
+  if(scroll){shrink(root);list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
  // ↑ ↓ highlight: b.qfHl={at,i} remembers the highlighted option of the current question across re-renders.
  const radios=el=>[...el.querySelectorAll('.answer-option input[type=radio]')];
@@ -234,7 +234,7 @@
  function go(n){
   const b=batch(),root=box();if(!b||!root)return;
   clear();b.qfHl=null;
-  if(b.bookletRun){
+  if(b.renderOneQuestion){
    b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
   }else show(b,root,articles(root),n,true);
   root.querySelector('.qf-current')?.focus?.({preventScroll:true});
@@ -259,6 +259,7 @@
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
   clear();rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
+   window.reviewRecordWrongBatch?.(b,[i]);
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
    const el=articleAt(b,root,i),fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
@@ -283,7 +284,7 @@
    reveal=t.dataset.qfReveal==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}
    const top0=box().querySelector(':scope>.qf-top');if(top0)top0.dataset.html='';apply();
    // Switching to "right after each question" shows the questions already answered.
-   if(reveal==='now'){const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(()=>finish(b,root),600)}
+   if(reveal==='now'){window.reviewRecordWrongBatch?.(b);const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(()=>finish(b,root),600)}
   }
  });
  const typing=el=>el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!(el.tagName==='INPUT'&&el.type==='radio'));

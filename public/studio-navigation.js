@@ -65,7 +65,8 @@
    }
   }
   const desktopCurrent=current==='archive'?other:(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(!mobileRoutes.includes(primaryView)?other:null);
-  const mobileCurrent=current==='archive'?null:routeButton(mobileNav||document,primaryView);
+  const mobileTarget=labRoutes.has(view)?'lab-selector':primaryView;
+  const mobileCurrent=current==='archive'?null:routeButton(mobileNav||document,mobileTarget);
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||document.getElementById('mobileMoreTools'));
  };
@@ -75,7 +76,7 @@
    if(!active){
     const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
-    import('./microscope-lab.mjs?v=9').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
+    import('./microscope-lab.mjs?v=10').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
   }else{
    // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
@@ -123,7 +124,8 @@
  const more=document.createElement('button');
  more.type='button';more.id='mobileMoreTools';more.setAttribute('aria-haspopup','dialog');
  more.innerHTML=otherIcon+'<span>More</span>';
- mobile.classList.add('simple-mobile-nav');mobile.replaceChildren(...shortcuts,more);
+ mobile.classList.add('simple-mobile-nav');const mobileLabs=labs.cloneNode(true);mobileLabs.id='mobileLabSelectorNav';
+ mobile.replaceChildren(...shortcuts,mobileLabs,more);
  const menu=document.createElement('dialog');
  menu.id='mobileToolsMenu';menu.setAttribute('aria-labelledby','mobileToolsTitle');
  menu.innerHTML='<div class="section-head"><h2 id="mobileToolsTitle">More tools</h2><button type="button" aria-label="Close more tools">✕</button></div><div class="mobile-tools-grid"></div>';
@@ -133,16 +135,15 @@
  function populate(){
   const groups=[
    ['Study',[
-    {id:'lab-selector',label:'Labs',icon:labIcon},
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
-   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:navGlyph('hourglass')}]],
+   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')}]],
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
   const included=new Set([...nestedTools,...labRoutes,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
-  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
+  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','lab-selector','countdowns','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
   if(sync){sync.hidden=!(mobileLayout.matches||window.reviewTabletNavigation?.matches);sync.removeAttribute('data-mobile-extra');grid.append(sync);}

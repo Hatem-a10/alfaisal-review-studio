@@ -62,3 +62,19 @@ export function validateBookletSlice(slice,{version,pages},{course,lecture}={}){
  if([...aliases].some(id=>ids.has(id)))throw Error('A booklet alias shadows an active question.');
  return slice;
 }
+
+// These source-verified crops already show the full table. Leave prompts with inline values
+// alone, including when a figure is missing or a staff edit has changed the trailing text.
+const renalTables = {
+ '11-29': /\s+Urine Serum Inulin 110 mg\/dl 1\.1 mg\/dl Glucose 0 80 mg\/dl Potassium 50 mEq\/l 4 mEq\/l Uric Acid 15 mg\/dl 3 mg\/dl PAH 100 mg\/dl 0\.2 mg\/ml\s*$/i,
+ '79-51': /\s+Arterial pH Arterial PCO2 Base Excess \(BE\) 1 7\.25 40 -10 2 7\.25 30 -10 3 7\.25 50 \+10 4 7\.50 30 0 5 7\.50 30 \+10\s*$/i,
+ '80-52': /\s+pH pCO2 HCO3- Base Excess 1 7\.30 28 13 -12 2 7\.40 55 26 0 3 7\.40 40 24 0 4 7\.50 30 22 0 5 7\.50 47 45 \+11\s*$/i,
+};
+export function bookletDisplayStem(question) {
+ const stem=question.bookletDisplayStem||question.question;
+ const figures=question.figures??[];
+ for(const [suffix,repeat] of Object.entries(renalTables)){
+  if(figures.some(figure=>figure.image==='/api/site-assets/materials/ren123/booklet-context/ren-booklet-figure-'+suffix+'.jpg'))return stem.replace(repeat,'');
+ }
+ return stem;
+}

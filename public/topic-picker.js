@@ -23,7 +23,7 @@
  const isOspe=q=>q.type==='ospe'||/^cvp19-ospe-/.test(q.id);
  const isMcq=q=>q.type==='mcq'&&ExamEngine.usable(q);
  const typeKey=q=>q.selfCheck?(isOspe(q)?'bookletIncludeOSPE':'bookletIncludeSAQ'):'bookletIncludeMCQ';
- const selfCheck=q=>({...q,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:[],preserveOptionOrder:true,selfCheck:true,kind:isOspe(q)?'OSPE · self-check':'Written · self-check'});
+ const selfCheck=q=>({...q,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:['',''],preserveOptionOrder:true,selfCheck:true,kind:isOspe(q)?'OSPE · self-check':'Written · self-check'});
  function bookletQuestions(x){
   // Reuse grouped lecture questions while this course's setup is open.
   const cache=picks.booklet.lectureQuestions;

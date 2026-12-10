@@ -1,5 +1,5 @@
 import {escapeHTML as esc} from './html-escape.mjs';
-import {formulas,problems,number} from './formulas-data.mjs';
+import {formulas,problems,number,recordFormulaResult} from './formulas-data.mjs';
 import {renalFormulas} from './renal-formulas.mjs';
 const all=[...formulas,...renalFormulas];
 const read=()=>storeOptions().lessonFormulaDrills||{rounds:{},answers:{}};
@@ -29,6 +29,7 @@ export function installLessonFormulaDrills(){
    const f=lessonFormulas(lecture).find(row=>row.id===b.dataset.formula),p=f&&problems(f,round).find(row=>row.id===b.dataset.lessonFormulaCheck);
    const input=[...panel.querySelectorAll('[data-lesson-formula-answer]')].find(el=>el.dataset.lessonFormulaAnswer===p?.id),value=input?.value.trim();
    if(!p||!value||!Number.isFinite(Number(value))){toast('Enter a numeric answer in the stated units.');return}
+   recordFormulaResult(f,p,value,data.answers?.[p.id]);
    write({...data,open:f.id,answers:{...data.answers,[p.id]:{value:value.slice(0,40),checked:true}}});const y=scrollY;render();requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));
   }
  });
