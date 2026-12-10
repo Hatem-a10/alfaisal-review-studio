@@ -158,7 +158,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.sch
 
 /* Week grid */
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-scroll {
-  overflow:auto;
+  overflow-x:auto;
+  overflow-y:hidden;
   padding:0;
   margin:0;
   border:0;
@@ -582,7 +583,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dow {flex-basis:auto}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-date {min-width:1.7rem;height:1.7rem;margin:0;font-size:1.05rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-day.wk-today .wk-date {font-size:.95rem}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk {padding-bottom:4px}
+  /* room for the half-height last hour label, so the grid never needs its own vertical scrollbar */
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk {padding-bottom:10px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {padding:4px 8px 4px 13px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev-title {font-size:.74rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-ev-doc,.wk-ev-time) {font-size:.64rem}
