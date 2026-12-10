@@ -104,7 +104,7 @@ function current(d){
  };
 }
 let bookletProgressCourse=null;
-const bookletProgressLabels={correct:'Correct',wrong:'Needs correction',pending:'Unanswered'};
+const bookletProgressLabels={correct:'Correct',wrong:'Mistake',pending:'Unanswered'};
 function progressMarkup(pack,entries){
  const groups=new Map();
  for(const question of pack.questions){
@@ -115,7 +115,7 @@ function progressMarkup(pack,entries){
  return `<section class="panel booklet-progress-page">
   <div class="section-head"><h1>Booklet progress by lecture</h1><button type="button" data-booklet-progress="close">Back to questions</button></div>
   <p>Questions follow the lecture headings in the source booklet. Shared sections stay together.</p>
-  <ul class="booklet-progress-legend" aria-label="Progress colours">${Object.entries(bookletProgressLabels).map(([state,label])=>`<li data-state="${state}">${label}</li>`).join('')}</ul>
+  <ul class="booklet-progress-legend" aria-label="Progress colours">${Object.entries(bookletProgressLabels).map(([state,label])=>`<li data-state="${state}">${state==='wrong'?'Mistakes':label}</li>`).join('')}</ul>
   ${Array.from(groups,([heading,questions])=>{
    const counts={correct:0,wrong:0,pending:0};
    const cells=questions.map((question,index)=>{
@@ -125,7 +125,7 @@ function progressMarkup(pack,entries){
     const label=state==='pending'&&entry?.completed?'Self-checked without a grade':bookletProgressLabels[state];
     return `<button type="button" data-booklet-review-id="${escapeHTML(question.id)}" data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}</button>`;
    });
-   const summary=`${counts.correct} correct · ${counts.wrong} to correct · ${counts.pending} unanswered or ungraded`;
+   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.pending} unanswered or ungraded`;
    return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary><div class="booklet-progress-cells">${cells.join('')}</div></details>`;
   }).join('')}</section>`;
 }
@@ -168,7 +168,7 @@ export function bookletVersionPicker(group,current,pdf,entries={}){
  return `<details class="booklet-versions"><summary aria-label="${versions?'Question versions':'Source appearances'}, ${bookletRepeatCount(group)} appearances">${badge}</summary>
   <div class="booklet-versions-content">${versions?`<ul aria-label="Question versions">${versions.map((version,i)=>{
    const status=bookletEntry(version,entries);
-   const label=status?.correct===true?' · Correct':status?.correct===false?' · Needs correction':status?.completed?' · Self-checked':'';
+   const label=status?.correct===true?' · Correct':status?.correct===false?' · Mistake':status?.completed?' · Self-checked':'';
    return `<li><button type="button" data-booklet-version="${escapeHTML(version.id)}" aria-pressed="${current.id===version.id}">${bookletVersionLabel(i)} · p. ${Number(version.page)}${label}</button></li>`;
   }).join('')}</ul>`:''}${repeatedSourceMarkup(group,pdf)}</div></details>`;
 }
@@ -254,7 +254,6 @@ const practiceCards=[
  ['booklet','Booklet questions','booklet'],
  ['mock','Timed mock','timer'],
  ['original','Previous exams & TBLs','exam'],
- ['sets','Extra Practice','layers'],
  ['wrong','Wrong answers','wrongs'],
  ['previous','Your Attempts','trophy',true],
  ['formulas','Formulas','sigma',true],
@@ -530,6 +529,8 @@ export function install(){if(installed)return;installed=true;
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p2Tab){if(b.dataset.p2Tab==='weak'&&!toolAvailable('weak'))return;selected=b.dataset.p2Tab;render();return}if(b.dataset.p2Export){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Export);if(m)downloadJSON({app:'alfaisal-review-studio-saved-mock',mock:m},'saved-mock-'+m.id+'.json');return}if(b.dataset.p2Delete){if(!confirm('Delete this saved mock and its snapshot?'))return;const d=read();d.mocks=(d.mocks||[]).filter(x=>x.id!==b.dataset.p2Delete);d.deletedMocks??={};d.deletedMocks[b.dataset.p2Delete]=new Date().toISOString();write(d);render();return}if(b.dataset.p2Retry){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Retry);if(m&&(!globalThis.reviewArchivedStudyItem?.(m.snapshot)||globalThis.reviewCourseScope==='CVP')&&window.Phase2Practice.startRetry){try{window.Phase2Practice.startRetry(clone(m.snapshot))}catch(err){toast(err.message)}}else toast('Retry is unavailable.');return}if(b.id==='p2weak'){if(!toolAvailable('weak'))return;const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
  if(archive&&!pack)await load();const d=read(),weak=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items),wrong=StudyVault.read('wrongBank',{entries:[]}).entries.filter(x=>globalThis.reviewStudyItemVisible?.(x.question)!==false);const pool=rankWeakQuestions(etMockPool(),weak,wrong);if(window.Phase2Practice.startWeighted){try{window.Phase2Practice.startWeighted(pool)}catch(err){toast(err.message)}}else toast('Weak-area mock is unavailable.');return}if(b.id==='renalMockRetry'){loadActiveBooklet(etMockScope);render();return}if(b.id==='renalBookletRetry'){loadActiveBooklet(bookletCourse());return}const booklet=bookletPack();if(!booklet||view!=='booklet')return;
  if(b.dataset.bookletProgress){
+  // Back to questions: the new Booklet picker in Practice, opened the way the hub's Booklet row opens it.
+  if(b.dataset.bookletProgress==='close'){bookletProgressCourse=null;go('practice');document.querySelector('#content [data-practice-fresh="booklet"]')?.click();return}
   bookletProgressCourse=b.dataset.bookletProgress==='open'?bookletCourse():null;
   render();
   const target=document.querySelector('[data-booklet-progress]');
