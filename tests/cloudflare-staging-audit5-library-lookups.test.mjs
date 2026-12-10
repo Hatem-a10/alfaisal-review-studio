@@ -72,12 +72,21 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  vm.runInContext('this.renalSources=LEARNING.sources',context);
  context.renalSources.push(...api.renalManifestSources(renalMaterials,context.renalSources));
  const ids=id=>Array.from(forLecture('REN',id),({source})=>source.id);
- assert.deepEqual(ids('REN-A3'),['ren123-kidney-anatomy-1-transcript']);
- assert.deepEqual(ids('REN-A4'),['ren123-kidney-anatomy-2-transcript']);
+ assert.deepEqual(ids('REN-A3'),['ren123-kidney-anatomy-1-transcript','ren123-kidney-anatomy-1-transcription-pdf']);
+ assert.deepEqual(ids('REN-A4'),['ren123-kidney-anatomy-2-transcript','ren123-kidney-anatomy-2-transcription-pdf']);
  assert.deepEqual(ids('REN-A7'),['supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
- assert.deepEqual(ids('REN-P3'),['ren123-glomerular-filtration-class-review']);
+ assert.deepEqual(ids('REN-P3'),['ren123-glomerular-filtration-class-review','ren123-gfr-renal-blood-flow-transcription-pdf']);
  assert.deepEqual(ids('REN-P4'),['batch19-recording-FbAQHwVZp8k']);
  context.reviewAdminRole='student';
+ const studentPdfIds=['A1','A2','A3','A4','A5','A6','P1','P2','P3'];
+ for(const code of studentPdfIds){
+  const entries=forLecture('REN','REN-'+code);
+  assert.equal(entries.length,code==='P1'?2:1,code+' student transcripts');
+  assert.ok(entries.every(({source})=>source.url.endsWith('-transcription.pdf')));
+ }
+ assert.deepEqual(ids('REN-P1'),['ren123-kidney-functions-lecture-transcription-pdf','ren123-kidney-functions-annotated-transcription-pdf']);
+ assert.equal(forLecture('REN','REN-P4').length,0,'P3 transcription must stay with P3');
+
  assert.equal(forLecture('REN','REN-A8').length,0);
  assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
 });

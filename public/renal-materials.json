@@ -582,5 +582,125 @@
     "units": 64,
     "size": 11715049,
     "sha": "e0ecc51e2b16846948eecc7a8399d90a601fdb1aae8936100d2c5e181e0ab964"
+  },
+  {
+    "id": "posterior-wall-1-transcription-pdf",
+    "title": "Posterior abdominal wall I",
+    "kind": "transcript",
+    "sessions": [
+      "A1"
+    ],
+    "units": 35,
+    "path": "materials/ren123/posterior-wall-1-transcription.pdf",
+    "size": 1109745,
+    "sha": "75886b493d05642de029f1e369e702835e5d4fbd6eaa7466b72e1daa567da90d"
+  },
+  {
+    "id": "posterior-wall-2-transcription-pdf",
+    "title": "Posterior abdominal wall II",
+    "kind": "transcript",
+    "sessions": [
+      "A2"
+    ],
+    "units": 19,
+    "path": "materials/ren123/posterior-wall-2-transcription.pdf",
+    "size": 4024846,
+    "sha": "3ec35ed1ddb42457f5129c3da585a10d46ffe7b1565e82d22295cee5101409e9"
+  },
+  {
+    "id": "kidney-anatomy-1-transcription-pdf",
+    "title": "Anatomy of the kidney I",
+    "kind": "transcript",
+    "sessions": [
+      "A3"
+    ],
+    "units": 34,
+    "path": "materials/ren123/kidney-anatomy-1-transcription.pdf",
+    "size": 1144875,
+    "sha": "509fc54edb6648c2727f8cdbe1cdf503c7d3e9384ccec923dc2982f4ec552e10"
+  },
+  {
+    "id": "kidney-anatomy-2-transcription-pdf",
+    "title": "Anatomy of the kidney II",
+    "kind": "transcript",
+    "sessions": [
+      "A4"
+    ],
+    "units": 19,
+    "path": "materials/ren123/kidney-anatomy-2-transcription.pdf",
+    "size": 1866216,
+    "sha": "df458f8b14ff2d7283c6dc03f8100928455bbf5f03c7c39e9ee91a774bdc5c2b"
+  },
+  {
+    "id": "kidney-histology-1-transcription-pdf",
+    "title": "Histological organization of the kidney",
+    "kind": "transcript",
+    "sessions": [
+      "A5"
+    ],
+    "units": 26,
+    "path": "materials/ren123/kidney-histology-1-transcription.pdf",
+    "size": 3956519,
+    "sha": "312953d6018eb943ad843a393a97d3d0b87d61c13bc92bd75348d2aafd6ddfb4"
+  },
+  {
+    "id": "kidney-histology-2-transcription-pdf",
+    "title": "Histology of the nephron",
+    "kind": "transcript",
+    "sessions": [
+      "A6"
+    ],
+    "units": 35,
+    "path": "materials/ren123/kidney-histology-2-transcription.pdf",
+    "size": 2398075,
+    "sha": "b96d1befce60bd5abbadd4db1c2085f996cd5680ff42dc5efc1e858d02136521"
+  },
+  {
+    "id": "kidney-functions-lecture-transcription-pdf",
+    "title": "Kidney structure and functions · lecture transcription",
+    "kind": "transcript",
+    "sessions": [
+      "P1"
+    ],
+    "units": 23,
+    "path": "materials/ren123/kidney-functions-lecture-transcription.pdf",
+    "size": 1101786,
+    "sha": "46ad986f828faf36f63aacafe96e49c32f190f3925b19800606a1a4b6f4a78b6"
+  },
+  {
+    "id": "kidney-functions-annotated-transcription-pdf",
+    "title": "Kidney structure and functions · annotated copy",
+    "kind": "transcript",
+    "sessions": [
+      "P1"
+    ],
+    "units": 23,
+    "path": "materials/ren123/kidney-functions-annotated-transcription.pdf",
+    "size": 2760392,
+    "sha": "0e9c72792f55946b70ead9651fd1e8aaa138a3348c2f81bba4501425a36d9214"
+  },
+  {
+    "id": "renal-clearance-transcription-pdf",
+    "title": "Mass balances and renal clearance",
+    "kind": "transcript",
+    "sessions": [
+      "P2"
+    ],
+    "units": 24,
+    "path": "materials/ren123/renal-clearance-transcription.pdf",
+    "size": 656510,
+    "sha": "e7967093df133ce0df17acc4fe38f318aeae271ed67756de52d885079924c3c6"
+  },
+  {
+    "id": "gfr-renal-blood-flow-transcription-pdf",
+    "title": "Glomerular filtration rate and renal blood flow",
+    "kind": "transcript",
+    "sessions": [
+      "P3"
+    ],
+    "units": 31,
+    "path": "materials/ren123/gfr-renal-blood-flow-transcription.pdf",
+    "size": 694281,
+    "sha": "f553f3512f1fb5f3fdff4eb32f92be8e60e117cbe0e3d06379346ca788fcdad2"
   }
 ]

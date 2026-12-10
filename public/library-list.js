@@ -97,7 +97,8 @@ function renalManifestSources(rows, sources) {
  if(!Array.isArray(rows))throw Error('Invalid Renal document index.');
  const ids=new Set(),paths=new Set(),existingIds=new Set(sources.map(s=>s.id)),existingURLs=new Set(sources.map(s=>s.url)),added=[];
  for(const row of rows){
-  if(!row||typeof row.id!=='string'||!/^[a-z0-9][a-z0-9-]*$/i.test(row.id)||typeof row.title!=='string'||!row.title.trim()||typeof row.path!=='string'||!/^materials\/ren123\/[a-z0-9][a-z0-9._-]*\.(?:pdf|pptx?|docx|txt)$/i.test(row.path)||!['lecture','lab','overview','booklet'].includes(row.kind)||!Array.isArray(row.sessions)||row.sessions.some(code=>typeof code!=='string'||!/^[A-Z]+\d+$/.test(code)))throw Error('Invalid Renal document entry.');
+  if(!row||typeof row.id!=='string'||!/^[a-z0-9][a-z0-9-]*$/i.test(row.id)||typeof row.title!=='string'||!row.title.trim()||typeof row.path!=='string'||!/^materials\/ren123\/[a-z0-9][a-z0-9._-]*\.(?:pdf|pptx?|docx|txt)$/i.test(row.path)||!['lecture','transcript','lab','overview','booklet'].includes(row.kind)||!Array.isArray(row.sessions)||row.sessions.some(code=>typeof code!=='string'||!/^[A-Z]+\d+$/.test(code)))throw Error('Invalid Renal document entry.');
+  if(row.kind==='transcript'&&(!/\.pdf$/i.test(row.path)||!row.sessions.length))throw Error('Invalid Renal PDF transcription.');
   if(row.presentationSessions&&(!/\.txt$/i.test(row.path)||!Array.isArray(row.presentationSessions)||!row.presentationSessions.length||row.presentationSessions.some(code=>!row.sessions.includes(code))))throw Error('Invalid Renal transcript placement.');
   if(ids.has(row.id)||paths.has(row.path))throw Error('Duplicate Renal document entry.');
   ids.add(row.id);paths.add(row.path);
@@ -105,7 +106,7 @@ function renalManifestSources(rows, sources) {
   // Existing canonical course sources take precedence. Never create a second source with the same identity.
   if(existingURLs.has(url)||existingIds.has(id))continue;
   const file=row.path.split('/').at(-1),lectureIds=[...new Set(row.sessions)].map(code=>'REN-'+code);
-  added.push({id,name:file,displayName:row.title,course:'REN',kind:/\.txt$/i.test(file)?'Lecture transcript':row.kind==='lecture'&&lectureIds.length?'Original lecture':row.kind,lectureIds,presentationLectureIds:row.presentationSessions?.map(code=>'REN-'+code),unit:/\.pptx?$/i.test(file)?'slide':'page',url,pages:[]});
+  added.push({id,name:file,displayName:row.title,course:'REN',kind:row.kind==='transcript'||/\.txt$/i.test(file)?'Lecture transcript':row.kind==='lecture'&&lectureIds.length?'Original lecture':row.kind,lectureIds,presentationLectureIds:row.presentationSessions?.map(code=>'REN-'+code),unit:/\.pptx?$/i.test(file)?'slide':'page',url,pages:[]});
  }
  return added;
 }
