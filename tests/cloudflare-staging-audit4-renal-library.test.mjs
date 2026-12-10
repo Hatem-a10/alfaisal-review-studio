@@ -53,6 +53,10 @@ test('Renal document rows show the original files under their scheduled sessions
   assert.ok(row?.split('</li>')[0].includes(sharedDeck),code+' should link the shared embryology deck');
  }
  assert.equal(html.split(sharedDeck).length,4,'one shared file is linked from all three sessions');
+ for(const [code,file] of [['A9','kidney-lab-3.pptx'],['A5','kidney-lab-combined.pptx'],['A16','urinary-system-radiology.pdf'],['A16','urinary-system-radiology-lab.pdf'],['A11','prostate-urethra-wet-lab.pptx'],['A12','renal-cross-sectional-anatomy-animated.pptx'],['P9','salt-water-balance.pdf'],['P10','acid-base-balance.pdf'],['P11','acid-base-balance.pdf'],['P12','acid-base-balance.pdf'],['P13','micturition.pdf']]){
+  const row=html.split('<li>').find(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));
+  assert.ok(row?.split('</li>')[0].includes('/api/site-assets/materials/ren123/'+file),code+' must link to its official slide deck');
+ }
  const expected={
   'A5':['kidney-lab-1.pptx','kidney-histology-1.pptx'],
   'A6':['kidney-lab-2.pptx','kidney-histology-2.pptx'],

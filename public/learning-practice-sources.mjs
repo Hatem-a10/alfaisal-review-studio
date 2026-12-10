@@ -17,14 +17,16 @@ const instructorParts = {
   P8: '3cfe8457362a8fd1 5fcb522e54c11f90 278f025c47df91b3 5efc6bd70ea9ba8f 386f4599c0f3155c dcf19d4d21319893 a1976f75ed7afd05 a5a9ae046c08fbf7 6a7eb93b78bdbc4f',
  },
 };
-const instructorSingles = {'635612':'P1','636164':'P1','635615':'P2'};
+const instructorActivities = {
+ '635612':['P1'],'636164':['P1'],'635615':['P2'],
+ '638155':['P9'],'638156':['P10','P11','P12'],'638162':['P13'],
+};
 
 export function instructorLectureIds(question) {
  const match=/^ren-19-anzhelika-(\d+)-([a-f0-9]+)$/.exec(question.id);
  if(!match||question.source!=='ren-19-anzhelika-'+match[1])return [];
  const [,activity,id]=match;
- const lecture=instructorSingles[activity];
- const codes=lecture?[lecture]:Object.entries(instructorParts[activity]||{})
+ const codes=instructorActivities[activity]||Object.entries(instructorParts[activity]||{})
   .filter(([,ids])=>ids.split(' ').includes(id)).map(([code])=>code);
  return codes.map(code=>'REN-'+code);
 }

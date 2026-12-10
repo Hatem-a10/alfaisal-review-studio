@@ -468,6 +468,7 @@
   // A deck converted for the slide viewer falls back to what is already stored until its PDF is imported:
   // the lecturer's PowerPoint opens the supplementary PDF, a converted histology deck opens its original .pptx.
   const supplementary=slides.find(r=>!main(r))?.url;
+  if(x.course==='REN')slides.push(...rows(picked.handouts).map(r=>({...r,kind:'Lab handout'})));
   slides=slides.map(r=>{
    // Until it is imported, the PowerPoint's only stand-in is the supplementary PDF itself, so say so plainly.
    if(main(r))return supplementary?{...r,fallback:supplementary,fallbackNote:'The lecturer’s PowerPoint has not been uploaded yet, so this is the Supplementary doc (the Google Slides export) for now.'}:r;

@@ -810,5 +810,117 @@
     "units": 17,
     "size": 604377,
     "sha": "645805ff4b81ddd024d042d7bf6a41a72dd37dfa955293b8c1da13a5dbcd5347"
+  },
+  {
+    "id": "salt-water-balance",
+    "title": "Salt–water balance",
+    "kind": "lecture",
+    "sessions": [
+      "P9"
+    ],
+    "path": "materials/ren123/salt-water-balance.pdf",
+    "units": 26,
+    "size": 3596707,
+    "sha": "003d11b562faea634f8ea1593a4dcbeb9ec8c68d667cad294b125e69d6202cb7"
+  },
+  {
+    "id": "acid-base-balance",
+    "title": "Acid–base balance · P10–P12",
+    "kind": "lecture",
+    "sessions": [
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "path": "materials/ren123/acid-base-balance.pdf",
+    "units": 28,
+    "size": 2853933,
+    "sha": "9502628eebd9976fa226316a455a6e9000cd17561ea74f244277625624f07247"
+  },
+  {
+    "id": "micturition",
+    "title": "Micturition",
+    "kind": "lecture",
+    "sessions": [
+      "P13"
+    ],
+    "path": "materials/ren123/micturition.pdf",
+    "units": 16,
+    "size": 3877864,
+    "sha": "7d9e08e604832999522515882dbe63b4e5972ac6885f7b3f8a64677fe904a56d"
+  },
+  {
+    "id": "urinary-system-radiology",
+    "title": "Radiology of the urinary system · Dr. Atif",
+    "kind": "lecture",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology.pdf",
+    "units": 22,
+    "size": 6500647,
+    "sha": "fe218c6a4a83436278ede786a0db15bf937b0fd0c0124f244ad9f8da2ae23174"
+  },
+  {
+    "id": "urinary-system-radiology-lab",
+    "title": "Radiology and cross-sections lab · Dr. Atif",
+    "kind": "lab",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology-lab.pdf",
+    "units": 15,
+    "size": 3294288,
+    "sha": "96f147d5a63e7871f14eee5f9f81b78d1e11156bd5f60ee2bf6f9210cc19b6e6"
+  },
+  {
+    "id": "renal-cross-sectional-anatomy-animated",
+    "title": "Cross-sectional anatomy · animated PowerPoint · Dr. Olena",
+    "kind": "lecture",
+    "sessions": [
+      "A12"
+    ],
+    "path": "materials/ren123/renal-cross-sectional-anatomy-animated.pptx",
+    "units": 22,
+    "size": 38926191,
+    "sha": "96939733a054e36dda2e21d085fb776c74c8e6ef53bd166e6186dad2a55ea634"
+  },
+  {
+    "id": "prostate-urethra-wet-lab",
+    "title": "Prostate and urethra · wet-lab slides",
+    "kind": "lab",
+    "sessions": [
+      "A11"
+    ],
+    "path": "materials/ren123/prostate-urethra-wet-lab.pptx",
+    "units": 9,
+    "size": 9579428,
+    "sha": "5ec0cb0475b86398adf2f34f85f114ce44a0651951c6cf23858078a0989d7750"
+  },
+  {
+    "id": "kidney-lab-3",
+    "title": "Lower urinary tract histology lab · Dr. Anikó",
+    "kind": "lab",
+    "sessions": [
+      "A9"
+    ],
+    "path": "materials/ren123/kidney-lab-3.pptx",
+    "units": 8,
+    "size": 16652933,
+    "sha": "14a49cd1ac605ae6fd52813f23be7ce95323a673a8222c0105cd33e99d679560"
+  },
+  {
+    "id": "kidney-lab-combined",
+    "title": "Combined kidney lab book · Dr. Anikó",
+    "kind": "lab",
+    "sessions": [
+      "A5",
+      "A6",
+      "A9"
+    ],
+    "path": "materials/ren123/kidney-lab-combined.pptx",
+    "units": 16,
+    "size": 32097759,
+    "sha": "b28bf69cba01530e7d78fec4ff59064e6ea7f440949e45fa87114adc9c678e77"
   }
 ]
