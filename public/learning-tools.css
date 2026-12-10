@@ -295,7 +295,7 @@ body.lab3d-full-on{overflow:hidden}
 #microscopeWorkspace.scope3d .microscope-tools{display:contents}
 #microscopeWorkspace.scope3d .scope-title{flex:1 1 auto;min-width:0;display:grid;pointer-events:none;text-shadow:0 1px 8px rgb(0 0 0/.6)}
 #microscopeWorkspace .scope-eyebrow{display:none}
-#microscopeWorkspace.scope3d .scope-eyebrow{display:block;font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--g-muted)}
+#microscopeWorkspace.scope3d .scope-eyebrow{display:block;margin:0;font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--g-muted)}
 #microscopeWorkspace.scope3d .scope-title h2{margin:0;font:700 18px/1.2 var(--rs-display,inherit);color:var(--g-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #microscopeWorkspace.scope3d .microscope-tools button,#microscopeWorkspace.scope3d .scope-toggles button{min-height:36px;margin:0;padding:0 12px;border-radius:11px;font-size:13px;font-weight:600;white-space:nowrap}
 #microscopeWorkspace.scope3d .microscope-tools button:hover:not(:disabled),#microscopeWorkspace.scope3d .scope-toggles button:hover{border-color:rgb(255 255 255/.28)}

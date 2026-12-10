@@ -451,7 +451,7 @@ export function mount(host,{initialSlide}={}){
  host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';
  host.innerHTML=`<div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
-   <div class="section-head"><div class="scope-title"><span class="scope-eyebrow">REN 123 · Microscope Lab</span><h2 data-slide-title>Slide viewer</h2></div><div class="microscope-tools">
+   <div class="section-head"><div class="scope-title"><h1 class="scope-eyebrow">Microscope Lab</h1><h2 data-slide-title>Slide viewer</h2></div><div class="microscope-tools">
     <div role="group" aria-label="Labels" class="microscope-label-tools" hidden>
      <button type="button" data-labels aria-pressed="true">Labels</button>
      <button type="button" data-quiz aria-pressed="false">Quiz me</button>
