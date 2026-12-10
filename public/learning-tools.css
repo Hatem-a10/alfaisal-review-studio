@@ -363,10 +363,22 @@ body.lab3d-full-on{overflow:hidden}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library{
  position:static;display:block;width:auto;max-height:none;overflow:visible;
  padding:0;border:0;background:transparent;color:var(--rs-ink);box-shadow:none;
+ container: microscope-catalog / inline-size;
 }
 #microscopeWorkspace.scope3d[data-picker=on] :is(.microscope-stage,.microscope-structures,[data-slide-status],.microscope-tools,.scope-toggles){display:none!important}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{
- grid-template-columns:repeat(auto-fit,minmax(min(100%,max(16rem,calc((100% - 48px)/4))),1fr));gap:16px;
+ /* Fixed-width cards keep partial rows centered without stretching the last row. */
+ --catalog-gap:16px;
+ display:flex;flex-wrap:wrap;justify-content:center;gap:var(--catalog-gap);
+}
+#microscopeWorkspace.scope3d[data-picker=on] .microscope-cards>.microscope-card{
+ flex:0 0 calc((100% - var(--catalog-gap) - var(--catalog-gap))/3);min-width:0;box-sizing:border-box;
+}
+@container microscope-catalog (max-width:52rem){
+ #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards>.microscope-card{flex-basis:calc((100% - var(--catalog-gap))/2)}
+}
+@container microscope-catalog (max-width:19rem){
+ #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards>.microscope-card{flex-basis:100%}
 }
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library h3{
@@ -380,7 +392,7 @@ body.lab3d-full-on{overflow:hidden}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy small{color:var(--rs-muted)}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card:has(button:is(:hover,:focus-visible)){border-color:var(--accent)}
 @media(max-width:520px){
- #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #microscopeWorkspace.scope3d[data-picker=on] .microscope-cards{--catalog-gap:8px}
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy{font-size:.9rem;padding:.55rem}
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:.55rem}
 }
