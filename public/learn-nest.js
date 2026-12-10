@@ -731,8 +731,8 @@
   return crumbs(parts).replace('class="ln-crumbs"','class="ln-crumbs ln-reader-crumbs"');
  }
  // Wrappers stay outermost even if a course pack wraps learning/dashboard later.
- let learnBase,homeBase,myLearning,myDashboard,planBase,myPlanner;
- // Home widgets that live in My Study Plan instead (owner, 2026-12-02).
+ let learnBase,homeBase,myLearning,myDashboard;
+ // Keep study-planning widgets out of Home.
  const PLAN_PARTS='.home-shortcuts,.home-today-strip,.home-content-grid';
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
@@ -771,18 +771,7 @@
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
    return studioPageHeading('Home')+box.innerHTML+(grid?'':browser('home')+activity);
   }}
-  if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
-   let html='';try{html=homeBase?homeBase.apply(this,arguments):''}catch(error){console.warn('Study plan widgets unavailable',error)}
-   const t=document.createElement('template');t.innerHTML=html;
-   const parts=[...t.content.children].filter(n=>n.matches(PLAN_PARTS));
-   if(!parts.length)return planBase.apply(this,arguments);
-   parts.forEach(n=>n.querySelectorAll('[data-view="planner"]').forEach(b=>b.remove()));
-   // Today's schedule stays on Home only (owner, 2026-12-02).
-   parts.forEach(n=>n.querySelectorAll('.home-agenda').forEach(b=>b.remove()));
-   // Learn sits on Home, so the Lessons shortcut goes.
-   parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
-   return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
-  }}
+
  }
  install();
  // Opening a lecture from Home or My Study Plan can happen before its course pack has loaded; load it first

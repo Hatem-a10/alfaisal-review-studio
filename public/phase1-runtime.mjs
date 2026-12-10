@@ -12,11 +12,11 @@ preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);
 await import("./mobile-dock.js?v=1498");
-await import("./studio-navigation.js?v=1507");
+await import("./studio-navigation.js?v=1508");
 await import("./sidebar-resize.js?v=1");
 await import("./sidebar-autofold.js?v=2");
 await import("./doc-panel.js?v=7");
-await import("./learn-nest.js?v=22");
+await import("./learn-nest.js?v=23");
 await import("./question-flow.js?v=14");
 await import("./spaced-review.mjs?v=8");
 let solver,solverRetries=0;
@@ -77,7 +77,7 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
-await import('./phase2-runtime.mjs?v=1507');
+await import('./phase2-runtime.mjs?v=1508');
 
 await import("./phase3-runtime.mjs?v=4");
 await import("./course-workspace.mjs");

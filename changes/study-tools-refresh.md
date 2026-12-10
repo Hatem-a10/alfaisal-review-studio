@@ -1,0 +1,1 @@
+Made Statistics scroll-free, simplified grade entry and review planning, added a Review Tracker grid and Library category pages, and expanded Anzhelika’s practice viewer to all 174 questions with keyboard navigation.

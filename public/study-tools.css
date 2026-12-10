@@ -70,3 +70,69 @@ html:root body:not(.xp-exam-active) .home-feature-grid.home-feature-schedule{dis
 /* Grow factors of at least 1, so a card alone on its row fills the row (a factor below 1 leaves a gap). */
 html:root body:not(.xp-exam-active) .home-feature-schedule>.home-spotlight{flex:2.125 1 420px;min-width:0}
 html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:1 1 260px;min-width:0}
+
+/* Study tools share the app's existing surfaces and accent. */
+.tracker-course + .tracker-course{margin-top:1.25rem}
+.tracker-grid{border-collapse:collapse;width:100%;table-layout:fixed}
+.tracker-grid :is(th,td){border:1px solid var(--rs-line);padding:6px;text-align:center}
+.tracker-grid th:first-child{width:45%;text-align:left}
+.tracker-grid th:last-child{width:44px}
+.tracker-grid th button{border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;background:none}
+.tracker-grid td label{display:grid;justify-items:center;gap:3px;cursor:pointer}
+.tracker-grid td label small,.tracker-grid th small{color:var(--rs-muted)}
+.tracker-grid td button{padding:6px}
+.tracker-grid td svg{width:16px;height:16px}
+.study-plan-page,.plan-side{display:grid;align-content:start;gap:12px}
+.study-plan-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start}
+.plan-date-bar,.plan-status-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.plan-date-bar label{margin:0}
+.plan-status-tabs{margin-bottom:10px}
+.plan-status-tabs button[aria-pressed=true],.ss-section-bar button[aria-pressed=true]{border-color:var(--accent);background:var(--rs-raised)}
+.plan-side progress{display:block;width:100%;margin:8px 0;accent-color:var(--accent)}
+.plan-side section:nth-child(2) button{display:flex;width:100%;justify-content:space-between;margin-top:4px}
+.plan-catchup summary{cursor:pointer}
+.plan-catchup .plan-controls{display:flex;flex-wrap:wrap;margin-top:12px}
+.library-category-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.library-category-links button{min-height:76px;display:flex;gap:10px;justify-content:space-between;align-items:center;text-align:left}
+.library-category-page>button{margin-bottom:12px}
+.grade-simple-list{display:grid;gap:8px}
+.grade-simple-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,105px) minmax(64px,105px) auto;gap:10px;align-items:end;border-top:1px solid var(--rs-line);padding:10px 0}
+.grade-simple-row small,.grade-simple-row input{display:block}
+.grade-simple-row small{color:var(--rs-muted)}
+.grade-simple-row input{width:100%}
+.grade-simple-actions{display:flex;gap:4px;flex-wrap:wrap}
+.instructor-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.instructor-nav label{display:flex;align-items:center;gap:5px;margin:0}
+.instructor-nav input{width:4.5rem}
+.instructor-viewer .original-question{margin-top:10px}
+@media(max-width:680px){
+ .study-plan-layout{grid-template-columns:1fr}
+ .tracker-grid th:first-child{width:38%}
+ .tracker-grid :is(th,td){padding:3px;font-size:12px}
+ .grade-simple-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .grade-simple-row>div:first-child{grid-column:1/-1}
+}
+
+/* Each statistics section is a single screen, including short landscape layouts. */
+html:has(.ss-workspace),body:has(.ss-workspace){overflow:hidden;overscroll-behavior:none}
+html body:not(.xp-exam-active) .ss-workspace{gap:8px;padding:0}
+.ss-section-bar,.ss-section-bar nav,.ss-page-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ss-section-bar{justify-content:space-between}
+.ss-workspace .ss-section-bar .studio-hub-strip{margin:0;padding:0}
+.ss-workspace :is(.ss-section-bar,.ss-page-controls) button{padding:5px 10px;min-height:30px}
+.ss-page-controls{justify-content:center;margin-top:6px}
+html body:not(.xp-exam-active) .ss-workspace :is(.ss-card,.ss-tile){padding:8px 12px}
+html body:not(.xp-exam-active) .ss-workspace :is(.ss-grid2,.ss-tiles,.ss-bars){gap:8px}
+html body:not(.xp-exam-active) .ss-workspace .ss-card-head{margin-bottom:6px}
+html body:not(.xp-exam-active) .ss-workspace .ss-head{gap:4px 12px}
+html body:not(.xp-exam-active) .ss-workspace .ss-head h1{font-size:clamp(22px,3vw,32px)}
+html body:not(.xp-exam-active) .ss-workspace .ss-tile strong{font-size:clamp(19px,2vw,26px)}
+html body:not(.xp-exam-active) .ss-workspace .ss-table{table-layout:fixed}
+html body:not(.xp-exam-active) .ss-workspace .ss-table :is(th,td){min-width:0;white-space:normal;overflow-wrap:anywhere;padding:5px}
+html body:not(.xp-exam-active) .ss-workspace .ss-table th:first-child{width:30%}
+.ss-workspace .ss-table .ss-acc{display:none}
+.ss-repair-dialog{max-height:85dvh;overflow:auto}
+@media(max-width:520px){
+ html body:not(.xp-exam-active) .ss-workspace :is(.ss-card,.ss-tile){padding:6px 8px}
+ .ss-workspace .ss-heat-box{--cell:10px}
+}

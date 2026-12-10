@@ -28,7 +28,9 @@ test('stats count only recorded answers, by period and course, booklet included'
 });
 
 test('the page draws tiles, charts, calendar and the lecture table from those numbers',()=>{
- const html=m.statsView();
+ const overview=m.statsView(),reviews=m.statsView('reviews'),activity=m.statsView('activity'),lectures=m.statsView('lectures');
+ assert.doesNotMatch(overview,/<h2>Activity calendar|<table class="ss-table">/);
+ const html=overview+reviews+activity+lectures;
  assert.match(html,/<h1>Statistics<\/h1>/);
  // 2 + 5 + 1 booklet = 8 answers, 6 correct.
  assert.match(html,/<strong>75%<\/strong><span>6 correct answers of 8/);
@@ -56,7 +58,7 @@ test('Home shows the compact calendar and Statistics gives access to repair',()=
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
  assert.doesNotMatch(home,/<h2|<select|ss-daydetail|questions this week/);assert.doesNotMatch(home,/undefined|NaN/);
- assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
+ assert.match(m.statsView('activity'),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
  assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
  assert.match(m.statsView(),/id="progressRepair" aria-expanded="false"/);

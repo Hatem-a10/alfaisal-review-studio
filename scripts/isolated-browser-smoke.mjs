@@ -117,6 +117,7 @@ try{
    }
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
+   await page.locator('#progressRepairPanel').getByRole('button',{name:'Close',exact:true}).click();
    await page.locator('#content [data-progress-wrong]').click();
    await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
    await page.locator('#content [data-practice-home]').click();
