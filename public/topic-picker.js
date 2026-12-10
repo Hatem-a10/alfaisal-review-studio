@@ -153,7 +153,6 @@
   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
   poolCount();document.body.append(dialog);dialog.showModal();
  }
- const bookletAllButton=()=>'<div class="tp-all-wrap"><button type="button" class="primary tp-all-big" data-tp-booklet-all>All<small>Start the whole booklet now</small></button></div>';
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
   if(!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
@@ -168,18 +167,18 @@
    else if(load?.status==='error')notice='<div class="tp-notice"><p role="alert">Booklet questions could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
   }
   const all=groups(mode);sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
-  const subjects=p.step==='subjects',wholeReady=mode==='booklet'&&!notice;
+  const subjects=p.step==='subjects';
   const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick every subject you want questions from.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
   let body,foot;
   if(subjects){
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
-   body=(wholeReady?bookletAllButton():'')+(all.length?(mode==='booklet'?'':'<div class="tp-tools"><button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button></div>')
+   body=(all.length?(mode==='booklet'?'':'<div class="tp-tools"><button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button></div>')
     +'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=meta(g.name);return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
     sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?'lecture':'lectures',on:p.subjects.has(g.name)})}).join('')+'</div>'
-    :notice||wholeReady?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
-   foot='<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
+    :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
+   foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
    const ticked=chosen.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
    body='<div class="tp-tools"><button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':'Select all lectures')+'</button></div>'
@@ -189,7 +188,7 @@
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
-    foot='<button type="button" data-tp-back>← Subjects</button>'+(mode==='sets'?revealSwitch():'')+status
+    foot='<button type="button" data-tp-back>← Subjects</button>'+revealSwitch()+status
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
   }
@@ -246,16 +245,6 @@
   else if(d.tpAll){p.lectures=new Set(d.tpAll==='all'?lectureIds(mode):[]);render()}
   else if(d.tpReveal){if(window.reviewQuestionFlow)window.reviewQuestionFlow.reveal=d.tpReveal;render()}
   else if(d.tpRetry!==undefined){window.reviewLoadLectureBooklets?.(scope(mode),true);render()}
-  else if(d.tpBookletAll!==undefined&&mode==='booklet'){
-   const all=window.reviewBookletAllQuestions?.(bookletScope);
-   if(!all){toast('The booklet is still loading. Try again in a moment.');return}
-   launchBooklet(all.map(q=>{
-    if(q.type!=='mcq'||!Array.isArray(q.options))return selfCheck(q);
-    const normalized={...q,lectureIds:q.lectureIds?.length?q.lectureIds:[bookletScope+'-Booklet'],
-     reasons:q.options.map((_,i)=>q.reasons?.[i]||'')};
-    return isMcq(normalized)?normalized:selfCheck(q);
-   }),[],'Booklet · whole booklet');
-  }
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
    if(mode==='booklet'){launchBooklet(qs,[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}

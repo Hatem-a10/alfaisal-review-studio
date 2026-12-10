@@ -104,7 +104,7 @@ function current(d){
  };
 }
 let bookletProgressCourse=null;
-const bookletProgressLabels={correct:'Correct',wrong:'Needs correction',pending:'Unanswered'};
+const bookletProgressLabels={correct:'Correct',wrong:'Mistake',pending:'Unanswered'};
 function progressMarkup(pack,entries){
  const groups=new Map();
  for(const question of pack.questions){
@@ -125,7 +125,7 @@ function progressMarkup(pack,entries){
     const label=state==='pending'&&entry?.completed?'Self-checked without a grade':bookletProgressLabels[state];
     return `<button type="button" data-booklet-review-id="${escapeHTML(question.id)}" data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}</button>`;
    });
-   const summary=`${counts.correct} correct · ${counts.wrong} to correct · ${counts.pending} unanswered or ungraded`;
+   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.pending} unanswered or ungraded`;
    return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary><div class="booklet-progress-cells">${cells.join('')}</div></details>`;
   }).join('')}</section>`;
 }
@@ -168,7 +168,7 @@ export function bookletVersionPicker(group,current,pdf,entries={}){
  return `<details class="booklet-versions"><summary aria-label="${versions?'Question versions':'Source appearances'}, ${bookletRepeatCount(group)} appearances">${badge}</summary>
   <div class="booklet-versions-content">${versions?`<ul aria-label="Question versions">${versions.map((version,i)=>{
    const status=bookletEntry(version,entries);
-   const label=status?.correct===true?' · Correct':status?.correct===false?' · Needs correction':status?.completed?' · Self-checked':'';
+   const label=status?.correct===true?' · Correct':status?.correct===false?' · Mistake':status?.completed?' · Self-checked':'';
    return `<li><button type="button" data-booklet-version="${escapeHTML(version.id)}" aria-pressed="${current.id===version.id}">${bookletVersionLabel(i)} · p. ${Number(version.page)}${label}</button></li>`;
   }).join('')}</ul>`:''}${repeatedSourceMarkup(group,pdf)}</div></details>`;
 }
@@ -254,7 +254,6 @@ const practiceCards=[
  ['booklet','Booklet questions','booklet'],
  ['mock','Timed mock','timer'],
  ['original','Previous exams & TBLs','exam'],
- ['sets','Extra Practice','layers'],
  ['wrong','Wrong answers','wrongs'],
  ['previous','Your Attempts','trophy',true],
  ['formulas','Formulas','sigma',true],

@@ -51,9 +51,6 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice{display:flex;
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
 /* Whole-booklet entry and compact viewer filters. */
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-wrap{display:flex;justify-content:center;padding:18px 14px 6px}
-html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-all-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,420px);min-height:72px;padding:12px 24px;border-radius:18px;font-size:22px;font-weight:800;letter-spacing:.02em}
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-big small{font-size:13px;font-weight:500;opacity:.9;letter-spacing:0;color:inherit!important}
 html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .ln-band .tp-progress{margin-left:auto;flex:none;min-height:0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13px;font-weight:600;position:relative;z-index:1}
 html:root body:not(.xp-exam-active) #content .booklet-limit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
 /* Timed mock setup (owner, 2026-12-09): one tidy card, no lecture picker. Count and time as two big fields,

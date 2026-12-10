@@ -78,7 +78,8 @@ test('saved Booklet filters cannot remove subjects or prevent an unfiltered set 
  ctx.toast=message=>assert.fail(message);
  const setup=ctx.reviewBookletPractice();
  assert.match(setup,/data-tp-subject="Anatomy"/);
- assert.match(setup,/data-tp-booklet-all/);
+ assert.doesNotMatch(setup,/data-tp-booklet-all/);
+ assert.match(setup,/data-tp-reveal="now"/);
  assert.doesNotMatch(setup,/Include MCQs|Random order|Booklet filters/);
  tick('tpSubject','Anatomy');click({tpNext:''});
  assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
