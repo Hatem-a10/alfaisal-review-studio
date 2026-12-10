@@ -94,6 +94,7 @@ html:root body:not(.xp-exam-active) .home-feature-schedule>.home-agenda{flex:1 1
 .plan-catchup .plan-controls{display:flex;flex-wrap:wrap;margin-top:12px}
 .library-category-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 html:root body:not(.xp-exam-active) #content .library-category-links button{min-height:76px;display:flex;gap:10px;justify-content:space-between;align-items:center;text-align:left;color:var(--rs-ink);background:var(--rs-raised);border:1px solid var(--rs-line)}
+html:root body:not(.xp-exam-active) #content .document-library #searchMaterial{color:var(--rs-ink);background:var(--rs-raised);border-color:var(--rs-line)}
 html:root body:not(.xp-exam-active) #content .library-category-links button strong{color:inherit}
 html:root body:not(.xp-exam-active) #content .library-category-links button:is(:hover,:focus-visible){border-color:var(--accent)}
 .library-category-page>button{margin-bottom:12px}
