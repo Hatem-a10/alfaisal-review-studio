@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {courses,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
-import {archiveViews,workspaceRoute} from '../public/course-workspace-core.mjs';
+import {archiveViews,workspaceRoute,createPracticeCoursePreference} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
 
@@ -29,7 +29,7 @@ test('managed workspaces delegate screen rendering to the common renderer',()=>{
  const nodes={insertAdjacentHTML(){},querySelectorAll(){return[]}};
  const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){}};
  const ctx={
-  window,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
+  window,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
   document:{documentElement:{dataset:{}},body:{classList:{toggle(){}}},getElementById(id){return id==='content'?nodes:null},
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},
