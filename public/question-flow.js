@@ -323,7 +323,7 @@
  // ---- Timed mock and previous papers: the same one-at-a-time page while they are being sat (owner, 2026-12-09) ----
  // Answers stay hidden until Submit. Timer, flags, Submit, saving and active-time tracking stay with exam-tools.js and
  // original-exams.js: this only moves the question articles into a paged box and shows one of them.
- const EXAMS=[{kind:'mock',root:'.et-workspace',actions:'#etDiscardMock'},{kind:'original',root:'.original-run',actions:'.original-submit>button'}];
+ const EXAMS=[{kind:'mock',root:'.et-workspace',actions:'#etDiscardMock'},{kind:'original',root:'.original-run:not(.instructor-viewer)',actions:'.original-submit>button'}];
  const examAt=new Map();
  function examRun(){
   if(document.body.classList.contains('xp-exam-active'))return null;

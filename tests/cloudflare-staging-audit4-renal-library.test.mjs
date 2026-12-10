@@ -46,7 +46,15 @@ test('Renal document rows show the original files under their scheduled sessions
   sourceTarget:({source,page})=>({url:sources.find(row=>row.id===source)?.url||'',page}),
   sourcePageURL:({url})=>url,
  };
- const html=runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',context);
+ const render=category=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
+  ...context,history:{state:{libraryCategory:category}},
+ });
+ const home=render(''),anatomy=render('ren-a'),physiology=render('ren-p'),tbl=render('ren-tbl');
+ assert.match(home,/data-library-category="ren-a"/);
+ assert.doesNotMatch(home,/class="document-lecture-code"/);
+ assert.doesNotMatch(anatomy,/REN P9|data-discipline="physiology"/);
+ assert.doesNotMatch(physiology,/REN A14|data-discipline="anatomy"/);
+ const html=anatomy+physiology+tbl;
  const sharedDeck='/api/site-assets/materials/ren123/urinary-system-embryology.pdf';
  for(const code of ['A8','A10','A14']){
   const row=html.split('<li>').find(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));

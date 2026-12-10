@@ -46,3 +46,17 @@ test('A5-152 external exam-mode writes are reflected when classic view remounts'
  assert.equal(sample.resync(),2002);
  sample.change('q2002','3');assert.equal(sample.display(),'2003 / '+run.ids.length+' responses saved on this device.');
 });
+
+test('opening older instructor practice adds new questions without editing answers or finished results',()=>{
+ const start=source.indexOf('function extendInstructorRun(');
+ const end=source.indexOf('let instructorPosition',start);
+ const helper=vm.runInNewContext(source.split('\n').find(line=>line.startsWith('function instructorSet('))+'\n'+source.slice(start,end)+'\nextendInstructorRun');
+ const ids=Array.from({length:174},(_,i)=>'q'+i),set={id:'ren-19-anzhelika-practice',ids};
+ const run={ids:ids.slice(0,102),answers:{q0:2,q101:0},finishedAt:null};
+ assert.deepEqual(Array.from(helper(run,set)),ids);
+ assert.equal(run.ids.length,102);
+ assert.deepEqual(run.answers,{q0:2,q101:0});
+ assert.equal(helper({...run,finishedAt:'2026-12-10T10:00:00Z'},set),run.ids);
+ assert.equal(helper(run,{...set,id:'past-paper'}),run.ids);
+ assert.equal(helper({...run,ids},set),ids);
+});

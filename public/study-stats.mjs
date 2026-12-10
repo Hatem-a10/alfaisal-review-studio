@@ -176,21 +176,23 @@ function dayDetail(g){
  return '<div class="ss-daydetail" role="status" aria-live="polite"><h3>'+e(weekday(d)+' '+short(d))+(d===g.date?' · today':'')+'</h3><div class="ss-mini">'
   +'<span><b>'+(a.practice||0)+'</b> questions</span><span><b>'+(a.reviews||0)+'</b> review passes</span><span><b>'+Math.round(a.minutes||0)+'</b> minutes</span>'
   +'<span><b>'+(row.required===null?'–':row.required===0?'Rest':row.completed+'/'+row.required)+'</b> required tasks</span></div>'
-  +(row.tasks?.length?'<ul class="ss-tasks">'+row.tasks.map(t=>'<li data-done="'+(done(t)?1:0)+'"><span aria-hidden="true">'+(done(t)?'✓':'○')+'</span>'+e(t.title)+'<small>'+(done(t)?'Done':'Not done')+'</small></li>').join('')+'</ul>':'')+'</div>';
+  +(row.tasks?.length?'<details><summary>Daily tasks</summary><ul class="ss-tasks">'+row.tasks.map(t=>'<li data-done="'+(done(t)?1:0)+'"><span aria-hidden="true">'+(done(t)?'✓':'○')+'</span>'+e(t.title)+'<small>'+(done(t)?'Done':'Not done')+'</small></li>').join('')+'</ul></details>':'')+'</div>';
 }
+let statsPage='overview',lecturePage=0;
 function table(g){
  const rows=g.lectures.filter(r=>r.answered||r.passes||r.minutes||r.last);
  if(!rows.length)return '<p class="ss-empty">Lectures you study will be listed here.</p>';
  const val={code:r=>r.x.code||r.x.id,subject:r=>r.subject,passes:r=>r.passes,answered:r=>r.answered,accuracy:r=>r.answered?r.correct/r.answered:-1,last:r=>r.last};
  const cmp=(x,y)=>typeof x==='string'?x.localeCompare(y,'en',{numeric:true}):x-y;
  rows.sort((a,b)=>cmp(val[sort.key](a),val[sort.key](b))*sort.dir||cmp(String(a.x.code||a.x.id),String(b.x.code||b.x.id)));
+ const count=3;lecturePage=Math.min(lecturePage,Math.ceil(rows.length/count)-1);
  const th=(k,t,cls='')=>'<th scope="col" class="'+cls+'" aria-sort="'+(sort.key===k?(sort.dir>0?'ascending':'descending'):'none')+'"><button type="button" data-ss-sort="'+k+'">'+t+(sort.key===k?(sort.dir>0?' ↑':' ↓'):'')+'</button></th>';
  return '<div class="ss-table-wrap"><table class="ss-table"><thead><tr>'+th('code','Lecture')+th('subject','Subject')+th('passes','Review passes')+th('answered','Answered','ss-num')+th('accuracy','Accuracy','ss-num')+th('last','Last studied','ss-num')+'</tr></thead><tbody>'
-  +rows.map(r=>{const acc=pct(r.correct,r.answered);return '<tr><th scope="row"><b>'+e(r.x.code||'')+'</b> '+e(r.x.title||'')+'</th><td>'+e(r.subject)+'</td><td><span class="ss-passes" aria-label="'+r.passes+' of 3">'+[1,2,3].map(p=>'<i data-on="'+(p<=r.passes?1:0)+'"></i>').join('')+'</span></td><td class="ss-num">'+r.answered.toLocaleString('en-GB')+'</td><td class="ss-num">'+(acc===null?'–':'<span class="ss-acc"><i style="width:'+acc+'%"></i></span>'+acc+'%')+'</td><td class="ss-num">'+(r.last?short(dayOf(r.last)):'–')+'</td></tr>'}).join('')
-  +'</tbody></table></div>';
+  +rows.slice(lecturePage*count,(lecturePage+1)*count).map(r=>{const acc=pct(r.correct,r.answered);return '<tr><th scope="row"><b>'+e(r.x.code||'')+'</b> '+e(r.x.title||'')+'</th><td>'+e(r.subject)+'</td><td><span class="ss-passes" aria-label="'+r.passes+' of 3">'+[1,2,3].map(p=>'<i data-on="'+(p<=r.passes?1:0)+'"></i>').join('')+'</span></td><td class="ss-num">'+r.answered.toLocaleString('en-GB')+'</td><td class="ss-num">'+(acc===null?'–':'<span class="ss-acc"><i style="width:'+acc+'%"></i></span>'+acc+'%')+'</td><td class="ss-num">'+(r.last?short(dayOf(r.last)):'–')+'</td></tr>'}).join('')
+  +'</tbody></table></div><div class="ss-page-controls"><button type="button" data-ss-page-step="-1" '+(lecturePage===0?'disabled':'')+'>Previous</button><span>'+(lecturePage+1)+' / '+Math.ceil(rows.length/count)+'</span><button type="button" data-ss-page-step="1" '+((lecturePage+1)*count>=rows.length?'disabled':'')+'>Next</button></div>';
 }
 
-export function statsView(){
+export function statsView(sectionId=statsPage){
  const g=gather(),{days,date,lectures,book,cards,now,n}=g,label=n?n+' days':'period';
  const inP=d=>d<=date&&(!g.start||d>=g.start);
  const periodDays=Object.keys(days).filter(inP);
@@ -216,34 +218,33 @@ export function statsView(){
  const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
- return '<div class="ss-root"><header class="ss-head"><div><h1>Statistics</h1></div>'
+ const section=(id,html)=>sectionId===id?html():'';
+ return '<div class="ss-root ss-workspace"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
   +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
+  +'<div class="ss-section-bar"><nav aria-label="Statistics sections">'+[['overview','Overview'],['activity','Activity'],['reviews','Reviews'],['lectures','Lectures']].map(([id,label])=>'<button type="button" data-ss-page="'+id+'" aria-pressed="'+(sectionId===id)+'">'+label+'</button>').join('')+'</nav>'
   +'<div class="studio-hub-strip"><button type="button" id="progressRepair" aria-expanded="'+showRepair+'" aria-controls="progressRepairPanel">Topics to revisit</button>'
   +((!Array.isArray(window.reviewManagedFlags?.hiddenPracticeTiles)||!window.reviewManagedFlags.hiddenPracticeTiles.includes('wrong')||window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))?'<button type="button" data-view="practice" data-progress-wrong>Wrong answers</button>':'')
-  +'</div><div id="progressRepairPanel"'+(showRepair?'':' hidden')+'>'+(showRepair&&typeof studyRepairPanel==='function'?studyRepairPanel():'')+'</div>'
-  +(empty?'<section class="ss-card ss-empty-card"><h2>Nothing recorded yet'+(n?' in the last '+e(label):'')+'</h2><p>Answer a question set, finish a review pass or start a spaced review, and your charts appear here.</p></section>':'')
+  +'</div></div>'
+  +section('overview',()=>(empty?'<section class="ss-card ss-empty-card"><h2>Nothing recorded yet'+(n?' in the last '+e(label):'')+'</h2><p>Answer a question set, finish a review pass or start a spaced review, and your charts appear here.</p></section>':'')
   +'<section class="ss-tiles">'
   +tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
   +tile('Accuracy',acc===null?'–':acc+'%',answered?plural(correct,'correct answer')+' of '+answered.toLocaleString('en-GB'):'No answers yet',prevAcc===null||acc===null?'':delta(acc,prevAcc,' pts',label))
   +tile('Study time',minutesText(minutes),plural(reviews,'review pass','review passes')+' completed')
   +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day'))
   +'</section>'
-  +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">No questions answered in this period.</p>')+'</section>'
-  +'<div class="ss-grid2">'
+  +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">No questions answered in this period.</p>')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Accuracy by subject</h2><span>'+(n?'last '+e(label):'all time')+'</span></div>'+(subjectRows.length?bars(subjectRows):'<p class="ss-empty">Answer some questions to see where you are strongest.</p>')+'</section>'
-  +'<section class="ss-card"><div class="ss-card-head"><h2>Review passes</h2><span>'+plural(lessons.length,'lecture')+'</span></div>'
+  )+section('reviews',()=>'<div class="ss-grid2"><section class="ss-card"><div class="ss-card-head"><h2>Review passes</h2><span>'+plural(lessons.length,'lecture')+'</span></div>'
   +(lessons.length?'<p class="ss-big">'+pct(passCounts[3],lessons.length)+'%<small>of lectures have all three passes</small></p>'+segments([{name:'All 3 passes',value:passCounts[3],tone:'3'},{name:'2 passes',value:passCounts[2],tone:'2'},{name:'1 pass',value:passCounts[1],tone:'1'},{name:'Not started',value:passCounts[0],tone:'0'}],lessons.length,'Lectures by review passes'):'<p class="ss-empty">No lectures in this course yet.</p>')+'</section>'
-  +'</div>'
-  +'<div class="ss-grid2">'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Spaced review</h2><span>'+plural(cards.length,'card')+'</span></div>'
   +(cards.length?'<div class="ss-donut-wrap">'+donut([{name:'Mature (3+ weeks)',value:mature,tone:'3'},{name:'Young',value:young,tone:'2'},{name:'Learning',value:learning,tone:'1'}],cards.length,[String(due),due===1?'due now':'due now'],'Spaced review cards')
    +'<ul class="ss-legend ss-legend-col"><li><i data-tone="3"></i>Mature (3+ weeks) <b>'+mature+'</b></li><li><i data-tone="2"></i>Young <b>'+young+'</b></li><li><i data-tone="1"></i>Learning <b>'+learning+'</b></li></ul></div>':'<p class="ss-empty">Questions join spaced review after you answer them in a lecture.</p>')+'</section>'
-  +'<section class="ss-card"><div class="ss-card-head"><h2>Reviews coming up</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:170,label:'Spaced reviews due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
-  +'</div>'
-  +'<section class="ss-card ss-wide"><div class="ss-card-head ss-cal-head"><h2>Activity calendar</h2><span class="ss-best">Longest streak <b>'+plural(best,'day')+'</b></span><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
-  +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>'
-  +'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers and time from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>'
+  +'<section class="ss-card"><div class="ss-card-head"><h2>Reviews coming up</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:80,label:'Spaced reviews due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
+  +'</div>')
+  +section('activity',()=>'<section class="ss-card ss-wide"><div class="ss-card-head ss-cal-head"><h2>Activity calendar</h2><span class="ss-best">Longest streak <b>'+plural(best,'day')+'</b></span><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
+  +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>')
+  +section('lectures',()=>'<section class="ss-card ss-wide"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers and time from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>')
   +'</div>';
 }
 
@@ -284,20 +285,49 @@ export function install(){
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
-  if(b.id==='progressRepair'){showRepair=!showRepair;render();document.getElementById('progressRepair')?.focus({preventScroll:true})}
-  else if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
-  else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
-  else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;go('activity')}
+  if(b.matches('[data-repair]')&&b.closest('.ss-repair-dialog')){b.closest('dialog').close();return;}
+  if(b.id==='progressRepair'&&typeof studyRepairPanel==='function'){
+   let dialog=document.getElementById('progressRepairPanel');
+   if(!dialog){dialog=document.createElement('dialog');dialog.id='progressRepairPanel';dialog.className='ss-repair-dialog';dialog.setAttribute('aria-label','Topics to revisit');document.body.append(dialog);dialog.addEventListener('close',()=>{showRepair=false;document.getElementById('progressRepair')?.setAttribute('aria-expanded','false')})}
+   dialog.innerHTML='<form method="dialog"><button>Close</button></form>'+studyRepairPanel();
+   showRepair=true;b.setAttribute('aria-expanded','true');dialog.showModal();
+  }else if(b.dataset.ssPage){statsPage=b.dataset.ssPage;render();document.querySelector(`[data-ss-page="${statsPage}"]`)?.focus()}
+  else if(b.dataset.ssPageStep){lecturePage+=Number(b.dataset.ssPageStep);render()}
+  else if(b.dataset.ssPeriod){lecturePage=0;period=b.dataset.ssPeriod;save();render()}
+  else if(b.dataset.ssSort){lecturePage=0;const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
+  else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;statsPage='activity';go('activity')}
   else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
  });
  document.addEventListener('change',ev=>{
   if(!live())return;
   if(ev.target.id==='ssMeasure'){measure=ev.target.value;save();render()}
-  if(ev.target.id==='ssCourse'){course=ev.target.value||null;courseChosen=true;render()}
+  if(ev.target.id==='ssCourse'){lecturePage=0;course=ev.target.value||null;courseChosen=true;render()}
  });
+ document.addEventListener('toggle',event=>{if(event.target.closest?.('.ss-workspace'))fitStatistics()},true);
  document.addEventListener('pointermove',ev=>{const t=ev.target.closest?.('.ss-root .ss-hit');if(t)showTip(t,ev.clientX,ev.clientY);else hideTip()},{passive:true});
  document.addEventListener('focusin',ev=>{const t=ev.target.closest?.('.ss-root .ss-hit');if(t)showTip(t);else hideTip()});
  document.addEventListener('pointerleave',hideTip);
+}
+export function fitStatistics(){
+ const root=document.querySelector('.ss-workspace');
+ if(!root)return;
+ root.style.zoom='';
+ const viewport=window.visualViewport,dock=document.querySelector('.ui-mobile-nav');
+ const dockTop=dock?.getBoundingClientRect().top;
+ const viewportBottom=Math.min(innerHeight,viewport?.height??innerHeight);
+ let scale=1;
+ // A narrower layout can wrap text again after applying CSS zoom.
+ for(let pass=0;pass<3;pass++){
+  const rect=root.getBoundingClientRect(),bottom=Math.min(viewportBottom,dockTop>rect.top?dockTop:Infinity);
+  const available=bottom-rect.top-10;
+  if(available<=0||rect.height<=available)break;
+  scale*=available/rect.height;
+  root.style.zoom=String(scale);
+ }
+}
+if(typeof document!=='undefined'){
+ window.addEventListener('resize',fitStatistics);
+ window.visualViewport?.addEventListener('resize',fitStatistics);
 }
 window.reviewStudyStats={view:statsView,install,home:homeCalendar};
 // Refresh the Home calendar when the stats module arrives after the first paint.

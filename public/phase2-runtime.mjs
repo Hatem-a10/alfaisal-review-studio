@@ -1,5 +1,5 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
-import * as studyStatsModule from './study-stats.mjs?v=7';
+import * as studyStatsModule from './study-stats.mjs?v=9';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
 /* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';
@@ -73,7 +73,7 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   }
   return;
  }
- if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)document.getElementById('content').prepend(tabs)}return value};
+ if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();studyStatsModule.fitStatistics();requestAnimationFrame(studyStatsModule.fitStatistics)}return value};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-studio-retry=practice]')){practiceFailed=false;practiceRetries++;render();return;}
  if(!event.target.closest('#retryMockSources'))return;

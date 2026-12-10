@@ -7,7 +7,7 @@ const css=readFileSync(new URL('../public/studio-shell.css',import.meta.url),'ut
 
 test('Timed mock and previous papers page one question at a time while they are sat',()=>{
  assert.match(flow,/kind:'mock',root:'\.et-workspace'/);
- assert.match(flow,/kind:'original',root:'\.original-run'/);
+ assert.match(flow,/kind:'original',root:'\.original-run:not\(\.instructor-viewer\)'/);
  // Only questions being answered are paged; results and Examplify keep their own layout.
  assert.match(flow,/dataset\.questionContext==='active-exam'/);
  assert.match(flow,/classList\.contains\('xp-exam-active'\)\)return null/);

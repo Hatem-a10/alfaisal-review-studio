@@ -41,7 +41,7 @@
  const previousGo=go;go=function(v){if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
  window.mountOtherTools=function(){
   const current=window.reviewViewingArchive?.()?'archive':view;
-  const visible=ids.has(view)&&view!=='library'&&view!=='lab-selector'&&current!=='archive';
+  const visible=ids.has(view)&&view!=='library'&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
   const content=document.querySelector('#content');if(!content)return;
   let tabs=content.querySelector('#otherToolsTabs');
   if(!visible&&tabs){tabs.remove();tabs=null}

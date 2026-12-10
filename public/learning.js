@@ -172,7 +172,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.hasAttribute('data-retry-renal-library'))loadRenalLibrary();
  if(b.id==='reloadMaterials')loadUploads();
  if(b.hasAttribute('data-more-personal-materials')){b.disabled=true;await loadUploads(true);if(b.isConnected)b.disabled=false;}
- if(b.dataset.documentJump)document.getElementById('documents-'+b.dataset.documentJump)?.scrollIntoView({block:'start'});
+ if(b.hasAttribute('data-library-category')){
+  documentId=null;sourceSearch='';
+  history.pushState({libraryCategory:b.dataset.libraryCategory},'',location.hash||'#library');
+  render();window.scrollTo(0,0);
+  const heading=document.querySelector('.library-category-page h2,.library-category-page h3,.library-category-links button');
+  if(heading){if(heading.matches('h2,h3'))heading.tabIndex=-1;heading.focus()}
+ }
  if(b.dataset.libraryTab){libraryTab=b.dataset.libraryTab;documentId=null;sourceSearch='';go('library')}
  if(b.id==='searchMaterial'){sourceSearch=$('#materialSearch').value.trim();documentId=null;render()}
  if(b.id==='filterSourceQuestions'){sourceSearch=$('#sourceQuestionSearch').value.trim();sourceLecture=$('#sourceLecture').value;sourceLimit=20;render()}

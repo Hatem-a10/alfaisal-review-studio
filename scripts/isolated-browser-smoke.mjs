@@ -117,6 +117,7 @@ try{
    }
    await page.locator('#progressRepair').click();
    await page.getByRole('heading',{name:/Topics to revisit/}).waitFor({state:'visible'});
+   await page.locator('#progressRepairPanel').getByRole('button',{name:'Close',exact:true}).click();
    await page.locator('#content [data-progress-wrong]').click();
    await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
    await page.locator('#content [data-practice-home]').click();
@@ -282,12 +283,21 @@ try{
    assert.equal(await page.getByRole('button',{name:'Edit Edited synthetic TBL',exact:true}).count(),0);
    await page.getByRole('button',{name:'← Schedule',exact:true}).click();
    await page.locator('.schedule-page').waitFor({state:'visible'});
-   assert.equal(await page.locator('.schedule-page .day-main-tasks, .schedule-page .schedule-day-details').count(),0);
+   assert.equal(await page.locator('.schedule-page .plan-checklist, .schedule-page .day-main-tasks, .schedule-page .schedule-day-details').count(),0);
    await page.getByRole('button',{name:'Open My Study Plan',exact:true}).click();
    await page.getByRole('heading',{name:'My Study Plan',exact:true}).waitFor({state:'visible'});
-   await page.locator('#content .day-main-tasks').waitFor({state:'visible'});
+   const plan=page.locator('#content .plan-checklist');
+   await plan.waitFor({state:'visible'});
+   await plan.getByRole('button',{name:/Overdue/}).click();
+   assert.equal(await plan.getByRole('button',{name:/Overdue/}).getAttribute('aria-pressed'),'true');
    await page.evaluate(()=>go('library'));
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
+   const categories=page.locator('nav[aria-label="Library categories"]');
+   await categories.locator('button').first().click();
+   await page.locator('.library-category-page').waitFor();
+   assert.equal(await categories.count(),0);
+   await page.getByRole('button',{name:'← All categories',exact:true}).click();
+   await categories.waitFor();
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
    await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};render()});
