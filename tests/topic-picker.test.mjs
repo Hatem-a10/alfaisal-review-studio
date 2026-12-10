@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {bookletLessonPlacement} from '../public/booklet-lesson-placement.mjs';
 import {withoutBookletOverlap} from '../public/extra-question-sources.mjs';
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
 const q=(id,lectureIds)=>({id,lectureIds,question:id,options:['one','two'],answer:0,explanation:'ok',reasons:['yes','no'],kind:'Past exam'});
@@ -14,7 +15,7 @@ function harness(){
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
   etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
   practiceFilters:{},withoutBookletOverlap,mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
- ctx.window=ctx;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
+ ctx.window=ctx;ctx.reviewBookletLessonPlacement=bookletLessonPlacement;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
  runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;extraSourceLoads.set("REN",{status:"ready"});extraSourcePools.set("REN",{booklet:{questions:[]},sources:{withoutBookletOverlap},imported:[]});',ctx);
  const tick=(attr,id,checked=true)=>listeners.change({target:{checked,dataset:{[attr]:id}}});
  const click=data=>listeners.click({target:{closest:()=>({dataset:data})}});
@@ -67,28 +68,44 @@ test('a written or OSPE self-check records as completed, graded by the student, 
  assert.equal(next.w2.correct,false);
 });
 
-test('saved Booklet filters cannot remove subjects or prevent an unfiltered set from opening',()=>{
- const {ctx,tick,click}=harness();
+test('Booklet defaults to unanswered and places orphaned items under lectures',()=>{
+ const {ctx,click}=harness();
  const mcq={...bank[0],type:'mcq'},saq={id:'saq',type:'saq',question:'Written question'};
  ctx.mode='booklet';
  ctx.reviewBookletScope='REN';
  ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
  ctx.reviewBookletSettings=()=>({filter:'flagged',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
- ctx.reviewBookletFilter=filter=>()=>filter==='all';
+ ctx.reviewBookletFilter=filter=>q=>filter!=='unanswered'||q.id!=='a1';
  ctx.reviewBookletAllQuestions=()=>[mcq,saq,{id:'loose-ospe',type:'ospe',question:'Loose practical'}];
  ctx.reviewLectureBookletQuestions=x=>x.id==='REN-A1'?[mcq]:[];
  ctx.reviewLessonPracticeQuestions=x=>x.id==='REN-A1'?[mcq,saq]:[];
  ctx.toast=message=>assert.fail(message);
  const setup=ctx.reviewBookletPractice();
  assert.match(setup,/data-tp-subject="Anatomy"/);
- assert.match(setup,/data-tp-subject="Other booklet questions"/);
+ assert.doesNotMatch(setup,/Other booklet questions/);
  assert.doesNotMatch(setup,/data-tp-booklet-all/);
  assert.match(setup,/data-tp-reveal="now"/);
  assert.doesNotMatch(setup,/Include MCQs|Random order|Booklet filters/);
- tick('tpSubject','Anatomy');click({tpNext:''});
- assert.match(ctx.reviewBookletPractice(),/Start 3 questions/);
+ click({tpNext:''});
+ assert.match(ctx.reviewBookletPractice(),/value="unanswered" selected/);
+ assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
  assert.match(ctx.reviewBookletPractice(),/data-tp-bk="bookletIncludeSAQ"[\s\S]*data-tp-bk="bookletIncludeOSPE"/);
  click({tpStart:''});
- assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['a1','saq','loose-ospe']);
+ assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['saq','loose-ospe']);
  assert.equal(ctx.etSet.questions[1].selfCheck,true);
+ assert.deepEqual(Array.from(ctx.etSet.questions[1].lectureIds),['REN-A1']);
+});
+
+
+test('Booklet placement uses syllabus headings and written-question subject clues',()=>{
+ const renal=[
+  {id:'REN-P3',group:'Physiology'},{id:'REN-P9',group:'Physiology'},
+  {id:'REN-P10',group:'Physiology'},{id:'REN-P11',group:'Physiology'},{id:'REN-P12',group:'Physiology'},
+  {id:'REN-A6',group:'Histology'},{id:'REN-A9',group:'Histology'},{id:'REN-A14',group:'Embryology'},
+ ];
+ assert.equal(bookletLessonPlacement({group:'P8: Regulation of volume and ion-concentrations',question:'A generic stem'},'REN',renal),'REN-P9');
+ assert.equal(bookletLessonPlacement({group:'P9; P10; P11: Acid and Base and Buffering',question:'Which value suggests metabolic acidosis?'},'REN',renal),'REN-P11');
+ assert.equal(bookletLessonPlacement({group:'Histology',question:'Identify the urothelium in this image'},'REN',renal),'REN-A9');
+ assert.equal(bookletLessonPlacement({group:'Anatomy',question:'What explains the horseshoe kidney?'},'REN',renal),'REN-A14');
+ assert.equal(bookletLessonPlacement({group:'Written cases',question:'What happens in G6PD deficiency?'},'MOL',[{id:'MOL-21'},{id:'MOL-27'}]),'MOL-21');
 });
