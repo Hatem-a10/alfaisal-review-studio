@@ -77,6 +77,51 @@ try{
    await page.locator('#content [data-practice-home]').click();
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
+   const restoreBookletFixture=await page.evaluateHandle(()=>{
+    const keys=['reviewLoadLectureBooklets','reviewBookletAllQuestions','reviewBookletSettings','reviewSaveBookletSettings'];
+    const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
+    window.reviewLoadLectureBooklets=()=>({status:'ready'});
+    window.reviewBookletAllQuestions=()=>[
+     {id:'synthetic-mcq',type:'mcq',question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
+     {id:'synthetic-saq',type:'saq',question:'Synthetic written question',explanation:'Sample written answer'},
+     {id:'synthetic-ospe',type:'ospe',question:'Synthetic practical question',explanation:'Sample practical answer'},
+    ];
+    // Recover users whose earlier setup left all question types turned off.
+    window.reviewBookletSettings=()=>({filter:'unanswered',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
+    window.reviewSaveBookletSettings=()=>{};
+    return prior;
+   });
+   await page.locator('#content [data-practice-fresh="booklet"]').click();
+   assert.equal(await page.locator('#content [data-booklet-filters], #content [data-tp-setting]').count(),0);
+   await page.locator('#content [data-tp-booklet-all]').click();
+   const viewer=page.locator('#content .concept-batch');
+   const filters=viewer.getByRole('button',{name:'Filters',exact:true});
+   await filters.click();
+   const filterDialog=page.getByRole('dialog',{name:'Booklet filters'});
+   await filterDialog.getByLabel('Answers').selectOption('end');
+   await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
+   await viewer.locator('.qf-current [data-batch-question]').first().evaluate(input=>input.click());
+   await filters.click();
+   await filterDialog.getByLabel('MCQ',{exact:true}).uncheck();
+   await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
+   assert.equal(await viewer.locator('.concept-question').count(),2);
+   await viewer.locator('.qf-current').getByText(/Synthetic (written|practical) question/).waitFor();
+   await filters.click();
+   await filterDialog.getByLabel('SAQ',{exact:true}).uncheck();
+   await filterDialog.getByLabel('OSPE',{exact:true}).uncheck();
+   assert.equal(await filterDialog.getByRole('button',{name:'Apply',exact:true}).isDisabled(),true);
+   await filterDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+   assert.equal(await viewer.locator('.concept-question').count(),2);
+   await filters.click();
+   await filterDialog.getByLabel('MCQ',{exact:true}).check();
+   await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
+   assert.equal(await viewer.locator('.concept-question').count(),3);
+   assert.equal(await viewer.locator('.concept-question').first().locator('[data-batch-question]:checked').count(),1);
+   await page.locator('#etCancelSet').click();
+   await page.evaluate(prior=>{Object.assign(window,prior);window.reviewQuestionFlow.reveal='now'},restoreBookletFixture);
+   await page.locator('#content [data-practice-home]').click();
+   await restoreBookletFixture.dispose();
+
    const previousHistory=await page.evaluate(()=>{
     const prior=etHistory;
     etHistory=[{id:'summary-fixture',scope:'Older synthetic mock',finishedAt:'2026-11-30T09:00:00Z',correct:3,total:4}];

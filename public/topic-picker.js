@@ -9,7 +9,7 @@
    old "Lesson selection" panels used. */
 (()=>{
  if(typeof etConceptPanel!=='function'||typeof mixRows!=='function')return;
- const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set(),settings:null});
+ const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set()});
  const picks={sets:fresh(),booklet:fresh()};
  // The runner is question-flow.js, which owns the After each / At the end choice; the picker just sets it up front.
  const reveal=()=>window.reviewQuestionFlow?.reveal||'now';
@@ -20,23 +20,14 @@
  const scope=mode=>mode==='booklet'?bookletScope:etScope;
  const setScope=(mode,c)=>{if(mode==='booklet')bookletScope=c;else etScope=c};
  const lectureVisible=x=>globalThis.reviewStudyItemVisible?.(x)!==false&&globalThis.reviewLessonVisible?.(x.id)!==false;
- // A lecture's Booklet set, exactly as the lecture shows it (MCQs; written questions stay on the full booklet page).
- // Written and OSPE questions run in the same set as self-checks: reveal the source answer, then mark how you did
- // ("I got it right" is option 0). Which types are included follows the booklet's own options (owner, 2026-12-10).
  const isOspe=q=>q.type==='ospe'||/^cvp19-ospe-/.test(q.id);
+ const isMcq=q=>q.type==='mcq'&&ExamEngine.usable(q);
+ const typeKey=q=>q.selfCheck?(isOspe(q)?'bookletIncludeOSPE':'bookletIncludeSAQ'):'bookletIncludeMCQ';
  const selfCheck=q=>({...q,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:[],preserveOptionOrder:true,selfCheck:true,kind:isOspe(q)?'OSPE · self-check':'Written · self-check'});
  function bookletQuestions(x){
-  const s=bookletSettings(picks.booklet),mcq=s.bookletIncludeMCQ?window.reviewLectureBookletQuestions?.(x)||[]:[];
-  if(!s.bookletIncludeSAQ&&!s.bookletIncludeOSPE)return mcq;
-  const written=(window.reviewLessonPracticeQuestions?.(x,'__booklet',{includeAll:true})||[])
-   .filter(q=>(q.type!=='mcq'||!ExamEngine.usable(q))&&(isOspe(q)?s.bookletIncludeOSPE:s.bookletIncludeSAQ));
+  const mcq=window.reviewLectureBookletQuestions?.(x)||[];
+  const written=(window.reviewLessonPracticeQuestions?.(x,'__booklet',{includeAll:true})||[]).filter(q=>!isMcq(q));
   return mcq.concat(written.map(selfCheck));
- }
- // "All" takes the course's whole booklet, the same questions the booklet page has.
- function wholeBooklet(){
-  const list=window.reviewBookletAllQuestions?.(bookletScope);if(!list)return null;
-  const s=bookletSettings(picks.booklet);
-  return list.flatMap(q=>q.type==='mcq'&&ExamEngine.usable(q)?(s.bookletIncludeMCQ?[q]:[]):(isOspe(q)?s.bookletIncludeOSPE:s.bookletIncludeSAQ)?[selfCheck(q)]:[]);
  }
  function rowsFor(mode){
   if(mode!=='booklet')return mixRows(mode);
@@ -77,13 +68,86 @@
  const arrow=' <span aria-hidden="true">→</span>';
  // ---- Booklet: "All" starts the whole booklet at once (owner, 2026-12-09) ----
  const openAttrs=course=>window.reviewBookletOpenAttrs?.(course)||'data-view="booklet"';
- const bookletSettings=p=>p.settings??=window.reviewBookletSettings?.(bookletScope)||{filter:'unanswered',bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true,bookletRandom:false};
- function bookletControls(){
-  const s=bookletSettings(picks.booklet),mol=bookletScope==='MOL';
-  const show=[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']];
-  return '<div class="tp-booklet-controls booklet-filters"><label>Show <select data-tp-setting="filter">'+show.map(([v,l])=>'<option value="'+v+'"'+(s.filter===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
-   +'<div class="booklet-modes">'+[['bookletIncludeMCQ','Include MCQs'],['bookletIncludeSAQ','Include SAQs'],...(mol?[]:[['bookletIncludeOSPE','Include OSPE']]),['bookletRandom','Random order']]
-    .map(([k,l])=>'<label><input type="checkbox" data-tp-setting="'+k+'"'+(s[k]?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div></div>';
+ const allTypes={bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true};
+ const defaults={filter:'unanswered',...allTypes,bookletRandom:false};
+ const statuses=[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']];
+ const selectOptions=(choices,selected)=>choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+label+'</option>').join('');
+ const unique=questions=>{const seen=new Set();return questions.filter(q=>!seen.has(q.id)&&seen.add(q.id))};
+ function matching(pool,settings){
+  const state=window.reviewBookletEntryState||(()=>'open'),marked=window.reviewBookletMarked||(()=>false);
+  const keep={all:()=>true,unanswered:q=>state(q)!=='done',wrong:q=>state(q)==='wrong',completed:q=>state(q)==='done',flagged:q=>marked(q,'flagged'),noted:q=>marked(q,'note')}[settings.filter]||(()=>true);
+  return pool.filter(q=>settings[typeKey(q)]&&keep(q));
+ }
+ function launchBooklet(pool,lectures,title){
+  pool=unique(pool);
+  const saved={...defaults,...window.reviewBookletSettings?.(bookletScope)};
+  let settings=saved,questions=matching(pool,settings);
+  if(!questions.length){settings={...saved,...allTypes};questions=matching(pool,settings)}
+  if(!questions.length){settings={...settings,filter:'all'};questions=matching(pool,settings)}
+  if(!questions.length){toast('No booklet questions are available for this selection.');return}
+  parkedPracticeSets.delete('booklet');
+  etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,
+   recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map()};
+  render();scrollTo({top:0});
+ }
+ function applyBookletFilters(run,settings,timing){
+  let questions=matching(run.bookletPool,settings);
+  if(!questions.length)return false;
+  if(settings.bookletRandom){
+   if(run.bookletSettings.bookletRandom){
+    const included=new Set(questions.map(q=>q.id)),existing=new Set(run.questions.map(q=>q.id));
+    questions=run.questions.filter(q=>included.has(q.id)).concat(ExamEngine.shuffle(questions.filter(q=>!existing.has(q.id))));
+   }else questions=ExamEngine.shuffle(questions);
+  }
+  const current=run.questions[run.qfAt||0]?.id,last=run.questions[run.qfLast]?.id;
+  run.questions.forEach((q,i)=>{
+   if(Number.isInteger(run.answers[i]))run.bookletDrafts.set(q.id,{answer:run.answers[i],revealed:!!run.qfRevealed?.[i]});
+   else run.bookletDrafts.delete(q.id);
+  });
+  run.questions=questions;
+  run.orders=null;run.answers={};run.qfRevealed={};run.qfHl=null;
+  questions.forEach((q,i)=>{
+   const draft=run.bookletDrafts.get(q.id);if(!draft)return;
+   run.answers[i]=draft.answer;
+   if(draft.revealed||timing==='now')run.qfRevealed[i]=true;
+  });
+  const slot=questions.findIndex(q=>q.id===current);
+  run.qfAt=slot<0?Math.max(0,questions.findIndex((_,i)=>!Number.isInteger(run.answers[i]))):slot;
+  const lastSlot=questions.findIndex(q=>q.id===last);
+  run.qfLast=lastSlot<0?null:lastSlot;
+  run.bookletSettings=settings;
+  window.reviewQuestionFlow.reveal=timing;
+  window.reviewSaveBookletSettings?.(run.bookletCourse,settings);
+  return true;
+ }
+ function openBookletFilters(run,trigger){
+  const settings=run.bookletSettings,available=new Set(run.bookletPool.map(typeKey)),dialog=document.createElement('dialog');
+  dialog.className='booklet-filter-dialog';dialog.setAttribute('aria-labelledby','bookletFilterTitle');
+  dialog.innerHTML='<form><h2 id="bookletFilterTitle">Booklet filters</h2><fieldset><legend>Question types</legend><div class="booklet-filter-types">'
+   +[['bookletIncludeMCQ','MCQ'],['bookletIncludeSAQ','SAQ'],['bookletIncludeOSPE','OSPE']].filter(([key])=>available.has(key))
+    .map(([key,label])=>'<label><input type="checkbox" name="'+key+'"'+(settings[key]?' checked':'')+'>'+label+'</label>').join('')
+   +'</div></fieldset><div class="booklet-filter-selects"><label>Show<select name="filter">'+selectOptions(statuses,settings.filter)
+   +'</select></label><label>Answers<select name="reveal">'+selectOptions([['now','After each'],['end','At the end']],reveal())+'</select></label></div>'
+   +'<label class="booklet-filter-random"><input type="checkbox" name="bookletRandom"'+(settings.bookletRandom?' checked':'')+'>Random order</label>'
+   +'<p role="status" data-filter-status></p><div class="booklet-filter-actions"><button type="button" data-filter-cancel>Cancel</button><button type="submit" class="primary">Apply</button></div></form>';
+  const form=dialog.querySelector('form'),status=dialog.querySelector('[data-filter-status]');
+  const draft=()=>{const values=new FormData(form);return {...settings,filter:values.get('filter'),bookletRandom:values.has('bookletRandom'),
+   ...Object.fromEntries([...available].map(key=>[key,values.has(key)]))}};
+  const poolCount=()=>{
+   const count=matching(run.bookletPool,draft()).length;
+   status.textContent=count?plural(count,'matching question','matching questions'):'No matches. Choose another type or status.';
+   form.querySelector('[type=submit]').disabled=!count;
+  };
+  form.addEventListener('change',poolCount);
+  form.addEventListener('submit',e=>{
+   e.preventDefault();
+   if(etSet!==run||!applyBookletFilters(run,draft(),new FormData(form).get('reveal')))return;
+   dialog.close();render();
+   requestAnimationFrame(()=>document.querySelector('#content [data-booklet-filters]')?.focus());
+  });
+  dialog.querySelector('[data-filter-cancel]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
+  poolCount();document.body.append(dialog);dialog.showModal();
  }
  const bookletAllButton=()=>'<div class="tp-all-wrap"><button type="button" class="primary tp-all-big" data-tp-booklet-all>All<small>Start the whole booklet now</small></button></div>';
  function picker(mode,notice=''){
@@ -99,16 +163,17 @@
    if(load?.status==='loading'){load.wait?.then(()=>{if(modeHere()==='booklet')render()});notice='<div class="tp-notice"><p role="status">Loading booklet questions…</p></div>'}
    else if(load?.status==='error')notice='<div class="tp-notice"><p role="alert">Booklet questions could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
   }
+  const wholeReady=mode==='booklet'&&!notice;
   const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick every subject you want questions from.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
   let body,foot;
   if(subjects){
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
-   body=all.length?(mode==='booklet'?bookletControls()+bookletAllButton():'<div class="tp-tools"><button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button></div>')
+   body=(wholeReady?bookletAllButton():'')+(all.length?(mode==='booklet'?'':'<div class="tp-tools"><button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button></div>')
     +'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=meta(g.name);return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
     sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?'lecture':'lectures',on:p.subjects.has(g.name)})}).join('')+'</div>'
-    :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>';
+    :notice||wholeReady?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
    foot='<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
    const ticked=chosen.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
@@ -119,19 +184,15 @@
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
-    if(mode==='booklet')body=bookletControls()+body;
-    foot='<button type="button" data-tp-back>← Subjects</button>'+revealSwitch()+status
+    foot='<button type="button" data-tp-back>← Subjects</button>'+(mode==='sets'?revealSwitch():'')+status
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
   }
   return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
  }
- function startQuestions(mode,items){
+ function startQuestions(mode){
   if(mode==='sets'){sync('sets');return etSetQuestions()}
-  const seen=new Set(),s=bookletSettings(picks.booklet),state=window.reviewBookletEntryState||(()=>'open'),marked=window.reviewBookletMarked||(()=>false);
-  const keep={all:()=>true,unanswered:q=>state(q)!=='done',wrong:q=>state(q)==='wrong',completed:q=>state(q)==='done',flagged:q=>marked(q,'flagged'),noted:q=>marked(q,'note')}[s.filter]||(()=>true);
-  const qs=(items||DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions)).filter(q=>!seen.has(q.id)&&seen.add(q.id)&&keep(q));
-  return s.bookletRandom?ExamEngine.shuffle(qs):qs;
+  return unique(DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions));
  }
  // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
  const runPanel=()=>etSetMarkup();
@@ -149,11 +210,6 @@
  resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets')picks.sets=fresh();if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
  document.addEventListener('change',e=>{
-  const k=e.target.dataset?.tpSetting;if(!k||modeHere()!=='booklet')return;
-  const s=bookletSettings(picks.booklet);s[k]=k==='filter'?e.target.value:e.target.checked;
-  window.reviewSaveBookletSettings?.(bookletScope,s);render();
- });
- document.addEventListener('change',e=>{
   const d=e.target.dataset,mode=modeHere();if(!mode||(d.tpSubject===undefined&&d.tpLecture===undefined))return;
   const set=d.tpSubject!==undefined?picks[mode].subjects:picks[mode].lectures,id=d.tpSubject??d.tpLecture;
   if(e.target.checked)set.add(id);else set.delete(id);
@@ -161,6 +217,11 @@
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||view!=='practice')return;const d=b.dataset;
+  if(d.bookletFilters!==undefined&&etSet?.bookletPool&&!etSet.finished&&!document.querySelector('dialog[open]')){
+   window.reviewQuestionFlow?.pauseAdvance?.();
+   openBookletFilters(etSet,b);
+   return;
+  }
   const mode=modeHere();if(!mode)return;const p=picks[mode];
   if(d.tpCourse&&d.tpCourse!==scope(mode)){
    setScope(mode,d.tpCourse);picks[mode]=fresh();render();
@@ -174,20 +235,15 @@
   else if(d.tpReveal){if(window.reviewQuestionFlow)window.reviewQuestionFlow.reveal=d.tpReveal;render()}
   else if(d.tpRetry!==undefined){window.reviewLoadLectureBooklets?.(scope(mode),true);render()}
   else if(d.tpBookletAll!==undefined&&mode==='booklet'){
-   // Every booklet question, linked to a lecture or not, straight into one set.
-   const all=wholeBooklet();if(!all){toast('The booklet is still loading. Try again in a moment.');return}
-   const qs=startQuestions('booklet',all);if(!qs.length){toast('No booklet questions match these options.');return}
-   parkedPracticeSets.delete('booklet');
-   etSet={questions:qs,answers:{},finished:false,picked:true,bookletRun:true,recordLabel:'Lecture booklet questions',title:'Booklet · whole booklet',lectures:[]};
-   render();scrollTo({top:0});
+   const all=window.reviewBookletAllQuestions?.(bookletScope);
+   if(!all){toast('The booklet is still loading. Try again in a moment.');return}
+   launchBooklet(all.map(q=>isMcq(q)?q:selfCheck(q)),[],'Booklet · whole booklet');
   }
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
+   if(mode==='booklet'){launchBooklet(qs,[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    parkedPracticeSets.delete(mode);
-   // Booklet keeps the booklet's own order and option order, like the lecture's Booklet set.
-   etSet=mode==='booklet'
-    ?{questions:qs,answers:{},finished:false,picked:true,bookletRun:true,recordLabel:'Lecture booklet questions',title:'Booklet · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]}
-    :{questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Practice · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
+   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Practice · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});
   }
  },true);

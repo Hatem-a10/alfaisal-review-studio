@@ -50,14 +50,11 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-wi
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 20px 0}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
-/* Booklet picker: a big centred "All" that opens the whole booklet, Progress by lecture in the band, and the
-   booklet page's own Show / Include / Random controls under the lectures (owner, 2026-12-09). */
+/* Whole-booklet entry and compact viewer filters. */
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-wrap{display:flex;justify-content:center;padding:18px 14px 6px}
 html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-all-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,420px);min-height:72px;padding:12px 24px;border-radius:18px;font-size:22px;font-weight:800;letter-spacing:.02em}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-all-big small{font-size:13px;font-weight:500;opacity:.9;letter-spacing:0;color:inherit!important}
 html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .ln-band .tp-progress{margin-left:auto;flex:none;min-height:0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13px;font-weight:600;position:relative;z-index:1}
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls{display:grid;gap:10px;margin:14px 14px 4px;padding:14px;border:1px solid var(--rs-line,var(--line));border-radius:14px}
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-booklet-controls>label{display:grid;gap:6px;font-size:13px;color:var(--muted);max-width:360px}
 html:root body:not(.xp-exam-active) #content .booklet-limit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
 /* Timed mock setup (owner, 2026-12-09): one tidy card, no lecture picker. Count and time as two big fields,
    modes as equal toggle tiles, sources as chips that are always visible, Generate at the bottom right. */
@@ -113,3 +110,23 @@ html:root body:not(.xp-exam-active) .self-check-prompt label{display:grid;gap:6p
 html:root body:not(.xp-exam-active) .self-check-prompt textarea{width:100%;resize:vertical}
 html:root body:not(.xp-exam-active) .self-check-prompt details{border:1px solid var(--rs-line,var(--line));border-radius:12px;padding:10px 14px}
 html:root body:not(.xp-exam-active) .self-check-prompt summary{cursor:pointer;font-weight:600}
+
+/* The modal keeps the question toolbar to one row and uses the existing theme surfaces. */
+html:root .booklet-filter-dialog{box-sizing:border-box;width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--rs-line,var(--line));border-radius:16px;background:var(--rs-surface,var(--paper));color:var(--rs-ink,inherit)}
+.booklet-filter-dialog::backdrop{background:rgb(0 0 0/.48)}
+.booklet-filter-dialog form{display:grid;gap:12px;margin:0}
+.booklet-filter-dialog h2{margin:0;font-size:1.15rem}
+.booklet-filter-dialog fieldset{margin:0;padding:0;border:0}
+.booklet-filter-dialog legend{padding:0;margin:0 0 5px;font-size:.85rem;font-weight:600}
+.booklet-filter-types,.booklet-filter-actions{display:flex;flex-wrap:wrap;gap:6px}
+html:root .booklet-filter-dialog label{margin:0}
+html:root .booklet-filter-types label,html:root .booklet-filter-random{display:flex;align-items:center;gap:7px;min-height:42px}
+html:root .booklet-filter-types label{padding:0 10px;border:1px solid var(--rs-line,var(--line));border-radius:9px}
+html:root .booklet-filter-types label:has(:checked){background:var(--rs-accent-tint);border-color:var(--accent-border,var(--accent))}
+html:root .booklet-filter-dialog input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.booklet-filter-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html:root .booklet-filter-selects label{display:grid;gap:4px;font-size:.85rem}
+html:root .booklet-filter-selects select{min-height:42px;width:100%;margin:0;font-size:16px}
+.booklet-filter-dialog [data-filter-status]{margin:0;color:var(--rs-muted,var(--muted));font-size:.85rem}
+.booklet-filter-actions{justify-content:flex-end}
+@media(max-width:899px){html:root body:not(.xp-exam-active) .qf-booklet-filters{order:2}}
