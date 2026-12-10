@@ -30,7 +30,7 @@ try{
  for(const [label,engine,viewport] of [['desktop Chromium',chromium,{width:1440,height:1000}],['mobile WebKit',webkit,{width:390,height:844}]]){
   const browser=await engine.launch({headless:true});
   try{
-   const context=await browser.newContext({viewport,ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
+   const context=await browser.newContext({viewport,hasTouch:engine===webkit,ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
    // Browser only communicates with the isolated local origin.
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    let ready=false;
@@ -76,9 +76,21 @@ try{
     const mainBox=()=>page.evaluate(()=>{const r=document.querySelector('main').getBoundingClientRect();return {left:r.left,width:r.width}});
     await page.mouse.move(700,500);
     const box=await mainBox();assert.ok(box.left<2&&box.width>=viewport.width-20,'Folded sidebar frees its space: '+JSON.stringify(box));
-    await page.locator('#sidebarSwitch').click();await page.mouse.move(900,500);await delay(300);
-    assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),true,'Sidebar opened by hand stays open when the pointer leaves.');
-    await page.locator('#sidebarSwitch').click();
+    const sidebar = page.locator('#mainSidebar');
+    const pin = page.getByRole('button',{name:'Pin sidebar',exact:true});
+    await page.mouse.move(2,300);
+    await pin.waitFor();
+    await page.waitForFunction(()=>{
+     const panel=document.querySelector('#mainSidebar').getBoundingClientRect();
+     const toggle=document.querySelector('#sidebarSwitch').getBoundingClientRect();
+     return toggle.left>=panel.left&&toggle.right<=panel.right&&toggle.top>=panel.top&&toggle.top<panel.top+44;
+    });
+    assert.ok(await pin.locator('.sidebar-pin-icon').isVisible());
+    await pin.click();
+    await page.mouse.click(900,25);
+    assert.equal(await page.getByRole('button',{name:'Unpin sidebar'}).getAttribute('aria-pressed'),'true');
+    assert.ok(await sidebar.isVisible());
+    await page.getByRole('button',{name:'Unpin sidebar'}).click();
     await page.mouse.move(700,500);await delay(300);
     assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-peek')),false);
    }
@@ -160,9 +172,50 @@ try{
    assert.ok(await viewer.locator('.qf-seg').count()<=21);
    await viewer.getByRole('button',{name:'Next question',exact:true}).click();
    await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
-   await page.locator('#etCancelSet').click();
+   if(engine===webkit){
+    const dock=page.locator('.mobile-dock-shell');
+    for(const [layout,width,height] of [['portrait',820,1180],['landscape',1366,1024],['Split View',507,768]]){
+     await page.setViewportSize({width,height});
+     const tablet=width>760;
+     await dock.waitFor();
+     await page.waitForFunction(expected=>document.body.classList.contains('tablet-navigation')===expected,tablet);
+     assert.equal(await page.locator('#mainSidebar').isVisible(),false,layout);
+     const controls=await dock.locator('.ui-mobile-nav > button:visible').allTextContents();
+     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','More'],layout);
+     await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+     const clearsDock=()=>page.waitForFunction(()=>{
+      const set=document.querySelector('#content .concept-batch').getBoundingClientRect();
+      const nav=document.querySelector('.mobile-dock-shell').getBoundingClientRect();
+      return set.bottom<=nav.top;
+     },null,{timeout:5000});
+     try{await clearsDock()}catch(error){
+      const geometry=await page.evaluate(()=>{
+       const set=document.querySelector('#content .concept-batch');
+       const nav=document.querySelector('.mobile-dock-shell');
+       return {height:innerHeight,scrollY,zoom:getComputedStyle(document.body).zoom,
+        setBottom:set.getBoundingClientRect().bottom,dockTop:nav.getBoundingClientRect().top};
+      });
+      throw new Error(layout+' Booklet overlaps the dock: '+JSON.stringify(geometry),{cause:error});
+     }
+     await filters.tap();
+     await filterDialog.getByRole('button',{name:'Cancel',exact:true}).tap();
+    }
+    await page.setViewportSize({width:1180,height:820});
+    await page.locator('#etCancelSet').click();
+    const sample=await page.evaluate(()=>window.syntheticBookletMcqs[0]);
+    await page.evaluate(question=>window.Phase2Exam.start([question],1,15,{scope:'Synthetic tablet mock'}),sample);
+    await page.locator('#content [data-question-context="active-exam"]').waitFor();
+    await dock.waitFor({state:'hidden'});
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator('#etDiscardMock').tap();
+    await dock.waitFor();
+    await page.setViewportSize(viewport);
+    console.log('PASS tablet portrait, landscape, Split View, Booklet clearance, and active mock navigation');
+   }
+   if(engine!==webkit)await page.locator('#etCancelSet').click();
    await page.evaluate(prior=>{Object.assign(window,prior);window.reviewQuestionFlow.reveal='now'},restoreBookletFixture);
-   await page.locator('#content [data-practice-home]').click();
+   const practiceHome=page.locator('#content [data-practice-home]');
+   if(await practiceHome.isVisible())await practiceHome.click();
    await restoreBookletFixture.dispose();
 
    const previousHistory=await page.evaluate(()=>{
@@ -294,7 +347,7 @@ try{
    console.log('PASS',label,'Home schedule, cross-week event details, calendar navigation, filters and responsive agenda.');
    const width=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8);assert.ok(width,'Unexpected page-level horizontal overflow.');
    const snapshot=await context.request.get(origin+'/api/progress');assert.equal(snapshot.status(),200);
-   const other=await browser.newContext({viewport,ignoreHTTPSErrors:true});const second=await other.request.get(origin+'/api/progress');assert.equal(second.status(),401);await other.close();
+   const other=await browser.newContext({viewport,hasTouch:engine===webkit,ignoreHTTPSErrors:true});const second=await other.request.get(origin+'/api/progress');assert.equal(second.status(),401);await other.close();
    // The Renal lesson modules (including TBL 1) must build in every engine (Safari/WebKit check, 2026-11-28).
    {
     const tbl=await page.evaluate(async()=>{

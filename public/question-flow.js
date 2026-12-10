@@ -92,9 +92,11 @@
  }
  // The set fills the window below what sits above it, so nothing on the page scrolls.
  function fit(root){
-  const z=document.body.currentCSSZoom||1,dock=document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
+  const z=document.body.currentCSSZoom||1,dock=document.querySelector('.mobile-dock-shell')||document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
   const top=root.getBoundingClientRect().top+scrollY,h=Math.floor((innerHeight-dockH-12)/z-top/z);
-  const value=Math.max(340,h)+'px';if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
+  const value=Math.max(dockH?180:340,h)+'px';
+  if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
+  root.classList.toggle('qf-with-dock',dockH>0);
   shrink(root);
  }
  // A long question is drawn smaller until it fits, so the set never needs a scroll bar (owner, 2026-12-03).
@@ -175,7 +177,15 @@
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
   fit(root);
  }
- addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root);const ex=document.querySelector('#content .ex-batch');if(ex)fit(ex)});
+ function fitVisibleRuns(){
+  const root=box();
+  if(root?.classList.contains('qf-paged'))fit(root);
+  const ex=document.querySelector('#content .ex-batch');
+  if(ex)fit(ex);
+ }
+ addEventListener('resize',fitVisibleRuns);
+ const dockShell=document.querySelector('.mobile-dock-shell');
+ if(dockShell&&typeof ResizeObserver!=='undefined')new ResizeObserver(fitVisibleRuns).observe(dockShell);
  function show(b,root,list,n,scroll){
   n=Math.max(0,Math.min(b.questions.length-1,n));b.qfAt=n;
   list.forEach((el,i)=>el.classList.toggle('qf-current',b.bookletRun||i===n));
