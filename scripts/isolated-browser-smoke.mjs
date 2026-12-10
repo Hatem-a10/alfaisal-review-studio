@@ -89,13 +89,23 @@ try{
    await page.getByText('Additional mock summaries', {exact:false}).click();
    await page.getByText('Older synthetic mock',{exact:false}).waitFor({state:'visible'});
    await page.evaluate(history=>{etHistory=history},previousHistory);
-   if(viewport.width<=760){
-    await openMore();
-    await more.getByRole('button',{name:'Countdowns',exact:true}).click();
-   }else{
-    await page.locator('#mainSidebar nav [data-view="countdowns"]').click();
-   }
+   assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
+   await openMore();
+   await more.getByRole('button',{name:'Countdowns',exact:true}).click();
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
+   await page.locator('.custom-event-editor summary').click();
+   await page.locator('#eventName').fill('Synthetic custom TBL');
+   await page.locator('#eventCourse').selectOption('REN');
+   await page.locator('#eventType').selectOption('TBL');
+   await page.locator('#eventDate').fill('2099-12-15');
+   await page.locator('#addCountdown').click();
+   await page.getByRole('button',{name:'Edit Synthetic custom TBL',exact:true}).click();
+   assert.equal(await page.locator('#eventName').inputValue(),'Synthetic custom TBL');
+   await page.locator('#eventName').fill('Edited synthetic TBL');
+   await page.locator('#addCountdown').click();
+   assert.equal(await page.getByRole('button',{name:'Edit Synthetic custom TBL',exact:true}).count(),0);
+   await page.getByRole('button',{name:'Remove Edited synthetic TBL',exact:true}).click();
+   assert.equal(await page.getByRole('button',{name:'Edit Edited synthetic TBL',exact:true}).count(),0);
    await page.getByRole('button',{name:'← Schedule',exact:true}).click();
    await page.locator('.schedule-page').waitFor({state:'visible'});
    assert.equal(await page.locator('.schedule-page .day-main-tasks, .schedule-page .schedule-day-details').count(),0);
