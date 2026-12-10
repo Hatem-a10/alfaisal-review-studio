@@ -15,7 +15,8 @@ function fixture(source,n=1000){
  const ctx=vm.createContext({ExamEngine:vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+'\nExamEngine'),window:{},ORIGINAL_EXAMS:{sources},originalRun:run,repeatBadge:()=>'',decorateOptions:(html)=>html,esc:String});
  const format=readFileSync(new URL('../public/original-question-format.js',import.meta.url),'utf8');
  const label=sourceContent.split('\n').find(line=>line.startsWith('function originalOptionLabel('));
- vm.runInContext(format+'\n'+label+'\n'+source+'\nthis.markup=originalQuestionMarkup',ctx);
+ const rationales=sourceContent.slice(sourceContent.indexOf('function originalOptionRationales('),sourceContent.indexOf('function originalQuestionMarkup('));
+ vm.runInContext(format+'\n'+label+'\n'+rationales+'\n'+source+'\nthis.markup=originalQuestionMarkup',ctx);
  const lookup=new Map();for(const s of sources)if(!lookup.has(s.id))lookup.set(s.id,s);
  return {questions,run,markup:ctx.markup,lookup,reads:()=>sourceIdReads};
 }
