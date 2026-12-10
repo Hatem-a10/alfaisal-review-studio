@@ -897,5 +897,112 @@ html[data-ui=modern] #labSelector .lab-choice:is(:focus-visible,:active){
 html[data-reading-motion=reduce] #labSelector .lab-selector-grid .lab-choice,
 html[data-reading-motion=reduce] #labSelector .lab-choice-preview{transition:none!important;transform:none!important}
 
-/* Statistics scrolls like the other pages, centred with a max width. */
-html:root body:not(.xp-exam-active) #content .ss-workspace{max-width:1280px}
+/* Statistics: one viewport, all charts on wide screens; compact section controls when space is limited.
+   Keep overflow local to data-heavy cards so no recorded lecture, day or subject becomes unreachable. */
+html[data-ui=modern]:has(#content .ss-workspace){overflow:hidden}
+html[data-ui=modern] body:has(#content .ss-workspace){height:calc(100dvh / var(--studio-zoom,1));overflow:clip;padding-bottom:0}
+html:root[data-ui=modern] body:has(#content .ss-workspace)>main{
+ display:flex;flex-direction:column;height:calc(100dvh / var(--studio-zoom,1));min-height:0;overflow:clip;padding-bottom:10px!important;
+}
+html[data-ui=modern] body:has(#content .ss-workspace)>main>header{flex:none}
+html[data-ui=modern] body:has(#content .ss-workspace) #content{
+ display:flex;flex:1;min-height:0;min-width:0;width:100%;container:stats-viewport / size;
+}
+@media(max-width:760px){
+ html:root[data-ui=modern] body:has(#content .ss-workspace)>main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+html:root[data-ui=modern] body.tablet-navigation:has(#content .ss-workspace)>main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+@media(orientation:landscape) and (max-height:550px) and (any-pointer:coarse){
+ html:root[data-ui=modern] body:has(#content .ss-workspace)>main{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+html:root body:not(.xp-exam-active) #content .ss-workspace{
+ flex:1;width:100%;max-width:none;min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:0;gap:8px;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;
+}
+#content .ss-workspace .ss-head{position:static;padding:0;align-items:center;gap:6px 12px;background:none;border:0;box-shadow:none}
+#content .ss-workspace .ss-head h1{font-size:clamp(22px,2.5vw,32px)}
+#content .ss-workspace .ss-filters{gap:6px}
+#content .ss-workspace .ss-seg-control button{padding:7px 8px}
+#content .ss-workspace .ss-select select{max-width:100%;padding-block:5px}
+#content .ss-workspace .ss-compact-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--rs-line);border-radius:10px;background:var(--rs-sunken)}
+#content .ss-workspace .ss-compact-tabs button{font-size:clamp(10px,2.8vw,13px);min-width:0;min-height:32px;padding:4px 2px;margin:0;border:0;background:transparent;color:var(--rs-muted);border-radius:7px;box-shadow:none}
+#content .ss-workspace .ss-compact-tabs button[aria-pressed=true]{background:var(--rs-raised);color:var(--rs-ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
+#content .ss-workspace .ss-card{padding:10px 12px;border-radius:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#content .ss-workspace .ss-card-head{gap:6px;margin-bottom:8px}
+#content .ss-workspace .ss-card-head h2{font-size:14px}
+#content .ss-workspace .ss-card-head>span{font-size:11px}
+#content .ss-workspace .ss-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#content .ss-workspace .ss-tile{padding:9px 10px;gap:3px;border-radius:11px}
+#content .ss-workspace .ss-tile strong{font-size:clamp(20px,2vw,28px)}
+#content .ss-workspace .ss-tile small,#content .ss-workspace .ss-tile>span{font-size:11px}
+#content .ss-workspace .ss-spark{display:none}
+#content .ss-workspace .ss-grid2{gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#content .ss-workspace .ss-bars{gap:5px}
+#content .ss-workspace .ss-bar-row{grid-template-columns:minmax(80px,36%) minmax(0,1fr) 35px;gap:5px}
+#content .ss-workspace .ss-bar-name,#content .ss-workspace .ss-bar-row b{font-size:12px}
+#content .ss-workspace .ss-bar-name small{font-size:10px}
+#content .ss-workspace .ss-bar-track{height:10px}
+#content .ss-workspace .ss-big{font-size:24px;margin-bottom:7px}
+#content .ss-workspace .ss-big small{font-size:11px}
+#content .ss-workspace .ss-seg{height:23px}
+#content .ss-workspace .ss-seg span{padding-inline:3px;min-width:0}
+#content .ss-workspace .ss-legend{gap:4px 9px;margin-top:6px;font-size:11px}
+#content .ss-workspace .ss-legend-col{margin:0;gap:5px}
+#content .ss-workspace .ss-donut-wrap{gap:8px}
+#content .ss-workspace .ss-donut{width:104px;height:104px}
+#content .ss-workspace .ss-cols{grid-template-columns:28px minmax(0,1fr);column-gap:5px;grid-template-rows:minmax(45px,var(--plot)) auto}
+#content .ss-workspace .ss-xaxis{font-size:9px}
+#content .ss-workspace .ss-heat-row{--cell:12px;grid-template-columns:minmax(0,1fr);gap:8px}
+#content .ss-workspace .ss-heat{gap:3px}
+#content .ss-workspace :is(.ss-week,.ss-days,.ss-mweeks){gap:2px}
+#content .ss-workspace .ss-weeks{gap:5px}
+#content .ss-workspace .ss-month{display:grid}
+#content .ss-workspace .ss-daydetail{padding:7px 9px;border-radius:8px}
+#content .ss-workspace .ss-daydetail h3{margin-bottom:5px;font-size:12px}
+#content .ss-workspace .ss-mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#content .ss-workspace .ss-mini span{font-size:10px}
+#content .ss-workspace .ss-mini b{font-size:15px}
+#content .ss-workspace .ss-lectures{display:flex;flex-direction:column}
+#content .ss-workspace .ss-lectures .ss-card-head{flex:none}
+#content .ss-workspace .ss-table-wrap{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0}
+#content .ss-workspace .ss-table{font-size:12px}
+#content .ss-workspace .ss-table :is(th,td){padding:6px 5px}
+#content .ss-workspace .ss-table tbody th{min-width:120px}
+#content .ss-workspace .ss-table thead th{position:sticky;top:0;z-index:1;background:var(--rs-raised)}
+#content .ss-workspace .ss-table thead button{font-size:11px}
+#content .ss-workspace .ss-acc{display:none}
+#content .ss-workspace[data-active-panel] > :is(.ss-tiles,.ss-trend,.ss-grid2,.ss-calendar,.ss-lectures){display:none}
+#content .ss-workspace[data-active-panel=overview]{grid-template-rows:auto auto auto minmax(0,1fr)}
+#content .ss-workspace[data-active-panel=overview] > .ss-tiles,#content .ss-workspace[data-active-panel=performance] > .ss-grid2{display:grid}
+#content .ss-workspace[data-active-panel=overview] > .ss-trend,#content .ss-workspace[data-active-panel=calendar] > .ss-calendar{display:block}
+#content .ss-workspace[data-active-panel=lectures] > .ss-lectures{display:flex}
+@container stats-viewport (min-width:650px){
+ #content .ss-workspace .ss-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #content .ss-workspace .ss-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container stats-viewport (min-width:1000px) and (min-height:610px){
+ html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel]{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(155px,.85fr) minmax(0,1.5fr);
+  grid-template-areas:"head head" "tiles tiles" "trend calendar" "charts lectures";
+ }
+ #content .ss-workspace .ss-head{grid-area:head}
+ #content .ss-workspace .ss-compact-tabs{display:none}
+ #content .ss-workspace[data-active-panel] > .ss-tiles{display:grid;grid-area:tiles}
+ #content .ss-workspace[data-active-panel] > .ss-trend{display:block;grid-area:trend}
+ #content .ss-workspace[data-active-panel] > .ss-calendar{display:block;grid-area:calendar}
+ #content .ss-workspace[data-active-panel] > .ss-grid2{display:grid;grid-area:charts;grid-template-rows:repeat(2,minmax(0,1fr));overflow:visible}
+ #content .ss-workspace[data-active-panel] > .ss-lectures{display:flex;grid-area:lectures}
+ #content .ss-workspace .ss-heat-row{--cell:10px}
+ #content .ss-workspace .ss-calendar .ss-daydetail{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px}
+ #content .ss-workspace .ss-calendar .ss-daydetail details{grid-column:1/-1}
+ #content .ss-workspace .ss-calendar .ss-daydetail h3{margin:0}
+ #content .ss-workspace .ss-trend .ss-cols{grid-template-rows:minmax(60px,clamp(72px,13vh,140px)) auto}
+}
+@container stats-viewport (max-width:420px){
+ #content .ss-workspace .ss-filters{width:100%}
+ #content .ss-workspace .ss-seg-control button{padding-inline:5px;font-size:11px}
+ #content .ss-workspace .ss-card{padding:8px}
+ #content .ss-workspace .ss-xaxis em{font-size:8px}
+}
+
