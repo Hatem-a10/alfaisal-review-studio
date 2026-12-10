@@ -24,20 +24,33 @@
  const isMcq=q=>q.type==='mcq'&&ExamEngine.usable(q);
  const typeKey=q=>q.selfCheck?(isOspe(q)?'bookletIncludeOSPE':'bookletIncludeSAQ'):'bookletIncludeMCQ';
  const selfCheck=q=>({...q,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:['',''],preserveOptionOrder:true,selfCheck:true,kind:isOspe(q)?'OSPE · self-check':'Written · self-check'});
+ const isOther=x=>/-Booklet$/.test(x.id);
+ const otherItem=()=>({id:bookletScope+'-Booklet',code:'Booklet',title:'Other booklet questions',course:bookletScope});
+ // Questions the lecture sets don't reach (most SAQ/OSPE, MCQs with no lecture) come from the whole booklet; null while it loads.
+ function otherQuestions(){
+  const all=window.reviewBookletAllQuestions?.(bookletScope);if(!all)return null;
+  const seen=new Set(DATA.items.filter(x=>x.course===bookletScope&&!isOther(x)).flatMap(x=>bookletQuestions(x).map(q=>q.id)));
+  return all.filter(q=>!seen.has(q.id)&&!seen.has(q.canonicalId)).map(q=>{
+   if(q.type!=='mcq'||!Array.isArray(q.options))return selfCheck(q);
+   const n={...q,lectureIds:q.lectureIds?.length?q.lectureIds:[bookletScope+'-Booklet'],reasons:q.options.map((_,i)=>q.reasons?.[i]||'')};
+   return isMcq(n)?n:selfCheck(q);
+  });
+ }
  function bookletQuestions(x){
   // Reuse grouped lecture questions while this course's setup is open.
   const cache=picks.booklet.lectureQuestions;
   if(cache?.has(x.id))return cache.get(x.id);
+  if(isOther(x)){const rest=otherQuestions();if(rest)cache?.set(x.id,rest);return rest||[]}
   const mcq=window.reviewLectureBookletQuestions?.(x)||[];
   const written=(window.reviewLessonPracticeQuestions?.(x,'__booklet',{includeAll:true})||[]).filter(q=>!isMcq(q));
   const questions=mcq.concat(written.map(selfCheck));
   cache?.set(x.id,questions);
   return questions;
  }
+ const bookletItems=()=>DATA.items.filter(x=>x.course===bookletScope&&!isOther(x)&&lectureVisible(x)).concat(otherItem());
  function rowsFor(mode){
   if(mode!=='booklet')return mixRows(mode);
-  // Booklet questions with no lecture don't get a section of their own; "All" opens them with the rest (owner, 2026-12-09).
-  return DATA.items.filter(x=>x.course===bookletScope&&!/-Booklet$/.test(x.id)&&lectureVisible(x)).map(item=>({item,count:bookletQuestions(item).length})).filter(r=>r.count);
+  return bookletItems().map(item=>({item,count:bookletQuestions(item).length})).filter(r=>r.count);
  }
  function groups(mode){
   const order=window.reviewSubjectOrder||[],rank=s=>{const i=order.indexOf(s);return i<0?order.length:i};
@@ -218,7 +231,7 @@
  }
  function startQuestions(mode){
   if(mode==='sets'){sync('sets');return etSetQuestions()}
-  return effective(unique(DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions))).questions;
+  return effective(unique(bookletItems().filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions))).questions;
  }
  // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
  const runPanel=()=>etSetMarkup();
@@ -273,7 +286,7 @@
   else if(d.tpRetry!==undefined){if(mode==='booklet')window.reviewLoadLectureBooklets?.(scope(mode),true);else extraSourceStatus(scope(mode),true);render()}
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
-   if(mode==='booklet'){launchBooklet(unique(DATA.items.filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
+   if(mode==='booklet'){launchBooklet(unique(bookletItems().filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    parkedPracticeSets.delete(mode);
    etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Questions · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});
