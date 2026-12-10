@@ -17,9 +17,9 @@ function device(code){
   before(){},addEventListener:(name,fn)=>events.set(name,fn),
   scrollTo({left}){this.scrollLeft=left}
  };
- const doc={querySelector:()=>nav,createElement:tag=>({tag,append(){},setAttribute(){},addEventListener(){},innerHTML:''}),documentElement:{dataset:{}}};
+ const doc={body:{classList:{toggle(){}}},querySelector:()=>nav,createElement:tag=>({tag,append(){},setAttribute(){},addEventListener(){},innerHTML:''}),documentElement:{dataset:{}}};
  const context={document:doc,window:null,requestAnimationFrame:fn=>raf.push(fn),
-  matchMedia:()=>({matches:false})};context.window={addEventListener(){}};
+  matchMedia:()=>({matches:false,addEventListener(){}})};context.window={addEventListener(){}};
  vm.runInNewContext(code,context);
  const flush=()=>{const frames=raf.splice(0);for(const fn of frames)fn();return frames.length};
  return {nav,counts,emit:()=>events.get('scroll')?.(),flush,frames:()=>raf.length};

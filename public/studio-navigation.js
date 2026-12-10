@@ -115,7 +115,7 @@
   groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
-  if(sync){sync.hidden=!mobileLayout.matches;sync.removeAttribute('data-mobile-extra');grid.append(sync);}
+  if(sync){sync.hidden=!(mobileLayout.matches||window.reviewTabletNavigation?.matches);sync.removeAttribute('data-mobile-extra');grid.append(sync);}
  }
  function openMore(){
   if(document.getElementById('xpExam'))return;
@@ -123,6 +123,7 @@
  }
  other.onclick=more.onclick=openMore;
  mobileLayout.addEventListener('change',()=>{if(menu.open)populate();});
+ window.reviewTabletNavigation?.addEventListener('change',()=>{if(menu.open)populate();});
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-more]'))openMore();});
  grid.addEventListener('click',e=>{if(e.target.closest('button'))menu.close();},true);
  window.mountOtherTools();

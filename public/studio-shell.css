@@ -286,6 +286,7 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview .home-a
    only a very long question or explanation scrolls inside its own column. */
 html:root body.qf-on:not(.xp-exam-active) .ln-band-only,html:root body.qf-on:not(.xp-exam-active) .concept-batch-header.qf-header:not(:has(.muted:not(#batchAnswered))){display:none}
 html:root body:not(.xp-exam-active) .qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
+html:root body:not(.xp-exam-active) .qf-paged.qf-with-dock{min-height:180px}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question:not(.qf-current){display:none}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{position:absolute;top:8px;right:0;margin:0;z-index:1}
@@ -725,3 +726,38 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
  body.sidebar-autofold #timerBar{left:25px!important}
 }
 @media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important}}
+
+/* The desktop toggle becomes a pin inside the open overlay. */
+html:root body .sidebar-switch .sidebar-pin-icon,
+html:root body.sidebar-peek .sidebar-switch .sidebar-switch-icon{display:none}
+html:root body.sidebar-peek .sidebar-switch .sidebar-pin-icon{display:block}
+html:root body.sidebar-peek-pinned .sidebar-switch{color:var(--accent-text,var(--accent));background:var(--rs-accent-tint)}
+html:root body.sidebar-autofold .sidebar-switch{transition:background-color .15s,color .15s}
+html:root body.sidebar-autofold > #mainSidebar{padding-top:52px}
+
+/* Touch layouts share the phone's destinations and More menu. The desktop
+   zoom would scale the fixed dock and page independently of the viewport. */
+html:root body.tablet-navigation:not(.xp-exam-active){--studio-zoom:1;zoom:1}
+html:root body.tablet-navigation > :is(#mainSidebar,#sidebarToggle,.sidebar-edge,.sidebar-switch){display:none!important}
+html:root[data-ui=modern] body.tablet-navigation:not(.xp-exam-active)[data-sidebar-stage] > main{
+ margin-inline:0!important;width:100%!important;
+}
+html:root body.tablet-navigation:not(.xp-exam-active):not(:has(#content [data-question-context="active-exam"])) > main{
+ padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;
+}
+html:root body.tablet-navigation .mobile-dock-shell{
+ position:fixed;z-index:100;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin-inline:auto;
+ display:flex;align-items:center;width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:5px;
+ background:var(--rs-surface,var(--white));border:1px solid var(--rs-line,var(--line));border-radius:18px;
+ box-shadow:var(--rs-shadow-pop,0 8px 24px #0002);backdrop-filter:none;
+}
+html:root body.tablet-navigation .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav{
+ position:static!important;inset:auto;border:0;box-shadow:none;background:transparent;padding:0!important;
+ width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr));
+}
+html:root body.tablet-navigation .ui-mobile-nav button{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;
+}
+html:root body.tablet-navigation .ui-mobile-nav button svg{width:20px;height:20px;flex:none}
+html[data-boot=loading] .mobile-dock-shell{visibility:hidden}
+html:root body:is(.xp-exam-active,:has(#content [data-question-context="active-exam"])) .mobile-dock-shell{display:none!important}
