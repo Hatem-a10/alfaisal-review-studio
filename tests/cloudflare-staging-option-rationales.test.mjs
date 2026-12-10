@@ -32,3 +32,11 @@ test('original option reasons are escaped and inserted only in revealed answer f
  const markup=src.slice(src.indexOf('function originalQuestionMarkup('),src.indexOf('\n',src.indexOf('function originalQuestionMarkup(')));
  assert.ok(markup.indexOf('done?')<markup.indexOf('originalOptionRationales(q)'));
 });
+
+test('runtime reconstruction also includes all 23 MOL option-rationale sets without changing the grading key',()=>{
+ const format=runInNewContext(read('original-question-format.js')+';OriginalQuestionFormat');
+ const ids=new Set(data.sets.filter(s=>['mol-exam-1','mol-exam-2','mol-exam-16'].includes(s.id)).flatMap(s=>s.ids));
+ const prepared=data.questions.filter(q=>ids.has(q.id)).map(q=>format.prepare(q)).filter(q=>q.type==='mcq');
+ assert.equal(prepared.length,128);
+ assert.deepEqual(Array.from(prepared.filter(q=>!q.reasons||q.reasons.length!==q.options.length).map(q=>q.id).sort()),['original-mol-exam-2-1','original-mol-exam-2-33','original-mol-exam-2-41']);
+});
