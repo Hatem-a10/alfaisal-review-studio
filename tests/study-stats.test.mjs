@@ -52,7 +52,7 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  finally{globalThis.state=saved;options=o}
 });
 
-test('Home shows the compact calendar and Statistics gives access to repair',()=>{
+test('Home shows the compact calendar and Statistics omits repair shortcuts',()=>{
  const home=m.homeCalendar();
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
@@ -60,8 +60,10 @@ test('Home shows the compact calendar and Statistics gives access to repair',()=
  assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
  assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
- assert.match(m.statsView(),/id="progressRepair" aria-expanded="false"/);
- assert.match(m.statsView(),/data-progress-wrong/);
+ const stats=m.statsView();
+ assert.doesNotMatch(stats,/progressRepair|data-progress-wrong|Topics to revisit|Wrong answers/);
+ for(const panel of ['overview','performance','calendar','lectures'])assert.ok(stats.includes('data-ss-panel="'+panel+'"'));
+ assert.match(stats,/data-active-panel="overview"/);
  // In the Next assessment card: the last three months only (owner, 2026-12-05).
  const three=m.homeCalendar(3),months=[...three.matchAll(/class="ss-month" data-month="([\d-]+)"/g)].length;
  assert.ok(months>=3&&months<=4,'three full months, plus at most the current one: '+months);
