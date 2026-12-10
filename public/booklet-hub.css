@@ -164,3 +164,8 @@ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.con
  html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.ln-core-toggle{grid-column:2;margin:0 0 6px}
  html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.qf-paged{grid-column:1/-1}
 }
+/* Booklet picker: question types, status and order, shown with the lecture list. */
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 14px 0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters fieldset{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;padding:0;border:0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters legend{float:left;margin-right:10px;padding:0;font-weight:650}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters label{display:inline-flex;align-items:center;gap:6px}

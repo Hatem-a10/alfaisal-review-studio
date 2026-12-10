@@ -82,12 +82,17 @@
   const keep=window.reviewBookletFilter?.(settings.filter)||(()=>true);
   return pool.filter(q=>settings[typeKey(q)]&&keep(q));
  }
- function launchBooklet(pool,lectures,title){
-  pool=unique(pool);
-  const saved={...defaults,...window.reviewBookletSettings?.(bookletScope)};
+ // Saved filters; if they match nothing (e.g. every type turned off) fall back to all types, then all statuses.
+ function effective(pool){
+  const saved=bookletNow();
   let settings=saved,questions=matching(pool,settings);
   if(!questions.length){settings={...saved,...allTypes};questions=matching(pool,settings)}
   if(!questions.length){settings={...settings,filter:'all'};questions=matching(pool,settings)}
+  return {settings,questions};
+ }
+ function launchBooklet(pool,lectures,title){
+  pool=unique(pool);
+  const {settings,questions}=effective(pool);
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
   parkedPracticeSets.delete('booklet');
   etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,
@@ -153,6 +158,13 @@
   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
   poolCount();document.body.append(dialog);dialog.showModal();
  }
+ // Question types, status and order for the booklet run (saved per course, same settings as the in-run Filters dialog).
+ const bookletNow=()=>({...defaults,...window.reviewBookletSettings?.(bookletScope)});
+ function bookletFilters(){
+  const st=bookletNow(),box=(key,label)=>'<label><input type="checkbox" data-tp-bk="'+key+'"'+(st[key]?' checked':'')+'>'+label+'</label>';
+  return '<div class="tp-filters tp-bk-filters"><fieldset><legend>Question types</legend>'+box('bookletIncludeMCQ','MCQ')+box('bookletIncludeSAQ','SAQ')+box('bookletIncludeOSPE','OSPE')+'</fieldset>'
+   +'<label>Show<select data-tp-bk="filter">'+selectOptions(statuses,st.filter)+'</select></label>'+box('bookletRandom','Random order')+'</div>';
+ }
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
   if(!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
@@ -181,7 +193,7 @@
    foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
    const ticked=chosen.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
-   body='<div class="tp-tools"><button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':'Select all lectures')+'</button></div>'
+   body=(mode==='booklet'?bookletFilters():'')+'<div class="tp-tools"><button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':'Select all lectures')+'</button></div>'
     +chosen.map(g=>{const m=meta(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
     +g.rows.map(({item:x,count})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,title:title(x),sub:plural(count,'question','questions'),on:p.lectures.has(x.id)})).join('')+'</div></div>'}).join('');
    const status='<span class="tp-status">'+plural(p.lectures.size,'lecture','lectures')+' selected</span>';
@@ -196,7 +208,7 @@
  }
  function startQuestions(mode){
   if(mode==='sets'){sync('sets');return etSetQuestions()}
-  return unique(DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions));
+  return effective(unique(DATA.items.filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions))).questions;
  }
  // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
  const runPanel=()=>etSetMarkup();
@@ -221,6 +233,10 @@
   }
  });
  document.addEventListener('change',e=>{
+  const key=e.target.dataset?.tpBk;
+  if(key&&modeHere()==='booklet'){
+   window.reviewSaveBookletSettings?.(bookletScope,{...bookletNow(),[key]:e.target.type==='checkbox'?e.target.checked:e.target.value});render();return;
+  }
   const d=e.target.dataset,mode=modeHere();if(!mode||(d.tpSubject===undefined&&d.tpLecture===undefined))return;
   const set=d.tpSubject!==undefined?picks[mode].subjects:picks[mode].lectures,id=d.tpSubject??d.tpLecture;
   if(e.target.checked)set.add(id);else set.delete(id);
@@ -247,7 +263,7 @@
   else if(d.tpRetry!==undefined){window.reviewLoadLectureBooklets?.(scope(mode),true);render()}
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
-   if(mode==='booklet'){launchBooklet(qs,[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
+   if(mode==='booklet'){launchBooklet(unique(DATA.items.filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    parkedPracticeSets.delete(mode);
    etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Practice · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});

@@ -83,6 +83,7 @@ test('saved Booklet filters cannot remove subjects or prevent an unfiltered set 
  assert.doesNotMatch(setup,/Include MCQs|Random order|Booklet filters/);
  tick('tpSubject','Anatomy');click({tpNext:''});
  assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
+ assert.match(ctx.reviewBookletPractice(),/data-tp-bk="bookletIncludeSAQ"[\s\S]*data-tp-bk="bookletIncludeOSPE"/);
  click({tpStart:''});
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['a1','saq']);
  assert.equal(ctx.etSet.questions[1].selfCheck,true);
