@@ -202,7 +202,7 @@ try{
      await page.waitForFunction(expected=>document.body.classList.contains('tablet-navigation')===expected,tablet);
      assert.equal(await page.locator('#mainSidebar').isVisible(),false,layout);
      const controls=await dock.locator('.ui-mobile-nav > button:visible').allTextContents();
-     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','More'],layout);
+     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','Labs','More'],layout);
      await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
      const clearsDock=()=>page.waitForFunction(()=>{
       const set=document.querySelector('#content .concept-batch').getBoundingClientRect();
