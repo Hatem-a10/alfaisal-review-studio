@@ -490,6 +490,7 @@ export function mount(host,{initialSlide}={}){
  let insightMap=null;
  insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
  const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
+ let sharedSlides=new Map();
  let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
   pins=[];slideInfo=null;selected=null;pending=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
@@ -610,6 +611,14 @@ export function mount(host,{initialSlide}={}){
   const result=reveal?false:checkAnswer(answer,label.name);
   quiz.answer=answer;quiz.result=result||'wrong';
   if(result)quiz.correct++;
+  if(!reveal&&label.reviewed!==false){
+   const slide=sharedSlides.get(slideInfo.id);
+   if(slide)window.reviewRecordRecallResult?.({
+    id:'microscope:'+slideInfo.id+':'+label.id,lectureIds:[slide.course==='CVP'?'CVP-Microscope':'REN-Microscope'],
+    question:'Identify the highlighted structure on '+displayName(slide)+'.',explanation:label.name,
+    kind:'Microscope Lab',reviewInSource:'microscope',
+   },!!result);
+  }
   refreshPins();renderQuizCard();
  }
  function nextQuestion(){
@@ -701,6 +710,7 @@ export function mount(host,{initialSlide}={}){
   libraryRequest.then(groups=>{
    if(controller.signal.aborted)return;
    groups=libraryGroups(groups);
+   sharedSlides=new Map(groups.flatMap(group=>group.slides).map(slide=>[slide.id,slide]));
    if(initialSlide){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===initialSlide&&!isLabelScan(item));
     if(!slide)throw Error('This lesson slide is unavailable.');

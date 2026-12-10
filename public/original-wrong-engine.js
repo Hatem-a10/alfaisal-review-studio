@@ -2,9 +2,9 @@
 /* Adapt original printed-key exams to the shared wrong-answer bank. */
 const OriginalWrongEngine=(()=>{
  function adapt(run,lookup,source,clearedAt){
-  if(!run?.finishedAt||run.excludedLowScore||!Array.isArray(run.ids)||!run.answers||typeof run.answers!=='object'||Array.isArray(run.answers)||!Number.isFinite(Date.parse(run.finishedAt))||Date.parse(run.finishedAt)<=(Date.parse(clearedAt)||0))return null;
+  if(!run?.finishedAt||!Array.isArray(run.ids)||!run.answers||typeof run.answers!=='object'||Array.isArray(run.answers)||!Number.isFinite(Date.parse(run.finishedAt))||Date.parse(run.finishedAt)<=(Date.parse(clearedAt)||0))return null;
   const raw=[...new Set(run.ids)].map(lookup).filter(Boolean),keyed=raw.filter(q=>q.type==='mcq'&&typeof q.id==='string'&&typeof q.question==='string'&&q.question.trim()&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every(o=>typeof o==='string'&&o.trim())&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options?.length&&Number.isInteger(run.answers[q.id])&&run.answers[q.id]>=0&&run.answers[q.id]<q.options.length);
-  if(!keyed.length||keyed.filter(q=>run.answers[q.id]===q.answer||q.acceptedAnswers?.includes(run.answers[q.id])).length*100<keyed.length*15)return null;
+  if(!keyed.length)return null;
   const questions=[],answers={};
   for(const q of keyed){
    if(q.options.length<2||q.options.length>8||q.options.some(o=>typeof o!=='string'||!o.trim()))continue;

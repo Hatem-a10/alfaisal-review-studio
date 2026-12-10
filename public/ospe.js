@@ -44,6 +44,14 @@ export async function mount(course='CVP'){
   return '<figure class="ospe-image">'+svg+'<figcaption>'+esc(credit)+' · '+(showLabels?'Original labels revealed':(t.masks?.length?'Only answer labels covered':'Question image'))+'</figcaption><button data-ospe-zoom="'+s.id+'">Enlarge image</button></figure>';
  }
  function input(s,readonly=false){return s.parts.map((p,i)=>'<label class="ospe-answer"><span><b>'+String.fromCharCode(65+i)+'.</b> '+esc(p.prompt)+'</span><textarea data-ospe-answer="'+s.id+'" data-part="'+i+'" '+(readonly?'readonly':'')+' rows="2" placeholder="Write a concise station answer…">'+esc((run?.answers||answers)[s.id]?.[i]||'')+'</textarea></label>').join('')}
+ function bankPart(station,index){
+  const part=station.parts[index],source=pack.sources.find(x=>x.id===station.source);
+  return window.reviewSelfCheckQuestion?.({
+   id:station.parts.length===1?station.id:station.id+':part:'+index,
+   question:part.prompt,explanation:part.answer,figures:station.figures,
+   sourceUrl:source?.url&&source.url+'#page='+station.page,sourceTitle:source?.title,
+  },station.lectureIds||[course+'-OSPE'],'OSPE · self-check');
+ }
  function rubric(s,record){return '<section class="ospe-rubric"><h3>Marking points</h3><p class="section-sub">Compare each response, then award its mark. These are self-assessed practice marks.</p>'+s.parts.map((p,i)=>'<div class="ospe-mark"><strong>'+String.fromCharCode(65+i)+'. '+esc(p.answer).replaceAll('\n','<br>')+'</strong><div role="group" aria-label="Mark part '+String.fromCharCode(65+i)+'"><button data-ospe-mark="'+s.id+'" data-part="'+i+'" data-value="0" aria-pressed="'+(record[s.id]?.[i]===0)+'">Needs work</button><button data-ospe-mark="'+s.id+'" data-part="'+i+'" data-value="'+p.marks+'" aria-pressed="'+(record[s.id]?.[i]===p.marks)+'">✓ '+p.marks+' mark</button></div></div>').join('')+(s.remember?'<div class="guide-key"><h3>What to remember</h3><p>'+esc(s.remember)+'</p></div>':'')+(s.sourceExplanation?'<div class="reviewed-note"><b>Review notes</b><p>'+esc(s.sourceExplanation)+'</p></div>':'')+(s.correction?'<p class="ospe-correction"><strong>Reviewed source note:</strong> '+esc(s.correction)+'</p>':'')+'</section>'}
  function missedRubric(attempt,live=false){
   if(!attempt)return '';
@@ -90,8 +98,20 @@ export async function mount(course='CVP'){
   if(b.hasAttribute('data-ospe-cancel'))cancel();
   if(b.hasAttribute('data-ospe-finish')&&run){run.finished=true;persist();paint();top()}
   if(b.dataset.ospeReview!==undefined&&run?.finished){const i=Number(b.dataset.ospeReview);if(!Number.isSafeInteger(i)||i<0||i>=run.slots.filter(x=>x.station).length)return;reviewIndex=i;paint();top()}
-  if(b.dataset.ospeMark){if(run&&!run.finished)return;const id=b.dataset.ospeMark,part=Core.part(pack.stations,id,Number(b.dataset.part)),value=Number(b.dataset.value);if(!part||!Number.isInteger(value)||value<0||value>part.marks||(!run&&(!revealed||id!==stationId))||(run&&!run.slots.some(x=>x.station===id)))return;const record=run?(run.marks??={}):marks;record[b.dataset.ospeMark]??={};record[b.dataset.ospeMark][b.dataset.part]=Number(b.dataset.value);if(run)persist();else persistDrill(b.dataset.ospeMark);paint()}
-  if(b.hasAttribute('data-ospe-save')&&run?.finished){const score=Core.score(run,pack.stations);if(!score.complete)return;const d=data();if(score.percent>=15&&!d.attempts.some(a=>a.id===run.id))d.attempts.push({id:run.id,kind:'ospe',lab:course+'-OSPE',correct:score.earned,total:score.total,answers:run.answers,marks:run.marks,stationIds:run.slots.filter(x=>x.station).map(x=>x.station),selfAssessed:true,at:new Date().toISOString()});d.drafts[draftKey]={at:new Date().toISOString(),discarded:true};save(d);run=null;stationId=null;paint();toast(score.percent>=15?'OSPE self-assessment saved.':'Below 15% · result not stored.')}
+  if(b.dataset.ospeMark){if(run&&!run.finished)return;const id=b.dataset.ospeMark,part=Core.part(pack.stations,id,Number(b.dataset.part)),value=Number(b.dataset.value);if(!part||!Number.isInteger(value)||value<0||value>part.marks||(!run&&(!revealed||id!==stationId))||(run&&!run.slots.some(x=>x.station===id)))return;const record=run?(run.marks??={}):marks;record[b.dataset.ospeMark]??={};const index=Number(b.dataset.part),firstMark=record[id][index]===undefined;
+   record[id][index]=value;
+   if(run)persist();else{
+    persistDrill(id);
+    if(firstMark)window.reviewRecordWrongResults?.([bankPart(lookup(id),index)],[value===part.marks?0:1]);
+   }
+   paint()}
+  if(b.hasAttribute('data-ospe-save')&&run?.finished){const score=Core.score(run,pack.stations);if(!score.complete)return;
+   const parts=run.slots.filter(slot=>slot.station).flatMap(slot=>{
+    const station=lookup(slot.station);
+    return station.parts.map((part,i)=>({q:bankPart(station,i),choice:run.marks[station.id][i]===part.marks?0:1}));
+   });
+   window.reviewRecordWrongResults?.(parts.map(p=>p.q),parts.map(p=>p.choice),{id:'ospe:'+run.id});
+   const d=data();if(score.percent>=15&&!d.attempts.some(a=>a.id===run.id))d.attempts.push({id:run.id,kind:'ospe',lab:course+'-OSPE',correct:score.earned,total:score.total,answers:run.answers,marks:run.marks,stationIds:run.slots.filter(x=>x.station).map(x=>x.station),selfAssessed:true,at:new Date().toISOString()});d.drafts[draftKey]={at:new Date().toISOString(),discarded:true};save(d);run=null;stationId=null;paint();toast(score.percent>=15?'OSPE self-assessment saved.':'Below 15% · result not stored.')}
  });
  setInterval(()=>{if(!run||run.finished)return;const p=Core.position(run);if(p.index!==lastIndex){lastIndex=p.index;if(p.finished){run.finished=true;persist()}if(active()){paint();top()}}else if(active()){const el=document.querySelector('#ospeClock');if(el){el.textContent=p.remaining+'s';el.classList.toggle('urgent',p.remaining<=15)}}},250);
  return {render:paint,resume(){const draft=data().drafts[draftKey];if(draft&&Date.parse(draft.at)>(Date.parse(run?.at)||0)){run=Core.restore(draft,pack.stations);reviewIndex=0;lastIndex=-1}if(stationId)restoreDrill(stationId)}};

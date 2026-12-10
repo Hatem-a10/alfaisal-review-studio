@@ -2,13 +2,77 @@
 const wrongBankKey=KEY+'-wrong-bank-v1';let wrongBank={entries:[],exams:[]};
 try{const v=JSON.parse(localStorage.getItem(wrongBankKey)||'null');if(v&&Array.isArray(v.entries)&&Array.isArray(v.exams)){wrongBank={...v};wrongBank.entries=v.entries.filter(x=>x&&ExamEngine.usable(x.question)&&typeof x.question.id==='string'&&(x.choice===null||Number.isInteger(x.choice)));wrongBank.exams=v.exams.filter(x=>typeof x==='string')}}catch{}
 function missedExamQuestions(exam){return exam?.finishedAt?exam.questions.map((q,i)=>({question:JSON.parse(JSON.stringify(q)),choice:Number.isInteger(exam.answers[i])?exam.answers[i]:null,examId:exam.id,missedAt:exam.finishedAt})).filter(x=>Number.isInteger(x.choice)&&!ExamEngine.isCorrect(x.question,x.choice)):[]}
-function saveMissedExam(exam){if(!exam?.finishedAt||exam.excludedLowScore||wrongBank.exams.includes(exam.id))return;const entries=new Map(wrongBank.entries.map(x=>[x.question.id,x]));for(const item of missedExamQuestions(exam)){const prev=entries.get(item.question.id);entries.set(item.question.id,{...item,misses:(prev?.misses||0)+1})}const next={...wrongBank,entries:[...entries.values()],exams:[...wrongBank.exams,exam.id]};wrongBank=next;try{localStorage.setItem(wrongBankKey,JSON.stringify(next))}catch{toast('Wrong-answer bank could not be saved on this device. Export it before closing.')}}
-function wrongExport(entries,label){return {app:'alfaisal-review-studio-wrong-answers',version:1,exportedAt:new Date().toISOString(),title:label,questions:entries.map(x=>({...x.question,lectureId:x.question.lectureIds[0],previousChoice:x.choice,previousChoiceText:x.choice===null?'Unanswered':x.question.options[x.choice],missedAt:x.missedAt,misses:x.misses||1}))}}
-function wrongEntriesInView(){return wrongBank.entries.filter(entry=>globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
-const wrongReviewIntervals=[1,3,7,14,30];
+function writeWrongBank(next){
+ wrongBank=next;
+ try{localStorage.setItem(wrongBankKey,JSON.stringify(next))}
+ catch{toast('Wrong-answer bank could not be saved on this device. Export it before closing.')}
+}
+// Grade only actual responses. A repeated event (reload, submit after feedback, or sync)
+// must not add another miss or award another correct retry.
+function recordWrongResults(questions,answers,{at=new Date().toISOString(),id=crypto.randomUUID(),exam=false}={}){
+ if(Date.parse(at)<=(Date.parse(wrongBank.clearedAt)||0)||exam&&wrongBank.exams.includes(id))return;
+ const entries=new Map(wrongBank.entries.map(entry=>[entry.question.id,entry]));
+ let changed=false;
+ questions.forEach((q,i)=>{
+  if(!q)return;
+  const choice=answers[i];
+  if(!Number.isInteger(choice)||choice<0||choice>=q.options?.length)return;
+  const question=bankQuestion(q);
+  if(!ExamEngine.usable(question))return;
+  const previous=entries.get(q.id),ok=ExamEngine.isCorrect(question,choice);
+  if(ok){
+   if(!previous||q.keyUncertain||wrongMastered(previous)||Date.parse(at)<Date.parse(previous.missedAt))return;
+   const credits=wrongReviewCredits(previous);
+   if(credits.some(([event])=>event===id)||previous.mistakes?.some(([event])=>event===id))return;
+   const review=wrongReviewResult(previous,true,at);
+   entries.set(q.id,{...previous,review:{...review,credits:[...credits,[id,at]]}});
+  }else{
+   const mistakes=previous?.mistakes||[];
+   if(mistakes.some(([event])=>event===id))return;
+   const sameOrNewer=!previous||!previous.missedAt||Date.parse(at)>=Date.parse(previous.missedAt);
+   const miss=sameOrNewer?{...previous,question,choice,examId:id,missedAt:at}:previous;
+   if(sameOrNewer)delete miss.review;
+   entries.set(q.id,{...miss,misses:(previous?.misses||0)+1,mistakes:[...mistakes,[id,at,question.options[choice]]]});
+  }
+  changed=true;
+ });
+ if(changed||exam)writeWrongBank({...wrongBank,entries:[...entries.values()],exams:exam?[...wrongBank.exams,id]:wrongBank.exams});
+}
+function bankQuestion(q){
+ const {id,lectureIds,question,options,answer,acceptedAnswers,explanation,kind,reasons,caseText,figures,image,imageAlt,bookletDisplayStem,references,sourceUrl,sourceTitle,keyUncertain,selfCheck,reviewInSource}=q;
+ return {id,lectureIds,question,options,answer,acceptedAnswers,explanation:explanation||'',kind,reasons:options?.map((_,i)=>reasons?.[i]||''),
+  caseText,figures,image,imageAlt,bookletDisplayStem,references,sourceUrl,sourceTitle,keyUncertain,selfCheck,reviewInSource,preserveOptionOrder:selfCheck||q.preserveOptionOrder};
+}
+function saveMissedExam(exam){
+ if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
+}
+function recordWrongBatch(batch,indices=batch.questions.map((_,i)=>i)){
+ batch.wrongBankGraded??={};
+ const pending=indices.filter(i=>Number.isInteger(batch.answers[i])&&!Object.hasOwn(batch.wrongBankGraded,batch.questions[i].id));
+ if(!pending.length)return;
+ const id=batch.wrongBankId??=crypto.randomUUID();
+ const right=pending.filter(i=>ExamEngine.isCorrect(batch.questions[i],batch.answers[i]));
+ const wrong=pending.filter(i=>!ExamEngine.isCorrect(batch.questions[i],batch.answers[i]));
+ if(right.length)recordWrongResults(right.map(i=>batch.questions[i]),right.map(i=>batch.answers[i]),{id});
+ if(wrong.length)recordWrongResults(wrong.map(i=>batch.questions[i]),wrong.map(i=>batch.answers[i]));
+ for(const i of pending)Object.defineProperty(batch.wrongBankGraded,batch.questions[i].id,{value:true,enumerable:true,configurable:true});
+}
+window.reviewRecordWrongBatch=recordWrongBatch;
+window.reviewRecordWrongResults=recordWrongResults;
+window.reviewSelfCheckQuestion=(q,lectureIds,kind)=>({
+ ...q,lectureIds,kind,selfCheck:true,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:['',''],preserveOptionOrder:true,
+});
+window.reviewRecordRecallResult=(q,correct)=>{
+ const {lectureIds,kind,...prompt}=q;
+ const checked=window.reviewSelfCheckQuestion(prompt,lectureIds,kind);
+ recordWrongResults([checked],[correct?0:1]);
+};
+function wrongExport(entries,label){return {app:'alfaisal-review-studio-wrong-answers',version:1,exportedAt:new Date().toISOString(),title:label,questions:entries.map(x=>({...x.question,lectureId:x.question.lectureIds[0],previousChoice:x.choice,previousChoiceText:x.choice===null?'Unanswered':x.question.options[x.choice],missedAt:x.missedAt,misses:x.misses||1,mistakes:x.mistakes||[]}))}}
+function wrongEntriesInView(){return wrongBank.entries.filter(entry=>!wrongMastered(entry)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
+const wrongReviewIntervals=[1,3,7];
 function wrongReviewState(entry,now=Date.now()){
  const missed=Date.parse(entry?.missedAt),review=entry?.review;
- if(review&&Number.isFinite(Date.parse(review.at))&&Date.parse(review.at)>=missed&&Number.isInteger(review.level)&&review.level>=0&&review.level<=wrongReviewIntervals.length&&Number.isFinite(Date.parse(review.dueAt)))return {level:review.level,dueAt:review.dueAt,due:Date.parse(review.dueAt)<=now};
+ if(review&&Number.isFinite(Date.parse(review.at))&&Date.parse(review.at)>=missed&&Number.isInteger(review.level)&&review.level>=0&&Number.isFinite(Date.parse(review.dueAt)))return {level:Math.min(review.level,3),dueAt:review.dueAt,due:review.level<3&&Date.parse(review.dueAt)<=now};
  const dueAt=new Date(Number.isFinite(missed)?missed:now).toISOString();
  return {level:0,dueAt,due:true};
 }
@@ -16,17 +80,16 @@ function wrongReviewResult(entry,correct,at=new Date().toISOString()){
  const old=wrongReviewState(entry,Date.parse(at)),level=correct?Math.min(old.level+1,wrongReviewIntervals.length):0;
  return {level,at,dueAt:new Date(Date.parse(at)+(correct?wrongReviewIntervals[level-1]:1)*86400000).toISOString()};
 }
-function updateWrongReview(set){
- if(!set?.wrongReview||!set.finished||set.wrongReviewSaved)return;
- const reviewed=new Map(set.questions.map((q,i)=>[q.id,{correct:ExamEngine.isCorrect(q,set.answers[i]),missedAt:set.wrongReviewMisses?.[q.id]}]));
- const at=new Date().toISOString();
- const entries=wrongBank.entries.map(entry=>{const result=reviewed.get(entry.question.id);return result&&result.missedAt===entry.missedAt?{...entry,review:wrongReviewResult(entry,result.correct,at)}:entry;});
- const next={...wrongBank,entries};try{localStorage.setItem(wrongBankKey,JSON.stringify(next));wrongBank=next;set.wrongReviewSaved=true}catch{toast('Could not save resurfacing dates; your bank remains available.')}
+function wrongReviewCredits(entry){
+ const review=entry.review;
+ if(!review||!wrongReviewState(entry).level)return [];
+ return review.credits||Array.from({length:wrongReviewState(entry).level},(_,i)=>['legacy:'+entry.missedAt+':'+i,review.at]);
 }
-function dueWrongEntries(){return wrongEntriesInView().filter(x=>!x.question.keyUncertain&&wrongReviewState(x).due).sort((a,b)=>Date.parse(wrongReviewState(a).dueAt)-Date.parse(wrongReviewState(b).dueAt));}
-function wrongBankPanel(){if(etSet?.wrongReview)return `<section class="panel et-workspace"><h2>Practice your missed questions</h2><p class="muted">Fresh answer order. Check the full set to see explanations. Your bank remains available afterward.</p>${etSetMarkup()}</section>`;const entries=wrongEntriesInView(),due=dueWrongEntries();return `<section class="panel et-workspace"><h2>Your wrong-answer bank</h2><p class="muted">${entries.length} distinct missed questions from saved timed mocks. Unanswered exam questions are included and labeled. Saved on this device; export for backup or use on another device.</p><div class="et-exam-actions"><button id="practiceDueWrongBank" class="primary" ${due.length?'':'disabled'}>Review due questions · ${due.length}</button><button id="practiceWrongBank" ${entries.length?'':'disabled'}>Practice this bank</button><button id="exportWrongBank" ${entries.length?'':'disabled'}>Export all wrong questions</button><button id="clearWrongBank" ${entries.length?'':'disabled'}>Clear wrong-answer bank</button></div>${entries.map((x,i)=>`<details class="wrong-bank-entry"><summary>${esc(x.question.lectureIds.join(' / '))} · ${esc(x.question.question)}</summary><p>${wrongReviewState(x).due?'Due now':'Next review: '+esc(new Date(wrongReviewState(x).dueAt).toLocaleDateString())}</p>${x.question.image?`<img class="et-question-image" src="${esc(x.question.image)}" alt="${esc(x.question.imageAlt||'Source question figure')}">`:''}<p><b>Your exam response:</b> ${x.choice===null?'Unanswered':esc(x.question.options[x.choice])}</p><p><b>Correct answer:</b> ${esc(x.question.options[x.question.answer])}</p><p>${esc(x.question.explanation)}</p>${x.question.options.map((o,j)=>`<p><b>${esc(o)}</b><br>${esc(x.question.reasons[j])}</p>`).join('')}<div class="card-sources">${(x.question.references||[]).map(sourceLink).join('')}</div></details>`).join('')||'<p class="empty">Missed questions from your next submitted or expired timed mock will appear here.</p>'}</section>`}
-const resultsWithWrongBank=etMockResults;etMockResults=function(){saveMissedExam(etExam);const missed=missedExamQuestions(etExam);return resultsWithWrongBank().replace('<div class="et-results-table">',`<div class="wrong-exam-actions"><p>${missed.length} missed questions${etExam.excludedLowScore?' · not saved because the score is below 15%':missed.length?' saved in your wrong-answer bank':''}.</p><button id="exportExamWrong" ${missed.length?'':'disabled'}>Export this exam’s wrong questions</button><button data-et-tab="wrong">Open wrong-answer bank</button></div><div class="et-results-table">`)};
+function wrongMastered(entry){return wrongReviewState(entry).level>=3}
+function dueWrongEntries(){return wrongEntriesInView().filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource&&wrongReviewState(x).due).sort((a,b)=>Date.parse(wrongReviewState(a).dueAt)-Date.parse(wrongReviewState(b).dueAt));}
+function wrongBankPanel(){return `<section class="panel et-workspace"><h2>Practice your missed questions</h2>${etSet?.wrongReview?etSetMarkup():''}</section>`}
+const resultsWithWrongBank=etMockResults;etMockResults=function(){saveMissedExam(etExam);const missed=missedExamQuestions(etExam);return resultsWithWrongBank().replace('<div class="et-results-table">',`<div class="wrong-exam-actions"><p>${missed.length} missed questions${missed.length?' saved in your wrong-answer bank':''}.</p><button id="exportExamWrong" ${missed.length?'':'disabled'}>Export this exam’s wrong questions</button><button data-et-tab="wrong">Open wrong-answer bank</button></div><div class="et-results-table">`)};
 const finishWithWrongBank=etFinishExam;etFinishExam=function(reason){finishWithWrongBank(reason);saveMissedExam(etExam)};
 const workspaceWithWrongBank=etPracticeWorkspace;etPracticeWorkspace=function(){const tab=`<button data-et-tab="wrong" class="${etPracticeTab==='wrong'?'selected':''}">Wrong answers · ${wrongEntriesInView().length}</button>`;if(etPracticeTab==='wrong')return `<div class="et-practice-tabs"><button data-et-tab="mock">Timed mock exam</button><button data-et-tab="sets">Concept question sets</button><button data-et-tab="original">Previous exams & TBLs · original</button>${tab}</div>${wrongBankPanel()}`;return workspaceWithWrongBank().replace('</div>',tab+'</div>')};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='clearWrongBank'&&wrongBank.entries.length&&wrongEntriesInView().length===wrongBank.entries.length){if(!confirm('Clear all '+wrongBank.entries.length+' questions from your wrong-answer bank? This cannot be undone.'))return;const next={entries:[],exams:[...wrongBank.exams],clearedAt:new Date().toISOString()};try{localStorage.setItem(wrongBankKey,JSON.stringify(next));wrongBank=next;render();toast('Wrong-answer bank cleared')}catch{toast('Could not clear the bank on this device.')}}if(b.id==='exportExamWrong'&&etExam?.finishedAt)downloadJSON(wrongExport(missedExamQuestions(etExam),'Wrong answers from timed mock'),'mock-wrong-questions-'+today()+'.json');if(b.id==='exportWrongBank')downloadJSON(wrongExport(wrongEntriesInView(),'Saved wrong answers'),'wrong-answer-bank-'+today()+'.json');if((b.id==='practiceWrongBank'||b.id==='practiceDueWrongBank')&&wrongBank.entries.length){const entries=b.id==='practiceDueWrongBank'?dueWrongEntries().slice(0,30):wrongEntriesInView().filter(x=>!x.question.keyUncertain);if(!entries.length)return;etSet={questions:ExamEngine.shuffle(entries.map(x=>x.question)).map(etShuffleQuestion),answers:{},finished:false,wrongReview:true,wrongReviewMisses:Object.fromEntries(entries.map(x=>[x.question.id,x.missedAt]))};etPracticeTab='wrong';render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='exportExamWrong'&&etExam?.finishedAt)downloadJSON(wrongExport(missedExamQuestions(etExam),'Wrong answers from timed mock'),'mock-wrong-questions-'+today()+'.json');if(b.id==='exportWrongBank')downloadJSON(wrongExport(wrongEntriesInView(),'Saved wrong answers'),'wrong-answer-bank-'+today()+'.json');});
 saveMissedExam(etExam);render();

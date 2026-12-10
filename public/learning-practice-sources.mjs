@@ -1,3 +1,4 @@
+import {bookletDisplayStem} from './active-booklet-core.mjs';
 import {renalMegaParts} from './renal-mega-parts.mjs';
 import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
 // Instructor activity labels identify the lecture or paired lecture. Paired
@@ -72,9 +73,11 @@ export function decodeEntities(text){
 }
 
 export function sourcePracticeQuestion(question, lectureId, source) {
+ const stem=bookletDisplayStem(question);
  return {
   ...question,lectureIds:[lectureId],kind:source, preserveOptionOrder:true,
   question:decodeEntities(question.question),
+  ...(stem!==question.question?{bookletDisplayStem:decodeEntities(stem)}:{}),
   ...(Array.isArray(question.options)?{options:question.options.map(decodeEntities)}:{}),
   explanation:decodeEntities(question.explanation||question.sourceExplanation||question.printedAnswer||''),
   reasons:question.options?.map((_,index)=>decodeEntities(question.reasons?.[index]||''))||[],

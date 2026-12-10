@@ -66,7 +66,7 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   if(!practiceFailed&&!practicePending){
    const query=practiceRetries?'&retry='+practiceRetries:'';
    practiceInsights??=import('./study-insights.js?v=1499'+query).catch(error=>{practiceInsights=null;throw error});
-   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=9'+query))
+   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=10'+query))
     .then(module=>{module.install();practiceReady=true;})
     .catch(error=>{practiceFailed=true;console.error(error);})
     .finally(()=>{practicePending=null;if(view==='practice'||view==='booklet')render()});

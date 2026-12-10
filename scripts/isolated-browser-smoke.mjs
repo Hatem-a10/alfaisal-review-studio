@@ -202,7 +202,7 @@ try{
      await page.waitForFunction(expected=>document.body.classList.contains('tablet-navigation')===expected,tablet);
      assert.equal(await page.locator('#mainSidebar').isVisible(),false,layout);
      const controls=await dock.locator('.ui-mobile-nav > button:visible').allTextContents();
-     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','More'],layout);
+     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','Labs','More'],layout);
      await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
      const clearsDock=()=>page.waitForFunction(()=>{
       const set=document.querySelector('#content .concept-batch').getBoundingClientRect();
@@ -261,7 +261,11 @@ try{
    await page.evaluate(history=>{etHistory=history},previousHistory);
    assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
    await openMore();
-   await more.getByRole('button',{name:'Countdowns',exact:true}).click();
+   assert.equal(await more.getByRole('button',{name:'Countdowns',exact:true}).count(),0);
+   assert.equal(await more.getByRole('button',{name:'Labs',exact:true}).count(),0);
+   await more.getByRole('button',{name:'Close more tools'}).click();
+   await page.evaluate(()=>go('calendar'));
+   await page.locator('#content [data-view="countdowns"]').first().click();
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
    await page.locator('.custom-event-editor summary').click();
    await page.locator('#eventName').fill('Synthetic custom TBL');
@@ -312,8 +316,7 @@ try{
     await page.mouse.move(2,300);
     await page.locator('#labSelectorNav').click();
    }else{
-    await openMore();
-    await more.getByRole('button',{name:'Labs',exact:true}).tap();
+    await page.locator('#mobileLabSelectorNav').tap();
    }
    const labSelector=page.getByRole('region',{name:'Labs',exact:true});
    const anatomyChoice=labSelector.getByRole('button',{name:/3D Lab/});

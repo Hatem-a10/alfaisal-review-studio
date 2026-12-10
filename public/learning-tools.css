@@ -30,7 +30,6 @@ html[data-figure-captions=hidden] .lesson-figure figcaption,html[data-figure-cap
 .atlas-part-list{display:grid;gap:.35rem;max-height:20rem;overflow:auto;overscroll-behavior:contain}
 .atlas-part-list button{text-align:left}
 .atlas-part-list button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
-.atlas-lessons{margin:.75rem 0}
 .atlas-modes{grid-column:1/-1}
 .atlas-modes [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 .atlas-layer-menu{margin-block:.65rem}
@@ -129,13 +128,6 @@ body.lab3d-full-on{overflow:hidden}
 #atlasExplorer #atlasActivity button{min-height:34px;padding:0 13px;font-size:13px;margin:0 6px 6px 0}
 #atlasExplorer #atlasActivity button:not(.primary){background:rgb(255 255 255/.08);color:var(--g-ink);border:1px solid var(--g-line)}
 #atlasExplorer #atlasActivity .heart-result{border-color:var(--g-line)}
-#atlasExplorer .lab3d-foot{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--g-line);display:grid;gap:5px}
-#atlasExplorer .atlas-lessons{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-#atlasExplorer .atlas-lessons>span{font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--g-muted);margin-right:2px}
-#atlasExplorer .atlas-lessons button{min-height:26px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:650;background:rgb(255 255 255/.08);color:var(--g-ink);border:1px solid var(--g-line);box-shadow:none}
-#atlasExplorer .lab3d-credits{margin:0;padding:0;border:0;font-size:12px;color:var(--g-muted)}
-#atlasExplorer .lab3d-credits summary{cursor:pointer;font-size:12px;color:var(--g-muted)}
-#atlasExplorer .lab3d-credits :is(p,a){font-size:12px!important;color:var(--g-ink2)}
 /* Floating dock (bottom, centred in the space left of the Structures panel) */
 #atlasExplorer .heart-controls{position:absolute;z-index:5;bottom:12px;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:14px}
 #atlasExplorer[data-side=open] .heart-controls{right:324px;max-width:calc(100% - 336px)}

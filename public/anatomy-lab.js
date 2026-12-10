@@ -97,9 +97,16 @@
  }
  function prepareTarget(){if(!run||run.finished)return;const s=target();viewer?.setView(modelKind==='valves'?['superior','anterior','posterior'][run.index%3]:['anterior','posterior','left','right'][run.index%4]);viewer?.setQuiz(s.id,mode==='label');paintActivity()}
  function start(ids){const shuffled=ExamEngine.shuffle(ids||quizParts().map(s=>s.id));run={id:crypto.randomUUID(),ids:shuffled,index:0,answers:[],deadline:mode==='practical'?Date.now()+Number(document.querySelector('#heartMinutes')?.value||3)*60000:null,finished:false,feedback:null};prepareTarget();clearInterval(timer);timer=setInterval(tick,1000);tick()}
- function answer(id,typed){if(!run||run.finished||run.feedback)return;if(run.deadline&&Date.now()>=run.deadline){finish(true);return}const s=target(),correct=id===s.id;run.answers[run.index]={structure:s.id,correct,answer:typed||id};if(mode==='label'){saveAttempt(s,correct,'label',typed);run.feedback={correct};paintActivity();viewer?.select(s.id)}else next()}
+ function bankHeart(structure,correct){
+  window.reviewRecordRecallResult?.({
+   id:'atlas:heart:'+structure.id,lectureIds:[structure.lecture||'CVP-Heart'],
+   question:'Identify the structure in the heart model.',explanation:structure.name,
+   kind:'3D Lab',reviewInSource:'anatomy',
+  },correct);
+ }
+ function answer(id,typed){if(!run||run.finished||run.feedback)return;if(run.deadline&&Date.now()>=run.deadline){finish(true);return}const s=target(),correct=id===s.id;run.answers[run.index]={structure:s.id,correct,answer:typed||id};if(mode==='label'){if(typed!=='Revealed')bankHeart(s,correct);saveAttempt(s,correct,'label',typed);run.feedback={correct};paintActivity();viewer?.select(s.id)}else next()}
  function next(){run.feedback=null;run.index++;if(run.index>=run.ids.length)finish(false);else prepareTarget()}
- function finish(expired){if(!run||run.finished)return;clearInterval(timer);run.finished=true;run.expired=expired;for(let i=0;i<run.ids.length;i++)run.answers[i]??={structure:run.ids[i],correct:false,answer:''};const correct=run.answers.filter(a=>a.correct).length;run.saved=mode==='label'||correct/run.ids.length>=.15;if(mode==='practical'&&run.saved)for(const a of run.answers)saveAttempt(structures.find(s=>s.id===a.structure),a.correct,'practical',a.answer);paintActivity();document.querySelector('#heartKnown').textContent=stats().known+' / '+structures.length;viewer?.setQuiz('',false)}
+ function finish(expired){if(!run||run.finished)return;clearInterval(timer);run.finished=true;run.expired=expired;if(mode==='practical')for(const row of run.answers)if(row?.answer){const structure=structures.find(s=>s.id===row.structure);if(structure)bankHeart(structure,row.correct);}for(let i=0;i<run.ids.length;i++)run.answers[i]??={structure:run.ids[i],correct:false,answer:''};const correct=run.answers.filter(a=>a.correct).length;run.saved=mode==='label'||correct/run.ids.length>=.15;if(mode==='practical'&&run.saved)for(const a of run.answers)saveAttempt(structures.find(s=>s.id===a.structure),a.correct,'practical',a.answer);paintActivity();document.querySelector('#heartKnown').textContent=stats().known+' / '+structures.length;viewer?.setQuiz('',false)}
  function tick(){const e=document.querySelector('#heartCountdown');if(e&&run?.deadline){const t=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)finish(true)}}
  const loadAnatomyViewer=()=>import('/heart-viewer.mjs?v=24f63e065f738f99');
  window.reviewMountLessonModel=(host,{id,part,orientation})=>{

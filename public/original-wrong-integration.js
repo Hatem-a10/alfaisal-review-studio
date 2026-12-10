@@ -7,5 +7,4 @@
  // Timers can finish a saved exam while another view is open.
  setInterval(recover,3000);
  recover();
- const previousBank=wrongBankPanel;wrongBankPanel=function(){return previousBank().replace('included in private sync and full backups.','from mock and previous exams · included in private sync and full backups.')};
 })();

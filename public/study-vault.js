@@ -19,11 +19,12 @@ const StudyVault=(()=>{
  function read(name,fallback=null){if(!known(name))throw Error('Unknown study store');const key=byName[name];try{const value=JSON.parse(localStorage.getItem(key)||'null');corrupt.delete(key);return value??fallback}catch{if(!corrupt.has(key)){corrupt.add(key);if(typeof window!=='undefined'&&typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('study-vault-corrupt',{detail:{name}}));if(typeof toast==='function')toast('Saved '+name+' data cannot be read. The original copy is retained; export damaged data before recovery.')}return fallback}}
  function set(name,value){if(!known(name))throw Error('Unknown study store');const serialized=JSON.stringify(value);if(serialized===undefined)throw Error('Invalid study value');if(serialized!==JSON.stringify(read(name)))localStorage.setItem(byName[name],serialized)}
  function shape(name,v){if(v===null)return true;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x)),question=q=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every(id=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every(s=>typeof s==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
- const run=x=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=200&&x.questions.every(question)&&obj(x.answers);
+ const events=(values,width)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
+ const run=(x,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
  if(name==='history')return Array.isArray(v)&&v.length<=100&&v.every(x=>obj(x)&&typeof x.id==='string'&&Number.isFinite(x.correct)&&Number.isFinite(x.total));
- if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice)))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string');
+ if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string');
  if(name==='mock')return run(v)&&Number.isFinite(v.deadline)&&obj(v.flags)&&typeof v.id==='string';
- if(name==='practice')return obj(v)&&(!v.set||run(v.set));
+ if(name==='practice')return obj(v)&&(!v.set||run(v.set,2400));
  if(name==='drafts')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
  if(name==='originals')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&x.ids.length<=800&&x.ids.every(id=>typeof id==='string')&&obj(x.answers));
  if(name==='anki')return obj(v)&&obj(v.cards)&&Object.entries(v.cards).every(([k,x])=>/^[a-f0-9]{64}:\d+$/.test(k)&&obj(x)&&Number.isFinite(x.due)&&Number.isFinite(x.interval)&&Number.isFinite(x.reps)&&(!x.at||stamp(x.at)));
@@ -40,12 +41,53 @@ const StudyVault=(()=>{
  }
  return rows;
 }
+ function mergeWrongBank(x,y){
+  const clearedAt=(Date.parse(y.clearedAt)||0)>(Date.parse(x.clearedAt)||0)?y.clearedAt:x.clearedAt;
+  const unansweredClearedAt=(Date.parse(y.unansweredClearedAt)||0)>(Date.parse(x.unansweredClearedAt)||0)?y.unansweredClearedAt:x.unansweredClearedAt;
+  const all=new Map();
+  for(const e of [...x.entries,...y.entries]){
+   if(!e?.question?.id||clearedAt&&(!stamp(e.missedAt)||Date.parse(e.missedAt)<=Date.parse(clearedAt)))continue;
+   if(!Number.isInteger(e.choice)&&unansweredClearedAt&&(!stamp(e.missedAt)||Date.parse(e.missedAt)<=Date.parse(unansweredClearedAt)))continue;
+   const prev=all.get(e.question.id);
+   if(!prev){all.set(e.question.id,e);continue}
+   const time=Date.parse(e.missedAt)-Date.parse(prev.missedAt);
+   const newest=time>0||time===0&&String(e.examId||'')>String(prev.examId||'')?e:byNewestMiss(prev,e);
+   const combined={...newest};
+   const mistakes=new Map([...(prev.mistakes||[]),...(e.mistakes||[])].map(item=>[item[0],item]));
+   if(mistakes.size){
+    const legacy=x=>Math.max(0,(x.misses||0)-(x.mistakes?.length||0));
+    combined.mistakes=[...mistakes.values()];
+    combined.misses=Math.max(legacy(prev),legacy(e))+mistakes.size;
+   }
+   const at=Date.parse(newest.missedAt);
+   const matching=[prev,e].filter(row=>row.missedAt===newest.missedAt&&row.review&&stamp(row.review.at)&&Date.parse(row.review.at)>=at);
+   const latest=matching.sort((a,b)=>Date.parse(b.review.at)-Date.parse(a.review.at))[0]?.review;
+   if(latest){
+    combined.review=latest;
+    if(matching.some(row=>Array.isArray(row.review.credits))){
+     const seen=new Map();
+     for(const row of matching){
+      const review=row.review;
+      const credits=review.credits||Array.from({length:Math.min(3,Math.max(0,review.level||0))},(_,i)=>['legacy:'+row.missedAt+':'+i,review.at]);
+      for(const credit of credits)if(Date.parse(credit[1])>=at&&!mistakes.has(credit[0]))seen.set(credit[0],credit);
+     }
+     const credits=[...seen.values()].sort((a,b)=>Date.parse(a[1])-Date.parse(b[1])||a[0].localeCompare(b[0])).slice(-3);
+     const level=credits.length;
+     const reviewAt=credits.at(-1)?.[1]||latest.at;
+     combined.review={level,credits,at:reviewAt,dueAt:new Date(Date.parse(reviewAt)+([1,1,3,7][level])*86400000).toISOString()};
+    }
+   }else delete combined.review;
+   all.set(e.question.id,combined);
+  }
+  return {entries:[...all.values()],exams:[...new Set([...x.exams,...y.exams])],...(clearedAt?{clearedAt}:{}),...(unansweredClearedAt?{unansweredClearedAt}:{})};
+ }
+ function byNewestMiss(a,b){return (Date.parse(b.missedAt)||0)>(Date.parse(a.missedAt)||0)?b:a}
  function merge(a,b){a=valid(a);b=valid(b);const stores={...a.stores};
  function byTime(x,y,f='at'){return (Date.parse(y?.[f])||0)>(Date.parse(x?.[f])||0)?y:x}
  function union(xs,ys,key,f){const m=new Map();for(const v of [...(xs||[]),...(ys||[])]){if(v&&v[key])m.set(v[key],m.has(v[key])?byTime(m.get(v[key]),v,f):v)}return [...m.values()]}
  for(const [k,v] of Object.entries(b.stores)){const old=stores[k];if(!old){stores[k]=v;continue}const recent=Date.parse(v.at)>Date.parse(old.at)?v:old,older=recent===v?old:v;let value=recent.value;if(old.value&&v.value){
  if(k==='options'){value={...older.value,...recent.value};for(const field of ['mistakes','repairs','reading']){const x=older.value[field],y=recent.value[field];if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){value[field]=field==='reading'&&!Object.keys(y).length?{}:{...x,...y};if(field==='repairs')for(const [id,r] of Object.entries(x))if(y[id]&&Date.parse(r?.at)>Date.parse(y[id]?.at))value[field][id]=r}}if(old.value.notebook||v.value.notebook)value.notebook=mergeNotebook(old.value.notebook,v.value.notebook);if(old.value.practical||v.value.practical)value.practical=LabCore.merge(old.value.practical,v.value.practical);if(old.value.anatomy||v.value.anatomy)value.anatomy={...older.value.anatomy,...recent.value.anatomy,attempts:union(old.value.anatomy?.attempts,v.value.anatomy?.attempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-500)};if(old.value.answerReceipts||v.value.answerReceipts){const receipts=union(old.value.answerReceipts,v.value.answerReceipts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-30);while(receipts.length>1&&JSON.stringify(receipts).length>1800000)receipts.shift();value.answerReceipts=receipts}if(old.value.retentionAttempts||v.value.retentionAttempts)value.retentionAttempts=union(old.value.retentionAttempts,v.value.retentionAttempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-600);for(const field of ['grades','customCountdowns'])if(old.value[field]||v.value[field])value[field]=union(old.value[field],v.value[field],'id','updatedAt');if(typeof window!=='undefined'&&typeof window.mergePhase2Options==='function')value=window.mergePhase2Options(older.value,recent.value,value)}
- else if(k==='wrongBank'){const x=old.value,y=v.value,clearedAt=(Date.parse(y.clearedAt)||0)>(Date.parse(x.clearedAt)||0)?y.clearedAt:x.clearedAt;const unansweredClearedAt=(Date.parse(y.unansweredClearedAt)||0)>(Date.parse(x.unansweredClearedAt)||0)?y.unansweredClearedAt:x.unansweredClearedAt;const all=new Map();for(const e of [...(x.entries||[]),...(y.entries||[])]){if(!e?.question?.id||clearedAt&&stamp(clearedAt)&&(!stamp(e.missedAt)||Date.parse(e.missedAt)<=Date.parse(clearedAt)))continue;if(!Number.isInteger(e.choice)&&unansweredClearedAt&&(!Number.isFinite(Date.parse(e.missedAt))||Date.parse(e.missedAt)<=Date.parse(unansweredClearedAt)))continue;const prev=all.get(e.question.id);const newest=prev?byTime(prev,e,'missedAt'):e;const review=[prev,e].filter(x=>x?.missedAt===newest.missedAt&&x?.review&&Number.isFinite(Date.parse(x.review.at))&&Date.parse(x.review.at)>=Date.parse(newest.missedAt)).sort((a,b)=>Date.parse(b.review.at)-Date.parse(a.review.at))[0]?.review;all.set(e.question.id,review?{...newest,review}:newest)}value={entries:[...all.values()],exams:[...new Set([...(x.exams||[]),...(y.exams||[])])],...(clearedAt?{clearedAt}:{}),...(unansweredClearedAt?{unansweredClearedAt}:{})}}
+ else if(k==='wrongBank')value=mergeWrongBank(old.value,v.value);
  else if(k==='history')value=union(old.value,v.value,'id','finishedAt').filter(e=>Number.isFinite(e.total)&&e.total>=0&&Number.isFinite(e.correct)&&e.correct>=0&&e.correct<=e.total).sort((x,y)=>Date.parse(x.finishedAt)-Date.parse(y.finishedAt)).slice(-100);
  else if(k==='drafts'||k==='originals'){value={...older.value};for(const [id,item] of Object.entries(recent.value)){const prev=value[id];if(!prev){value[id]=item;continue}const sameOriginal=k==='originals'&&stamp(prev.startedAt)&&prev.startedAt===item.startedAt;if(sameOriginal&&!!prev.finishedAt!==!!item.finishedAt)value[id]=prev.finishedAt?prev:item;else value[id]=byTime(prev,item,'updatedAt')}}
  else if(k==='anki'){const cards={...older.value.cards};for(const [id,c] of Object.entries(recent.value.cards||{}))cards[id]=cards[id]?byTime(cards[id],c):c;value={cards,session:recent.value.session}}

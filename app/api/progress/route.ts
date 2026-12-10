@@ -99,12 +99,13 @@ function validCompanion(name:string,value:unknown):boolean{
  const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const stamp=(x:unknown)=>typeof x==='string'&&Number.isFinite(Date.parse(x));
  const question=(q:unknown)=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every((id:unknown)=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every((v:unknown)=>typeof v==='string')&&typeof q.answer==='number'&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
- const run=(x:unknown)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=200&&x.questions.every(question)&&obj(x.answers);
+ const events=(values:unknown,width:number)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
+ const run=(x:unknown,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
  if(name==='history')return Array.isArray(value)&&value.length<=100&&value.every(x=>obj(x)&&typeof x.id==='string'&&typeof x.correct==='number'&&typeof x.total==='number'&&Number.isFinite(x.correct)&&Number.isFinite(x.total)&&x.correct>=0&&x.total>=x.correct);
  if(!obj(value))return false;
  if(name==='mock')return run(value)&&Number.isFinite(value.deadline)&&obj(value.flags)&&typeof value.id==='string';
- if(name==='practice')return !value.set||run(value.set);
- if(name==='wrongBank')return Array.isArray(value.entries)&&value.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice)))&&Array.isArray(value.exams)&&value.exams.every((x:unknown)=>typeof x==='string');
+ if(name==='practice')return !value.set||run(value.set,2400);
+ if(name==='wrongBank')return Array.isArray(value.entries)&&value.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(obj(x.review)?x.review.credits:undefined,2))&&Array.isArray(value.exams)&&value.exams.every((x:unknown)=>typeof x==='string');
  if(name==='drafts')return Object.values(value).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
  if(name==='originals')return Object.values(value).every(x=>obj(x)&&Array.isArray(x.ids)&&x.ids.length<=800&&x.ids.every((id:unknown)=>typeof id==='string')&&obj(x.answers));
  if(name==='anki')return obj(value.cards)&&Object.entries(value.cards).every(([k,x])=>/^[a-f0-9]{64}:\d+$/.test(k)&&obj(x)&&Number.isFinite(x.due)&&Number.isFinite(x.interval)&&Number.isFinite(x.reps)&&(!x.at||stamp(x.at)));
