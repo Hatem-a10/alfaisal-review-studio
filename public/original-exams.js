@@ -52,7 +52,7 @@ function originalFigureMarkup(f,web){
 }
 // Option explanations are reviewed material, not a scoring override; never render before reveal.
 function originalOptionRationales(q){
- if(q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)return '';
+ if(window.reviewCourseScope==='CVP'||/(?:^|[-_])cvp(?:[-_]|\d|$)/i.test(q.id||'')||q.type!=='mcq'||!Array.isArray(q.options)||q.options.length<2)return '';
  const reasons=Array.isArray(q.reasons)?q.reasons:[];
  if(!reasons.some(reason=>typeof reason==='string'&&reason.trim())&&!q.rationaleCaveat)return '';
  return (q.rationaleCaveat?'<p class="notice">'+esc(q.rationaleCaveat)+'</p>':'')+'<details class="booklet-option-reasons"><summary>Why each option fits or fails</summary>'+q.options.map((option,index)=>'<p><b>'+esc(q.letters?.[index]||String.fromCharCode(65+index))+'. '+esc(originalOptionLabel(q,option))+'</b><br>'+esc(reasons[index]||'Option explanation has not been reviewed yet.')+'</p>').join('')+'</details>';

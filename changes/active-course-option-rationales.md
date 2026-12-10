@@ -1,1 +1,1 @@
-Added: individual explanations to the MOL Academic Aid mock and matching past-paper questions, with source-key ambiguity flagged in review.
+Added: option explanations to MOL recalled midterms and Academic Aid mock questions, with ambiguous source keys flagged and an audit for remaining explanation gaps.
