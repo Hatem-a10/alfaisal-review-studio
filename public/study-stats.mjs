@@ -277,19 +277,6 @@ export function install(){
  try{const saved=JSON.parse(localStorage.getItem('study-stats-view')||'null');if(saved){if(PERIODS.some(p=>p[0]===saved.period))period=saved.period;if(MEASURES.some(m=>m[0]===saved.measure))measure=saved.measure}}catch{}
  const save=()=>{try{localStorage.setItem('study-stats-view',JSON.stringify({period,measure}))}catch{}};
  const live=()=>(view==='activity'||view==='dashboard')&&document.querySelector('#content .ss-root');
- const fit=()=>{
-  const panel=document.querySelector('#content .ss-workspace');
-  document.documentElement.classList.toggle('ss-page-active',Boolean(panel));
-  if(!panel)return;
-  const z=panel.currentCSSZoom||document.body.currentCSSZoom||1;
-  const dock=document.querySelector('.mobile-dock-shell');
-  const dockBounds=dock?.getBoundingClientRect();
-  const bottom=dockBounds?.width>80&&dockBounds.top>innerHeight*.6?dockBounds.top:innerHeight;
-  const top=panel.getBoundingClientRect().top+scrollY;
-  panel.style.setProperty('--ss-available',Math.max(240,Math.floor((bottom-top)/z)-8)+'px');
- };
- new MutationObserver(fit).observe(document.getElementById('content'),{childList:true});
- addEventListener('resize',fit);
 
  document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
  document.addEventListener('click',ev=>{
