@@ -71,6 +71,7 @@ test('saved Booklet filters cannot remove subjects or prevent an unfiltered set 
  ctx.reviewBookletScope='REN';
  ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
  ctx.reviewBookletSettings=()=>({filter:'flagged',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
+ ctx.reviewBookletFilter=filter=>()=>filter==='all';
  ctx.reviewBookletAllQuestions=()=>[mcq,saq];
  ctx.reviewLectureBookletQuestions=x=>x.id==='REN-A1'?[mcq]:[];
  ctx.reviewLessonPracticeQuestions=x=>x.id==='REN-A1'?[mcq,saq]:[];
