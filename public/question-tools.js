@@ -75,7 +75,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   }catch(error){console.warn('Mock timing unavailable',error);return html}
  };
  function download(name,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
- function setMissed(){if(!etSet?.finished)return [];return etSet.questions.filter((q,i)=>Number.isInteger(etSet.answers?.[i])&&!ExamEngine.isCorrect(q,etSet.answers[i]))}
+ function setMissed(){if(!etSet?.finished)return [];return etSet.questions.filter((q,i)=>!q.selfCheck&&Number.isInteger(etSet.answers?.[i])&&!ExamEngine.isCorrect(q,etSet.answers[i]))}
  const setBeforeAnki=etSetMarkup;
  etSetMarkup=function(){const html=setBeforeAnki.apply(this,arguments),m=setMissed();return m.length?html.replace('<button id="etResetSet">',`<button type="button" data-q-anki-file="set">Download ${m.length} missed as Anki cards</button><button id="etResetSet">`):html};
  document.addEventListener('click',async e=>{

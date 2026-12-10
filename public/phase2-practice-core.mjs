@@ -73,10 +73,10 @@ export function bookletGroupEntry(q,entries){
  }
  return best;
 }
-const bookletHasAnnotation=(q,annotations,field)=>(q.bookletVersions||[q]).some(version=>{
+export function bookletHasAnnotation(q,annotations,field){return (q.bookletVersions||[q]).some(version=>{
  const value=bookletAnnotation(version,annotations)[field];
  return field==='flagged'?value===true:!!value?.trim();
-});
+})}
 const navigationAliases=q=>[...Object.keys(q.legacyChoices||{}),
  ...(q.bookletCopies||[]).flatMap(copy=>[copy.id,...Object.keys(copy.legacyChoices||{})])];
 
