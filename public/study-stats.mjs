@@ -213,6 +213,7 @@ export function statsView(){
  // Spaced review cards.
  const due=cards.filter(c=>!(c.due>now)).length,learning=cards.filter(c=>!(c.streak>0)).length,young=cards.filter(c=>c.streak>0&&(c.ivl||0)<21).length,mature=cards.filter(c=>c.streak>0&&(c.ivl||0)>=21).length;
  const forecast=Array.from({length:14},(_,i)=>{const d=addDays(date,i),v=cards.filter(c=>{const cd=dayOf(c.due);return i===0?cd<=d:cd===d}).length;return {value:v,label:i===0?'Due today (including overdue)':weekday(d)+' '+short(d),tick:i===0?'Today':short(d)}});
+ const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
  return '<div class="ss-root ss-workspace"><header class="ss-head"><div><h1>Statistics</h1></div>'
@@ -227,7 +228,7 @@ export function statsView(){
   +tile('Study time',minutesText(minutes),plural(reviews,'review pass','review passes')+' completed')
   +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day'))
   +'</section>'
-  +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">No questions answered in this period.</p>')+'</section>'
+  +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">'+(empty?'Nothing recorded yet.':'No questions answered in this period.')+'</p>')+'</section>'
   +'<div class="ss-grid2"><section class="ss-card"><div class="ss-card-head"><h2>Accuracy by subject</h2><span>'+(n?'last '+e(label):'all time')+'</span></div>'+(subjectRows.length?bars(subjectRows):'<p class="ss-empty">Answer some questions to see where you are strongest.</p>')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Review passes</h2><span>'+plural(lessons.length,'lecture')+'</span></div>'
   +(lessons.length?'<p class="ss-big">'+pct(passCounts[3],lessons.length)+'%<small>of lectures have all three passes</small></p>'+segments([{name:'All 3 passes',value:passCounts[3],tone:'3'},{name:'2 passes',value:passCounts[2],tone:'2'},{name:'1 pass',value:passCounts[1],tone:'1'},{name:'Not started',value:passCounts[0],tone:'0'}],lessons.length,'Lectures by review passes'):'<p class="ss-empty">No lectures in this course yet.</p>')+'</section>'
