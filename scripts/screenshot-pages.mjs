@@ -87,6 +87,26 @@ async function capture(outDir){
     await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
     await tab.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
     await tab.evaluate(()=>document.fonts?.ready);await delay(1200);
+    if(view==='activity'){
+     const workspace=tab.locator('#content .ss-workspace');
+     await workspace.waitFor({state:'visible',timeout:20000});
+     const layout=await workspace.evaluate(el=>{
+      const rect=el.getBoundingClientRect(),main=el.closest('main').getBoundingClientRect();
+      return {locked:['hidden','clip'].includes(getComputedStyle(document.documentElement).overflowY),
+       fits:rect.bottom<=Math.min(window.innerHeight,main.bottom)+2,
+       shortcuts:!!el.querySelector('#progressRepair,[data-progress-wrong]'),
+       compact:getComputedStyle(el.querySelector('.ss-compact-tabs')).display!=='none'};
+     });
+     if(!layout.locked||!layout.fits||layout.shortcuts)throw Error('Statistics viewport regression: '+JSON.stringify(layout));
+     if(layout.compact){
+      for(const [panel,selector] of [['performance','.ss-grid2'],['calendar','.ss-calendar'],['lectures','.ss-lectures'],['overview','.ss-tiles']]){
+       await workspace.locator('[data-ss-panel="'+panel+'"]').click();
+       await workspace.locator(selector).waitFor({state:'visible'});
+      }
+     }else{
+      for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await workspace.locator(selector).waitFor({state:'visible'});
+     }
+    }
     const file=mode.name+'--'+view+'.png';
     await tab.screenshot({path:join(outDir,file),animations:'disabled',caret:'hide',
      mask:[tab.locator('.wk-now, [data-live-clock], .study-timer-display')]});
