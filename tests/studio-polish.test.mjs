@@ -8,7 +8,9 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe'\]\)/);
  assert.match(source,/\['Resources',\[\{id:'library',label:'Library'/);
  assert.match(source,/\{id:'activity',label:'Statistics'/);
- assert.match(source,/\.\.\.\(anatomy\?\[toolFrom\(anatomy\)\]:\[\]\),microscope/);
+ assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,other\)/);
+ assert.match(source,/\{id:'lab-selector',label:'Labs'/);
+ assert.match(source,/const labRoutes=new Set\(\['anatomy','microscope'\]\)/);
  assert.match(source,/view==='booklet'\?'practice'/);
  assert.match(source,/#other\//);
  assert.match(source,/popstate/);

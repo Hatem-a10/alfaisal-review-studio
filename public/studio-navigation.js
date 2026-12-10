@@ -14,10 +14,16 @@
  const routeButton=(root,id)=>root.querySelector('button[data-view="'+id+'"]');
  const toolFrom=b=>({id:b.dataset.view,label:b.textContent.trim(),icon:b.querySelector('svg')?.outerHTML||navGlyph('extras')});
  const microscope={id:'microscope',label:'Microscope Lab',icon:railIcon('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')};
+ const labRoutes=new Set(['anatomy','microscope']);
+ const labs=document.createElement('button');
+ const labIcon=railIcon('<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M8 15h8m-6 3h.01m4 1h.01"/>');
+ labs.type='button';labs.id='labSelectorNav';
+ labs.setAttribute('aria-label','Labs');labs.dataset.view='lab-selector';labs.title='Labs';
+ labs.innerHTML=labIcon+'<span>Labs</span>';
  const tools=[...(extras?.querySelectorAll('button[data-view]')||[])].map(toolFrom);
  tools.push(microscope);
  tools.sort((a,b)=>Number(b.id==='activity')-Number(a.id==='activity'));
- const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness'].includes(id)&&!nestedTools.has(id)),'lectures']);
+ const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness'].includes(id)&&!nestedTools.has(id)),'lectures','lab-selector']);
  const other=document.createElement('button');other.type='button';other.id='otherToolsNav';
  other.innerHTML=otherIcon+'<span>More</span>';other.setAttribute('aria-haspopup','dialog');
  const secondary=[...nav.querySelectorAll(':scope > button[data-view]')].filter(b=>!mobileRoutes.includes(b.dataset.view)&&!nestedTools.has(b.dataset.view)).map(toolFrom);
@@ -28,20 +34,24 @@
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  });
- nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,other);
+ nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,other);
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
- const previousGo=go;go=function(v){if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
+ const previousGo=go;go=function(v){if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
  window.mountOtherTools=function(){
   const current=window.reviewViewingArchive?.()?'archive':view;
-  const visible=ids.has(view)&&view!=='library'&&current!=='archive';
+  const visible=ids.has(view)&&view!=='library'&&view!=='lab-selector'&&current!=='archive';
   const content=document.querySelector('#content');if(!content)return;
   let tabs=content.querySelector('#otherToolsTabs');
   if(!visible&&tabs){tabs.remove();tabs=null}
   if(visible&&!tabs){
-   tabs=document.createElement('nav');tabs.id='otherToolsTabs';tabs.setAttribute('aria-label','Other study tools');
-   tabs.innerHTML='<button type="button" data-open-more>← More tools</button>';content.prepend(tabs);
+   tabs=document.createElement('nav');tabs.id='otherToolsTabs';tabs.setAttribute('aria-label','Study tools');
+   content.prepend(tabs);
+  }
+  if(tabs){
+   const inLab=labRoutes.has(view),attribute=inLab?'data-view="lab-selector"':'data-open-more';
+   if(!tabs.querySelector('['+attribute+']'))tabs.innerHTML='<button type="button" '+attribute+'>← '+(inLab?'Labs':'More tools')+'</button>';
   }
   if(profile){if(view==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
   const mobileNav=document.querySelector('.ui-mobile-nav');
@@ -54,7 +64,7 @@
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
    }
   }
-  const desktopCurrent=current==='archive'?other:routeButton(nav,primaryView)||(!mobileRoutes.includes(primaryView)?other:null);
+  const desktopCurrent=current==='archive'?other:(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(!mobileRoutes.includes(primaryView)?other:null);
   const mobileCurrent=current==='archive'?null:routeButton(mobileNav||document,primaryView);
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||document.getElementById('mobileMoreTools'));
@@ -70,20 +80,36 @@
   }else{
    // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
    const cleanup=microscopeCleanup;microscopeCleanup=null;try{cleanup?.()}catch(error){console.warn('Microscope Lab cleanup failed',error)}
-   result=before.apply(this,args);
+   if(view==='lab-selector'){
+    const content=document.getElementById('content');
+    if(!content.querySelector('#labSelector')){
+     content.innerHTML=labSelectorPage();
+     queueMicrotask(()=>content.querySelector('#labSelectorTitle')?.focus({preventScroll:true}));
+    }
+   }else result=before.apply(this,args);
   }
   window.mountOtherTools();return result};
  function restore(){
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
-  const id=legacy==='studyhub'?'activity':legacy==='microscope'?legacy:otherRoute;
+  const id=legacy==='studyhub'?'activity':['microscope','lab-selector'].includes(legacy)?legacy:otherRoute;
   if(!ids.has(id))return;
-  selectOther(id);
+  if(id!=='lab-selector')selectOther(id);
   if(id==='lectures'&&typeof filters==='object'&&filters?.status==='weak')filters.status='all';
   if(view!==id){view=id;render()}
  }
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
+ function labSelectorPage(){
+  const cards=[
+   {id:'anatomy',label:'3D Lab',description:'Rotate and explore anatomy models',icon:anatomy?.querySelector('svg')?.outerHTML||navGlyph('bone'),image:'/lab-previews/anatomy.jpg'},
+   {...microscope,description:'Zoom in on histology slides',image:'/lab-previews/microscope.jpg'},
+  ];
+  return '<section id="labSelector" aria-labelledby="labSelectorTitle"><h1 id="labSelectorTitle" tabindex="-1">Labs</h1>'
+   +'<div class="lab-selector-grid">'+cards.map(card=>'<button type="button" class="lab-choice lab-choice-'+card.id+'" data-view="'+card.id+'">'
+     +'<span class="lab-choice-preview"><img alt="" src="'+card.image+'" decoding="async"></span>'
+     +'<span class="lab-choice-copy">'+card.icon+'<strong>'+card.label+'</strong><small>'+card.description+'</small></span></button>').join('')+'</div></section>';
+ }
  const mobile=document.querySelector('.ui-mobile-nav');
  if(!mobile)return;
  const shortcuts=mobileRoutes.map(id=>mobile.querySelector('[data-view="'+id+'"]')).filter(Boolean);
@@ -103,7 +129,7 @@
  function populate(){
   const groups=[
    ['Study',[
-    ...(anatomy?[toolFrom(anatomy)]:[]),microscope,
+    {id:'lab-selector',label:'Labs',icon:labIcon},
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')},{id:'countdowns',label:'Countdowns',icon:navGlyph('hourglass')}]],
@@ -111,7 +137,7 @@
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
-  const included=new Set([...nestedTools,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
+  const included=new Set([...nestedTools,...labRoutes,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
   groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
