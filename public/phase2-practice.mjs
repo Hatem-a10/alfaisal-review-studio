@@ -55,7 +55,7 @@ const bookletPack=()=>{
  return source?groupBookletRepeats(source,bookletCourse()):null;
 };
 const startNav={filter:'unanswered',position:0};
-// Practice's booklet picker shows and saves the booklet's own filters (owner, 2026-12-10).
+// Practice's Booklet viewer shares the booklet's saved filter preferences.
 const navKeyFor=course=>({REN:'renalNavigation',MOL:'molNavigation'})[course];
 const bookletSettingKeys=['filter','bookletIncludeMCQ','bookletIncludeSAQ','bookletIncludeOSPE','bookletRandom'];
 function bookletSettings(course){
@@ -65,7 +65,6 @@ function bookletSettings(course){
 function saveBookletSettings(course,settings){
  const d=read(),k=navKeyFor(course),nav=k?{...startNav,...d[k]}:d;
  for(const key of bookletSettingKeys)if(Object.hasOwn(settings,key))nav[key]=key==='filter'?String(settings[key]):!!settings[key];
- Object.assign(nav,{position:0,bookletHistory:[],bookletForward:[],bookletQueue:[]});delete nav.bookletViewId;delete nav.bookletFeedbackId;
  write(k?{...d,[k]:{...nav,at:new Date().toISOString()}}:nav,false);
 }
 const navigationKey=()=>({REN:'renalNavigation',MOL:'molNavigation'})[bookletCourse()];

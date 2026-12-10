@@ -73,7 +73,7 @@
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
    +'<div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
-   +(b.review?'':toggle(b))
+   +(b.bookletPool&&!b.submitted?'<button type="button" class="qf-nav qf-booklet-filters" aria-haspopup="dialog" data-booklet-filters>Filters</button>':b.review||b.bookletPool?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
  const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>↑</kbd><kbd>↓</kbd> highlight</span><span><kbd class="qf-enter">Enter</kbd> choose</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
@@ -142,7 +142,7 @@
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
   const submit=root.querySelector(':scope>.batch-submit-bar');if(submit)foot.append(submit);
   // "Submit set & explain" only matters in "At the end" mode; "After each" records the set by itself (owner, 2026-12-06).
-  const submitBar=foot.querySelector('.batch-submit-bar');if(submitBar)submitBar.hidden=!b.submitted&&modeOf(b)==='now';
+  const submitBar=foot.querySelector('.batch-submit-bar');if(submitBar)submitBar.hidden=!b.submitted&&modeOf(b)==='now'&&(!b.bookletPool||!b.questions.every((_,i)=>answered(b,i)));
   if(root.lastElementChild!==foot)root.append(foot);
   show(b,root,list,b.qfAt,false);
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
@@ -324,5 +324,5 @@
  let queued=0;
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
- window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply};
+ window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply,pauseAdvance:clear};
 })();

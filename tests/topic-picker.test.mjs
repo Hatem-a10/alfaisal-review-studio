@@ -63,3 +63,25 @@ test('a written or OSPE self-check records as completed, graded by the student, 
  assert.deepEqual([next.w1.completed,next.w1.correct,next.w1.answer],[true,true,undefined]);
  assert.equal(next.w2.correct,false);
 });
+
+test('saved Booklet filters cannot remove subjects or prevent an unfiltered set from opening',()=>{
+ const {ctx,tick,click}=harness();
+ const mcq={...bank[0],type:'mcq'},saq={id:'saq',type:'saq',question:'Written question'};
+ ctx.mode='booklet';
+ ctx.reviewBookletScope='REN';
+ ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
+ ctx.reviewBookletSettings=()=>({filter:'flagged',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
+ ctx.reviewBookletAllQuestions=()=>[mcq,saq];
+ ctx.reviewLectureBookletQuestions=x=>x.id==='REN-A1'?[mcq]:[];
+ ctx.reviewLessonPracticeQuestions=x=>x.id==='REN-A1'?[mcq,saq]:[];
+ ctx.toast=message=>assert.fail(message);
+ const setup=ctx.reviewBookletPractice();
+ assert.match(setup,/data-tp-subject="Anatomy"/);
+ assert.match(setup,/data-tp-booklet-all/);
+ assert.doesNotMatch(setup,/Include MCQs|Random order|Booklet filters/);
+ tick('tpSubject','Anatomy');click({tpNext:''});
+ assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['a1','saq']);
+ assert.equal(ctx.etSet.questions[1].selfCheck,true);
+});
