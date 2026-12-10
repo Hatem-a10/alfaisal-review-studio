@@ -21,7 +21,10 @@ export function withoutBookletOverlap(extra,booklet){
  const distinct=extra.filter(q=>![q.id,q.canonicalId,q.duplicateOf,q.bookletCanonicalId].some(id=>bookedIds.has(id))
   &&![q.question,q.originalStem,q.bookletDisplayStem].some(text=>stems.has(plainStem(q,text))));
  const indexed=[...booklet,...distinct].map(question=>({
-  ...question,question:decodeEntities(question.question),options:question.options?.map(decodeEntities),
+  ...question,
+  question:[question.caseText,question.contextSourceId,...(question.contextQuestionIds||[]),question.question]
+   .filter(Boolean).map(decodeEntities).join(' · '),
+  options:question.options?.map(decodeEntities),
   image:undefined,figure:undefined,figures:visualKeys(question).map(image=>({image})),original:question,
  }));
  const originals=new Set(booklet);

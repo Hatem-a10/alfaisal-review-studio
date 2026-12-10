@@ -15,3 +15,13 @@ test('Extra Questions takes source MCQs from Anzhelika, AJR and Batch 19 TBLs wi
  const booklet=[q('book-1','Which change increases the rate of filtration ?'),q('book-2',tbl.question,{image:'/figure-a.png'})];
  assert.deepEqual(withoutBookletOverlap(extras,booklet).map(item=>item.id),[instructor.id,tbl.id]);
 });
+
+
+test('overlap checks preserve different cases and recognize the same figure stored twice',()=>{
+ const stem='Which finding is expected in this case?';
+ const bookCase=q('book-case',stem,{caseText:'Patient A has low serum sodium'});
+ const extraCase=q('extra-case',stem,{caseText:'Patient B has high serum sodium'});
+ const picture=q('book-figure','What is labelled C?',{figure:{image:'/same.png'}});
+ const extraPicture=q('extra-figure',picture.question,{image:'/same.png',figures:[{image:'/same.png',region:'question'}]});
+ assert.deepEqual(withoutBookletOverlap([extraCase,extraPicture],[bookCase,picture]).map(row=>row.id),[extraCase.id]);
+});
