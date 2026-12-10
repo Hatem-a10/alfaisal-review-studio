@@ -74,7 +74,7 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const ids=id=>Array.from(forLecture('REN',id),({source})=>source.id);
  assert.deepEqual(ids('REN-A3'),['ren123-kidney-anatomy-1-transcript','ren123-kidney-anatomy-1-transcription-pdf']);
  assert.deepEqual(ids('REN-A4'),['ren123-kidney-anatomy-2-transcript','ren123-kidney-anatomy-2-transcription-pdf']);
- assert.deepEqual(ids('REN-A7'),['supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
+ assert.deepEqual(ids('REN-A7'),['ren123-ureters-urinary-bladder-transcription-pdf','supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
  assert.deepEqual(ids('REN-P3'),['ren123-glomerular-filtration-class-review','ren123-gfr-renal-blood-flow-transcription-pdf']);
  assert.deepEqual(ids('REN-P4'),['batch19-recording-FbAQHwVZp8k']);
  context.reviewAdminRole='student';
@@ -87,6 +87,13 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  assert.deepEqual(ids('REN-P1'),['ren123-kidney-functions-lecture-transcription-pdf','ren123-kidney-functions-annotated-transcription-pdf']);
  assert.equal(forLecture('REN','REN-P4').length,0,'P3 transcription must stay with P3');
 
- assert.equal(forLecture('REN','REN-A8').length,0);
- assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
+ const batchTwoPdfIds={A7:'ureters-urinary-bladder',A8:'renal-development-1',A9:'lower-urinary-tract-histology',
+  A10:'renal-development-2',A11:'prostate-urethra',A14:'urinary-clinical-embryology',
+  P5:'tubular-functions-1',P6:'tubular-functions-2',P7:'urine-concentration-1'};
+ for(const [code,slug] of Object.entries(batchTwoPdfIds)){
+  const entries=forLecture('REN','REN-'+code).filter(({source})=>source.url.endsWith('-transcription.pdf'));
+  assert.deepEqual(Array.from(entries,({source})=>source.id),['ren123-'+slug+'-transcription-pdf']);
+ }
+ assert.equal(forLecture('REN','REN-P8').length,0,'P7 transcription belongs to Part I only');
+ assert.equal(forLecture('REN','REN-A7')[0].source.id,'ren123-ureters-urinary-bladder-transcription-pdf');
 });
