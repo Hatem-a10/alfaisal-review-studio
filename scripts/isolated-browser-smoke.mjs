@@ -138,7 +138,7 @@ try{
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
     const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)).id;
     const sample=[
-     {id:'synthetic-mcq',type:'mcq',lectureIds:[lecture],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
+     {id:'synthetic-mcq',type:'mcq',lectureIds:[lecture],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',image:'/favicon.svg',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
      {id:'synthetic-saq',type:'saq',question:'Synthetic written question',explanation:'Sample written answer'},
      {id:'synthetic-ospe',type:'ospe',question:'Synthetic practical question',explanation:'Sample practical answer'},
     ];
@@ -159,6 +159,19 @@ try{
    assert.equal(await page.locator('#content [data-booklet-filters], #content [data-tp-setting]').count(),0);
    await startBooklet();
    const viewer=page.locator('#content .concept-batch');
+   const illustratedQuestion=viewer.locator('.qf-current');
+   await illustratedQuestion.locator('.question-image').evaluate(image=>image.decode());
+   await page.keyboard.press('Tab');
+   const layout=await illustratedQuestion.evaluate(question=>{
+    question.focus({preventScroll:true});
+    const bounds=question.getBoundingClientRect(),stem=question.querySelector('h3').getBoundingClientRect();
+    const choices=question.querySelector('.answer-options').getBoundingClientRect();
+    return {focusVisible:question.matches(':focus-visible'),outline:getComputedStyle(question).outlineStyle,width:innerWidth,stemTop:stem.top-bounds.top,choicesBelow:choices.top>question.querySelector('.question-image').getBoundingClientRect().bottom};
+   });
+   if(engine===chromium)assert.equal(layout.focusVisible,true);
+   assert.equal(layout.outline,'none','Focusing the question does not outline the player');
+   if(layout.width>=1000)assert.ok(layout.stemTop>40,'Illustrated questions are centered when there is spare room');
+   else assert.equal(layout.choicesBelow,true,'Mobile choices stay below the image');
    const filters=viewer.getByRole('button',{name:'Filters',exact:true});
    await filters.click();
    const filterDialog=page.getByRole('dialog',{name:'Booklet filters'});
