@@ -141,4 +141,7 @@ test('the sidebar folds away off Home and peeks back from the left edge',()=>{
  assert.match(js,/sidebarSwitch/);
  assert.match(css,/body\.sidebar-autofold:not\(\.sidebar-peek\)>#mainSidebar\{transform:translateX\(-100%\)/);
  assert.match(read('phase1-runtime.mjs'),/sidebar-autofold\.js/);
+ // On by default; the Settings switch writes the key the script reads.
+ assert.match(js,/review-sidebar-autofold'\)!=='off'/);
+ assert.match(read('settings-menu.js'),/id="sidebarAutofold"/);
 });

@@ -65,6 +65,14 @@
  paintTheme();
  bodies.appearance.append(theme);
 
+ // Sidebar: on by default; per device. sidebar-autofold.js reads the same key.
+ const side=document.createElement('div');side.className='sm-group sm-sidebar';
+ side.innerHTML='<h3>Sidebar</h3><label><span><strong>Hide the sidebar outside Home</strong><small>Touch the left edge of the screen to bring it back</small></span><input type="checkbox" id="sidebarAutofold"></label>';
+ const fold=side.querySelector('input');
+ fold.checked=localStorage.getItem('review-sidebar-autofold')!=='off';
+ fold.addEventListener('change',()=>{try{localStorage.setItem('review-sidebar-autofold',fold.checked?'on':'off')}catch{}dispatchEvent(new Event('sidebar-autofold-change'))});
+ bodies.appearance.append(side);
+
  // The "study during breaks" switch is about planning, not looks: give it its own group.
  const planning=document.createElement('div');planning.className='sm-group sm-planning';planning.innerHTML='<h3>Study planning</h3>';
 

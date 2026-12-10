@@ -718,7 +718,7 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
 
 /* Auto-fold: off Home on desktop the sidebar slides out of the way and overlays the page when peeked. */
 @media(min-width:761px){
- body.sidebar-autofold>main{margin-left:0!important;width:100%!important}
+ html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
  body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;pointer-events:none;box-shadow:none}
  body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;box-shadow:0 0 44px rgb(0 0 0/.35)}
  body.sidebar-autofold>.sidebar-edge{display:none}
