@@ -1,0 +1,1 @@
+Changed: Booklet in Practice keeps the new picker and lecture-style set for everything. SAQs and OSPE run inside the set as self-checks (reveal the source answer, then mark it), the Show / Include / Random options apply there and are remembered, and All starts the whole booklet in the same set.

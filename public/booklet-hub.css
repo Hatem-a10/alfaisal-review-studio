@@ -107,3 +107,9 @@ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.m
  html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.ms-chip{width:100%!important;min-height:46px;padding:8px 10px!important;border-radius:12px;font-size:.86rem;line-height:1.2}
  html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{grid-column:1/-1;margin-bottom:2px}
 }
+/* Written and OSPE self-checks inside a Practice booklet set (owner, 2026-12-10). */
+html:root body:not(.xp-exam-active) .self-check-prompt{display:grid;gap:10px;margin:0 0 14px}
+html:root body:not(.xp-exam-active) .self-check-prompt label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+html:root body:not(.xp-exam-active) .self-check-prompt textarea{width:100%;resize:vertical}
+html:root body:not(.xp-exam-active) .self-check-prompt details{border:1px solid var(--rs-line,var(--line));border-radius:12px;padding:10px 14px}
+html:root body:not(.xp-exam-active) .self-check-prompt summary{cursor:pointer;font-weight:600}

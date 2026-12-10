@@ -55,3 +55,11 @@ test('booklet answers from a lecture count toward booklet progress without undoi
  assert.equal(next.b3,undefined);
  assert.equal(recordBookletAnswers({},qs,[]),null);
 });
+
+test('a written or OSPE self-check records as completed, graded by the student, with no answer index stored',async()=>{
+ const {recordBookletAnswers}=await import('../public/phase2-practice.mjs');
+ const s=id=>({id,type:'saq',selfCheck:true,options:['I got it right','I need to review it'],answer:0});
+ const next=recordBookletAnswers({},[s('w1'),s('w2')],[0,1]);
+ assert.deepEqual([next.w1.completed,next.w1.correct,next.w1.answer],[true,true,undefined]);
+ assert.equal(next.w2.correct,false);
+});
