@@ -1,5 +1,5 @@
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
-import {catalogCourse,catalogKind} from './original-catalog.mjs?v=11';
+import {catalogCourse,catalogKind} from './original-catalog.mjs?v=12';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
 import {bookletAnnotation,bookletHasAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';

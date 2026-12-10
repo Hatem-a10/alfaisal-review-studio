@@ -1,5 +1,5 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
-import * as studyStatsModule from './study-stats.mjs?v=9';
+import * as studyStatsModule from './study-stats.mjs?v=10';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
 /* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';
@@ -7,7 +7,7 @@ import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';
 import {snapshotDay,dayCompletion,mergeDaily} from './phase2-daily.mjs';
 import {mergePractice} from './phase2-practice-core.mjs';
-import {catalogKind} from './original-catalog.mjs?v=11';
+import {catalogKind} from './original-catalog.mjs?v=12';
 import {mergeAttemptEntries,originalAttemptId} from './attempt-history.mjs';
 let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false,renMockSources=null;
 window.mergePhase2Options=(older,recent,merged)=>({...merged,...((older.originalAttemptHistory||recent.originalAttemptHistory)?{originalAttemptHistory:mergeAttemptEntries(older.originalAttemptHistory,recent.originalAttemptHistory)}:{}),...((older.attemptStars||recent.attemptStars)?{attemptStars:mergeAttemptEntries(older.attemptStars,recent.attemptStars)}:{}),dailyBaselines:mergeDaily(older.dailyBaselines,recent.dailyBaselines),...((older.phase2Practice||recent.phase2Practice)?{phase2Practice:mergePractice(older.phase2Practice,recent.phase2Practice)}:{})});
@@ -73,7 +73,7 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   }
   return;
  }
- if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();studyStatsModule.fitStatistics();requestAnimationFrame(studyStatsModule.fitStatistics)}return value};
+ if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();}return value};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-studio-retry=practice]')){practiceFailed=false;practiceRetries++;render();return;}
  if(!event.target.closest('#retryMockSources'))return;

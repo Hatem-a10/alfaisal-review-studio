@@ -13,15 +13,17 @@ function dayTaskPanels(){const b=datedReviewBuckets();return `<section class="pa
 const exactDayDashboard=dashboard;
 dashboard=function(){let html=exactDayDashboard();html=html.replace(/<section class="panel"><div class="section-head"><h2>Today's review checklist<\/h2>[\s\S]*?<\/section>/,dayTaskPanels());const risk=examRisk();if(risk)html=html.replace(risk,'');html=html.replace(/<section class="panel"><h2>Next best action<\/h2>[\s\S]*?<\/section>/,'');return html};
 const planItems=()=> (window.reviewActiveStudyItems?.()||DATA.items).filter(x=>window.reviewStudyItemVisible?.(x)!==false);
-let planTab='due',planCatchupOpen=false;
+let planTab='due';
 function studyPlanRows(rows){
  return rows.length?rows.slice().sort(compareDatedReviews).map(datedReviewItem).join(''):'<p class="empty">No reviews in this list.</p>';
 }
 planner=function(){
+ if(planTab==='tracker')return studioPageHeading('My Study Plan')+
+  '<div class="plan-tracker-heading"><h2>Review Tracker</h2><button type="button" data-plan-tab="due">← Study plan</button></div>'+lectureFilters();
  const items=planItems(),dated=tasks(items).filter(t=>reviewCalendarDay(t.date)&&!t.unscheduled);
  const due=dated.filter(t=>!t.done&&t.date===day),overdue=dated.filter(t=>!t.done&&t.date<day),complete=dated.filter(t=>t.done&&t.date===day);
  const total=due.length+complete.length;
- const groups=[['due','Due',due],['overdue','Overdue',overdue],['complete','Completed',complete]],current=groups.find(([id])=>id===planTab);
+ const groups=[['due','Due',due],['overdue','Overdue',overdue]],current=groups.find(([id])=>id===planTab);
  const estimate=due.reduce((sum,t)=>sum+[35,25,15][t.p],0);
  const upcoming={};
  for(const task of dated.filter(t=>!t.done&&t.date>day&&t.date<=add(day,7)).sort(compareDatedReviews)){
@@ -32,41 +34,26 @@ planner=function(){
   <label>Planning day <input type="date" id="planSelectedDay" value="${esc(day)}"></label>
   <button type="button" data-plan-offset="1" aria-label="Next planning day">→</button><button type="button" data-plan-today>Today</button></section>
   <div class="study-plan-layout"><section class="panel plan-checklist"><h2>Review checklist</h2>
-  <nav class="plan-status-tabs" aria-label="Review status">${groups.map(([id,label,rows])=>`<button type="button" data-plan-tab="${id}" aria-pressed="${planTab===id}">${label} <b>${rows.length}</b></button>`).join('')}</nav>
+  <nav class="plan-status-tabs" aria-label="Review status">${groups.map(([id,label,rows])=>`<button type="button" data-plan-tab="${id}" aria-pressed="${planTab===id}">${label} <b>${rows.length}</b></button>`).join('')}<button type="button" data-plan-tab="tracker">Already done reviews</button></nav>
   ${studyPlanRows(current[2])}</section>
   <div class="plan-side"><section class="panel"><h2>Selected day</h2><strong>${complete.length} / ${total} reviews complete</strong>
   <progress max="${Math.max(total,1)}" value="${complete.length}" aria-label="Review completion"></progress>
-  <p>${estimate} min estimated for remaining reviews</p><button type="button" data-view="lectures">Open Review Tracker</button></section>
+  <p>${estimate} min estimated for remaining reviews</p></section>
   <section class="panel"><h2>Next 7 days</h2>${Object.keys(upcoming).length?Object.entries(upcoming).map(([date,count])=>`<button type="button" data-plan-date="${date}"><span>${esc(fmt(date))}</span><strong>${count} ${count===1?'review':'reviews'}</strong></button>`).join(''):'<p class="muted">No reviews scheduled.</p>'}</section>
-  <details class="panel plan-catchup" ${planCatchupOpen?'open':''}><summary>Catch-up planning</summary>${planControls()}
-  ${settings.catchup?catchupPreview(items):''}</details></div></div></div>`;
+  </div></div></div>`;
 };
-function catchupPreview(items){
- const outlook=Study.catchup(items,state,day,settings,DATA.events);
- const moves=outlook.flatMap(v=>v.selected.filter(t=>t.p!==null&&dates(t.x)[t.p]!==v.date).map(t=>({t,date:v.date})));
- return moves.length?`<ul>${moves.map(({t,date})=>`<li>${esc(t.x.code)} · Review ${t.p+1} → ${esc(fmt(date))}</li>`).join('')}</ul><button type="button" data-plan-apply>Apply ${moves.length} date changes</button>`:'<p>No review dates need to move within this study budget.</p>';
-}
 function setPlanDay(value){
  if(!reviewCalendarDay(value))return;
  const field=$('#day');field.value=value;field.dispatchEvent(new Event('change',{bubbles:true}));
 }
-document.addEventListener('toggle',event=>{if(event.target.matches('.plan-catchup')&&event.target.isConnected)planCatchupOpen=event.target.open},true);
 document.addEventListener('change',event=>{if(event.target.id==='planSelectedDay')setPlanDay(event.target.value)});
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(view!=='planner'||!b)return;
- if(b.dataset.planTab){planTab=b.dataset.planTab;render();document.querySelector(`[data-plan-tab="${planTab}"]`)?.focus()}
+ if(b.dataset.planTab){planTab=b.dataset.planTab;render();document.querySelector(`[data-plan-tab="${planTab}"],.plan-tracker-heading button`)?.focus()}
  if(b.dataset.planDate)setPlanDay(b.dataset.planDate);
  if(b.dataset.planOffset)setPlanDay(add(day,Number(b.dataset.planOffset)));
  if(b.hasAttribute('data-plan-today'))setPlanDay(today());
- if(b.hasAttribute('data-plan-apply')){
-  if(!confirm('Apply the previewed changes to your personal review dates?'))return;
-  const outlook=Study.catchup(planItems(),state,day,settings,DATA.events);
-  for(const v of outlook)for(const t of v.selected){
-   if(t.p===null||done(t.x,t.p)||dates(t.x)[t.p]===v.date)continue;
-   const next=[...dates(t.x)];next[t.p]=v.date;state[t.x.id]={...rec(t.x),dates:next};
-  }
-  persist();render();toast('Review dates updated');
- }
+
 });
 
 function navGlyph(name){const paths={book:'M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4z M20 4h-4a3 3 0 0 0-3 3 M13 18a4 4 0 0 1 4-1h3V4',calendar:'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2z M7 2v5 M17 2v5 M3 10h18 M7 14h2 M15 14h2 M7 17h2',planner:'M5 21V4 M5 4h11l-2 4 2 4H5',practice:'M9 3h6v3H9z M7 5H5v16h14V5h-2 M8 11l1 1 2-3 M13 11h3 M8 17l1 1 2-3 M13 17h3',exam:'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5',library:'M3 4h4v16H3z M10 4h4v16h-4z M16 5l4-1 3 15-4 1z',dashboard:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',lectures:'M4 5h2 M9 5h11 M4 12h2 M9 12h11 M4 19h2 M9 19h11',weakness:'M12 3a9 9 0 1 0 9 9 M12 7a5 5 0 1 0 5 5 M12 12l9-9 M16 3h5v5',methods:'M9 18h6 M10 21h4 M8 14a7 7 0 1 1 8 0l-1 2H9z',sources:'M8 3h12v15H8z M4 7v14h12 M11 7h6 M11 11h6',timer:'M9 2h6 M12 5v2 M12 11v4l3 2 M20 15a8 8 0 1 1-16 0 8 8 0 0 1 16 0',edit:'M4 16l11-11 4 4L8 20H4z M13 7l4 4',extras:'M5 5h4v4H5z M15 5h4v4h-4z M5 15h4v4H5z M15 15h4v4h-4z',hourglass:'M6 3h12 M6 21h12 M7 3c0 5 10 5 10 9s-10 4-10 9 M17 3c0 5-10 5-10 9s10 4 10 9',booklet:'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z M6 3v18 M4 7h4 M4 12h4 M4 17h4 M11 8h5 M11 12h5',cards:'M8 7h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z M4 15V5a1 1 0 0 1 1-1h10 M11 12l2 2 3-4',flask:'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M7.5 14h9',stethoscope:'M5 3v6a4 4 0 0 0 8 0V3 M9 13v2a5 5 0 0 0 10 0v-2 M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',calculator:'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 6h8v4H8z M8 14h1 M12 14h1 M16 14h1 M8 18h1 M12 18h1 M16 18h1',activity:'M12 3v9h9 M21 12a9 9 0 1 1-9-9',archive:'M3 4h18v4H3z M5 8v12h14V8 M10 12h4',more:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M17 14v6 M14 17h6',list:'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01',anatomy:'M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 9v6 M8 12h8 M9 21l3-6 3 6',wrongs:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 9l6 6 M15 9l-6 6',layers:'M12 3 3 8l9 5 9-5z M3 13l9 5 9-5 M3 17.5l9 5 9-5',trophy:'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 6h3v2a3 3 0 0 1-3 3 M7 6H4v2a3 3 0 0 0 3 3',sigma:'M18 4H6l6 8-6 8h12'};return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.book}"/></svg>`}

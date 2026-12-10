@@ -23,7 +23,7 @@
  const tools=[...(extras?.querySelectorAll('button[data-view]')||[])].map(toolFrom);
  tools.push(microscope);
  tools.sort((a,b)=>Number(b.id==='activity')-Number(a.id==='activity'));
- const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness'].includes(id)&&!nestedTools.has(id)),'lectures','lab-selector']);
+ const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness','lectures'].includes(id)&&!nestedTools.has(id)),'lab-selector']);
  const other=document.createElement('button');other.type='button';other.id='otherToolsNav';
  other.innerHTML=otherIcon+'<span>More</span>';other.setAttribute('aria-haspopup','dialog');
  const secondary=[...nav.querySelectorAll(':scope > button[data-view]')].filter(b=>!mobileRoutes.includes(b.dataset.view)&&!nestedTools.has(b.dataset.view)).map(toolFrom);
@@ -38,7 +38,7 @@
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
- const previousGo=go;go=function(v){if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
+ const previousGo=go;go=function(v){if(v==='lectures'){openTrackerTab();v='planner'}if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
  window.mountOtherTools=function(){
   const current=window.reviewViewingArchive?.()?'archive':view;
   const visible=ids.has(view)&&view!=='library'&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
@@ -76,7 +76,7 @@
    if(!active){
     const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
-    import('./microscope-lab.mjs?v=13').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
+    import('./microscope-lab.mjs?v=14').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
   }else{
    // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
@@ -90,14 +90,15 @@
    }else result=before.apply(this,args);
   }
   window.mountOtherTools();return result};
+ function openTrackerTab(){planTab='tracker';if(filters.status==='weak')filters.status='all'}
  function restore(){
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
+  if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
   const id=legacy==='studyhub'?'activity':['microscope','lab-selector'].includes(legacy)?legacy:otherRoute;
   if(!ids.has(id))return;
   if(id!=='lab-selector')selectOther(id);
-  if(id==='lectures'&&typeof filters==='object'&&filters?.status==='weak')filters.status='all';
   if(view!==id){view=id;render()}
  }
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
@@ -137,13 +138,13 @@
    ['Study',[
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
-   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')},{id:'lectures',label:'Review Tracker',icon:navGlyph('list')}]],
+   ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')}]],
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
    ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
   const included=new Set([...nestedTools,...labRoutes,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
-  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','lab-selector','countdowns','methods','booklet'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
+  groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','lab-selector','countdowns','methods','booklet','lectures'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
   if(sync){sync.hidden=!(mobileLayout.matches||window.reviewTabletNavigation?.matches);sync.removeAttribute('data-mobile-extra');grid.append(sync);}
