@@ -87,7 +87,7 @@
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
   parkedPracticeSets.delete('booklet');
   etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,
-   recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map()};
+   recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
   render();scrollTo({top:0});
  }
  function applyBookletFilters(run,settings,timing){
@@ -209,6 +209,13 @@
  const resetBeforePicker=resetPracticeSetView;
  resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets')picks.sets=fresh();if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
+ document.addEventListener('input',e=>{
+  const id=e.target.dataset?.bookletWritten;
+  if(id&&etSet?.bookletWritten&&e.target.closest('#content .concept-batch')){
+   if(e.target.value)etSet.bookletWritten.set(id,e.target.value);
+   else etSet.bookletWritten.delete(id);
+  }
+ });
  document.addEventListener('change',e=>{
   const d=e.target.dataset,mode=modeHere();if(!mode||(d.tpSubject===undefined&&d.tpLecture===undefined))return;
   const set=d.tpSubject!==undefined?picks[mode].subjects:picks[mode].lectures,id=d.tpSubject??d.tpLecture;
