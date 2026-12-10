@@ -272,7 +272,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P1-0-1",
           "drill-CVP-P1-1-1",
           "drill-CVP-P1-2-1"
@@ -667,7 +668,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P2-0-1",
           "drill-CVP-P2-1-1",
           "drill-CVP-P2-2-1"
@@ -1110,7 +1112,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P3-0-1",
           "drill-CVP-P3-1-1",
           "drill-CVP-P3-2-1",
@@ -1588,7 +1591,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P4-0-1",
           "drill-CVP-P4-1-1",
           "drill-CVP-P4-2-1"
@@ -1926,7 +1930,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P5-0-1",
           "drill-CVP-P5-1-1",
           "drill-CVP-P5-2-1"
@@ -2216,7 +2221,8 @@
           "drill-CVP-P6-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P6-0-1",
           "drill-CVP-P6-1-1",
           "drill-CVP-P6-2-1"
@@ -2230,18 +2236,7 @@
           "Source-linked application": 16,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P6-0-0",
-          "drill-CVP-P6-0-1",
-          "drill-CVP-P6-1-0",
-          "drill-CVP-P6-1-1",
-          "drill-CVP-P6-2-0",
-          "drill-CVP-P6-2-1",
-          "cvp-booklet-78f3ba93fe9c",
-          "cvp-booklet-7b50872f5fce",
-          "cvp-booklet-130e6d8558b0",
-          "cvp-booklet-4652b272d079"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -2529,7 +2524,8 @@
           "drill-CVP-P7-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P7-0-1",
           "drill-CVP-P7-1-1",
           "drill-CVP-P7-2-1"
@@ -2542,15 +2538,7 @@
           "Source-linked application": 16,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P7-0-0",
-          "drill-CVP-P7-0-1",
-          "drill-CVP-P7-1-0",
-          "drill-CVP-P7-1-1",
-          "drill-CVP-P7-2-0",
-          "drill-CVP-P7-2-1",
-          "cvp-booklet-c07d7521fc6c"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
@@ -3002,7 +2990,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A1-0-1",
           "drill-CVP-A1-1-1",
           "drill-CVP-A1-2-1"
@@ -3343,7 +3332,8 @@
           "drill-CVP-P8-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P8-0-1",
           "drill-CVP-P8-1-1",
           "drill-CVP-P8-2-1"
@@ -3356,14 +3346,7 @@
           "Source-linked application": 14,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P8-0-0",
-          "drill-CVP-P8-0-1",
-          "drill-CVP-P8-1-0",
-          "drill-CVP-P8-1-1",
-          "drill-CVP-P8-2-0",
-          "drill-CVP-P8-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
@@ -3628,7 +3611,8 @@
           "drill-CVP-P9-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P9-0-1",
           "drill-CVP-P9-1-1",
           "drill-CVP-P9-2-1"
@@ -3642,14 +3626,7 @@
           "Source-linked application": 15,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P9-0-0",
-          "drill-CVP-P9-0-1",
-          "drill-CVP-P9-1-0",
-          "drill-CVP-P9-1-1",
-          "drill-CVP-P9-2-0",
-          "drill-CVP-P9-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
@@ -3913,7 +3890,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P10-0-1",
           "drill-CVP-P10-1-1",
           "drill-CVP-P10-2-1"
@@ -3927,19 +3905,7 @@
           "Source-linked application": 12,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P10-0-0",
-          "drill-CVP-P10-0-1",
-          "drill-CVP-P10-1-0",
-          "drill-CVP-P10-1-1",
-          "drill-CVP-P10-2-0",
-          "drill-CVP-P10-2-1",
-          "cvp-booklet-bece8305be69",
-          "cvp-booklet-08157f223e9d",
-          "cvp-booklet-8de1e05ffc74",
-          "cvp-booklet-8786301f89c2",
-          "cvp-booklet-e30be79375b6"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
@@ -4212,7 +4178,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A6-0-1",
           "drill-CVP-A6-1-1",
           "drill-CVP-A6-2-1"
@@ -4226,12 +4193,7 @@
           "Source-linked application": 2,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A6-0-1",
-          "drill-CVP-A6-1-0",
-          "drill-CVP-A6-1-1",
-          "drill-CVP-A6-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -4529,7 +4491,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A7-0-1",
           "drill-CVP-A7-1-1",
           "drill-CVP-A7-2-1"
@@ -4543,14 +4506,7 @@
           "Source-linked application": 2,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A7-0-0",
-          "drill-CVP-A7-0-1",
-          "drill-CVP-A7-1-0",
-          "drill-CVP-A7-1-1",
-          "drill-CVP-A7-2-0",
-          "drill-CVP-A7-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -4861,7 +4817,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A8-0-1",
           "drill-CVP-A8-1-1",
           "drill-CVP-A8-2-1"
@@ -4876,12 +4833,7 @@
           "Transcript application · authored study aid": 3
         },
         "unassignedToInlineTopic": [
-          "drill-CVP-A8-0-0",
-          "drill-CVP-A8-0-1",
-          "drill-CVP-A8-1-0",
-          "drill-CVP-A8-1-1",
-          "drill-CVP-A8-2-0",
-          "drill-CVP-A8-2-1"
+          "drill-CVP-A8-2-0"
         ]
       },
       "availableFigures": [
@@ -5204,7 +5156,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A9-0-1",
           "drill-CVP-A9-1-1",
           "drill-CVP-A9-2-1"
@@ -5219,14 +5172,7 @@
           "Source-linked application": 1,
           "Transcript application · authored study aid": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A9-0-0",
-          "drill-CVP-A9-0-1",
-          "drill-CVP-A9-1-0",
-          "drill-CVP-A9-1-1",
-          "drill-CVP-A9-2-0",
-          "drill-CVP-A9-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -5629,7 +5575,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A10-0-1",
           "drill-CVP-A10-1-1",
           "drill-CVP-A10-2-1"
@@ -5658,14 +5605,7 @@
           "Lecture application": 15,
           "Reviewed booklet adaptation": 2
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A10-0-0",
-          "drill-CVP-A10-0-1",
-          "drill-CVP-A10-1-0",
-          "drill-CVP-A10-1-1",
-          "drill-CVP-A10-2-0",
-          "drill-CVP-A10-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -6010,7 +5950,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A2-0-1",
           "drill-CVP-A2-1-1",
           "drill-CVP-A2-2-1"
@@ -6375,7 +6316,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A3-0-1",
           "drill-CVP-A3-1-1",
           "drill-CVP-A3-2-1"
@@ -6774,7 +6716,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A4-0-1",
           "drill-CVP-A4-1-1",
           "drill-CVP-A4-2-1"
@@ -7209,7 +7152,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A5-0-1",
           "drill-CVP-A5-1-1",
           "drill-CVP-A5-2-1"
@@ -7688,7 +7632,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P11-0-1",
           "drill-CVP-P11-1-1",
           "drill-CVP-P11-2-1"
@@ -7713,17 +7658,7 @@
           "Past paper · reviewed": 1,
           "Source-linked application": 8
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P11-0-0",
-          "drill-CVP-P11-0-1",
-          "drill-CVP-P11-1-0",
-          "drill-CVP-P11-1-1",
-          "drill-CVP-P11-2-0",
-          "drill-CVP-P11-2-1",
-          "cvp-booklet-25302ab866c8",
-          "cvp-booklet-6b970d72a278",
-          "cvp-booklet-40eb84ce41a8"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -8125,7 +8060,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P12-0-1",
           "drill-CVP-P12-1-1",
           "drill-CVP-P12-2-1"
@@ -8147,11 +8083,8 @@
         },
         "unassignedToInlineTopic": [
           "drill-CVP-P12-0-0",
-          "drill-CVP-P12-0-1",
           "drill-CVP-P12-1-0",
-          "drill-CVP-P12-1-1",
           "drill-CVP-P12-2-0",
-          "drill-CVP-P12-2-1",
           "cvp-booklet-87787abcdc3c",
           "cvp-booklet-b4a2ec2221a9",
           "cvp-booklet-59ad7e1048eb",
@@ -8548,7 +8481,8 @@
           "drill-CVP-P13-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P13-0-1",
           "drill-CVP-P13-1-1",
           "drill-CVP-P13-2-1"
@@ -8575,11 +8509,8 @@
         },
         "unassignedToInlineTopic": [
           "drill-CVP-P13-0-0",
-          "drill-CVP-P13-0-1",
           "drill-CVP-P13-1-0",
-          "drill-CVP-P13-1-1",
           "drill-CVP-P13-2-0",
-          "drill-CVP-P13-2-1",
           "cvp-booklet-337e2309df46",
           "cvp-booklet-633ab6fb6695",
           "cvp-booklet-3122994b3d96",
@@ -8991,7 +8922,8 @@
           "drill-CVP-P14-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P14-0-1",
           "drill-CVP-P14-1-1",
           "drill-CVP-P14-2-1"
@@ -9017,11 +8949,8 @@
         },
         "unassignedToInlineTopic": [
           "drill-CVP-P14-0-0",
-          "drill-CVP-P14-0-1",
           "drill-CVP-P14-1-0",
-          "drill-CVP-P14-1-1",
-          "drill-CVP-P14-2-0",
-          "drill-CVP-P14-2-1"
+          "drill-CVP-P14-2-0"
         ]
       },
       "availableFigures": [
@@ -9443,7 +9372,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A11-0-1",
           "drill-CVP-A11-1-1",
           "drill-CVP-A11-2-1"
@@ -9456,14 +9386,7 @@
           "Lecture application": 16,
           "Reviewed booklet adaptation": 8
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A11-0-0",
-          "drill-CVP-A11-0-1",
-          "drill-CVP-A11-1-0",
-          "drill-CVP-A11-1-1",
-          "drill-CVP-A11-2-0",
-          "drill-CVP-A11-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -9880,7 +9803,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A12-0-1",
           "drill-CVP-A12-1-1",
           "drill-CVP-A12-2-1"
@@ -9893,14 +9817,7 @@
           "Lecture application": 21,
           "Reviewed booklet adaptation": 1
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A12-0-0",
-          "drill-CVP-A12-0-1",
-          "drill-CVP-A12-1-0",
-          "drill-CVP-A12-1-1",
-          "drill-CVP-A12-2-0",
-          "drill-CVP-A12-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -10136,7 +10053,8 @@
           "drill-CVP-P15-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P15-0-1",
           "drill-CVP-P15-1-1",
           "drill-CVP-P15-2-1"
@@ -10562,7 +10480,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A13-0-1",
           "drill-CVP-A13-1-1",
           "drill-CVP-A13-2-1"
@@ -10581,14 +10500,7 @@
           "Lecture application": 15,
           "Reviewed booklet adaptation": 6
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A13-0-0",
-          "drill-CVP-A13-0-1",
-          "drill-CVP-A13-1-0",
-          "drill-CVP-A13-1-1",
-          "drill-CVP-A13-2-0",
-          "drill-CVP-A13-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -10908,7 +10820,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A14-0-1",
           "drill-CVP-A14-1-1",
           "drill-CVP-A14-2-1"
@@ -10921,14 +10834,7 @@
           "Lecture application": 20,
           "Reviewed booklet adaptation": 2
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A14-0-0",
-          "drill-CVP-A14-0-1",
-          "drill-CVP-A14-1-0",
-          "drill-CVP-A14-1-1",
-          "drill-CVP-A14-2-0",
-          "drill-CVP-A14-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -11273,7 +11179,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A15-0-1",
           "drill-CVP-A15-1-1",
           "drill-CVP-A15-2-1"
@@ -11286,14 +11193,7 @@
           "Lecture application": 13,
           "Reviewed booklet adaptation": 4
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A15-0-0",
-          "drill-CVP-A15-0-1",
-          "drill-CVP-A15-1-0",
-          "drill-CVP-A15-1-1",
-          "drill-CVP-A15-2-0",
-          "drill-CVP-A15-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -11570,7 +11470,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P16-0-1",
           "drill-CVP-P16-1-1",
           "drill-CVP-P16-2-1"
@@ -11585,12 +11486,7 @@
           "Supplied pulmonary quiz with individual reviewed explanations": 3
         },
         "unassignedToInlineTopic": [
-          "drill-CVP-P16-0-0",
-          "drill-CVP-P16-0-1",
-          "drill-CVP-P16-1-0",
-          "drill-CVP-P16-1-1",
           "drill-CVP-P16-2-0",
-          "drill-CVP-P16-2-1",
           "cvp-booklet-7abcd5ab5c2b",
           "cvp-booklet-2324c8133229"
         ]
@@ -11870,7 +11766,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P17-0-1",
           "drill-CVP-P17-1-1",
           "drill-CVP-P17-2-1"
@@ -11885,24 +11782,7 @@
           "Source-linked application": 7,
           "Supplied pulmonary quiz with individual reviewed explanations": 3
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P17-0-0",
-          "drill-CVP-P17-0-1",
-          "drill-CVP-P17-1-0",
-          "drill-CVP-P17-1-1",
-          "drill-CVP-P17-2-0",
-          "drill-CVP-P17-2-1",
-          "cvp-booklet-90ddaa5283ea",
-          "cvp-booklet-39bd91de3e0b",
-          "cvp-booklet-c5aaadaa02f0",
-          "cvp-booklet-0a26ec566957",
-          "cvp-booklet-da86b386b4f5",
-          "cvp-booklet-c196a54ec67d",
-          "cvp-booklet-9167ec722663",
-          "cvp-booklet-1f2f2727c9a2",
-          "cvp-booklet-2505dd9ece3f",
-          "cvp-booklet-c3b60356bd50"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -12221,7 +12101,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A16-0-1",
           "drill-CVP-A16-1-1",
           "drill-CVP-A16-2-1"
@@ -12234,14 +12115,7 @@
           "Lecture application": 10,
           "Reviewed booklet adaptation": 5
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A16-0-0",
-          "drill-CVP-A16-0-1",
-          "drill-CVP-A16-1-0",
-          "drill-CVP-A16-1-1",
-          "drill-CVP-A16-2-0",
-          "drill-CVP-A16-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -12547,7 +12421,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P18-0-1",
           "drill-CVP-P18-1-1",
           "drill-CVP-P18-2-1"
@@ -12567,23 +12442,7 @@
           "Source-linked application": 8,
           "Supplied pulmonary quiz with individual reviewed explanations": 4
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P18-0-0",
-          "drill-CVP-P18-0-1",
-          "drill-CVP-P18-1-0",
-          "drill-CVP-P18-1-1",
-          "drill-CVP-P18-2-0",
-          "drill-CVP-P18-2-1",
-          "cvp-booklet-3037ad1a2873",
-          "cvp-booklet-606defd4ca75",
-          "cvp-booklet-1d90e1bd3df6",
-          "cvp-booklet-de2c9d09cb97",
-          "cvp-booklet-47a20cc15b0c",
-          "cvp-booklet-cc3ce0a48bf9",
-          "cvp-booklet-39fc6ded870a",
-          "cvp-booklet-aaf7213aceee",
-          "cvp-booklet-6f72dc8875db"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -12842,7 +12701,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P19-0-1",
           "drill-CVP-P19-1-1",
           "drill-CVP-P19-2-1"
@@ -12856,14 +12716,7 @@
           "Supplied pulmonary quiz with individual reviewed explanations": 4
         },
         "unassignedToInlineTopic": [
-          "drill-CVP-P19-0-0",
-          "drill-CVP-P19-0-1",
-          "drill-CVP-P19-1-0",
-          "drill-CVP-P19-1-1",
-          "drill-CVP-P19-2-0",
-          "drill-CVP-P19-2-1",
-          "cvp-booklet-518796b1ebf1",
-          "cvp-booklet-5005d0ec0d61"
+          "drill-CVP-P19-2-0"
         ]
       },
       "availableFigures": [
@@ -13441,7 +13294,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A17-0-1",
           "drill-CVP-A17-1-1",
           "drill-CVP-A17-2-1"
@@ -13475,14 +13329,7 @@
           "Lecture application": 25,
           "Reviewed booklet adaptation": 6
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-A17-0-0",
-          "drill-CVP-A17-0-1",
-          "drill-CVP-A17-1-0",
-          "drill-CVP-A17-1-1",
-          "drill-CVP-A17-2-0",
-          "drill-CVP-A17-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -13789,7 +13636,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P20-0-1",
           "drill-CVP-P20-1-1",
           "drill-CVP-P20-2-1"
@@ -13802,14 +13650,7 @@
           "Source-linked application": 3,
           "Supplied pulmonary quiz with individual reviewed explanations": 2
         },
-        "unassignedToInlineTopic": [
-          "drill-CVP-P20-0-0",
-          "drill-CVP-P20-0-1",
-          "drill-CVP-P20-1-0",
-          "drill-CVP-P20-1-1",
-          "drill-CVP-P20-2-0",
-          "drill-CVP-P20-2-1"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -14078,7 +13919,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P21-0-1",
           "drill-CVP-P21-1-1",
           "drill-CVP-P21-2-1"
@@ -14092,12 +13934,7 @@
           "Supplied pulmonary quiz with individual reviewed explanations": 2
         },
         "unassignedToInlineTopic": [
-          "drill-CVP-P21-0-0",
-          "drill-CVP-P21-0-1",
-          "drill-CVP-P21-1-0",
-          "drill-CVP-P21-1-1",
-          "drill-CVP-P21-2-0",
-          "drill-CVP-P21-2-1"
+          "drill-CVP-P21-2-0"
         ]
       },
       "availableFigures": [
@@ -14408,7 +14245,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A18-0-1",
           "drill-CVP-A18-1-1",
           "drill-CVP-A18-2-1"
@@ -14760,7 +14598,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P22-0-1",
           "drill-CVP-P22-1-1",
           "drill-CVP-P22-2-1"
@@ -15036,7 +14875,8 @@
           "drill-CVP-P23-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P23-0-1",
           "drill-CVP-P23-1-1",
           "drill-CVP-P23-2-1"
@@ -15325,7 +15165,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A19-0-1",
           "drill-CVP-A19-1-1",
           "drill-CVP-A19-2-1"
@@ -15688,7 +15529,8 @@
           "drill-CVP-P24-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P24-0-1",
           "drill-CVP-P24-1-1",
           "drill-CVP-P24-2-1"
@@ -16029,7 +15871,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P25-0-1",
           "drill-CVP-P25-1-1",
           "drill-CVP-P25-2-1"
@@ -16326,7 +16169,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A20-0-1",
           "drill-CVP-A20-1-1",
           "drill-CVP-A20-2-1"
@@ -16570,7 +16414,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P26-0-1",
           "drill-CVP-P26-1-1",
           "drill-CVP-P26-2-1"
@@ -16763,7 +16608,8 @@
           "drill-CVP-P27-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P27-0-1",
           "drill-CVP-P27-1-1",
           "drill-CVP-P27-2-1"
@@ -17051,7 +16897,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A21-0-1",
           "drill-CVP-A21-1-1",
           "drill-CVP-A21-2-1"
@@ -17288,7 +17135,8 @@
           "drill-CVP-P28-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-P28-0-1",
           "drill-CVP-P28-1-1",
           "drill-CVP-P28-2-1"
@@ -17508,7 +17356,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A22-0-1",
           "drill-CVP-A22-1-1",
           "drill-CVP-A22-2-1"
@@ -17734,7 +17583,8 @@
           "drill-CVP-A23-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-CVP-A23-0-1",
           "drill-CVP-A23-1-1",
           "drill-CVP-A23-2-1"
@@ -18124,7 +17974,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-1-0-1",
           "drill-MOL-1-1-1",
           "drill-MOL-1-2-1",
@@ -18147,30 +17998,7 @@
           "Source-linked application": 25,
           "Topic check · authored study aid": 4
         },
-        "unassignedToInlineTopic": [
-          "drill-MOL-1-0-1",
-          "drill-MOL-1-1-0",
-          "drill-MOL-1-1-1",
-          "drill-MOL-1-2-0",
-          "drill-MOL-1-2-1",
-          "drill-MOL-1-3-1",
-          "mol-past-395dc2cf9442",
-          "mol-past-3b971965a483",
-          "slides-drill-MOL-1:slides-2026-0-1",
-          "slides-drill-MOL-1:slides-2026-1-0",
-          "slides-drill-MOL-1:slides-2026-1-1",
-          "slides-drill-MOL-1:slides-2026-2-0",
-          "slides-drill-MOL-1:slides-2026-2-1",
-          "slides-drill-MOL-1:slides-2026-3-1",
-          "slides-drill-MOL-1:slides-2026-4-1",
-          "slides-drill-MOL-1:slides-2026-5-1",
-          "reviewed-mol-exam-1-8",
-          "reviewed-mol-past-book-3",
-          "reviewed-mol-past-book-4",
-          "reviewed-mol-past-book-5",
-          "diverse-v1-MOL-1-2",
-          "diverse-v1-MOL-1-3"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -18618,7 +18446,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-2-0-1",
           "drill-MOL-2-1-1",
           "drill-MOL-2-2-1",
@@ -18665,51 +18494,7 @@
           "Topic check · authored study aid": 6
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-2-0-0",
-          "drill-MOL-2-0-1",
-          "drill-MOL-2-1-0",
-          "drill-MOL-2-1-1",
-          "drill-MOL-2-2-0",
-          "drill-MOL-2-2-1",
-          "drill-MOL-2-3-0",
-          "drill-MOL-2-3-1",
-          "mol-past-514ac2edfd23",
-          "slides-drill-MOL-2:slides-2026-0-0",
-          "slides-drill-MOL-2:slides-2026-0-1",
-          "slides-drill-MOL-2:slides-2026-1-1",
-          "slides-drill-MOL-2:slides-2026-2-1",
-          "slides-drill-MOL-2:slides-2026-3-0",
-          "slides-drill-MOL-2:slides-2026-3-1",
-          "slides-drill-MOL-2:slides-2026-4-0",
-          "slides-drill-MOL-2:slides-2026-4-1",
-          "slides-drill-MOL-2:slides-2026-5-0",
-          "slides-drill-MOL-2:slides-2026-5-1",
-          "expanded-application-2-1",
-          "expanded-application-2-2",
-          "expanded-application-2-4",
-          "expanded-application-2-5",
-          "reviewed-mol-exam-1-7",
-          "reviewed-mol-exam-2-11",
-          "reviewed-mol-exam-2-16",
-          "reviewed-mol-exam-2-17",
-          "reviewed-mol-past-book-6",
-          "reviewed-mol-past-book-8",
-          "reviewed-mol-past-book-9",
-          "reviewed-mol-past-book-11",
-          "reviewed-mol-past-book-13",
-          "reviewed-mol-past-book-14",
-          "reviewed-mol-past-book-15",
-          "reviewed-mol-past-book-140",
-          "reviewed-mol-past-book-141",
-          "reviewed-mol-past-book-156",
-          "reviewed-mol-past-book-158",
-          "diverse-v1-MOL-2-4",
-          "diverse-v1-MOL-2-5",
-          "diverse-v1-MOL-2-6",
-          "image-practice-v1-1",
-          "image-practice-v1-2",
-          "image-practice-v1-3",
-          "image-practice-v1-4"
+          "reviewed-mol-past-book-158"
         ]
       },
       "availableFigures": [
@@ -19150,7 +18935,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-3-0-1",
           "drill-MOL-3-1-1",
           "drill-MOL-3-2-1",
@@ -19181,38 +18967,7 @@
           "Topic check · authored study aid": 4
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-3-0-1",
-          "drill-MOL-3-1-0",
-          "drill-MOL-3-1-1",
-          "drill-MOL-3-2-0",
-          "drill-MOL-3-2-1",
-          "drill-MOL-3-3-0",
-          "drill-MOL-3-3-1",
-          "mol-past-baf878dbb932",
-          "mol-past-af75c8f39c15",
-          "slides-drill-MOL-3:slides-2026-0-0",
-          "slides-drill-MOL-3:slides-2026-0-1",
-          "slides-drill-MOL-3:slides-2026-1-1",
-          "slides-drill-MOL-3:slides-2026-2-1",
-          "slides-drill-MOL-3:slides-2026-3-0",
-          "slides-drill-MOL-3:slides-2026-3-1",
-          "slides-drill-MOL-3:slides-2026-4-0",
-          "slides-drill-MOL-3:slides-2026-4-1",
-          "slides-drill-MOL-3:slides-2026-5-1",
-          "mol-slides-3-application-2",
-          "mol-slides-3-application-3",
-          "expanded-application-3-7",
-          "reviewed-mol-exam-1-4",
-          "reviewed-mol-exam-1-22",
-          "reviewed-mol-exam-16-15",
-          "reviewed-mol-exam-16-28",
-          "reviewed-mol-exam-2-20",
-          "reviewed-mol-past-book-20",
-          "reviewed-mol-past-book-22",
-          "reviewed-mol-past-book-143",
-          "diverse-v1-MOL-3-8",
-          "diverse-v1-MOL-3-9",
-          "image-practice-v1-5"
+          "reviewed-mol-past-book-143"
         ]
       },
       "availableFigures": [
@@ -19655,7 +19410,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-4-0-1",
           "drill-MOL-4-1-1",
           "drill-MOL-4-2-1",
@@ -19685,41 +19441,7 @@
           "Source-linked application": 23,
           "Topic check · authored study aid": 5
         },
-        "unassignedToInlineTopic": [
-          "drill-MOL-4-0-1",
-          "drill-MOL-4-1-0",
-          "drill-MOL-4-1-1",
-          "drill-MOL-4-2-1",
-          "drill-MOL-4-3-1",
-          "mol-past-4401178357de",
-          "slides-drill-MOL-4:slides-2026-0-0",
-          "slides-drill-MOL-4:slides-2026-0-1",
-          "slides-drill-MOL-4:slides-2026-1-0",
-          "slides-drill-MOL-4:slides-2026-1-1",
-          "slides-drill-MOL-4:slides-2026-2-1",
-          "slides-drill-MOL-4:slides-2026-3-0",
-          "slides-drill-MOL-4:slides-2026-3-1",
-          "slides-drill-MOL-4:slides-2026-4-1",
-          "slides-drill-MOL-4:slides-2026-5-0",
-          "slides-drill-MOL-4:slides-2026-5-1",
-          "mol-slides-4-application-1",
-          "expanded-application-4-2",
-          "expanded-application-4-7",
-          "reviewed-mol-exam-2-30",
-          "reviewed-mol-exam-2-37",
-          "reviewed-mol-past-book-23",
-          "reviewed-mol-past-book-27",
-          "reviewed-mol-past-book-30",
-          "reviewed-mol-past-book-33",
-          "reviewed-mol-past-book-34",
-          "reviewed-mol-midterm-tata",
-          "reviewed-mol-exam-16-3",
-          "reviewed-mol-past-book-151",
-          "diverse-v1-MOL-4-10",
-          "diverse-v1-MOL-4-11",
-          "diverse-v1-MOL-4-12",
-          "image-practice-v1-6"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -20177,7 +19899,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-5-0-1",
           "drill-MOL-5-1-1",
           "drill-MOL-5-2-1",
@@ -20201,27 +19924,7 @@
           "Topic check · authored study aid": 1
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-5-0-0",
-          "drill-MOL-5-0-1",
-          "drill-MOL-5-1-1",
-          "drill-MOL-5-2-0",
-          "drill-MOL-5-2-1",
-          "drill-MOL-5-3-1",
-          "mol-past-c12fa4ca00b3",
-          "mol-past-8b4270968e96",
-          "slides-drill-MOL-5:slides-2026-0-1",
-          "slides-drill-MOL-5:slides-2026-1-1",
-          "slides-drill-MOL-5:slides-2026-2-1",
-          "slides-drill-MOL-5:slides-2026-3-1",
-          "slides-drill-MOL-5:slides-2026-4-1",
-          "slides-drill-MOL-5:slides-2026-5-1",
-          "mol-slides-5-application-2",
-          "mol-slides-5-application-3",
-          "reviewed-mol-exam-2-31",
-          "reviewed-mol-past-book-36",
-          "reviewed-mol-past-book-39",
-          "diverse-v1-MOL-5-13",
-          "diverse-v1-MOL-5-14"
+          "reviewed-mol-past-book-36"
         ]
       },
       "availableFigures": [
@@ -20640,7 +20343,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-6-0-1",
           "drill-MOL-6-1-1",
           "drill-MOL-6-2-1",
@@ -20670,33 +20374,7 @@
           "Source-linked application": 14,
           "Topic check · authored study aid": 1
         },
-        "unassignedToInlineTopic": [
-          "drill-MOL-6-0-0",
-          "drill-MOL-6-0-1",
-          "drill-MOL-6-1-1",
-          "drill-MOL-6-2-1",
-          "drill-MOL-6-3-1",
-          "mol-past-e1353e0b08ae",
-          "mol-past-c9d1a684074f",
-          "slides-drill-MOL-6:slides-2026-0-1",
-          "slides-drill-MOL-6:slides-2026-1-0",
-          "slides-drill-MOL-6:slides-2026-1-1",
-          "slides-drill-MOL-6:slides-2026-2-1",
-          "slides-drill-MOL-6:slides-2026-3-0",
-          "slides-drill-MOL-6:slides-2026-3-1",
-          "slides-drill-MOL-6:slides-2026-4-1",
-          "slides-drill-MOL-6:slides-2026-5-1",
-          "mol-slides-6-application-3",
-          "reviewed-mol-exam-1-13",
-          "reviewed-mol-exam-16-24",
-          "reviewed-mol-exam-16-29",
-          "reviewed-mol-past-book-46",
-          "reviewed-mol-past-book-48",
-          "reviewed-mol-past-book-116",
-          "reviewed-mol-past-book-144",
-          "diverse-v1-MOL-6-18",
-          "image-practice-v1-7"
-        ]
+        "unassignedToInlineTopic": []
       },
       "availableFigures": [
         {
@@ -21139,7 +20817,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-7-0-1",
           "drill-MOL-7-1-1",
           "drill-MOL-7-2-1",
@@ -21170,39 +20849,8 @@
           "Topic check · authored study aid": 3
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-7-0-0",
-          "drill-MOL-7-0-1",
-          "drill-MOL-7-1-0",
-          "drill-MOL-7-1-1",
-          "drill-MOL-7-2-1",
-          "drill-MOL-7-3-1",
-          "mol-past-93c9f9cfa6a7",
-          "slides-drill-MOL-7:slides-2026-0-1",
-          "slides-drill-MOL-7:slides-2026-1-0",
-          "slides-drill-MOL-7:slides-2026-1-1",
-          "slides-drill-MOL-7:slides-2026-2-0",
-          "slides-drill-MOL-7:slides-2026-2-1",
-          "slides-drill-MOL-7:slides-2026-3-0",
-          "slides-drill-MOL-7:slides-2026-3-1",
-          "slides-drill-MOL-7:slides-2026-4-0",
-          "slides-drill-MOL-7:slides-2026-4-1",
-          "slides-drill-MOL-7:slides-2026-5-1",
-          "mol-slides-7-application-2",
-          "expanded-application-7-2",
-          "expanded-application-7-7",
-          "reviewed-mol-exam-1-40",
-          "reviewed-mol-past-book-37",
-          "reviewed-mol-past-book-52",
           "reviewed-mol-past-book-55",
-          "reviewed-mol-past-book-58",
-          "reviewed-mol-past-book-145",
-          "reviewed-mol-past-book-146",
-          "reviewed-mol-past-book-147",
-          "reviewed-mol-past-book-149",
-          "reviewed-mol-past-book-157",
-          "diverse-v1-MOL-7-19",
-          "diverse-v1-MOL-7-21",
-          "image-practice-v1-8"
+          "reviewed-mol-past-book-157"
         ]
       },
       "availableFigures": [
@@ -21623,7 +21271,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-8-0-1",
           "drill-MOL-8-1-1",
           "drill-MOL-8-2-1",
@@ -21658,38 +21307,8 @@
           "Topic check · authored study aid": 3
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-8-0-0",
-          "drill-MOL-8-0-1",
-          "drill-MOL-8-1-1",
-          "drill-MOL-8-2-0",
-          "drill-MOL-8-2-1",
-          "slides-drill-MOL-8:slides-2026-0-1",
-          "slides-drill-MOL-8:slides-2026-1-1",
-          "slides-drill-MOL-8:slides-2026-2-1",
-          "slides-drill-MOL-8:slides-2026-3-1",
-          "slides-drill-MOL-8:slides-2026-4-0",
-          "slides-drill-MOL-8:slides-2026-4-1",
-          "slides-drill-MOL-8:slides-2026-5-0",
-          "slides-drill-MOL-8:slides-2026-5-1",
-          "expanded-application-8-1",
-          "expanded-application-8-5",
-          "expanded-application-8-6",
-          "reviewed-mol-exam-1-3",
-          "reviewed-mol-exam-16-2",
-          "reviewed-mol-exam-16-13",
-          "reviewed-mol-exam-16-22",
-          "reviewed-mol-exam-2-2",
-          "reviewed-mol-exam-2-22",
           "reviewed-mol-exam-2-25",
-          "reviewed-mol-past-book-63",
-          "reviewed-mol-past-book-66",
-          "reviewed-mol-past-book-67",
-          "reviewed-mol-past-book-71",
-          "reviewed-mol-past-book-82",
-          "reviewed-mol-exam-1-52",
-          "diverse-v1-MOL-8-23",
-          "image-practice-v1-9",
-          "image-practice-v1-10"
+          "reviewed-mol-past-book-66"
         ]
       },
       "availableFigures": [],
@@ -22069,7 +21688,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-9-0-1",
           "drill-MOL-9-1-1",
           "drill-MOL-9-2-1",
@@ -22104,31 +21724,8 @@
           "Topic check · authored study aid": 5
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-9-0-0",
-          "drill-MOL-9-0-1",
-          "drill-MOL-9-1-0",
-          "drill-MOL-9-1-1",
-          "drill-MOL-9-2-0",
-          "drill-MOL-9-2-1",
-          "mol-past-6b1dad03b3cb",
-          "slides-drill-MOL-9:slides-2026-0-1",
-          "slides-drill-MOL-9:slides-2026-1-1",
-          "slides-drill-MOL-9:slides-2026-2-1",
-          "slides-drill-MOL-9:slides-2026-3-1",
-          "slides-drill-MOL-9:slides-2026-4-1",
-          "slides-drill-MOL-9:slides-2026-5-1",
-          "mol-slides-9-application-2",
-          "expanded-application-9-7",
-          "reviewed-mol-exam-16-11",
-          "reviewed-mol-exam-16-17",
           "reviewed-mol-past-book-79",
-          "reviewed-mol-past-book-80",
-          "reviewed-mol-past-book-81",
-          "reviewed-mol-past-book-84",
-          "diverse-v1-MOL-9-25",
-          "diverse-v1-MOL-9-26",
-          "image-practice-v1-11",
-          "image-practice-v1-12"
+          "reviewed-mol-past-book-80"
         ]
       },
       "availableFigures": [
@@ -22576,7 +22173,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-10-0-1",
           "drill-MOL-10-1-1",
           "drill-MOL-10-2-1"
@@ -22592,22 +22190,9 @@
           "Topic check · authored study aid": 3
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-10-0-1",
-          "drill-MOL-10-1-0",
-          "drill-MOL-10-1-1",
-          "drill-MOL-10-2-0",
-          "drill-MOL-10-2-1",
-          "mol-past-bbcdbdc85d78",
           "reviewed-mol-exam-1-5",
-          "reviewed-mol-exam-1-9",
-          "reviewed-mol-exam-1-37",
-          "reviewed-mol-past-book-89",
           "reviewed-mol-past-book-114",
-          "reviewed-mol-past-book-115",
-          "reviewed-mol-exam-16-20",
-          "diverse-v1-MOL-10-28",
-          "diverse-v1-MOL-10-29",
-          "diverse-v1-MOL-10-30"
+          "reviewed-mol-past-book-115"
         ]
       },
       "availableFigures": [
@@ -23070,7 +22655,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-11-0-1",
           "drill-MOL-11-1-1",
           "drill-MOL-11-2-1"
@@ -23085,26 +22671,13 @@
           "Source-linked application": 31
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-11-0-0",
-          "drill-MOL-11-0-1",
-          "drill-MOL-11-1-0",
-          "drill-MOL-11-1-1",
           "drill-MOL-11-2-0",
-          "drill-MOL-11-2-1",
-          "mol-past-da8e89d31d2d",
-          "mol-past-7664ce82cfeb",
-          "expanded-application-11-5",
           "reviewed-mol-exam-1-32",
-          "reviewed-mol-exam-1-34",
           "reviewed-mol-exam-16-7",
-          "reviewed-mol-exam-2-12",
-          "reviewed-mol-exam-2-15",
           "reviewed-mol-exam-2-42",
           "reviewed-mol-past-book-90",
           "reviewed-mol-past-book-96",
           "reviewed-mol-past-book-120",
-          "diverse-v1-MOL-11-31",
-          "diverse-v1-MOL-11-32",
           "diverse-v1-MOL-11-33"
         ]
       },
@@ -23582,7 +23155,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-12-0-1",
           "drill-MOL-12-1-1",
           "drill-MOL-12-2-1"
@@ -23598,23 +23172,7 @@
           "Topic check · authored study aid": 5
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-12-0-0",
-          "drill-MOL-12-0-1",
-          "drill-MOL-12-1-0",
-          "drill-MOL-12-1-1",
-          "drill-MOL-12-2-1",
-          "mol-past-e0e46b32ed26",
-          "reviewed-mol-exam-2-38",
-          "reviewed-mol-past-book-104",
-          "reviewed-mol-past-book-105",
-          "reviewed-mol-past-book-107",
-          "reviewed-mol-past-book-108",
-          "reviewed-mol-past-book-109",
-          "reviewed-mol-past-book-111",
-          "reviewed-mol-past-book-113",
-          "reviewed-mol-past-book-119",
-          "diverse-v1-MOL-12-34",
-          "diverse-v1-MOL-12-36"
+          "reviewed-mol-past-book-113"
         ]
       },
       "availableFigures": [
@@ -24184,7 +23742,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-13-0-1",
           "drill-MOL-13-1-1",
           "drill-MOL-13-2-1",
@@ -24208,25 +23767,7 @@
           "Topic check · authored study aid": 3
         },
         "unassignedToInlineTopic": [
-          "drill-MOL-13-0-0",
-          "drill-MOL-13-0-1",
-          "drill-MOL-13-1-0",
-          "drill-MOL-13-1-1",
-          "drill-MOL-13-2-0",
-          "drill-MOL-13-2-1",
-          "mol-past-373da825c5de",
-          "reviewed-mol-exam-1-2",
-          "reviewed-mol-past-book-121",
-          "reviewed-mol-past-book-122",
-          "reviewed-mol-past-book-126",
-          "reviewed-mol-past-book-127",
-          "reviewed-mol-past-book-135",
           "reviewed-mol-past-book-138",
-          "reviewed-mol-past-book-139",
-          "reviewed-mol-midterm-fate-glycan",
-          "diverse-v1-MOL-13-37",
-          "diverse-v1-MOL-13-38",
-          "diverse-v1-MOL-13-39",
           "image-practice-v1-13"
         ]
       },
@@ -24704,7 +24245,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-14-0-1",
           "drill-MOL-14-1-1",
           "drill-MOL-14-2-1",
@@ -25118,7 +24660,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-15-0-1",
           "drill-MOL-15-1-1",
           "drill-MOL-15-2-1"
@@ -25521,7 +25064,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-16-0-1",
           "drill-MOL-16-1-1",
           "drill-MOL-16-2-1"
@@ -25917,7 +25461,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-17-0-1",
           "drill-MOL-17-1-1",
           "drill-MOL-17-2-1"
@@ -26289,7 +25834,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-18-0-1",
           "drill-MOL-18-1-1",
           "drill-MOL-18-2-1"
@@ -26783,7 +26329,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-19-0-1",
           "drill-MOL-19-1-1",
           "drill-MOL-19-2-1"
@@ -27097,7 +26644,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-20-0-1",
           "drill-MOL-20-1-1",
           "drill-MOL-20-2-1"
@@ -27313,7 +26861,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-21-0-1",
           "drill-MOL-21-1-1",
           "drill-MOL-21-2-1"
@@ -27529,7 +27078,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-22-0-1",
           "drill-MOL-22-1-1",
           "drill-MOL-22-2-1"
@@ -27746,7 +27296,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-23-0-1",
           "drill-MOL-23-1-1",
           "drill-MOL-23-2-1"
@@ -27933,7 +27484,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-24-0-1",
           "drill-MOL-24-1-1",
           "drill-MOL-24-2-1"
@@ -28148,7 +27700,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-25-0-1",
           "drill-MOL-25-1-1",
           "drill-MOL-25-2-1"
@@ -28334,7 +27887,8 @@
         "missingExplanations": [],
         "missingCitations": [],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-26-0-1",
           "drill-MOL-26-1-1",
           "drill-MOL-26-2-1"
@@ -28564,7 +28118,8 @@
           "drill-MOL-27-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-27-0-1",
           "drill-MOL-27-1-1",
           "drill-MOL-27-2-1"
@@ -28811,7 +28366,8 @@
           "drill-MOL-28-2-0"
         ],
         "invalidCitations": [],
-        "duplicateCandidates": [
+        "duplicateCandidates": [],
+        "declaredVariants": [
           "drill-MOL-28-0-1",
           "drill-MOL-28-1-1",
           "drill-MOL-28-2-1"
