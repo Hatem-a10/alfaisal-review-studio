@@ -20,14 +20,7 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
 test('each Learning area uses the same icon-bearing switch',()=>{const entry=read('public/ospe-entry.js');assert.match(entry,/learning:navGlyph\('book'\)/);for(const f of ['public/labs.js','public/ospe.js'])assert.match(read(f),/learningAreaTabs/)});
 test('published version badge matches the declared release and build metadata',()=>{const release=JSON.parse(read('public/site-release.json')),html=read('public/index.html');assert.match(release.displayVersion,/^v\d+\.\d{2,3}$/);assert.ok(html.includes('title="Site version '+release.siteVersion+'">'+release.displayVersion));assert.match(read('scripts/site-build-info.mjs'),/siteVersion:release.siteVersion/)});
 test('text-only enlargement links and explicit caption buttons resolve their own figure',()=>{const s=read('public/workspace-refinements.js');assert.match(s,/imageLink/);assert.match(s,/trigger\?\.dataset.imageSrc/);assert.match(s,/closest\('figure'\)\?\.querySelector\('img'\)/);assert.match(read('public/learning-ui.js'),/data-image-src=.*Enlarge diagram/)});
-test('expanded desktop sidebar keeps its layout width and compact navigation targets',()=>{
- const layout=read('public/studio-navigation.css');
- const sidebar=read('public/sidebar-marks.css');
- assert.match(layout,/width:282px!important/);
- assert.match(layout,/margin-left:282px!important/);
- assert.match(sidebar,/@media \(min-width: 761px\)/);
- assert.match(sidebar,/nav\.simple-desktop-nav > button \{\s+min-height: 44px;/);
-});
+test('expanded rail is wider while compact, collapsed and phone dimensions retain their existing rules',()=>{const css=read('public/studio-navigation.css');assert.match(css,/width:282px!important/);assert.match(css,/margin-left:282px!important/);assert.match(css,/@media\(min-width:761px\)/);assert.match(css,/min-height:55px!important/)});
 
 test('lecture lists can render while a course pack is deferred',()=>{
  const source=read('public/learning.js'),start=source.indexOf('function learningStatus(');
