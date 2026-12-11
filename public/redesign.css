@@ -474,14 +474,8 @@ html:root body:not(.xp-exam-active) #siteAdmin .site-settings-close:hover{backgr
  html:root body:not(.xp-exam-active) #siteAdmin .admin-frame>.section-head{padding-right:52px}
 }
 
-/* Sidebar: larger targets and type so the links fill the rail's width. */
+/* Sidebar: keep the icon rail compact. */
 @media (min-width:761px){
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar nav.simple-desktop-nav{gap:8px}
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar nav.simple-desktop-nav>button{min-height:clamp(56px,7.8vh,68px);padding:13px 16px;gap:15px;font-size:1.1rem;font-weight:600;border-radius:var(--rs-r-item,12px)}
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar nav.simple-desktop-nav>button .nav-icon{width:26px;height:26px;flex:none}
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar nav.simple-desktop-nav>button[data-view=countdowns] .nav-icon{width:22px;height:22px;margin-inline:2px}
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar .brand{gap:14px}
- html[data-ui=modern] body:not(.xp-exam-active) #mainSidebar #syncWidget>summary{min-height:64px}
  /* Semi-closed rail: icons only, centred, and the sync card shrinks to a square with its dot. */
  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=compact] #mainSidebar nav.simple-desktop-nav>button{justify-content:center;padding:12px 0}
  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=compact] #mainSidebar .sidebar-foot{display:flex!important;justify-content:center;margin-top:auto}
