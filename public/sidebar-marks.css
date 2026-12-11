@@ -9,3 +9,112 @@
 html[data-theme=amoled] #mainSidebar .profile-name .profile-home{color:color-mix(in srgb,var(--accent,#5b4bd0) 55%,#fff)}
 html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(in srgb,var(--accent,#5b4bd0) 35%,#fff)}
 @media(prefers-reduced-motion:reduce){#syncWidget .sync-gear{transition:none}}
+
+@media (min-width: 761px) {
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] > #mainSidebar {
+    padding-top: 44px !important;
+  }
+
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar {
+    --sidebar-avatar: 64px;
+
+    & .brand {
+      gap: 13px;
+    }
+
+    & .profile-brand .brandmark {
+      width: var(--sidebar-avatar);
+      height: var(--sidebar-avatar);
+      min-width: var(--sidebar-avatar);
+      flex: 0 0 var(--sidebar-avatar);
+      border-radius: 14px;
+      font-size: 26px;
+    }
+
+    & .profile-name {
+      gap: 3px;
+      font-size: 19px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    & .admin-name {
+      display: block;
+    }
+
+    & .profile-name :is(.profile-home, .admin-crown) {
+      width: 16px;
+      height: 16px;
+      margin-inline-end: 5px;
+      vertical-align: -2px;
+    }
+
+    & .admin-crown svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    & .student-number {
+      font-size: 12px;
+      color: var(--rs-muted);
+      opacity: 1;
+    }
+
+    & .profile-upload-icon {
+      left: calc(var(--sidebar-avatar) - 23px);
+      top: calc(var(--sidebar-avatar) - 22px);
+      box-shadow: 0 0 0 2px var(--rs-surface);
+    }
+
+    & .student {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      margin: 12px 0 7px;
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--rs-line);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    & .student br {
+      display: none;
+    }
+
+    & .student strong {
+      margin: 0;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+
+    & nav.simple-desktop-nav {
+      gap: 3px;
+      margin-top: 0;
+    }
+
+    & nav.simple-desktop-nav > button {
+      min-height: 44px;
+      padding: 7px 10px;
+      gap: 11px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    & nav.simple-desktop-nav .nav-icon {
+      width: 26px;
+      height: 26px;
+      flex: none;
+    }
+
+    & .sidebar-foot {
+      padding-top: 12px;
+    }
+
+    & #syncWidget > summary {
+      min-height: 50px;
+      padding-block: 8px;
+      font-size: 12px;
+    }
+  }
+}
