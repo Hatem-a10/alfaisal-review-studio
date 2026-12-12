@@ -335,6 +335,12 @@ try{
    const categories=page.getByRole('navigation',{name:'Other library categories'});
    const lectureDocuments=page.locator('.document-library > .document-discipline');
    await lectureDocuments.first().waitFor();
+   assert.equal(await categories.count(),0,'Students see the main lecture documents only');
+   assert.equal(await page.locator('.material-alternates,.coverage-panel').count(),0);
+   const libraryRole=await page.evaluate(()=>{
+    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    window.dispatchEvent(new Event('review-admin-role'));return previous;
+   });
    await categories.locator('button').first().click();
    await page.locator('.library-category-page').waitFor();
    assert.equal(await categories.count(),0);
@@ -342,6 +348,8 @@ try{
    await page.locator('.library-category-page').getByRole('button',{name:'← Library',exact:true}).click();
    await categories.waitFor();
    await lectureDocuments.first().waitFor();
+   await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},libraryRole);
+   await categories.waitFor({state:'hidden'});
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
    await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};render()});

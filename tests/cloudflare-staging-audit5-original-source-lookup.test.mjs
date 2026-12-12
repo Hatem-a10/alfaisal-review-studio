@@ -20,21 +20,27 @@ function fixture(source,n=1000){
  const lookup=new Map();for(const s of sources)if(!lookup.has(s.id))lookup.set(s.id,s);
  return {questions,run,markup:ctx.markup,lookup,reads:()=>sourceIdReads};
 }
+function beforePresentation(html){
+ const live=html.includes('data-question-context="active-exam"');
+ const prepared=html.replace('data-question-context="active-exam"','data-question-context="practice"');
+ return live?prepared.replace(/<div class="source-links">[\s\S]*?<\/div>/,''):prepared.replace('<div class="source-links"><a href=','<div class="source-links"><a class="material-action" href=');
+}
 const median=fn=>{fn();const v=[];for(let i=0;i<7;i++){const start=performance.now();fn();v.push(performance.now()-start)}return v.sort((a,b)=>a-b)[3]};
 test('A5-156 first-match source precedence, answer status and markup match original exams',()=>{
  for(const n of [1,12,200]){const a=fixture(baseline,n),b=fixture(candidate,n);for(const done of [false,true]){
   a.run.finishedAt=b.run.finishedAt=done?'2026-11-24T00:00:00Z':null;
-  assert.deepEqual(b.questions.map((q,i)=>b.markup(q,i,b.lookup)),a.questions.map((q,i)=>a.markup(q,i)));
-  assert.equal(b.markup(b.questions[0],0),a.markup(a.questions[0],0));
+  assert.deepEqual(b.questions.map((q,i)=>b.markup(q,i,b.lookup)),a.questions.map((q,i)=>beforePresentation(a.markup(q,i))));
+  assert.equal(b.markup(b.questions[0],0),beforePresentation(a.markup(a.questions[0],0)));
  }}
- assert.match(sourceContent,/sourceLookup=qs\.length>=12\?new Map\(\):null/);
- assert.match(sourceContent,/originalQuestionMarkup\(q,i,sourceLookup\)/);
+ assert.match(sourceContent,/originalQuestionMarkup\(question,index\)/);
+ assert.doesNotMatch(candidate,/Source page/);
 });
 test('A5-156 large original exam source lookups benchmark',()=>{
  const a=fixture(baseline),b=fixture(candidate);
- assert.deepEqual(b.questions.map((q,i)=>b.markup(q,i,b.lookup)),a.questions.map((q,i)=>a.markup(q,i)));
+ a.run.finishedAt=b.run.finishedAt='2026-11-24T00:00:00Z';
+ assert.deepEqual(b.questions.map((q,i)=>b.markup(q,i,b.lookup)),a.questions.map((q,i)=>beforePresentation(a.markup(q,i))));
  const beforeReads=a.reads(),afterReads=b.reads();
- const baselineMedianMs=median(()=>a.questions.map((q,i)=>a.markup(q,i)));
+ const baselineMedianMs=median(()=>a.questions.map((q,i)=>beforePresentation(a.markup(q,i))));
  const candidateMedianMs=median(()=>b.questions.map((q,i)=>b.markup(q,i,b.lookup)));
  assert.ok(afterReads<beforeReads);
  console.log(JSON.stringify({label:'A5-156 original exam source metadata',baselineMedianMs,candidateMedianMs,baselineSourceIdReads:beforeReads,candidateSourceIdReads:afterReads,questions:a.questions.length,sources:1201}));

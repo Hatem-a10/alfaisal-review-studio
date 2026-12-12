@@ -64,7 +64,11 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
 .ui-mobile-nav.simple-mobile-nav > button[hidden] { display: none !important; }
 
 #mainSidebar nav.simple-desktop-nav {
+  display: flex !important;
   flex: 1 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
 }
 
 #mainSidebar nav.simple-desktop-nav > #sidebarLibrary {
@@ -72,6 +76,18 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
 }
 
 @media (min-width: 761px) {
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar nav.simple-desktop-nav {
+    gap: 4px;
+    margin-top: 0;
+  }
+
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar nav.simple-desktop-nav > button {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 46px !important;
+    padding-block: 8px !important;
+  }
+
   html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar .student {
     font-size: 12px;
   }
