@@ -114,7 +114,7 @@
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
-  if(planRoute(legacy)&&!canOpenMore()){if(planRoute(view))render();else if(hash==='other/planner')history.replaceState(null,'','#dashboard');return}
+  if(planRoute(legacy)&&!canOpenMore()){view='dashboard';history.replaceState(null,'','#dashboard');render();return}
   if(otherRoute==='library')return go('library');
   if(otherRoute&&!canOpenMore()&&!labRoutes.has(otherRoute)&&otherRoute!=='lab-selector')return;
   if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
