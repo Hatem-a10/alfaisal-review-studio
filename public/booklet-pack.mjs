@@ -4,7 +4,7 @@
 import {activeBookletPaths,bookletLoader,validateActiveBooklet,validateBookletSlice} from './active-booklet-core.mjs';
 import {reviewedOverlayPaths,applyReviewedOverlay,fetchReviewedOverlay} from './booklet-reviewed-overlay.mjs';
 
-export const activeBookletMeta={MOL:{version:3,pages:261,mcqs:874},REN:{version:3,pages:294,mcqs:699}};
+export const activeBookletMeta={MOL:{version:3,pages:261,mcqs:874},REN:{version:3,pages:294,mcqs:703}};
 // Reviewed answers are layered over the validated pack; the source pack itself is never changed.
 export function reviewedBookletLoader(course,{loadPack=bookletLoader(activeBookletPaths[course],activeBookletMeta[course]),loadOverlay=()=>fetchReviewedOverlay(reviewedOverlayPaths[course])}={}){
  return async()=>{
