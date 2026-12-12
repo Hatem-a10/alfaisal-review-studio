@@ -979,8 +979,6 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-card-icon
  html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding:18px!important;min-height:0;row-gap:8px}
  html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .home-overline{margin-bottom:8px}
  html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .home-spotlight-content button{margin-top:10px}
- html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .ss-home.ss-hero-side .ss-heat{--cell:8px}
- html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side .ss-home.ss-hero-side{margin-top:0!important}
  html:root body:not(.xp-exam-active).qf-on #content .practice-library .segmented{margin:0;width:100%;display:flex}
  html:root body:not(.xp-exam-active).qf-on #content .practice-library .segmented button{flex:1;padding:8px 4px;font-size:14px}
 }
@@ -1139,24 +1137,27 @@ html:root body:not(.xp-exam-active) #content {
 @container study-home (max-width:659px){
  html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{grid-template-columns:minmax(0,1fr)}
 }
-@container homespot (max-width:490px){
- /* The open-schedule action and activity plot share a baseline on a phone. */
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .home-spotlight-content{flex-basis:100%}
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .home-spotlight-content button{margin-top:24px;padding-inline:10px}
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .ss-hero-side{
-  margin-top:-76px!important;max-width:calc(100% - 136px);pointer-events:auto
+/* Let text wrap above the action and activity plot. A large font can push
+   the plot to the next line without overlapping the button or date. */
+html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side{gap:0 12px}
+@container homespot (max-width:520px){
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side {
+  & .home-spotlight-content{display:contents}
+  & .home-spotlight-content>:not(button){flex:1 0 100%;overflow-wrap:anywhere;min-width:0}
+  & .home-spotlight-content h2{margin:0}
+  & .home-spotlight-content p{margin:0 0 5px}
+  & .home-spotlight-content button{margin:8px 0 0;padding-inline:10px;align-self:center}
+  & .ss-home.ss-hero-side{flex:none;margin:5px 0 0 auto!important}
+  & .ss-home.ss-hero-side .ss-heat{--cell:8px}
+  & .ss-hero-side .ss-month:nth-last-child(n+4 of :has([data-ss-day])){display:none}
+  & .ss-hero-side .ss-month em{font-size:11px;color:white}
  }
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-heat{--cell:6px}
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:nth-last-child(n+3){display:none}
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month em{font-size:10px}
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-heat-legend:has(.ss-streak){margin-top:4px}
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight:has(.ss-streak) button{margin-top:46px}
 }
-@container homespot (max-width:249px){
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:not(:last-child):not(:has([aria-current=date])){display:none}
+@container homespot (max-width:345px){
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:nth-last-child(n+3 of :has([data-ss-day])){display:none}
 }
-@container homespot (max-width:199px){
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .ss-hero-side{margin-top:0!important;max-width:100%}
+@container homespot (max-width:274px){
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:not(:has([aria-current=date])){display:none}
 }
 @media(max-width:760px){
  html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight{padding:15px!important}

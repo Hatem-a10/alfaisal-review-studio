@@ -396,3 +396,64 @@ body.lab3d-full-on{overflow:hidden}
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy{font-size:.9rem;padding:.55rem}
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:.55rem}
 }
+
+#atlasExplorer :is(#atlasActivity,#atlasReading,#atlasShelf){scrollbar-width:thin;scrollbar-color:var(--g-muted) transparent}
+/* Atlas study tools share the existing panel so they never shrink the model. */
+#atlasExplorer #atlasStudy{display:flex;gap:3px;padding:3px;background:rgb(0 0 0/.23);border-radius:10px;margin-bottom:10px}
+#atlasExplorer :is(#atlasStudy,.atlas-scroll,.atlas-camera) button,#atlasExplorer #atlasQuick{
+ color:var(--g-ink2);font-size:13px;font-weight:600;background:none;box-shadow:none;border:0;border-radius:8px;margin:0;min-height:36px;padding:6px 8px}
+#atlasExplorer #atlasStudy button{flex:1}
+#atlasExplorer #atlasStudy button[aria-pressed=true],#atlasExplorer #atlasShelf button[aria-current]{
+ color:var(--g-ink);background:rgb(169 156 255/.2);opacity:1}
+#atlasExplorer #atlasQuick{flex:none;border:1px solid var(--g-line);margin-top:9px;color:var(--g-ink);background:rgb(169 156 255/.14);min-height:40px}
+#atlasExplorer .atlas-scroll{overflow:auto;min-height:0;overscroll-behavior:contain}
+#atlasExplorer #atlasShelf button{width:100%;display:flex;align-items:center;gap:10px;line-height:1.35;text-align:left;min-height:58px}
+#atlasExplorer #atlasShelf img{object-fit:contain;border:none;flex:none}
+#atlasExplorer #atlasReading label{display:grid;gap:4px;font-size:12px;color:var(--g-ink2)}
+#atlasExplorer #atlasReading select{min-width:0;width:100%;font-size:13px;min-height:40px;white-space:nowrap;text-overflow:ellipsis}
+#atlasExplorer #atlasReading details{padding:12px 0;border:0;border-bottom:1px solid var(--g-line);border-radius:0;background:none;color:var(--g-ink);font-size:14px;line-height:1.45}
+#atlasExplorer #atlasReading summary{cursor:pointer;color:inherit;font-weight:700}
+#atlasExplorer #atlasReading p{font-size:14px!important;line-height:1.62;color:var(--g-ink2);margin:10px 0 0;overflow-wrap:anywhere}
+#atlasExplorer .atlas-camera{position:absolute;z-index:2;right:12px;top:50%;transform:translateY(-50%);display:grid;padding:3px;border:1px solid var(--g-line);background:var(--g-bg);border-radius:12px}
+#atlasExplorer .atlas-camera button{font-size:22px;line-height:1;width:38px;height:38px;color:var(--g-ink)}
+#atlasExplorer :is(.atlas-camera,#atlasStudy,#atlasShelf) button:enabled:hover,#atlasExplorer #atlasQuick:enabled:hover{background:rgb(255 255 255/.13);color:var(--g-ink)}
+#atlasExplorer #atlasActivity .atlas-choices{margin:8px 0}
+#atlasExplorer #atlasActivity .atlas-choices button{display:flex;width:100%;align-items:center;gap:9px;min-height:42px;text-align:left;padding:8px 10px;line-height:1.4;opacity:1}
+#atlasExplorer .atlas-choices b{color:var(--g-hi)}
+#atlasExplorer #atlasActivity button[data-result=correct]{border-color:#65dbb1;background:rgb(61 195 152/.17)}
+#atlasExplorer #atlasActivity button[data-result=miss]{border-color:#ff9188;background:rgb(229 95 82/.16)}
+#atlasExplorer #atlasFeedback strong{display:block;margin-bottom:6px;color:var(--g-ink)}
+#atlasExplorer #atlasDescription{overflow:auto;max-height:35%}
+#atlasExplorer #atlasActivity:has(.atlas-choices){scroll-padding:12px}
+@media(max-width:1049px){
+ #atlasExplorer.lab3d:not(.lab3d-full) .atlas-scroll{max-height:50dvh}
+ #atlasExplorer.lab3d:not(.lab3d-full) #atlasDescription{max-height:none}
+ #atlasExplorer .atlas-camera button{width:42px;height:42px}
+ #atlasExplorer.lab3d:not(.lab3d-full) .atlas-part-list button{min-height:40px}
+}
+/* In narrow full screen the controls need a second row and the model keeps its own space. */
+@container lab (max-width:900px){
+ #atlasExplorer .lab3d-head{overflow-x:auto;pointer-events:auto;scrollbar-width:thin;gap:6px;scrollbar-color:var(--g-muted) transparent}
+ #atlasExplorer .lab3d-head>*{flex-shrink:0}
+ #atlasExplorer .lab3d-title{display:none}
+ #atlasExplorer .lab3d-progress{min-width:max-content}
+ #atlasExplorer .lab3d-tools{order:-1}
+ #atlasExplorer .lab3d-tools #atlasFull{order:-1}
+ #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-title{display:grid;flex-shrink:1}
+ #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-tools{order:0;flex-wrap:wrap}
+ #atlasExplorer.lab3d:not(.lab3d-full) #atlasFull{order:0}
+}
+@container lab (max-width:710px){
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-viewport{bottom:42%}
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-stage{right:0}
+ #atlasExplorer.lab3d-full[data-side=open] .heart-controls{right:12px;max-width:calc(100% - 24px)}
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-parts{width:auto;left:10px;right:10px;top:58%;bottom:6px;overflow:auto}
+ #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight{display:none}
+ #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight-side:not([hidden]){display:block!important}
+ #atlasExplorer.lab3d-full #atlasQuizNotes{display:none}
+}
+@media(max-width:1049px){
+ #atlasExplorer.lab3d:not(.lab3d-full):has(.atlas-choices) .atlas-viewport{height:clamp(300px,47dvh,540px)}
+ #atlasExplorer.lab3d #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #atlasExplorer.lab3d #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
+}
