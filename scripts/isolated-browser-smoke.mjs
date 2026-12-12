@@ -516,7 +516,7 @@ try{
    await model.locator('#atlasParts button').first().waitFor({state:'attached'});
    await model.locator('[data-study="Reading"]').click();
    await model.locator('#atlasReading details').first().waitFor();
-   assert.match(await model.locator('#atlasChapter').innerText(),/A3/);
+   assert.match(await model.locator('#atlasChapter option:checked').textContent(),/A3/);
    await model.locator('[data-study="Explore"]').click();
    await page.waitForFunction(()=>!document.querySelector('#atlasQuick').disabled||document.querySelector('#atlasStatus button'),null,{timeout:30000});
    if(await model.locator('#atlasQuick').isEnabled()){
