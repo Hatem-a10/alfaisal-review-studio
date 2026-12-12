@@ -3,6 +3,14 @@
 let reviewFilter='all',wrongFilter='all',wrongCourse='all',repairRun=null,visualDraft=null,visualChecked=false,visualOpen=false;
 function storeOptions(){return StudyVault.read('options',{})}
 function saveOptions(v){StudyVault.set('options',v)}
+function restorePracticeDraft(set){
+ if(!Array.isArray(set?.questions)||!set.questions.length||!set.questions.every(ExamEngine.usable))return null;
+ if(set.bookletPool){
+  set.bookletDrafts=new Map(Array.isArray(set.bookletDrafts)?set.bookletDrafts:[]);
+  set.bookletWritten=new Map(Array.isArray(set.bookletWritten)?set.bookletWritten:[]);
+ }
+ return set;
+}
 function hydrateStudyStores(){
  const w=StudyVault.read('wrongBank');if(w&&Array.isArray(w.entries)&&Array.isArray(w.exams))wrongBank={...w,entries:w.entries.filter(x=>ExamEngine.usable(x?.question)&&(x.choice===null||Number.isInteger(x.choice))),exams:w.exams.filter(x=>typeof x==='string'),clearedAt:w.clearedAt};
  const h=StudyVault.read('history',[]);etHistory=Array.isArray(h)?h.filter(e=>e&&typeof e.id==='string'&&Number.isSafeInteger(e.total)&&e.total>=0&&Number.isSafeInteger(e.correct)&&e.correct>=0&&e.correct<=e.total).slice(-100):[];
@@ -96,14 +104,6 @@ document.addEventListener('click',e=>{
 const setBeforeRepair=etSetMarkup;etSetMarkup=function(){let html=setBeforeRepair();if(etSet?.repair){const g=etSet.finished?ExamEngine.grade(etSet):null;html=`<div class="repair-banner"><b>Targeted retest · ${esc(repairRun?.title||'Weak topic')}</b><p>${g?(g.correct*100>=g.total*85?'85% target reached. Continue with your next weak topic.':'Review the explanations, revisit the teaching, then retry to reach 85%.'):'Answer without looking back at the teaching.'}</p>${repairRun?`<button data-repair="${esc(repairRun.questionId)}">Revisit teaching</button>`:''}${g?'<button id="nextRepair">Next weak topic →</button>':''}</div>`+html}return html};
 const learningBeforeRepair=learning;learning=function(){let html=learningBeforeRepair();if(repairRun?.lessonId===lessonId)html=html.replace('<div class="learning-main">',`<div class="learning-main"><section class="panel repair-banner"><b>Repair: ${esc(repairRun.title)}</b><p>Read the relevant topic, then take a short retest. Retest scores remain separate from Learn completion.</p><button class="primary" id="repairRetest">Ready for my retest →</button><button id="endRepair">End focused repair</button></section>`);return html};
 const saveEtBefore=etSaveExam;etSaveExam=function(){return saveEtBefore()};
-function restorePracticeDraft(set){
- if(!Array.isArray(set?.questions)||!set.questions.length||!set.questions.every(ExamEngine.usable))return null;
- if(set.bookletPool){
-  set.bookletDrafts=new Map(Array.isArray(set.bookletDrafts)?set.bookletDrafts:[]);
-  set.bookletWritten=new Map(Array.isArray(set.bookletWritten)?set.bookletWritten:[]);
- }
- return set;
-}
 function practiceDraftSnapshot(set){
  return set?.bookletPool?{...set,bookletDrafts:[...set.bookletDrafts],bookletWritten:[...set.bookletWritten]}:set;
 }
