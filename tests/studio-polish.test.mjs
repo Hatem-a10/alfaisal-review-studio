@@ -10,7 +10,7 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/other.hidden=more.hidden=!canOpenMore\(\)/);
  assert.match(source,/\['owner','admin'\]\.includes\(window.reviewAdminRole\)/);
  assert.match(source,/\{id:'activity',label:'Statistics'/);
- assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,other,library\)/);
+ assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,library,other\)/);
  assert.doesNotMatch(source,/\{id:'lab-selector',label:'Labs'/);
  assert.match(source,/const labRoutes=new Set\(\['anatomy','microscope'\]\)/);
  assert.match(source,/view==='booklet'\?'practice'/);

@@ -7,6 +7,8 @@
  const otherIcon=navGlyph('more');
  const canOpenMore=()=>!window.reviewStudentView&&(['owner','admin'].includes(window.reviewAdminRole)||
   window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true);
+ window.reviewCanOpenStudyPlan=canOpenMore;
+ const planRoute=v=>v==='planner'||v==='lectures';
  const mobileRoutes=['dashboard','learning','practice','calendar'];
  // The old Booklet tab now lives inside the practice hub (owner, 2026-12-09); the rail keeps the Practice name and icon.
  const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar']];
@@ -39,11 +41,12 @@
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  });
- nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,other,library);
+ nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,library,other);
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
  const previousGo=go;go=function(v){
+  if(planRoute(v)&&!canOpenMore())return previousGo('dashboard');
   if(v==='lectures'){openTrackerTab();v='planner'}
   if(v==='studyhub')v='activity';
   if(v==='other'){if(!canOpenMore()||!selected)return;v=selected}
@@ -86,6 +89,7 @@
   markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));
  };
  const before=render;render=function(...args){let result;
+  if(planRoute(view)&&!canOpenMore()){view='dashboard';history.replaceState(null,'','#dashboard')}
   const active=document.querySelector('#microscopeWorkspace');
   if(view==='microscope'){
    if(!active){
@@ -110,6 +114,7 @@
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
+  if(planRoute(legacy)&&!canOpenMore()){if(planRoute(view))render();else if(hash==='other/planner')history.replaceState(null,'','#dashboard');return}
   if(otherRoute==='library')return go('library');
   if(otherRoute&&!canOpenMore()&&!labRoutes.has(otherRoute)&&otherRoute!=='lab-selector')return;
   if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
@@ -182,6 +187,6 @@
   if(other.hidden&&menu.open)menu.close();
   window.mountOtherTools();
  }
- window.addEventListener('review-admin-role',()=>{updateMore();if(canOpenMore())restore()});
+ window.addEventListener('review-admin-role',()=>{updateMore();if(canOpenMore())restore();if(planRoute(view)||view==='calendar'||view==='dashboard')render()});
  updateMore();
 })();
