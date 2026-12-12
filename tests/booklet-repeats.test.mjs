@@ -115,3 +115,22 @@ test('standalone Renal groups choice-only variants and gives changed keys or con
  assert.equal(selectBooklet(standalone.questions,resumed).question.id,distinct.id);
  assert.equal(bookletGroupEntry(standalone.questions[0],progress.booklet),undefined);
 });
+
+test('reviewed Renal written repeats retain one card, both source IDs and prior self-check progress',()=>{
+ const main={id:'ren-booklet-b19-ospe-p264-2',type:'ospe',page:264,question:'Name X and Y.',
+  figures:[{image:'/clear.jpg'}],lectureIds:['REN-A7'],sourceExplanation:'Two junctions.'};
+ const duplicate={...main,id:'ren-booklet-ospe-p284-1',page:284,question:'Identify the marked junctions.',
+  figures:[{image:'/older-crop.jpg'}],lectureIds:['REN-A16']};
+ const distinct={...main,id:'separate-station',figures:[{image:'/another.jpg'}]};
+ const pack={questions:[duplicate,distinct,main]};
+ const {questions,counts}=groupBookletRepeats(pack,'REN');
+ assert.deepEqual(questions.map(q=>q.id),[main.id,distinct.id]);
+ assert.deepEqual(questions[0].lectureIds,['REN-A7','REN-A16']);
+ assert.deepEqual(questions[0].sourceLocations.map(location=>location.page),[264,284]);
+ assert.equal(counts.ospe,2);
+ const saved={completed:true,correct:true,answer:'My written answer'};
+ assert.deepEqual(bookletGroupEntry(questions[0],{[duplicate.id]:saved}),saved);
+ assert.equal(resolveBookletNavigation(questions,{bookletViewId:duplicate.id}).bookletViewId,main.id);
+ assert.equal(groupBookletRepeats(pack,'MOL').counts.ospe,3);
+ assert.equal(pack.questions.length,3);
+});

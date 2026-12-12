@@ -1,5 +1,6 @@
 import {duplicateGroups} from './phase2-question-quality.mjs';
 import {renalBookletVariants} from './renal-booklet-variants.mjs';
+import {renalWrittenRepeatFamilies} from './renal-booklet-written-repeats.mjs';
 
 const tidy=value=>typeof value==='string'?value.normalize('NFKC').replace(/\s+/g,' ').trim():'';
 const choice=value=>tidy(value).toLowerCase();
@@ -38,6 +39,25 @@ function occurrences(questions){
  return [...pages.values()];
 }
 
+// Keep saved progress and source locations addressable through the original IDs.
+export function groupRenalBookletWrittenRepeats(questions){
+ const byId=new Map(questions.map(q=>[q.id,q])),replacements=new Map();
+ for(const family of renalWrittenRepeatFamilies){
+  const members=family.map(id=>byId.get(id)).filter(q=>q&&['saq','ospe'].includes(q.type)&&!q.curriculumExcluded);
+  if(members.length<2||members.some(q=>q.type!==members[0].type))continue;
+  const [first,...copies]=members;
+  const group={
+   ...first,
+   bookletCopies:[...(first.bookletCopies||[]),...copies],
+   lectureIds:[...new Set(members.flatMap(q=>q.lectureIds||[]))],
+   sourceLocations:occurrences(members),
+  };
+  const position=questions.find(q=>members.includes(q)).id;
+  for(const q of members)replacements.set(q.id,q.id===position?group:null);
+ }
+ return questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+}
+
 // Booklet presentation only. The source pack remains intact for mocks, lecture sets and context.
 export function groupBookletRepeats(pack,course,{lesson=false}={}){
  const cache=course==='REN'?(lesson?renalLessonPacks:renalPacks):groupedPacks;
@@ -64,7 +84,7 @@ export function groupBookletRepeats(pack,course,{lesson=false}={}){
   }
  }
  const unique=pack.questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
- const questions=course==='REN'?groupBookletVariants(unique,renalBookletVariants,{requireSameAnswerAndContext:!lesson}):unique;
+ const questions=course==='REN'?groupBookletVariants(groupRenalBookletWrittenRepeats(unique),renalBookletVariants,{requireSameAnswerAndContext:!lesson}):unique;
  const counts={mcq:0,saq:0,ospe:0};
  for(const q of questions)counts[questionType(q)]++;
  const grouped={...pack,questions,counts};
