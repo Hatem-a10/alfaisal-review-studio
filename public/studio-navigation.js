@@ -5,11 +5,12 @@
  const railIcon=path=>'<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
  const homeIcon=railIcon('<path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 21v-6a2 2 0 0 1 4 0v6"/>');
  const otherIcon=navGlyph('more');
+ const canOpenMore=()=>!window.reviewStudentView&&(['owner','admin'].includes(window.reviewAdminRole)||
+  window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true);
  const mobileRoutes=['dashboard','learning','practice','calendar'];
  // The old Booklet tab now lives inside the practice hub (owner, 2026-12-09); the rail keeps the Practice name and icon.
  const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar']];
- const nestedTools=new Set(['archive','countdowns','studyhub','labs','ospe']);
- const mobileLayout=matchMedia('(max-width:760px)');
+ const nestedTools=new Set(['archive','countdowns','studyhub','labs','ospe','library']);
  const profile=sidebar.querySelector('.brand');
  const routeButton=(root,id)=>root.querySelector('button[data-view="'+id+'"]');
  const toolFrom=b=>({id:b.dataset.view,label:b.textContent.trim(),icon:b.querySelector('svg')?.outerHTML||navGlyph('extras')});
@@ -26,6 +27,10 @@
  const ids=new Set([...tools.map(t=>t.id).filter(id=>!['methods','weakness','lectures'].includes(id)&&!nestedTools.has(id)),'lab-selector']);
  const other=document.createElement('button');other.type='button';other.id='otherToolsNav';
  other.innerHTML=otherIcon+'<span>More</span>';other.setAttribute('aria-haspopup','dialog');
+ other.hidden=true;other.setAttribute('aria-label','More');other.title='More';
+ const library=routeButton(nav,'library');
+ library.id='sidebarLibrary';library.type='button';library.innerHTML=navGlyph('library')+'<span>Library</span>';
+ library.setAttribute('aria-label','Library');library.title='Library';
  const secondary=[...nav.querySelectorAll(':scope > button[data-view]')].filter(b=>!mobileRoutes.includes(b.dataset.view)&&!nestedTools.has(b.dataset.view)).map(toolFrom);
  const desktop=desktopRoutes.map(([id,label,icon])=>{
   const button=routeButton(nav,id)||document.createElement('button');
@@ -34,14 +39,24 @@
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  });
- nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,other);
+ nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,other,library);
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
- const previousGo=go;go=function(v){if(v==='lectures'){openTrackerTab();v='planner'}if(v==='studyhub')v='activity';if(v==='other'){if(!selected)return;v=selected}if(ids.has(v)){const result=previousGo(v);if(view===v&&v!=='lab-selector'){selectOther(v);history.replaceState(null,'','#other/'+v)}return result}return previousGo(v)};
+ const previousGo=go;go=function(v){
+  if(v==='lectures'){openTrackerTab();v='planner'}
+  if(v==='studyhub')v='activity';
+  if(v==='other'){if(!canOpenMore()||!selected)return;v=selected}
+  const result=previousGo(v);
+  if(view===v&&ids.has(v)&&v!=='lab-selector'&&canOpenMore()&&!labRoutes.has(v)){
+   selectOther(v);history.replaceState(null,'','#other/'+v);
+  }
+  return result;
+ };
  window.mountOtherTools=function(){
   const current=window.reviewViewingArchive?.()?'archive':view;
-  const visible=ids.has(view)&&view!=='library'&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
+  const staff=canOpenMore();
+  const visible=(staff||labRoutes.has(view))&&ids.has(view)&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
   const content=document.querySelector('#content');if(!content)return;
   let tabs=content.querySelector('#otherToolsTabs');
   if(!visible&&tabs){tabs.remove();tabs=null}
@@ -64,11 +79,11 @@
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
    }
   }
-  const desktopCurrent=current==='archive'?other:(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(!mobileRoutes.includes(primaryView)?other:null);
+  const desktopCurrent=current==='archive'?library:(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
   const mobileTarget=labRoutes.has(view)?'lab-selector':primaryView;
-  const mobileCurrent=current==='archive'?null:routeButton(mobileNav||document,mobileTarget);
+  const mobileCurrent=routeButton(mobileNav||document,current==='archive'?'library':mobileTarget);
   markCurrent(nav,desktopCurrent);
-  markCurrent(mobileNav,mobileCurrent||document.getElementById('mobileMoreTools'));
+  markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));
  };
  const before=render;render=function(...args){let result;
   const active=document.querySelector('#microscopeWorkspace');
@@ -95,10 +110,12 @@
   const hash=location.hash.slice(1);
   const otherRoute=hash.startsWith('other/')?hash.slice(6):hash==='other'?selected:null;
   const legacy=otherRoute||hash;
+  if(otherRoute==='library')return go('library');
+  if(otherRoute&&!canOpenMore()&&!labRoutes.has(otherRoute)&&otherRoute!=='lab-selector')return;
   if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
   const id=legacy==='studyhub'?'activity':['microscope','lab-selector'].includes(legacy)?legacy:otherRoute;
   if(!ids.has(id))return;
-  if(id!=='lab-selector')selectOther(id);
+  if(id!=='lab-selector'&&!labRoutes.has(id))selectOther(id);
   if(view!==id){view=id;render()}
  }
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
@@ -124,9 +141,15 @@
  const sync=mobile.querySelector('#mobileSyncSettings');
  const more=document.createElement('button');
  more.type='button';more.id='mobileMoreTools';more.setAttribute('aria-haspopup','dialog');
- more.innerHTML=otherIcon+'<span>More</span>';
+ more.innerHTML=otherIcon+'<span>More</span>';more.hidden=true;
  mobile.classList.add('simple-mobile-nav');const mobileLabs=labs.cloneNode(true);mobileLabs.id='mobileLabSelectorNav';
- mobile.replaceChildren(...shortcuts,mobileLabs,more);
+ const mobileLibrary=library.cloneNode(true);mobileLibrary.id='mobileLibrary';
+ mobile.replaceChildren(...shortcuts,mobileLabs,mobileLibrary,more);
+ if(sync){
+  sync.classList.add('sidebar-touch-settings');sync.removeAttribute('data-mobile-extra');
+  sync.setAttribute('aria-label','Settings');sync.title='Settings';sync.hidden=false;
+  document.getElementById('hubTopControls')?.before(sync);
+ }
  const menu=document.createElement('dialog');
  menu.id='mobileToolsMenu';menu.setAttribute('aria-labelledby','mobileToolsTitle');
  menu.innerHTML='<div class="section-head"><h2 id="mobileToolsTitle">More tools</h2><button type="button" aria-label="Close more tools">✕</button></div><div class="mobile-tools-grid"></div>';
@@ -140,23 +163,25 @@
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')}]],
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
-   ['Resources',[{id:'library',label:'Library',icon:navGlyph('library')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
   const included=new Set([...nestedTools,...labRoutes,...groups.flatMap(([,entries])=>entries.map(tool=>tool.id))]);
   groups[0][1].push(...[...secondary,...tools].filter(tool=>!['sources','ospe','labs','lab-selector','countdowns','methods','booklet','lectures'].includes(tool.id)&&!included.has(tool.id)&&included.add(tool.id)));
   grid.className='more-tool-groups';
   grid.innerHTML=groups.map(([group,links])=>'<section><h3>'+group+'</h3><div class="mobile-tools-grid">'+links.map(tool=>'<button type="button" data-view="'+tool.id+'">'+tool.icon+'<span>'+esc(tool.label)+'</span></button>').join('')+'</div></section>').join('');
-  if(sync){sync.hidden=!(mobileLayout.matches||window.reviewTabletNavigation?.matches);sync.removeAttribute('data-mobile-extra');grid.append(sync);}
  }
  function openMore(){
-  if(document.getElementById('xpExam'))return;
+  if(!canOpenMore()||document.getElementById('xpExam'))return;
   populate();if(!menu.open)menu.showModal();
  }
  other.onclick=more.onclick=openMore;
- mobileLayout.addEventListener('change',()=>{if(menu.open)populate();});
- window.reviewTabletNavigation?.addEventListener('change',()=>{if(menu.open)populate();});
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-more]'))openMore();});
  grid.addEventListener('click',e=>{if(e.target.closest('button'))menu.close();},true);
- window.mountOtherTools();
+ function updateMore(){
+  other.hidden=more.hidden=!canOpenMore();
+  if(other.hidden&&menu.open)menu.close();
+  window.mountOtherTools();
+ }
+ window.addEventListener('review-admin-role',()=>{updateMore();if(canOpenMore())restore()});
+ updateMore();
 })();

@@ -773,7 +773,7 @@ html:root body.tablet-navigation .mobile-dock-shell{
 }
 html:root body.tablet-navigation .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav{
  position:static!important;inset:auto;border:0;box-shadow:none;background:transparent;padding:0!important;
- width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr));
+ width:100%!important;grid-template-columns:repeat(var(--studio-dock-columns,5),minmax(0,1fr));
 }
 html:root body.tablet-navigation .ui-mobile-nav button{
  display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;

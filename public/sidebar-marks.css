@@ -25,7 +25,7 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
 
     & .profile-name {
       gap: 3px;
-      font-size: 19px;
+      font-size: 20px;
       line-height: 1.2;
       overflow-wrap: anywhere;
     }
@@ -58,4 +58,50 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
       box-shadow: 0 0 0 2px var(--rs-surface);
     }
   }
+}
+
+#mainSidebar nav.simple-desktop-nav > button[hidden],
+.ui-mobile-nav.simple-mobile-nav > button[hidden] { display: none !important; }
+
+#mainSidebar nav.simple-desktop-nav {
+  flex: 1 0 auto;
+}
+
+#mainSidebar nav.simple-desktop-nav > #sidebarLibrary {
+  margin-top: auto;
+}
+
+@media (min-width: 761px) {
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar .student {
+    font-size: 12px;
+  }
+
+  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar .student strong {
+    font-size: 13px;
+  }
+}
+
+:root .sidebar-touch-settings {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :root body:not(.xp-exam-active) .sidebar-touch-settings { display: grid; }
+}
+
+:root body.tablet-navigation:not(.xp-exam-active) .sidebar-touch-settings { display: grid; }
+
+:root body:not(.xp-exam-active) .sidebar-touch-settings {
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--rs-r-ctl);
+}
+
+.sidebar-touch-settings > span { display: none; }
+
+.ui-mobile-nav.simple-mobile-nav:has(#mobileMoreTools:not([hidden])) {
+  --studio-dock-columns: 6;
 }

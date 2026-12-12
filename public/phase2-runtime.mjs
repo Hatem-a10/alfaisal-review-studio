@@ -38,16 +38,18 @@ function activityView(){const options=storeOptions(),date=today(),{days,question
 function describe(row){if(row.metric)return row.date+' · '+Number(row.value.toFixed(1))+' '+(row.metric==='questions'?'unique recorded questions':row.metric==='minutes'?'recorded minutes':'completed reviews')+' · '+(row.activity?.reviews||0)+' reviews';return row.date+' · '+(row.required===null?'Historical schedule unknown':row.required===0?'Rest day':row.completed+' / '+row.required+' required tasks · '+(Math.floor(row.percent*10)/10)+'%')+' · '+(row.activity?(row.activity.reviews||0)+' recorded reviews, '+(row.activity.practice||0)+' practice records, '+(row.activity.minutes||0).toFixed(0)+' minutes':'No recorded activity')}
 function detail(row){return '<p>'+esc(describe(row))+'</p>'+(row.tasks.length?'<ul>'+row.tasks.map(t=>'<li>'+esc(t.title)+' · '+(dayCompletion(row.date,{required:[t]}).completed===1?'Completed':'Incomplete')+'</li>').join('')+'</ul>':'')}
 let enteringPracticeDestination=false;
-function openPracticeDestination(tab){
+function openPracticeDestination(tab,course){
  enteringPracticeDestination=true;
  etPracticeTab=tab;window.reviewResetPracticePage?.();
  try{
+  if(course&&window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewCourseConfig?.(course))return window.reviewOpenCourse(course,'practice');
   if(tab==='start'&&window.reviewOpenPracticeWorkspace?.())return;
   return go('practice');
  }finally{enteringPracticeDestination=false;}
 }
 window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
 window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
+window.reviewOpenPracticeSet=openPracticeDestination;
 const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
 const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();
  if(view==='practice'&&etPracticeTab==='mock')etUseAvailableMockScope();
@@ -70,7 +72,7 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   if(!practiceFailed&&!practicePending){
    const query=practiceRetries?'&retry='+practiceRetries:'';
    practiceInsights??=import('./study-insights.js?v=1499'+query).catch(error=>{practiceInsights=null;throw error});
-   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=10'+query))
+   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=11'+query))
     .then(module=>{module.install();practiceReady=true;})
     .catch(error=>{practiceFailed=true;console.error(error);})
     .finally(()=>{practicePending=null;if(view==='practice'||view==='booklet')render()});

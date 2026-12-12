@@ -73,8 +73,12 @@ try{
    const more=page.locator('#mobileToolsMenu');
    await page.locator('.home-spotlight').waitFor({state:'visible'});
    await page.locator('[data-ln-where="home"]').waitFor({state:'visible'});
-   await openMore();
-   await more.getByRole('button',{name:'Statistics',exact:true}).click();
+   await page.locator('#mobileMoreTools[hidden], #otherToolsNav[hidden]').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('#mobileMoreTools:visible, #otherToolsNav:visible').count(),0);
+   await page.mouse.move(2,300);
+   await page.locator('#sidebarLibrary:visible, #mobileLibrary:visible').click();
+   await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
+   await page.evaluate(()=>go('activity'));
    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor({state:'visible'});
    if(viewport.width>760){
     // Folded sidebar: the page fills the freed space; a hand-opened sidebar stays open until closed by hand.
@@ -220,6 +224,10 @@ try{
    assert.ok(await viewer.locator('.qf-seg').count()<=21);
    await viewer.getByRole('button',{name:'Next question',exact:true}).click();
    await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+   await page.evaluate(()=>go('dashboard'));
+   await page.locator('#studyNextResume [data-resume-id=booklet]').click();
+   await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+   assert.equal(await jump.inputValue(),'186');
    if(engine===webkit){
     const dock=page.locator('.mobile-dock-shell');
     for(const [layout,width,height] of [['portrait',820,1180],['iPad landscape',1366,1024],['phone landscape',844,390],['short phone landscape',667,375],['Split View',507,768]]){
@@ -229,7 +237,7 @@ try{
      await page.waitForFunction(expected=>document.body.classList.contains('tablet-navigation')===expected,tablet);
      assert.equal(await page.locator('#mainSidebar').isVisible(),false,layout);
      const controls=await dock.locator('.ui-mobile-nav > button:visible').allTextContents();
-     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','Labs','More'],layout);
+     assert.deepEqual(controls.map(text=>text.trim()),['Home','Practice','Schedule','Labs','Library'],layout);
      await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
      const clearsDock=()=>page.waitForFunction(()=>{
       const set=document.querySelector('#content .concept-batch').getBoundingClientRect();
@@ -248,7 +256,7 @@ try{
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),layout+' must fit the viewport width');
      if(height<550){
       const rows=await dock.locator('.ui-mobile-nav > button:visible').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().top));
-      assert.ok(rows.every((top,index)=>index===0||top-rows[index-1]>=44),layout+' must stack four full-size controls');
+      assert.ok(rows.every((top,index)=>index===0||top-rows[index-1]>=44),layout+' must stack five full-size controls');
       const [toolbar,rail]=await Promise.all([viewer.locator('.qf-top').boundingBox(),dock.boundingBox()]);
       assert.ok(toolbar.x+toolbar.width<=rail.x,layout+' must reserve space for the side rail');
       assert.ok(toolbar.y+toolbar.height<height,layout+' Booklet controls must stay in view');
@@ -287,10 +295,16 @@ try{
    await page.getByText('Older synthetic mock',{exact:false}).waitFor({state:'visible'});
    await page.evaluate(history=>{etHistory=history},previousHistory);
    assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
+   const previousRole=await page.evaluate(()=>{
+    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    window.dispatchEvent(new Event('review-admin-role'));return previous;
+   });
    await openMore();
+   assert.equal(await more.getByRole('button',{name:'Library',exact:true}).count(),0);
    assert.equal(await more.getByRole('button',{name:'Countdowns',exact:true}).count(),0);
    assert.equal(await more.getByRole('button',{name:'Labs',exact:true}).count(),0);
    await more.getByRole('button',{name:'Close more tools'}).click();
+   await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},previousRole);
    await page.evaluate(()=>go('calendar'));
    await page.locator('#content [data-view="countdowns"]').first().click();
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
