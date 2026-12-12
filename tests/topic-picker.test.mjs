@@ -38,18 +38,48 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  assert.equal(ctx.etConceptPanel(),'set');assert.match(ctx.etSet.title,/1 lecture/);
 });
 
-test('the Renal professor shortcut starts only its group in the shared practice player',()=>{
+test('the Renal professor category defaults on and mixes selected professors with lectures',()=>{
  const olena={...q('olena',['REN-A1']),facultyGroup:'olena-vlad'};
- const {ctx,click}=harness([...bank,olena]);
- const html=ctx.etConceptPanel();
- assert.match(html,/<details class="tp-professors"><summary/);
- assert.ok(html.indexOf('Doctor’s Collected Questions')>html.indexOf('data-tp-subject="Physiology"'));
- assert.match(html,/data-tp-professor="olena-vlad"/);
- assert.doesNotMatch(html,/data-tp-professor="aniko"/);
- click({tpProfessor:'olena-vlad'});
- assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id),[olena.id]);
- assert.match(ctx.etSet.title,/Dr\. Olena & Dr\. Vlad/);
- assert.equal(ctx.etConceptPanel(),'set');
+ const aniko={...q('aniko',['REN-A1']),facultyGroup:'aniko'};
+ const {ctx,click,tick}=harness([...bank,olena,aniko]);
+ const subjects=ctx.etConceptPanel();
+ assert.match(subjects,/data-tp-subject="Doctor’s Collected Questions" checked/);
+ assert.ok(subjects.indexOf('Doctor’s Collected Questions')>subjects.indexOf('data-tp-subject="Physiology"'));
+ assert.doesNotMatch(subjects,/data-tp-lecture="professor:/);
+ tick('tpSubject','Physiology',false);
+ click({tpNext:''});
+ const lectures=ctx.etConceptPanel();
+ assert.match(lectures,/Choose lectures and professors/);
+ assert.match(lectures,/data-tp-lecture="professor:olena-vlad" checked/);
+ assert.match(lectures,/data-tp-lecture="professor:aniko" checked/);
+ assert.match(lectures,/Start 4 questions/);
+ click({tpAll:'clear'});
+ assert.match(ctx.etConceptPanel(),/data-tp-start disabled/);
+ click({tpAll:'all'});
+ tick('tpLecture','professor:aniko',false);
+ tick('tpLecture','REN-A2',false);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['a1','olena']);
+ assert.deepEqual(Array.from(ctx.etSet.lectures),['REN-A1']);
+});
+
+test('professor-only sets work and unselecting the category keeps faculty out of lecture mixes',()=>{
+ const olena={...q('olena',['REN-A1']),facultyGroup:'olena-vlad'};
+ const first=harness([...bank,olena]);
+ first.ctx.etConceptPanel();
+ first.tick('tpSubject','Anatomy',false);
+ first.tick('tpSubject','Physiology',false);
+ first.click({tpNext:''});
+ first.click({tpStart:''});
+ assert.deepEqual(Array.from(first.ctx.etSet.questions,row=>row.id),['olena']);
+
+ const second=harness([...bank,olena]);
+ second.ctx.etConceptPanel();
+ second.tick('tpSubject','Doctor’s Collected Questions',false);
+ second.click({tpNext:''});
+ assert.doesNotMatch(second.ctx.etConceptPanel(),/data-tp-lecture="professor:olena-vlad"/);
+ second.click({tpStart:''});
+ assert.deepEqual(Array.from(second.ctx.etSet.questions,row=>row.id).sort(),['a1','a2','p1']);
 });
 
 test('Extra Questions moves TBL items into subject picks while retaining the attempt lecture ID',()=>{
