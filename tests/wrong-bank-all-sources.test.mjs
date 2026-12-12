@@ -106,3 +106,12 @@ test('undo restores an older miss and its review credit without deleting a later
  assert.equal(ctx.active()[0].misses,2);
  assert.equal(ctx.active()[0].review,undefined);
 });
+
+test('undo retains a legacy wrong answer whose history predates the miss counter',()=>{
+ const ctx=setup(),batch={questions:[q],answers:{0:1}};
+ ctx.writeWrongBank({entries:[{question:q,choice:1,missedAt:at(1),examId:'legacy-attempt'}],exams:[]});
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ assert.equal(ctx.active()[0].examId,'legacy-attempt');
+ assert.equal(ctx.active()[0].misses,1);
+});

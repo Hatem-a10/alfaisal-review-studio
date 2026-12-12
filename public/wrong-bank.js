@@ -33,7 +33,8 @@ function recordWrongResults(questions,answers,{at=new Date().toISOString(),id=cr
    const sameOrNewer=!previous||!previous.missedAt||Date.parse(at)>=Date.parse(previous.missedAt);
    const miss=sameOrNewer?{...previous,question,choice,examId:id,missedAt:at}:previous;
    if(sameOrNewer)delete miss.review;
-   entries.set(q.id,{...miss,misses:(previous?.misses||0)+1,mistakes:[...mistakes,[id,at,question.options[choice]]]});
+   const misses=previous?.misses??(previous?1:0);
+   entries.set(q.id,{...miss,misses:misses+1,mistakes:[...mistakes,[id,at,question.options[choice]]]});
   }
   changed=true;
  });
