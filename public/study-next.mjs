@@ -1,3 +1,4 @@
+import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {escapeHTML as esc} from './html-escape.mjs';
 /* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
 import {activeBookletPaths} from './active-booklet-core.mjs';
@@ -35,7 +36,7 @@ window.reviewNoteBookletPosition=(course,q,index)=>{
 };
 function activeAttempt(){
  if(etExam&&!etExam.finishedAt&&!etExam.cancelled)return {kind:'mock',id:etExam.id,course:etExam.questions?.[0]?.lectureIds?.[0]?.split('-')[0],title:'Timed mock',position:etExam.xp?.current,total:etExam.questions?.length,answered:Object.keys(etExam.answers||{}).length,at:etExam.startedAt};
- if(originalRun&&!originalRun.finishedAt){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
+ if(originalRun&&!originalRun.finishedAt&&(!isAdaptedAjrSet(originalRun.setId)||canStudyAdaptedAjr())){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
  return null;
 }
 function resumeCard(){

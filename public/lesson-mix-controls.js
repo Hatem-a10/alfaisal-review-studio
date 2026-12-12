@@ -18,8 +18,8 @@ function extraSourceStatus(course,retry=false){
   course==='REN'?loadCourseAssessments('REN'):null,
  ]).then(([sources,booklet])=>{
   if(!booklet||course==='REN'&&assessmentLoads.get(course)!=='ready')throw Error('Practice sources unavailable');
-  const imported=course==='REN'?sources.renalExtraQuestions(ORIGINAL_EXAMS):[];
-  extraSourcePools.set(course,{sources,booklet,imported});
+  const assessments=course==='REN'?ORIGINAL_EXAMS:null;
+  extraSourcePools.set(course,{sources,booklet,assessments});
   state.status='ready';
  }).catch(()=>{state.status='error'}).finally(()=>{
   if(view==='practice'&&etPracticeTab==='sets'&&etScope===course&&!etSet)render();
@@ -33,9 +33,13 @@ function mixEligible(mode){
  const data=extraSourcePools.get(course);
  if(!data)return course==='CVP'?pool:[];
  // Authored questions can be edited in place. Compare again only when the displayed bank changes.
- if(data.pool?.length===pool.length&&pool.every((q,i)=>q===data.pool[i]))return data.result;
+ const assessmentCount=data.assessments?.questions.length||0,staff=!!data.assessments&&mayStudyAdaptedAjr();
+ if(data.assessmentCount===assessmentCount&&data.staff===staff&&data.pool?.length===pool.length&&pool.every((q,i)=>q===data.pool[i]))return data.result;
  data.pool=pool;
- const eligible=ExamEngine.pool([...data.imported,...pool],'all','all')
+ data.assessmentCount=assessmentCount;
+ data.staff=staff;
+ const imported=data.assessments?data.sources.renalExtraQuestions(data.assessments):[];
+ const eligible=ExamEngine.pool([...imported,...pool],'all','all')
   .filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&(
    globalThis.reviewStudyItemVisible?.(q)!==false
    // The 19th-batch papers stay available after the timed TBL lesson has closed.

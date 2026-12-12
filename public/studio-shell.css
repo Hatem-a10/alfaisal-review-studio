@@ -810,13 +810,13 @@ html[data-ui=modern] #labSelector{
  display:grid;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(10px,2.5vw,30px);padding:4px;
 }
 html[data-ui=modern] #labSelector .lab-choice{
- --lab-color:var(--accent);--lab-glow:var(--pal-c,var(--accent));--lab-backdrop:#15394a;
+ --lab-color:var(--pal-b,var(--accent));--lab-glow:var(--lab-color);--lab-backdrop:#15394a;
  position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;
  border:1px solid var(--rs-line-strong);border-radius:14px;box-shadow:none;
  background:var(--rs-surface);color:var(--rs-ink);
  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease;
 }
-html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-backdrop:#583347}
+html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:var(--pal-c,var(--accent));--lab-backdrop:#583347}
 #labSelector .lab-choice-preview{
  position:absolute;inset:0;z-index:-2;display:block;overflow:hidden;
  background:radial-gradient(ellipse at center,var(--lab-backdrop),#14131a 85%);

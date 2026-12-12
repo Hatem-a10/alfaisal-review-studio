@@ -7,6 +7,7 @@ import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-p
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
+import {renalExtraAssessmentPath,studentRenalAssessments} from '../public/renal-assessment-access.mjs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
 import {rawCourseTranscriptPath} from '../public/phase3-cache-policy.mjs';
 import {assetFor,serveAsset,integrityAssets,dataKey} from '../lib/site-assets';
@@ -94,6 +95,8 @@ const stagingWorker = {
 
   const request=auth.request;let path;try{path=decodeURIComponent(new URL(request.url).pathname).slice(1)}catch{return new Response('Invalid path',{status:400})}
   const rawTranscript=rawCourseTranscriptPath('/'+path);
+  const renalExtras=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'')===renalExtraAssessmentPath;
+  let includeAdaptedAjr=false;
   if(rawTranscript&&!managed)return adminResponse({error:'Administrator access required.'},403);
   let observe: ((response:Response)=>void)|undefined;
   let legacyAudit: ReturnType<typeof auditWriter>|undefined;
@@ -120,6 +123,10 @@ const stagingWorker = {
       ctx.waitUntil(env.DB.prepare('UPDATE review_accounts SET last_seen_at=? WHERE id=? AND last_seen_at<?').bind(new Date().toISOString(),auth.user.id,new Date(Date.now()-3600000).toISOString()).run().catch(()=>{}));
      }
     }catch{return adminResponse({error:'Account database unavailable.'},503);}
+   }
+   if(renalExtras&&new URL(request.url).searchParams.get('adapted')==='1'&&auth.user){
+    try{includeAdaptedAjr=['owner','admin'].includes(await adminRole(env.DB,auth.user,row,owner))}
+    catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
    }
    if(rawTranscript){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
@@ -197,6 +204,15 @@ const stagingWorker = {
   if(path==='api/question-slice'&&request.method==='GET'){
    if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
    return questionSlice(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined));
+  }
+  if(renalExtras){
+   if(!request.headers.has('oai-authenticated-user-id'))return adminResponse({error:'Sign in required.'},401);
+   if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
+   const storage=courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined);
+   const served=await serveAsset(new Request(request.url),storage,renalExtraAssessmentPath,false);
+   if(!served.ok)return served;
+   const pack=await served.json() as Parameters<typeof studentRenalAssessments>[0];
+   return new Response(request.method==='HEAD'?null:JSON.stringify(includeAdaptedAjr?pack:studentRenalAssessments(pack)),{headers:{'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(path.startsWith('materials/')||assetFor(path)){if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});if(assetFor(path)){const stored=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),path,request.method==='HEAD');if(stored.status!==404)return stored;}return env.ASSETS.fetch(request);}
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);

@@ -67,3 +67,15 @@ test('additional mock summaries preserve legacy scores without duplicating visib
  assert.match(mock,/Resume timed mock/);
  assert.doesNotMatch(mock,/etHistoryMarkup\(|exportMockHistory/);
 });
+
+test('booklet revisions retain completed results without treating removed choices as a new selection',async()=>{
+ const {bookletEntry}=await import('../public/phase2-practice-core.mjs');
+ const q={id:'revised',options:['A','B','C','D'],previousOptions:['B','D'],choiceRevision:'ren19-v1',choiceHistory:{'reviewed-v2':['D','Removed']}};
+ const old={completed:true,correct:true,answer:0,choiceRevision:'reviewed-v2'};
+ assert.equal(bookletEntry(q,{revised:old}).answer,3);
+ const removed=bookletEntry(q,{revised:{...old,answer:1}});
+ assert.equal(removed.answer,undefined);
+ assert.equal(removed.completed,true);
+ assert.equal(removed.priorChoice,'Removed');
+ assert.equal(bookletEntry(q,{revised:{...old,choiceRevision:'ren19-v1'}}).answer,0);
+});
