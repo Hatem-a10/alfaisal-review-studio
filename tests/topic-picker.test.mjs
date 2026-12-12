@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {bookletLessonPlacement} from '../public/booklet-lesson-placement.mjs';
-import {withoutBookletOverlap} from '../public/extra-question-sources.mjs';
+import {RENAL_FACULTY_GROUPS,withoutBookletOverlap} from '../public/extra-question-sources.mjs';
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
 const q=(id,lectureIds)=>({id,lectureIds,question:id,options:['one','two'],answer:0,explanation:'ok',reasons:['yes','no'],kind:'Past exam'});
 const items=[{id:'REN-A1',course:'REN',code:'A1',title:'Wall',group:'Anatomy'},{id:'REN-A2',course:'REN',code:'A2',title:'Kidney',group:'Anatomy'},{id:'REN-P1',course:'REN',code:'P1',title:'Flow',group:'Physiology'}];
 const bank=[q('a1',['REN-A1']),q('a2',['REN-A2']),q('p1',['REN-P1'])];
 
-function harness(){
- const listeners={},ctx={DATA:{items},LEARNING:{questions:bank},etBank:()=>bank,etScope:'REN',etMockScope:'REN',etAccurate:false,view:'practice',
+function harness(questions=bank){
+ const listeners={},ctx={DATA:{items},LEARNING:{questions},etBank:()=>questions,etScope:'REN',etMockScope:'REN',etAccurate:false,view:'practice',
   title:x=>x.title,esc:String,render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
   etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
-  practiceFilters:{},withoutBookletOverlap,mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
+  practiceFilters:{},withoutBookletOverlap,RENAL_FACULTY_GROUPS,mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};
  ctx.window=ctx;ctx.reviewBookletLessonPlacement=bookletLessonPlacement;ctx.reviewSubjectOf=x=>x.group;ctx.reviewSubjectOrder=['Anatomy','Physiology'];
- runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;extraSourceLoads.set("REN",{status:"ready"});extraSourcePools.set("REN",{booklet:{questions:[]},sources:{withoutBookletOverlap},imported:[]});',ctx);
+ runInNewContext(read('exam-engine.js')+'\n'+read('lesson-mix-controls.js')+'\nvar etSetQuestions=()=>mixPool("sets");\n'+read('topic-picker.js')+'\n;globalThis.lessonMix=lessonMix;extraSourceLoads.set("REN",{status:"ready"});extraSourcePools.set("REN",{booklet:{questions:[]},sources:{withoutBookletOverlap,RENAL_FACULTY_GROUPS},imported:[]});',ctx);
  const tick=(attr,id,checked=true)=>listeners.change({target:{checked,dataset:{[attr]:id}}});
  const click=data=>listeners.click({target:{closest:()=>({dataset:data})}});
  return {ctx,tick,click};
@@ -36,6 +36,17 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  assert.equal(ctx.etSet.picked,true);assert.equal(ctx.reviewQuestionFlow.reveal,'end');
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['a1']);
  assert.equal(ctx.etConceptPanel(),'set');assert.match(ctx.etSet.title,/1 lecture/);
+});
+
+test('the Renal professor shortcut starts only its group in the shared practice player',()=>{
+ const olena={...q('olena',['REN-A1']),facultyGroup:'olena-vlad'};
+ const {ctx,click}=harness([...bank,olena]);
+ assert.match(ctx.etConceptPanel(),/data-tp-professor="olena-vlad"/);
+ assert.doesNotMatch(ctx.etConceptPanel(),/data-tp-professor="aniko"/);
+ click({tpProfessor:'olena-vlad'});
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id),[olena.id]);
+ assert.match(ctx.etSet.title,/Dr\. Olena & Dr\. Vlad/);
+ assert.equal(ctx.etConceptPanel(),'set');
 });
 
 test('MOL booklet leaves out OSPE and recovers when only the saved OSPE option was enabled',()=>{

@@ -238,7 +238,32 @@
   }
   const resume=typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
   foot='<div class="tp-left">'+bulk+back+'</div><div class="tp-resume">'+resume+'</div><div class="tp-right">'+foot+'</div>';
-  return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
+  return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+(mode==='sets'&&subjects&&!notice?professorPicker():'')+body+'<div class="tp-foot">'+foot+'</div></section>';
+ }
+ function professorSets(){
+  const sources=extraSourcePools.get('REN')?.sources;
+  if(etScope!=='REN'||!sources)return [];
+  const grouped=new Map();
+  for(const q of mixEligible('sets')){
+   if(!q.facultyGroup)continue;
+   if(!grouped.has(q.facultyGroup))grouped.set(q.facultyGroup,[]);
+   grouped.get(q.facultyGroup).push(q);
+  }
+  return Object.entries(sources.RENAL_FACULTY_GROUPS).flatMap(([id,name])=>
+   grouped.has(id)?[{id,name,questions:grouped.get(id)}]:[]);
+ }
+ function professorPicker(){
+  const sets=professorSets();
+  if(!sets.length)return '';
+  return '<div class="tp-professors" role="group" aria-label="Practice by professor"><h3>Practice by professor</h3><div>'
+   +sets.map(({id,name,questions})=>'<button type="button" data-tp-professor="'+esc(id)+'"><strong>'+esc(name)
+    +'</strong><small>'+plural(questions.length,'question','questions')+'</small></button>').join('')+'</div></div>';
+ }
+ function launchExtra(questions,name,lectures){
+  parkedPracticeSets.delete('sets');
+  etSet={questions:ExamEngine.shuffle(questions).map(etShuffleQuestion),answers:{},finished:false,
+   picked:true,practiceCourse:scope('sets'),title:'Extra Questions · '+name,lectures};
+  render();scrollTo({top:0});
  }
  function startQuestions(mode){
   if(mode==='sets'){sync('sets');return etSetQuestions()}
@@ -304,12 +329,14 @@
   else if(d.tpAll){p.lectures=new Set(d.tpAll==='all'?lectureIds(mode):[]);render()}
   else if(d.tpReveal){if(window.reviewQuestionFlow)window.reviewQuestionFlow.reveal=d.tpReveal;render()}
   else if(d.tpRetry!==undefined){if(mode==='booklet')window.reviewLoadLectureBooklets?.(scope(mode),true);else extraSourceStatus(scope(mode),true);render()}
+  else if(mode==='sets'&&d.tpProfessor){
+   const set=professorSets().find(set=>set.id===d.tpProfessor);
+   if(set)launchExtra(set.questions,set.name,[...new Set(set.questions.flatMap(q=>q.lectureIds))]);
+  }
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
    if(mode==='booklet'){launchBooklet(unique(bookletItems().filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
-   parkedPracticeSets.delete(mode);
-   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,practiceCourse:scope('sets'),title:'Extra Questions · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
-   render();scrollTo({top:0});
+   launchExtra(qs,plural(p.lectures.size,'lecture','lectures'),[...p.lectures]);
   }
  },true);
 })();

@@ -25,3 +25,30 @@ test('overlap checks preserve different cases and recognize the same figure stor
  const extraPicture=q('extra-figure',picture.question,{image:'/same.png',figures:[{image:'/same.png',region:'question'}]});
  assert.deepEqual(withoutBookletOverlap([extraCase,extraPicture],[bookCase,picture]).map(row=>row.id),[extraCase.id]);
 });
+
+test('faculty groups preserve the MCQ and self-check pathways and restrict AJR adaptations',()=>{
+ const mcq=q('olena','Which structure crosses the midline?',{type:'mcq'});
+ const written=q('aniko','Name the lining.',{type:'saq',options:[],reviewedAnswer:'Urothelium'});
+ const adapted=q('adapted','Which pressure favors filtration?',{type:'mcq'});
+ const exams={questions:[mcq,written,adapted],sets:[
+  {id:'olena-set',facultyGroup:'olena-vlad',ids:[mcq.id]},
+  {id:'aniko-set',facultyGroup:'aniko',ids:[written.id]},
+  {id:'ren-ajr-review-adapted',ids:[adapted.id]},
+ ]};
+ const [first,second]=renalExtraQuestions(exams);
+ assert.equal(first.facultyGroup,'olena-vlad');
+ assert.equal(first.answer,mcq.answer);
+ assert.equal(second.facultyGroup,'aniko');
+ assert.equal(second.explanation,'Urothelium');
+ assert.equal(second.selfCheck,true);
+ assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);
+ try{
+  globalThis.reviewAdminRole='admin';
+  assert.equal(renalExtraQuestions(exams).find(row=>row.id==='adapted').facultyGroup,'ajr');
+  globalThis.reviewStudentView=true;
+  assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);
+ }finally{
+  delete globalThis.reviewAdminRole;
+  delete globalThis.reviewStudentView;
+ }
+});
