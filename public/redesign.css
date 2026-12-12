@@ -1139,7 +1139,7 @@ html:root body:not(.xp-exam-active) #content {
 }
 /* Let text wrap above the action and activity plot. A large font can push
    the plot to the next line without overlapping the button or date. */
-html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side{gap:0 12px}
+html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side{gap:0 12px;align-content:flex-start}
 @container homespot (max-width:520px){
  html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side {
   & .home-spotlight-content{display:contents}
