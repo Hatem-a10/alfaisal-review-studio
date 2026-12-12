@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {createSliceService,bookletSlice} from '../lib/question-slices.mjs';
-import {validateBookletSlice} from '../public/active-booklet-core.mjs';
-import {validateInstructorSlice} from '../public/booklet-pack.mjs';
+import {activeBookletPaths,validateBookletSlice} from '../public/active-booklet-core.mjs';
+import {activeBookletMeta,validateInstructorSlice} from '../public/booklet-pack.mjs';
 import {bookletMatchesLecture,lessonBookletRows} from '../public/learning-practice-sources.mjs';
 
-const meta={version:3,pages:294};
-// A synthetic Renal pack with exactly the 699 MCQs the real pack declares.
-function renPack(mcqs=699){
+const meta=activeBookletMeta.REN;
+// Create the declared number of MCQs, including one outside the curriculum.
+function renPack(mcqs=meta.mcqs-1){
  const questions=[];
  for(let i=0;i<mcqs;i++)questions.push({id:'REN-Q'+i,type:'mcq',question:'Question '+i,page:1+i%290,group:i%3===0?'A1 Posterior abdominal wall':i%3===1?'P5 Tubular functions':'P7 Urine concentration',options:['a','b','c','d'],answer:i%4});
  questions[3].contextQuestionIds=['REN-Q0'];questions[0].caseText='Shared case';
@@ -14,24 +14,23 @@ function renPack(mcqs=699){
  questions.push({id:'REN-X1',type:'mcq',question:'Excluded',page:5,group:'A1',options:['a','b'],answer:0,curriculumExcluded:true});
  return {version:3,counts:{mcq:mcqs+1,saq:1,ospe:0},questions};
 }
-const PACK='materials/ren123/interactive-booklet-batch19-reviewed.json',ASSESS='materials/ren123/interactive-assessments.json';
+const PACK=activeBookletPaths.REN.replace('/api/site-assets/',''),ASSESS='materials/ren123/interactive-assessments.json';
 function service(files,shas={[PACK]:'a'.repeat(64),[ASSESS]:'b'.repeat(64)}){
  const reads=[];
  return {reads,svc:createSliceService({shaOf:p=>shas[p],readJson:async p=>{reads.push(p);return files[p]??null}})};
 }
 
 test('a pack that fails the whole-file checks sends no slice',async()=>{
- const pack=renPack(699);pack.counts.mcq=700;// 699 + one excluded = 700 MCQs, but the real metadata declares 699
+ const pack=renPack(meta.mcqs); // One additional excluded item puts the fixture over the declared count.
  const {svc}=service({[PACK]:pack});
  await assert.rejects(svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'}),/number of unique booklet MCQs/);
  // A failed check is not remembered as success: the next request reads and checks the file again.
- const fixed=renPack(698);fixed.counts.mcq=699;
+ const fixed=renPack();
  const again=service({[PACK]:fixed});assert.equal((await again.svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'})).status,200);
 });
 
 test('whole-file checks pass before slicing; slice is re-checked in the browser',async()=>{
- const pack=renPack(698);// 698 + 1 excluded = 699 declared MCQs
- pack.counts.mcq=699;
+ const pack=renPack();
  const {svc,reads}=service({[PACK]:pack});
  const r=await svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'});
  assert.equal(r.status,200);

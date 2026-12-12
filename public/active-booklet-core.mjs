@@ -1,6 +1,6 @@
 export const activeBookletPaths=Object.freeze({
  MOL:'/api/site-assets/materials/mol114/interactive-booklet-v3-context.json',
- REN:'/api/site-assets/materials/ren123/interactive-booklet-batch19-reviewed.json',
+ REN:'/api/site-assets/materials/ren123/interactive-booklet-batch19-curriculum.json',
 });
 
 // Checks one question on its own (shape, page, answer keys, aliases). ids/aliases collect what has been seen so far,
