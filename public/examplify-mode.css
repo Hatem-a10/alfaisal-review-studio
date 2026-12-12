@@ -133,3 +133,7 @@
 }
 
 #content:fullscreen{max-width:none;margin:0;padding:0}
+
+/* Keyboard highlight is a pending choice, not a recorded answer. */
+#xpExam .xp-option.xp-keyboard-highlight{outline:2px solid var(--accent,#469be4);outline-offset:2px}
+#xpExam .qf-switch [data-paper-answer-mode][aria-checked=true]{box-shadow:inset 0 -2px 0 var(--accent,#469be4);font-weight:700}
