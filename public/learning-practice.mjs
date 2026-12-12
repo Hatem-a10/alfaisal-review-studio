@@ -1,5 +1,5 @@
 import {bookletLessonPlacement} from './booklet-lesson-placement.mjs';
-import {groupBookletRepeats} from './booklet-repeats.mjs';
+import {groupBookletRepeats,groupRenalBookletWrittenRepeats} from './booklet-repeats.mjs';
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
 import {bookletMatchesLecture,instructorLectureIds,lessonBookletRows,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
@@ -37,7 +37,10 @@ const sliced=(x,kind)=>!!x.id&&(kind==='__instructor'?physiology(x):['REN','MOL'
 const sourceKey=(x,kind)=>kind==='__bitesized'?'bitesized':kind==='__pasttbl'?'assessments':sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
 function fromSlice(x,kind){
  const name=sliceName(x,kind),rows=slices.get(name);if(!rows)return null;
- if(!sliceQuestions.has(name))sliceQuestions.set(name,rows.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
+ if(!sliceQuestions.has(name)){
+  const questions=kind==='__booklet'&&x.course==='REN'?groupRenalBookletWrittenRepeats(rows):rows;
+  sliceQuestions.set(name,questions.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
+ }
  return sliceQuestions.get(name);
 }
 function sourcesFor(x,kind){
@@ -45,8 +48,10 @@ function sourcesFor(x,kind){
   const pack=packs.get(x.course);
   if(!pack)return fromSlice(x,kind)||[];
   if(!bookletQuestions.has(x.id)){
-   const rows=pack.questions.filter(q=>!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id)&&bookletMatchesLecture(q,x.id));
-   bookletQuestions.set(x.id,rows.map(q=>sourcePracticeQuestion(
+   const rows=pack.questions.filter(q=>!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id));
+   const questions=x.course==='REN'?groupRenalBookletWrittenRepeats(rows):rows;
+   const forLecture=questions.filter(q=>bookletMatchesLecture(q,x.id)||q.bookletCopies?.some(copy=>bookletMatchesLecture(copy,x.id)));
+   bookletQuestions.set(x.id,forLecture.map(q=>sourcePracticeQuestion(
     q.contextSourceId||q.contextQuestionIds?.length?withQuestionContext(q,pack):q,x.id,labels[kind])));
   }
   return bookletQuestions.get(x.id);
