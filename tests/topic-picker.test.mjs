@@ -38,6 +38,28 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  assert.equal(ctx.etConceptPanel(),'set');assert.match(ctx.etSet.title,/1 lecture/);
 });
 
+test('MOL booklet leaves out OSPE and recovers when only the saved OSPE option was enabled',()=>{
+ const {ctx,click}=harness();
+ const item={id:'MOL-1',course:'MOL',code:'1',title:'Molecular',group:'Molecular biology'};
+ const mcq={...q('mol-mcq',[item.id]),type:'mcq'},ospe={id:'mol-ospe',type:'ospe',question:'Practical item'};
+ ctx.DATA.items=[item];
+ ctx.mode='booklet';
+ ctx.reviewBookletScope='MOL';
+ ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
+ ctx.reviewBookletAllQuestions=()=>[mcq,ospe];
+ ctx.reviewLectureBookletQuestions=()=>[mcq];
+ ctx.reviewLessonPracticeQuestions=()=>[ospe];
+ ctx.reviewBookletSettings=()=>({bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:true});
+ assert.match(ctx.reviewBookletPractice(),/Choose subjects/);
+ click({tpNext:''});
+ const lectures=ctx.reviewBookletPractice();
+ assert.doesNotMatch(lectures,/bookletIncludeOSPE/);
+ assert.match(lectures,/bookletIncludeMCQ" checked/);
+ assert.match(lectures,/Start 1 question/);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),[mcq.id]);
+});
+
 test('a set the picker did not start keeps the old panel',()=>{
  const {ctx}=harness();ctx.etSet={debrief:true,questions:[]};
  assert.equal(ctx.etConceptPanel(),'old panel');

@@ -165,7 +165,8 @@ function loadCourseAssessments(course){
    const existing=new Set(ORIGINAL_EXAMS[key].map(item=>item.id));
    ORIGINAL_EXAMS[key].push(...items.filter(item=>!existing.has(item.id)));
   }
-  assessmentLoads.set(course,'ready');if(course==='REN')loadRenalStaffAssessments(config);window.reviewAutoRetry?.ok('assessments-'+course);
+  assessmentLoads.set(course,'ready');window.reviewAutoRetry?.ok('assessments-'+course);
+  if(course==='REN')loadRenalStaffAssessments(config);
  }).catch(error=>{console.error(error);assessmentLoads.set(course,error?.permanent?'missing':'error');if(!error?.permanent)window.reviewAutoRetry?.schedule('assessments-'+course,()=>{assessmentLoads.delete(course);loadCourseAssessments(course)})}).finally(()=>{
   assessmentRequests.delete(course);
   if(view==='practice'&&etPracticeTab==='original')render();

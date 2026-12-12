@@ -18,7 +18,8 @@ function extraSourceStatus(course,retry=false){
   course==='REN'?loadCourseAssessments('REN'):null,
  ]).then(([sources,booklet])=>{
   if(!booklet||course==='REN'&&assessmentLoads.get(course)!=='ready')throw Error('Practice sources unavailable');
-  extraSourcePools.set(course,{sources,booklet});
+  const assessments=course==='REN'?ORIGINAL_EXAMS:null;
+  extraSourcePools.set(course,{sources,booklet,assessments});
   state.status='ready';
  }).catch(()=>{state.status='error'}).finally(()=>{
   if(view==='practice'&&etPracticeTab==='sets'&&etScope===course&&!etSet)render();
@@ -32,12 +33,12 @@ function mixEligible(mode){
  const data=extraSourcePools.get(course);
  if(!data)return course==='CVP'?pool:[];
  // Authored questions can be edited in place. Compare again only when the displayed bank changes.
- const assessmentCount=course==='REN'?ORIGINAL_EXAMS.questions.length:0,staff=course==='REN'&&mayStudyAdaptedAjr();
+ const assessmentCount=data.assessments?.questions.length||0,staff=!!data.assessments&&mayStudyAdaptedAjr();
  if(data.assessmentCount===assessmentCount&&data.staff===staff&&data.pool?.length===pool.length&&pool.every((q,i)=>q===data.pool[i]))return data.result;
  data.pool=pool;
  data.assessmentCount=assessmentCount;
  data.staff=staff;
- const imported=course==='REN'?data.sources.renalExtraQuestions(ORIGINAL_EXAMS):[];
+ const imported=data.assessments?data.sources.renalExtraQuestions(data.assessments):[];
  const eligible=ExamEngine.pool([...imported,...pool],'all','all')
   .filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&(
    globalThis.reviewStudyItemVisible?.(q)!==false

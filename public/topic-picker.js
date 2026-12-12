@@ -175,8 +175,9 @@
  // Each new picker starts on Unanswered. Type and shuffle preferences are saved per course.
  function bookletNow(){
   const settings={...defaults,...window.reviewBookletSettings?.(bookletScope),filter:picks.booklet.filter??defaults.filter};
-  const keys=Object.keys(allTypes).filter(key=>bookletScope!=='MOL'||key!=='bookletIncludeOSPE');
-  return keys.some(key=>settings[key])||picks.booklet.changedTypes?settings:{...settings,...allTypes};
+  const available=bookletScope==='MOL'?{...allTypes,bookletIncludeOSPE:false}:allTypes;
+  if(!available.bookletIncludeOSPE)settings.bookletIncludeOSPE=false;
+  return Object.keys(available).some(key=>available[key]&&settings[key])||picks.booklet.changedTypes?settings:{...settings,...available};
  }
  function bookletFilters(){
   const st=bookletNow(),box=(key,label)=>'<label><input type="checkbox" data-tp-bk="'+key+'"'+(st[key]?' checked':'')+'>'+label+'</label>';
