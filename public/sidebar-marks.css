@@ -73,7 +73,7 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
 
 @media (min-width: 761px) {
   html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar nav.simple-desktop-nav {
-    gap: 11px;
+    gap: 13px;
     margin-top: 0;
   }
 

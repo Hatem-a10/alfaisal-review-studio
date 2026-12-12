@@ -22,3 +22,22 @@ test('Renal mock extras: gradable MCQs from the ticked sources only, ready for t
  assert.deepEqual(renMockExtras(exams,{ajr:true}).map(q=>q.id),['ajr-mcq']);
  assert.deepEqual(renMockExtras({sets:[],questions:[]},{ajr:true}),[]);
 });
+
+test('adapted AJR questions stay out of student catalogues, mocks and offline downloads',async()=>{
+ const {studentRenalAssessments,renalExtraAssessmentPath}=await import('../public/renal-assessment-access.mjs');
+ const {cacheKind,offlineCoursePath}=await import('../public/phase3-cache-policy.mjs');
+ const active={ajr:true};
+ const original={id:'ajr-original',type:'mcq',lectureIds:['REN-A1'],options:['A','B'],answer:0};
+ const adapted={...original,id:'ajr-adapted'};
+ const pack={sets:[{id:'ren-ajr-review-original',ids:[original.id]},{id:'ren-ajr-review-adapted',ids:[adapted.id]}],questions:[original,adapted]};
+ assert.deepEqual(studentRenalAssessments(pack).questions,[original]);
+ assert.deepEqual(renMockExtras(pack,active).map(q=>q.id),[original.id]);
+ globalThis.reviewAdminRole='admin';
+ try{
+  assert.deepEqual(renMockExtras(pack,active).map(q=>q.id),[original.id,adapted.id]);
+  globalThis.reviewStudentView=true;
+  assert.deepEqual(renMockExtras(pack,active).map(q=>q.id),[original.id]);
+ }finally{delete globalThis.reviewAdminRole;delete globalThis.reviewStudentView}
+ assert.equal(cacheKind('/api/site-assets/'+renalExtraAssessmentPath),null);
+ assert.equal(offlineCoursePath('REN','/api/site-assets/'+renalExtraAssessmentPath),false);
+});

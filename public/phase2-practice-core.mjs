@@ -46,9 +46,10 @@ const preferredBookletEntry=(entry,prior)=>bookletEntryRank(entry)>bookletEntryR
 function sourceBookletEntry(q,entries){
  const current=entries[q.id];
  const aliases=Object.entries(q.legacyChoices||{}).filter(([id])=>entries[id]);
- const project=(entry,answer)=>{
+ const project=(entry,answer,alias=false)=>{
   if(!q.choiceRevision||entry.choiceRevision===q.choiceRevision)return {...entry,answer};
-  const priorChoice=q.previousOptions?.[answer];
+  const history=!alias&&Object.hasOwn(q.choiceHistory||{},entry.choiceRevision)?q.choiceHistory[entry.choiceRevision]:q.previousOptions;
+  const priorChoice=history?.[answer];
   const options=q.options.map(option=>option.trim().toLowerCase());
   const previous=priorChoice?.trim().toLowerCase();
   const index=previous&&options.indexOf(previous)===options.lastIndexOf(previous)?options.indexOf(previous):-1;
@@ -57,7 +58,7 @@ function sourceBookletEntry(q,entries){
  if(!aliases.length)return current&&q.choiceRevision?project(current,current.answer):current;
  const candidates=aliases.map(([id,order])=>{
   const entry=entries[id],answer=order[entry.answer];
-  return project(entry,Number.isInteger(answer)&&answer>=0?answer:undefined);
+  return project(entry,Number.isInteger(answer)&&answer>=0?answer:undefined,true);
  });
  if(current)candidates.unshift(q.choiceRevision?project(current,current.answer):current);
  return candidates.reduce((best,entry)=>preferredBookletEntry(entry,best)?entry:best);

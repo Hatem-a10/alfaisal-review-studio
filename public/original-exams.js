@@ -71,7 +71,7 @@ function originalOptionRationales(q){
  if(!reasons.some(reason=>typeof reason==='string'&&reason.trim())&&!q.rationaleCaveat)return '';
  return (q.rationaleCaveat?'<p class="notice">'+esc(q.rationaleCaveat)+'</p>':'')+'<details class="booklet-option-reasons"><summary>Why each option fits or fails</summary>'+q.options.map((option,index)=>'<p><b>'+esc(q.letters?.[index]||String.fromCharCode(65+index))+'. '+esc(originalOptionLabel(q,option))+'</b><br>'+esc(reasons[index]||'Option explanation has not been reviewed yet.')+'</p>').join('')+'</details>';
 }
-function originalQuestionMarkup(q,i,sourceLookup,reveal=false){const run=originalRun,done=!!run.finishedAt||reveal,answer=Object.hasOwn(q,'receiptSelected')?q.receiptSelected:run.answers[q.id],source=sourceLookup?sourceLookup.get(q.source):ORIGINAL_EXAMS.sources.find(s=>s.id===q.source);let html=`<article class="original-question" data-question-id="${esc(q.id)}"${window.reviewReportAttrs?.(q,{paper:originalRun.setId})||''} data-question-context="${run.finishedAt||done?'review':'practice'}" id="original-question-${i}"><div class="section-head"><span class="pill">${i+1}${q.repeatLabel?"":" · Original "+esc(q.number)}</span><span class="question-kind">${q.type==='mcq'?(q.repeatLabel||q.question.trimEnd().endsWith('*')?'Adapted MCQ':'Original MCQ'):'Short answer · self-check'}</span></div>${repeatBadge(q)}${q.caseText?`<div class="original-case"><b>Original case context</b><p>${esc(q.caseText)}</p></div>`:''}<h3>${esc(q.question)}</h3>${q.figures.map(raw=>originalFigureMarkup({...raw,image:done&&raw.revealedImage?raw.revealedImage:raw.image},source?.web)).join('')}${q.options.length?`<div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${done&&Number.isInteger(q.answer)?ExamEngine.isCorrect(q,j)?'correct':j===answer?'incorrect':'':''}"><input type="radio" name="original-answer-${i}" data-original-answer="${esc(q.id)}" value="${j}" ${answer===j?'checked':''} ${done?'disabled':''}><span class="option-letter">${esc(q.letters[j])}</span><span>${esc(originalOptionLabel(q,o))}</span></label>`).join('')}</div>`:`<label>Your answer<textarea data-original-written="${esc(q.id)}" ${done?'readonly':''} rows="3">${esc(typeof answer==='string'?answer:'')}</textarea></label>`}${done?`<div class="answer-feedback ${ExamEngine.isCorrect(q,answer)?'success':Number.isInteger(answer)?'retry':'ungraded'}"><b>${Number.isInteger(q.answer)?!Number.isInteger(answer)?'Unanswered · not graded':ExamEngine.isCorrect(q,answer)?(q.editorialKey?'Matches the reviewed key':q.repeatLabel||source?.web?'Correct':q.sourceIssue?.includes('printed key is incorrect')?'Matches the reviewed key':'Matches the printed key'):(q.editorialKey?'Does not match the reviewed key':q.repeatLabel||source?.web?'Incorrect':q.sourceIssue?.includes('printed key is incorrect')?'Does not match the reviewed key':'Does not match the printed key'):'Self-check · no usable letter key'}</b>${q.sourceIssue?`<p class="notice">${esc(q.sourceIssue)}</p>`:''}${q.sourceIssue?.includes('printed key is incorrect')&&Number.isInteger(q.answer)?`<p><b>Reviewed answer:</b> ${esc(q.letters[q.answer])} · ${esc(originalOptionLabel(q,q.options[q.answer]))}</p>`:''}<p><b>${source?.web?"Instructor’s answer":q.repeatLabel?"Reviewed answer":"Printed answer"}:</b> ${esc(q.printedAnswer||'No answer was supplied.')}</p>${q.sourceExplanation?`<p><b>${q.repeatLabel?"Explanation":"Source explanation"}:</b> ${esc(q.sourceExplanation)}</p>`:''}${originalOptionRationales(q)}${(q.reviewFigures||[]).map(f=>originalFigureMarkup(f,source?.web)).join('')}${q.reviewedExplanation?`<div class="reviewed-note"><b>Reviewed study note · separate from the original</b><p>${esc(q.reviewedExplanation)}</p>${q.reviewedAnswer?`<p><b>Reviewed answer:</b> ${esc(q.reviewedAnswer)}</p>`:''}</div>`:''}</div>`:''}${q.sourceRefs?(done?`<p class="source-links">Past-paper references: ${esc(q.sourceRefs)}</p>`:""):/^ren-(?:12|14|16|17)-final$/.test(q.source)?"":done&&source?.url?`<div class="source-links"><a class="material-action" href="${esc(source.url)}${source.web?'':'#page='+q.page}" target="_blank" rel="noopener noreferrer">${esc(source.linkLabel||'Original PDF')} · ${source.web?'Question ':'p'}${q.page}${q.endPage>q.page?'–'+q.endPage:''} ↗</a></div>`:""}</article>`;return decorateOptions(html,q)}
+function originalQuestionMarkup(q,i,sourceLookup,reveal=false){const run=originalRun,done=!!run.finishedAt||reveal,answer=Object.hasOwn(q,'receiptSelected')?q.receiptSelected:run.answers[q.id],source=sourceLookup?sourceLookup.get(q.source):ORIGINAL_EXAMS.sources.find(s=>s.id===q.source);let html=`<article class="original-question" data-question-id="${esc(q.id)}"${window.reviewReportAttrs?.(q,{paper:originalRun.setId})||''} data-question-context="${run.finishedAt||done?'review':'practice'}" id="original-question-${i}"><div class="section-head"><span class="pill">${i+1}${q.repeatLabel?"":" · Original "+esc(q.number)}</span><span class="question-kind">${q.type==='mcq'?(q.repeatLabel||q.question.trimEnd().endsWith('*')?'Adapted MCQ':'Original MCQ'):'Short answer · self-check'}</span></div>${repeatBadge(q)}${q.caseText?`<div class="original-case"><b>Original case context</b><p>${esc(q.caseText)}</p></div>`:''}<h3>${esc(q.question)}</h3>${q.figures.map(raw=>originalFigureMarkup({...raw,image:done&&raw.revealedImage?raw.revealedImage:raw.image},source?.web)).join('')}${q.options.length?`<div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${done&&Number.isInteger(q.answer)?ExamEngine.isCorrect(q,j)?'correct':j===answer?'incorrect':'':''}"><input type="radio" name="original-answer-${i}" data-original-answer="${esc(q.id)}" value="${j}" ${answer===j?'checked':''} ${done?'disabled':''}><span class="option-letter">${esc(q.letters[j])}</span><span>${esc(originalOptionLabel(q,o))}</span></label>`).join('')}</div>`:`<label>Your answer<textarea data-original-written="${esc(q.id)}" ${done?'readonly':''} rows="3">${esc(typeof answer==='string'?answer:'')}</textarea></label>`}${done?`<div class="answer-feedback ${ExamEngine.isCorrect(q,answer)?'success':Number.isInteger(answer)?'retry':'ungraded'}"><b>${Number.isInteger(q.answer)?!Number.isInteger(answer)?'Unanswered · not graded':ExamEngine.isCorrect(q,answer)?(q.editorialKey?'Matches the reviewed key':q.repeatLabel||source?.web?'Correct':q.sourceIssue?.includes('printed key is incorrect')?'Matches the reviewed key':'Matches the printed key'):(q.editorialKey?'Does not match the reviewed key':q.repeatLabel||source?.web?'Incorrect':q.sourceIssue?.includes('printed key is incorrect')?'Does not match the reviewed key':'Does not match the printed key'):'Self-check · no usable letter key'}</b>${q.sourceIssue?`<p class="notice">${esc(q.sourceIssue)}</p>`:''}${q.sourceIssue?.includes('printed key is incorrect')&&Number.isInteger(q.answer)?`<p><b>Reviewed answer:</b> ${esc(q.letters[q.answer])} · ${esc(originalOptionLabel(q,q.options[q.answer]))}</p>`:''}<p><b>${source?.web?"Instructor’s answer":q.repeatLabel||!q.printedAnswer&&q.reviewedAnswer?"Reviewed answer":"Printed answer"}:</b> ${esc(q.printedAnswer||q.reviewedAnswer||'No answer was supplied.')}</p>${q.sourceExplanation?`<p><b>${q.repeatLabel?"Explanation":"Source explanation"}:</b> ${esc(q.sourceExplanation)}</p>`:''}${originalOptionRationales(q)}${(q.reviewFigures||[]).map(f=>originalFigureMarkup(f,source?.web)).join('')}${q.reviewedExplanation?`<div class="reviewed-note"><b>Reviewed study note · separate from the original</b><p>${esc(q.reviewedExplanation)}</p>${q.printedAnswer&&q.reviewedAnswer?`<p><b>Reviewed answer:</b> ${esc(q.reviewedAnswer)}</p>`:''}</div>`:''}</div>`:''}${q.sourceRefs?(done?`<p class="source-links">Past-paper references: ${esc(q.sourceRefs)}</p>`:""):/^ren-(?:12|14|16|17)-final$/.test(q.source)?"":done&&source?.url?`<div class="source-links"><a class="material-action" href="${esc(source.url)}${source.web?'':'#page='+q.page}" target="_blank" rel="noopener noreferrer">${esc(source.linkLabel||'Original PDF')} · ${source.web?'Question ':'p'}${q.page}${q.endPage>q.page?'–'+q.endPage:''} ↗</a></div>`:""}</article>`;return decorateOptions(html,q)}
 const assessmentLoads=new Map(),assessmentRequests=new Map();
 let paperMode='each',paperFeedbackRun=null,paperLastAnswer=null;
 const paperChecked=new Map();
@@ -107,6 +107,26 @@ document.addEventListener('click',event=>{
  try{localStorage.setItem('review-paper-answers',paperMode)}catch{}
  render();document.querySelector('[data-paper-answer-mode="'+mode+'"]')?.focus({preventScroll:true});
 });
+function mayStudyAdaptedAjr(){return !window.reviewStudentView&&['owner','admin'].includes(window.reviewAdminRole)}
+let renalStaffAssessmentRequest;
+function loadRenalStaffAssessments(config){
+ if(!mayStudyAdaptedAjr()||!config.extraAssessmentPath)return;
+ renalStaffAssessmentRequest??=fetch('/api/site-assets/'+config.extraAssessmentPath+'?adapted=1',{cache:'no-store'})
+  .then(response=>response.ok?response.json():null).then(pack=>{
+   const set=pack?.sets?.find(set=>set.id==='ren-ajr-review-adapted');
+   if(!set){renalStaffAssessmentRequest=null;return}
+   if(!ORIGINAL_EXAMS.sets.some(item=>item.id===set.id)){
+    ORIGINAL_EXAMS.sets.push({...set,course:'REN',sourceInAssessment:true});
+    const ids=new Set(set.ids);
+    ORIGINAL_EXAMS.questions.push(...pack.questions.filter(question=>ids.has(question.id)));
+   }
+   if(view==='practice')render();
+  }).catch(()=>{renalStaffAssessmentRequest=null});
+}
+window.addEventListener('review-admin-role',()=>{
+ if(assessmentLoads.get('REN')==='ready')loadRenalStaffAssessments(window.reviewCourseConfig?.('REN')||{});
+ if(view==='practice'&&etPracticeTab==='original')render();
+});
 function loadCourseAssessments(course){
  const config=window.reviewCourseConfig?.(course);
  if(!config?.assessmentPath||assessmentLoads.get(course)==='ready')return Promise.resolve();
@@ -119,9 +139,9 @@ function loadCourseAssessments(course){
  }
  // A course can add a second private file (REN: AJR's review and this batch's TBLs). It is optional: if it is
  // missing or broken the main assessments still load.
- const extra=config.extraAssessmentPath?fetch('/api/site-assets/'+config.extraAssessmentPath).then(r=>r.ok?r.json():null)
+ const extra=config.extraAssessmentPath?fetch('/api/site-assets/'+config.extraAssessmentPath+'?audience=student',{cache:'no-store'}).then(r=>r.ok?r.json():null)
   .then(more=>more?.version===1&&['sets','questions','sources'].every(k=>Array.isArray(more[k]))?more:null).catch(()=>null):null;
- const request=fetch('/api/site-assets/'+config.assessmentPath+'?v=5').then(response=>{
+ const request=fetch('/api/site-assets/'+config.assessmentPath+'?v=6').then(response=>{
   // A missing file cannot fix itself, so it is not retried or reloaded automatically.
   if(response.status===404||response.status===401||response.status===403)throw Object.assign(Error('Assessments are not available ('+response.status+').'),{permanent:true});
   if(!response.ok)throw Error('Assessments could not load.');
@@ -145,7 +165,7 @@ function loadCourseAssessments(course){
    const existing=new Set(ORIGINAL_EXAMS[key].map(item=>item.id));
    ORIGINAL_EXAMS[key].push(...items.filter(item=>!existing.has(item.id)));
   }
-  assessmentLoads.set(course,'ready');window.reviewAutoRetry?.ok('assessments-'+course);
+  assessmentLoads.set(course,'ready');if(course==='REN')loadRenalStaffAssessments(config);window.reviewAutoRetry?.ok('assessments-'+course);
  }).catch(error=>{console.error(error);assessmentLoads.set(course,error?.permanent?'missing':'error');if(!error?.permanent)window.reviewAutoRetry?.schedule('assessments-'+course,()=>{assessmentLoads.delete(course);loadCourseAssessments(course)})}).finally(()=>{
   assessmentRequests.delete(course);
   if(view==='practice'&&etPracticeTab==='original')render();
@@ -154,7 +174,7 @@ function loadCourseAssessments(course){
  return request;
 }
 function resetOriginalView(){originalBrowseOnly=true;resetOriginalCatalog?.();if(typeof originalReviewFilter!=='undefined')originalReviewFilter='all'}
-function originalSetHidden(set){return /^ren-\d+-tbl-3$/.test(set?.id||'')}
+function originalSetHidden(set){return /^ren-\d+-tbl-3$/.test(set?.id||'')||set?.id==='ren-ajr-review-adapted'&&!mayStudyAdaptedAjr()}
 function visibleOriginalRun(){return !originalBrowseOnly&&availableOriginalRun()}
 function availableOriginalRun(){
  const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun?.setId);

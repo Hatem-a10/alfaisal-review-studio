@@ -79,7 +79,7 @@ try{
    assert.equal(await page.locator('#labSelectorNav + #sidebarLibrary').count(),1,'Desktop Library sits immediately after Labs');
    if(viewport.width>760){
     const gap=await page.evaluate(()=>{const n=document.querySelector('#mainSidebar nav');const a=document.querySelector('#labSelectorNav').getBoundingClientRect(),b=document.querySelector('#sidebarLibrary').getBoundingClientRect();return {css:parseFloat(getComputedStyle(n).gap),actual:b.top-a.bottom}});
-    assert.ok(gap.css>=10&&gap.css<=13&&gap.actual>0&&gap.actual<22,'Sidebar navigation has moderate consistent spacing: '+JSON.stringify(gap));
+    assert.ok(gap.css===13&&gap.actual>0&&gap.actual<25,'Sidebar navigation has moderate consistent spacing: '+JSON.stringify(gap));
    }
    await page.locator('#sidebarLibrary:visible, #mobileLibrary:visible').click();
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
@@ -489,10 +489,10 @@ try{
      const m=document.querySelector('.lab-choice-microscope');
      return getComputedStyle(a).filter==='none'&&Number(getComputedStyle(m).opacity)<1;
     });
-    const hover=await anatomyChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--accent').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
+    const hover=await anatomyChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--pal-b').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
     assert.equal(hover.border,hover.accent);assert.notEqual(hover.shadow,'none');
     await microscopeChoice.hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lab-choice-microscope .lab-choice-preview')).filter==='none');
-    const microscopeHover=await microscopeChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--accent').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
+    const microscopeHover=await microscopeChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--pal-c').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
     assert.equal(microscopeHover.border,microscopeHover.accent);assert.notEqual(microscopeHover.shadow,'none');
     await page.mouse.move(700,60);
     await anatomyChoice.focus();

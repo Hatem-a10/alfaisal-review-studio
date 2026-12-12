@@ -144,6 +144,7 @@
  }
  function openBookletFilters(run,trigger){
   const settings=run.bookletSettings,available=new Set(run.bookletPool.map(typeKey)),dialog=document.createElement('dialog');
+  if(run.bookletCourse==='MOL')available.delete('bookletIncludeOSPE');
   dialog.className='booklet-filter-dialog';dialog.setAttribute('aria-labelledby','bookletFilterTitle');
   dialog.innerHTML='<form><h2 id="bookletFilterTitle">Booklet filters</h2><fieldset><legend>Question types</legend><div class="booklet-filter-types">'
    +[['bookletIncludeMCQ','MCQ'],['bookletIncludeSAQ','SAQ'],['bookletIncludeOSPE','OSPE']].filter(([key])=>available.has(key))
@@ -174,11 +175,12 @@
  // Each new picker starts on Unanswered. Type and shuffle preferences are saved per course.
  function bookletNow(){
   const settings={...defaults,...window.reviewBookletSettings?.(bookletScope),filter:picks.booklet.filter??defaults.filter};
-  return Object.keys(allTypes).some(key=>settings[key])||picks.booklet.changedTypes?settings:{...settings,...allTypes};
+  const keys=Object.keys(allTypes).filter(key=>bookletScope!=='MOL'||key!=='bookletIncludeOSPE');
+  return keys.some(key=>settings[key])||picks.booklet.changedTypes?settings:{...settings,...allTypes};
  }
  function bookletFilters(){
   const st=bookletNow(),box=(key,label)=>'<label><input type="checkbox" data-tp-bk="'+key+'"'+(st[key]?' checked':'')+'>'+label+'</label>';
-  return '<div class="tp-filters tp-bk-filters"><fieldset><legend>Question types</legend>'+box('bookletIncludeMCQ','MCQ')+box('bookletIncludeSAQ','SAQ')+box('bookletIncludeOSPE','OSPE')+'</fieldset>'
+  return '<div class="tp-filters tp-bk-filters"><fieldset><legend>Question types</legend>'+box('bookletIncludeMCQ','MCQ')+box('bookletIncludeSAQ','SAQ')+(bookletScope==='MOL'?'':box('bookletIncludeOSPE','OSPE'))+'</fieldset>'
    +'<label>Show<select data-tp-bk="filter">'+selectOptions(statuses,st.filter)+'</select></label>'+box('bookletRandom','Random order')+'</div>';
  }
  function picker(mode,notice=''){

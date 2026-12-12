@@ -4,7 +4,7 @@
 // the source choices the review was written against, so a regenerated pack is never mislabelled.
 export const reviewedOverlayPaths=Object.freeze({
  MOL:'/api/site-assets/materials/mol114/booklet-reviewed-v2.json',
- REN:'/api/site-assets/materials/ren123/booklet-reviewed-v2.json',
+ REN:'/api/site-assets/materials/ren123/booklet-reviewed-batch19-overlay.json',
 });
 const norm=value=>String(value??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const sameList=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);

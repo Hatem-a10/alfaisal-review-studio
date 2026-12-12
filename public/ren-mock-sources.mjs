@@ -1,6 +1,7 @@
 // Extra Renal timed-mock sources (owner, 2026-12-09): Anzhelika's questions, AJR's review session and this batch's
 // TBLs. All live in the private REN assessments (original-exams.js loadCourseAssessments), so the mock reads them
 // from ORIGINAL_EXAMS once that has loaded. Only gradable MCQs go in; written questions stay on Previous exams.
+import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 
 export const REN_MOCK_SETS={
@@ -12,7 +13,7 @@ export const REN_MOCK_SETS={
 export function renMockExtras(exams,active){
  const byId=new Map(exams.questions.map(q=>[q.id,q]));
  return Object.entries(REN_MOCK_SETS).filter(([key])=>active[key]).flatMap(([key,ids])=>
-  exams.sets.filter(set=>ids.includes(set.id)).flatMap(set=>set.ids).map(id=>byId.get(id))
+  exams.sets.filter(set=>ids.includes(set.id)&&(!isAdaptedAjrSet(set.id)||canStudyAdaptedAjr())).flatMap(set=>set.ids).map(id=>byId.get(id))
    .filter(q=>q&&q.type!=='saq'&&q.mockEligible!==false&&!q.sourceIssue&&!q.cancelled)
    .flatMap(q=>{
     const lectureIds=q.lectureIds?.length?q.lectureIds:instructorLectureIds(q);
