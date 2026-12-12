@@ -45,7 +45,7 @@ function themes(){
   for(const key of ['a','b','c'])if(root.style.getPropertyValue('--pal-'+key)!==palette[key])root.style.setProperty('--pal-'+key,palette[key]);
   if(!paletteEntries||palette.b!==lastColor||dark!==lastDark){paletteEntries=Object.entries(deriveAccent(palette.b,dark));lastColor=palette.b;lastDark=dark}
   for(const [key,value] of paletteEntries)if(root.style.getPropertyValue(key)!==value||root.style.getPropertyPriority(key))root.style.setProperty(key,value);
-  const value=JSON.stringify({stops:[palette.a,palette.b,palette.c],dark});
+  const value=JSON.stringify({id:palette.id,stops:[palette.a,palette.b,palette.c],dark});
   if(value!==bootGradient){bootGradient=value;try{localStorage.setItem('review-studio-boot-gradient',value)}catch{}}
   return result;
  };
