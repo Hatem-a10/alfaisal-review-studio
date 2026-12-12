@@ -34,7 +34,7 @@ function originalQuestionForRun(q,run){
  const snapshot=run?.questionSnapshots?.[q.id];
  const formatted=run?.questionFormat>=1?OriginalQuestionFormat.prepare(snapshot||q):q.editorialKey?snapshot||q:q;
  return renalPaperReview&&formatted.id.startsWith('ren-')?
-  renalPaperReview.renalPaperQuestion(formatted,renalRationaleIndex,{repair:run?.questionFormat===2}):formatted;
+  renalPaperReview.renalPaperQuestion(formatted,renalRationaleIndex,{repair:run?.questionFormat===2&&!snapshot}):formatted;
 }
 function newOriginalRun(set){
  const questionFormat=set.course==='REN'?2:1;

@@ -489,6 +489,26 @@ const finalReviews={
  'ren-17-final-mcq-71':['Reduced ANP is not the direct mechanism of markedly concentrated urine despite low plasma osmolality.','Inappropriately increased ADH promotes water retention, concentrated urine and dilutional hyponatremia.','Primary polydipsia generally suppresses ADH, causing dilute urine if renal dilution is intact.','Diabetes insipidus typically causes inappropriately dilute urine and risk of hypernatremia.'],
 };
 
+// Source-reviewed pairs whose wording differs by transcription, punctuation or minor grammar.
+const bookletEquivalents={
+ 'ren-14-tbl-1-mcq-6':'ren-booklet-p101-q27',
+ 'ren-14-tbl-2-mcq-9':'ren-booklet-p81-q54',
+ 'ren-17-tbl-3-mcq-12':'ren-booklet-p177-q8',
+ 'ren-16-tbl-2-mcq-6':'ren-booklet-p134-q17',
+ 'ren-18-collection-mcq-14':'ren-booklet-p103-q8',
+ 'ren-12-final-mcq-10':'ren-booklet-p167-q14',
+ 'ren-12-final-mcq-21':'ren-booklet-p101-q28',
+ 'ren-12-final-mcq-40':'ren-booklet-p72-q29',
+ 'ren-12-final-mcq-67':'ren-booklet-p12-q31',
+ 'ren-14-final-mcq-40':'ren-booklet-p45-q35',
+ 'ren-16-final-mcq-32':'ren-booklet-p178-q13',
+ 'ren-16-final-mcq-44':'ren-booklet-p83-q1',
+ 'ren-16-final-mcq-47':'ren-booklet-p184-q37',
+ 'ren-17-final-mcq-22':'ren-booklet-p184-q37',
+ 'ren-17-final-mcq-68':'ren-booklet-p65-q4',
+};
+const equivalentChoice=value=>normalized(value).replace(/^(?:[a-eа-е]\.?) +/u,'').replace(/\s/g,'');
+
 const normalized=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\s*\*$/,'').replace(/[’']/g,'').replace(/[‐‑–−]/g,'-').replace(/[^\p{L}\p{N}+.<>=%/\-]+/gu,' ').replace(/\.$/,'').trim();
 export function renalPaperQuestion(question,bookletMatches,{repair=true}={}){
  const row=repairs[question.id];
@@ -509,20 +529,24 @@ export function renalPaperQuestion(question,bookletMatches,{repair=true}={}){
   return {...question,reasons:final,reviewedExplanation:question.reviewedExplanation||final[question.answer]};
  }
  const tbl=tblReview(question.id);
- if(tbl&&question.options.length===tbl.reasons.length&&(repair||!tbl.options)){
+ if(tbl&&question.options.length===tbl.reasons.length&&(repair||!tbl.options||question.options.every((option,i)=>option===tbl.options[i]))){
   return {...question,...(repair&&tbl.stem?{question:tbl.stem+' *'}:{}),...(repair&&tbl.options?{options:tbl.options,editorialKey:true}:{}),
    reasons:tbl.reasons,reviewedExplanation:tbl.reasons[question.answer]};
  }
  if(question.type!=='mcq'||!Number.isInteger(question.answer)||question.options.every((_,i)=>question.reasons?.[i]?.trim()))return question;
- const keys=question.options.map(normalized);
+ const equivalent=bookletEquivalents[question.id];
+ const keyChoice=equivalent?equivalentChoice:normalized;
+ const keys=question.options.map(keyChoice);
  if(keys.some(key=>!key)||new Set(keys).size!==keys.length)return question;
- for(const reviewed of bookletMatches?.get(normalized(question.question))||[]){
+ for(const reviewed of bookletMatches?.get(equivalent?'id:'+equivalent:normalized(question.question))||[]){
   if(reviewed.options.length!==keys.length||reviewed.acceptedAnswers?.length>1)continue;
-  const index=keys.map(key=>reviewed.options.findIndex(option=>normalized(option)===key));
+  const figures=question.figures||[],reviewedFigures=reviewed.figures||[];
+  if(figures.length!==reviewedFigures.length||!figures.every((figure,i)=>figure.image===reviewedFigures[i].image))continue;
+  const index=keys.map(key=>reviewed.options.findIndex(option=>keyChoice(option)===key));
   if(index.includes(-1)||index[question.answer]!==reviewed.answer)continue;
   const reasons=index.map(i=>reviewed.reasons?.[i]);
   if(reasons.every(reason=>typeof reason==='string'&&reason.trim())){
-   return {...question,reasons,reviewedExplanation:question.reviewedExplanation||reviewed.explanation||reasons[question.answer]};
+   return {...question,...(repair&&equivalent&&normalized(question.question)!==normalized(reviewed.question)?{question:reviewed.question.trimEnd().replace(/\s*\*$/,'')+' *'}:{}),reasons,reviewedExplanation:question.reviewedExplanation||reviewed.explanation||reasons[question.answer]};
   }
  }
  return question;
@@ -533,6 +557,7 @@ export function renalBookletRationaleIndex(questions){
   const key=normalized(q.question);
   if(!index.has(key))index.set(key,[]);
   index.get(key).push(q);
+  index.set('id:'+q.id,[q]);
  }
  return index;
 }
