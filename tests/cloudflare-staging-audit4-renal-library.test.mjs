@@ -46,9 +46,13 @@ test('Renal document rows show the original files under their scheduled sessions
   sourceTarget:({source,page})=>({url:sources.find(row=>row.id===source)?.url||'',page}),
   sourcePageURL:({url})=>url,
  };
- const render=category=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
-  ...context,history:{state:{libraryCategory:category}},
+ const render=(category,role='admin')=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
+  ...context,reviewAdminRole:role,history:{state:{libraryCategory:category}},
  });
+ const student=render('','student');
+ assert.match(student,/>Slides<\/a>/);
+ assert.match(student,/>Transcription<\/a>/);
+ assert.doesNotMatch(student,/material-alternates|Posterior abdominal wall lab|kidney-lab-1\.pptx|tbl1-objectives\.docx|Textbooks &amp; external resources/);
  const home=render(''),anatomy=render('ren-a'),physiology=render('ren-p'),tbl=render('ren-tbl');
  assert.match(home,/data-discipline="anatomy"/);
  assert.match(home,/data-discipline="physiology"/);

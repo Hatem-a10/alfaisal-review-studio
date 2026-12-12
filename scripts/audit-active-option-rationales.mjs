@@ -11,6 +11,7 @@ import {activeBookletPaths,validateActiveBooklet} from '../public/active-booklet
 import {applyReviewedOverlay,reviewedOverlayPaths} from '../public/booklet-reviewed-overlay.mjs';
 import {courses} from '../public/course-registry.mjs';
 import {auditOptionRationales} from '../public/option-rationale-audit.mjs';
+import {renalPaperQuestion,renalBookletRationaleIndex} from '../public/renal-paper-review.mjs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const active=q=>q?.lectureIds?.some(id=>/^(MOL|REN)-/.test(id))||/^(?:MOL|REN)-/.test(q?.lectureId||'')||/(?:^|[-_])(?:mol|ren)(?:[-_]|\d|$)/i.test(q?.id||'');
 const arg=process.argv.indexOf('--private-dir'),privateRoot=arg<0?null:process.argv[arg+1];
@@ -46,7 +47,15 @@ for(const course of ['MOL','REN']){
  for(const [key,label] of [['assessmentPath','assessments'],['extraAssessmentPath','extra assessments / AJR / current TBLs']]){
   if(!courses[course][key])continue;
   const data=privateFile(courses[course][key],course+' '+label);
-  if(data){if(!Array.isArray(data.questions))throw Error('Invalid '+course+' '+label);add(course+' '+label,data.questions.map(q=>format.prepare(q)));}
+  if(data){
+   if(!Array.isArray(data.questions))throw Error('Invalid '+course+' '+label);
+   const prepared=data.questions.map(q=>format.prepare(q));
+   if(course==='REN'){
+    const matches=pack?renalBookletRationaleIndex(pack.questions):undefined;
+    add(course+' '+label+' (source view)',prepared);
+    add(course+' '+label,prepared.map(q=>renalPaperQuestion(q,matches)));
+   }else add(course+' '+label,prepared);
+  }
  }
 }
 console.log(JSON.stringify({reports,unavailable,limitations:['Counts are per bank, not deduplicated across banks.','Structural checks do not establish medical accuracy; figures, source conflicts, admin edits and private student uploads need operator review.']},null,2));

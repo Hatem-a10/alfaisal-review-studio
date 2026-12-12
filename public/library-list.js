@@ -220,6 +220,8 @@ const renalDocumentSessions = [
 ];
 
 function libraryLectureLists() {
+ const staff=canViewRawTranscripts();
+ const search=staff||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const scope=globalThis.reviewCourseScope;
  const snapshot=libraryLookup(scope),sources=libraryDocuments(snapshot);
  const items=scope==='REN'?DATA.items.concat(renalDocumentSessions.filter(session=>!DATA.items.some(item=>item.id===session.id))):DATA.items;
@@ -235,15 +237,17 @@ function libraryLectureLists() {
    if(!list.length)return '';
    const link=({source,page},caption)=>{
     covered.add(source.id);
-    return `<a class="material-action" href="${esc(libraryDocumentURL(source,page,snapshot.lookup))}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)} ↗</a>`;
+    return `<a class="material-action" href="${esc(libraryDocumentURL(source,page,snapshot.lookup))}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)}</a>`;
    };
-   return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
+   return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(staff&&list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
   };
   const lectures=rows.map(item=>{
    const documents=libraryMaterials(item,lessonById(item.id),candidates.get(item.id)||[]);
-   if(!documents.slides.length&&!documents.transcript.length&&!documents.handouts.length)return '';
+   if(!staff)documents.slides=documents.slides.filter(({source})=>!/\b(?:lab|supplementary|practical)\b/i.test(source.displayName||source.name));
+   if(!documents.slides.length&&!documents.transcript.length&&!(staff&&documents.handouts.length))return '';
+   if(search.length&&!search.every(term=>[item.id,title(item),...documents.slides.slice(0,1).map(({source})=>source.name),...documents.transcript.slice(0,1).map(({source})=>source.name)].join(' ').toLowerCase().includes(term)))return '';
    return `<li><span class="document-lecture-code">${esc(item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
-    <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${links(documents.handouts,'Handouts',true)}</div></li>`;
+    <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${staff?links(documents.handouts,'Handouts',true):''}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];
   return [{id:prefix.toLowerCase(),label,primary:['anatomy','physiology','molecular'].includes(discipline),body:`<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`}];
@@ -266,12 +270,12 @@ function libraryLectureLists() {
   links.external.push({url:reference.url,label:reference.title});
   seen.add(reference.url);
  }
- const otherSections=[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']];
+ const otherSections=staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
  const shared=globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
  const sections=[
   ...lectureGroups,
   ...otherSections.filter(([id])=>links[id].length||id==='batch'&&shared).map(([id,label])=>({id,label,body:`<section class="document-library-section" id="documents-${id}"><h2>${label}</h2>${id==='batch'&&shared?'<button type="button" id="openManagedResources">Browse shared documents</button>':''}
-    ${links[id].length?`<ul class="document-link-list">${links[id].map(row=>`<li><a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.label)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul>`:''}</section>`}))
+    ${links[id].length?`<ul class="document-link-list">${links[id].map(row=>`<li><a class="material-action" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.label)}</a></li>`).join('')}</ul>`:''}</section>`}))
  ];
  const status=scope==='REN'&&!renalLibraryReady?renalLibraryError
   ? '<p role="status">Could not load additional Renal documents. <button data-retry-renal-library>Retry</button></p>'
@@ -282,3 +286,5 @@ function libraryLectureLists() {
  return status+(additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'')
   +primary.map(section=>section.body).join('')+(!sections.length&&!status?'<p>No documents are available for this course yet.</p>':'');
 }
+
+globalThis.window?.addEventListener('review-admin-role',()=>{if(view==='library')render()});

@@ -1008,3 +1008,44 @@ html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel=ove
  #content .ss-workspace .ss-xaxis em{font-size:8px}
 }
 
+
+body:not(.xp-exam-active) #content .material-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  color: var(--rs-ink, var(--ink));
+  background: var(--rs-sunken, var(--bg));
+  border: 1px solid var(--rs-line-strong, var(--line));
+  text-decoration: none;
+}
+body:not(.xp-exam-active) #content .material-action:hover {
+  background: var(--rs-accent-tint, var(--light));
+  border-color: var(--accent);
+}
+
+body:not(.xp-exam-active) .paper-player .original-question-figure {
+  margin: 0 0 8px;
+}
+body:not(.xp-exam-active) .paper-player .question-image {
+  display: block;
+  margin-inline: auto;
+}
+body:not(.xp-exam-active) .paper-player .original-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+body:not(.xp-exam-active) .paper-player [data-paper-answer-mode][aria-pressed=true] {
+  color: var(--rs-ink);
+  background: var(--rs-sunken);
+}
+body:not(.xp-exam-active) .paper-player .original-submit #originalAnswered {
+  margin-inline-start: auto;
+  color: var(--rs-muted);
+}
