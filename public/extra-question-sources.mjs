@@ -26,10 +26,24 @@ function plainStem(question,text){
  return stem?JSON.stringify([normalize(question.caseText),stem]):null;
 }
 
+// These Renal copies have different wording or option order from their Booklet entries.
+const reviewedBookletCopies=new Set([
+ 'ren-19-anzhelika-638155-fc137345e3419192', // ren-booklet-p62-q15
+ 'ren-19-tbl-2-mcq-7',                      // ren-booklet-p134-q17 and p177-q6
+ 'ren-ajr-review-mcq-5',                    // ren-booklet-p105-q14 and p105-q16
+ 'ren-19-anzhelika-635612-72aa835c857c8ab5', // ren-booklet-p117-q44
+ 'REN-A5-corpuscle-check-3',                // ren-booklet-p108-q4
+]);
+
+export const isBookletQuestion=q=>Boolean(reviewedBookletCopies.has(q.id)||q.adaptedFromBookletId||q.bookletCanonicalId||
+ q.lectureIds?.some(id=>/-Booklet$/.test(id))||
+ /^(?:cvp19-corrected|ren123-booklet-source)$/.test(q.source||''));
+
 export function withoutBookletOverlap(extra,booklet){
- const bookedIds=new Set(booklet.flatMap(q=>[q.id,q.canonicalId].filter(Boolean)));
+ booklet=booklet.flatMap(q=>[q,...(q.bookletVersions||[])]);
+ const bookedIds=new Set(booklet.flatMap(q=>[q.id,q.canonicalId,...Object.keys(q.legacyChoices||{})].filter(Boolean)));
  const stems=new Set(booklet.flatMap(q=>[q.question,q.originalStem,q.bookletDisplayStem].map(text=>plainStem(q,text)).filter(Boolean)));
- const distinct=extra.filter(q=>![q.id,q.canonicalId,q.duplicateOf,q.bookletCanonicalId].some(id=>bookedIds.has(id))
+ const distinct=extra.filter(q=>!isBookletQuestion(q)&&![q.id,q.canonicalId,q.duplicateOf,q.bookletCanonicalId].some(id=>bookedIds.has(id))
   &&![q.question,q.originalStem,q.bookletDisplayStem].some(text=>stems.has(plainStem(q,text))));
  const indexed=[...booklet,...distinct].map(question=>({
   ...question,
@@ -58,7 +72,7 @@ export function renalExtraQuestions(exams){
  const existing=renMockExtras(exams,Object.fromEntries(Object.keys(REN_MOCK_SETS).map(key=>[key,true])))
   .map(q=>{
    const group=q.verifiedMockSource,review=exams.extraQuestionReviews?.[q.id];
-   return {...q,...review,kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
+   return {...q,...review,...(review?.question?{originalStem:q.originalStem||q.question}:{}),kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
   });
  const byId=new Map(exams.questions.map(q=>[q.id,q]));
  const faculty=exams.sets.flatMap(set=>{

@@ -36,7 +36,7 @@
   if(typeof etSet!=='undefined'&&b===etSet){queuePracticeDraftSave();return}
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
-  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:1}:{})}});
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
   if(!Object.keys(a).length){if(sets[key]){delete sets[key];writeSets(sets)}return}
   sets[key]={t:Date.now(),a};
   const keys=Object.keys(sets);
@@ -52,7 +52,7 @@
    const s=Object.hasOwn(saved,q?.id)?saved[q.id]:null,n=q?.options?.length||0;
    if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
-   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:true};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
   });
   return b;
@@ -129,7 +129,8 @@
   const b=batch(),root=box();if(!b||!root||b.submitted||b.review||!answered(b,i))return;
   clear();clearTimeout(finishing);finishing=0;
   try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
-  delete b.answers[i];if(b.wrongBankGraded)delete b.wrongBankGraded[b.questions[i].id];if(b.qfLast===i)b.qfLast=null;
+  window.reviewUndoWrongBatchAnswer?.(b,i);
+  delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
   const el=articleAt(b,root,i),t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();

@@ -24,6 +24,7 @@ const activeBooklets={},bookletRequests={},bookletErrors={},mockBanks={};
 // The Booklet hub shows booklet progress, so it repaints once a booklet pack arrives.
 function onHub(){try{return view==='practice'&&etPracticeTab==='start'&&selected==='main'}catch{return false}}
 function loadActiveBooklet(course){
+ if(course==='CVP')return pack?Promise.resolve(pack):load().then(()=>pack);
  if(activeBooklets[course])return Promise.resolve(activeBooklets[course]);
  if(bookletRequests[course])return bookletRequests[course];
  bookletErrors[course]=false;
