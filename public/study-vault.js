@@ -24,7 +24,7 @@ const StudyVault=(()=>{
  if(name==='history')return Array.isArray(v)&&v.length<=100&&v.every(x=>obj(x)&&typeof x.id==='string'&&Number.isFinite(x.correct)&&Number.isFinite(x.total));
  if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string');
  if(name==='mock')return run(v)&&Number.isFinite(v.deadline)&&obj(v.flags)&&typeof v.id==='string';
- if(name==='practice')return obj(v)&&(!v.set||run(v.set,2400));
+ if(name==='practice')return obj(v)&&(!v.set||run(v.set,2400))&&(v.parked===undefined||obj(v.parked)&&Object.entries(v.parked).every(([tool,set])=>['booklet','sets','wrong'].includes(tool)&&run(set,2400)));
  if(name==='drafts')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
  if(name==='originals')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&x.ids.length<=800&&x.ids.every(id=>typeof id==='string')&&obj(x.answers));
  if(name==='anki')return obj(v)&&obj(v.cards)&&Object.entries(v.cards).every(([k,x])=>/^[a-f0-9]{64}:\d+$/.test(k)&&obj(x)&&Number.isFinite(x.due)&&Number.isFinite(x.interval)&&Number.isFinite(x.reps)&&(!x.at||stamp(x.at)));

@@ -33,6 +33,7 @@
  const savedSets=()=>{try{const s=typeof storeOptions==='function'?storeOptions()[SAVED]:null;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch{return {}}};
  function writeSets(sets){try{if(typeof saveOptions==='function')saveOptions({...storeOptions(),[SAVED]:sets})}catch(err){console.warn('Saving answers',err)}}
  function remember(b){
+  if(typeof etSet!=='undefined'&&b===etSet){queuePracticeDraftSave();return}
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
   if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:1}:{})}});
@@ -237,6 +238,7 @@
   if(b.renderOneQuestion){
    b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
   }else show(b,root,articles(root),n,true);
+  if(typeof etSet!=='undefined'&&b===etSet)queuePracticeDraftSave();
   root.querySelector('.qf-current')?.focus?.({preventScroll:true});
  }
  document.addEventListener('submit',e=>{

@@ -5,16 +5,18 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/const mobileRoutes=\['dashboard','learning','practice','calendar'\]/);
  assert.match(source,/const desktopRoutes=\[\['learning','Learn','book'\],\['practice','Practice','practice'\],\['calendar','Schedule','calendar'\]\]/);
  assert.doesNotMatch(source,/\{id:'countdowns',label:'Countdowns'/);
- assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe'\]\)/);
- assert.match(source,/\['Resources',\[\{id:'library',label:'Library'/);
+ assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe','library'\]\)/);
+ assert.match(source,/library.id='sidebarLibrary'/);
+ assert.match(source,/other.hidden=more.hidden=!canOpenMore\(\)/);
+ assert.match(source,/\['owner','admin'\]\.includes\(window.reviewAdminRole\)/);
  assert.match(source,/\{id:'activity',label:'Statistics'/);
- assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,other\)/);
+ assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,other,library\)/);
  assert.doesNotMatch(source,/\{id:'lab-selector',label:'Labs'/);
  assert.match(source,/const labRoutes=new Set\(\['anatomy','microscope'\]\)/);
  assert.match(source,/view==='booklet'\?'practice'/);
  assert.match(source,/#other\//);
  assert.match(source,/popstate/);
- assert.match(source,/mobile\.replaceChildren\(\.\.\.shortcuts,mobileLabs,more\)/);
+ assert.match(source,/mobile\.replaceChildren\(\.\.\.shortcuts,mobileLabs,mobileLibrary,more\)/);
 });
 
 test('each Learning area uses the same icon-bearing switch',()=>{const entry=read('public/ospe-entry.js');assert.match(entry,/learning:navGlyph\('book'\)/);for(const f of ['public/labs.js','public/ospe.js'])assert.match(read(f),/learningAreaTabs/)});

@@ -10,7 +10,7 @@ import {bookletDisplayStem} from './active-booklet-core.mjs';
 import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
-import {bookletEntry,bookletGroupEntry,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
+import {bookletEntry,bookletGroupEntry,bookletTypeAllowed,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
 export {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -145,7 +145,24 @@ if(!pack){
  return '<section class="panel booklet-overview"><h1>'+heading+'</h1>'+
   (failed?studioState('error','Booklet questions could not load.','booklet'):studioState('loading','Loading booklet…'))+source+'</section>';
 }
-const d=readBooklet();
+let d=readBooklet();
+const resume=window.reviewRequestedBookletResume;
+if(resume?.course===bookletCourse()){
+ window.reviewRequestedBookletResume=null;
+ bookletProgressCourse=null;
+ const next=resolveBookletNavigation(pack.questions,{...d,bookletViewId:resume.id});
+ const question=pack.questions.find(q=>q.id===next.bookletViewId);
+ if(question&&current(d).group?.id!==question.id){
+  delete next.bookletFeedbackId;
+  if(!bookletTypeAllowed(question,next)){
+   const key=question.type==='mcq'?'bookletIncludeMCQ':question.type==='ospe'||/^cvp19-ospe-/.test(question.id)?'bookletIncludeOSPE':'bookletIncludeSAQ';
+   next[key]=true;
+  }
+  if(selectBooklet(pack.questions,next).question?.id!==question.id)next.bookletDiscipline='all';
+  d=next;
+  writeBooklet(d);
+ }
+}
 if(bookletProgressCourse===bookletCourse())return progressMarkup(pack,d.booklet);
 const {a,group,q,position}=current(d),completed=pack.questions.filter(q=>{const x=bookletGroupEntry(q,d.booklet);return x?.completed&&x.correct!==false}).length;
 const inventory=pack.counts?'<p>'+pack.counts.mcq+' unique MCQs'+(pack.counts.saq?' · '+pack.counts.saq+' written questions':'')+(pack.counts.ospe?' · '+pack.counts.ospe+' OSPE questions':'')+'</p>':'';
@@ -337,8 +354,9 @@ function practiceStart(){
   if(id==='original')tile=savedPaper?side('data-et-tab="original" data-practice-resume','Resume',play,'Open paper'):null;
   if(id==='wrong'){const n=wrongCount();if(n){count=n;countLabel='to retry';}}
   if(id==='previous'){const n=attempts();if(n){count=n;countLabel=n===1?'attempt':'attempts';}}
-  if(['sets','wrong','booklet'].includes(id)&&typeof resumePracticeSetButton==='function'&&resumePracticeSetButton(id)){
-   tile=side('data-resume-practice-set="'+id+'"','Resume',play,'Saved set');
+  const set=['sets','wrong','booklet'].includes(id)?resumablePracticeSet(id):null;
+  if(set){
+   tile=side('data-resume-practice-set="'+id+'"','Resume',play,'Question '+((set.qfAt||0)+1)+' of '+set.questions.length);
   }
   const hidden=practiceTileHidden(id)?'<em class="practice-tile-hidden">Hidden from students</em>':'';
   const main='<span class="ln-main"><strong>'+escapeHTML(name)+'</strong>'+metric+hidden+'</span>';

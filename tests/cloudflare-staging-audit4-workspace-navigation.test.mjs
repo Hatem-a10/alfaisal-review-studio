@@ -20,7 +20,7 @@ test('session selection tolerates invalid rows and distinct title-detail tuples'
 });
 const nav=readFileSync(new URL('../public/studio-navigation.js',import.meta.url),'utf8');
 function harness({blocked=false,selected='activity',view='dashboard'}={}){
- const writes=[],historyWrites=[],context={view,selected,planTab:'due',ids:new Set(['activity','weakness','planner']),filters:{status:'weak'},go(v){if(!blocked)context.view=v;return v},localStorage:{setItem:(...v)=>writes.push(v)},history:{replaceState:(...v)=>historyWrites.push(v)},location:{hash:'#other/lectures'},render(){}};
+ const writes=[],historyWrites=[],context={view,selected,canOpenMore:()=>true,labRoutes:new Set(['anatomy','microscope']),planTab:'due',ids:new Set(['activity','weakness','planner']),filters:{status:'weak'},go(v){if(!blocked)context.view=v;return v},localStorage:{setItem:(...v)=>writes.push(v)},history:{replaceState:(...v)=>historyWrites.push(v)},location:{hash:'#other/lectures'},render(){}};
  const a=nav.indexOf(' function selectOther('),b=nav.indexOf(' window.mountOtherTools=',a),c=nav.indexOf(' function openTrackerTab()'),d=nav.indexOf(' for(const e of',c);
  const api=runInNewContext(nav.slice(a,b)+nav.slice(c,d)+'\n({restore,getSelected:()=>selected})',context);
  return {context,writes,historyWrites,api};

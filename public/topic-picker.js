@@ -257,6 +257,7 @@
   if(id&&etSet?.bookletWritten&&e.target.closest('#content .concept-batch')){
    if(e.target.value)etSet.bookletWritten.set(id,e.target.value);
    else etSet.bookletWritten.delete(id);
+   queuePracticeDraftSave();
   }
  });
  document.addEventListener('change',e=>{
@@ -300,7 +301,7 @@
    const qs=startQuestions(mode);if(!qs.length)return;
    if(mode==='booklet'){launchBooklet(unique(bookletItems().filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    parkedPracticeSets.delete(mode);
-   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,title:'Extra Questions · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
+   etSet={questions:ExamEngine.shuffle(qs).map(etShuffleQuestion),answers:{},finished:false,picked:true,practiceCourse:scope('sets'),title:'Extra Questions · '+plural(p.lectures.size,'lecture','lectures'),lectures:[...p.lectures]};
    render();scrollTo({top:0});
   }
  },true);
