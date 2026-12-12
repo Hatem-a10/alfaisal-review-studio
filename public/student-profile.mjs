@@ -107,7 +107,7 @@ function mountCourseReviews(progress,items,records,onCount){
 const walkthroughSteps=[
  ['Learn','Open a lesson, read one topic, and check your understanding with its quiz.'],
  ['Practise','Use Booklet for past questions and lecture-by-lecture progress. Open Practice for timed mocks and previous assessments.'],
- ['Plan','Check your classes in Schedule. Open More for My Study Plan, the 3D Anatomy Lab, Microscope Lab, and Anki.'],
+ ['Plan','Check your classes in Schedule. Open Labs for the 3D Anatomy Lab and Microscope Lab.'],
 ];
 function walkthrough(){
  const existing=document.getElementById('studentWelcomeTour');

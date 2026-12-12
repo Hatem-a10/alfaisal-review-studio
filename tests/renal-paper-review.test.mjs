@@ -47,3 +47,12 @@ test('new renal attempts freeze only changed content and do not reapply repairs 
  assert.equal(originalQuestionForRun(q2,run),q2);
  assert.equal(originalQuestionForRun(q1,{...run,questionSnapshots:{}}).options.length,2);
 });
+
+
+test('Renal assessment lazy imports resolve from the root of the built site',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync(new URL('../public/original-exams.js',import.meta.url),'utf8');
+ const modules=[...source.matchAll(/import\(['"]([^'"]+(?:renal-paper-review|booklet-pack)\.mjs)['"]\)/g)].map(match=>match[1]);
+ assert.deepEqual(modules,['/booklet-pack.mjs','/renal-paper-review.mjs']);
+ for(const path of modules)assert.equal(new URL(path,'https://example.test/_studio/client-hash.js').pathname,path);
+});

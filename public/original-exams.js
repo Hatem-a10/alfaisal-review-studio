@@ -28,6 +28,7 @@ function deferredOriginalQuestion(setId,id){
 }
 function examSetTitle(set){return settings.examNames?.[set?.id]||set?.title||'Original question set'}
 function originalQuestionById(id){return originalQuestionForRun(ORIGINAL_EXAMS.questions.find(q=>q.id===id),originalRun)}
+// The optimized classic bundle lives in /_studio; lazy modules must resolve from the site root.
 let renalPaperReview,renalRationaleIndex,renalRationaleRequest;
 function originalQuestionForRun(q,run){
  if(!q)return q;
@@ -47,7 +48,7 @@ function newOriginalRun(set){
 }
 function prepareRenalPaperRationales(){
  if(renalRationaleRequest)return;
- renalRationaleRequest=import('./booklet-pack.mjs').then(({loadBookletPack})=>loadBookletPack('REN')).then(pack=>{
+ renalRationaleRequest=import('/booklet-pack.mjs').then(({loadBookletPack})=>loadBookletPack('REN')).then(pack=>{
   renalRationaleIndex=renalPaperReview.renalBookletRationaleIndex(pack.questions);
   if(view==='practice'&&etPracticeTab==='original'&&originalRun?.finishedAt)render();
  }).catch(()=>{renalRationaleRequest=null});
@@ -121,7 +122,7 @@ function loadCourseAssessments(course){
  }).then(async data=>{
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
   if(course==='REN'){
-   renalPaperReview??=await import('./renal-paper-review.mjs');
+   renalPaperReview??=await import('/renal-paper-review.mjs');
    prepareRenalPaperRationales();
   }
   const more=await extra;

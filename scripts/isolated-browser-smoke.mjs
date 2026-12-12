@@ -76,6 +76,11 @@ try{
    await page.locator('#mobileMoreTools[hidden], #otherToolsNav[hidden]').first().waitFor({state:'attached'});
    assert.equal(await page.locator('#mobileMoreTools:visible, #otherToolsNav:visible').count(),0);
    await page.mouse.move(2,300);
+   assert.equal(await page.locator('#labSelectorNav + #sidebarLibrary').count(),1,'Desktop Library sits immediately after Labs');
+   if(viewport.width>760){
+    const gap=await page.evaluate(()=>{const n=document.querySelector('#mainSidebar nav');const a=document.querySelector('#labSelectorNav').getBoundingClientRect(),b=document.querySelector('#sidebarLibrary').getBoundingClientRect();return {css:parseFloat(getComputedStyle(n).gap),actual:b.top-a.bottom}});
+    assert.ok(gap.css>=7&&gap.css<=10&&gap.actual>0&&gap.actual<20,'Sidebar navigation has moderate consistent spacing: '+JSON.stringify(gap));
+   }
    await page.locator('#sidebarLibrary:visible, #mobileLibrary:visible').click();
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
    await page.evaluate(()=>go('activity'));
@@ -130,6 +135,21 @@ try{
    }else{
     for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await stats.locator(selector).waitFor({state:'visible'});
    }
+   const sampleAssessment={version:1,sets:[{id:'ren-16-final',title:'16th Batch · Renal Final Exam',category:'exam',batch:16,course:'REN',ids:['ren-16-final-mcq-3']}],questions:[{id:'ren-16-final-mcq-3',type:'mcq',question:'Synthetic incomplete practice item',options:['Ureter','Bladder'],answer:1,source:'synthetic-renal-source',page:2}],sources:[{id:'synthetic-renal-source',title:'Synthetic assessment',url:'/favicon.svg'}]};
+   const renalAssessmentRequest=url=>url.pathname==='/api/site-assets/materials/ren123/interactive-assessments.json';
+   await page.route(renalAssessmentRequest,route=>route.fulfill({json:sampleAssessment}));
+   const assessmentResult=await page.evaluate(async()=>{
+    await loadCourseAssessments('REN');
+    const question=ORIGINAL_EXAMS.questions.find(q=>q.id==='ren-16-final-mcq-3');
+    return {status:assessmentLoads.get('REN'),options:question&&originalQuestionForRun(question,{questionFormat:2}).options.length,module:typeof renalPaperReview?.renalBookletRationaleIndex};
+   });
+   assert.deepEqual(assessmentResult,{status:'ready',options:4,module:'function'},'Renal assessments and the review module load from the compiled client');
+   const freshBeforeAssessment=await page.evaluate(()=>{const prior=window.REVIEW_STUDIO_FRESH_ACCOUNTS;window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewOpenCourse('REN','practice');resetOriginalView();etPracticeTab='original';render();return prior});
+   await page.locator('.assessment-library [data-original-start="ren-16-final"]').first().waitFor({state:'visible'});
+   assert.equal(await page.getByText('Could not load Renal assessments.',{exact:false}).count(),0);
+   await page.evaluate(prior=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=prior;etPracticeTab='start';go('practice')},freshBeforeAssessment);
+   await page.unroute(renalAssessmentRequest);
+   await page.evaluate(()=>{ORIGINAL_EXAMS.sets=ORIGINAL_EXAMS.sets.filter(s=>s.id!=='ren-16-final');ORIGINAL_EXAMS.questions=ORIGINAL_EXAMS.questions.filter(q=>q.id!=='ren-16-final-mcq-3');ORIGINAL_EXAMS.sources=ORIGINAL_EXAMS.sources.filter(s=>s.id!=='synthetic-renal-source');assessmentLoads.delete('REN')});
    await page.evaluate(()=>go('practice'));
    await page.locator('#content [data-practice-tile="wrong"] button').first().click();
    await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
@@ -324,12 +344,23 @@ try{
    await page.getByRole('button',{name:'← Schedule',exact:true}).click();
    await page.locator('.schedule-page').waitFor({state:'visible'});
    assert.equal(await page.locator('.schedule-page .plan-checklist, .schedule-page .day-main-tasks, .schedule-page .schedule-day-details').count(),0);
+   assert.equal(await page.getByRole('button',{name:'Open My Study Plan',exact:true}).count(),0,'Student schedule hides the staff-only plan');
+   await page.evaluate(()=>go('planner'));
+   await page.locator('.home-spotlight').waitFor({state:'visible'});
+   for(const hash of ['other/planner','planner','lectures']){
+    await page.evaluate(hash=>{location.hash=hash},hash);
+    await page.waitForFunction(()=>location.hash==='#dashboard');
+   }
+   assert.equal(await page.getByRole('heading',{name:'My Study Plan',exact:true}).count(),0);
+   const planRole=await page.evaluate(()=>{const prior=window.reviewAdminRole;window.reviewAdminRole='admin';window.dispatchEvent(new Event('review-admin-role'));go('calendar');return prior});
    await page.getByRole('button',{name:'Open My Study Plan',exact:true}).click();
    await page.getByRole('heading',{name:'My Study Plan',exact:true}).waitFor({state:'visible'});
    const plan=page.locator('#content .plan-checklist');
    await plan.waitFor({state:'visible'});
    await plan.getByRole('button',{name:/Overdue/}).click();
    assert.equal(await plan.getByRole('button',{name:/Overdue/}).getAttribute('aria-pressed'),'true');
+   await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},planRole);
+   await page.locator('.home-spotlight').waitFor({state:'visible'});
    await page.evaluate(()=>go('library'));
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
    const categories=page.getByRole('navigation',{name:'Other library categories'});
