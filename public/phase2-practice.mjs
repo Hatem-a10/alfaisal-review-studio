@@ -472,7 +472,7 @@ export function install(){if(installed)return;installed=true;
   const markup=tool==='booklet'?window.reviewBookletPractice?.()||'':tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
   const attemptsLink=tool==='mock'&&toolAvailable('previous')&&(!etExam||etExam.finishedAt||etMockLanding)?
    '<button type="button" data-p2-tab="previous">Your Attempts</button>':'';
-  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong'||tool==='booklet')&&!etSet?resumePracticeSetButton(tool):'')+markup,attemptsLink);
+  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong'||tool==='booklet')&&!etSet&&!markup.includes('class="ln-browser tp-picker"')?resumePracticeSetButton(tool):'')+markup,attemptsLink);
  };
  document.addEventListener('click',event=>{
   if(view!=='booklet'||!event.target.closest('[data-studio-retry=booklet]'))return;

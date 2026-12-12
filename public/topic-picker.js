@@ -209,17 +209,19 @@
   const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick every subject you want questions from.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
-  let body,foot;
+  let body,foot,bulk,back='';
   if(subjects){
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
-   body=(all.length?'<div class="tp-tools"><button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button></div>'
-    +'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=meta(g.name);return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
+   bulk=all.length?'<button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button>':'';
+   body=(all.length?'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=meta(g.name);return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
     sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?'lecture':'lectures',on:p.subjects.has(g.name)})}).join('')+'</div>'
     :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
    foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
    const ticked=chosen.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
-   body=(mode==='booklet'?bookletFilters():'')+'<div class="tp-tools"><button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':'Select all lectures')+'</button></div>'
+   bulk='<button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':'Select all lectures')+'</button>';
+   back='<button type="button" data-tp-back>← Subjects</button>';
+   body=(mode==='booklet'?bookletFilters():'')
     +chosen.map(g=>{const m=meta(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
     +g.rows.map(({item:x,count})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,title:title(x),sub:plural(count,'question','questions'),on:p.lectures.has(x.id)})).join('')+'</div></div>'}).join('');
    const status='<span class="tp-status">'+plural(p.lectures.size,'lecture','lectures')+' selected</span>';
@@ -227,10 +229,12 @@
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
     else if(!qs&&p.lectures.size)body+='<p class="tp-empty">No questions match these filters.</p>';
-    foot='<button type="button" data-tp-back>← Subjects</button>'+revealSwitch()+status
+    foot=revealSwitch()+status
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
   }
+  const resume=typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
+  foot='<div class="tp-left">'+bulk+back+'</div><div class="tp-resume">'+resume+'</div><div class="tp-right">'+foot+'</div>';
   return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
  }
  function startQuestions(mode){

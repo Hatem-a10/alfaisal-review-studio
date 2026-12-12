@@ -79,7 +79,7 @@ try{
    assert.equal(await page.locator('#labSelectorNav + #sidebarLibrary').count(),1,'Desktop Library sits immediately after Labs');
    if(viewport.width>760){
     const gap=await page.evaluate(()=>{const n=document.querySelector('#mainSidebar nav');const a=document.querySelector('#labSelectorNav').getBoundingClientRect(),b=document.querySelector('#sidebarLibrary').getBoundingClientRect();return {css:parseFloat(getComputedStyle(n).gap),actual:b.top-a.bottom}});
-    assert.ok(gap.css>=7&&gap.css<=10&&gap.actual>0&&gap.actual<20,'Sidebar navigation has moderate consistent spacing: '+JSON.stringify(gap));
+    assert.ok(gap.css>=10&&gap.css<=13&&gap.actual>0&&gap.actual<22,'Sidebar navigation has moderate consistent spacing: '+JSON.stringify(gap));
    }
    await page.locator('#sidebarLibrary:visible, #mobileLibrary:visible').click();
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
@@ -135,7 +135,7 @@ try{
    }else{
     for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await stats.locator(selector).waitFor({state:'visible'});
    }
-   const sampleAssessment={version:1,sets:[{id:'ren-16-final',title:'16th Batch · Renal Final Exam',category:'exam',batch:16,course:'REN',ids:['ren-16-final-mcq-3']}],questions:[{id:'ren-16-final-mcq-3',type:'mcq',question:'Synthetic incomplete practice item',options:['Ureter','Bladder'],answer:1,source:'synthetic-renal-source',page:2}],sources:[{id:'synthetic-renal-source',title:'Synthetic assessment',url:'/favicon.svg'}]};
+   const sampleAssessment={version:1,sets:[{id:'ren-16-final',title:'16th Batch · Renal Final Exam',category:'exam',batch:16,course:'REN',ids:['ren-16-final-mcq-3','synthetic-paper-2']}],questions:[{id:'ren-16-final-mcq-3',type:'mcq',number:1,question:'Synthetic incomplete practice item',options:['Ureter','Bladder'],letters:['A','B'],figures:[],answer:1,source:'synthetic-renal-source',page:2},{id:'synthetic-paper-2',type:'mcq',number:2,question:'Synthetic second paper item',options:['One','Two','Three','Four'],letters:['A','B','C','D'],figures:[],answer:0,source:'synthetic-renal-source',page:3}],sources:[{id:'synthetic-renal-source',title:'Synthetic assessment',url:'/favicon.svg'}]};
    const renalAssessmentRequest=url=>url.pathname==='/api/site-assets/materials/ren123/interactive-assessments.json';
    await page.route(renalAssessmentRequest,route=>route.fulfill({json:sampleAssessment}));
    const assessmentResult=await page.evaluate(async()=>{
@@ -147,9 +147,35 @@ try{
    const freshBeforeAssessment=await page.evaluate(()=>{const prior=window.REVIEW_STUDIO_FRESH_ACCOUNTS;window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewOpenCourse('REN','practice');resetOriginalView();etPracticeTab='original';render();return prior});
    await page.locator('.assessment-library [data-original-start="ren-16-final"]').first().waitFor({state:'visible'});
    assert.equal(await page.getByText('Could not load Renal assessments.',{exact:false}).count(),0);
+   await page.locator('.assessment-library [data-original-start="ren-16-final"]:not([data-launch-paper])').click();
+   const paper=page.locator('.paper-player');await paper.waitFor();
+   assert.equal(await paper.locator('[data-paper-answer-mode=each]').getAttribute('aria-checked'),'true');
+   const paperQuestion=paper.locator('.original-question');
+   await paperQuestion.focus();await page.keyboard.press('ArrowDown');
+   assert.equal(await paper.locator('.qf-hl').count(),1);assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);
+   await page.keyboard.press('ArrowRight');await paper.locator('.answer-feedback').waitFor();
+   assert.equal(await paper.locator('[data-original-answer]:checked').count(),1);
+   await page.keyboard.press('ArrowLeft');assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);assert.equal(await paper.locator('.answer-feedback').count(),0);
+   await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await paper.locator('.answer-feedback').waitFor();
+   await paper.locator('[data-paper-undo]').click();assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);
+   await paper.locator('[data-paper-answer-mode=end]').click();await paperQuestion.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowRight');
+   assert.equal(await paper.locator('.answer-feedback').count(),0);assert.equal(await paper.locator('[data-original-answer]:checked').count(),1);
+   await page.keyboard.press('ArrowLeft');assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);
+   await page.keyboard.press('ArrowRight');await paper.getByText('Synthetic second paper item',{exact:true}).waitFor();
+   await page.keyboard.press('ArrowLeft');assert.equal(await paper.locator('[data-original-answer]').count(),4);
+   await paper.locator('[data-paper-answer-mode=each]').click();
+   await page.locator('#originalClose').click();
+   await page.locator('.assessment-library [data-original-start="ren-16-final"][data-launch-paper]').click();
+   const xpPaper=page.locator('#xpExam');await xpPaper.waitFor();
+   await page.evaluate(()=>{document.activeElement?.blur();document.body.focus()});
+   await page.keyboard.press('ArrowDown');assert.equal(await xpPaper.locator('.xp-keyboard-highlight').count(),1);assert.equal(await xpPaper.locator('[data-xp-answer]:checked').count(),0);
+   await page.keyboard.press('ArrowRight');await xpPaper.locator('.xp-answer-reveal').waitFor();
+   await page.keyboard.press('ArrowLeft');assert.equal(await xpPaper.locator('[data-xp-answer]:checked').count(),0);assert.equal(await xpPaper.locator('.xp-answer-reveal').count(),0);
+   await page.evaluate(()=>{delete originalRuns['ren-16-final'];originalRun=null;localStorage.setItem(originalRunsKey,JSON.stringify(originalRuns));etPracticeTab='start';render()});
+
    await page.evaluate(prior=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=prior;etPracticeTab='start';go('practice')},freshBeforeAssessment);
    await page.unroute(renalAssessmentRequest);
-   await page.evaluate(()=>{ORIGINAL_EXAMS.sets=ORIGINAL_EXAMS.sets.filter(s=>s.id!=='ren-16-final');ORIGINAL_EXAMS.questions=ORIGINAL_EXAMS.questions.filter(q=>q.id!=='ren-16-final-mcq-3');ORIGINAL_EXAMS.sources=ORIGINAL_EXAMS.sources.filter(s=>s.id!=='synthetic-renal-source');assessmentLoads.delete('REN')});
+   await page.evaluate(()=>{ORIGINAL_EXAMS.sets=ORIGINAL_EXAMS.sets.filter(s=>s.id!=='ren-16-final');ORIGINAL_EXAMS.questions=ORIGINAL_EXAMS.questions.filter(q=>q.id!=='ren-16-final-mcq-3'&&q.id!=='synthetic-paper-2');ORIGINAL_EXAMS.sources=ORIGINAL_EXAMS.sources.filter(s=>s.id!=='synthetic-renal-source');assessmentLoads.delete('REN')});
    await page.evaluate(()=>go('practice'));
    await page.locator('#content [data-practice-tile="wrong"] button').first().click();
    await page.getByRole('heading',{name:'Wrong answers',exact:true}).waitFor({state:'visible'});
@@ -184,6 +210,9 @@ try{
    };
    await page.locator('#content [data-practice-fresh="booklet"]').click();
    assert.equal(await page.locator('#content [data-booklet-filters], #content [data-tp-setting]').count(),0);
+   const bulkSubjects=page.locator('.tp-foot .tp-left [data-tp-all-subjects]');assert.equal(await bulkSubjects.count(),1);
+   await bulkSubjects.click();assert.equal(await page.locator('[data-tp-next]').isDisabled(),true);
+   await bulkSubjects.click();assert.equal(await page.locator('[data-tp-next]').isDisabled(),false);
    await startBooklet();
    const viewer=page.locator('#content .concept-batch');
    const illustratedQuestion=viewer.locator('.qf-current');
@@ -248,6 +277,14 @@ try{
    await page.locator('#studyNextResume [data-resume-id=booklet]').click();
    await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
    assert.equal(await jump.inputValue(),'186');
+   await page.locator('#content [data-practice-home]').click();
+   await page.locator('#content [data-practice-fresh="booklet"]').click();
+   const resume=page.locator('.tp-foot .tp-resume [data-resume-practice-set=booklet]');await resume.waitFor();
+   assert.equal(await page.locator('[data-resume-practice-set=booklet]').count(),1);
+   const positions=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const f=rect('.tp-foot'),l=rect('.tp-left button'),r=rect('.tp-right [data-tp-next]'),m=rect('.tp-resume button');return {width:f.width,center:f.left+f.width/2,resume:m.left+m.width/2,left:l.left,right:r.right,gap:Math.abs(l.top+l.height/2-r.top-r.height/2)}});
+   if(engine===chromium){assert.ok(Math.abs(positions.center-positions.resume)<5);assert.ok(positions.left<positions.resume&&positions.right>positions.resume);assert.ok(positions.gap<5,JSON.stringify(positions))}
+   await resume.click();await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+
    if(engine===webkit){
     const dock=page.locator('.mobile-dock-shell');
     for(const [layout,width,height] of [['portrait',820,1180],['iPad landscape',1366,1024],['phone landscape',844,390],['short phone landscape',667,375],['Split View',507,768]]){
@@ -452,6 +489,11 @@ try{
      const m=document.querySelector('.lab-choice-microscope');
      return getComputedStyle(a).filter==='none'&&Number(getComputedStyle(m).opacity)<1;
     });
+    const hover=await anatomyChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--accent').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
+    assert.equal(hover.border,hover.accent);assert.notEqual(hover.shadow,'none');
+    await microscopeChoice.hover();await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lab-choice-microscope .lab-choice-preview')).filter==='none');
+    const microscopeHover=await microscopeChoice.evaluate(node=>({accent:getComputedStyle(node).getPropertyValue('--accent').trim(),border:getComputedStyle(node).getPropertyValue('--lab-color').trim(),shadow:getComputedStyle(node).boxShadow}));
+    assert.equal(microscopeHover.border,microscopeHover.accent);assert.notEqual(microscopeHover.shadow,'none');
     await page.mouse.move(700,60);
     await anatomyChoice.focus();
     await page.keyboard.press('Tab');

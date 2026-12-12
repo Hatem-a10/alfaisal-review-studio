@@ -73,7 +73,7 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
 
 @media (min-width: 761px) {
   html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar nav.simple-desktop-nav {
-    gap: 8px;
+    gap: 11px;
     margin-top: 0;
   }
 
@@ -85,11 +85,11 @@ html[data-theme=amoled] #mainSidebar .brand:hover .profile-home{color:color-mix(
   }
 
   html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar .student {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded] #mainSidebar .student strong {
-    font-size: 13px;
+    font-size: 15px;
   }
 }
 
