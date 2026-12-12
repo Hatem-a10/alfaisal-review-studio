@@ -1050,3 +1050,102 @@ body:not(.xp-exam-active) .paper-player .original-submit #originalAnswered {
   margin-inline-start: auto;
   color: var(--rs-muted);
 }
+
+/* Home responds to the space left beside a pinned tool, not the full screen.
+   Keep the agenda's height independent of the assessment and learning list. */
+body:not(.xp-exam-active) .home-workspace{container:study-home / inline-size}
+html:root body:not(.xp-exam-active) #content .home-layout {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rs-gap);align-items:start;
+}
+html:root body:not(.xp-exam-active) #content .home-layout>.ln-browser{margin:0}
+html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{gap:var(--rs-gap)}
+@container study-home (min-width:850px){
+ html:root body:not(.xp-exam-active) #content .home-layout {
+  grid-template-columns:minmax(0,1.85fr) minmax(314px,1fr);
+  grid-template-rows:auto 1fr;
+ }
+ html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{display:contents}
+ html:root body:not(.xp-exam-active) #content .home-layout .home-agenda{grid-column:2;grid-row:1/3}
+ html:root body:not(.xp-exam-active) #content .home-layout>.ln-browser{grid-column:1;grid-row:2}
+}
+html:root body:not(.xp-exam-active) #content .home-layout .home-agenda-v2{
+ gap:0;padding:clamp(12px,1.4vw,20px);box-shadow:none;
+}
+html:root body:not(.xp-exam-active) #content .home-layout .home-agenda-v2 .home-agenda-body .studio-state[data-state=empty]{
+ padding:9px 0;margin:0;border:0;background:none;min-height:0;font-size:.9rem
+}
+html:root body:not(.xp-exam-active) #content .home-layout .home-agenda-v2 .home-agenda-tomorrow{margin-top:4px;padding-top:8px}
+html:root body:not(.xp-exam-active) #content .home-layout .home-agenda-v2 .home-agenda-preview .home-agenda-copy strong{font-size:.82rem}
+html:root body:not(.xp-exam-active) #content .home-agenda-v2 :is(.home-agenda-link,.home-agenda-row,summary){min-height:44px}
+html:root body:not(.xp-exam-active) #content .home-agenda-v2 .home-agenda-heading{padding-bottom:8px}
+html:root body:not(.xp-exam-active) #content .home-agenda-v2 .home-agenda-link{font-size:.78rem}
+html:root body:not(.xp-exam-active) #content .home-agenda-v2 .home-agenda-clock{font-variant-numeric:normal}
+@container (max-width:300px){
+ html:root body:not(.xp-exam-active) #content .home-agenda-v2 .home-agenda-date-tile{display:none}
+ html:root body:not(.xp-exam-active) #content .home-agenda-v2 .home-agenda-heading{grid-template-columns:minmax(0,1fr) auto}
+}
+
+/* A calendar is one keyboard stop. Keep the current date reachable in a short first week. */
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-short:has([aria-current=date]){display:grid!important}
+html:root body:not(.xp-exam-active) #content .ss-root .ss-day:focus-visible{
+ outline:2px solid var(--rs-ink)!important;outline-offset:2px!important;z-index:2
+}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-day:focus-visible{
+ outline-color:white!important;background:var(--rs-hema-deep)!important;box-shadow:0 0 0 2px var(--rs-hema-deep)!important
+}
+
+/* Lecture navigation, shared with Practice. Allow the entire progress phrase to wrap. */
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker){
+ --ln-pad:clamp(10px,1.3vw,18px);background:var(--rs-surface);border-radius:var(--rs-section-radius);box-shadow:none
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects{
+ padding:0 var(--ln-pad);gap:0;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects>:is(.ln-card-wrap,.ln-subject){
+ border-bottom:1px solid var(--rs-line)
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects>:last-child{border-bottom:0}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-card-wrap{
+ align-items:center;gap:10px
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) button.ln-subject{
+ padding:14px 6px;gap:14px;min-height:70px;line-height:1.3;text-align:start;
+ background:transparent;box-shadow:none;border:0;border-radius:0!important;transform:none;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subject:is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--ln-tint) 7%,var(--rs-surface))
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-main{gap:6px;overflow-wrap:anywhere}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-main>strong{font-size:1.04rem;line-height:1.32;letter-spacing:-.012em;text-wrap:pretty}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-metric small{
+ white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;font-size:.82rem
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-bar{height:5px;background:var(--rs-line)}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-count{font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn:not(.bk-side-spacer){
+ min-height:52px;padding:7px 5px;box-shadow:none;border-radius:var(--rs-control-radius)!important;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn[data-state=empty]{
+ border-color:var(--rs-line-strong);background:transparent;color:var(--rs-ink-2)
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon{width:42px;height:42px;border-radius:10px;box-shadow:none}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon svg{width:23px;height:23px;filter:none}
+html:root body:not(.xp-exam-active) #content .ln-crumbs button{min-height:42px;padding:6px 9px;line-height:1.3}
+@container ln (max-width:560px){
+ html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) button.ln-subject{padding:12px 2px;gap:10px;min-height:62px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-main>strong{font-size:1rem}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon:not(.ln-icon-code){width:34px;height:36px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon svg{width:21px;height:21px}
+ html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-card-wrap{gap:6px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-chev{display:none}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject{grid-template-columns:auto minmax(0,1fr)}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-count{display:none}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn{width:76px;font-size:.8rem}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-band{padding:11px 12px;gap:8px 12px;justify-content:space-between}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-band .ln-pills button{padding-inline:12px;min-height:44px;font-size:.88rem}
+}
+@container ln (max-width:350px){
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject:has(.ln-metrics) .ln-main{display:contents}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject :is(.ln-metrics,.ln-sub){grid-column:1/-1}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject .ln-sub{margin:0}
+}

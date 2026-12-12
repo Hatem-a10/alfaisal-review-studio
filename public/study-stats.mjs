@@ -169,7 +169,7 @@ function heat(g,weeks=26,streak=0){
   if(measure==='completion'){const row=dayCompletion(d,baseline[d],a);level=row.required===null?-1:row.required===0?0:Math.min(4,Math.ceil(row.completed/row.required*4));text=row.required===null?'Schedule unknown':row.required===0?'Rest day':row.completed+' of '+row.required+' required tasks'}
   else{const v=measure==='questions'?a?.practice||0:measure==='reviews'?a?.reviews||0:Math.round(a?.minutes||0);level=v===0?0:v<(measure==='minutes'?15:5)?1:v<(measure==='minutes'?45:15)?2:v<(measure==='minutes'?90:30)?3:4;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':measure==='reviews'?'review passes':'minutes')}
   // A span, not a button: the site's button styles round and resize every button.
-  return '<span role="button" tabindex="0" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
+  return '<span role="button" tabindex="'+(d===date?'0':'-1')+'" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
  };
  // Months are drawn as separate blocks with a gap between them (owner, 2026-12-05, after Anki's calendar):
  // a week that spans two months is split, each part sitting in its own month.
@@ -182,7 +182,7 @@ function heat(g,weeks=26,streak=0){
   cols+='<div class="ss-month'+(count<2?' ss-month-short':'')+'" data-month="'+m+'"><em>'+(count>=2||m===end.slice(0,7)?name:'')+'</em><div class="ss-mweeks">'+weeksHtml+'</div></div>';
  }
  const legend=measure==='completion'?[['-1','Unknown'],['0','None or rest'],['1','Up to 25%'],['2','Up to 50%'],['3','Up to 75%'],['4','All done']]:[['0','None'],['1','Some'],['2','More'],['3','A lot'],['4','Most']];
- return '<div class="ss-heat-box"><div class="ss-heat" data-measure="'+measure+'"><div class="ss-days"><em></em>'+['Sun','','Tue','','Thu','','Sat'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="ss-weeks">'+cols+'</div></div><ul class="ss-legend ss-heat-legend">'+legend.map(([l,t])=>'<li><i class="ss-day" data-level="'+l+'"></i>'+t+'</li>').join('')+(streak>=3?'<li class="ss-streak" title="'+streak+'-day study streak" aria-label="'+streak+'-day study streak"><span aria-hidden="true">🔥</span><b>'+streak+'</b></li>':'')+'</ul></div>';
+ return '<div class="ss-heat-box"><div class="ss-heat" role="group" aria-label="Daily activity. Up and down move one day, left and right move one week." data-measure="'+measure+'"><div class="ss-days"><em></em>'+['Sun','','Tue','','Thu','','Sat'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="ss-weeks">'+cols+'</div></div><ul class="ss-legend ss-heat-legend">'+legend.map(([l,t])=>'<li><i class="ss-day" data-level="'+l+'"></i>'+t+'</li>').join('')+(streak>=3?'<li class="ss-streak" title="'+streak+'-day study streak" aria-label="'+streak+'-day study streak"><span aria-hidden="true">🔥</span><b>'+streak+'</b></li>':'')+'</ul></div>';
 }
 function dayDetail(g){
  const d=picked||g.date,a=g.days[d]||{},row=dayCompletion(d,(g.options.dailyBaselines||{})[d],g.days[d]);
@@ -289,7 +289,32 @@ export function install(){
  const save=()=>{try{localStorage.setItem('study-stats-view',JSON.stringify({period,measure}))}catch{}};
  const live=()=>(view==='activity'||view==='dashboard')&&document.querySelector('#content .ss-root');
 
- document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.ss-root [data-ss-day]')){ev.preventDefault();ev.target.click()}});
+ // One Tab stop for the calendar. Skip months hidden by compact layouts.
+ document.addEventListener('keydown',ev=>{
+  const cell=ev.target.closest?.('.ss-root [data-ss-day]');
+  if(!cell||ev.defaultPrevented||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();cell.click();return;}
+  const delta={ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7}[ev.key];
+  if(!delta&&ev.key!=='Home'&&ev.key!=='End')return;
+  ev.preventDefault();
+  const cells=[...cell.closest('.ss-heat').querySelectorAll('[data-ss-day]')].filter(day=>day.getClientRects().length);
+  const at=cells.indexOf(cell);
+  if(at===-1)return;
+  const index=ev.key==='Home'?0:ev.key==='End'?cells.length-1:at+delta;
+  const next=cells[Math.max(0,Math.min(cells.length-1,index))];
+  if(next===cell)return;
+  cell.tabIndex=-1;next.tabIndex=0;next.focus();
+ });
+ document.addEventListener('focusout',ev=>{
+  const calendar=ev.target.closest?.('.ss-heat');
+  if(!calendar||calendar.contains(ev.relatedTarget))return;
+  const todayCell=calendar.querySelector('[aria-current="date"]');
+  if(todayCell){
+   const active=calendar.querySelector('[tabindex="0"]');
+   if(active)active.tabIndex=-1;
+   todayCell.tabIndex=0;
+  }
+ });
  document.addEventListener('click',ev=>{
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
   if(b.dataset.ssPanel&&PANELS.some(([id])=>id===b.dataset.ssPanel)){
@@ -298,7 +323,14 @@ export function install(){
   }else if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
   else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;activePanel='calendar';go('activity')}
-  else if(b.dataset.ssDay){picked=b.dataset.ssDay===picked?null:b.dataset.ssDay;render()}
+  else if(b.dataset.ssDay){
+   const date=b.dataset.ssDay,keyboard=ev.detail===0;
+   picked=date===picked?null:date;render();
+   if(keyboard){
+    const day=[...document.querySelectorAll('.ss-heat [data-ss-day]')].find(el=>el.dataset.ssDay===date);
+    if(day){const active=day.closest('.ss-heat').querySelector('[tabindex="0"]');if(active)active.tabIndex=-1;day.tabIndex=0;day.focus({preventScroll:true});}
+   }
+  }
  });
  document.addEventListener('change',ev=>{
   if(!live())return;

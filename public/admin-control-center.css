@@ -247,3 +247,18 @@ html:root body dialog.acc-center .acc-close:hover{background:rgb(255 255 255 / .
 .acc-storage-legend li {display:grid;grid-template-columns:.58rem minmax(0,1fr) auto;align-items:baseline;gap:.52rem;font-size:.86rem}
 .acc-storage-legend i {width:.58rem;height:.58rem;border-radius:50%}
 .acc-storage-legend strong {font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Contain wide records inside their table, including in tablet Split View. */
+.acc-center .acc-content{min-inline-size:0;overflow-wrap:anywhere}
+.acc-center .acc-table-scroll{max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;scroll-padding-inline:10px}
+.acc-center .acc-table-scroll th{font-weight:670;color:var(--rs-ink,var(--ink));background:var(--rs-sunken,var(--surface))}
+.acc-center .acc-table-scroll td{font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
+.acc-center .acc-table-scroll tbody tr:is(:hover,:focus-within){background:var(--rs-accent-tint,var(--surface))}
+.acc-center .acc-layout nav [aria-current]{box-shadow:inset 3px 0 var(--rs-focus,var(--accent));font-weight:670}
+.acc-center :is(.acc-actions,.acc-filter) :is(button,select,input:not([type=checkbox],[type=radio])){min-height:44px}
+.acc-center .acc-status:not(:empty){padding-block:6px;color:var(--rs-ink-2,var(--ink));line-height:1.45}
+@media(max-width:540px){
+ .acc-center .acc-actions button{white-space:normal;line-height:1.35}
+ .acc-center .acc-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+ .acc-center .acc-filter input:not([type=checkbox]){font-size:1rem}
+}

@@ -99,3 +99,18 @@ test('with a course selected, its Booklet and mock answers still reach the calen
   assert.equal(days['2026-12-03'].practice,2);// the REN question of the mock, plus the 12-03 REN attempt
  }finally{options=saved}
 });
+
+test('Activity calendar has one tab stop, including a partial first week in a new month',()=>{
+ const previous=globalThis.today;
+ try{
+  for(const date of ['2026-12-01','2026-12-04','2027-01-01','2027-01-31']){
+   globalThis.today=()=>date;
+   for(const html of [m.homeCalendar(6),m.statsView()]){
+    const focusable=[...html.matchAll(/<span role="button" tabindex="0" class="ss-day ss-hit" data-ss-day="([^"]+)"/g)];
+    assert.deepEqual(focusable.map(match=>match[1]),[date]);
+    assert.match(html,/tabindex="-1" class="ss-day ss-hit"/);
+    assert.match(html,/aria-label="Daily activity\. Up and down move one day/);
+   }
+  }
+ }finally{globalThis.today=previous}
+});

@@ -1076,3 +1076,152 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-act
 
 /* Practice hub: a tile the owner hid from students, as owners/admins see it in admin view. */
 html:root body:not(.xp-exam-active) #content .practice-tool-card .practice-tile-hidden{display:inline-block;margin-top:10px;padding:2px 9px;border:1px dashed var(--rs-line,var(--line));border-radius:999px;font-size:.74rem;font-style:normal;font-weight:600;line-height:1.5;color:var(--rs-ink,var(--ink))}
+
+/* Shared reading and interaction scale. Keep the selected palette and existing exam renderer. */
+html:root body:not(.xp-exam-active){
+ --rs-gap:clamp(12px,1.4vw,20px);
+ --rs-section-radius:14px;
+ --rs-control-radius:9px;
+ --rs-reading-measure:70ch;
+ --rs-reading-leading:1.65;
+ --rs-title-size:clamp(1.55rem,1.2rem + .95vw,2.05rem);
+ --rs-focus:color-mix(in srgb,var(--rs-ink) 55%,var(--accent));
+ --focus-ring:var(--rs-focus);
+}
+html:root body:not(.xp-exam-active) #content {
+ & .studio-page-heading{margin-block:4px var(--rs-gap);gap:8px 12px}
+ & :is(.studio-page-heading,.document-library-heading) h1{font-size:var(--rs-title-size);letter-spacing:-.03em;text-wrap:balance}
+ & .studio-page-heading p{line-height:1.45;font-size:.92rem}
+ & .studio-state{line-height:1.45;overflow-wrap:anywhere}
+ & .studio-state[data-state=empty]{border-style:dashed}
+ & .studio-state button{min-height:var(--study-control-min)}
+ & .home-layout :is(.home-spotlight,.home-agenda){border-radius:var(--rs-section-radius)!important}
+ & .home-layout .home-spotlight {
+  min-height:0;padding:clamp(16px,2.2vw,28px)!important;gap:14px;box-shadow:inset 0 0 0 100vmax rgb(8 11 30 / .32);
+ }
+ & .home-spotlight .home-spotlight-content{flex-basis:240px;min-width:0}
+ & .home-spotlight .home-spotlight-content :is(.home-overline,p){color:#fff;font-size:.85rem;line-height:1.45;max-width:none}
+ & .home-spotlight .home-spotlight-content .home-overline{letter-spacing:.01em;margin:0 0 10px}
+ & .home-spotlight .home-spotlight-content h2{font-size:clamp(1.1rem,1rem + .44vw,1.4rem);line-height:1.25;text-wrap:pretty}
+ & .home-spotlight .home-spotlight-content .home-countdown{font-size:clamp(1.65rem,2.35vw,2.45rem);margin:5px 0 8px;line-height:1.12}
+ & .home-spotlight .home-spotlight-content button{
+  min-height:44px;padding:8px 14px;margin-top:16px;font-size:.84rem;background:white;color:#191a32;border:0
+ }
+ & .home-spotlight .home-spotlight-content button:focus-visible{outline-color:white!important;outline-offset:3px!important}
+ & #studyNextResume.panel{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
+  margin:0 0 var(--rs-gap);padding:0!important;background:none;box-shadow:none;border:0
+ }
+ & #studyNextResume h2{font-size:1rem;margin:0;color:var(--rs-ink-2)}
+ & #studyNextResume .study-next-resume{flex:1 1 22rem;gap:8px}
+ & #studyNextResume .study-next-resume button{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center;
+  color:var(--rs-ink);background:var(--rs-surface);padding:11px 14px;line-height:1.35;
+  border:1px solid var(--rs-line-strong);min-height:58px;text-align:start;overflow-wrap:anywhere
+ }
+ & #studyNextResume .study-next-resume button:first-child{background:var(--rs-accent-tint);border-color:var(--accent-border)}
+ & #studyNextResume .study-next-resume button::after{content:'›';grid-column:2;grid-row:1/3;align-self:center;font-size:1.35rem}
+ & #studyNextResume .study-next-resume button span{font-size:.84rem;color:var(--rs-ink-2);grid-column:1}
+ & #studyNextResume .study-next-resume button:hover{border-color:var(--rs-focus)}
+ & .ln-browser .ln-band{box-shadow:inset 0 0 0 100vmax rgb(8 11 30/.28)}
+ & .ln-browser .ln-band .ln-pills{background:rgb(0 0 0/.28)}
+ & .ln-browser .ln-band .ln-pills button:not(.selected,[aria-pressed=true]){color:white}
+ & .ln-browser .ln-band .ln-pills button:focus-visible{outline-color:white!important}
+ & .ln-browser .ln-band .ln-pills button:is(.selected,[aria-pressed=true]){color:#201e38}
+ & .ln-browser .ln-band :is(h1,h2){text-wrap:pretty}
+ & .ln-browser .ln-subject:focus-visible{outline-offset:-3px!important}
+ & .ln-browser .ln-subject .ln-sub{margin-top:0;line-height:1.4}
+ & .ln-browser .ln-subject .ln-icon-code{min-width:42px;padding-inline:3px;width:auto}
+}
+@container study-home (max-width:849px){
+ html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container study-home (max-width:659px){
+ html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{grid-template-columns:minmax(0,1fr)}
+}
+@container homespot (max-width:490px){
+ /* The open-schedule action and activity plot share a baseline on a phone. */
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .home-spotlight-content{flex-basis:100%}
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .home-spotlight-content button{margin-top:24px;padding-inline:10px}
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .ss-hero-side{
+  margin-top:-76px!important;max-width:calc(100% - 136px);pointer-events:auto
+ }
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-heat{--cell:6px}
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:nth-last-child(n+3){display:none}
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month em{font-size:10px}
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-heat-legend:has(.ss-streak){margin-top:4px}
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight:has(.ss-streak) button{margin-top:46px}
+}
+@container homespot (max-width:249px){
+ html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:not(:last-child):not(:has([aria-current=date])){display:none}
+}
+@container homespot (max-width:199px){
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight .ss-hero-side{margin-top:0!important;max-width:100%}
+}
+@media(max-width:760px){
+ html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight{padding:15px!important}
+ html:root body:not(.xp-exam-active) #content .studio-page-heading .studio-page-actions{margin-inline-start:0}
+ html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding-inline:14px}
+ html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume{
+  flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;scroll-padding-inline:4px;overscroll-behavior-inline:contain
+ }
+ html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume button{flex:0 0 85%;scroll-snap-align:start}
+ html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume button:only-child{flex-basis:100%}
+ html:root body:not(.xp-exam-active) #content :is(button,summary,input,select,textarea,a,[tabindex]):focus-visible{
+  scroll-margin-block:64px calc(100px + env(safe-area-inset-bottom,0px))
+ }
+}
+
+/* Reader columns only constrain prose. Figures, tables and questions keep their own fit controls. */
+html:root body:not(.xp-exam-active):not(.qf-on) #content {
+ & :is(.guide-section,.teaching-card) :is(.section-body,.guide-body,.teaching-explanation,.teaching-rule, p,li):not(.concept-question *, .answer-option *,figure *,table *){
+  max-inline-size:var(--rs-reading-measure);line-height:var(--rs-reading-leading);overflow-wrap:anywhere;text-wrap:pretty
+ }
+ & :is(.complete-guide,.guide-section,.teaching-card) :is(h2,h3){text-wrap:pretty;line-height:1.28;letter-spacing:-.015em}
+ & .guide-section>p+p{margin-block-start:.8em}
+ & .lesson-figure img{max-width:100%;object-fit:contain}
+ & .lesson-figure figcaption{line-height:1.5;font-size:.9rem;color:var(--rs-ink-2)}
+ & :is(.option-reason,.answer-explanation,.microscope-quiz-why){line-height:1.55;overflow-wrap:anywhere}
+ & :is(.inline-quiz-actions,.topic-navigation,.lesson-actions,.anki-ratings,.phase3-anki-controls){flex-wrap:wrap;gap:8px}
+ & :is(.inline-quiz-actions,.topic-navigation,.lesson-actions,.anki-ratings,.phase3-anki-controls) button{min-height:44px;white-space:normal}
+ & .anki-ratings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
+}
+html:root body:not(.xp-exam-active) #content {
+ & .answer-option:has(input:focus-visible){outline:3px solid var(--rs-focus);outline-offset:2px}
+ & .answer-option:has(input:checked:enabled){border-color:var(--rs-focus);box-shadow:inset 0 0 0 1px var(--rs-focus)}
+ & .answer-option.correct :is(.option-letter,.booklet-option-letter){background:#137346}
+ & .answer-option.incorrect :is(.option-letter,.booklet-option-letter){background:#b22b3d}
+ & .answer-option :is(.option-letter,.booklet-option-letter){font-variant-numeric:tabular-nums}
+ & .document-library .document-library-heading{margin:4px 0 var(--rs-gap);gap:8px}
+ & .document-library .library-search{display:flex;align-items:stretch;gap:8px;margin-block:12px 16px}
+ & .document-library .library-search input{font-size:1rem;min-height:44px;padding-inline:12px;background:var(--rs-surface)}
+ & .document-discipline :is(.material-actions a,.material-actions button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.28;white-space:normal;overflow-wrap:anywhere}
+ & .document-discipline .material-actions{max-inline-size:100%;gap:6px}
+ & .document-lecture-code{font-weight:650;font-size:.84rem;white-space:nowrap}
+ & .document-discipline li:focus-within{background:var(--rs-accent-tint)}
+ & .document-discipline li strong{line-height:1.38;overflow-wrap:anywhere}
+ & .document-discipline-heading{flex-wrap:wrap;align-items:center;gap:4px 10px}
+ & .microscope-cards .microscope-card{border-radius:var(--rs-section-radius);text-align:left}
+ & .microscope-card .microscope-card-copy{line-height:1.42;overflow-wrap:anywhere}
+ & .lab-selector-grid .lab-choice:focus-visible{outline-offset:-5px!important}
+ & .ss-lectures :is(th,td){font-variant-numeric:tabular-nums}
+ & .ss-lectures button:focus-visible{outline-offset:-3px!important}
+ & .ss-compact-tabs button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:540px){
+ html:root body:not(.xp-exam-active) #content .document-discipline li{gap:6px 10px;padding:13px 12px;align-items:baseline}
+ html:root body:not(.xp-exam-active) #content .document-discipline .material-actions{grid-column:1/-1;justify-content:flex-start}
+ html:root body:not(.xp-exam-active) #content .document-discipline .material-actions :is(button,a){flex:1 1 auto;min-width:0}
+ html:root body:not(.xp-exam-active) #content .document-library-heading h1{font-size:1.48rem}
+ html:root body:not(.xp-exam-active) #content .document-library-heading button{min-height:44px;padding:8px 10px;font-size:.85rem}
+ html:root body:not(.xp-exam-active) #content .library-search button{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:root body:not(.xp-exam-active) #content :is(.ln-subject,.ln-review-btn,.material-actions a,.home-agenda-row,.study-next-resume button){
+  transition:background-color 140ms ease,border-color 140ms ease
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::before,
+ html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none!important}
+}

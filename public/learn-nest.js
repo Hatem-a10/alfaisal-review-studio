@@ -768,6 +768,13 @@
    let activity='';try{activity=window.reviewStudyStats?.home?.(spot?6:0)||''}catch(error){console.warn('Home activity calendar',error)}
    if(spot&&activity){spot.classList.add('has-ss-side');spot.querySelector('.home-spotlight-content')?.insertAdjacentHTML('afterend',activity.replace('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'));activity=''}
    if(grid)grid.insertAdjacentHTML('afterend',browser('home')+activity);
+   // Measure the actual study area, including when the slide viewer or sidebar is pinned.
+   const learn=grid?.nextElementSibling;
+   if(learn?.matches('[data-ln-where="home"]')){
+    const frame=document.createElement('div'),layout=document.createElement('div');
+    frame.className='home-workspace';layout.className='home-layout';
+    grid.before(frame);frame.append(layout);layout.append(grid,learn);
+   }
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
    return studioPageHeading('Home')+box.innerHTML+(grid?'':browser('home')+activity);
   }}

@@ -206,3 +206,15 @@ html:root body:not(.xp-exam-active) .grade-calc .grade-targets>summary{padding:4
 @media(max-width:680px){
   html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 }
+
+html:root body:not(.xp-exam-active) #content .grade-calc{
+ --gc-r:var(--rs-section-radius);gap:var(--rs-gap)
+}
+html:root body:not(.xp-exam-active) #content .grade-calc :is(.grade-field input,.grade-target input,.grade-hero-stats,.grade-breakdown-status){font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .grade-calc :is(.grade-tabs button,.grade-field input,.grade-add button,.grade-target input){min-height:44px}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-tabs button[aria-selected=true]{text-decoration:underline;text-underline-offset:4px}
+html:root body:not(.xp-exam-active) #content .grade-calc .grade-field:focus-within{color:var(--rs-ink)}
+@media(max-width:600px){
+ html:root body:not(.xp-exam-active) #content .grade-calc input:not([type=checkbox]){font-size:1rem;min-width:0}
+ html:root body:not(.xp-exam-active) #content .grade-calc .grade-row{overflow-wrap:anywhere}
+}

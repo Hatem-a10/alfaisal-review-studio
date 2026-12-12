@@ -162,3 +162,21 @@ html:root body:not(.xp-exam-active) #siteAdmin .sm-pane .admin-tools>:is(form,#a
  html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-picker{gap:6px;max-width:none}
  html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-swatch{border-radius:8px}
 }
+
+/* One scroll container per panel. Keep keyboard focus clear of its boundaries. */
+html:root body:not(.xp-exam-active) #siteAdmin .sm-panes{scroll-padding-block:18px;overflow-wrap:anywhere}
+html:root body:not(.xp-exam-active) #siteAdmin .sm-nav{scroll-padding:8px}
+html:root body:not(.xp-exam-active) #siteAdmin .sm-nav .sm-tab[aria-selected=true]{box-shadow:inset 3px 0 var(--rs-focus)}
+html:root body:not(.xp-exam-active) #siteAdmin .site-settings-close{width:44px;height:44px;min-height:44px;top:6px}
+html:root body:not(.xp-exam-active) #siteAdmin #studySyncDetails dl{
+ display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,2fr);gap:8px 16px;font-size:.9rem;line-height:1.45
+}
+html:root body:not(.xp-exam-active) #siteAdmin #studySyncDetails dt{font-weight:650}
+html:root body:not(.xp-exam-active) #siteAdmin #studySyncDetails dd{margin:0;color:var(--rs-ink-2);overflow-wrap:anywhere}
+html:root body:not(.xp-exam-active) #siteAdmin :is(.study-next-actions,.sync-quick-actions) button{min-height:44px}
+@media(max-width:540px){
+ html:root body:not(.xp-exam-active) #siteAdmin #studySyncDetails dl{grid-template-columns:minmax(0,1fr);gap:3px}
+ html:root body:not(.xp-exam-active) #siteAdmin #studySyncDetails dd{margin-bottom:8px}
+ html:root body:not(.xp-exam-active) #siteAdmin .sm-pane :is(select,textarea,input[type=text],input[type=number]){font-size:1rem;min-height:44px}
+ html:root body:not(.xp-exam-active) #siteAdmin .sm-nav .sm-tab[aria-selected=true]{box-shadow:inset 0 -3px var(--rs-focus)}
+}

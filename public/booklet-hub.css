@@ -183,3 +183,21 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters{display:f
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters fieldset{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;padding:0;border:0}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters legend{float:left;margin-right:10px;padding:0;font-weight:650}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters label{display:inline-flex;align-items:center;gap:6px}
+
+/* A row without a secondary action uses the entire reading width. */
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(>.bk-side-spacer){
+ grid-template-columns:minmax(0,1fr)
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side-spacer{display:none}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{
+ padding:14px var(--ln-pad) 9px;border-block:1px solid var(--rs-line);background:var(--rs-sunken);
+ color:var(--rs-ink-2);font-size:.9rem;text-transform:none;letter-spacing:0
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-size:.75rem;line-height:1.3;white-space:normal}
+@container ln (max-width:560px){
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(.bk-side-spacer) .ln-subject{grid-template-columns:auto minmax(0,1fr) auto}
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(.bk-side-spacer) .ln-chev{display:block}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-card-wrap:has(.bk-side-spacer) .ln-count:not(:empty){display:flex;align-items:baseline;gap:4px;grid-area:2/2;padding:0;border:0}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:not(:empty) b{font-size:.86rem}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{font-size:1.25rem}
+}

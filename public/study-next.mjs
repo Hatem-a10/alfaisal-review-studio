@@ -13,7 +13,9 @@ const hiddenCourse=course=>course==='CVP'&&window.reviewCvpArchived?.()&&!window
 let issue=null,revision=null,seenSchedule=null,paintedLesson='';
 const html=(id,markup)=>{
  const host=content();if(!host||host.querySelector('#'+id))return;
- const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;host.prepend(element);
+ const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;
+ const heading=id==='studyNextResume'&&host.querySelector(':scope > .studio-page-heading');
+ if(heading)heading.after(element);else host.prepend(element);
 };
 const options=()=>storeOptions();
 function saveOption(key,value){const current=options();saveOptions({...current,[key]:value});}
