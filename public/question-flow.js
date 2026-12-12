@@ -270,7 +270,8 @@
    const el=articleAt(b,root,i),fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
    if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
-   if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
+   const hasRenalExtraFeedback=b.picked&&!b.bookletRun&&b.practiceCourse==='REN'&&b.questions[i].reasons?.some(Boolean);
+   if(!hasRenalExtraFeedback&&correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
   }else{
    apply();
    if(nextOpen(b,i)!==i)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);

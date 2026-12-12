@@ -120,7 +120,7 @@ function loadRenalStaffAssessments(config){
     const ids=new Set(set.ids);
     ORIGINAL_EXAMS.questions.push(...pack.questions.filter(question=>ids.has(question.id)));
    }
-   if(view==='practice'&&etPracticeTab==='sets'&&!etSet)render();
+   if(view==='practice'&&(etPracticeTab==='original'||etPracticeTab==='sets'&&!etSet))render();
   }).catch(()=>{renalStaffAssessmentRequest=null});
 }
 window.addEventListener('review-admin-role',()=>{
@@ -153,7 +153,10 @@ function loadCourseAssessments(course){
    prepareRenalPaperRationales();
   }
   const more=await extra;
-  if(more)data={...data,sets:data.sets.concat(more.sets),questions:data.questions.concat(more.questions),sources:data.sources.concat(more.sources)};
+  if(more){
+   if(course==='REN')ORIGINAL_EXAMS.extraQuestionReviews=more.extraQuestionReviews;
+   data={...data,sets:data.sets.concat(more.sets),questions:data.questions.concat(more.questions),sources:data.sources.concat(more.sources)};
+  }
   for(const [key,items] of Object.entries({
    sets:data.sets.map(set=>({...set,course,sourceInAssessment:true})),
    questions:data.questions.map(question=>{
