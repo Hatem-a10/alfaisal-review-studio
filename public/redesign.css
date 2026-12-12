@@ -1093,19 +1093,6 @@ html:root body:not(.xp-exam-active) #content {
  & .studio-state{line-height:1.45;overflow-wrap:anywhere}
  & .studio-state[data-state=empty]{border-style:dashed}
  & .studio-state button{min-height:var(--study-control-min)}
- & .home-layout :is(.home-spotlight,.home-agenda){border-radius:var(--rs-section-radius)!important}
- & .home-layout .home-spotlight {
-  min-height:0;padding:clamp(16px,2.2vw,28px)!important;gap:14px;box-shadow:inset 0 0 0 100vmax rgb(8 11 30 / .32);
- }
- & .home-spotlight .home-spotlight-content{flex-basis:240px;min-width:0}
- & .home-spotlight .home-spotlight-content :is(.home-overline,p){color:#fff;font-size:.85rem;line-height:1.45;max-width:none}
- & .home-spotlight .home-spotlight-content .home-overline{letter-spacing:.01em;margin:0 0 10px}
- & .home-spotlight .home-spotlight-content h2{font-size:clamp(1.1rem,1rem + .44vw,1.4rem);line-height:1.25;text-wrap:pretty}
- & .home-spotlight .home-spotlight-content .home-countdown{font-size:clamp(1.65rem,2.35vw,2.45rem);margin:5px 0 8px;line-height:1.12}
- & .home-spotlight .home-spotlight-content button{
-  min-height:44px;padding:8px 14px;margin-top:16px;font-size:.84rem;background:white;color:#191a32;border:0
- }
- & .home-spotlight .home-spotlight-content button:focus-visible{outline-color:white!important;outline-offset:3px!important}
  & #studyNextResume.panel{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
   margin:0 0 var(--rs-gap);padding:0!important;background:none;box-shadow:none;border:0
@@ -1131,36 +1118,6 @@ html:root body:not(.xp-exam-active) #content {
  & .ln-browser .ln-subject .ln-sub{margin-top:0;line-height:1.4}
  & .ln-browser .ln-subject .ln-icon-code{min-width:42px;padding-inline:3px;width:auto}
 }
-@container study-home (max-width:849px){
- html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@container study-home (max-width:659px){
- html:root body:not(.xp-exam-active) #content .home-layout .home-feature-schedule{grid-template-columns:minmax(0,1fr)}
-}
-/* Let text wrap above the action and activity plot. A large font can push
-   the plot to the next line without overlapping the button or date. */
-html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side{gap:0 12px}
-@container homespot (max-width:520px){
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight.has-ss-side {
-  & .home-spotlight-content{display:contents}
-  & .home-spotlight-content>:not(button){flex:1 0 100%;overflow-wrap:anywhere;min-width:0}
-  & .home-spotlight-content h2{margin:0}
-  & .home-spotlight-content p{margin:0 0 5px}
-  & .home-spotlight-content button{margin:8px 0 0;padding-inline:10px;align-self:center}
-  & .ss-home.ss-hero-side{flex:none;margin:5px 0 0 auto!important}
-  & .ss-home.ss-hero-side .ss-heat{--cell:8px}
-  & .ss-hero-side .ss-month:nth-last-child(n+4 of :has([data-ss-day])){display:none}
-  & .ss-hero-side .ss-month em{font-size:11px;color:white}
- }
-}
-@container homespot (max-width:345px){
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:nth-last-child(n+3 of :has([data-ss-day])){display:none}
-}
-@container homespot (max-width:274px){
- html:root body:not(.xp-exam-active) #content .home-layout .ss-hero-side .ss-month:not(:has([aria-current=date])){display:none}
-}
-@media(max-width:760px){
- html:root body:not(.xp-exam-active) #content .home-layout .home-spotlight{padding:15px!important}
  html:root body:not(.xp-exam-active) #content .studio-page-heading .studio-page-actions{margin-inline-start:0}
  html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding-inline:14px}
  html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume{
