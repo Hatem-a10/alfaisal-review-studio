@@ -397,6 +397,7 @@ body.lab3d-full-on{overflow:hidden}
  #microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:.55rem}
 }
 
+#atlasExplorer :is(#atlasActivity,#atlasReading,#atlasShelf){scrollbar-width:thin;scrollbar-color:var(--g-muted) transparent}
 /* Atlas study tools share the existing panel so they never shrink the model. */
 #atlasExplorer #atlasStudy{display:flex;gap:3px;padding:3px;background:rgb(0 0 0/.23);border-radius:10px;margin-bottom:10px}
 #atlasExplorer :is(#atlasStudy,.atlas-scroll,.atlas-camera) button,#atlasExplorer #atlasQuick{
@@ -432,7 +433,7 @@ body.lab3d-full-on{overflow:hidden}
 }
 /* In narrow full screen the controls need a second row and the model keeps its own space. */
 @container lab (max-width:900px){
- #atlasExplorer .lab3d-head{overflow-x:auto;pointer-events:auto;scrollbar-width:thin;gap:6px}
+ #atlasExplorer .lab3d-head{overflow-x:auto;pointer-events:auto;scrollbar-width:thin;gap:6px;scrollbar-color:var(--g-muted) transparent}
  #atlasExplorer .lab3d-head>*{flex-shrink:0}
  #atlasExplorer .lab3d-title{display:none}
  #atlasExplorer .lab3d-progress{min-width:max-content}
@@ -453,6 +454,6 @@ body.lab3d-full-on{overflow:hidden}
 }
 @media(max-width:1049px){
  #atlasExplorer.lab3d:not(.lab3d-full):has(.atlas-choices) .atlas-viewport{height:clamp(300px,47dvh,540px)}
- #atlasExplorer.lab3d:not(.lab3d-full) #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
- #atlasExplorer.lab3d:not(.lab3d-full) #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
+ #atlasExplorer.lab3d #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #atlasExplorer.lab3d #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
 }

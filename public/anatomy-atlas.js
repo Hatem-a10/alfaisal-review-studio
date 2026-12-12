@@ -262,6 +262,12 @@ const AnatomyAtlas=(()=>{
   const rest=shuffle(unique.filter(key=>key!==first)).slice(0,3);
   return {target:first,choices:shuffle([first,...rest])};
  }
+ function readingText(section){
+  // Histology and some older guides put teaching prose in concepts, with an empty body.
+  const paragraphs=[section.body,section.paragraphs,(section.concepts||[]).map(c=>c.text)].flat()
+   .filter(line=>typeof line==='string'&&line.trim());
+  return [...new Set(paragraphs)];
+ }
  function modelShelf(id){
   return galleryModels().filter(([key])=>isRenal(key)===isRenal(id)).map(([key,[title]])=>
    '<button type="button" data-atlas-model="'+key+'" '+(key===id?'aria-current="true" disabled':'')+'>'+
@@ -456,7 +462,7 @@ const AnatomyAtlas=(()=>{
      if(window.reviewLessonVisible?.(key)===false)return [];
      const guide=guideFor(key);
      const sections=(guide?.sections||[]).flatMap(section=>{
-      const text=[section.body||section.paragraphs||[]].flat().filter(line=>typeof line==='string'&&line.trim());
+      const text=readingText(section);
       return text.length?[{title:section.title,text}]:[];
      });
      return sections.length?[{title:code+' · '+(DATA.items.find(item=>item.id===key)?.title||guide.title||course),sections}]:[];
@@ -505,6 +511,9 @@ const AnatomyAtlas=(()=>{
     '<div id="atlasFeedback"></div><button type="button" data-return>Back to structures</button>';
    activity.scrollTop=0;
    activity.querySelector('[data-guess]').focus({preventScroll:true});
+   if(matchMedia('(max-width:1049px)').matches&&!shell.classList.contains('lab3d-full')){
+    get('atlasStage').scrollIntoView({block:'start'});
+   }
   }
   get('atlasQuick').addEventListener('click',()=>{
    if(!ready)return;
@@ -529,6 +538,7 @@ const AnatomyAtlas=(()=>{
     get('atlasFeedback').innerHTML='<p><strong>'+(correct?'Correct. ':'Answer: ')+esc(drillName(labels[drill.target]))+
      '</strong> '+esc(noteFor(drill.target))+'</p><button type="button" class="primary" data-another>Next structure</button>';
     activity.querySelector('[data-another]').focus({preventScroll:true});
+    get('atlasFeedback').scrollIntoView({block:'nearest'});
    }else if(button.hasAttribute('data-another'))identify();
   }
   function setMode(value){
@@ -539,7 +549,6 @@ const AnatomyAtlas=(()=>{
    drill=null;
    study.hidden=!exploring;
    showStudy(exploring?'Explore':'');
-
    get('atlasSearchJump').hidden=!exploring;
    get('atlasSelected').hidden=true;
    insightCard.hidden=true;
@@ -769,5 +778,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isRenal,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {isRenal,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();

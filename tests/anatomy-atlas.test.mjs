@@ -218,3 +218,17 @@ test('Atlas model switching respects the gallery course and embedded lessons',()
  assert.match(renal,/id="atlasQuick" disabled/);
  for(const camera of ['+','fit','-'])assert.ok(renal.includes('data-camera="'+camera+'"'));
 });
+
+test('linked reading includes both authored text and concept-based histology lessons',async()=>{
+ const {renalTeachingPack}=await import('../public/renal-lessons.mjs');
+ const {guides}=renalTeachingPack();
+ for(const [id,model] of Object.entries(atlas.models)){
+  if(!atlas.isRenal(id))continue;
+  for(const code of model[3].split(' ')){
+   const guide=guides['REN-'+code];
+   assert.ok(guide.sections.some(section=>atlas.readingText(section).length),id+' needs '+code);
+  }
+ }
+ const section=guides['REN-A6'].sections[0];
+ assert.ok(atlas.readingText(section).includes(section.concepts[0].text));
+});
