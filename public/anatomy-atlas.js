@@ -254,9 +254,10 @@ const AnatomyAtlas=(()=>{
       <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>`;
  }
  // Sample distinct displayed names, including in composite models with duplicate anatomy.
+ const drillName=label=>label?.replace(/^(Medullary pyramid|Minor calyx|Renal column) [0-9]+$/,'$1');
  function drillChoices(ids,labels,previous,shuffle){
-  const unique=[...new Map(ids.map(key=>[labels[key],key])).values()];
-  const first=shuffle(unique.filter(key=>labels[key]!==labels[previous]))[0]||unique[0];
+  const unique=[...new Map(shuffle(ids).map(key=>[drillName(labels[key]),key])).values()];
+  const first=shuffle(unique.filter(key=>drillName(labels[key])!==drillName(labels[previous])))[0]||unique[0];
   if(!first)return null;
   const rest=shuffle(unique.filter(key=>key!==first)).slice(0,3);
   return {target:first,choices:shuffle([first,...rest])};
@@ -500,7 +501,7 @@ const AnatomyAtlas=(()=>{
    activity.innerHTML='<h3>Name the highlighted structure</h3><p>Quick practice · ungraded</p>'+
     '<button type="button" data-compare>Show in context</button>'+
     '<div class="atlas-choices">'+drill.choices.map((key,i)=>'<button type="button" data-guess="'+i+'">'+
-     '<b>'+String.fromCharCode(65+i)+'</b> '+esc(labels[key])+'</button>').join('')+'</div>'+
+     '<b>'+String.fromCharCode(65+i)+'</b> '+esc(drillName(labels[key]))+'</button>').join('')+'</div>'+
     '<div id="atlasFeedback"></div><button type="button" data-return>Back to structures</button>';
    activity.scrollTop=0;
    activity.querySelector('[data-guess]').focus({preventScroll:true});
@@ -511,7 +512,7 @@ const AnatomyAtlas=(()=>{
   });
   function quickAction(button){
    if(button.hasAttribute('data-return')){
-    setMode('explore');viewer.setView(defaultView,isolated);get('atlasQuick').focus({preventScroll:true});
+    setMode('explore');get('atlasQuick').focus({preventScroll:true});
    }else if(button.hasAttribute('data-compare')){
     drill.context=!drill.context;
     if(drill.context)viewer.showAll();else viewer.isolate(drill.target);
@@ -525,19 +526,20 @@ const AnatomyAtlas=(()=>{
      if(drill.choices[Number(option.dataset.guess)]===drill.target)option.dataset.result='correct';
      else if(option===button)option.dataset.result='miss';
     }
-    get('atlasFeedback').innerHTML='<p><strong>'+(correct?'Correct. ':'Answer: ')+esc(labels[drill.target])+
+    get('atlasFeedback').innerHTML='<p><strong>'+(correct?'Correct. ':'Answer: ')+esc(drillName(labels[drill.target]))+
      '</strong> '+esc(noteFor(drill.target))+'</p><button type="button" class="primary" data-another>Next structure</button>';
     activity.querySelector('[data-another]').focus({preventScroll:true});
    }else if(button.hasAttribute('data-another'))identify();
   }
   function setMode(value){
+   const leavingDrill=mode==='identify';
    clearInterval(timer);run=null;mode=value;
    const exploring=mode==='explore';
    for(const button of quizModes)button.setAttribute('aria-pressed',String(button.dataset.atlasMode===mode));
    drill=null;
    study.hidden=!exploring;
    showStudy(exploring?'Explore':'');
-   if(exploring&&viewer)viewer.showAll();
+
    get('atlasSearchJump').hidden=!exploring;
    get('atlasSelected').hidden=true;
    insightCard.hidden=true;
@@ -551,7 +553,7 @@ const AnatomyAtlas=(()=>{
    viewer?.setParts(exploring?visibleIds():orderedIds());
    viewer?.setOpacity(exploring?Number(get('atlasOpacity').value):1);
    viewer?.select(null);
-   if(exploring)update();else{get('atlasPins').textContent='';if(mode!=='identify')paint();}
+   if(exploring){update();if(leavingDrill)viewer?.setView(defaultView,isolated);}else{get('atlasPins').textContent='';if(mode!=='identify')paint();}
   }
   function start(ids){
    const targetIds=ids||ExamEngine.shuffle(visibleIds()).slice(0,12);

@@ -506,6 +506,12 @@ try{
    assert.equal(await labSelector.isVisible(),false);
    // Use the live panel even on runners without GPU support. Never grade the quick drill.
    const model=page.locator('#atlasExplorer');
+   const addedGuide=await page.evaluate(async()=>{
+    if(TEACHING.guides['REN-A3'])return false;
+    const {renalTeachingPack}=await import('/renal-lessons.mjs');
+    TEACHING.guides['REN-A3']=renalTeachingPack().guides['REN-A3'];
+    return true;
+   });
    await page.locator('.atlas-gallery [data-atlas-model="renal-kidney-section"]').click();
    await model.locator('#atlasParts button').first().waitFor({state:'attached'});
    await model.locator('[data-study="Reading"]').click();
@@ -536,6 +542,7 @@ try{
    await model.locator('[data-atlas-model="renal-nephron"]').click();
    await model.locator('#atlasShelf [aria-current][data-atlas-model="renal-nephron"]').waitFor({state:'attached'});
    await model.locator('[data-atlas-back]').click();
+   if(addedGuide)await page.evaluate(()=>{delete TEACHING.guides['REN-A3'];});
    await page.locator('.atlas-gallery').waitFor();
 
    await page.locator('#otherToolsTabs [data-view="lab-selector"]').click();

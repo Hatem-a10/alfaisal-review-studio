@@ -202,6 +202,10 @@ test('quick practice uses distinct visible labels and rotates targets without wr
   assert.equal(new Set(choices.map(id=>parts[id])).size,4);
   previous=target;
  }
+ const repeated={a:'Minor calyx 1',b:'Minor calyx 2',c:'Ureter'};
+ const question=atlas.drillChoices(['a','b','c'],repeated,'a',reverse);
+ assert.equal(question.target,'c');
+ assert.equal(question.choices.length,2);
  assert.equal(atlas.drillChoices([],parts,null,reverse),null);
  assert.equal(atlas.drillChoices(['d'],parts,'d',reverse).target,'d');
 });

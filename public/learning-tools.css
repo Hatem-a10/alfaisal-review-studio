@@ -430,3 +430,29 @@ body.lab3d-full-on{overflow:hidden}
  #atlasExplorer .atlas-camera button{width:42px;height:42px}
  #atlasExplorer.lab3d:not(.lab3d-full) .atlas-part-list button{min-height:40px}
 }
+/* In narrow full screen the controls need a second row and the model keeps its own space. */
+@container lab (max-width:900px){
+ #atlasExplorer .lab3d-head{overflow-x:auto;pointer-events:auto;scrollbar-width:thin;gap:6px}
+ #atlasExplorer .lab3d-head>*{flex-shrink:0}
+ #atlasExplorer .lab3d-title{display:none}
+ #atlasExplorer .lab3d-progress{min-width:max-content}
+ #atlasExplorer .lab3d-tools{order:-1}
+ #atlasExplorer .lab3d-tools #atlasFull{order:-1}
+ #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-title{display:grid;flex-shrink:1}
+ #atlasExplorer.lab3d:not(.lab3d-full) .lab3d-tools{order:0;flex-wrap:wrap}
+ #atlasExplorer.lab3d:not(.lab3d-full) #atlasFull{order:0}
+}
+@container lab (max-width:710px){
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-viewport{bottom:42%}
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-stage{right:0}
+ #atlasExplorer.lab3d-full[data-side=open] .heart-controls{right:12px;max-width:calc(100% - 24px)}
+ #atlasExplorer.lab3d-full[data-side=open] .atlas-parts{width:auto;left:10px;right:10px;top:58%;bottom:6px;overflow:auto}
+ #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight{display:none}
+ #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight-side:not([hidden]){display:block!important}
+ #atlasExplorer.lab3d-full #atlasQuizNotes{display:none}
+}
+@media(max-width:1049px){
+ #atlasExplorer.lab3d:not(.lab3d-full):has(.atlas-choices) .atlas-viewport{height:clamp(300px,47dvh,540px)}
+ #atlasExplorer.lab3d:not(.lab3d-full) #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #atlasExplorer.lab3d:not(.lab3d-full) #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
+}
