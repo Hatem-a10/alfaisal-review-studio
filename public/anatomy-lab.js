@@ -122,6 +122,9 @@
  function renderAtlas(){
   const content=document.querySelector('#content');
   content.innerHTML=atlasModel==='heart'?AnatomyAtlas.back+page():atlasModel?AnatomyAtlas.page(atlasModel):AnatomyAtlas.gallery();
+  // Model switches rebuild #content outside the normal route render.
+  // Restore the Labs return link before measuring the available stage height.
+  window.mountOtherTools?.();
   if(atlasModel==='heart')mount();
   else if(atlasModel)stopAtlas=AnatomyAtlas.mount(atlasModel,loadAnatomyViewer,structures);
  }
