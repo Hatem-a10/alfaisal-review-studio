@@ -78,7 +78,8 @@ export const renalReleasedLessons=[
  lesson('P7','Urine concentration and dilution I','urine-concentration.pdf','Physiology',[
   'Compare water and solute permeability across the loop of Henle.',
   'Explain countercurrent multiplication and identify the diluting segments.',
-  'Explain how loop diuretics act.'
+  'Explain how loop diuretics act.',
+  {...concept('Use a conserved marker to estimate water remaining',1,[],'Inulin is filtered and neither secreted nor reabsorbed. As water leaves, the same amount of inulin is carried in less fluid. Divide plasma inulin concentration by tubular fluid concentration to find the fraction of filtered water remaining. If tubular inulin is four times its plasma concentration, one quarter of the filtered water remains.'),references:[{source:'ren123-renal-clearance',page:8}]}
  ],[
   concept('The descending limb loses water',0,[3,4],'Descending thin limb is water permeable. Water exits into progressively hypertonic medullary interstitium, concentrating luminal fluid as it descends.'),
   concept('The thin ascending limb loses salt',0,[5],'This segment has low water permeability. NaCl can leave passively where the concentration gradient favors exit.'),
