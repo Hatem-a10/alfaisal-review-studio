@@ -2,11 +2,8 @@
 const lessonMix={mock:{enabled:false,ids:[]},sets:{enabled:false,ids:[]}};
 function mixBank(){const bank=etBank().concat(typeof LEARNING==='undefined'?[]:LEARNING.questions||[],typeof TOPIC_CHECKS==='undefined'?[]:Object.values(TOPIC_CHECKS).flat());return [...new Map(bank.filter(q=>q&&!q.duplicateOf&&globalThis.reviewStudyItemVisible?.(q)!==false&&ExamEngine.usable(q)).map(q=>[q.id,q])).values()]}
 function mixScope(mode){return mode==='mock'?etMockScope:etScope}
-// Booklet-only questions: *-Booklet lectures, and corrected-booklet additions (a lecture question the booklet merely corrected keeps priorSource and stays).
-const mixIsBooklet=q=>q.lectureIds.some(id=>/-Booklet$/.test(id))||(q.source==='cvp19-corrected'&&!q.priorSource);
 const extraSourceLoads=new Map(),extraSourcePools=new Map();
 function extraSourceStatus(course,retry=false){
- if(course==='CVP')return {status:'ready'};
  if(retry){extraSourceLoads.delete(course);if(course==='REN')assessmentLoads.delete(course)}
  const existing=extraSourceLoads.get(course);
  if(existing)return existing;
@@ -29,9 +26,9 @@ function extraSourceStatus(course,retry=false){
 function mixEligible(mode){
  if(mode==='mock')return phase2MockPool(true);
  const course=mixScope(mode),bank=mixBank();
- const pool=ExamEngine.pool(bank,'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-'))&&!mixIsBooklet(q));
+ const pool=ExamEngine.pool(bank,'all','all').filter(q=>q.lectureIds.every(id=>id.startsWith(course+'-')));
  const data=extraSourcePools.get(course);
- if(!data)return course==='CVP'?pool:[];
+ if(!data)return [];
  // Authored questions can be edited in place. Compare again only when the displayed bank changes.
  const assessmentCount=data.assessments?.questions.length||0,staff=!!data.assessments&&mayStudyAdaptedAjr();
  if(data.assessmentCount===assessmentCount&&data.staff===staff&&data.pool?.length===pool.length&&pool.every((q,i)=>q===data.pool[i]))return data.result;

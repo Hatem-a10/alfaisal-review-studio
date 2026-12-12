@@ -66,3 +66,17 @@ test('reviewed Extra Questions choices and rationales leave the original questio
  assert.equal(instructor.question,'Original wording');
  assert.deepEqual(instructor.options,['One','Two']);
 });
+
+test('Extra Questions drops explicit booklet provenance and recognizes historical booklet versions',()=>{
+ const main=q('book-1','Updated stem');
+ const variant=q('historical-id','Earlier stem');
+ const booklet=[{...main,bookletVersions:[variant],legacyChoices:{'legacy-id':{}}}];
+ const copies=[
+  q('historical-id','Question wording was revised'),
+  q('legacy-id','Older copy under a different stem'),
+  q('adapted','A rephrased booklet adaptation',{adaptedFromBookletId:'older-book-id'}),
+  q('ren-ajr-review-mcq-5','Audited Renal overlap'),
+  q('record','Independent faculty question'),
+ ];
+ assert.deepEqual(withoutBookletOverlap(copies,booklet).map(row=>row.id),['record']);
+});

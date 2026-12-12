@@ -69,3 +69,49 @@ test('large Practice runs are valid without raising the Timed Mock limit',()=>{
  assert.doesNotThrow(()=>ctx.merge(null,wrap('practice',{set:base})));
  assert.throws(()=>ctx.merge(null,wrap('mock',{...base,id:'mock',deadline:100,flags:{}})),/Invalid mock data/);
 });
+
+test('undoing a wrong practice answer removes its event across sync, and answering again creates a new miss',()=>{
+ const ctx=setup(),batch={questions:[q],answers:{0:1}};
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ const stale=ctx.snapshot();
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ assert.equal(ctx.active().length,0);
+ const undone=ctx.snapshot();
+ for(const pair of [[stale,undone],[undone,stale]]){
+  assert.equal(ctx.merge(...pair).stores.wrongBank.value.entries.length,0);
+ }
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ assert.equal(ctx.active()[0].misses,1);
+ assert.equal(ctx.merge(stale,ctx.snapshot()).stores.wrongBank.value.entries[0].misses,1);
+});
+
+test('undo restores an older miss and its review credit without deleting a later mistake',()=>{
+ const ctx=setup(),grade=ctx.window.reviewRecordWrongResults,batch={questions:[q],answers:{0:1}};
+ grade([q],[1],{id:'earlier-miss',at:at(1)});
+ grade([q],[0],{id:'earlier-credit',at:at(2)});
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ const stale=ctx.snapshot();
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ const restored=ctx.active()[0];
+ assert.equal(restored.examId,'earlier-miss');
+ assert.equal(restored.misses,1);
+ assert.equal(restored.review.level,1);
+ const merged=ctx.merge(stale,ctx.snapshot()).stores.wrongBank.value.entries[0];
+ assert.equal(merged.misses,1);
+ assert.equal(merged.review.level,1);
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ grade([q],[1],{id:'different-miss',at:new Date(Date.now()+2000).toISOString()});
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ assert.equal(ctx.active()[0].examId,'different-miss');
+ assert.equal(ctx.active()[0].misses,2);
+ assert.equal(ctx.active()[0].review,undefined);
+});
+
+test('undo retains a legacy wrong answer whose history predates the miss counter',()=>{
+ const ctx=setup(),batch={questions:[q],answers:{0:1}};
+ ctx.writeWrongBank({entries:[{question:q,choice:1,missedAt:at(1),examId:'legacy-attempt'}],exams:[]});
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ assert.equal(ctx.active()[0].examId,'legacy-attempt');
+ assert.equal(ctx.active()[0].misses,1);
+});

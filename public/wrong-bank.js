@@ -12,9 +12,10 @@ function writeWrongBank(next){
 function recordWrongResults(questions,answers,{at=new Date().toISOString(),id=crypto.randomUUID(),exam=false}={}){
  if(Date.parse(at)<=(Date.parse(wrongBank.clearedAt)||0)||exam&&wrongBank.exams.includes(id))return;
  const entries=new Map(wrongBank.entries.map(entry=>[entry.question.id,entry]));
+ const revoked=new Set((wrongBank.undone||[]).filter(([,event])=>event===id).map(([questionId])=>questionId));
  let changed=false;
  questions.forEach((q,i)=>{
-  if(!q)return;
+  if(!q||revoked.has(q.id))return;
   const choice=answers[i];
   if(!Number.isInteger(choice)||choice<0||choice>=q.options?.length)return;
   const question=bankQuestion(q);
@@ -32,7 +33,8 @@ function recordWrongResults(questions,answers,{at=new Date().toISOString(),id=cr
    const sameOrNewer=!previous||!previous.missedAt||Date.parse(at)>=Date.parse(previous.missedAt);
    const miss=sameOrNewer?{...previous,question,choice,examId:id,missedAt:at}:previous;
    if(sameOrNewer)delete miss.review;
-   entries.set(q.id,{...miss,misses:(previous?.misses||0)+1,mistakes:[...mistakes,[id,at,question.options[choice]]]});
+   const misses=previous?.misses??(previous?1:0);
+   entries.set(q.id,{...miss,misses:misses+1,mistakes:[...mistakes,[id,at,question.options[choice]]]});
   }
   changed=true;
  });
@@ -50,14 +52,23 @@ function recordWrongBatch(batch,indices=batch.questions.map((_,i)=>i)){
  batch.wrongBankGraded??={};
  const pending=indices.filter(i=>Number.isInteger(batch.answers[i])&&!Object.hasOwn(batch.wrongBankGraded,batch.questions[i].id));
  if(!pending.length)return;
- const id=batch.wrongBankId??=crypto.randomUUID();
- const right=pending.filter(i=>ExamEngine.isCorrect(batch.questions[i],batch.answers[i]));
- const wrong=pending.filter(i=>!ExamEngine.isCorrect(batch.questions[i],batch.answers[i]));
- if(right.length)recordWrongResults(right.map(i=>batch.questions[i]),right.map(i=>batch.answers[i]),{id});
- if(wrong.length)recordWrongResults(wrong.map(i=>batch.questions[i]),wrong.map(i=>batch.answers[i]));
- for(const i of pending)Object.defineProperty(batch.wrongBankGraded,batch.questions[i].id,{value:true,enumerable:true,configurable:true});
+ const id=crypto.randomUUID(),seen=new Map(wrongBank.entries.map(entry=>[entry.question.id,entry]));
+ recordWrongResults(pending.map(i=>batch.questions[i]),pending.map(i=>batch.answers[i]),{id});
+ for(const i of pending){
+  const q=batch.questions[i],prior=seen.get(q.id);
+  const previous=prior?{examId:prior.examId,missedAt:prior.missedAt,choice:prior.choice,review:prior.review}:null;
+  Object.defineProperty(batch.wrongBankGraded,q.id,{value:{id,previous},enumerable:true,configurable:true});
+ }
+}
+function undoWrongBatchAnswer(batch,index){
+ const q=batch.questions[index],marker=batch.wrongBankGraded?.[q.id];
+ if(!marker)return;
+ const next=StudyVault.undoWrongAnswer(wrongBank,q.id,marker.id||batch.wrongBankId,marker.previous);
+ if(next!==wrongBank)writeWrongBank(next);
+ delete batch.wrongBankGraded[q.id];
 }
 window.reviewRecordWrongBatch=recordWrongBatch;
+window.reviewUndoWrongBatchAnswer=undoWrongBatchAnswer;
 window.reviewRecordWrongResults=recordWrongResults;
 window.reviewSelfCheckQuestion=(q,lectureIds,kind)=>({
  ...q,lectureIds,kind,selfCheck:true,options:['I got it right','I need to review it'],answer:0,acceptedAnswers:[0],reasons:['',''],preserveOptionOrder:true,
