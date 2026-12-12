@@ -120,7 +120,7 @@ function loadRenalStaffAssessments(config){
     const ids=new Set(set.ids);
     ORIGINAL_EXAMS.questions.push(...pack.questions.filter(question=>ids.has(question.id)));
    }
-   if(view==='practice')render();
+   if(view==='practice'&&etPracticeTab==='sets'&&!etSet)render();
   }).catch(()=>{renalStaffAssessmentRequest=null});
 }
 window.addEventListener('review-admin-role',()=>{

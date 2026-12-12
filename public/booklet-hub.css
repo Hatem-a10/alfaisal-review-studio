@@ -201,3 +201,9 @@ html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-s
  html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:not(:empty) b{font-size:.86rem}
  html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{font-size:1.25rem}
 }
+
+:root .tp-professors{padding:14px 20px 6px}
+:root .tp-professors h3{margin:0 0 10px;font-size:1rem}
+:root .tp-professors>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:8px}
+:root .tp-professors button{text-align:start;display:grid;gap:4px}
+:root .tp-professors small{color:var(--muted)}

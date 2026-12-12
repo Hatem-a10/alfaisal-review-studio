@@ -1,6 +1,15 @@
 import {duplicateGroups} from './phase2-question-quality.mjs';
-import {decodeEntities} from './learning-practice-sources.mjs';
+import {decodeEntities,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {renMockExtras,REN_MOCK_SETS} from './ren-mock-sources.mjs';
+
+export const RENAL_FACULTY_GROUPS={
+ 'olena-vlad':'Dr. Olena & Dr. Vlad',
+ anzhelika:'Dr. Anzhelika',
+ ajr:'AJR review',
+ aniko:'Dr. Anikó',
+ paul:'Dr. Paul Ganguly',
+ atif:'Dr. Atif',
+};
 
 const normalize=text=>decodeEntities(String(text||'')).normalize('NFKC').toLowerCase()
  .replace(/[^\p{L}\p{N}+%<>=≤≥−.-]+/gu,' ').replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
@@ -31,9 +40,31 @@ export function withoutBookletOverlap(extra,booklet){
  return duplicateGroups(indexed).flatMap(group=>group.some(q=>originals.has(q.original))?[]:[group[0].original]);
 }
 
-// Reuse the vetted, gradable questions and their original IDs, figures and keys.
+function facultyQuestion(q,group){
+ const question={...sourcePracticeQuestion(q,q.lectureIds[0],'Lecture · '+RENAL_FACULTY_GROUPS[group]),
+  lectureIds:q.lectureIds,facultyGroup:group};
+ if(q.type!=='saq')return question;
+ const explanation=question.explanation||q.reviewedAnswer;
+ if(!explanation?.trim())return null;
+ return {...question,explanation,selfCheck:true,options:['I got it right','I need to review it'],
+  answer:0,acceptedAnswers:[0],reasons:['','']};
+}
+
+// Reuse the existing source IDs, figures and keys when grouping questions.
 export function renalExtraQuestions(exams){
  const label={anzhelika:'Anzhelika’s Practice Questions',ajr:'AJR review',tbl19:'Batch 19 TBL'};
- return renMockExtras(exams,Object.fromEntries(Object.keys(REN_MOCK_SETS).map(key=>[key,true])))
-  .map(q=>({...q,kind:'Past · '+label[q.verifiedMockSource]}));
+ const existing=renMockExtras(exams,Object.fromEntries(Object.keys(REN_MOCK_SETS).map(key=>[key,true])))
+  .map(q=>{
+   const group=q.verifiedMockSource;
+   return {...q,kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
+  });
+ const byId=new Map(exams.questions.map(q=>[q.id,q]));
+ const faculty=exams.sets.flatMap(set=>{
+  const group=set.id==='ren-ajr-review-original'?'ajr':set.facultyGroup;
+  if(!Object.hasOwn(RENAL_FACULTY_GROUPS,group))return [];
+  return set.ids.map(id=>byId.get(id))
+   .filter(q=>q?.lectureIds?.length&&(group!=='ajr'||q.type==='saq'))
+   .map(q=>facultyQuestion(q,group)).filter(Boolean);
+ });
+ return existing.concat(faculty);
 }

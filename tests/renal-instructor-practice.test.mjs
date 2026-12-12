@@ -39,7 +39,7 @@ test('Renal instructor practice retains keys, placement of visuals, IDs and exis
  assert.equal(b.questions[1].answer, 1);
  assert.equal(b.questions[1].figures[0].caption, 'Question figure');
  assert.equal(b.questions[1].reviewFigures[0].caption, 'Explanation figure');
- assert.deepEqual(visibleCatalogSets([b.sets[1]], 'other', 'REN'), [b.sets[1]]);
+ assert.deepEqual(visibleCatalogSets([b.sets[1]], 'other', 'REN'), []);
  assert.deepEqual(visibleCatalogSets([b.sets[1]], 'tbl', 'REN'), []);
  assert.deepEqual(visibleCatalogSets([b.sets[1]], 'all', 'MOL'), []);
  assert.throws(() => run(first, 'invalid', [{...shuffled, acceptedAnswers:[1]}]), /Source answer changed/);
