@@ -692,6 +692,32 @@ try{
    assert.ok(await slideLink.evaluate(node=>node===document.activeElement));
    await page.evaluate(old=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=old;go('dashboard')},priorFresh);
    console.log('PASS',label,'Lesson-specific 3D structure, exact microscope specimen and lesson menu return.');
+   // Measure the actual content width. innerWidth also includes a desktop scrollbar.
+   const widths=[[320,680],[375,812],[390,844],[768,1024],[820,1180],[1024,768],[1280,800],[1440,900],[1920,1080]];
+   const verifyStudyWidths=async(current,theme)=>{
+    for(const [width,height] of widths){
+     await page.setViewportSize({width,height});
+     const result=await page.evaluate(async()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+      const root=document.documentElement;
+      const clipped=[...document.querySelectorAll('#content .ln-metric small')].filter(el=>el.getClientRects().length&&el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflowX==='hidden');
+      return {overflow:root.scrollWidth-root.clientWidth,clipped:clipped.length};
+     });
+     assert.ok(result.overflow<=2&&!result.clipped,[label,theme,current,width,JSON.stringify(result)].join(' '));
+    }
+    await page.setViewportSize(viewport);
+   };
+   const homeDate=page.locator('.ss-home [data-ss-day][tabindex="0"]');
+   await homeDate.waitFor({state:'visible',timeout:15000});
+   assert.equal(await homeDate.count(),1);
+   const date=await homeDate.getAttribute('data-ss-day');
+   await homeDate.focus();
+   await page.keyboard.press('Home');
+   await page.keyboard.press('End');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.ssDay),date);
+   await page.keyboard.press('Tab');
+   assert.ok(await page.evaluate(()=>!document.activeElement.closest('.ss-heat')));
+   console.log('PASS',label,'activity calendar keyboard entry, motion and exit');
    if(axeSource){
     const found=[];await page.addScriptTag({content:axeSource});
     for(const theme of ['light','amoled']){
@@ -705,6 +731,7 @@ try{
        assert.equal(await heading.count(),1);
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+8),theme+'/'+view+' has horizontal overflow.');
       }
+      if(['dashboard','practice','calendar','library'].includes(view))await verifyStudyWidths(view,theme);
       const violations=await page.evaluate(async()=>(await window.axe.run(document,{runOnly:['wcag2a','wcag2aa'],resultTypes:['violations']})).violations.map(v=>v.id+' ('+v.impact+') '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | ')));
       for(const v of violations)found.push(theme+'/'+view+': '+v);
      }

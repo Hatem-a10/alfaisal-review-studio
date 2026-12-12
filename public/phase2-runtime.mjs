@@ -1,5 +1,5 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
-import * as studyStatsModule from './study-stats.mjs?v=11';
+import * as studyStatsModule from './study-stats.mjs?v=12';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
 /* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';

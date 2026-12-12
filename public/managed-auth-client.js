@@ -82,7 +82,7 @@
    refreshProfile=true;btn.disabled=true;
    const resetId=currentStatus.resetId;
    try{
-    const profile=await (await import('/student-profile.mjs?v=8')).setup({reset:true,...StudentProfile.reviewSetupContext()});
+    const profile=await (await import('/student-profile.mjs?v=9')).setup({reset:true,...StudentProfile.reviewSetupContext()});
     if(!profile)return;
     await StudentProfile.addSetupReviews(profile);
     const {profileName,studentNumber,profileCreatedAt,studentGroup,studentSection,groupConfigured,labGroup,labGroupConfigured,englishFrequency,englishStartTime}=profile;
