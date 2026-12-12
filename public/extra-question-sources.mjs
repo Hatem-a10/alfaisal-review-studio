@@ -2,6 +2,8 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
 import {decodeEntities,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {renMockExtras,REN_MOCK_SETS} from './ren-mock-sources.mjs';
 
+export {renalExtraLectureIds} from './renal-tbl-practice-placement.mjs';
+
 export const RENAL_FACULTY_GROUPS={
  'olena-vlad':'Dr. Olena & Dr. Vlad',
  anzhelika:'Dr. Anzhelika',
