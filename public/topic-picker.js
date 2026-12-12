@@ -217,7 +217,7 @@
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
    bulk=all.length?'<button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button>':'';
    body=(all.length?'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=meta(g.name);return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
-    sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?'lecture':'lectures',on:p.subjects.has(g.name)})}).join('')+'</div>'
+    sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?'lecture':'lectures',on:p.subjects.has(g.name)})}).join('')+(mode==='sets'&&!notice?professorPicker(p.professorsOpen):'')+'</div>'
     :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
    foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
@@ -238,7 +238,7 @@
   }
   const resume=typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
   foot='<div class="tp-left">'+bulk+back+'</div><div class="tp-resume">'+resume+'</div><div class="tp-right">'+foot+'</div>';
-  return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+(mode==='sets'&&subjects&&!notice?professorPicker():'')+body+'<div class="tp-foot">'+foot+'</div></section>';
+  return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
  }
  function professorSets(){
   const sources=extraSourcePools.get('REN')?.sources;
@@ -252,12 +252,17 @@
   return Object.entries(sources.RENAL_FACULTY_GROUPS).flatMap(([id,name])=>
    grouped.has(id)?[{id,name,questions:grouped.get(id)}]:[]);
  }
- function professorPicker(){
+ function professorPicker(open){
   const sets=professorSets();
   if(!sets.length)return '';
-  return '<div class="tp-professors" role="group" aria-label="Practice by professor"><h3>Practice by professor</h3><div>'
+  const count=sets.reduce((n,set)=>n+set.questions.length,0);
+  const icon='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2m-4 4v7m-3.5-3.5h7"/></svg>';
+  return '<details class="tp-professors"'+(open?' open':'')+'><summary class="ln-subject tp-row" style="--ln-h:42">'
+   +'<span class="ln-icon">'+icon+'</span><span class="ln-main"><strong>Doctor’s Collect Questions</strong><span class="ln-sub">'
+   +plural(count,'question','questions')+'</span></span><span class="ln-chev" aria-hidden="true">›</span></summary>'
+   +'<div class="tp-professor-options" role="group" aria-label="Practice by professor">'
    +sets.map(({id,name,questions})=>'<button type="button" data-tp-professor="'+esc(id)+'"><strong>'+esc(name)
-    +'</strong><small>'+plural(questions.length,'question','questions')+'</small></button>').join('')+'</div></div>';
+    +'</strong><small>'+plural(questions.length,'question','questions')+'</small></button>').join('')+'</div></details>';
  }
  function launchExtra(questions,name,lectures){
   parkedPracticeSets.delete('sets');
@@ -284,6 +289,9 @@
  const resetBeforePicker=resetPracticeSetView;
  resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets'){picks.sets=fresh();Object.assign(practiceFilters,{difficulty:'',objective:'',unseen:false,figure:false})}if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
+ document.addEventListener('toggle',e=>{
+  if(modeHere()==='sets'&&e.target.isConnected&&e.target.matches('.tp-professors'))picks.sets.professorsOpen=e.target.open;
+ },true);
  document.addEventListener('input',e=>{
   const id=e.target.dataset?.bookletWritten;
   if(id&&etSet?.bookletWritten&&e.target.closest('#content .concept-batch')){
