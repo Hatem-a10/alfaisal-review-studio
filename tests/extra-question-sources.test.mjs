@@ -52,3 +52,17 @@ test('faculty groups preserve the MCQ and self-check pathways and restrict AJR a
   delete globalThis.reviewStudentView;
  }
 });
+
+test('reviewed Extra Questions choices and rationales leave the original question intact',()=>{
+ const instructor=q('reviewed','Original wording',{type:'mcq',reasons:['','']});
+ const reviewed={question:'Reviewed wording *',options:['Edited correct answer','Other'],reasons:['Key rationale','Distractor rationale']};
+ const [row]=renalExtraQuestions({
+  sets:[{id:'ren-19-anzhelika-practice',ids:[instructor.id]}],questions:[instructor],
+  extraQuestionReviews:{[instructor.id]:reviewed},
+ });
+ assert.equal(row.question,reviewed.question);
+ assert.deepEqual(row.reasons,reviewed.reasons);
+ assert.equal(row.answer,instructor.answer);
+ assert.equal(instructor.question,'Original wording');
+ assert.deepEqual(instructor.options,['One','Two']);
+});

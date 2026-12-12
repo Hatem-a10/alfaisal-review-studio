@@ -57,8 +57,8 @@ export function renalExtraQuestions(exams){
  const label={anzhelika:'Anzhelika’s Practice Questions',ajr:'AJR review',tbl19:'Batch 19 TBL'};
  const existing=renMockExtras(exams,Object.fromEntries(Object.keys(REN_MOCK_SETS).map(key=>[key,true])))
   .map(q=>{
-   const group=q.verifiedMockSource;
-   return {...q,kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
+   const group=q.verifiedMockSource,review=exams.extraQuestionReviews?.[q.id];
+   return {...q,...review,kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
   });
  const byId=new Map(exams.questions.map(q=>[q.id,q]));
  const faculty=exams.sets.flatMap(set=>{

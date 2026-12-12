@@ -43,7 +43,7 @@ test('the Renal professor shortcut starts only its group in the shared practice 
  const {ctx,click}=harness([...bank,olena]);
  const html=ctx.etConceptPanel();
  assert.match(html,/<details class="tp-professors"><summary/);
- assert.ok(html.indexOf('Doctor’s Collect Questions')>html.indexOf('data-tp-subject="Physiology"'));
+ assert.ok(html.indexOf('Doctor’s Collected Questions')>html.indexOf('data-tp-subject="Physiology"'));
  assert.match(html,/data-tp-professor="olena-vlad"/);
  assert.doesNotMatch(html,/data-tp-professor="aniko"/);
  click({tpProfessor:'olena-vlad'});
@@ -155,4 +155,47 @@ test('Booklet placement uses syllabus headings and written-question subject clue
  assert.equal(bookletLessonPlacement({group:'Histology',question:'Identify the urothelium in this image'},'REN',renal),'REN-A9');
  assert.equal(bookletLessonPlacement({group:'Anatomy',question:'What explains the horseshoe kidney?'},'REN',renal),'REN-A14');
  assert.equal(bookletLessonPlacement({group:'Written cases',question:'What happens in G6PD deficiency?'},'MOL',[{id:'MOL-21'},{id:'MOL-27'}]),'MOL-21');
+});
+
+test('question-type toggles update each lecture count and the Extra Questions set',()=>{
+ const mcq=q('mcq',['REN-A1']),written={...q('written',['REN-A1']),type:'saq',selfCheck:true};
+ const station={...q('station',['REN-A1']),type:'ospe',selfCheck:true};
+ const {ctx,tick,click}=harness([mcq,written,station]);
+ assert.match(ctx.etConceptPanel(),/Choose subjects/);
+ click({tpNext:''});
+ assert.match(ctx.etConceptPanel(),/Start 3 questions/);
+ tick('tpExtraType','bookletIncludeSAQ',false);
+ tick('tpExtraType','bookletIncludeOSPE',false);
+ assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?1 question/);
+ assert.match(ctx.etConceptPanel(),/Start 1 question/);
+ tick('tpExtraType','bookletIncludeMCQ',false);
+ assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?0 questions/);
+ assert.match(ctx.etConceptPanel(),/data-tp-start disabled/);
+ tick('tpExtraType','bookletIncludeSAQ',true);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id),['written']);
+});
+
+test('Booklet counts use the same type and status filters as the start action',()=>{
+ const {ctx,tick,click}=harness();
+ const [item]=items;
+ const sample=[
+  {...q('a3-mcq',[item.id]),type:'mcq'},
+  {...q('a3-saq',[item.id]),type:'saq'},
+  {...q('a3-ospe',[item.id]),type:'ospe'},
+ ];
+ ctx.mode='booklet';
+ ctx.reviewBookletScope='REN';
+ ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
+ ctx.reviewBookletAllQuestions=()=>sample;
+ ctx.reviewLectureBookletQuestions=x=>x.id===item.id?sample.slice(0,1):[];
+ ctx.reviewLessonPracticeQuestions=x=>x.id===item.id?sample.slice(1):[];
+ ctx.reviewBookletFilter=filter=>q=>filter!=='unanswered'||q.id!=='a3-ospe';
+ ctx.reviewSaveBookletSettings=(_course,settings)=>{ctx.reviewBookletSettings=()=>settings};
+ assert.match(ctx.reviewBookletPractice(),/Choose subjects/);
+ click({tpNext:''});
+ assert.match(ctx.reviewBookletPractice(),/data-tp-lecture="REN-A1"[^>]*>.*?2 questions/);
+ tick('tpBk','bookletIncludeSAQ',false);
+ assert.match(ctx.reviewBookletPractice(),/data-tp-lecture="REN-A1"[^>]*>.*?1 question/);
+ assert.match(ctx.reviewBookletPractice(),/Start 1 question/);
 });

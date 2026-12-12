@@ -49,7 +49,7 @@ test('Renal TBL 3 is hidden in Previous Assessments without affecting other TBL 
  assert.deepEqual(visibleCatalogSets(sets,'tbl','CVP').map(set=>set.id),['cvp19-tbl-3']);
 });
 
-test('only Olena and Vlad appear among faculty in the Renal assessment catalogue',()=>{
+test('the Renal assessment catalogue includes Olena and Vlad, Anzhelika, and AJR',()=>{
  const sets=[
   {id:'ren-faculty-olena-vlad',title:'Dr. Olena & Dr. Vlad',category:'review',facultyGroup:'olena-vlad'},
   {id:'ren-faculty-aniko',title:'Dr. Anikó',category:'review',batch:19,facultyGroup:'aniko'},
@@ -59,6 +59,6 @@ test('only Olena and Vlad appear among faculty in the Renal assessment catalogue
   {id:'ren-18-final',title:'Renal Final',category:'exam',batch:18},
  ];
  assert.deepEqual(visibleCatalogSets(sets,'all','REN').map(set=>set.id),[
-  'ren-faculty-olena-vlad','ren-19-tbl-2','ren-18-final',
+  'ren-faculty-olena-vlad','ren-19-anzhelika-practice','ren-ajr-review-original','ren-19-tbl-2','ren-18-final',
  ]);
 });
