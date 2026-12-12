@@ -70,7 +70,7 @@ function mixRows(mode,eligible=mixEligible(mode)){
 function mockLessonSelection(eligible){
  if(!lessonMix.mock.enabled||etAccurate)return eligible;
  const ids=new Set(lessonMix.mock.ids);
- return eligible.filter(q=>mixLectureIds(mode,q).some(id=>ids.has(id)));
+ return eligible.filter(q=>q.lectureIds.some(id=>ids.has(id)));
 }
 function mixSelected(mode,rows=mixRows(mode)){const available=new Set(rows.map(row=>row.item.id));return [...new Set(lessonMix[mode].ids)].filter(id=>available.has(id))}
 function mixPool(mode){const eligible=mixEligible(mode),ids=new Set(mixSelected(mode,mixRows(mode,eligible)));return eligible.filter(q=>mixLectureIds(mode,q).some(id=>ids.has(id)))}
