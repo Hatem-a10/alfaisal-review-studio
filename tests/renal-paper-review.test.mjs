@@ -33,3 +33,17 @@ test('reviewed booklet explanations require the same stem, numeric values, choic
  assert.equal(renalPaperQuestion({...paper,answer:1},index).reasons,undefined);
  assert.equal(renalPaperQuestion({...paper,question:'What is the result at pH 72?'},index).reasons,undefined);
 });
+
+test('new renal attempts freeze only changed content and do not reapply repairs on resume',async()=>{
+ const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/original-exams.js',import.meta.url),'utf8');
+ const code=source.slice(source.indexOf('function originalQuestionForRun('),source.indexOf('function prepareRenalPaperRationales('));
+ const q1={id:'ren-16-final-mcq-3',type:'mcq',question:'Original recall',options:['Ureter','Bladder'],answer:1};
+ const q2={id:'ren-control',type:'mcq',question:'Unchanged',options:['A','B','C','D'],answer:0,figures:[{image:'large-unchanged-figure'}]};
+ const {newOriginalRun,originalQuestionForRun}=runInNewContext(code+'\n;({newOriginalRun,originalQuestionForRun})',{ORIGINAL_EXAMS:{questions:[q1,q2]},OriginalQuestionFormat:{prepare:q=>q,ordered:q=>q},renalPaperReview:{renalPaperQuestion},renalRationaleIndex:null,structuredClone});
+ const run=newOriginalRun({id:'ren-test',course:'REN',ids:[q1.id,q2.id]});
+ assert.deepEqual(Object.keys(run.questionSnapshots),[q1.id]);
+ assert.equal(originalQuestionForRun(q1,run).options.length,4);
+ assert.equal(originalQuestionForRun(q2,run),q2);
+ assert.equal(originalQuestionForRun(q1,{...run,questionSnapshots:{}}).options.length,2);
+});

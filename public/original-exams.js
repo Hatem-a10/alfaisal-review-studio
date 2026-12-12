@@ -34,14 +34,15 @@ function originalQuestionForRun(q,run){
  const snapshot=run?.questionSnapshots?.[q.id];
  const formatted=run?.questionFormat>=1?OriginalQuestionFormat.prepare(snapshot||q):q.editorialKey?snapshot||q:q;
  return renalPaperReview&&formatted.id.startsWith('ren-')?
-  renalPaperReview.renalPaperQuestion(formatted,renalRationaleIndex,{repair:run?.questionFormat===2&&!snapshot}):formatted;
+  renalPaperReview.renalPaperQuestion(formatted,renalRationaleIndex,{repair:run?.questionFormat===2&&!Object.hasOwn(run,'questionSnapshots')}):formatted;
 }
 function newOriginalRun(set){
  const questionFormat=set.course==='REN'?2:1;
  const byId=new Map(ORIGINAL_EXAMS.questions.map(q=>[q.id,q]));
  const questions=set.ids.map(id=>originalQuestionForRun(byId.get(id),{questionFormat}));
  const ids=questions.every(Boolean)?OriginalQuestionFormat.ordered(questions).map(q=>q.id):set.ids;
- const questionSnapshots=questionFormat===2?Object.fromEntries(questions.filter(Boolean).map(q=>[q.id,structuredClone(q)])):null;
+ // Only freeze editorially changed prompts/choices, not the large unchanged figure bank.
+ const questionSnapshots=questionFormat===2?Object.fromEntries(questions.filter(q=>{if(!q)return false;const prior=OriginalQuestionFormat.prepare(byId.get(q.id));return q.question!==prior.question||q.answer!==prior.answer||q.type!==prior.type||JSON.stringify(q.options)!==JSON.stringify(prior.options)}).map(q=>[q.id,structuredClone(q)])):null;
  return {setId:set.id,ids,questionFormat,questionSnapshots,startedAt:new Date().toISOString(),answers:{},answerVersions:{},receipt:null,finishedAt:null};
 }
 function prepareRenalPaperRationales(){
