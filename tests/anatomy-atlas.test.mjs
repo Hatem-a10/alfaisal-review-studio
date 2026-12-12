@@ -188,3 +188,29 @@ test('lecture models cover the mediastinal nerves, kidney relations and the inte
  }finally{delete app.reviewViewingArchive}
  for(const file of ['mediastinum-credits.txt','intercostal-space-credits.txt'])assert.ok(readModel(file).length>200);
 });
+
+test('quick practice uses distinct visible labels and rotates targets without writing a result',()=>{
+ const parts={a:'One',b:'Two',c:'Three',d:'Four',e:'Five',f:'One',hidden:'Hidden'};
+ const enabled=['a','b','c','d','e','f'];
+ const reverse=ids=>[...ids].reverse();
+ let previous='a';
+ for(let i=0;i<10;i++){
+  const {target,choices}=atlas.drillChoices(enabled,parts,previous,reverse);
+  assert.notEqual(parts[target],parts[previous]);
+  assert.ok(choices.includes(target));
+  assert.ok(choices.every(id=>enabled.includes(id)));
+  assert.equal(new Set(choices.map(id=>parts[id])).size,4);
+  previous=target;
+ }
+ assert.equal(atlas.drillChoices([],parts,null,reverse),null);
+ assert.equal(atlas.drillChoices(['d'],parts,'d',reverse).target,'d');
+});
+test('Atlas model switching respects the gallery course and embedded lessons',()=>{
+ const renal=atlas.page('renal-vessels');
+ assert.match(renal,/data-atlas-model="renal-nephron"/);
+ assert.doesNotMatch(renal,/data-atlas-model="heart"/);
+ assert.doesNotMatch(atlas.page('renal-vessels',{inLesson:true}),/data-atlas-model=/);
+ assert.match(renal,/data-study="Reading"/);
+ assert.match(renal,/id="atlasQuick" disabled/);
+ for(const camera of ['+','fit','-'])assert.ok(renal.includes('data-camera="'+camera+'"'));
+});

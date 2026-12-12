@@ -504,6 +504,40 @@ try{
    }else await anatomyChoice.tap();
    await page.locator('#otherToolsTabs [data-view="lab-selector"]').waitFor();
    assert.equal(await labSelector.isVisible(),false);
+   // Use the live panel even on runners without GPU support. Never grade the quick drill.
+   const model=page.locator('#atlasExplorer');
+   await page.locator('.atlas-gallery [data-atlas-model="renal-kidney-section"]').click();
+   await model.locator('#atlasParts button').first().waitFor({state:'attached'});
+   await model.locator('[data-study="Reading"]').click();
+   await model.locator('#atlasReading details').first().waitFor();
+   assert.match(await model.locator('#atlasChapter').innerText(),/A3/);
+   await model.locator('[data-study="Explore"]').click();
+   await page.waitForFunction(()=>!document.querySelector('#atlasQuick').disabled||document.querySelector('#atlasStatus button'),null,{timeout:30000});
+   if(await model.locator('#atlasQuick').isEnabled()){
+    const before=await page.evaluate(()=>JSON.stringify(storeOptions().anatomy));
+    await model.locator('[data-camera="+"]').click();
+    await model.locator('[data-camera="fit"]').click();
+    await model.locator('#atlasQuick').click();
+    await model.locator('[data-compare]').click();
+    assert.equal(await model.locator('[data-guess]').count(),4);
+    await model.locator('[data-guess]').first().click();
+    await model.locator('[data-another]').click();
+    await model.locator('[data-return]').click();
+    assert.equal(await page.evaluate(()=>JSON.stringify(storeOptions().anatomy)),before);
+    for(const mode of ['label','practical']){
+     await model.locator('[data-atlas-mode="'+mode+'"]').click();
+     await model.locator('[data-atlas-action="start"]').click();
+     await model.locator('[data-atlas-action="new"]').click();
+     await model.locator('[data-atlas-mode="explore"]').click();
+    }
+    console.log('PASS',label,'3D camera, ungraded drill and existing practice controls.');
+   }else console.log('No WebGL on',label,'— checking text and model navigation only.');
+   await model.locator('[data-study="Shelf"]').click();
+   await model.locator('[data-atlas-model="renal-nephron"]').click();
+   await model.locator('#atlasShelf [aria-current][data-atlas-model="renal-nephron"]').waitFor({state:'attached'});
+   await model.locator('[data-atlas-back]').click();
+   await page.locator('.atlas-gallery').waitFor();
+
    await page.locator('#otherToolsTabs [data-view="lab-selector"]').click();
    if(engine===webkit)await microscopeChoice.tap();
    else await microscopeChoice.click();
