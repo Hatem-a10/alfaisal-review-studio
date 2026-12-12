@@ -9,7 +9,7 @@
    old "Lesson selection" panels used. */
 (()=>{
  if(typeof etConceptPanel!=='function'||typeof mixRows!=='function')return;
- const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set(),types:{...allTypes}});
+ const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set(),types:{...defaultTypes}});
  // The runner is question-flow.js, which owns the After each / At the end choice; the picker just sets it up front.
  const reveal=()=>window.reviewQuestionFlow?.reveal||'now';
  const meta=name=>window.reviewLearnNest?.meta?.(name)||{hue:250,icon:''};
@@ -73,7 +73,7 @@
    for(const item of bookletItems())counts.set(item.id,matching(bookletQuestions(item),settings,keep).length);
   }else{
    for(const q of mixEligible('sets').filter(extraTypeMatches)){
-    const ids=etScope==='REN'&&q.facultyGroup?[facultyPrefix+q.facultyGroup]:mixLectureIds('sets',q);
+    const ids=etScope==='REN'&&q.facultyGroup?[facultyPrefix+mixProfessorGroup(q.facultyGroup)]:mixLectureIds('sets',q);
     for(const id of ids)counts.set(id,(counts.get(id)||0)+1);
    }
   }
@@ -118,9 +118,9 @@
  const arrow=' <span aria-hidden="true">→</span>';
  // Booklet status and question-type filters.
  const openAttrs=course=>window.reviewBookletOpenAttrs?.(course)||'data-view="booklet"';
- const allTypes={bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true};
+ const defaultTypes={bookletIncludeMCQ:true,bookletIncludeSAQ:false,bookletIncludeOSPE:false};
  const picks={sets:fresh(),booklet:fresh()};
- const defaults={filter:'unanswered',...allTypes,bookletRandom:false};
+ const defaultStatus='unanswered';
  const statuses=[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']];
  const selectOptions=(choices,selected)=>choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+label+'</option>').join('');
  const unique=questions=>{const seen=new Set();return questions.filter(q=>!seen.has(q.id)&&seen.add(q.id))};
@@ -196,12 +196,12 @@
   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
   poolCount();document.body.append(dialog);dialog.showModal();
  }
- // Each new picker starts on Unanswered. Type and shuffle preferences are saved per course.
+ // Start a new set with MCQs. A resumed set keeps the types stored with that set.
  function bookletNow(){
-  const settings={...defaults,...window.reviewBookletSettings?.(bookletScope),filter:picks.booklet.filter??defaults.filter};
-  const available=bookletScope==='MOL'?{...allTypes,bookletIncludeOSPE:false}:allTypes;
-  if(!available.bookletIncludeOSPE)settings.bookletIncludeOSPE=false;
-  return Object.keys(available).some(key=>available[key]&&settings[key])||picks.booklet.changedTypes?settings:{...settings,...available};
+  const settings={...picks.booklet.types,filter:picks.booklet.filter??defaultStatus,
+   bookletRandom:!!window.reviewBookletSettings?.(bookletScope)?.bookletRandom};
+  if(bookletScope==='MOL')settings.bookletIncludeOSPE=false;
+  return settings;
  }
  function filterCheckbox(attribute,settings,key,label){
   return '<label><input type="checkbox" '+attribute+'="'+key+'"'+(settings[key]?' checked':'')+'>'+label+'</label>';
@@ -285,9 +285,11 @@
   if(etScope!=='REN'||!sources)return [];
   const counts=new Map();
   for(const q of mixEligible('sets')){
-   if(q.facultyGroup)counts.set(q.facultyGroup,(counts.get(q.facultyGroup)||0)+1);
+   if(!q.facultyGroup)continue;
+   const group=mixProfessorGroup(q.facultyGroup);
+   counts.set(group,(counts.get(group)||0)+1);
   }
-  return Object.entries(sources.RENAL_FACULTY_GROUPS).flatMap(([id,title])=>
+  return Object.entries({...sources.RENAL_FACULTY_GROUPS,'other-doctors':'Other Doctors'}).flatMap(([id,title])=>
    counts.has(id)?[{item:{id:facultyPrefix+id,title},count:counts.get(id)}]:[]);
  }
  function launchExtra(questions,name,lectures){
@@ -325,7 +327,7 @@
  });
  document.addEventListener('change',e=>{
   const type=e.target.dataset?.tpExtraType;
-  if(type&&modeHere()==='sets'&&Object.hasOwn(allTypes,type)){
+  if(type&&modeHere()==='sets'&&Object.hasOwn(defaultTypes,type)){
    picks.sets.types[type]=e.target.checked;
    render();document.querySelector('#content [data-tp-extra-type="'+type+'"]')?.focus?.({preventScroll:true});return;
   }
@@ -333,11 +335,8 @@
   if(key&&modeHere()==='booklet'){
    if(key==='filter')picks.booklet.filter=e.target.value;
    else{
-    if(Object.hasOwn(allTypes,key)){
-     const settings=bookletNow();
-     picks.booklet.changedTypes=true;
-     window.reviewSaveBookletSettings?.(bookletScope,{...Object.fromEntries(Object.keys(allTypes).map(type=>[type,settings[type]])),[key]:e.target.checked});
-    }else window.reviewSaveBookletSettings?.(bookletScope,{[key]:e.target.checked});
+    if(Object.hasOwn(defaultTypes,key))picks.booklet.types[key]=e.target.checked;
+    else window.reviewSaveBookletSettings?.(bookletScope,{[key]:e.target.checked});
    }
    render();document.querySelector('#content [data-tp-bk="'+key+'"]')?.focus?.({preventScroll:true});return;
   }

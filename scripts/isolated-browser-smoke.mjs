@@ -196,7 +196,7 @@ try{
     window.reviewLessonPracticeQuestions=x=>x.id===lecture?sample.slice(1):[];
     window.reviewBookletAllQuestions=()=>sample;
     window.reviewBookletLessonPlacement=()=>lecture;
-    // Recover users whose earlier setup left all question types turned off.
+    // Verify the new picker defaults do not depend on the previous set’s type settings.
     window.reviewBookletSettings=()=>({filter:'unanswered',bookletIncludeMCQ:false,bookletIncludeSAQ:false,bookletIncludeOSPE:false});
     window.reviewSaveBookletSettings=()=>{};
     return prior;
@@ -205,6 +205,9 @@ try{
     await page.locator('#content [data-tp-subject]').first().check({force:true});
     await page.locator('#content [data-tp-next]').click();
     assert.equal(await page.locator('[data-tp-bk=filter]').inputValue(),'unanswered');
+    assert.equal(await page.locator('[data-tp-bk=bookletIncludeMCQ]').isChecked(),true);
+    assert.equal(await page.locator('[data-tp-bk=bookletIncludeSAQ]').isChecked(),false);
+    assert.equal(await page.locator('[data-tp-bk=bookletIncludeOSPE]').isChecked(),false);
     assert.equal(await page.getByText('Other booklet questions',{exact:true}).count(),0);
     await page.locator('#content [data-tp-start]').click();
    };
@@ -236,6 +239,8 @@ try{
    await viewer.locator('.qf-current [data-batch-question]').first().evaluate(input=>input.click());
    await filters.click();
    await filterDialog.getByLabel('MCQ',{exact:true}).uncheck();
+   await filterDialog.getByLabel('SAQ',{exact:true}).check();
+   await filterDialog.getByLabel('OSPE',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
    await viewer.locator('.qf-seg').nth(1).waitFor();

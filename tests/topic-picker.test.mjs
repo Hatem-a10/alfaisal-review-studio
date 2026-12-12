@@ -51,12 +51,12 @@ test('the Renal professor category defaults on and mixes selected professors wit
  const lectures=ctx.etConceptPanel();
  assert.match(lectures,/Choose lectures and professors/);
  assert.match(lectures,/data-tp-lecture="professor:olena-vlad" checked/);
- assert.match(lectures,/data-tp-lecture="professor:aniko" checked/);
+ assert.match(lectures,/data-tp-lecture="professor:other-doctors" checked/);
  assert.match(lectures,/Start 4 questions/);
  click({tpAll:'clear'});
  assert.match(ctx.etConceptPanel(),/data-tp-start disabled/);
  click({tpAll:'all'});
- tick('tpLecture','professor:aniko',false);
+ tick('tpLecture','professor:other-doctors',false);
  tick('tpLecture','REN-A2',false);
  click({tpStart:''});
  assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['a1','olena']);
@@ -146,7 +146,7 @@ test('a written or OSPE self-check records as completed, graded by the student, 
 });
 
 test('Booklet defaults to unanswered and places orphaned items under lectures',()=>{
- const {ctx,click}=harness();
+ const {ctx,tick,click}=harness();
  const mcq={...bank[0],type:'mcq'},saq={id:'saq',type:'saq',question:'Written question'};
  ctx.mode='booklet';
  ctx.reviewBookletScope='REN';
@@ -165,8 +165,11 @@ test('Booklet defaults to unanswered and places orphaned items under lectures',(
  assert.doesNotMatch(setup,/Include MCQs|Random order|Booklet filters/);
  click({tpNext:''});
  assert.match(ctx.reviewBookletPractice(),/value="unanswered" selected/);
+ assert.match(ctx.reviewBookletPractice(),/Start 0 questions/);
+ tick('tpBk','bookletIncludeSAQ',true);
+ tick('tpBk','bookletIncludeOSPE',true);
  assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
- assert.match(ctx.reviewBookletPractice(),/data-tp-bk="bookletIncludeSAQ"[\s\S]*data-tp-bk="bookletIncludeOSPE"/);
+ assert.match(ctx.reviewBookletPractice(),/data-tp-bk="bookletIncludeSAQ" checked[\s\S]*data-tp-bk="bookletIncludeOSPE" checked/);
  click({tpStart:''});
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['saq','loose-ospe']);
  assert.equal(ctx.etSet.questions[1].selfCheck,true);
@@ -193,11 +196,14 @@ test('question-type toggles update each lecture count and the Extra Questions se
  const {ctx,tick,click}=harness([mcq,written,station]);
  assert.match(ctx.etConceptPanel(),/Choose subjects/);
  click({tpNext:''});
+ assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?1 question/);
+ assert.match(ctx.etConceptPanel(),/Start 1 question/);
+ tick('tpExtraType','bookletIncludeSAQ',true);
+ tick('tpExtraType','bookletIncludeOSPE',true);
+ assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?3 questions/);
  assert.match(ctx.etConceptPanel(),/Start 3 questions/);
  tick('tpExtraType','bookletIncludeSAQ',false);
  tick('tpExtraType','bookletIncludeOSPE',false);
- assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?1 question/);
- assert.match(ctx.etConceptPanel(),/Start 1 question/);
  tick('tpExtraType','bookletIncludeMCQ',false);
  assert.match(ctx.etConceptPanel(),/data-tp-lecture="REN-A1"[^>]*>.*?0 questions/);
  assert.match(ctx.etConceptPanel(),/data-tp-start disabled/);
@@ -221,11 +227,30 @@ test('Booklet counts use the same type and status filters as the start action',(
  ctx.reviewLectureBookletQuestions=x=>x.id===item.id?sample.slice(0,1):[];
  ctx.reviewLessonPracticeQuestions=x=>x.id===item.id?sample.slice(1):[];
  ctx.reviewBookletFilter=filter=>q=>filter!=='unanswered'||q.id!=='a3-ospe';
+ ctx.reviewBookletSettings=()=>({bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true});
  ctx.reviewSaveBookletSettings=(_course,settings)=>{ctx.reviewBookletSettings=()=>settings};
  assert.match(ctx.reviewBookletPractice(),/Choose subjects/);
  click({tpNext:''});
- assert.match(ctx.reviewBookletPractice(),/data-tp-lecture="REN-A1"[^>]*>.*?2 questions/);
- tick('tpBk','bookletIncludeSAQ',false);
  assert.match(ctx.reviewBookletPractice(),/data-tp-lecture="REN-A1"[^>]*>.*?1 question/);
  assert.match(ctx.reviewBookletPractice(),/Start 1 question/);
+ tick('tpBk','bookletIncludeSAQ',true);
+ tick('tpBk','bookletIncludeOSPE',true);
+ assert.match(ctx.reviewBookletPractice(),/data-tp-lecture="REN-A1"[^>]*>.*?2 questions/);
+ assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
+});
+
+test('Other Doctors combines Anikó, Paul and Atif and includes written work only on opt-in',()=>{
+ const other=['aniko','paul','atif'].map(id=>({...q(id,['REN-A1']),facultyGroup:id,type:'saq',selfCheck:true}));
+ const {ctx,tick,click}=harness(other);
+ assert.match(ctx.etConceptPanel(),/data-tp-subject="Doctor’s Collected Questions" checked/);
+ click({tpNext:''});
+ let html=ctx.etConceptPanel();
+ assert.match(html,/data-tp-lecture="professor:other-doctors" checked[^>]*>.*?Other Doctors.*?0 questions/);
+ assert.doesNotMatch(html,/data-tp-lecture="professor:(aniko|paul|atif)"/);
+ assert.match(html,/data-tp-start disabled/);
+ tick('tpExtraType','bookletIncludeSAQ',true);
+ html=ctx.etConceptPanel();
+ assert.match(html,/data-tp-lecture="professor:other-doctors" checked[^>]*>.*?Other Doctors.*?3 questions/);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['aniko','atif','paul']);
 });
