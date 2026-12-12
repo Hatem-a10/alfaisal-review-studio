@@ -42,7 +42,7 @@ function newOriginalRun(set){
  const questions=set.ids.map(id=>originalQuestionForRun(byId.get(id),{questionFormat}));
  const ids=questions.every(Boolean)?OriginalQuestionFormat.ordered(questions).map(q=>q.id):set.ids;
  const questionSnapshots=questionFormat===2?Object.fromEntries(questions.filter(Boolean).map(q=>[q.id,structuredClone(q)])):null;
- return {setId:set.id,ids,questionFormat,questionSnapshots,answers:{},startedAt:new Date().toISOString(),finishedAt:null};
+ return {setId:set.id,ids,questionFormat,questionSnapshots,startedAt:new Date().toISOString(),answers:{},answerVersions:{},receipt:null,finishedAt:null};
 }
 function prepareRenalPaperRationales(){
  if(renalRationaleRequest)return;

@@ -94,6 +94,6 @@ test('Question sets: answers are saved per lecture set until the set is recorded
 
 test('Question sets: nothing in apply() shadows the bar() helper (an empty set shipped when it did)',()=>{
  const js=read('public/question-flow.js');
- assert.match(js,/function bar\(b,n\)/);
+ assert.match(js,/function bar\(b,n(?:,paper=null)?\)/);
  assert.doesNotMatch(js,/(?:const|let|var)\s+bar\s*=/);
 });
