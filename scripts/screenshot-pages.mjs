@@ -90,7 +90,7 @@ async function capture(outDir){
       const paper=(id,batch,title,category,count)=>({id:'synthetic-assessment-'+id,course:'REN',batch,title,category,ids:Array.from({length:count},(_,i)=>'synthetic-'+id+'-'+i)});
       const sets=[paper('faculty',19,'Faculty review questions','review',24),paper('final19',19,'19th Batch · Renal Final Exam','exam',52),paper('final18',18,'18th Batch · Renal Final Exam','exam',49),paper('final17',17,'17th Batch · Renal Final Exam','exam',45),paper('tbl19',19,'19th Batch · TBL 2','tbl',15),paper('tbl18',18,'18th Batch · TBL 2','tbl',12),paper('ospe18',18,'18th Batch · Final OSPE','ospe',20),paper('saq18',18,'18th Batch · Final SAQs','saq',8)];
       ORIGINAL_EXAMS.sets=ORIGINAL_EXAMS.sets.filter(set=>set.course!=='REN').concat(sets);
-      assessmentLoads.set('REN','ready');window.reviewOpenCourse('REN','practice');resetOriginalView();etPracticeTab='original';render();
+      window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;assessmentLoads.set('REN','ready');window.reviewOpenCourse('REN','practice');window.reviewResetPracticePage?.();resetOriginalView();etPracticeTab='original';render();
      });
      await tab.locator('.assessment-library .assessment-paper-card').first().waitFor({state:'visible'});
     }else await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
