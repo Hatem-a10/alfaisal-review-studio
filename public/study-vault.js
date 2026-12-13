@@ -53,7 +53,7 @@ const StudyVault=(()=>{
  const events=(values,width)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
  const run=(x,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
  if(name==='history')return Array.isArray(v)&&v.length<=100&&v.every(x=>obj(x)&&typeof x.id==='string'&&Number.isFinite(x.correct)&&Number.isFinite(x.total));
- if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string')&&(v.undone===undefined||Array.isArray(v.undone)&&v.undone.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string')));
+ if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2)&&events(x.reviewHistory,2)&&(x.reviewStart===undefined||stamp(x.reviewStart)))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string')&&(v.undone===undefined||Array.isArray(v.undone)&&v.undone.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string')));
  if(name==='mock')return run(v)&&Number.isFinite(v.deadline)&&obj(v.flags)&&typeof v.id==='string';
  if(name==='practice')return obj(v)&&(!v.set||run(v.set,2400))&&(v.parked===undefined||obj(v.parked)&&Object.entries(v.parked).every(([tool,set])=>['booklet','sets','wrong'].includes(tool)&&run(set,2400)));
  if(name==='drafts')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
@@ -76,6 +76,35 @@ const StudyVault=(()=>{
   const level=credits.length,at=credits.at(-1)?.[1];
   return level?{credits,level,at,dueAt:new Date(Date.parse(at)+([1,3,7][level-1])*86400000).toISOString()}:undefined;
  }
+ function wrongReviewHistory(entry){
+  if(entry?.reviewHistory)return entry.reviewHistory;
+  const review=entry?.review;
+  if(!stamp(review?.at)||Date.parse(review.at)<Date.parse(entry.missedAt))return [];
+  return review.credits||Array.from({length:Math.min(3,Math.max(0,review.level||0))},(_,i)=>['legacy:'+entry.missedAt+':'+i,review.at]);
+ }
+ // Replay unique answers so a miss spends one credit even when copies arrive out of order.
+ // A legacy entry starts at its last reset and carries only the credits still saved then.
+ function replayWrongReview(entry){
+  const start=Date.parse(entry.reviewStart)||0;
+  const misses=new Map((entry.mistakes||[]).filter(([,at])=>Date.parse(at)>start).map(([id,at])=>[id,{id,at,ok:false}]));
+  const events=[...misses.values(),...entry.reviewHistory.filter(([id,at])=>!misses.has(id)&&Date.parse(at)>=start).map(([id,at])=>({id,at,ok:true}))];
+  events.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||Number(a.ok)-Number(b.ok)||a.id.localeCompare(b.id));
+  const credits=[];
+  for(const event of events){
+   if(event.ok){if(credits.length<3)credits.push([event.id,event.at]);}
+   else credits.pop();
+  }
+  const latest=events.at(-1),review=wrongCreditState(credits);
+  const next={...entry};
+  if(review)next.review=latest.ok?review:{...review,at:latest.at,dueAt:latest.at};
+  else delete next.review;
+  return next;
+ }
+ function recordWrongReview(entry,previous,credit){
+  const reviewHistory=wrongReviewHistory(previous);
+  const reviewStart=previous?.reviewHistory?previous.reviewStart:stamp(previous?.missedAt)?previous.missedAt:undefined;
+  return replayWrongReview({...entry,reviewStart,reviewHistory:credit?[...reviewHistory,credit]:reviewHistory});
+ }
  function filterWrongEvents(entry,undone,previous){
   if(!undone?.size)return entry;
   const old=entry.mistakes||[],mistakes=old.filter(([event])=>!undone.has(event));
@@ -90,14 +119,16 @@ const StudyVault=(()=>{
   if(review?.credits?.some(([event])=>undone.has(event))){
    review=wrongCreditState(review.credits.filter(([event])=>!undone.has(event)));
   }
-  if(mistakes.length===old.length&&review===entry.review&&!Object.keys(latest).length)return entry;
+  const reviewHistory=entry.reviewHistory?.filter(([event])=>!undone.has(event));
+  if(mistakes.length===old.length&&review===entry.review&&reviewHistory?.length===entry.reviewHistory?.length&&!Object.keys(latest).length)return entry;
   const next={...entry,...latest,mistakes,misses:Math.max(0,(entry.misses||0)-old.length)+mistakes.length};
+  if(reviewHistory)return replayWrongReview({...next,reviewHistory});
   if(review)next.review=review;else delete next.review;
   return next;
  }
  function undoWrongAnswer(bank,id,event,previous){
   const entry=bank.entries.find(row=>row.question.id===id);
-  if(!entry||!event||!(entry.mistakes?.some(([key])=>key===event)||entry.review?.credits?.some(([key])=>key===event)))return bank;
+  if(!entry||!event||!(entry.mistakes?.some(([key])=>key===event)||wrongReviewHistory(entry).some(([key])=>key===event)))return bank;
   const result=filterWrongEvents(entry,new Set([event]),previous);
   return {...bank,undone:[...(bank.undone||[]),[id,event]],
    entries:bank.entries.flatMap(row=>row!==entry?[row]:result?[result]:[])};
@@ -125,6 +156,15 @@ const StudyVault=(()=>{
     const legacy=x=>Math.max(0,(x.misses||0)-(x.mistakes?.length||0));
     combined.mistakes=[...mistakes.values()];
     combined.misses=Math.max(legacy(prev),legacy(e))+mistakes.size;
+   }
+   if(prev.reviewHistory||e.reviewHistory){
+    const reviewStart=[prev.reviewStart,e.reviewStart].filter(stamp).sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
+    const credits=[...wrongReviewHistory(prev),...wrongReviewHistory(e)];
+    const reviewHistory=[...new Map(credits.map(credit=>[credit[0],credit])).values()]
+     .filter(([,at])=>!reviewStart||Date.parse(at)>=Date.parse(reviewStart))
+     .sort((a,b)=>Date.parse(a[1])-Date.parse(b[1])||a[0].localeCompare(b[0]));
+    all.set(e.question.id,replayWrongReview({...combined,reviewStart,reviewHistory}));
+    continue;
    }
    const at=Date.parse(newest.missedAt);
    const matching=[prev,e].filter(row=>row.missedAt===newest.missedAt&&row.review&&stamp(row.review.at)&&Date.parse(row.review.at)>=at);
@@ -200,7 +240,7 @@ const StudyVault=(()=>{
    return true;
   }finally{resetting.delete(name)}
  }
- return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
+ return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,wrongReviewHistory,recordWrongReview,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
 })();
 
 /* A private, opt-in recovery surface. Raw content is never inserted as HTML or sent to telemetry. */

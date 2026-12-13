@@ -54,6 +54,7 @@ let savedWorkflowMarkup=etQuestionMarkup;etQuestionMarkup=function(q,i,a,f,p,x){
 const resultsBeforeReview=etMockResults;etMockResults=function(){const html=resultsBeforeReview();return html.replace('<h3>Review every explanation</h3>',`<div class="section-head"><h3>Review questions · ${etExam.questions.filter((q,i)=>reviewFilter==='all'||reviewFilter==='wrong'&&Number.isInteger(etExam.answers[i])&&etExam.answers[i]!==q.answer||reviewFilter==='unanswered'&&!Number.isInteger(etExam.answers[i])||reviewFilter==='flagged'&&etExam.flags?.[i]).length} / ${etExam.questions.length} shown</h3><label>Show<select id="examReviewFilter">${[['all','All questions'],['wrong','Wrong answers'],['unanswered','Unanswered'],['flagged','Flagged']].map(([v,t])=>`<option value="${v}" ${v===reviewFilter?'selected':''}>${t}</option>`).join('')}</select></label></div>`)};
 let wrongPage=0;
 const wrongPageSize=30;
+const canPracticeWrong=({question})=>!question.keyUncertain&&!question.reviewInSource;
 function filteredWrong(){
  return wrongEntriesInView().filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))&&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null)));
 }
@@ -70,11 +71,12 @@ wrongBankPanel=function(){
  const available=wrongEntriesInView();
  if(!available.length)return '<section class="panel wrong-empty"><h2>No missed questions to review</h2><p>Missed answers appear here. Get a question right three times to clear it.</p></section>';
  const entries=filteredWrong(),rows=wrongPageRows(entries);
- return `<section class="panel"><h2>Wrong-answer bank</h2><p>${entries.length} to review · three correct answers after the latest mistake clears a question.</p>
+ const practiceCount=Math.min(wrongPageSize,entries.filter(canPracticeWrong).length);
+ return `<section class="panel"><h2>Wrong-answer bank</h2><p>${entries.length} to review · Earn three credits to clear a question. A correct answer adds one and a wrong answer removes one.</p>
  <div class="workflow-actions">
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
- <button id="practiceFilteredWrong" ${rows.some(x=>!x.question.keyUncertain&&!x.question.reviewInSource)?'':'disabled'}>Practice this page</button>
+ <button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>Start mixed set${practiceCount?' · '+practiceCount:''}</button>
  <button id="exportWrongBank">Export bank</button></div>
  ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>
@@ -89,7 +91,7 @@ wrongBankPanel=function(){
  </section>`;
 };
 function practiceWrong(entries){
- const selected=entries.filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource);
+ const selected=ExamEngine.shuffle(entries.filter(canPracticeWrong)).slice(0,wrongPageSize);
  if(!selected.length){toast('No eligible questions match these filters.');return;}
  etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,title:'Wrong answers'};
  etPracticeTab='wrong';
@@ -99,7 +101,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-wrong-page],[data-practice-wrong-id],#practiceFilteredWrong');
  if(!button)return;
  const entries=filteredWrong();
- if(button.id==='practiceFilteredWrong')practiceWrong(wrongPageRows(entries));
+ if(button.id==='practiceFilteredWrong')practiceWrong(entries);
  else if(button.dataset.wrongPage){wrongPage+=Number(button.dataset.wrongPage);render()}
  else practiceWrong(entries.filter(x=>x.question.id===button.dataset.practiceWrongId));
 });
