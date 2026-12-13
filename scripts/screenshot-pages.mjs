@@ -17,7 +17,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
 
-export const PAGES=['dashboard','learning','practice','calendar','grades','library','activity'];
+export const PAGES=['dashboard','learning','practice','calendar','grades','library','activity','assessments'];
 export const MODES=[
  {name:'desktop-light',viewport:{width:1440,height:960},theme:'light'},
  {name:'desktop-dark',viewport:{width:1440,height:960},theme:'amoled'},
@@ -84,7 +84,16 @@ async function capture(outDir){
    await tab.goto(origin+'/#dashboard');await tab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
    await tab.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},mode.theme);
    for(const view of PAGES){
-    await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
+    if(view==='assessments'){
+     // Private exam originals are deliberately not used by the screenshot fixture.
+     await tab.evaluate(()=>{
+      const paper=(id,batch,title,category,count)=>({id:'synthetic-assessment-'+id,course:'REN',batch,title,category,ids:Array.from({length:count},(_,i)=>'synthetic-'+id+'-'+i)});
+      const sets=[paper('faculty',19,'Faculty review questions','review',24),paper('final19',19,'19th Batch · Renal Final Exam','exam',52),paper('final18',18,'18th Batch · Renal Final Exam','exam',49),paper('final17',17,'17th Batch · Renal Final Exam','exam',45),paper('tbl19',19,'19th Batch · TBL 2','tbl',15),paper('tbl18',18,'18th Batch · TBL 2','tbl',12),paper('ospe18',18,'18th Batch · Final OSPE','ospe',20),paper('saq18',18,'18th Batch · Final SAQs','saq',8)];
+      ORIGINAL_EXAMS.sets=ORIGINAL_EXAMS.sets.filter(set=>set.course!=='REN').concat(sets);
+      window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;assessmentLoads.set('REN','ready');window.reviewOpenCourse('REN','practice');window.reviewResetPracticePage?.();resetOriginalView();etPracticeTab='original';render();
+     });
+     await tab.locator('.assessment-library .assessment-paper-card').first().waitFor({state:'visible'});
+    }else await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
     await tab.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
     await tab.evaluate(()=>document.fonts?.ready);await delay(1200);
     if(view==='activity'){

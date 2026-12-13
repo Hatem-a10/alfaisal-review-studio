@@ -310,7 +310,7 @@ function originalWorkspace(){
  if(course==='REN'&&status==='error')return '<p role="status">Could not load Renal assessments. Retrying automatically… <button data-retry-assessments="REN">Retry now</button></p>';
  if(course==='REN'&&status==='missing')return '<p role="status">Renal assessments are not available right now. Please try again later. <button data-retry-assessments="REN">Try again</button></p>';
  if(typeof originalCatalog!=='function'){
- originalCatalog??=Promise.all([import('/original-catalog.mjs?v=12'),import('/cvp-final-mock-data.mjs'),import('/cvp-past-papers.mjs')]).then(([catalog, mock, papers])=>{
+ originalCatalog??=Promise.all([import('/original-catalog.mjs?v=13'),import('/cvp-final-mock-data.mjs'),import('/cvp-past-papers.mjs')]).then(([catalog, mock, papers])=>{
   mock.registerCvpMock(ORIGINAL_EXAMS);
   papers.registerCvpPapers(ORIGINAL_EXAMS);
   window.Cvp19?.applyOriginal();

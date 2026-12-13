@@ -147,6 +147,15 @@ try{
    const freshBeforeAssessment=await page.evaluate(()=>{const prior=window.REVIEW_STUDIO_FRESH_ACCOUNTS;window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewOpenCourse('REN','practice');resetOriginalView();etPracticeTab='original';render();return prior});
    await page.locator('.assessment-library [data-original-start="ren-16-final"]').first().waitFor({state:'visible'});
    assert.equal(await page.getByText('Could not load Renal assessments.',{exact:false}).count(),0);
+   const library=page.locator('.assessment-library');
+   await library.locator('[data-assessment-kind="past"]').click();
+   assert.equal(await library.locator('[data-assessment-kind="past"]').getAttribute('aria-pressed'),'true');
+   await library.locator('#originalSearch').fill('nonexistent synthetic title');
+   await library.getByText('No assessments match these filters.').waitFor({state:'visible'});
+   await library.locator('[data-assessment-clear]').click();
+   assert.equal(await library.locator('#originalSearch').inputValue(),'');
+   await library.locator('[data-original-start="ren-16-final"]:not([data-launch-paper])').waitFor({state:'visible'});
+
    await page.locator('.assessment-library [data-original-start="ren-16-final"]:not([data-launch-paper])').click();
    const paper=page.locator('.paper-player');await paper.waitFor();
    assert.equal(await paper.locator('[data-paper-answer-mode=each]').getAttribute('aria-checked'),'true');
