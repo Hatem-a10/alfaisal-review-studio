@@ -1,0 +1,1 @@
+Prepare Review Studio v2.12 for production, carrying forward the verified staging assessment library, lecture materials and split viewer, Home lecture grouping, updated MOL booklet, and unanswered-filter correction.
