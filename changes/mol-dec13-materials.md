@@ -1,0 +1,11 @@
+# MOL post-midterm source intake (pending staging)
+- Register 11 provided PDF transcriptions for lectures 14–24, ten faculty PowerPoints, ten verified slide PDF copies, and three earlier source-verified slide PDFs.
+- Use actual lecture-topic mapping: ROS = MOL-22 and alternative carbohydrate pathways = MOL-23; the new faculty filenames print these in reverse order.
+- Link source pages within the existing learning guides and expand source-backed teaching on glycogen, PPP, ROS, other carbohydrates, ethanol and vitamins; preserve existing question IDs, grades and response data.
+- Shared decks open at the correct lecture range. Keep PowerPoint originals available to staff and use PDF slides for student reading.
+- Add 26 Dr. Aljada review MCQs, two glycogen checkpoints and four faculty short-answer practice prompts. Provide source-backed explanations and per-option reasoning for MCQs. Seven repeated checkpoints are represented by existing questions with added citations, not duplicated.
+- The post-midterm review session includes faculty's 90 MCQ / five SAQ blueprint; no exam generator or scoring changes.
+- Vitamins I/II and the review session have slides but no newly supplied transcript yet.
+- The first question key on Introduction to Metabolism transcript p22 is explicitly ambiguous; retain previous reviewed key.
+- Private assets verified by read-back from staging object storage; no raw source files committed.
+- No tests, build, push, or deployment: held per user request while additional attachments are arriving.
