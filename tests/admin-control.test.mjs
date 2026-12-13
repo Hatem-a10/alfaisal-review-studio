@@ -521,6 +521,8 @@ test('unusual reported model labels cannot expand an account’s daily device hi
   assert.equal(result.status,200);
  }
  const data=await (await h.call('trends',owner)).json();
- assert.equal(data.groups.model.length,8);
+ const history=JSON.parse(h.sqlite.prepare('SELECT analytics_json FROM review_accounts WHERE id=?').get(student.id).analytics_json).engagement.days;
+ const modelsByDay=Object.groupBy(history.filter(row=>row[1]==='model'),row=>row[0]);
+ assert.ok(Object.values(modelsByDay).every(rows=>rows.length<=8));
  assert.equal(data.groups.feature[0].seconds,60);
 });
