@@ -2,7 +2,7 @@ import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs'
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
 import {catalogCourse,catalogKind} from './original-catalog.mjs?v=12';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
-import {bookletAnnotation,bookletHasAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
+import {bookletAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';
 import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
 import {loadBookletPack,reviewedBookletLoader} from './booklet-pack.mjs';
@@ -11,7 +11,7 @@ import {bookletDisplayStem} from './active-booklet-core.mjs';
 import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
-import {bookletEntry,bookletGroupEntry,bookletTypeAllowed,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
+import {bookletEntry,bookletGroupEntry,bookletFilterMatches,bookletTypeAllowed,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
 export {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -71,16 +71,19 @@ function saveBookletSettings(course,settings){
  write(k?{...d,[k]:{...nav,at:new Date().toISOString()}}:nav,false);
 }
 const navigationKey=()=>({REN:'renalNavigation',MOL:'molNavigation'})[bookletCourse()];
+const bookletWrongIds=()=>new Set(typeof wrongEntriesInView==='function'?wrongEntriesInView().filter(entry=>Number.isInteger(entry.choice)).map(entry=>entry.question.id):[]);
 function readBooklet(){
  const d=read(),key=navigationKey();
  const state=key?{...startNav,...d[key],booklet:d.booklet||{},bookletAnnotations:d.bookletAnnotations||{}}:d;
  const questions=bookletPack()?.questions;
- return questions?resolveBookletNavigation(questions,state):state;
+ const current={...state,bookletWrongIds:bookletWrongIds()};
+ return questions?resolveBookletNavigation(questions,current):current;
 }
 function writeBooklet(d){
  const key=navigationKey();
- if(!key)return write(d);
- const {booklet,bookletAnnotations,...nav}=d;
+ const {bookletWrongIds:_,...persisted}=d;
+ if(!key)return write(persisted);
+ const {booklet,bookletAnnotations,...nav}=persisted;
  return write({...read(),booklet,bookletAnnotations,[key]:{...nav,at:new Date().toISOString()}},false);
 }
 
@@ -463,12 +466,8 @@ export function install(){if(installed)return;installed=true;
  window.reviewBookletFilter=filter=>{
   if(filter==='all')return ()=>true;
   const {booklet={},bookletAnnotations}=read();
-  if(filter==='flagged'||filter==='noted')return q=>bookletHasAnnotation(q,bookletAnnotations,filter==='flagged'?'flagged':'note');
-  return q=>{
-   const entry=bookletGroupEntry(q,booklet);
-   const state=entry?.correct===false?'wrong':entry?.completed?'done':'open';
-   return filter==='wrong'?state==='wrong':filter==='completed'?state==='done':state!=='done';
-  };
+  const wrongIds=bookletWrongIds();
+  return q=>bookletFilterMatches(q,filter,booklet,bookletAnnotations,wrongIds);
  };
  practice=function(){
   if(selected!=='main'&&!toolAvailable(selected))selected='main';
