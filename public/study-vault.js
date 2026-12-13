@@ -18,6 +18,37 @@ const StudyVault=(()=>{
  Storage.prototype.removeItem=function(k){const existed=this.getItem(k)!==null;if(this===localStorage&&!muted&&corrupt.has(String(k)))throw Error('Corrupt study data retained. Export the damaged store before recovery.');rawRemove.call(this,k);if(this===localStorage&&existed)changed(String(k))};
  function read(name,fallback=null){if(!known(name))throw Error('Unknown study store');const key=byName[name];try{const value=JSON.parse(localStorage.getItem(key)||'null');corrupt.delete(key);return value??fallback}catch{if(!corrupt.has(key)){corrupt.add(key);if(typeof window!=='undefined'&&typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('study-vault-corrupt',{detail:{name}}));if(typeof toast==='function')toast('Saved '+name+' data cannot be read. The original copy is retained; export damaged data before recovery.')}return fallback}}
  function set(name,value){if(!known(name))throw Error('Unknown study store');const serialized=JSON.stringify(value);if(serialized===undefined)throw Error('Invalid study value');if(serialized!==JSON.stringify(read(name)))localStorage.setItem(byName[name],serialized)}
+ async function sharedPractice(update){
+  const device=typeof window!=='undefined'&&window.ReviewDevice;
+  if(!device?.available||!device.updateShared){
+   const current=read('practice');
+   if(!update)return current;
+   const next=update(current);
+   set('practice',next);
+   return next;
+  }
+  const key=byName.practice;
+  let changed=false;
+  const saved=await device.updateShared([key,metaKey],current=>{
+   const saved=JSON.parse(current.get(key)),next=update?update(saved):saved;
+   const text=next===saved?current.get(key):JSON.stringify(next);
+   changed=text!==current.get(key);
+   if(!changed)return current;
+   const dates=JSON.parse(current.get(metaKey))||{};
+   return new Map([[key,text],[metaKey,JSON.stringify({...dates,practice:new Date().toISOString()})]]);
+  });
+  // Keep other tabs' timestamps when the next cloud snapshot is made.
+  const dates=JSON.parse(saved.get(metaKey)||'{}');
+  if(dates.practice)meta.practice=dates.practice;
+  if(changed&&typeof scheduleSync==='function')scheduleSync();
+  return JSON.parse(saved.get(key));
+ }
+ async function refreshPracticeForSync(remote){
+  const current=await sharedPractice();
+  const hasBooklet=draft=>draft?.set?.bookletRun||draft?.parked?.booklet;
+  return !!(hasBooklet(current)||hasBooklet(remote?.value))
+   &&Date.parse(meta.practice)>(Date.parse(remote?.at)||0);
+ }
  function shape(name,v){if(v===null)return true;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x)),question=q=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every(id=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every(s=>typeof s==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
  const events=(values,width)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
  const run=(x,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
@@ -169,7 +200,7 @@ const StudyVault=(()=>{
    return true;
   }finally{resetting.delete(name)}
  }
- return {read,set,valid,snapshot,apply,merge,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
+ return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
 })();
 
 /* A private, opt-in recovery surface. Raw content is never inserted as HTML or sent to telemetry. */
