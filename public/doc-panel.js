@@ -36,10 +36,11 @@
   const el=document.createElement('div');el.setAttribute('role','complementary');
   el.id=id;el.className='doc-panel';el.setAttribute('aria-label',name);el.hidden=true;
   el.innerHTML='<div class="doc-panel-edge" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize '+esc(name.toLowerCase())+'"><span></span></div>'
-   +'<div class="doc-panel-split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Share the height with the video"><span></span></div>'
+   +'<div class="doc-panel-split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize stacked panels"><span></span></div>'
    +'<div class="doc-panel-head"><div class="doc-panel-title"><small></small><strong></strong></div>'
    +'<a class="doc-panel-btn" data-doc-new target="_blank" rel="noopener noreferrer" title="Open in a new tab" aria-label="Open in a new tab">↗</a>'
    +'<button type="button" class="doc-panel-btn" data-doc-full title="Full screen" aria-label="Full screen" aria-pressed="false">⤢</button>'
+   +'<button type="button" class="doc-panel-btn" data-doc-swap hidden title="Swap panel positions" aria-label="Swap panel positions">⇅</button>'
    +'<button type="button" class="doc-panel-btn" data-doc-min title="Minimise" aria-label="Minimise '+esc(name.toLowerCase())+'">–</button>'
    +'<button type="button" class="doc-panel-btn" data-doc-close title="Close" aria-label="Close '+esc(name.toLowerCase())+'">×</button></div>'
    +'<div class="doc-panel-body"></div>';
@@ -133,7 +134,7 @@
      if(!state.dead)fig.querySelector('canvas').replaceWith(canvas);
     };
     // The opening slide is drawn first; the rest as they come near the screen.
-    draw(pages[start-1]).catch(()=>{});
+    draw(pages[Math.min(start,pages.length)-1]).catch(()=>{});
     state.io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)draw(e.target).catch(()=>{})},{root:box,rootMargin:'120% 0px'});
     pages.forEach(pg=>state.io.observe(pg));
     const visible=()=>{const top=box.getBoundingClientRect().top,probe=top+Math.min(box.clientHeight,pages[0].getBoundingClientRect().height)*0.5;for(const pg of pages)if(pg.getBoundingClientRect().bottom>probe)return Number(pg.dataset.page);return pages.length};
@@ -186,6 +187,7 @@
    const b=e.target.closest('.doc-panel-btn');if(!b||!el.contains(b))return;
    if(b.matches('[data-doc-close]'))close();
    else if(b.matches('[data-doc-min]'))minimise();
+   else if(b.matches('[data-doc-swap]'))swap();
    else if(b.matches('[data-doc-full]'))setFull(!p.full);
   });
   tab.addEventListener('click',restore);
@@ -219,10 +221,12 @@
  const video=makePanel({id:'videoPanel',key:'video-panel-width',name:'Video panel'});
  const doc=makePanel({id:'docPanel',key:'doc-panel-width',name:'Document panel'});
  // ---- Both panels together: the video sits above the document in the right column ----
+ let upper=video;
+ function swap(){if(stacked()){upper=upper===video?doc:video;layout()}}
  let split=0;try{const s=Number(localStorage.getItem(SPLIT_KEY));if(s>0.15&&s<0.85)split=s}catch{}
  const stacked=()=>video.state==='open'&&doc.state==='open'&&!video.full&&!doc.full;
  // Until the line is moved, the video gets the height of a 16:9 picture at its width.
- const splitPx=()=>{const h=screenHeight(),w=matchMedia('(max-width:760px)').matches?screenWidth():video.width,auto=Math.round(w*9/16)+HEAD;return Math.round(Math.min(h-200,Math.max(180,split?split*h:auto)))};
+ const splitPx=()=>{const h=screenHeight(),w=matchMedia('(max-width:760px)').matches?screenWidth():upper.width,auto=upper.current?.kind==='video'?Math.round(w*9/16)+HEAD:h/2;return Math.round(Math.min(h-200,Math.max(180,split?split*h:auto)))};
  function layout(){
   const open=panels.filter(x=>x.state==='open'),side=open.filter(x=>!x.full);
   if(open.length)body.dataset.docPanel='open';else if(panels.some(x=>x.state==='min'))body.dataset.docPanel='min';else delete body.dataset.docPanel;
@@ -235,12 +239,19 @@
   const m=document.querySelector('body>main'),left=m?Math.max(0,m.getBoundingClientRect().left/zoom()):0;
   if(w&&screenWidth()-left-w<MAIN_MIN)body.dataset.docOver='true';else delete body.dataset.docOver;
   const both=stacked(),at=both?splitPx():0;
-  video.el.classList.toggle('is-upper',both);doc.el.classList.toggle('is-lower',both);
-  video.el.style.height=both?at+'px':'';doc.el.style.top=both?at+'px':'';
+  for(const panel of panels){
+   const top=panel===upper;
+   panel.el.classList.toggle('is-upper',both&&top);
+   panel.el.classList.toggle('is-lower',both&&!top);
+   panel.el.style.height=both&&top?at+'px':'';
+   panel.el.style.top=both&&!top?at+'px':'';
+   panel.el.querySelector('[data-doc-swap]').hidden=!both;
+   panel.el.style.width=both?w+'px':'';
+  }
  }
  // Drag the line between the video and the document to share the height.
- {
-  const bar=doc.el.querySelector('.doc-panel-split');let drag=null;
+ for(const panel of panels){
+  const bar=panel.el.querySelector('.doc-panel-split');let drag=null;
   bar.addEventListener('pointerdown',e=>{if(e.button!==0||!stacked())return;drag={y:e.clientY,start:splitPx(),id:e.pointerId};bar.setPointerCapture(e.pointerId);body.classList.add('doc-panel-splitting');e.preventDefault()});
   bar.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const h=screenHeight(),y=drag.start+(e.clientY-drag.y)/zoom();split=Math.min(h-200,Math.max(180,y))/h;layout()});
   const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;body.classList.remove('doc-panel-splitting');try{bar.releasePointerCapture(e.pointerId)}catch{}try{localStorage.setItem(SPLIT_KEY,String(split))}catch{}};
@@ -253,9 +264,18 @@
   if(p.full)p.setFull(false);else p.minimise();
  });
  addEventListener('resize',()=>panels.forEach(p=>p.setWidth(p.width,false)));
- // Videos open in the video panel; everything else in the document panel.
- const route=d=>((d.kind||kindOf(d.url))==='video'?video:doc);
- const open=d=>{if(d?.url)route(d).open(d)};
+ // Keep two complementary resources open, whether one is a recording or both are PDFs.
+ const role=d=>d?.role||((d?.kind||kindOf(d?.url||''))==='video'?'video':/transcri/i.test(d?.label||'')||kindOf(d?.url||'')==='text'?'transcript':'slides');
+ function route(d){
+  const target=role(d),same=panels.find(p=>p.current&&role(p.current)===target);
+  if(same)return same;
+  const preferred=target==='video'?video:doc,other=preferred===video?doc:video;
+  if(!preferred.current)return preferred;
+  if(!other.current)return other;
+  if(target==='slides')return panels.find(p=>p.current&&role(p.current)!=='transcript')||preferred;
+  return panels.find(p=>p.current&&role(p.current)!=='slides')||preferred;
+ }
+ const open=d=>{if(d?.url)route(d).open({...d,role:role(d)})};
  window.reviewDocPanel={open,close:()=>panels.forEach(p=>p.close()),minimise:()=>panels.forEach(p=>p.minimise()),restore:()=>panels.forEach(p=>p.restore()),warm,full:on=>doc.setFull(on),
   panels:{doc,video},get isOpen(){return panels.some(p=>p.state==='open')}};
  // Any link marked data-doc opens here instead of a new tab (Ctrl/⌘-click still opens a tab).

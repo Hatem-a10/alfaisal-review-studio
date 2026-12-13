@@ -73,7 +73,7 @@ function libraryMaterials(item, lesson, sources) {
    'cvp-pulm-t-p20:CVP-P21': 20,
   }[id + ':' + item.id];
   selections[category].push({source, page: sharedStart || range?.start || (id.startsWith('depth-t-') ? 1 : reference?.page) || 1,
-   rank: source.kind === 'Automatic recording transcript' ? -1 : Number(id === 'depth-t-6' && item.id === 'CVP-P18') * 6 + Number(!!matchingCoverage) * 4 + Number(!!source.lectureIds?.includes(item.id)) * 2 + Number(!!source.url && source.url !== '#library')});
+   rank: source.kind === 'Automatic recording transcript' ? -1 : Number(id.startsWith('mol114-')&&/\.pdf(?:$|[?#])/i.test(source.url||''))*12 + Number(category==='transcript'&&/\.pdf(?:$|[?#])/i.test(source.url||'')&&id.startsWith('ren123-'))*8 + Number(id === 'depth-t-6' && item.id === 'CVP-P18') * 6 + Number(!!matchingCoverage) * 4 + Number(!!source.lectureIds?.includes(item.id)) * 2 + Number(!!source.url && source.url !== '#library')});
  }
  // Hide an alternate copy only when its preferred transcript is available for this lesson.
  const transcriptIds=new Set(selections.transcript.map(({source})=>source.id));
@@ -237,7 +237,8 @@ function libraryLectureLists() {
    if(!list.length)return '';
    const link=({source,page},caption)=>{
     covered.add(source.id);
-    return `<a class="material-action" href="${esc(libraryDocumentURL(source,page,snapshot.lookup))}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)}</a>`;
+    const url=libraryDocumentURL(source,page,snapshot.lookup);
+    return `<a class="material-action" data-doc="${esc(url)}" data-doc-label="${esc(label)}" data-doc-title="${esc(source.displayName||source.name)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)}</a>`;
    };
    return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(staff&&list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
   };

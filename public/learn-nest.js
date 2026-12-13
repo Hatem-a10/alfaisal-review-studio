@@ -106,13 +106,8 @@
  const items=()=>(DATA.items||[]).filter(visible);
  // Renal lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02). Slides, when supplied, still open from the PowerPoint nest.
  const PLACEHOLDERS=[
-  {id:'REN-A16',code:'A16',course:'REN',title:'Medical images in renal anatomy',group:'Anatomy',placeholder:true},
   {id:'REN-A17',code:'A17',course:'REN',title:'Gross anatomy review',group:'Anatomy',placeholder:true},
   {id:'REN-A18',code:'A18',course:'REN',title:'Microscopic anatomy review',group:'Histology',placeholder:true},
-  {id:'REN-P9',code:'P9',course:'REN',title:'Regulation of volume and ion concentrations in ECF and ICF',group:'Physiology',placeholder:true},
-  {id:'REN-P10',code:'P10',course:'REN',title:'Acid, base and buffering',group:'Physiology',placeholder:true},
-  {id:'REN-P11',code:'P11',course:'REN',title:'Acid–base disturbances and their compensations I',group:'Physiology',placeholder:true},
-  {id:'REN-P12',code:'P12',course:'REN',title:'Acid–base disturbances and their compensations II',group:'Physiology',placeholder:true},
   {id:'REN-P13',code:'P13',course:'REN',title:'Bladder structure and micturition',group:'Physiology',placeholder:true},
   {id:'REN-P14',code:'P14',course:'REN',title:'Renal physiology review',group:'Physiology',placeholder:true}
  ];
@@ -126,7 +121,10 @@
   {id:'REN-P3-4',code:'P3–4',course:'REN',title:'Glomerular filtration and renal blood flow',parts:['REN-P3','REN-P4']},
   {id:'REN-P5-6',code:'P5–6',course:'REN',title:'Tubular functions',parts:['REN-P5','REN-P6']},
   {id:'REN-P7-8',code:'P7–8',course:'REN',title:'Urine concentration and dilution',parts:['REN-P7','REN-P8']},
-  {id:'REN-P11-12',code:'P11–12',course:'REN',title:'Acid–base disturbances and their compensations',parts:['REN-P11','REN-P12']}
+  {id:'REN-P11-12',code:'P11–12',course:'REN',title:'Acid–base disturbances and their compensations',parts:['REN-P11','REN-P12']},
+  {id:'MOL-4-5',code:'4–5',course:'MOL',title:'RNA Transcription',parts:['MOL-4','MOL-5']},
+  {id:'MOL-15-16',code:'15–16',course:'MOL',title:'Glycolysis',parts:['MOL-15','MOL-16']},
+  {id:'MOL-25-26',code:'25–26',course:'MOL',title:'Vitamins',parts:['MOL-25','MOL-26']}
  ];
  // A group whose lessons are still marked under development is listed anyway (owner, 2026-12-02: "include all"),
  // with its slides and recordings; its notes and questions open once the lessons are released.
@@ -604,6 +602,7 @@
   function bite(){
    const b=BITE[kind];if(!b)return '';
    const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized',{includeAll:true})||[]).length}catch{return 0}})():0;
+   if(!n&&!canEditQuestions())return '';
    const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
    const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
    return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';

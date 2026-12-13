@@ -39,7 +39,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  const {renalLessons,renalTeachingPack}=await import('../public/renal-lessons.mjs');
  const resources=JSON.parse(read('public/renal-materials.json'));
  assert.equal(resources.filter(row=>row.kind!=='transcript').length,55);
- assert.equal(resources.filter(row=>row.kind==='transcript').length,19);
+ assert.equal(resources.filter(row=>row.kind==='transcript').length,26);
  assert.ok(resources.every(row=>!['kidney-lab-3','kidney-lab-combined'].includes(row.id)));
  assert.equal(new Set(resources.map(resource=>resource.sha)).size,resources.length);
  const figures=new Set(JSON.parse(read('lib/renal-lesson-figures.json')).map(figure=>'/api/site-assets/'+figure.path));
@@ -49,7 +49,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   assert.ok(source.size>0&&source.units>0);
  }
  const pack=renalTeachingPack();
- assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A8','REN-A9','REN-A10','REN-A11','REN-A12','REN-A13','REN-A14','REN-A15','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-TBL1','REN-TBL2']);
+ assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A8','REN-A9','REN-A10','REN-A11','REN-A12','REN-A13','REN-A14','REN-A15','REN-A16','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-P9','REN-P10','REN-P11','REN-P12','REN-TBL1','REN-TBL2']);
  assert.equal(new Set(pack.questions.map(q=>q.id)).size,pack.questions.length);
  for(const lesson of renalLessons){
   const asset=resources.find(item=>item.id===lesson.source),id='REN-'+lesson.code;
@@ -58,15 +58,18 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
   assert.ok(pack.guides[id].objectives.length&&pack.guides[id].summary.length);
   for(const topic of pack.guides[id].sections){
    assert.ok((topic.body.length>1||topic.concepts.length>0)&&topic.keyPoints.length);
-   assert.ok(topic.references.every(ref=>ref.page>=1&&ref.page<=asset.units));
+   assert.ok(topic.references.every(ref=>{
+    const linked=pack.sources.find(s=>s.id===ref.source),doc=resources.find(r=>'/api/site-assets/'+r.path===linked?.url);
+    return ref.page>=1&&(ref.endPage??ref.page)<=(doc??asset).units;
+   }));
    if(topic.figure){
     assert.ok(figures.has(topic.figure.image));
     assert.ok(topic.references.some(ref=>ref.source===topic.figure.source&&ref.page===topic.figure.page));
    }
    if(topic.transcriptReview){
-    const transcript=resources.find(item=>item.id===topic.transcriptReview.asset);
-    assert.ok(transcript?.path.endsWith('.txt')&&transcript.sessions.includes(lesson.code));
-    assert.ok(topic.transcriptReview.passages.every(([time,note])=>/^\d\d:\d\d–\d\d:\d\d$/.test(time)&&note));
+    const transcript=resources.find(item=>item.id===topic.transcriptReview.asset||item.path==='materials/ren123/'+topic.transcriptReview.asset+'.pdf');
+    assert.ok(transcript&&transcript.sessions.includes(lesson.code));
+    assert.ok(topic.transcriptReview.passages.every(([time,note])=> (transcript.path.endsWith('.pdf')?Number.isInteger(topic.transcriptReview.pdfPage)&&topic.transcriptReview.pdfPage<=transcript.units:/^\d\d:\d\d–\d\d:\d\d$/.test(time))&&note));
    }
    const checks=pack.questions.filter(q=>q.concept===topic.id&&q.lectureIds.includes(id));
    assert.ok(checks.length>=5);
@@ -87,8 +90,8 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  }
  // Mega lesson topics are copies of lecture topics, so the figure and transcript counts exclude them.
  const ownTopics=Object.values(pack.guides).flatMap(guide=>guide.sections).filter(topic=>!topic.sourceSection);
- assert.equal(ownTopics.filter(topic=>topic.figure).length,56);
- assert.equal(ownTopics.filter(topic=>topic.transcriptReview).length,16);
+ assert.equal(ownTopics.filter(topic=>topic.figure).length,60);
+ assert.equal(ownTopics.filter(topic=>topic.transcriptReview).length,33);
  const booklet=resources.find(source=>source.kind==='booklet');
  assert.equal(booklet.units,294);
  assert.deepEqual(bookletSections.map(([kind])=>kind),['MCQs','SAQs','OSPE']);

@@ -1116,3 +1116,6 @@ html:root body:not(.xp-exam-active) #content .ln-crumbs button{min-height:42px;p
  html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject :is(.ln-metrics,.ln-sub){grid-column:1/-1}
  html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject .ln-sub{margin:0}
 }
+
+.doc-panel-btn[hidden]{display:none!important}
+@media(max-width:760px){.doc-panel.is-upper,.doc-panel.is-lower{width:100vw!important}}
