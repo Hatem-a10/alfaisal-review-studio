@@ -101,8 +101,9 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
   question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],keyUncertain:i===3,reviewInSource:i===9?'original':null},
   choice:i===5?null:1
  }));
+ const startButton={textContent:''};
  const context=vm.createContext({
-  document:{addEventListener:(_event,handler)=>{context.click=handler}},
+  document:{addEventListener:(event,handler)=>{context[event]=handler},getElementById:()=>startButton},
   wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',
   wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,
   savePracticeDraft:()=>{},render:()=>{},toast:assert.fail
@@ -123,6 +124,17 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  assert.notDeepEqual(first,second);
  assert.ok(second.includes('miss-33'));
  assert.ok([...first,...second].every(id=>!['miss-3','miss-5','miss-9'].includes(id)&&Number(id.slice(5))<45));
+ context.change({target:{id:'wrongSetSize',value:'10'}});
+ assert.equal(startButton.textContent,'Start mixed set · 10');
+ click('practiceFilteredWrong');
+ assert.equal(context.set().questions.length,10);
+ context.change({target:{id:'wrongSetSize',value:'all'}});
+ assert.equal(startButton.textContent,'Start mixed set · 42');
+ click('practiceFilteredWrong');
+ assert.deepEqual(
+  Array.from(context.set().questions,question=>question.id).sort(),
+  entries.slice(0,45).filter(row=>Number.isInteger(row.choice)&&!row.question.keyUncertain&&!row.question.reviewInSource).map(row=>row.question.id).sort()
+ );
  click('',{practiceWrongId:'miss-44'});
  assert.deepEqual(Array.from(context.set().questions,question=>question.id),['miss-44']);
 });
@@ -133,6 +145,10 @@ test('large Practice runs are valid without raising the Timed Mock limit',()=>{
  const wrap=(name,value)=>({version:1,stores:{[name]:{at:timestamp,value}}});
  assert.doesNotThrow(()=>ctx.merge(null,wrap('practice',{set:base})));
  assert.throws(()=>ctx.merge(null,wrap('mock',{...base,id:'mock',deadline:100,flags:{}})),/Invalid mock data/);
+ const full={questions:Array.from({length:2401},(_,i)=>({...q,id:'wrong-'+i})),answers:{}};
+ assert.doesNotThrow(()=>ctx.merge(null,wrap('practice',{set:{...full,wrongReview:true}})));
+ assert.doesNotThrow(()=>ctx.merge(null,wrap('practice',{parked:{wrong:{...full,wrongReview:true}}})));
+ assert.throws(()=>ctx.merge(null,wrap('practice',{set:full})),/Invalid practice data/);
 });
 
 test('undoing a wrong practice answer removes its event across sync, and answering again creates a new miss',()=>{
