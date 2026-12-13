@@ -23951,9 +23951,26 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 6,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 3
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 8
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 3
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 8
+            }
+          ],
           "distinctMcqs": 6,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 6,
@@ -23967,9 +23984,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 1,
+          "sourceCount": 3,
           "validCitations": 1,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 4
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 4
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -23983,9 +24009,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 1,
+          "sourceCount": 3,
           "validCitations": 1,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 5
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 5
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24007,9 +24042,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 6,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 6,
+              "endPage": 7
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24023,9 +24069,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 1,
+          "sourceCount": 3,
           "validCitations": 1,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 9
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 9
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24039,9 +24094,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 1,
+          "sourceCount": 3,
           "validCitations": 1,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 10
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 10
+            }
+          ],
           "distinctMcqs": 6,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 6,
@@ -24055,9 +24119,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 9,
+          "sourceCount": 13,
           "validCitations": 9,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 11,
+              "endPage": 12
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 22
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 11,
+              "endPage": 12
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 22
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 1,
           "distinctCoreStems": 5,
@@ -24079,9 +24162,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 13,
+              "endPage": 14
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 13,
+              "endPage": 14
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24103,9 +24197,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 3,
+          "sourceCount": 5,
           "validCitations": 3,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 15,
+              "endPage": 17
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 15,
+              "endPage": 17
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24119,9 +24224,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 7,
+          "sourceCount": 9,
           "validCitations": 7,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 18
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 18
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24135,9 +24249,26 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 6,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 19
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 22
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 19
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 22
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24159,9 +24290,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 1,
+          "sourceCount": 3,
           "validCitations": 1,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-introduction-to-metabolism-pdf",
+              "page": 20
+            },
+            {
+              "source": "mol114-introduction-to-metabolism-transcription",
+              "page": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24171,7 +24311,16 @@
         }
       ],
       "citedTopics": 12,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-introduction-to-metabolism-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-introduction-to-metabolism-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 62,
         "application": 51,
@@ -24304,6 +24453,11 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-introduction-to-metabolism-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-14",
             "start": 3,
             "availability": "indexed-text-only"
@@ -24311,9 +24465,9 @@
         ],
         "transcript": [
           {
-            "source": "depth-t-11",
+            "source": "mol114-introduction-to-metabolism-transcription",
             "start": 1,
-            "availability": "registered"
+            "availability": "missing-from-repository-and-registry"
           }
         ],
         "handouts": []
@@ -24321,6 +24475,7 @@
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -24410,9 +24565,24 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 5,
+          "sourceCount": 8,
           "validCitations": 5,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 1
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 4,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 4,
+              "endPage": 5
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24426,9 +24596,23 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 9,
+          "sourceCount": 12,
           "validCitations": 9,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 6
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 17
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 6,
+              "endPage": 9
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24450,9 +24634,19 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 7
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 10,
+              "endPage": 11
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24466,9 +24660,24 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 9,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 9,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 16
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 12,
+              "endPage": 17
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24497,9 +24706,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 11
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 18
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24513,9 +24731,24 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 9,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 12,
+              "endPage": 13
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 17
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 19,
+              "endPage": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24529,9 +24762,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 14
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 21
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24545,9 +24787,19 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 12,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 15,
+              "endPage": 16
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 22
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24569,9 +24821,31 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 15,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 3
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 8,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 3
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 12
+            },
+            {
+              "source": "mol114-glycolysis-1-transcription",
+              "page": 23
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24603,7 +24877,16 @@
         }
       ],
       "citedTopics": 9,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-glycolysis-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-glycolysis-1-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 45,
         "application": 24,
@@ -24716,6 +24999,11 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-glycolysis-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-15-16",
             "start": 4,
             "availability": "indexed-text-only"
@@ -24723,9 +25011,9 @@
         ],
         "transcript": [
           {
-            "source": "depth-t-12",
+            "source": "mol114-glycolysis-1-transcription",
             "start": 1,
-            "availability": "registered"
+            "availability": "missing-from-repository-and-registry"
           }
         ],
         "handouts": []
@@ -24733,6 +25021,7 @@
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
         "figure-review",
         "visual-practice-review",
         "source-document-availability"
@@ -24820,9 +25109,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 12,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 19,
+              "endPage": 20
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 19,
+              "endPage": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24844,9 +25144,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 21
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 21
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24860,9 +25169,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 22,
+              "endPage": 23
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 22,
+              "endPage": 23
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24876,9 +25196,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 24,
+              "endPage": 25
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 24,
+              "endPage": 25
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24892,12 +25223,33 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 15,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 26
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 32
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 26
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 32
+            },
+            {
+              "source": "mol114-metabolism-review-session-pdf",
+              "page": 14
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [
             {
@@ -24916,9 +25268,36 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 8,
+          "sourceCount": 14,
           "validCitations": 8,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 27
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 29
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 31,
+              "endPage": 32
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 27
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 29
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 31,
+              "endPage": 32
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24947,9 +25326,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 27
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 27
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24971,9 +25359,26 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 8,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 28
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 31
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 28
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 31
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -24995,9 +25400,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 10,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 29,
+              "endPage": 30
+            },
+            {
+              "source": "mol114-glycolysis-pdf",
+              "page": 32
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 29,
+              "endPage": 30
+            },
+            {
+              "source": "mol114-glycolysis-2-transcription",
+              "page": 32
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25007,7 +25431,16 @@
         }
       ],
       "citedTopics": 9,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-glycolysis-pdf",
+          "page": 19
+        },
+        {
+          "source": "mol114-glycolysis-2-transcription",
+          "page": 19
+        }
+      ],
       "questions": {
         "distinct": 45,
         "application": 22,
@@ -25060,10 +25493,23 @@
           "MOL-16:met-lactate-clinical:met-extra-1",
           "MOL-16:met-lactate-clinical:met-extra-2"
         ],
-        "invalidMcqs": [],
+        "invalidMcqs": [
+          {
+            "id": "mol-faculty-review-s14-pk",
+            "issues": [
+              "invalid-choice-set"
+            ]
+          }
+        ],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-faculty-review-s14-pk",
+            "source": "mol114-metabolism-review-session-pdf",
+            "page": 14
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-16-0-1",
@@ -25119,6 +25565,11 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-glycolysis-pdf",
+            "start": 19,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-15-16",
             "start": 19,
             "availability": "indexed-text-only"
@@ -25126,9 +25577,9 @@
         ],
         "transcript": [
           {
-            "source": "depth-t-13",
-            "start": 1,
-            "availability": "registered"
+            "source": "mol114-glycolysis-2-transcription",
+            "start": 19,
+            "availability": "missing-from-repository-and-registry"
           }
         ],
         "handouts": []
@@ -25136,6 +25587,8 @@
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
+        "question-integrity",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -25221,9 +25674,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 3,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 3,
+              "endPage": 5
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25245,9 +25709,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 12,
+          "sourceCount": 16,
           "validCitations": 12,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 6,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 13
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 6,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 13
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25261,9 +25744,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 8
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 8
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25285,9 +25777,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 14,
+          "sourceCount": 16,
           "validCitations": 14,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 9,
+              "endPage": 15
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 9,
+              "endPage": 15
+            }
+          ],
           "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 7,
@@ -25316,9 +25819,36 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 8,
+          "sourceCount": 14,
           "validCitations": 8,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 9,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 17
+            },
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 20
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 9,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 17
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25340,9 +25870,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 8,
+          "sourceCount": 12,
           "validCitations": 8,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 11,
+              "endPage": 13
+            },
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 16
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 11,
+              "endPage": 13
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 16
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25356,9 +25905,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 15
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 15
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25380,9 +25938,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-tca-cycle-pdf",
+              "page": 18,
+              "endPage": 20
+            },
+            {
+              "source": "mol114-tca-cycle-transcription",
+              "page": 18,
+              "endPage": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25407,7 +25976,16 @@
         }
       ],
       "citedTopics": 8,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-tca-cycle-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-tca-cycle-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 42,
         "application": 13,
@@ -25523,6 +26101,11 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-tca-cycle-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-17",
             "start": 3,
             "availability": "indexed-text-only"
@@ -25530,9 +26113,9 @@
         ],
         "transcript": [
           {
-            "source": "depth-t-14",
+            "source": "mol114-tca-cycle-transcription",
             "start": 1,
-            "availability": "registered"
+            "availability": "missing-from-repository-and-registry"
           }
         ],
         "handouts": []
@@ -25540,6 +26123,7 @@
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -25624,9 +26208,30 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 14,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 3,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 7,
+              "endPage": 8
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 3,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 7,
+              "endPage": 8
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25648,9 +26253,38 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 10,
+          "sourceCount": 16,
           "validCitations": 10,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 6,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 9,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 13
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 6,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 9,
+              "endPage": 10
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 13
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25672,9 +26306,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 6,
+          "sourceCount": 10,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 11,
+              "endPage": 12
+            },
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 14
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 11,
+              "endPage": 12
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 14
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25703,9 +26356,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 13
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 13
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25727,12 +26389,33 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 4,
+          "sourceCount": 9,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 10
+            },
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 15
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 10
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 15
+            },
+            {
+              "source": "mol114-metabolism-review-session-pdf",
+              "page": 13
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -25743,9 +26426,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 16
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 16
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -25759,9 +26451,25 @@
           "teaching": true,
           "takeaway": true,
           "traps": true,
-          "sourceCount": 8,
+          "sourceCount": 11,
           "validCitations": 8,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-electron-transport-chain-pdf",
+              "page": 17,
+              "endPage": 20
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 17,
+              "endPage": 18
+            },
+            {
+              "source": "mol114-electron-transport-chain-transcription",
+              "page": 20,
+              "endPage": 21
+            }
+          ],
           "distinctMcqs": 6,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 6,
@@ -25786,7 +26494,16 @@
         }
       ],
       "citedTopics": 7,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-electron-transport-chain-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-electron-transport-chain-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 36,
         "application": 9,
@@ -25830,10 +26547,53 @@
           "MOL-18:met-18-oxygen:met-extra-3",
           "MOL-18:met-18-inhibitors:met-extra-1"
         ],
-        "invalidMcqs": [],
+        "invalidMcqs": [
+          {
+            "id": "mol-faculty-review-s13-etc",
+            "issues": [
+              "invalid-choice-set"
+            ]
+          }
+        ],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "met-18-ii-bound-fad",
+            "source": "mol114-electron-transport-chain-pdf",
+            "page": 20
+          },
+          {
+            "id": "met-18-ii-bound-fad",
+            "source": "mol114-electron-transport-chain-transcription",
+            "page": 21
+          },
+          {
+            "id": "met-18-cyanide-signature",
+            "source": "mol114-electron-transport-chain-pdf",
+            "page": 20
+          },
+          {
+            "id": "met-18-cyanide-signature",
+            "source": "mol114-electron-transport-chain-transcription",
+            "page": 21
+          },
+          {
+            "id": "met-18-uncoupling-pattern",
+            "source": "mol114-electron-transport-chain-pdf",
+            "page": 20
+          },
+          {
+            "id": "met-18-uncoupling-pattern",
+            "source": "mol114-electron-transport-chain-transcription",
+            "page": 21
+          },
+          {
+            "id": "mol-faculty-review-s13-etc",
+            "source": "mol114-metabolism-review-session-pdf",
+            "page": 13
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-18-0-1",
@@ -25896,17 +26656,35 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-electron-transport-chain-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-18",
             "start": 3,
             "availability": "indexed-text-only"
+          },
+          {
+            "source": "mol114-electron-transport-chain",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
           }
         ],
-        "transcript": [],
+        "transcript": [
+          {
+            "source": "mol114-electron-transport-chain-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
+        "question-integrity",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -25982,12 +26760,27 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 9,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 3,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 3,
+              "endPage": 5
+            },
+            {
+              "source": "mol114-metabolism-review-session-pdf",
+              "page": 13
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 1,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [
             {
@@ -26006,9 +26799,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 5,
+              "endPage": 7
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 5,
+              "endPage": 7
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26022,9 +26826,30 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 8,
+          "sourceCount": 12,
           "validCitations": 8,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 7,
+              "endPage": 8
+            },
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 14,
+              "endPage": 15
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 7,
+              "endPage": 8
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 14,
+              "endPage": 15
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26046,9 +26871,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 9
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 9
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26070,9 +26904,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 10
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 10
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26094,9 +26937,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 11,
+              "endPage": 12
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 11,
+              "endPage": 12
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26110,9 +26964,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 10,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 13,
+              "endPage": 14
+            },
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 22
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 13,
+              "endPage": 14
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 22
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26141,9 +27014,28 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 10,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 14,
+              "endPage": 15
+            },
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 20
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 14,
+              "endPage": 15
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 20
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26165,9 +27057,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 16,
+              "endPage": 18
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 16,
+              "endPage": 18
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26189,9 +27092,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 4,
+          "sourceCount": 6,
           "validCitations": 4,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 17,
+              "endPage": 18
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 17,
+              "endPage": 18
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26213,9 +27127,18 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
+          "sourceCount": 4,
           "validCitations": 2,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 19
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 19
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26237,9 +27160,20 @@
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 6,
+          "sourceCount": 8,
           "validCitations": 6,
-          "invalidCitations": [],
+          "invalidCitations": [
+            {
+              "source": "mol114-gluconeogenesis-pdf",
+              "page": 20,
+              "endPage": 22
+            },
+            {
+              "source": "mol114-gluconeogenesis-transcription",
+              "page": 20,
+              "endPage": 22
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -26257,7 +27191,16 @@
         }
       ],
       "citedTopics": 12,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-gluconeogenesis-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-gluconeogenesis-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 60,
         "application": 57,
@@ -26325,10 +27268,63 @@
           "MOL-19:met-integrated-clinical:met-extra-2",
           "MOL-19:met-integrated-clinical:met-extra-3"
         ],
-        "invalidMcqs": [],
+        "invalidMcqs": [
+          {
+            "id": "mol-faculty-review-s13-fasting",
+            "issues": [
+              "invalid-choice-set"
+            ]
+          }
+        ],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "MOL-19:met-pc-pep-met-source-pc",
+            "source": "mol114-gluconeogenesis-pdf",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:met-pc-pep-met-source-pc",
+            "source": "mol114-gluconeogenesis-transcription",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:2-met-source-fasting",
+            "source": "mol114-gluconeogenesis-pdf",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:2-met-source-fasting",
+            "source": "mol114-gluconeogenesis-transcription",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:met-glucose-export-met-source-muscle",
+            "source": "mol114-gluconeogenesis-pdf",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:met-glucose-export-met-source-muscle",
+            "source": "mol114-gluconeogenesis-transcription",
+            "page": 23
+          },
+          {
+            "id": "MOL-19:met-glucose-export-met-source-muscle",
+            "source": "mol114-glycogen-metabolism-pdf",
+            "page": 19
+          },
+          {
+            "id": "MOL-19:met-glucose-export-met-source-muscle",
+            "source": "mol114-glycogen-metabolism-transcription",
+            "page": 19
+          },
+          {
+            "id": "mol-faculty-review-s13-fasting",
+            "source": "mol114-metabolism-review-session-pdf",
+            "page": 13
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-19-0-1",
@@ -26411,17 +27407,35 @@
       "materials": {
         "slides": [
           {
+            "source": "mol114-gluconeogenesis-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
             "source": "mol-met-19",
             "start": 3,
             "availability": "indexed-text-only"
+          },
+          {
+            "source": "mol114-gluconeogenesis",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
           }
         ],
-        "transcript": [],
+        "transcript": [
+          {
+            "source": "mol114-gluconeogenesis-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
+        "question-integrity",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -26528,9 +27542,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -26601,9 +27615,18 @@
         }
       ],
       "citedTopics": 7,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-glycogen-metabolism-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-glycogen-metabolism-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
-        "distinct": 35,
+        "distinct": 37,
         "application": 25,
         "visualInterpretation": 0,
         "mediumReasoning": 2,
@@ -26643,7 +27666,28 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-lecture-20-checkpoint-2",
+            "source": "mol114-glycogen-metabolism-pdf",
+            "page": 19
+          },
+          {
+            "id": "mol-lecture-20-checkpoint-2",
+            "source": "mol114-glycogen-metabolism-transcription",
+            "page": 19
+          },
+          {
+            "id": "mol-lecture-20-checkpoint-3",
+            "source": "mol114-glycogen-metabolism-pdf",
+            "page": 19
+          },
+          {
+            "id": "mol-lecture-20-checkpoint-3",
+            "source": "mol114-glycogen-metabolism-transcription",
+            "page": 19
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-20-0-1",
@@ -26655,19 +27699,38 @@
           "Concept check · authored study aid": 3,
           "Lecture application": 21,
           "Reviewed booklet adaptation": 7,
-          "Source-linked application": 4
+          "Source-linked application": 4,
+          "faculty-supplied": 2
         },
         "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-glycogen-metabolism-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-glycogen-metabolism",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-glycogen-metabolism-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -26767,7 +27830,7 @@
           "invalidCitations": [],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -26822,7 +27885,16 @@
         }
       ],
       "citedTopics": 6,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-pentose-phosphate-pathway-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-pentose-phosphate-pathway-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 30,
         "application": 23,
@@ -26857,10 +27929,23 @@
           "MOL-21:rearrangement:extra-1",
           "MOL-21:2:extra-1"
         ],
-        "invalidMcqs": [],
+        "invalidMcqs": [
+          {
+            "id": "mol-faculty-ppp-s20-case",
+            "issues": [
+              "invalid-choice-set"
+            ]
+          }
+        ],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-faculty-ppp-s20-case",
+            "source": "mol114-pentose-phosphate-pathway-pdf",
+            "page": 20
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-21-0-1",
@@ -26879,12 +27964,31 @@
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-pentose-phosphate-pathway-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-pentose-phosphate-pathway",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-pentose-phosphate-pathway-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
+        "citation-review",
+        "question-integrity",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -26950,9 +28054,9 @@
           "sourceCount": 4,
           "validCitations": 4,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -26966,9 +28070,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -26982,9 +28086,9 @@
           "sourceCount": 3,
           "validCitations": 3,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 10,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 10,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27039,9 +28143,22 @@
         }
       ],
       "citedTopics": 6,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-reactive-oxygen-species-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-reactive-oxygen-species-transcription",
+          "page": 1
+        },
+        {
+          "source": "mol114-aljada-22-24-review-pdf",
+          "page": 17
+        }
+      ],
       "questions": {
-        "distinct": 30,
+        "distinct": 39,
         "application": 21,
         "visualInterpretation": 0,
         "mediumReasoning": 0,
@@ -27077,7 +28194,53 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-aljada-review-slide-24",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 24
+          },
+          {
+            "id": "mol-aljada-review-slide-30",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 30
+          },
+          {
+            "id": "mol-aljada-review-slide-29",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 29
+          },
+          {
+            "id": "mol-aljada-review-slide-32",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 32
+          },
+          {
+            "id": "mol-aljada-review-slide-25",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 25
+          },
+          {
+            "id": "mol-aljada-review-slide-26",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 26
+          },
+          {
+            "id": "mol-aljada-review-slide-27",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 27
+          },
+          {
+            "id": "mol-aljada-review-slide-28",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 28
+          },
+          {
+            "id": "mol-aljada-review-slide-31",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 31
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-22-0-1",
@@ -27089,20 +28252,49 @@
           "Concept check · authored study aid": 3,
           "Lecture application": 18,
           "Reviewed booklet adaptation": 6,
-          "Source-linked application": 3
+          "Source-linked application": 3,
+          "faculty-supplied": 9
         },
         "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-reactive-oxygen-species-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review-pdf",
+            "start": 17,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-reactive-oxygen-species",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review",
+            "start": 17,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-reactive-oxygen-species-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
         "difficulty-review",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -27168,9 +28360,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 11,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 11,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27184,9 +28376,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27200,9 +28392,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 6,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27257,9 +28449,22 @@
         }
       ],
       "citedTopics": 6,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-alternative-carbohydrate-pathways-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-alternative-carbohydrate-pathways-transcription",
+          "page": 1
+        },
+        {
+          "source": "mol114-aljada-22-24-review-pdf",
+          "page": 1
+        }
+      ],
       "questions": {
-        "distinct": 30,
+        "distinct": 39,
         "application": 27,
         "visualInterpretation": 0,
         "mediumReasoning": 2,
@@ -27295,7 +28500,53 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-aljada-review-slide-8",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 8
+          },
+          {
+            "id": "mol-aljada-review-slide-9",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 9
+          },
+          {
+            "id": "mol-aljada-review-slide-10",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 10
+          },
+          {
+            "id": "mol-aljada-review-slide-11",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 11
+          },
+          {
+            "id": "mol-aljada-review-slide-12",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 12
+          },
+          {
+            "id": "mol-aljada-review-slide-13",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 13
+          },
+          {
+            "id": "mol-aljada-review-slide-15",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 15
+          },
+          {
+            "id": "mol-aljada-review-slide-16",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 16
+          },
+          {
+            "id": "mol-aljada-review-slide-14",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 14
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-23-0-1",
@@ -27305,19 +28556,48 @@
         "questionImages": [],
         "provenanceLabels": {
           "Concept check · authored study aid": 3,
-          "Source-linked application": 27
+          "Source-linked application": 27,
+          "faculty-supplied": 9
         },
         "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-alternative-carbohydrate-pathways-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-alternative-carbohydrate-pathways",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-alternative-carbohydrate-pathways-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -27339,10 +28619,10 @@
         "figuresPerConfiguredVisualTopic": 1,
         "visualQuestionsPerConfiguredVisualTopic": 1
       },
-      "studyPages": 2,
-      "objectiveCount": 2,
+      "studyPages": 3,
+      "objectiveCount": 4,
       "objectivesWithReviewedTeaching": 0,
-      "objectivesWithCandidateTeaching": 2,
+      "objectivesWithCandidateTeaching": 4,
       "objectives": [
         {
           "number": 1,
@@ -27362,14 +28642,46 @@
             "MOL-24:redox",
             "MOL-24:1"
           ]
+        },
+        {
+          "number": 3,
+          "text": "Absorption, distribution and metabolic variation",
+          "reviewedTopicIds": [],
+          "candidateTopicIds": [
+            "MOL-24:absorption"
+          ]
+        },
+        {
+          "number": 4,
+          "text": "Acetaldehyde, genetic variation and clinical mechanisms",
+          "reviewedTopicIds": [],
+          "candidateTopicIds": [
+            "MOL-24:clinical"
+          ]
         }
       ],
-      "topicsWithTeaching": 5,
+      "topicsWithTeaching": 7,
       "topicsBelowMinimum": [],
       "topics": [
         {
           "id": "MOL-24:oxidation",
           "title": "Account for ethanol carbon and NADH in two compartments",
+          "teaching": true,
+          "takeaway": true,
+          "traps": false,
+          "sourceCount": 2,
+          "validCitations": 2,
+          "invalidCitations": [],
+          "distinctMcqs": 6,
+          "visualInterpretationMcqs": 0,
+          "distinctCoreStems": 6,
+          "targetMinimum": 2,
+          "mappedFigures": [],
+          "configuredVisualRequirement": false
+        },
+        {
+          "id": "MOL-24:redox",
+          "title": "Predict which reactions shift with excess hepatic NADH",
           "teaching": true,
           "takeaway": true,
           "traps": false,
@@ -27384,14 +28696,146 @@
           "configuredVisualRequirement": false
         },
         {
-          "id": "MOL-24:redox",
-          "title": "Predict which reactions shift with excess hepatic NADH",
+          "id": "MOL-24:absorption",
+          "title": "Absorption, distribution and metabolic variation",
           "teaching": true,
           "takeaway": true,
           "traps": false,
-          "sourceCount": 2,
-          "validCitations": 2,
-          "invalidCitations": [],
+          "sourceCount": 16,
+          "validCitations": 0,
+          "invalidCitations": [
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 5,
+              "endPage": 6
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 8
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 14
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 16
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 28
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 35
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 39,
+              "endPage": 40
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 5,
+              "endPage": 6
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 8
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 14
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 16
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 28
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 35
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 39,
+              "endPage": 40
+            },
+            {
+              "source": "mol114-aljada-22-24-review-pdf",
+              "page": 40,
+              "endPage": 42
+            },
+            {
+              "source": "mol114-aljada-22-24-review-pdf",
+              "page": 44
+            }
+          ],
+          "distinctMcqs": 5,
+          "visualInterpretationMcqs": 0,
+          "distinctCoreStems": 5,
+          "targetMinimum": 2,
+          "mappedFigures": [],
+          "configuredVisualRequirement": false
+        },
+        {
+          "id": "MOL-24:clinical",
+          "title": "Acetaldehyde, genetic variation and clinical mechanisms",
+          "teaching": true,
+          "takeaway": true,
+          "traps": false,
+          "sourceCount": 9,
+          "validCitations": 0,
+          "invalidCitations": [
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 41,
+              "endPage": 44
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 48,
+              "endPage": 51
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 53,
+              "endPage": 54
+            },
+            {
+              "source": "mol114-alcohol-metabolism-pdf",
+              "page": 57,
+              "endPage": 59
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 41,
+              "endPage": 44
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 48,
+              "endPage": 51
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 53,
+              "endPage": 54
+            },
+            {
+              "source": "mol114-alcohol-metabolism-transcription",
+              "page": 57,
+              "endPage": 59
+            },
+            {
+              "source": "mol114-aljada-22-24-review-pdf",
+              "page": 45,
+              "endPage": 47
+            }
+          ],
           "distinctMcqs": 5,
           "visualInterpretationMcqs": 0,
           "distinctCoreStems": 5,
@@ -27449,12 +28893,25 @@
         }
       ],
       "citedTopics": 5,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-alcohol-metabolism-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-alcohol-metabolism-transcription",
+          "page": 1
+        },
+        {
+          "source": "mol114-aljada-22-24-review-pdf",
+          "page": 33
+        }
+      ],
       "questions": {
-        "distinct": 25,
-        "application": 22,
+        "distinct": 36,
+        "application": 25,
         "visualInterpretation": 0,
-        "mediumReasoning": 1,
+        "mediumReasoning": 4,
         "missingDifficulty": [
           "drill-MOL-24-0-0",
           "drill-MOL-24-1-0",
@@ -27483,7 +28940,63 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-aljada-review-slide-43",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 43
+          },
+          {
+            "id": "mol-aljada-review-slide-40",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 40
+          },
+          {
+            "id": "mol-aljada-review-slide-41",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 41
+          },
+          {
+            "id": "mol-aljada-review-slide-42",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 42
+          },
+          {
+            "id": "mol-aljada-review-slide-44",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 44
+          },
+          {
+            "id": "mol24-first-pass",
+            "source": "mol114-alcohol-metabolism-pdf",
+            "page": 14
+          },
+          {
+            "id": "mol-aljada-review-slide-45",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 45
+          },
+          {
+            "id": "mol-aljada-review-slide-46",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 46
+          },
+          {
+            "id": "mol-aljada-review-slide-47",
+            "source": "mol114-aljada-22-24-review-pdf",
+            "page": 47
+          },
+          {
+            "id": "mol24-aldehyde",
+            "source": "mol114-alcohol-metabolism-pdf",
+            "page": 42
+          },
+          {
+            "id": "mol24-clotting",
+            "source": "mol114-alcohol-metabolism-pdf",
+            "page": 48
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-24-0-1",
@@ -27492,20 +29005,50 @@
         ],
         "questionImages": [],
         "provenanceLabels": {
+          "Application check · authored from slides": 3,
           "Concept check · authored study aid": 3,
-          "Source-linked application": 22
+          "Source-linked application": 22,
+          "faculty-supplied": 8
         },
         "unassignedToInlineTopic": []
       },
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-alcohol-metabolism-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review-pdf",
+            "start": 33,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-alcohol-metabolism",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-aljada-22-24-review",
+            "start": 33,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-alcohol-metabolism-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -27572,9 +29115,9 @@
           "sourceCount": 3,
           "validCitations": 3,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 8,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 8,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27588,9 +29131,9 @@
           "sourceCount": 4,
           "validCitations": 4,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27604,9 +29147,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 6,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 6,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27661,12 +29204,21 @@
         }
       ],
       "citedTopics": 6,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-vitamins-pdf",
+          "page": 1
+        },
+        {
+          "source": "mol114-vitamins-transcription",
+          "page": 1
+        }
+      ],
       "questions": {
-        "distinct": 30,
-        "application": 27,
+        "distinct": 36,
+        "application": 33,
         "visualInterpretation": 0,
-        "mediumReasoning": 0,
+        "mediumReasoning": 6,
         "missingDifficulty": [
           "drill-MOL-25-0-0",
           "drill-MOL-25-1-0",
@@ -27699,7 +29251,68 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-vitamins-beriberi",
+            "source": "mol114-vitamins-pdf",
+            "page": 7
+          },
+          {
+            "id": "mol-vitamins-beriberi",
+            "source": "mol114-vitamins-transcription",
+            "page": 9
+          },
+          {
+            "id": "mol-vitamins-niacin-pattern",
+            "source": "mol114-vitamins-pdf",
+            "page": 10
+          },
+          {
+            "id": "mol-vitamins-niacin-pattern",
+            "source": "mol114-vitamins-transcription",
+            "page": 13
+          },
+          {
+            "id": "mol-vitamins-pantothenate",
+            "source": "mol114-vitamins-pdf",
+            "page": 11
+          },
+          {
+            "id": "mol-vitamins-pantothenate",
+            "source": "mol114-vitamins-transcription",
+            "page": 15
+          },
+          {
+            "id": "mol-vitamins-ala-synthase",
+            "source": "mol114-vitamins-pdf",
+            "page": 13
+          },
+          {
+            "id": "mol-vitamins-ala-synthase",
+            "source": "mol114-vitamins-transcription",
+            "page": 18
+          },
+          {
+            "id": "mol-vitamins-avidin",
+            "source": "mol114-vitamins-pdf",
+            "page": 15
+          },
+          {
+            "id": "mol-vitamins-avidin",
+            "source": "mol114-vitamins-transcription",
+            "page": 20
+          },
+          {
+            "id": "mol-vitamins-nonheme-iron",
+            "source": "mol114-vitamins-pdf",
+            "page": 21
+          },
+          {
+            "id": "mol-vitamins-nonheme-iron",
+            "source": "mol114-vitamins-transcription",
+            "page": 29
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-25-0-1",
@@ -27708,6 +29321,7 @@
         ],
         "questionImages": [],
         "provenanceLabels": {
+          "Application check · authored from lecture and transcription": 6,
           "Concept check · authored study aid": 3,
           "Source-linked application": 27
         },
@@ -27716,13 +29330,30 @@
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-vitamins-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-vitamins",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-vitamins-transcription",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
-        "difficulty-review",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -27779,9 +29410,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27795,9 +29426,9 @@
           "sourceCount": 2,
           "validCitations": 2,
           "invalidCitations": [],
-          "distinctMcqs": 5,
+          "distinctMcqs": 7,
           "visualInterpretationMcqs": 0,
-          "distinctCoreStems": 5,
+          "distinctCoreStems": 7,
           "targetMinimum": 2,
           "mappedFigures": [],
           "configuredVisualRequirement": false
@@ -27852,12 +29483,21 @@
         }
       ],
       "citedTopics": 5,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-vitamins-pdf",
+          "page": 24
+        },
+        {
+          "source": "mol114-vitamins-transcription",
+          "page": 32
+        }
+      ],
       "questions": {
-        "distinct": 25,
-        "application": 2,
+        "distinct": 29,
+        "application": 6,
         "visualInterpretation": 0,
-        "mediumReasoning": 0,
+        "mediumReasoning": 4,
         "missingDifficulty": [
           "drill-MOL-26-0-0",
           "drill-MOL-26-1-0",
@@ -27886,7 +29526,48 @@
         "invalidMcqs": [],
         "missingExplanations": [],
         "missingCitations": [],
-        "invalidCitations": [],
+        "invalidCitations": [
+          {
+            "id": "mol-vitamins-retinyl-storage",
+            "source": "mol114-vitamins-pdf",
+            "page": 31
+          },
+          {
+            "id": "mol-vitamins-retinyl-storage",
+            "source": "mol114-vitamins-transcription",
+            "page": 40
+          },
+          {
+            "id": "mol-vitamins-growing-bone",
+            "source": "mol114-vitamins-pdf",
+            "page": 40
+          },
+          {
+            "id": "mol-vitamins-growing-bone",
+            "source": "mol114-vitamins-transcription",
+            "page": 51
+          },
+          {
+            "id": "mol-vitamins-red-cell-oxidation",
+            "source": "mol114-vitamins-pdf",
+            "page": 42
+          },
+          {
+            "id": "mol-vitamins-red-cell-oxidation",
+            "source": "mol114-vitamins-transcription",
+            "page": 54
+          },
+          {
+            "id": "mol-vitamins-osteocalcin",
+            "source": "mol114-vitamins-pdf",
+            "page": 44
+          },
+          {
+            "id": "mol-vitamins-osteocalcin",
+            "source": "mol114-vitamins-transcription",
+            "page": 56
+          }
+        ],
         "duplicateCandidates": [],
         "declaredVariants": [
           "drill-MOL-26-0-1",
@@ -27895,6 +29576,7 @@
         ],
         "questionImages": [],
         "provenanceLabels": {
+          "Application check · authored from lecture and transcription": 4,
           "Concept check · authored study aid": 3,
           "Reviewed booklet adaptation": 20,
           "Source-linked application": 2
@@ -27904,13 +29586,30 @@
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
-        "transcript": [],
+        "slides": [
+          {
+            "source": "mol114-vitamins-pdf",
+            "start": 24,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-vitamins",
+            "start": 24,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
+        "transcript": [
+          {
+            "source": "mol114-vitamins-transcription",
+            "start": 32,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "handouts": []
       },
       "gaps": [
         "objective-map-needs-editor",
-        "difficulty-review",
+        "citation-review",
         "source-document-availability"
       ],
       "meetsExistingCoreFloor": true,
@@ -28327,7 +30026,12 @@
         }
       ],
       "citedTopics": 5,
-      "invalidLectureCitations": [],
+      "invalidLectureCitations": [
+        {
+          "source": "mol114-metabolism-review-session-pdf",
+          "page": 1
+        }
+      ],
       "questions": {
         "distinct": 25,
         "application": 11,
@@ -28384,7 +30088,18 @@
       "availableFigures": [],
       "rendererMappedFigureCount": 0,
       "materials": {
-        "slides": [],
+        "slides": [
+          {
+            "source": "mol114-metabolism-review-session-pdf",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          },
+          {
+            "source": "mol114-metabolism-review-session",
+            "start": 1,
+            "availability": "missing-from-repository-and-registry"
+          }
+        ],
         "transcript": [],
         "handouts": []
       },

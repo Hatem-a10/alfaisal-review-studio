@@ -19,8 +19,8 @@ test('library resolves correct start pages on shared decks and separates source 
  assert.equal(material('CVP-P24').slides[0].page, 17);
  assert.equal(material('CVP-P21').transcript[0].page, 20);
  assert.equal(material('MOL-11').slides[0].page, 17);
- assert.equal(material('MOL-16').transcript[0].source.id, 'depth-t-13');
- assert.equal(material('MOL-18').transcript.length, 0);
+ assert.equal(material('MOL-16').transcript[0].source.id, 'mol114-glycolysis-2-transcription');
+ assert.equal(material('MOL-18').transcript[0].source.id, 'mol114-electron-transport-chain-transcription');
 });
 
 test('topic quizzes honor explicit objectives and keep unmatched legacy questions out of the topic grade', () => {
@@ -191,7 +191,7 @@ test('every lesson objective has five distinct core questions and the study bank
   });
  }
  assert.deepEqual(gaps, []);
- assert.deepEqual(bank.filter(q=>q.options.length<4).map(q=>q.id), []);
+ assert.deepEqual(bank.filter(q=>q.type!=='saq'&&q.options.length<4).map(q=>q.id), []);
 });
 
 test('supplemental questions have valid answer keys, choice-specific feedback and resolvable citations', () => {

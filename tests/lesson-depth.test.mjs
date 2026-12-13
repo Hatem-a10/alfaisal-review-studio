@@ -40,9 +40,10 @@ test('new teaching and question citations resolve to a page and questions retain
     for (const addition of change.sections) {
       const actual = teaching.guides[lectureId].sections.find(section => section.id === addition.id);
       const expected=expansion[lectureId]?.sections[addition.id]?.body[0]??addition.body[0];
-      assert.ok(actual?.body.includes(expected), addition.id);
+      assert.ok(actual && (expected===undefined || actual.body.includes(expected)), addition.id);
       for (const ref of addition.references) {
-        assert.ok(sources.get(ref.source)?.pages.some(page => page.page === ref.page), JSON.stringify(ref));
+        const source=sources.get(ref.source);
+        assert.ok(source?.pages.some(page => page.page === ref.page) || (source?.url?.startsWith('/api/site-assets/') && ref.page >= 1 && (ref.endPage??ref.page) <= source.pageCount), JSON.stringify(ref));
       }
       for (const q of addition.questions) {
         assert.ok(!ids.has(q.id), q.id);

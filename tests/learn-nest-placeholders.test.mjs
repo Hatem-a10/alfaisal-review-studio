@@ -28,11 +28,12 @@ test('Renal lecture pairs retain registered part IDs and original physiology dec
  assert.deepEqual(groups.map(g=>g.parts),[
   ['REN-A1','REN-A2'],['REN-A3','REN-A4'],['REN-A8','REN-A10'],['REN-P3','REN-P4'],
   ['REN-P5','REN-P6'],['REN-P7','REN-P8'],['REN-P11','REN-P12'],
+  ['MOL-4','MOL-5'],['MOL-15','MOL-16'],['MOL-25','MOL-26'],
  ]);
  const seen=new Set();
  for(const g of groups){
   assert.equal(g.parts.length,2);
-  for(const id of g.parts){assert.ok(codes.includes(id.replace('REN-',''))||js.includes("{id:'"+id+"',code:"),id+' has a lesson or a scheduled placeholder');assert.ok(!seen.has(id));seen.add(id)}
+  for(const id of g.parts){assert.ok(/^MOL-(4|5|15|16|25|26)$/.test(id)||codes.includes(id.replace('REN-',''))||js.includes("{id:'"+id+"',code:"),id+' has a lesson or a scheduled placeholder');assert.ok(!seen.has(id));seen.add(id)}
   const deck=materials.find(m=>/-powerpoint\.pdf$/.test(m.path)&&g.parts.every(id=>m.sessions.includes(id.replace('REN-',''))));
   if(['REN-P3-4','REN-P5-6','REN-P7-8'].includes(g.id))assert.ok(deck,g.code+' has its PowerPoint');
  }

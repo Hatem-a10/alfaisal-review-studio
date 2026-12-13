@@ -122,5 +122,7 @@
  "MOL-28:redox-review": ["NADH carries electrons from fuel oxidation toward pathways such as mitochondrial electron transport.", "PPP-derived NADPH supports reductive synthesis and GSH regeneration. A high NADH pool does not guarantee high NADPH or ATP."],
  "MOL-28:0": ["Acetyl-CoA condenses with oxaloacetate, but the TCA cycle regenerates rather than produces net oxaloacetate.", "A labeled acetyl carbon can enter an intermediate without establishing net conversion to glucose."],
  "MOL-28:1": ["Glycogen uses α(1→4) chain bonds and α(1→6) branches.", "Branches supply more nonreducing ends for parallel phosphorylase action; branch junctions still need debranching."],
- "MOL-28:2": ["Ascorbate keeps iron reduced for collagen hydroxylation; deficiency causes fragile connective tissue and poor healing.", "Distinguish collagen chemistry from ATP production and vitamin K-dependent coagulation."]
+ "MOL-28:2": ["Ascorbate keeps iron reduced for collagen hydroxylation; deficiency causes fragile connective tissue and poor healing.", "Distinguish collagen chemistry from ATP production and vitamin K-dependent coagulation."],
+ "MOL-24:absorption": ["Ethanol is absorbed mainly in the small intestine and distributes in body water.", "First-pass metabolism and saturable ADH influence systemic ethanol levels."],
+ "MOL-24:clinical": ["Reduced ALDH2 activity raises acetaldehyde concentration.", "Chronic liver damage impairs glucose homeostasis and clotting protein synthesis."]
 }

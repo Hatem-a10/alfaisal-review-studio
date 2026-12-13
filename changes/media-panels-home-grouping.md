@@ -1,0 +1,1 @@
+Allow two lecture resources (including slides and PDF transcriptions) in the resizable viewer, swap their vertical positions, group exact two-part lectures on Home, prioritize newly supplied library files, and hide coming-soon bite-sized tiles from students.
