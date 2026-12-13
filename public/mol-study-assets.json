@@ -496,6 +496,19 @@
       "path": "materials/mol114/tca-cycle-transcription.pdf",
       "sha": "753843d802e0ae32a0aa543ac1e1ac1221a026d82022f986eb0be7305dfd2b59",
       "size": 1191987
+    },
+    {
+      "id": "mol114-vitamins-transcription",
+      "title": "Vitamins I and II · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-25",
+        "MOL-26"
+      ],
+      "path": "materials/mol114/vitamins-transcription.pdf",
+      "units": 56,
+      "size": 1458006,
+      "sha": "7affbf9447376657439e9c198db0c87e280da3326d252e860b39331d303bb95e"
     }
   ],
   "assessments": {

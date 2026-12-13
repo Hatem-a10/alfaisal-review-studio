@@ -6,6 +6,7 @@ import {renalConcepts} from './renal-concepts.mjs';
 import {renalReleasedLessons} from './renal-released-lessons.mjs';
 import {anatomyChecks} from './renal-anatomy-checks.mjs';
 import {renalPhysiology} from './renal-physiology.mjs';
+import {renalImagingFluidAcidBase} from './renal-imaging-fluid-acid-base.mjs';
 import {courses} from './course-registry.mjs';
 import {renalTopicFigures} from './renal-topic-figures.mjs';
 import {renalVisceralAnatomy} from './renal-visceral-anatomy.mjs';
@@ -119,7 +120,7 @@ const renalAnatomy = [
 const renalOrder=courses.REN.lectureCodes;
 export const renalLessons=[
  ...renalAnatomy,renalReleasedLessons[0],...renalVisceralAnatomy,...renalEmbryology,
- renalLowerTractHistology,...renalPhysiology,...renalReleasedLessons.slice(1),
+ renalLowerTractHistology,...renalPhysiology,...renalReleasedLessons.slice(1),...renalImagingFluidAcidBase,
 ].sort((a,b)=>renalOrder.indexOf(a.code)-renalOrder.indexOf(b.code));
 const lessonChecks=(entry,topic)=>[...topic.checks,...(anatomyChecks[entry.code+'-'+topic.key]||[])];
 const bookletSource={
@@ -163,11 +164,23 @@ const renalAssetURL=file=>'/api/site-assets/materials/ren123/'+file;
 export function renalTeachingPack(entries=renalLessons) {
  validateRenalLessons(entries);
  const items=[], sources=[bookletSource], lessons=[], guides={}, questions=[];
- const originals=new Map();
+ const originals=new Map(), pdfTranscripts=new Map();
+ function addPdfTranscript(asset, lectureId, start){
+  const id='ren123-'+asset+'-pdf';
+  let pdf=pdfTranscripts.get(id);
+  if(!pdf){
+   pdf={id,name:asset+'.pdf',kind:'Lecture transcript',unit:'page',url:renalAssetURL(asset+'.pdf'),lectureIds:[],lectureRanges:[],pages:[]};
+   pdfTranscripts.set(id,pdf);
+   sources.push(pdf);
+  }
+  pdf.lectureIds.push(lectureId);
+  pdf.lectureRanges.push({lectureId,start});
+  return id;
+ }
  for(const entry of entries){
   const id='REN-'+entry.code,source='ren123-'+(['A4','P4','P6','P8'].includes(entry.code)?entry.code.toLowerCase()+'-':'')+entry.source;
   const cite=page=>({source,page});
-  const start=entry.code==='A4'?19:entry.code==='A5'?1:entry.group==='Embryology'?entry.topics[0].pages[0]:2;
+  const start=entry.slideStart??(entry.code==='A4'?19:entry.code==='A5'?1:entry.group==='Embryology'?entry.topics[0].pages[0]:2);
   items.push({id,code:entry.code,course:'REN',title:entry.title,group:entry.group,dates:[]});
   let original=originals.get(source);
   if(!original){
@@ -179,10 +192,18 @@ export function renalTeachingPack(entries=renalLessons) {
   }
   original.lectureIds.push(id);
   const transcript=transcripts[entry.code],sourceReview=renalSourceReview[entry.code];
+  const transcriptId=entry.transcript?addPdfTranscript(entry.transcript,id,entry.transcriptStart):null;
+  const companion=entry.companionTranscript;
+  const companionId=companion?addPdfTranscript(companion.asset,id,companion.start):null;
   let sections=entry.topics.map(topic=>{
    const key=entry.code+'-'+topic.key,concept='REN-'+key,review=sourceReview?.sections[topic.key];
    const references=[...new Set(review?[...topic.pages,review.page]:topic.pages)].map(cite);
-   const illustration=renalTopicFigures[key],transcriptReview=renalTranscriptReview[key];
+   const illustration=renalTopicFigures[key],transcriptReview=topic.transcriptReview??renalTranscriptReview[key];
+   if(transcriptId&&topic.transcriptReview){
+    references.push({source:transcriptId,page:topic.transcriptReview.pdfPage,endPage:topic.transcriptReview.endPage});
+   }
+   const companionPages=companion?.topics[topic.key];
+   if(companionPages)references.push({source:companionId,page:companionPages[0],endPage:companionPages[1]});
    const figure=illustration?{...cite(illustration.page),image:renalAssetURL(illustration.path),caption:illustration.caption}:null;
    lessonChecks(entry,topic).forEach(([question,...choices],i)=>{
     const original=Array.isArray(choices[0]);
@@ -232,7 +253,10 @@ export function renalTeachingPack(entries=renalLessons) {
   const sourceReviewed=Boolean(transcript||sections.some(section=>section.transcriptReview||section.example));
   guides[id]={underDevelopment:!sourceReviewed||entry.objectives.some(objective=>!coveredObjectives.has(objective)),
    overview:entry.overview,objectives:entry.objectives,sections,summary:entry.topics.flatMap(t=>t.remember),...(sourceReview?.notes?{sourceNotes:sourceReview.notes}:{})};
-  lessons.push({id,scope:entry.overview,...(questionTopics?{questionTopics}:{}),references:[cite(start)],facts:sections.map(t=>({id:t.id,...(t.legacyTopic?{legacyTopic:t.legacyTopic}:{}),concept:t.title,prompt:'Explain '+t.title.toLowerCase()+'.',answer:t.keyPoints.join(' '),teach:t.body.length?t.body.join(' '):t.concepts.map(c=>c.text).join(' '),references:t.references}))});
+  const lessonReferences=[cite(start)];
+  if(transcriptId)lessonReferences.push({source:transcriptId,page:entry.transcriptStart});
+  if(companionId)lessonReferences.push({source:companionId,page:companion.start});
+  lessons.push({id,scope:entry.overview,...(questionTopics?{questionTopics}:{}),references:lessonReferences,facts:sections.map(t=>({id:t.id,...(t.legacyTopic?{legacyTopic:t.legacyTopic}:{}),concept:t.title,prompt:'Explain '+t.title.toLowerCase()+'.',answer:t.keyPoints.join(' '),teach:t.body.length?t.body.join(' '):t.concepts.map(c=>c.text).join(' '),references:t.references}))});
  }
  const pack={items,sources,lessons,guides,questions};
  registerRenalTbl1(pack,{
