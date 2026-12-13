@@ -896,5 +896,91 @@
     "units": 9,
     "size": 9579428,
     "sha": "5ec0cb0475b86398adf2f34f85f114ce44a0651951c6cf23858078a0989d7750"
+  },
+  {
+    "id": "renal-cross-sectional-anatomy-transcription-pdf",
+    "title": "Cross-sectional anatomy of the renal system · Haadiya Zeeshan",
+    "kind": "transcript",
+    "sessions": [
+      "A12"
+    ],
+    "path": "materials/ren123/renal-cross-sectional-anatomy-transcription.pdf",
+    "units": 24,
+    "size": 4229015,
+    "sha": "2d4fe14fc1beb99d60763da4e9a11173dd2fbe899c3ad25be21c3eac9d4b4b4c"
+  },
+  {
+    "id": "renal-clinical-anatomy-transcription-pdf",
+    "title": "Clinical anatomy of the renal system · Ruba",
+    "kind": "transcript",
+    "sessions": [
+      "A13"
+    ],
+    "path": "materials/ren123/renal-clinical-anatomy-transcription.pdf",
+    "units": 29,
+    "size": 3286837,
+    "sha": "0979088db4fbfe29de47aa397d6e8f14023791fed139e147d0245e871aca5af3"
+  },
+  {
+    "id": "renal-visceral-innervation-transcription-pdf",
+    "title": "Innervation of the renal viscera · Merehan Soliman",
+    "kind": "transcript",
+    "sessions": [
+      "A15"
+    ],
+    "path": "materials/ren123/renal-visceral-innervation-transcription.pdf",
+    "units": 35,
+    "size": 1720526,
+    "sha": "392a3f02d69385c3651ef013c4be4c7b81d4d9ad1ee8160c7c310afc0fe2bd27"
+  },
+  {
+    "id": "urinary-system-radiology-transcription-pdf",
+    "title": "Medical images in renal anatomy · transcription",
+    "kind": "transcript",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology-transcription.pdf",
+    "units": 24,
+    "size": 2811217,
+    "sha": "1ab88a3fd076aee42ecb16b2844ea2a67e18f663eb8de572a6fa2481bb86ac79"
+  },
+  {
+    "id": "salt-water-balance-transcription-pdf",
+    "title": "Salt–water balance · Ola Abdalla",
+    "kind": "transcript",
+    "sessions": [
+      "P9"
+    ],
+    "path": "materials/ren123/salt-water-balance-transcription.pdf",
+    "units": 31,
+    "size": 885340,
+    "sha": "3e1a3767bbba05b06cbca1f3f4630358004b260ea74686bee4053a3986d7eba6"
+  },
+  {
+    "id": "acid-base-balance-transcription-pdf",
+    "title": "Acid–base balance P10–P12 · Ola Abdalla",
+    "kind": "transcript",
+    "sessions": [
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "path": "materials/ren123/acid-base-balance-transcription.pdf",
+    "units": 37,
+    "size": 771399,
+    "sha": "bf9daafaf631649cbd1565fae32cca19af216fce817244db642c417ffebac463"
+  },
+  {
+    "id": "acid-base-disturbances-part-1-transcription-pdf",
+    "title": "Acid–base disturbances I · alternative transcription",
+    "kind": "transcript",
+    "sessions": [
+      "P10"
+    ],
+    "path": "materials/ren123/acid-base-disturbances-part-1-transcription.pdf",
+    "units": 30,
+    "size": 2042495,
+    "sha": "17e5ce64f2515f34316aeff257cb702b64494a37958606d023f6ec3249a59a4f"
   }
 ]
