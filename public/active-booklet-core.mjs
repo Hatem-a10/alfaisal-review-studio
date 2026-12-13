@@ -1,5 +1,5 @@
 export const activeBookletPaths=Object.freeze({
- MOL:'/api/site-assets/materials/mol114/interactive-booklet-v3-context.json',
+ MOL:'/api/site-assets/materials/mol114/interactive-booklet-batch19-reviewed-intake.json',
  REN:'/api/site-assets/materials/ren123/interactive-booklet-batch19-curriculum.json',
 });
 

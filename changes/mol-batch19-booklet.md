@@ -1,0 +1,1 @@
+Reconcile the MOL 114 Batch 19 booklet with previously reviewed practice questions. Keep existing progress identifiers and choice revisions, archive explicitly excluded curriculum recalls from active practice, add newly reviewed MCQs and written cases, and link the new original PDF. Keep individual lecture allocations independent of the combined Home rows.
