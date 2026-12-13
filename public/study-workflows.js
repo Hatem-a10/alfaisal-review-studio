@@ -54,7 +54,11 @@ let savedWorkflowMarkup=etQuestionMarkup;etQuestionMarkup=function(q,i,a,f,p,x){
 const resultsBeforeReview=etMockResults;etMockResults=function(){const html=resultsBeforeReview();return html.replace('<h3>Review every explanation</h3>',`<div class="section-head"><h3>Review questions · ${etExam.questions.filter((q,i)=>reviewFilter==='all'||reviewFilter==='wrong'&&Number.isInteger(etExam.answers[i])&&etExam.answers[i]!==q.answer||reviewFilter==='unanswered'&&!Number.isInteger(etExam.answers[i])||reviewFilter==='flagged'&&etExam.flags?.[i]).length} / ${etExam.questions.length} shown</h3><label>Show<select id="examReviewFilter">${[['all','All questions'],['wrong','Wrong answers'],['unanswered','Unanswered'],['flagged','Flagged']].map(([v,t])=>`<option value="${v}" ${v===reviewFilter?'selected':''}>${t}</option>`).join('')}</select></label></div>`)};
 let wrongPage=0;
 const wrongPageSize=30;
+const wrongSetSizes=['10','20','30','50','100','all'];
+let wrongSetSize='30';
 const canPracticeWrong=({question})=>!question.keyUncertain&&!question.reviewInSource;
+const wrongSetLimit=()=>wrongSetSize==='all'?Infinity:Number(wrongSetSize);
+const wrongSetLabel=count=>count?'Start mixed set · '+count:'Start mixed set';
 function filteredWrong(){
  return wrongEntriesInView().filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))&&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null)));
 }
@@ -71,12 +75,13 @@ wrongBankPanel=function(){
  const available=wrongEntriesInView();
  if(!available.length)return '<section class="panel wrong-empty"><h2>No missed questions to review</h2><p>Missed answers appear here. Get a question right three times to clear it.</p></section>';
  const entries=filteredWrong(),rows=wrongPageRows(entries);
- const practiceCount=Math.min(wrongPageSize,entries.filter(canPracticeWrong).length);
+ const practiceCount=Math.min(wrongSetLimit(),entries.filter(canPracticeWrong).length);
  return `<section class="panel"><h2>Wrong-answer bank</h2><p>${entries.length} to review · Earn three credits to clear a question. A correct answer adds one and a wrong answer removes one.</p>
  <div class="workflow-actions">
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
- <button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>Start mixed set${practiceCount?' · '+practiceCount:''}</button>
+ <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
+ <button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>
  <button id="exportWrongBank">Export bank</button></div>
  ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>
@@ -90,8 +95,8 @@ wrongBankPanel=function(){
  ${entries.length>wrongPageSize?`<nav class="workflow-actions" aria-label="Wrong-answer bank pages"><button data-wrong-page="-1" ${wrongPage===0?'disabled':''}>Previous page</button><span>Page ${wrongPage+1} of ${Math.ceil(entries.length/wrongPageSize)}</span><button data-wrong-page="1" ${(wrongPage+1)*wrongPageSize>=entries.length?'disabled':''}>Next page</button></nav>`:''}
  </section>`;
 };
-function practiceWrong(entries){
- const selected=ExamEngine.shuffle(entries.filter(canPracticeWrong)).slice(0,wrongPageSize);
+function practiceWrong(entries,limit){
+ const selected=ExamEngine.shuffle(entries.filter(canPracticeWrong)).slice(0,limit);
  if(!selected.length){toast('No eligible questions match these filters.');return;}
  etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,title:'Wrong answers'};
  etPracticeTab='wrong';
@@ -101,9 +106,16 @@ document.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-wrong-page],[data-practice-wrong-id],#practiceFilteredWrong');
  if(!button)return;
  const entries=filteredWrong();
- if(button.id==='practiceFilteredWrong')practiceWrong(entries);
+ if(button.id==='practiceFilteredWrong')practiceWrong(entries,wrongSetLimit());
  else if(button.dataset.wrongPage){wrongPage+=Number(button.dataset.wrongPage);render()}
- else practiceWrong(entries.filter(x=>x.question.id===button.dataset.practiceWrongId));
+ else practiceWrong(entries.filter(x=>x.question.id===button.dataset.practiceWrongId),1);
+});
+document.addEventListener('change',e=>{
+ const {id,value}=e.target;
+ if(id!=='wrongSetSize'||!wrongSetSizes.includes(value))return;
+ wrongSetSize=value;
+ const button=document.getElementById('practiceFilteredWrong');
+ if(button)button.textContent=wrongSetLabel(Math.min(wrongSetLimit(),filteredWrong().filter(canPracticeWrong).length));
 });
 const setBeforeRepair=etSetMarkup;etSetMarkup=function(){let html=setBeforeRepair();if(etSet?.repair){const g=etSet.finished?ExamEngine.grade(etSet):null;html=`<div class="repair-banner"><b>Targeted retest · ${esc(repairRun?.title||'Weak topic')}</b><p>${g?(g.correct*100>=g.total*85?'85% target reached. Continue with your next weak topic.':'Review the explanations, revisit the teaching, then retry to reach 85%.'):'Answer without looking back at the teaching.'}</p>${repairRun?`<button data-repair="${esc(repairRun.questionId)}">Revisit teaching</button>`:''}${g?'<button id="nextRepair">Next weak topic →</button>':''}</div>`+html}return html};
 const learningBeforeRepair=learning;learning=function(){let html=learningBeforeRepair();if(repairRun?.lessonId===lessonId)html=html.replace('<div class="learning-main">',`<div class="learning-main"><section class="panel repair-banner"><b>Repair: ${esc(repairRun.title)}</b><p>Read the relevant topic, then take a short retest. Retest scores remain separate from Learn completion.</p><button class="primary" id="repairRetest">Ready for my retest →</button><button id="endRepair">End focused repair</button></section>`);return html};
