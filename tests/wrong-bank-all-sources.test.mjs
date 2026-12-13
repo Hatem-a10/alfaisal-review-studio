@@ -35,7 +35,7 @@ test('wrong answers from distinct sessions are retained at low scores and blanks
  grade([q],[0],{at:at(5),id:'paper'});
  assert.equal(ctx.active().length,0);
  grade([q],[1],{at:at(6),id:'new-miss'});
- assert.equal(ctx.active()[0].review,undefined);
+ assert.equal(ctx.active()[0].review.level,2);
  assert.equal(ctx.active()[0].misses,3);
 });
 test('merging devices combines distinct correct attempts, preserves new misses and never revives a mastered row from an older copy',()=>{
@@ -52,14 +52,79 @@ test('merging devices combines distinct correct attempts, preserves new misses a
  assert.equal(rows(merged)[0].review.level,3);
  assert.equal(rows(ctx.merge(merged,copy([])))[0].review.level,3);
  const missed=rows(ctx.merge(merged,copy([3],true)))[0];
- assert.equal(missed.review,undefined);
+ assert.equal(missed.review.level,2);
  assert.equal(missed.misses,2);
+});
+test('each miss deducts one credit and undo restores it across synced copies',()=>{
+ const ctx=setup(),grade=ctx.window.reviewRecordWrongResults;
+ grade([q],[1],{at:at(1),id:'miss-1'});
+ grade([q],[0],{at:at(2),id:'correct-1'});
+ assert.equal(Date.parse(ctx.active()[0].review.dueAt),Date.parse(at(3)));
+ grade([q],[0],{at:at(3),id:'correct-2'});
+ assert.equal(Date.parse(ctx.active()[0].review.dueAt),Date.parse(at(6)));
+ const beforeMiss=ctx.snapshot(),batch={questions:[q],answers:{0:1}};
+ ctx.window.reviewRecordWrongBatch(batch,[0]);
+ const afterMiss=ctx.snapshot();
+ assert.equal(ctx.active()[0].review.level,1);
+ for(const pair of [[beforeMiss,afterMiss],[afterMiss,beforeMiss]]){
+  assert.equal(ctx.merge(...pair).stores.wrongBank.value.entries[0].review.level,1);
+ }
+ ctx.window.reviewUndoWrongBatchAnswer(batch,0);
+ const undone=ctx.snapshot();
+ assert.equal(ctx.active()[0].review.level,2);
+ assert.equal(ctx.merge(afterMiss,undone).stores.wrongBank.value.entries[0].review.level,2);
+ const later=new Date(Date.now()+5000).toISOString();
+ for(const id of ['miss-2','miss-3','miss-4'])grade([q],[1],{at:later,id});
+ assert.equal(ctx.active()[0].review,undefined);
+ grade([q],[0],{at:new Date(Date.now()+10000).toISOString(),id:'correct-3'});
+ assert.equal(ctx.active()[0].review.level,1);
+});
+test('a miss carries forward one credit from two correct answers saved before the change',()=>{
+ const ctx=setup(),grade=ctx.window.reviewRecordWrongResults;
+ ctx.writeWrongBank({entries:[{
+  question:q,choice:1,examId:'old-miss',missedAt:at(1),review:{level:2,at:at(3),dueAt:at(6)}
+ }],exams:[]});
+ grade([q],[1],{at:at(4),id:'new-miss'});
+ assert.equal(ctx.active()[0].review.level,1);
+ grade([q],[0],{at:at(5),id:'new-credit'});
+ assert.equal(ctx.active()[0].review.level,2);
 });
 test('after-each feedback followed by submitting the same set records its mistake only once',()=>{
  const ctx=setup(),batch={questions:[q],answers:{0:1}};
  ctx.window.reviewRecordWrongBatch(batch,[0]);
  ctx.window.reviewRecordWrongBatch(batch);
  assert.equal(ctx.active()[0].misses,1);
+});
+test('new mixed sets shuffle the entire filtered bank while individual retries open the chosen question',()=>{
+ const source=read('study-workflows.js');
+ const entries=Array.from({length:50},(_,i)=>({
+  question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],keyUncertain:i===3,reviewInSource:i===9?'original':null},
+  choice:i===5?null:1
+ }));
+ const context=vm.createContext({
+  document:{addEventListener:(_event,handler)=>{context.click=handler}},
+  wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',
+  wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,
+  savePracticeDraft:()=>{},render:()=>{},toast:assert.fail
+ });
+ vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('let wrongPage='),source.indexOf('const setBeforeRepair='))+
+  '\nthis.draw=(value)=>Math.random=()=>value;this.page=()=>wrongPage;this.set=()=>etSet;',context);
+ const click=(id,dataset={})=>context.click({target:{closest:()=>({id,dataset})}});
+ click('',{wrongPage:'1'});
+ context.draw(.999);
+ click('practiceFilteredWrong');
+ const first=Array.from(context.set().questions,question=>question.id);
+ context.draw(0);
+ click('practiceFilteredWrong');
+ const second=Array.from(context.set().questions,question=>question.id);
+ assert.equal(context.page(),1);
+ assert.equal(new Set(first).size,30);
+ assert.equal(new Set(second).size,30);
+ assert.notDeepEqual(first,second);
+ assert.ok(second.includes('miss-33'));
+ assert.ok([...first,...second].every(id=>!['miss-3','miss-5','miss-9'].includes(id)&&Number(id.slice(5))<45));
+ click('',{practiceWrongId:'miss-44'});
+ assert.deepEqual(Array.from(context.set().questions,question=>question.id),['miss-44']);
 });
 test('large Practice runs are valid without raising the Timed Mock limit',()=>{
  const ctx=setup(),timestamp=at(6);
