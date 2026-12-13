@@ -41,30 +41,51 @@ const displayPaperTitle=title=>title.replace(/\brecalled\b\s*/gi,'').replace(/\b
  .replace(/\bFinal Exam\s*[·–-]\s*(OSPE|SAQs?)\b/gi,(_,kind)=>'Final '+(kind.toUpperCase()==='OSPE'?'OSPE':'SAQs'))
  .replace(/\bospe\b/gi,'OSPE').replace(/\bsaqs?\b/gi,'SAQs');
 
+// Match the study workspace's neon hues, but make assessment families identifiable by both icon and label.
+const familyStyle={
+ past:{hue:214,icon:'exam',label:'Exams'},tbl:{hue:41,icon:'assessment-team',label:'TBLs'},
+ ospe:{hue:165,icon:'stethoscope',label:'OSPE'},saq:{hue:272,icon:'assessment-written',label:'SAQs'},
+ other:{hue:322,icon:'assessment-faculty',label:'Other'},all:{hue:250,icon:'layers',label:'All'}
+};
+const kinds=['all','other','past','tbl','ospe','saq'];
+const familyIcon=kind=>navGlyph(familyStyle[kind]?.icon||'exam');
+const kindLabel=kind=>familyStyle[kind]?.label||'Assessments';
+
+export function paperProgress(set,run){
+ if(!run)return {state:'new',answered:0,total:set.ids.length};
+ const ids=run.ids||set.ids,answered=ids.filter(id=>Object.hasOwn(run.answers||{},id)).length;
+ return {state:run.finishedAt?'finished':'active',answered,total:ids.length};
+}
+
 function paperCard(set) {
  const questionCount=set.ids.length;
  const batch=titleFor(batchFor(set)),title=displayPaperTitle(examSetTitle(set)),run=originalRuns[set.id];
  const renamed=settings.examNames?.[set.id];
  const displayTitle=renamed?title:title.replace(/^\d+(?:st|nd|rd|th) batch\s*[·:–-]\s*/i,'')||title;
- const action=run?(run.finishedAt?'View saved results':'Resume saved set'):set.adapted?'Open mock exam':'Open original set';
+ const progress=paperProgress(set,run),kind=catalogKind(set);
+ const action=progress.state==='finished'?'View results':progress.state==='active'?'Resume practice':set.adapted?'Open mock':'Practice';
+ const examplify=run?.xp?.presentation==='examplify'?'Resume Examplify':'Examplify';
+ const identity=kind==='other'?displayTitle:batch;
+ const subtitle=kind==='other'?batch:displayTitle;
  const canRename=globalThis.reviewAdmin===true;
- return `<article${canRename?' class="assessment-paper-editable"':''}>
-  ${canRename?`<button type="button" class="rename-set-button" data-rename-set="${esc(set.id)}" aria-label="Rename ${esc(title)}" title="Rename assessment">
-   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16 11-11 4 4-11 11-5 1 1-5Zm9-9 4 4"/></svg>
-  </button>`:''}
+ return `<article class="assessment-paper-card${canRename?' assessment-paper-editable':''}" data-paper-kind="${kind}" data-paper-state="${progress.state}">
+  ${canRename?`<button type="button" class="rename-set-button" data-rename-set="${esc(set.id)}" aria-label="Rename ${esc(title)}" title="Rename assessment">${navGlyph('edit')}</button>`:''}
   <div class="assessment-paper-copy">
-   <div class="assessment-paper-meta"><span class="assessment-batch">${esc(batch)}</span><span class="pill">${questionCount} ${set.adapted?'practice':'original'} question${questionCount===1?'':'s'}</span></div>
-   <h3>${esc(displayTitle)}</h3>
+   <div class="assessment-paper-identity">
+    <span class="ln-icon assessment-paper-icon" aria-hidden="true">${familyIcon(kind)}</span>
+    <div class="assessment-paper-title"><h3>${esc(identity)}</h3><p>${esc(subtitle)}</p></div>
+   </div>
+   <div class="assessment-paper-meta"><span><b>${questionCount}</b> question${questionCount===1?'':'s'}</span>
+    ${progress.state==='finished'?'<span class="assessment-completed">Completed</span>':progress.state==='active'?'<span class="assessment-in-progress">In progress</span>':''}</div>
+   ${progress.state==='active'?`<div class="assessment-progress"><span class="ln-bar" role="progressbar" aria-label="Saved responses" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.answered}"><i style="width:${progress.total?100*progress.answered/progress.total:0}%"></i></span><small>${progress.answered} of ${progress.total} saved</small></div>`:''}
   </div>
   <div class="assessment-paper-actions">
-   ${set.sourceLedger?`<a href="${esc(set.sourceLedger)}" target="_blank" rel="noopener noreferrer">Corrected booklet question ledger ↗</a>`:''}
-   ${run?.finishedAt?'':`<button type="button" class="primary" data-original-start="${esc(set.id)}" data-launch-paper>${run?.xp?.presentation==='examplify'?'Resume Examplify mode':'Open in Examplify mode'}</button>`}
-   <button type="button" data-original-start="${esc(set.id)}">${action}</button>
+   ${set.sourceLedger?`<a class="assessment-source-link" href="${esc(set.sourceLedger)}" target="_blank" rel="noopener noreferrer">Question ledger ↗</a>`:''}
+   <button type="button" class="assessment-practice-action" data-original-start="${esc(set.id)}" aria-label="${esc(action+' — '+title)}">${action}<span aria-hidden="true">›</span></button>
+   ${progress.state==='finished'?'':`<button type="button" class="assessment-exam-action" data-original-start="${esc(set.id)}" data-launch-paper aria-label="${esc(examplify+' — '+title)}">${navGlyph('exam')}${examplify}</button>`}
   </div>
  </article>`;
 }
-
-const kinds=[['all','All'],['other','Other'],['past','Exams'],['tbl','TBLs'],['ospe','OSPE'],['saq','SAQs']];
 
 function assessmentFamily(set,kind){
  const label=set.title||'';
@@ -128,14 +149,24 @@ export function catalog() {
  const batches=[...new Set(sets.map(batchFor))].sort((a,b)=>(Number(b)||0)-(Number(a)||0));
  if(!batches.includes(selectedBatch))selectedBatch='all';
  queueMicrotask(()=>mount(sets));
+ const counts=Object.fromEntries(kinds.map(kind=>[kind,kind==='all'?sets.length:sets.filter(set=>catalogKind(set)===kind).length]));
  return `<section class="original-library assessment-library">
   <div class="assessment-library-controls">
-   <div role="group" aria-label="Assessment type">${kinds.map(([id,label])=>`<button type="button" data-assessment-kind="${id}" aria-pressed="${selectedKind===id}">${label}</button>`).join('')}</div>
-   <label>Search assessments<input type="search" id="originalSearch" value="${esc(search)}" placeholder="Assessment title"></label>
-   <label>Batch<select id="originalBatchFilter"><option value="all">All batches</option>${batches.map(batch=>`<option value="${esc(batch)}" ${batch===selectedBatch?'selected':''}>${esc(titleFor(batch))}</option>`).join('')}</select></label>
-   ${scope?'':`<label>Course<select id="originalCourseFilter">${Object.keys(courses).filter(c=>c!=='REN'&&(c!=='CVP'||!globalThis.reviewCvpArchived?.())).map(c=>`<option value="${c}" ${selectedCourse===c?'selected':''}>${courses[c].label}</option>`).join('')}</select></label>`}
+   <div class="ln-band assessment-library-band">
+    <div><h2>Assessment library</h2><p>Choose a paper by type or batch.</p></div>
+    <div class="assessment-library-total"><b>${sets.length}</b><span>available papers</span></div>
+   </div>
+   <div class="assessment-filter-body">
+    <div class="assessment-type-grid" role="group" aria-label="Assessment type">${kinds.filter(kind=>counts[kind]||kind===selectedKind).map(id=>`<button type="button" data-assessment-kind="${id}" style="--ln-h:${familyStyle[id].hue}" aria-pressed="${selectedKind===id}"><span class="ln-icon" aria-hidden="true">${familyIcon(id)}</span><span class="assessment-type-label">${kindLabel(id)}</span><b>${counts[id]}</b></button>`).join('')}</div>
+    <div class="assessment-search-row">
+     <label class="assessment-search">Search assessments<input type="search" id="originalSearch" value="${esc(search)}" placeholder="Title or batch"></label>
+     <label>Batch<select id="originalBatchFilter"><option value="all">All batches</option>${batches.map(batch=>`<option value="${esc(batch)}" ${batch===selectedBatch?'selected':''}>${esc(titleFor(batch))}</option>`).join('')}</select></label>
+     ${scope?'':`<label>Course<select id="originalCourseFilter">${Object.keys(courses).filter(c=>c!=='REN'&&(c!=='CVP'||!globalThis.reviewCvpArchived?.())).map(c=>`<option value="${c}" ${selectedCourse===c?'selected':''}>${courses[c].label}</option>`).join('')}</select></label>`}
+     <button type="button" class="assessment-clear" data-assessment-clear>Clear filters</button>
+    </div>
+   </div>
   </div>
-  <p role="status" class="muted" data-assessment-count></p><div data-assessment-results></div>
+  <div class="assessment-results-summary"><p role="status" data-assessment-count></p></div><div data-assessment-results></div>
  </section>`;
 }
 
@@ -152,11 +183,12 @@ function mount(sets) {
   const term=search.trim().toLowerCase();
   const filtered=sets.filter(set=>(selectedBatch==='all'||batchFor(set)===selectedBatch)
    &&(selectedKind==='all'||selectedKind===catalogKind(set))
-   &&[examSetTitle(set),set.title].some(value=>displayPaperTitle(String(value||'')).toLowerCase().includes(term)));
-  count.textContent=filtered.length+(filtered.length===1?' assessment':' assessments');
+   &&[examSetTitle(set),set.title,titleFor(batchFor(set))].some(value=>displayPaperTitle(String(value||'')).toLowerCase().includes(term)));
+  count.textContent=filtered.length+(filtered.length===1?' assessment':' assessments')+' shown';
+  panel.querySelector('[data-assessment-clear]').disabled=selectedBatch==='all'&&selectedKind==='all'&&!search;
   results.innerHTML=assessmentGroups(filtered,schedule,clock.date,clock.minute).map(group=>`
-   <section class="assessment-library-group" data-assessment-family="${group.kind}" ${group.upcoming?'data-upcoming':''}>
-    <div class="assessment-family-heading"><h2>${esc(group.title)}</h2>${group.upcoming?`<span>Upcoming · ${esc(fmt(group.date))}</span>`:''}</div>
+   <section class="assessment-library-group" data-assessment-family="${group.kind}" style="--ln-h:${familyStyle[group.kind].hue}" ${group.upcoming?'data-upcoming':''}>
+    <div class="assessment-family-heading"><div class="assessment-family-title"><span class="ln-icon" aria-hidden="true">${familyIcon(group.kind)}</span><h2>${esc(group.kind==='other'?'Faculty & other practice':group.title)}</h2><span class="assessment-family-count">${group.sets.length} paper${group.sets.length===1?'':'s'}</span></div>${group.upcoming?`<span class="assessment-upcoming">Upcoming · ${esc(fmt(group.date))}</span>`:''}</div>
     <div class="original-set-grid">${group.sets.map(paperCard).join('')}</div>
    </section>`).join('')||'<p class="notice">No assessments match these filters.</p>';
   for(const button of types)button.setAttribute('aria-pressed',String(button.dataset.assessmentKind===selectedKind));
@@ -165,5 +197,6 @@ function mount(sets) {
  panel.querySelector('#originalBatchFilter').addEventListener('change',event=>{selectedBatch=event.target.value;paint()});
  panel.querySelector('#originalCourseFilter')?.addEventListener('change',event=>{selectedCourse=event.target.value;selectedBatch='all';render()});
  for(const button of types)button.addEventListener('click',()=>{selectedKind=button.dataset.assessmentKind;paint()});
+ panel.querySelector('[data-assessment-clear]').addEventListener('click',()=>{selectedKind=selectedBatch='all';search='';panel.querySelector('#originalSearch').value='';panel.querySelector('#originalBatchFilter').value='all';paint()});
  paint();
 }

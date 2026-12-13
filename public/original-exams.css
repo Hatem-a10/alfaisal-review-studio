@@ -13,3 +13,187 @@
 .cvp-repeat-badge[data-repeat="blue"] { background: #dcecff; color: #174d87; }
 .cvp-repeat-badge[data-repeat="yellow"] { background: #fff0b7; color: #664b00; }
 .cvp-repeat-badge[data-repeat="red"] { background: #ffe0dc; color: #8e2e29; }
+
+/* Assessment library — type-coloured neon cards; paper player styles and controls are independent. */
+body:not(.xp-exam-active) .assessment-library {
+ container: assessment / inline-size;
+ display:grid;
+ gap:16px;
+ margin:0;
+ min-width:0;
+}
+body:not(.xp-exam-active) .assessment-library-controls{
+ border:1px solid var(--rs-line,var(--line));
+ border-radius:20px;
+ background:var(--rs-surface,var(--white));
+ overflow:hidden;
+}
+body:not(.xp-exam-active) .assessment-library-band{
+ justify-content:space-between;
+ padding:20px 24px;
+}
+body:not(.xp-exam-active) .assessment-library-band p{
+ margin:6px 0 0;color:#fff;font-size:.91rem;line-height:1.4;
+}
+body:not(.xp-exam-active) .assessment-library-total{
+ display:grid;justify-items:end;line-height:1.2;gap:3px;
+}
+body:not(.xp-exam-active) .assessment-library-total b{font:750 1.8rem/1 var(--rs-display,inherit)}
+body:not(.xp-exam-active) .assessment-library-total span{font-size:.82rem;color:#fff}
+body:not(.xp-exam-active) .assessment-filter-body{padding:16px;display:grid;gap:16px;min-width:0}
+body:not(.xp-exam-active) .assessment-type-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px;
+}
+body:not(.xp-exam-active) .assessment-library :is([data-assessment-kind],.assessment-library-group){
+ --paper-color:hsl(var(--ln-h) 65% 36%);
+ --paper-tint:hsl(var(--ln-h) 80% 57%);
+ --paper-line:color-mix(in srgb,var(--paper-tint) 42%,var(--rs-line,var(--line)));
+ --paper-fill:color-mix(in srgb,var(--paper-tint) 7%,var(--rs-surface,var(--white)));
+ --paper-glow:transparent;
+}
+html[data-theme=amoled] body:not(.xp-exam-active) .assessment-library :is([data-assessment-kind],.assessment-library-group){
+ --paper-color:hsl(var(--ln-h) 100% 69%);
+ --paper-tint:hsl(var(--ln-h) 100% 60%);
+ --paper-line:color-mix(in srgb,var(--paper-tint) 55%,var(--rs-line));
+ --paper-fill:color-mix(in srgb,var(--paper-tint) 6%,var(--rs-surface));
+ --paper-glow:color-mix(in srgb,var(--paper-tint) 24%,transparent);
+}
+html:root body:not(.xp-exam-active) #content .assessment-library .assessment-type-grid button{
+ min-width:0;min-height:56px;padding:9px 11px;display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;
+ background:var(--rs-surface);color:var(--rs-ink);border:1px solid var(--rs-line);
+ border-radius:11px;box-shadow:none;white-space:normal;transition:background .15s,border-color .15s,box-shadow .15s;
+}
+html:root body:not(.xp-exam-active) #content .assessment-library .assessment-type-grid button:is(:hover,[aria-pressed=true]){
+ border-color:var(--paper-line);background:var(--paper-fill);
+}
+html:root body:not(.xp-exam-active) #content .assessment-library .assessment-type-grid button[aria-pressed=true]{
+ box-shadow:inset 0 -2px 0 var(--paper-color),0 0 12px -4px var(--paper-glow);
+}
+body:not(.xp-exam-active) .assessment-type-grid .ln-icon{
+ width:30px;height:30px;border-radius:9px;flex:none;
+}
+body:not(.xp-exam-active) .assessment-type-grid .ln-icon svg{width:17px;height:17px}
+body:not(.xp-exam-active) .assessment-type-label{font-size:.9rem;font-weight:700;min-width:0;overflow-wrap:anywhere}
+body:not(.xp-exam-active) .assessment-type-grid b{font-size:1rem;font-weight:750;color:var(--rs-ink)}
+body:not(.xp-exam-active) .assessment-search-row{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+body:not(.xp-exam-active) .assessment-search-row label{display:grid;gap:5px;font-size:.82rem;font-weight:650;min-width:0;color:var(--rs-muted)}
+body:not(.xp-exam-active) .assessment-search-row .assessment-search{flex:1 1 230px}
+body:not(.xp-exam-active) .assessment-search-row :is(input,select){min-height:42px;max-width:100%;min-width:0;border-radius:10px}
+body:not(.xp-exam-active) .assessment-search-row .assessment-search input{width:100%}
+html:root body:not(.xp-exam-active) #content .assessment-clear{min-height:42px;white-space:nowrap}
+html:root body:not(.xp-exam-active) #content .assessment-clear:disabled{cursor:default}
+body:not(.xp-exam-active) .assessment-results-summary p{margin:0;color:var(--rs-muted);font-size:.91rem;font-weight:600}
+body:not(.xp-exam-active) .assessment-library [data-assessment-results]{display:grid;gap:24px;min-width:0}
+body:not(.xp-exam-active) .assessment-library-group{display:grid;gap:10px;min-width:0;padding:0;margin:0}
+body:not(.xp-exam-active) .assessment-family-heading{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+ border-bottom:1px solid var(--rs-line);padding:0 0 9px;
+}
+body:not(.xp-exam-active) .assessment-family-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+body:not(.xp-exam-active) .assessment-family-title .ln-icon{width:30px;height:30px;border-radius:9px}
+body:not(.xp-exam-active) .assessment-family-title .ln-icon svg{width:17px;height:17px}
+body:not(.xp-exam-active) .assessment-family-title h2{
+ margin:0;font:730 1.18rem/1.25 var(--rs-display,inherit);color:var(--rs-ink)
+}
+body:not(.xp-exam-active) .assessment-family-count{font-size:.82rem;color:var(--rs-muted)}
+body:not(.xp-exam-active) .assessment-upcoming{
+ color:var(--paper-color);background:var(--paper-fill);border:1px solid var(--paper-line);
+ border-radius:8px;padding:5px 9px;font-size:.82rem;font-weight:700;
+}
+body:not(.xp-exam-active) .assessment-library .original-set-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));gap:10px;margin:0;
+}
+html:root body:not(.xp-exam-active) #content .assessment-library .assessment-paper-card{
+ position:relative;display:flex;flex-direction:column;min-width:0;
+ border:1px solid var(--paper-line);border-radius:14px;padding:15px;gap:14px;
+ background:var(--paper-fill);box-shadow:0 2px 0 color-mix(in srgb,var(--paper-line) 40%,transparent);
+ transition:border-color .15s,box-shadow .15s,background .15s;
+}
+html:root body:not(.xp-exam-active) #content .assessment-library .assessment-paper-card:is(:hover,:focus-within){
+ border-color:var(--paper-color);box-shadow:0 0 14px var(--paper-glow),0 2px 0 var(--paper-line);
+}
+body:not(.xp-exam-active) .assessment-paper-copy{display:grid;align-content:start;gap:10px;min-width:0}
+body:not(.xp-exam-active) .assessment-paper-identity{display:flex;align-items:center;gap:12px;min-width:0}
+body:not(.xp-exam-active) .assessment-paper-icon{width:44px;height:44px;border-radius:12px}
+body:not(.xp-exam-active) .assessment-paper-icon svg{width:23px;height:23px}
+body:not(.xp-exam-active) .assessment-paper-title{min-width:0}
+body:not(.xp-exam-active) .assessment-paper-title h3{
+ margin:0;color:var(--rs-ink);font:730 1.11rem/1.2 var(--rs-display,inherit);
+ overflow-wrap:anywhere;
+}
+body:not(.xp-exam-active) .assessment-paper-title p{
+ margin:4px 0 0;color:var(--rs-muted);font-size:.86rem;line-height:1.35;overflow-wrap:anywhere;
+}
+body:not(.xp-exam-active) .assessment-paper-meta{
+ display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;color:var(--rs-muted);font-size:.85rem
+}
+body:not(.xp-exam-active) .assessment-paper-meta b{font:750 1.15rem/1 var(--rs-display,inherit);color:var(--rs-ink)}
+body:not(.xp-exam-active) .assessment-completed,body:not(.xp-exam-active) .assessment-in-progress{font-size:.78rem;font-weight:700;color:var(--paper-color)}
+body:not(.xp-exam-active) .assessment-progress{display:grid;gap:4px;color:var(--rs-muted)}
+body:not(.xp-exam-active) .assessment-progress .ln-bar{background:var(--rs-line)}
+body:not(.xp-exam-active) .assessment-progress small{font-size:.78rem}
+body:not(.xp-exam-active) .assessment-paper-actions{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin-top:auto;
+}
+html:root body:not(.xp-exam-active) #content .assessment-paper-actions button{
+ min-width:0;min-height:42px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:5px;
+ border-radius:9px;white-space:normal;line-height:1.15;font-size:.87rem;font-weight:700;color:var(--rs-ink);box-shadow:none;
+}
+html:root body:not(.xp-exam-active) #content .assessment-paper-actions .assessment-practice-action{
+ background:color-mix(in srgb,var(--paper-tint) 18%,var(--rs-surface));border:1px solid var(--paper-line);
+ justify-content:space-between;
+}
+body:not(.xp-exam-active) .assessment-practice-action span{font-size:1.45rem;line-height:.7;color:var(--paper-color)}
+html:root body:not(.xp-exam-active) #content .assessment-paper-actions .assessment-exam-action{
+ background:var(--rs-surface);border:1px solid var(--rs-line);
+}
+body:not(.xp-exam-active) .assessment-exam-action svg{width:16px;height:16px;flex:none}
+html:root body:not(.xp-exam-active) #content .assessment-paper-actions button:hover{
+ border-color:var(--paper-color);background:color-mix(in srgb,var(--paper-tint) 24%,var(--rs-surface));
+}
+body:not(.xp-exam-active) .assessment-paper-card[data-paper-state=finished] .assessment-practice-action,
+body:not(.xp-exam-active) .assessment-source-link{grid-column:1/-1}
+html:root body:not(.xp-exam-active) #content .assessment-source-link{color:var(--rs-ink);text-decoration:underline;font-size:.82rem}
+body:not(.xp-exam-active) .assessment-paper-editable .assessment-paper-title{padding-inline-end:24px}
+html:root body:not(.xp-exam-active) #content .assessment-paper-editable .rename-set-button{
+ position:absolute;inset-block-start:7px;inset-inline-end:7px;display:grid;place-items:center;
+ width:30px;height:30px;min-width:0;min-height:0;padding:0;border:0;color:var(--rs-muted);background:transparent;box-shadow:none;
+}
+body:not(.xp-exam-active) .assessment-paper-editable .rename-set-button svg{width:16px;height:16px}
+html:root body:not(.xp-exam-active) #content .assessment-library :is(button,a,input,select):focus-visible{
+ outline:2px solid var(--accent);outline-offset:3px;
+}
+@container assessment (min-width:680px){
+ html:root body:not(.xp-exam-active) #content .assessment-paper-card:only-child{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,34%);align-items:center;gap:18px;
+ }
+ body:not(.xp-exam-active) .assessment-paper-card:only-child .assessment-paper-actions{margin-top:0}
+ html:root body:not(.xp-exam-active) #content .assessment-paper-card.assessment-paper-editable:only-child{padding-inline-end:44px}
+}
+@container assessment (max-width:480px){
+ body:not(.xp-exam-active) .assessment-library-band{padding:14px;gap:10px;flex-wrap:nowrap;align-items:center}
+ body:not(.xp-exam-active) .assessment-library-band>div:first-child{flex:1;min-width:0}
+ html:root body:not(.xp-exam-active) #content .assessment-library-band h2{font-size:1.18rem}
+ body:not(.xp-exam-active) .assessment-library-band p{font-size:.82rem}
+ body:not(.xp-exam-active) .assessment-library-total{flex:0 0 60px;justify-items:center;text-align:center}
+ body:not(.xp-exam-active) .assessment-library-total b{font-size:1.45rem}
+ body:not(.xp-exam-active) .assessment-library-total span{font-size:.73rem}
+ body:not(.xp-exam-active) .assessment-filter-body{padding:11px;gap:13px}
+ body:not(.xp-exam-active) .assessment-type-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ html:root body:not(.xp-exam-active) #content .assessment-library .assessment-type-grid button{
+  grid-template-columns:1fr auto;grid-template-areas:"icon count" "label label";gap:4px;min-height:62px;padding:6px 8px
+ }
+ body:not(.xp-exam-active) .assessment-type-grid .ln-icon{grid-area:icon;width:25px;height:25px;border-radius:7px}
+ body:not(.xp-exam-active) .assessment-type-grid .ln-icon svg{width:15px;height:15px}
+ body:not(.xp-exam-active) .assessment-type-grid .assessment-type-label{grid-area:label;font-size:.8rem}
+ body:not(.xp-exam-active) .assessment-type-grid b{grid-area:count;font-size:.87rem}
+ body:not(.xp-exam-active) .assessment-search-row .assessment-search{flex-basis:100%}
+ body:not(.xp-exam-active) .assessment-search-row label:not(.assessment-search){flex:1 1 130px}
+ body:not(.xp-exam-active) .assessment-search-row button{flex:1 1 auto}
+ body:not(.xp-exam-active) .assessment-library [data-assessment-results]{gap:20px}
+ html:root body:not(.xp-exam-active) #content .assessment-library .assessment-paper-card{padding:13px;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ body:not(.xp-exam-active) .assessment-library :is(button,.assessment-paper-card){transition:none!important}
+}

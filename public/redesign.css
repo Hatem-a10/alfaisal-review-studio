@@ -824,45 +824,6 @@ html:root body:not(.xp-exam-active) :is(#content .practice-start .practice-tool-
 }
 
 
-:where(body:not(.xp-exam-active)) .assessment-library-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px 18px}
-:where(body:not(.xp-exam-active)) .assessment-library-controls [role=group]{display:flex;flex-wrap:wrap;gap:6px}
-:where(body:not(.xp-exam-active)) .assessment-library-controls label{display:grid;gap:5px}
-:where(body:not(.xp-exam-active)) .assessment-library-controls input{min-width:min(14rem,100%);max-width:100%}
-:where(body:not(.xp-exam-active)) .assessment-library-controls button[aria-pressed=true]{border-color:var(--accent-border);background:var(--accent-soft)}
-:where(body:not(.xp-exam-active)) .assessment-library-group+ .assessment-library-group{margin-top:28px}
-:where(body:not(.xp-exam-active)) .assessment-library-group>.assessment-family-heading{
- display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
- margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line);
-}
-:where(body:not(.xp-exam-active)) .assessment-library-group>.assessment-family-heading h2{margin:0;font-size:1.2rem}
-:where(body:not(.xp-exam-active)) .assessment-library-group[data-upcoming]>.assessment-family-heading{
- padding:10px 12px;border:1px solid var(--accent-border);
- border-inline-start:4px solid var(--accent);border-radius:8px;background:var(--accent-soft);
-}
-:where(body:not(.xp-exam-active)) .assessment-library-group>.assessment-family-heading span,:where(body:not(.xp-exam-active)) .assessment-batch{font-size:.83rem;font-weight:700;color:var(--accent-text)}
-:where(body:not(.xp-exam-active)) .assessment-paper-meta{display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap}
-:where(body:not(.xp-exam-active)) .assessment-paper-copy{text-align:center}
-:where(body:not(.xp-exam-active)) .assessment-paper-meta .assessment-batch{font-size:1rem}
-:where(body:not(.xp-exam-active)) .assessment-paper-meta .pill{font-size:.88rem;line-height:1.45}
-:where(body:not(.xp-exam-active)) .assessment-library .assessment-paper-editable .rename-set-button svg{width:15px;height:15px}
-:where(body:not(.xp-exam-active)) .assessment-library .assessment-paper-editable{padding-block-start:38px}
-:where(body:not(.xp-exam-active)) .assessment-library .assessment-paper-editable .rename-set-button{
- position:absolute;inset-block-start:3px;inset-inline-end:3px;
- display:grid;place-items:center;inline-size:32px;block-size:32px;min-height:0;padding:0;
- border:0;background:transparent;box-shadow:none;
-}
-:where(body:not(.xp-exam-active)) .assessment-library .assessment-paper-editable .rename-set-button:hover{color:var(--accent-text);background:transparent}
-:where(body:not(.xp-exam-active)) .assessment-library .original-set-grid{grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));margin:0}
-:where(body:not(.xp-exam-active)) .assessment-library .original-set-grid>article{position:relative;min-width:0;overflow-wrap:anywhere}
-:where(body:not(.xp-exam-active)) .assessment-paper-copy,:where(body:not(.xp-exam-active)) .assessment-paper-actions{display:grid;align-content:start;gap:8px}
-:where(body:not(.xp-exam-active)) .assessment-paper-actions>button{width:100%}
-:where(body:not(.xp-exam-active)) .assessment-library .original-set-grid>article .assessment-paper-actions{margin-block-start:auto}
-@media(min-width:760px){
- :where(body:not(.xp-exam-active)) .assessment-library-group[data-assessment-family="other"] .original-set-grid>article:only-child{
-  grid-column:1/-1;
- }
-}
-
 :where(body:not(.xp-exam-active)) .booklet-overview-actions{display:flex;align-items:start;gap:10px;flex-wrap:wrap}
 :where(body:not(.xp-exam-active)) .booklet-progress-page [data-state=correct]{--progress-colour:#72bd91;--progress-ink:#102e21}
 :where(body:not(.xp-exam-active)) .booklet-progress-page [data-state=wrong]{--progress-colour:#e09392;--progress-ink:#3e1516}
