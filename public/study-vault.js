@@ -43,6 +43,12 @@ const StudyVault=(()=>{
   if(changed&&typeof scheduleSync==='function')scheduleSync();
   return JSON.parse(saved.get(key));
  }
+ async function refreshPracticeForSync(remote){
+  const current=await sharedPractice();
+  const hasBooklet=draft=>draft?.set?.bookletRun||draft?.parked?.booklet;
+  return !!(hasBooklet(current)||hasBooklet(remote?.value))
+   &&Date.parse(meta.practice)>(Date.parse(remote?.at)||0);
+ }
  function shape(name,v){if(v===null)return true;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x)),question=q=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every(id=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every(s=>typeof s==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
  const events=(values,width)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
  const run=(x,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
@@ -194,7 +200,7 @@ const StudyVault=(()=>{
    return true;
   }finally{resetting.delete(name)}
  }
- return {read,set,sharedPractice,valid,snapshot,apply,merge,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
+ return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
 })();
 
 /* A private, opt-in recovery surface. Raw content is never inserted as HTML or sent to telemetry. */
