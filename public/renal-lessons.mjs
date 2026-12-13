@@ -225,7 +225,7 @@ export function renalTeachingPack(entries=renalLessons) {
    }));
    const scopeNote=entry.code==='A1'&&topic.key==='aorta'?{label:'Outside this Renal block',text:'The lecturer explicitly excluded the two small external iliac branches (inferior epigastric and deep circumflex iliac) from questioning in this block.',url:'https://www.youtube.com/watch?v=gQtrpQmK2Qc&t=1769s',time:'29:29'}:null;
    const recordedExamCue=entry.code==='A6'?{conceptTitle:concepts[1].title,label:'Identify the lining of a blood vessel',text:'Name it as endothelium (simple squamous epithelium). The lecturer explicitly said she would ask students to identify this lining.',url:'https://www.youtube.com/watch?v=GxTmFVtMokc&t=1513s',time:'25:13'}:null;
-   return {id:concept,concept,title:topic.title,body:topic.body,...(review?{example:review.example}:{}),keyPoints:topic.remember,pitfalls:topic.trap?[topic.trap]:[],references,concepts,figure,transcript,transcriptReview,scopeNote,recordedExamCue};
+   return {id:concept,concept,title:topic.title,body:topic.body,...(review?{example:review.example}:{}),...(topic.examples?{examples:topic.examples}:{}),keyPoints:topic.remember,pitfalls:topic.trap?[topic.trap]:[],references,concepts,figure,transcript,transcriptReview,scopeNote,recordedExamCue};
   });
   let questionTopics;
   if(entry.code==='A6'&&sections.length===1&&sections[0].id===id+'-applied'){
@@ -256,7 +256,7 @@ export function renalTeachingPack(entries=renalLessons) {
   const lessonReferences=[cite(start)];
   if(transcriptId)lessonReferences.push({source:transcriptId,page:entry.transcriptStart});
   if(companionId)lessonReferences.push({source:companionId,page:companion.start});
-  lessons.push({id,scope:entry.overview,...(questionTopics?{questionTopics}:{}),references:lessonReferences,facts:sections.map(t=>({id:t.id,...(t.legacyTopic?{legacyTopic:t.legacyTopic}:{}),concept:t.title,prompt:'Explain '+t.title.toLowerCase()+'.',answer:t.keyPoints.join(' '),teach:t.body.length?t.body.join(' '):t.concepts.map(c=>c.text).join(' '),references:t.references}))});
+  lessons.push({id,scope:entry.overview,...(questionTopics?{questionTopics}:{}),references:lessonReferences,facts:sections.map(t=>({id:t.id,...(t.legacyTopic?{legacyTopic:t.legacyTopic}:{}),concept:t.title,prompt:'Explain '+t.title.toLowerCase()+'.',answer:t.keyPoints.join(' '),teach:[...(t.body.length?t.body:t.concepts.map(c=>c.text)),...(t.examples||[])].join(' '),references:t.references}))});
  }
  const pack={items,sources,lessons,guides,questions};
  registerRenalTbl1(pack,{

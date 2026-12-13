@@ -12,27 +12,27 @@
 ## Priority queue
 
 - **CVP-P7 Ventricular Pressure-Volume Loops** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, figure-review, visual-practice-review, source-document-availability.
+- **MOL-15 Glycolysis I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, figure-review, visual-practice-review, source-document-availability.
 - **CVP-A14 Embryology of Aortic Arch** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, figure-review, visual-practice-review, source-document-availability.
-- **MOL-15 Glycolysis I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, figure-review, visual-practice-review, source-document-availability.
 - **CVP-P24 Pulmonary Circulation** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, question-integrity, source-document-availability.
+- **MOL-16 Glycolysis II** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, question-integrity, source-document-availability.
+- **MOL-18 The Respiratory Chain and Oxidative Phosphorylation** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, question-integrity, source-document-availability.
+- **MOL-19 Gluconeogenesis** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, question-integrity, source-document-availability.
+- **MOL-21 Pentose Phosphate Pathway** has 0 under-target topics and these flags: objective-map-needs-editor, citation-review, question-integrity, source-document-availability.
 - **CVP-A23 Clinical Embryology / Review** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 - **CVP-P13 Integrated Control of CV System I** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
 - **CVP-P14 Integrated Control of CV System II** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
 - **CVP-P15 Interactive Session II (TBL Special)** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
-- **CVP-P23 Pulmonary Gas Exchange** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, source-document-availability.
-- **CVP-P27 Ventilation-Perfusion Mismatch** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
-- **CVP-P28 Control of Breathing** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
-- **CVP-P6 Cardiac Cycle** has 0 under-target topics and these flags: objective-map-needs-editor, difficulty-review, citation-review, revision-summary, source-document-availability.
 
 Triage unauthorized or unavailable assets and invalid keys/citations before expansion. Then address genuinely uncovered teaching, missing application and visual tasks. Validate lexical matches and add justified lecture-specific goals against the original sources.
 
 ## Gap counts
 
-- citation-review: 14 lectures
-- difficulty-review: 73 lectures
+- citation-review: 27 lectures
+- difficulty-review: 71 lectures
 - figure-review: 3 lectures
 - objective-map-needs-editor: 79 lectures
-- question-integrity: 1 lectures
+- question-integrity: 5 lectures
 - revision-summary: 15 lectures
 - source-document-availability: 79 lectures
 - visual-practice-review: 6 lectures
@@ -105,19 +105,19 @@ Triage unauthorized or unavailable assets and invalid keys/citations before expa
 | MOL-11 Protein Folding and Diseases | Molecular Medicine | 5 / 5 | 10 / 10 | 68 / 44 / 0 | 0 (min 2) | 5 / 5 | 10 | 1 / 1 | Pending |
 | MOL-12 Cellular Protein Sorting and Trafficking | Molecular Medicine | 5 / 5 | 12 / 12 | 74 / 43 / 0 | 0 (min 2) | 6 / 6 | 12 | 1 / 1 | Pending |
 | MOL-13 Introduction to Carbohydrates, Glycosaminoglycans and Glycoproteins | Molecular Medicine | 5 / 5 | 14 / 14 | 86 / 50 / 1 | 0 (min 2) | 12 / 12 | 14 | 1 / 1 | Pending |
-| MOL-14 Introduction to Metabolism | Molecular Medicine | 4 / 4 | 12 / 12 | 62 / 51 / 1 | 0 (min 2) | 4 / 4 | 12 | 0 / 1 | Pending |
-| MOL-15 Glycolysis I | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 24 / 0 | 0 (min 2) | 5 / 5 | 9 | 0 / 1 | Pending |
-| MOL-16 Glycolysis II | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 22 / 0 | 0 (min 2) | 4 / 4 | 9 | 0 / 1 | Pending |
-| MOL-17 TCA Cycle | Molecular Medicine | 5 / 5 | 8 / 8 | 42 / 13 / 0 | 0 (min 2) | 6 / 6 | 8 | 0 / 1 | Pending |
+| MOL-14 Introduction to Metabolism | Molecular Medicine | 4 / 4 | 12 / 12 | 62 / 51 / 1 | 0 (min 2) | 4 / 4 | 12 | 0 / 0 | Pending |
+| MOL-15 Glycolysis I | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 24 / 0 | 0 (min 2) | 5 / 5 | 9 | 0 / 0 | Pending |
+| MOL-16 Glycolysis II | Molecular Medicine | 5 / 5 | 9 / 9 | 45 / 22 / 0 | 0 (min 2) | 4 / 4 | 9 | 0 / 0 | Pending |
+| MOL-17 TCA Cycle | Molecular Medicine | 5 / 5 | 8 / 8 | 42 / 13 / 0 | 0 (min 2) | 6 / 6 | 8 | 0 / 0 | Pending |
 | MOL-18 The Respiratory Chain and Oxidative Phosphorylation | Molecular Medicine | 5 / 5 | 7 / 7 | 36 / 9 / 0 | 0 (min 2) | 6 / 6 | 7 | 0 / 0 | Pending |
 | MOL-19 Gluconeogenesis | Molecular Medicine | 4 / 4 | 12 / 12 | 60 / 57 / 1 | 0 (min 2) | 8 / 8 | 12 | 0 / 0 | Pending |
-| MOL-20 Glycogen Metabolism | Molecular Medicine | 4 / 3 | 7 / 7 | 35 / 25 / 0 | 0 (min 2) | 0 / 0 | 7 | 0 / 0 | Pending |
+| MOL-20 Glycogen Metabolism | Molecular Medicine | 4 / 3 | 7 / 7 | 37 / 25 / 0 | 0 (min 2) | 0 / 0 | 7 | 0 / 0 | Pending |
 | MOL-21 Pentose Phosphate Pathway | Molecular Medicine | 3 / 3 | 6 / 6 | 30 / 23 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
-| MOL-22 Reactive Oxygen Species and Cellular Antioxidants | Molecular Medicine | 3 / 3 | 6 / 6 | 30 / 21 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
-| MOL-23 Alternative Pathway of Carbohydrate Metabolism | Molecular Medicine | 3 / 2 | 6 / 6 | 30 / 27 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
-| MOL-24 Alcohol Metabolism | Molecular Medicine | 2 / 2 | 5 / 5 | 25 / 22 / 0 | 0 (min 2) | 0 / 0 | 5 | 0 / 0 | Pending |
-| MOL-25 Vitamins Part I | Molecular Medicine | 3 / 3 | 6 / 6 | 30 / 27 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
-| MOL-26 Vitamins Part II | Molecular Medicine | 2 / 2 | 5 / 5 | 25 / 2 / 0 | 0 (min 2) | 0 / 0 | 5 | 0 / 0 | Pending |
+| MOL-22 Reactive Oxygen Species and Cellular Antioxidants | Molecular Medicine | 3 / 3 | 6 / 6 | 39 / 21 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
+| MOL-23 Alternative Pathway of Carbohydrate Metabolism | Molecular Medicine | 3 / 2 | 6 / 6 | 39 / 27 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
+| MOL-24 Alcohol Metabolism | Molecular Medicine | 4 / 4 | 7 / 7 | 36 / 25 / 0 | 0 (min 2) | 0 / 0 | 5 | 0 / 0 | Pending |
+| MOL-25 Vitamins Part I | Molecular Medicine | 3 / 3 | 6 / 6 | 36 / 33 / 0 | 0 (min 2) | 0 / 0 | 6 | 0 / 0 | Pending |
+| MOL-26 Vitamins Part II | Molecular Medicine | 2 / 2 | 5 / 5 | 29 / 6 / 0 | 0 (min 2) | 0 / 0 | 5 | 0 / 0 | Pending |
 | MOL-27 Review Session I | Molecular Medicine | 2 / 2 | 5 / 5 | 25 / 22 / 0 | 0 (min 2) | 4 / 8 | 5 | 0 / 0 | Pending |
 | MOL-28 Review Session II | Molecular Medicine | 2 / 2 | 5 / 5 | 25 / 11 / 0 | 0 (min 2) | 0 / 0 | 5 | 0 / 0 | Pending |
 

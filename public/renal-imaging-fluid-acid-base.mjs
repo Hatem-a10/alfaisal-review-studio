@@ -263,6 +263,7 @@ export const renalImagingFluidAcidBase = [imaging, fluid, buffering, disturbance
  ...entry,
  topics: entry.topics.map(({objective, ...section}, index) => ({
   ...section,
+  examples:[section.body.at(-1)],
   concepts: [{
    title: section.title,
    objective: index,
