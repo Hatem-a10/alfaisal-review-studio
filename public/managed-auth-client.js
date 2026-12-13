@@ -1,5 +1,8 @@
 /* Included only by the independent managed-auth Worker. Never stores credentials. */
 (async()=>{
+ if(!document.body.dataset.authPage){
+  import('/student-activity-client.mjs').then(({startStudentActivity})=>startStudentActivity()).catch(()=>{});
+ }
  const deadline=async(operation,ms=15000)=>{let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account service timed out.')),ms)})])}finally{clearTimeout(timer)}};
  const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');const cfg=await response.json();
  const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
@@ -67,15 +70,6 @@
   }
   window.addEventListener('review-managed-controls-refresh',()=>status(true));
   setInterval(()=>{if(document.visibilityState==='visible')status();},300000);
-  let lastInteraction=-Infinity;
-  for(const event of ['pointerdown','keydown','scroll']){
-   window.addEventListener(event,()=>{lastInteraction=performance.now()},{passive:true});
-  }
-  setInterval(()=>{
-   if(document.visibilityState!=='visible'||!document.hasFocus()||
-    !navigator.onLine||performance.now()-lastInteraction>60000)return;
-   fetch(api+'active-minute',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
-  },60000);
   function label(text){const el=document.createElement('p');el.textContent=text;return el;}
   async function resetProfile(btn){
    if(refreshProfile||typeof settings==='undefined'||!currentStatus?.resetId)return;

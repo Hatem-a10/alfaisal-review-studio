@@ -64,13 +64,15 @@ Roll back code through the staging Worker deployment history. Keep additive tabl
 
 ### Student account details
 
-The Students view shows registration, onboarding and academic group. **View account** opens the Clerk profile photo and up to ten recent sign-ins with device and browser labels when supplied by Clerk. This owner-only, audited view excludes IP addresses, location, raw identifiers for sessions, private files and study answers.
+Students defaults to most recently active and shows academic group, account status and onboarding where relevant. The owner sees the Clerk account avatar on each row and can open **View account** for audited recent sign-ins. The sign-in history uses browser and device labels supplied by Clerk.
 
 **Profile history** shows the owner the latest 30 recorded revisions per account, including in-app profile pictures, display name, academic assignment, English schedule, and changes to the verified email or sign-in name observed by Review Studio. A timestamp and previous and updated values appear for each revision. History starts when the feature is installed. Earlier records and changes to avatars made directly in Clerk are unavailable. The additive `staging/profile-history.sql` schema must be applied to the appropriate database before rollout and separately approved for production.
 
 **Edit information** lets the verified owner correct a Review Studio display name, student-number override, class, section, verified lab group and English schedule. Corrections are a reversible overlay. Clerk email, identity and permissions stay separate. **Clear group correction** removes only the group fields. **Clear profile corrections** returns all fields to the student's selections.
 
-Estimated active time is recorded for all signed-in students. It counts minutes with recent input in a visible, focused tab while online. Concurrent tabs count at most one minute per account per clock minute. The study-totals preference applies to completed reviews and answered-question counts. Earlier time and offline sessions are outside this estimate. Existing D1 JSON fields support this update without a schema migration.
+Active time is estimated in five-second intervals while a tab is visible, focused and recently interacted with, or while visible video is playing. Simultaneous intervals across tabs and devices count once per account. Students shows the last observed study activity and the total tracked since the new measurement began. Older minute counters remain available as historical data in storage.
+
+**Trends** is available to the owner. It shows active accounts, time by feature, device family, operating system, browser, reported device models, and iOS and iPadOS version information over 7 or 30 days, grouped by Riyadh date. The owner’s own usage is excluded. Device and feature labels come from allowlisted categories and browser-reported fields. Exact Apple models and OS versions appear when provided, and estimates are labelled. The activity endpoint stores normalized labels and short-lived duplicate checks in the existing account JSON. Daily totals older than 30 days age out of Trends, and are dropped from an account’s JSON on its next activity report.
 
 ### Course archive and active workspace
 

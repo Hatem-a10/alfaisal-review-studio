@@ -596,7 +596,7 @@
   const activePart=pages[Math.max(0,activePage(x.id,pages.length))]?.item;
   const print=activePart&&guideFor(activePart.id)?'<span class="ln-step"><button type="button" data-print-lesson data-print-lecture="'+esc(activePart.id)+'" aria-label="Print study sheet">Print</button></span>':'';
   const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
-  const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
+  const open='<section class="ln-browser ln-level" data-activity-nest="'+kind+'" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+studioState('empty',t)+bite()+'</section>';
   // The nest's bite-sized counterpart, at the bottom of Videos and Questions.
   function bite(){

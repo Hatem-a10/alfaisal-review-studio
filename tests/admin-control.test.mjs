@@ -457,3 +457,72 @@ test('schedule defaults are validated, owner-only and independent of other site 
  assert.deepEqual(current.scheduleColors,colors);
  assert.equal(current.maintenance,flags.maintenance);
 });
+
+test('activity counts distinct foreground intervals, sorts recent users first, and keeps Trends owner-only',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const now=Date.now(),slot=Math.floor(now/5000)-1;
+ const safari='Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1';
+ const report={slots:[[slot-2,'Booklet'],[slot-1,'Learn']],seen:now-1000};
+ const send=(by,data,headers={})=>h.call('student/activity',by,data,{headers:{'user-agent':safari,...headers}});
+ assert.equal((await send(student,report,{origin:'https://another.example'})).status,403);
+ assert.equal((await send(student,{slots:[[slot,'Private question text']]})).status,400);
+ assert.equal((await send(editor,{slots:[[slot-3,'Schedule']],seen:now-5000})).status,200);
+ assert.equal((await send(student,report)).status,200);
+ assert.equal((await send(student,{slots:[[slot-1,'Learn'],[slot,'Booklet'],[slot+80,'Home']],seen:now})).status,200);
+ assert.equal((await send(owner,{slots:[[slot,'Other']],seen:now})).status,200);
+ const get=async actor=>(await h.call('students/list',actor)).json();
+ const directory=await get(owner);
+ const row=directory.students.find(row=>row.id===student.id);
+ assert.ok(directory.students.findIndex(row=>row.id===student.id)<directory.students.findIndex(row=>row.id===editor.id));
+ assert.equal(row.activity.seconds,15);
+ assert.equal(row.activity.device.os,'iOS');
+ assert.equal(row.activity.device.version,'26.2');
+ assert.equal(row.activity.device.versionSource,'Safari version estimate');
+ assert.equal(row.activity.device.model,'');
+ assert.ok(Date.parse(row.lastActive)>=now-1000);
+ assert.equal((await h.call('trends?days=7',student)).status,403);
+
+ h.sqlite.prepare("INSERT INTO control_settings(key,value) VALUES (?,'admin')").run('staff-admin:'+editor.id);
+ const delegated=await get(editor);
+ assert.equal(delegated.students.find(row=>row.id===student.id).activity,undefined);
+ assert.equal((await h.call('trends?days=7',editor)).status,403);
+ const trends=await (await h.call('trends?days=7',owner)).json();
+ assert.equal(trends.days,7);
+ assert.equal(trends.groups.total[0].seconds,20);
+ assert.equal(trends.groups.total[0].accounts,2);
+ assert.equal(trends.groups.feature.find(row=>row.label==='Booklet').seconds,10);
+ assert.equal(trends.groups.device.find(row=>row.label==='iPhone').accounts,2);
+ assert.ok(trends.groups.appleVersion.some(row=>row.label==='iOS ≈ 26.2'));
+ assert.doesNotMatch(JSON.stringify(trends),/student@example|AppleWebKit|user_student/);
+});
+
+test('the Students directory loads scoped Clerk photos in one owner request',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ let calls=0;
+ const clerk={users:{getUserList:async ({userId,limit})=>{
+  calls++;
+  assert.deepEqual(userId,['user_student']);
+  assert.equal(limit,1);
+  return {data:[{id:'user_student',hasImage:true,imageUrl:'https://img.clerk.com/example',externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]},
+   {id:'user_unrelated',hasImage:true,imageUrl:'https://img.clerk.com/unrelated'}]};
+ }}};
+ const request=await h.call('students/list?q=student',owner,undefined,{clerk});
+ assert.equal(request.status,200);
+ assert.equal((await request.json()).students[0].photo,'https://lh3.googleusercontent.com/example');
+ assert.equal(calls,1);
+});
+
+test('unusual reported model labels cannot expand an account’s daily device history indefinitely',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const current=Math.floor(Date.now()/5000);
+ for(let i=1;i<=12;i++){
+  const report={slots:[[current-i,'Learn']],device:{model:'Device '+i}};
+  const result=await h.call('student/activity',student,report,{headers:{'user-agent':'Mozilla/5.0 (Linux; Android 13) Chrome/110.0.0.0 Mobile Safari/537.36'}});
+  assert.equal(result.status,200);
+ }
+ const data=await (await h.call('trends',owner)).json();
+ const history=JSON.parse(h.sqlite.prepare('SELECT analytics_json FROM review_accounts WHERE id=?').get(student.id).analytics_json).engagement.days;
+ const modelsByDay=Object.groupBy(history.filter(row=>row[1]==='model'),row=>row[0]);
+ assert.ok(Object.values(modelsByDay).every(rows=>rows.length<=8));
+ assert.equal(data.groups.feature[0].seconds,60);
+});
