@@ -511,3 +511,16 @@ test('the Students directory loads scoped Clerk photos in one owner request',asy
  assert.equal((await request.json()).students[0].photo,'https://lh3.googleusercontent.com/example');
  assert.equal(calls,1);
 });
+
+test('unusual reported model labels cannot expand an account’s daily device history indefinitely',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const current=Math.floor(Date.now()/5000);
+ for(let i=1;i<=12;i++){
+  const report={slots:[[current-i,'Learn']],device:{model:'Device '+i}};
+  const result=await h.call('student/activity',student,report,{headers:{'user-agent':'Mozilla/5.0 (Linux; Android 13) Chrome/110.0.0.0 Mobile Safari/537.36'}});
+  assert.equal(result.status,200);
+ }
+ const data=await (await h.call('trends',owner)).json();
+ assert.equal(data.groups.model.length,8);
+ assert.equal(data.groups.feature[0].seconds,60);
+});
