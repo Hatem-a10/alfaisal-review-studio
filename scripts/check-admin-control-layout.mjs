@@ -134,13 +134,12 @@ try{
  await tracker.clock.runFor(31000);
  await measured;
  assert.ok(activityReports.flatMap(report=>report.slots).some(([,feature])=>feature==='Booklet'),'A foreground Booklet interval reached the activity endpoint');
- await tracker.evaluate(()=>{
+ const hiddenAt=await tracker.evaluate(()=>{
   Object.defineProperty(document,'visibilityState',{get:()=> 'hidden'});
   document.dispatchEvent(new Event('visibilitychange'));
+  return Date.now();
  });
- await tracker.clock.runFor(100);
- const count=activityReports.flatMap(report=>report.slots).length;
  await tracker.clock.runFor(90000);
- assert.equal(activityReports.flatMap(report=>report.slots).length,count,'A hidden tab does not report study time');
+ assert.ok(activityReports.flatMap(report=>report.slots).every(([slot])=>(slot+1)*5000<=hiddenAt),'A hidden tab does not accrue study time');
  await tracker.close();
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
