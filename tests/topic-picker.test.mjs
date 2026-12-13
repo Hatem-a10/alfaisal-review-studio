@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {randomUUID} from 'node:crypto';
 import {bookletLessonPlacement} from '../public/booklet-lesson-placement.mjs';
 import {RENAL_FACULTY_GROUPS,renalExtraLectureIds,withoutBookletOverlap} from '../public/extra-question-sources.mjs';
 const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
@@ -11,7 +12,7 @@ const bank=[q('a1',['REN-A1']),q('a2',['REN-A2']),q('p1',['REN-P1'])];
 
 function harness(questions=bank){
  const listeners={},ctx={DATA:{items},LEARNING:{questions},etBank:()=>questions,etScope:'REN',etMockScope:'REN',etAccurate:false,view:'practice',
-  title:x=>x.title,esc:String,render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
+  title:x=>x.title,esc:String,crypto:{randomUUID},savePracticeDraft(){},render(){},scrollTo(){},localStorage:{getItem:()=>null,setItem(){}},parkedPracticeSets:new Map(),
   etCourses:()=>[['REN','REN 123'],['MOL','MOL 114']],etSet:null,etConceptPanel:()=>'old panel',etSetMarkup:()=>'set',resetPracticeSetView(){},
   etShuffleQuestion:x=>x,document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>({dataset:{tpMode:ctx.mode}})},addEventListener(){},
   practiceFilters:{},withoutBookletOverlap,RENAL_FACULTY_GROUPS,renalExtraLectureIds,mode:'sets',etMockCustomize:false,reviewQuestionFlow:{reveal:'now'},phase2MockPool:()=>bank,etMockPanel:()=>'<label>Coverage<select id="etMockScope"><option>REN</option></select></label><label class="et-mode-switch"><input id="etAccurate"></label><details class="lesson-mix" data-mix-panel="mock">old</details><button id="etStartMock">Generate</button>'};

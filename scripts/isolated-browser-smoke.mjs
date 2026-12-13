@@ -298,6 +298,28 @@ try{
    const positions=await page.evaluate(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const f=rect('.tp-foot'),l=rect('.tp-left button'),r=rect('.tp-right [data-tp-next]'),m=rect('.tp-resume button');return {width:f.width,center:f.left+f.width/2,resume:m.left+m.width/2,left:l.left,right:r.right,gap:Math.abs(l.top+l.height/2-r.top-r.height/2)}});
    if(engine===chromium){assert.ok(Math.abs(positions.center-positions.resume)<5);assert.ok(positions.left<positions.resume&&positions.right>positions.resume);assert.ok(positions.gap<5,JSON.stringify(positions))}
    await resume.click();await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+   // Keep another tab open with the same set before the first tab records its next answer.
+   await page.evaluate(()=>savePracticeDraft());
+   const bookletTab=await context.newPage();
+   try{
+    await bookletTab.goto(origin+'/#practice');
+    await bookletTab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
+    await bookletTab.evaluate(()=>{etPracticeTab='start';go('practice')});
+    const secondResume=bookletTab.locator('#content [data-resume-practice-set=booklet]');
+    await secondResume.waitFor({state:'visible'});
+    await viewer.locator('.qf-current [data-batch-question]').first().evaluate(input=>input.click());
+    await page.evaluate(()=>{
+     window.reviewQuestionFlow.pauseAdvance();
+     etSet.qfAt=186;
+     return savePracticeDraft();
+    });
+    await secondResume.click();
+    const secondViewer=bookletTab.locator('#content .concept-batch');
+    await secondViewer.getByText('Synthetic booklet question 187',{exact:true}).waitFor();
+    await secondViewer.getByRole('button',{name:'Previous question',exact:true}).click();
+    assert.equal(await secondViewer.locator('.qf-current [data-batch-question]:checked').count(),1);
+   }finally{await bookletTab.close();}
+
 
    if(engine===webkit){
     const dock=page.locator('.mobile-dock-shell');

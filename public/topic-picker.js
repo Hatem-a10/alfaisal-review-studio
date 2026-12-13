@@ -132,8 +132,9 @@
   const settings=bookletNow(),questions=matching(pool,settings);
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
   parkedPracticeSets.delete('booklet');
-  etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,
+  etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),
    recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
+  savePracticeDraft();
   render();scrollTo({top:0});
  }
  function applyBookletFilters(run,settings,timing){
@@ -189,6 +190,7 @@
   form.addEventListener('submit',e=>{
    e.preventDefault();
    if(etSet!==run||!applyBookletFilters(run,draft(),new FormData(form).get('reveal')))return;
+   savePracticeDraft();
    dialog.close();render();
    requestAnimationFrame(()=>document.querySelector('#content [data-booklet-filters]')?.focus());
   });

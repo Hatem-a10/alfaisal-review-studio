@@ -69,6 +69,43 @@
   for(let attempt=0;attempt<3;attempt++){const observed=chain;await observed;if(observed===chain){settled=true;break}}
   if(!settled||lastError||pending.size)throw Error('Device database could not save your recovery copy. Keep this tab open and retry.');
  }
+ // Read and update shared keys in one IndexedDB transaction. Other tabs cannot
+ // interleave a write between the read and the update.
+ function updateShared(keys,update){
+  const owner=account;
+  if(pending.size)drain();
+  const operation=chain.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{
+   if(!db||account!==owner||(managedAccounts&&(rawGet.call(storage,accountKey)!==owner||rawGet.call(storage,'review-studio-managed-signed-out')==='1'))){
+    reject(Error('The study account changed.'));return;
+   }
+   const transaction=db.transaction('values','readwrite'),store=transaction.objectStore('values');
+   const current=new Map();let remaining=keys.length,next,failure;
+   for(const key of keys){
+    const request=store.get(id(key));
+    request.onsuccess=()=>{
+     current.set(key,request.result??null);
+     if(--remaining)return;
+     try{
+      next=update(current);
+      for(const [name,value] of next)if(current.get(name)!==value){
+       if(value===null)store.delete(id(name));
+       else store.put(value,id(name));
+      }
+     }catch(error){failure=error;transaction.abort();}
+    };
+   }
+   transaction.onabort=()=>reject(failure||transaction.error||Error('Shared study save interrupted.'));
+   transaction.oncomplete=()=>{
+    for(const [key,value] of next)if(!pending.has(id(key))){
+     if(value===null)cache.delete(key);
+     else cache.set(key,value);
+    }
+    resolve(next);
+   };
+  }));
+  chain=operation.catch(()=>{});
+  return operation;
+ }
  try{db=await open();if(!verifiedAccount)account=await tx('meta','readonly',s=>s.get('active'))||account}catch(error){notify(error);db=null}
  if(managedAccounts&&!db)throw Error('Secure device storage is unavailable. Enable device storage and retry; your saved copies are retained.');
  if(offlineAccount&&(account!==offlineAccount||!await tx('meta','readonly',s=>s.get('initialized:'+account)))){
@@ -90,7 +127,7 @@
  Storage.prototype.setItem=function(key,value){key=String(key);value=String(value);if(this===storage&&key===accountKey){if(account==='guest'&&value){account=value;for(const[k,v]of cache)queue(k,v)}chain=chain.then(()=>tx('meta','readwrite',s=>s.put(value,'active'))).catch(notify);try{rawSet.call(this,key,value)}catch{}return}// A5-063: same-value writes are already durable or pending; never enqueue duplicates.
  if(this===storage&&managed(key)){if(cache.has(key)&&cache.get(key)===value)return;cache.set(key,value);queue(key,value);return}return rawSet.call(this,key,value)};
  Storage.prototype.removeItem=function(key){key=String(key);if(this===storage&&managed(key)){cache.delete(key);queue(key,null);try{rawRemove.call(this,key)}catch{}return}return rawRemove.call(this,key)};}
- window.ReviewDevice={get available(){return !!db},keys:()=>[...new Set([...Object.keys(storage),...cache.keys()])],flush:flushDevice,stageBatch(entries){if(!db)throw Error('Device database unavailable.');if(!Array.isArray(entries)||entries.some(e=>!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!managed(e[0])||e[1]!==null&&typeof e[1]!=='string'))throw Error('Invalid study transaction.');for(const [key,value] of entries){if(value===null){cache.delete(key);try{rawRemove.call(storage,key)}catch{}}else cache.set(key,value);pending.set(id(key),value)}drain()},async backup(key,value){if(!db)throw Error('Device database unavailable. Your progress is retained; keep this tab open and reconnect.');await this.flush();await tx('recovery','readwrite',s=>s.put(value,key));const check=await tx('recovery','readonly',s=>s.get(key));if(check!==value)throw Error('Recovery copy verification failed.');},async confirmed(){if(!db)return;await this.flush();for(const key of this.keys())if(managed(key)&&cache.has(key)&&rawGet.call(storage,key)!==null){const verified=await tx('values','readonly',s=>s.get(id(key)));if(verified===cache.get(key)&&verified===rawGet.call(storage,key)&&rawGet.call(storage,accountKey)===account)try{rawRemove.call(storage,key)}catch{}}},async switchAccount(key){if(!db)throw Error('Device database unavailable; reconnect before switching accounts.');await this.flush();account=key;await tx('meta','readwrite',s=>s.put(key,'active'));await tx('meta','readwrite',s=>s.put(true,'initialized:'+key));try{rawSet.call(storage,accountKey,key)}catch{}await hydrate();location.reload()}};
+ window.ReviewDevice={get available(){return !!db},keys:()=>[...new Set([...Object.keys(storage),...cache.keys()])],flush:flushDevice,updateShared(keys,update){if(!keys.length||keys.some(key=>!managed(key)))throw Error('Invalid shared study keys.');return updateShared(keys,update)},stageBatch(entries){if(!db)throw Error('Device database unavailable.');if(!Array.isArray(entries)||entries.some(e=>!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!managed(e[0])||e[1]!==null&&typeof e[1]!=='string'))throw Error('Invalid study transaction.');for(const [key,value] of entries){if(value===null){cache.delete(key);try{rawRemove.call(storage,key)}catch{}}else cache.set(key,value);pending.set(id(key),value)}drain()},async backup(key,value){if(!db)throw Error('Device database unavailable. Your progress is retained; keep this tab open and reconnect.');await this.flush();await tx('recovery','readwrite',s=>s.put(value,key));const check=await tx('recovery','readonly',s=>s.get(key));if(check!==value)throw Error('Recovery copy verification failed.');},async confirmed(){if(!db)return;await this.flush();for(const key of this.keys())if(managed(key)&&cache.has(key)&&rawGet.call(storage,key)!==null){const verified=await tx('values','readonly',s=>s.get(id(key)));if(verified===cache.get(key)&&verified===rawGet.call(storage,key)&&rawGet.call(storage,accountKey)===account)try{rawRemove.call(storage,key)}catch{}}},async switchAccount(key){if(!db)throw Error('Device database unavailable; reconnect before switching accounts.');await this.flush();account=key;await tx('meta','readwrite',s=>s.put(key,'active'));await tx('meta','readwrite',s=>s.put(true,'initialized:'+key));try{rawSet.call(storage,accountKey,key)}catch{}await hydrate();location.reload()}};
  globalThis.performance?.mark?.('studio-device-hydrated');
  for(const tag of document.querySelectorAll('script[type="application/x-review-studio"][data-src]'))await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=tag.dataset.src;script.onload=resolve;script.onerror=()=>reject(Error('Could not load the study app.'));document.head.append(script)});
  globalThis.performance?.mark?.('studio-scripts-loaded');

@@ -6,8 +6,7 @@ function saveOptions(v){StudyVault.set('options',v)}
 function restorePracticeDraft(set){
  if(!Array.isArray(set?.questions)||!set.questions.length||!set.questions.every(ExamEngine.usable))return null;
  if(set.bookletPool){
-  set.bookletDrafts=new Map(Array.isArray(set.bookletDrafts)?set.bookletDrafts:[]);
-  set.bookletWritten=new Map(Array.isArray(set.bookletWritten)?set.bookletWritten:[]);
+  set={...set,bookletDrafts:new Map(set.bookletDrafts||[]),bookletWritten:new Map(set.bookletWritten||[])};
  }
  return set;
 }
@@ -23,10 +22,12 @@ function hydrateStudyStores(){
  checkParkedPracticeAccount();
  for(const tool of ['booklet','sets','wrong']){
   const restored=restorePracticeDraft(p?.parked?.[tool]);
+  if(tool==='booklet')parkedPracticeSets.delete(tool);
   if(restored&&!restored.finished&&practiceSetTool(restored)===tool&&!parkedPracticeSets.has(tool)){
    parkedPracticeSets.set(tool,restored);
   }
  }
+ practiceDraftBaseline=readPracticeDraftSnapshot();
  restoreStudyPlace();
 }
 function restoreStudyPlace(){const r=StudyVault.read('resume');if(!r||!DATA.items.some(x=>x.id===r.lessonId))return;lessonId=r.lessonId;lessonCourse=(['midterm','all','today'].includes(r.course)||DATA.items.some(x=>x.course===r.course))?r.course:'all';learnTab=['lesson','activities','quiz','checkpoint'].includes(r.tab)?r.tab:'lesson';guideTopicLesson=lessonId;guideTopic=Math.max(0,Number(r.topic)||0);cardIndex=Math.max(0,Number(r.card)||0);deepMode=r.mode==='cards'?'cards':'guide';if(r.filters&&typeof r.filters==='object')filters={...filters,...r.filters}}
@@ -107,7 +108,86 @@ const saveEtBefore=etSaveExam;etSaveExam=function(){return saveEtBefore()};
 function practiceDraftSnapshot(set){
  return set?.bookletPool?{...set,bookletDrafts:[...set.bookletDrafts],bookletWritten:[...set.bookletWritten]}:set;
 }
-let practiceDraftTimer=0;
+const sameDraftValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const bookletDraftOf=draft=>draft?.set?.bookletRun?draft.set:draft?.parked?.booklet;
+function bookletDraftId(set){
+ // Legacy saves have a fixed pool and option order, but no explicit run identifier.
+ return set?.bookletRun?(set.bookletRunId||JSON.stringify([set.bookletCourse,(set.bookletPool||set.questions).map(q=>q.id)])):null;
+}
+function bookletAnswers(set){
+ const answers=new Map(set?.bookletDrafts);
+ (set?.questions||[]).forEach((q,i)=>{
+  if(Number.isInteger(set.answers[i]))answers.set(q.id,{answer:set.answers[i],revealed:!!set.qfRevealed?.[i]});
+  else answers.delete(q.id);
+ });
+ return answers;
+}
+function mergeDraftEntries(base,edited,shared){
+ const result=new Map(shared);
+ for(const id of new Set([...base.keys(),...edited.keys()])){
+  if(sameDraftValue(base.get(id),edited.get(id)))continue;
+  if(edited.has(id))result.set(id,edited.get(id));
+  else result.delete(id);
+ }
+ return result;
+}
+function mergeBookletDraft(base,edited,shared){
+ if(!edited||sameDraftValue(base,edited))return shared;
+ const initial=bookletDraftId(base),local=bookletDraftId(edited),remote=bookletDraftId(shared);
+ // A background tab from an older run cannot replace a new or closed set.
+ if(initial===local&&local!==remote)return shared;
+ if(initial!==local||!shared)return edited;
+ if(shared.finished)return shared;
+ const layoutChanged=!sameDraftValue(base.bookletSettings,edited.bookletSettings)
+  ||!sameDraftValue(base.questions.map(q=>q.id),edited.questions.map(q=>q.id));
+ const next={...shared,...(layoutChanged?edited:{})};
+ const answers=mergeDraftEntries(bookletAnswers(base),bookletAnswers(edited),bookletAnswers(shared));
+ next.answers={};next.qfRevealed={};
+ next.questions.forEach((q,i)=>{
+  const answer=answers.get(q.id);
+  if(!answer)return;
+  next.answers[i]=answer.answer;
+  if(answer.revealed)next.qfRevealed[i]=true;
+ });
+ next.bookletDrafts=[...answers];
+ next.bookletWritten=[...mergeDraftEntries(new Map(base.bookletWritten),new Map(edited.bookletWritten),new Map(shared.bookletWritten))];
+ next.wrongBankGraded=Object.fromEntries(mergeDraftEntries(new Map(Object.entries(base.wrongBankGraded||{})),new Map(Object.entries(edited.wrongBankGraded||{})),new Map(Object.entries(shared.wrongBankGraded||{}))));
+ if(edited.wrongBankId!==base.wrongBankId)next.wrongBankId=edited.wrongBankId;
+ const position=(run,key)=>run.questions[run[key]]?.id;
+ for(const key of ['qfAt','qfLast']){
+  const changed=position(base,key)!==position(edited,key);
+  const index=next.questions.findIndex(q=>q.id===position(changed?edited:shared,key));
+  next[key]=index<0?(key==='qfAt'?0:null):index;
+ }
+ next.qfHl=null;
+ if(edited.finished){next.finished=true;next.logged=edited.logged;next.excludedLowScore=edited.excludedLowScore;}
+ return next;
+}
+function mergePracticeDraft(base,edited,shared){
+ base??={};shared??={};
+ const before=bookletDraftOf(base),local=bookletDraftOf(edited),remote=bookletDraftOf(shared);
+ // Closing a set only clears the same saved run. Parking it keeps the resume entry.
+ const booklet=before&&!local&&bookletDraftId(before)===bookletDraftId(remote)
+  ?null:mergeBookletDraft(before,local,remote);
+ const parked={...shared.parked};delete parked.booklet;
+ for(const tool of ['sets','wrong']){
+  if(sameDraftValue(base.parked?.[tool],edited.parked?.[tool]))continue;
+  if(edited.parked?.[tool])parked[tool]=edited.parked[tool];
+  else delete parked[tool];
+ }
+ const baseActive=base.set?.bookletRun?bookletDraftId(base.set):base.set??null;
+ const localActive=edited.set?.bookletRun?bookletDraftId(edited.set):edited.set??null;
+ let set=sameDraftValue(baseActive,localActive)?shared.set:edited.set;
+ if(set?.bookletRun)set=booklet;
+ else if(booklet)parked.booklet=booklet;
+ return {set:set??null,repair:sameDraftValue(base.repair,edited.repair)?shared.repair??null:edited.repair,parked};
+}
+function readPracticeDraftSnapshot(){
+ const active=etSet?.finished&&etSet.excludedLowScore?null:etSet;
+ const parked=Object.fromEntries([...parkedPracticeSets].map(([tool,set])=>[tool,practiceDraftSnapshot(set)]));
+ return JSON.parse(JSON.stringify({set:practiceDraftSnapshot(active),repair:repairRun,parked}));
+}
+let practiceDraftBaseline,practiceDraftTimer=0,practiceDraftWrites=Promise.resolve();
 function queuePracticeDraftSave(){
  clearTimeout(practiceDraftTimer);
  practiceDraftTimer=setTimeout(savePracticeDraft,200);
@@ -116,11 +196,58 @@ function savePracticeDraft(){
  clearTimeout(practiceDraftTimer);
  practiceDraftTimer=0;
  checkParkedPracticeAccount();
- const active=etSet?.finished&&etSet.excludedLowScore?null:etSet;
- const parked=Object.fromEntries([...parkedPracticeSets].map(([tool,set])=>[tool,practiceDraftSnapshot(set)]));
- try{StudyVault.set('practice',{set:practiceDraftSnapshot(active),repair:repairRun,...(Object.keys(parked).length?{parked}:{})})}
- catch(error){toast('This device could not save the practice set. Keep this page open to retain your place.');console.warn('Saving practice set',error)}
+ const edited=readPracticeDraftSnapshot();
+ practiceDraftWrites=practiceDraftWrites.then(async()=>{
+  const base=practiceDraftBaseline;
+  if(sameDraftValue(base,edited))return;
+  await StudyVault.sharedPractice(shared=>mergePracticeDraft(base,edited,shared));
+  practiceDraftBaseline=edited;
+ }).catch(error=>{
+  toast('This device could not save the practice set. Keep this page open to retain your place.');
+  console.warn('Saving practice set',error);
+ });
+ return practiceDraftWrites;
 }
+async function refreshSavedBooklet(){
+ if(practiceDraftTimer)savePracticeDraft();
+ await practiceDraftWrites;
+ const shared=await StudyVault.sharedPractice();
+ const stored=restorePracticeDraft(bookletDraftOf(shared));
+ return stored&&!stored.finished?stored:null;
+}
+function adoptSavedBooklet(set){
+ if(set)parkedPracticeSets.set('booklet',set);
+ else parkedPracticeSets.delete('booklet');
+ // An adopted save is already durable. Future writes should contain only edits made here.
+ const baseline=practiceDraftBaseline??{};
+ if(baseline.set?.bookletRun)baseline.set=null;
+ baseline.parked={...baseline.parked};
+ if(set)baseline.parked.booklet=readPracticeDraftSnapshot().parked.booklet;
+ else delete baseline.parked.booklet;
+ practiceDraftBaseline=baseline;
+}
+let refreshingBooklet=false;
+async function refreshBookletResume(){
+ const canRefresh=()=>['dashboard','practice'].includes(view)&&!etSet&&!document.hidden&&!document.querySelector('dialog[open]');
+ if(refreshingBooklet||!canRefresh())return;
+ refreshingBooklet=true;
+ try{
+  const earlier=resumablePracticeSet('booklet');
+  const saved=await refreshSavedBooklet();
+  if(!canRefresh()||practiceDraftTimer)return;
+  adoptSavedBooklet(saved);
+  if(bookletDraftId(earlier)!==bookletDraftId(saved)||earlier?.qfAt!==saved?.qfAt)render();
+ }catch(error){console.warn('Refreshing saved booklet',error)}
+ finally{refreshingBooklet=false}
+}
+window.addEventListener('focus',refreshBookletResume);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(etSet?.bookletRun)window.reviewQuestionFlow?.pauseAdvance();
+  if(practiceDraftTimer)savePracticeDraft();
+ }
+ else refreshBookletResume();
+});
 window.addEventListener('pagehide',()=>{if(practiceDraftTimer)savePracticeDraft()});
 function visualData(){return StudyVault.read('visual',{exercises:{},results:{}})}
 const BUILT_IN_LABELS={'/api/site-assets/materials/diagrams/mol-slides-1-10-diagram.webp':[{x:73,y:33,w:26,h:13,label:'hydrogen bonds/hydrogen bond'}],'/api/site-assets/materials/diagrams/mol-slides-3-12-0.webp':[{x:2,y:30,w:42,h:11,label:'strand separation/separation of strands'},{x:45,y:30,w:50,h:11,label:'positive supercoiling/positive supercoil'}],'/api/site-assets/materials/diagrams/mol-slides-2-7-0.webp':[{x:30,y:80,w:45,h:18,label:'ribose/ribose in RNA'}],'/api/site-assets/materials/diagrams/mol-slides-2-6-0.webp':[{x:3,y:6,w:25,h:7,label:'phosphate group/phosphate'},{x:26,y:89,w:11,h:8,label:'sugar/pentose sugar/pentose'},{x:82,y:29,w:18,h:13,label:'nitrogenous base/base'}]};
