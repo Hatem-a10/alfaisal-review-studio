@@ -10,6 +10,7 @@ function restorePracticeDraft(set){
  }
  return set;
 }
+let practiceDraftBaseline;
 function hydrateStudyStores(){
  const w=StudyVault.read('wrongBank');if(w&&Array.isArray(w.entries)&&Array.isArray(w.exams))wrongBank={...w,entries:w.entries.filter(x=>ExamEngine.usable(x?.question)&&(x.choice===null||Number.isInteger(x.choice))),exams:w.exams.filter(x=>typeof x==='string'),clearedAt:w.clearedAt};
  const h=StudyVault.read('history',[]);etHistory=Array.isArray(h)?h.filter(e=>e&&typeof e.id==='string'&&Number.isSafeInteger(e.total)&&e.total>=0&&Number.isSafeInteger(e.correct)&&e.correct>=0&&e.correct<=e.total).slice(-100):[];
@@ -27,7 +28,7 @@ function hydrateStudyStores(){
    parkedPracticeSets.set(tool,restored);
   }
  }
- practiceDraftBaseline=readPracticeDraftSnapshot();
+ practiceDraftBaseline=p;
  restoreStudyPlace();
 }
 function restoreStudyPlace(){const r=StudyVault.read('resume');if(!r||!DATA.items.some(x=>x.id===r.lessonId))return;lessonId=r.lessonId;lessonCourse=(['midterm','all','today'].includes(r.course)||DATA.items.some(x=>x.course===r.course))?r.course:'all';learnTab=['lesson','activities','quiz','checkpoint'].includes(r.tab)?r.tab:'lesson';guideTopicLesson=lessonId;guideTopic=Math.max(0,Number(r.topic)||0);cardIndex=Math.max(0,Number(r.card)||0);deepMode=r.mode==='cards'?'cards':'guide';if(r.filters&&typeof r.filters==='object')filters={...filters,...r.filters}}
@@ -187,7 +188,7 @@ function readPracticeDraftSnapshot(){
  const parked=Object.fromEntries([...parkedPracticeSets].map(([tool,set])=>[tool,practiceDraftSnapshot(set)]));
  return JSON.parse(JSON.stringify({set:practiceDraftSnapshot(active),repair:repairRun,parked}));
 }
-let practiceDraftBaseline,practiceDraftTimer=0,practiceDraftWrites=Promise.resolve();
+let practiceDraftTimer=0,practiceDraftWrites=Promise.resolve();
 function queuePracticeDraftSave(){
  clearTimeout(practiceDraftTimer);
  practiceDraftTimer=setTimeout(savePracticeDraft,200);
