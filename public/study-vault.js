@@ -45,9 +45,64 @@ const StudyVault=(()=>{
  }
  async function refreshPracticeForSync(remote){
   const current=await sharedPractice();
+  const merged=mergeWrongPracticeCopies(remote?.value,current);
+  if(merged!==remote?.value){
+   await sharedPractice(latest=>mergeWrongPracticeCopies(latest,remote.value));
+   return true;
+  }
   const hasBooklet=draft=>draft?.set?.bookletRun||draft?.parked?.booklet;
   return !!(hasBooklet(current)||hasBooklet(remote?.value))
    &&Date.parse(meta.practice)>(Date.parse(remote?.at)||0);
+ }
+ const wrongPracticeOf=draft=>draft?.set?.wrongReview?draft.set:draft?.parked?.wrong;
+ function wrongPracticeId(run){
+  // Existing sets have no run ID, but the saved question and choice order identifies their layout.
+  return run?.wrongReview?(run.wrongRunId||JSON.stringify(run.questions.map(q=>[q.id,q.options]))):null;
+ }
+ function mergeWrongPracticeRuns(preferred,other){
+  if(!preferred||!other||wrongPracticeId(preferred)!==wrongPracticeId(other))return preferred;
+  if(preferred.finished!==other.finished){
+   if(preferred.finished)return preferred;
+   if(other.finished)return other;
+  }
+  const answers={},qfRevealed={},wrongBankGraded={},wrongAnswerEdits={};
+  const recent=(run,i)=>Date.parse(run.wrongAnswerEdits?.[i])||0;
+  const answered=run=>Object.values(run.answers||{}).filter(Number.isInteger).length;
+  const preferredCount=answered(preferred),otherCount=answered(other);
+  const positionOrder=(Date.parse(other.wrongPositionAt)||0)-(Date.parse(preferred.wrongPositionAt)||0);
+  const useOtherPosition=otherCount>preferredCount||otherCount===preferredCount&&(positionOrder>0||!positionOrder&&(other.qfAt??0)>(preferred.qfAt??0));
+  const leading=useOtherPosition?other:preferred;
+  preferred.questions.forEach((q,i)=>{
+   const a=recent(preferred,i),b=recent(other,i);
+   // Timestamped edits include Undo. For legacy saves, an absent answer alone is not an Undo.
+   const winner=a!==b?a>b?preferred:other:Number.isInteger(preferred.answers[i])!==Number.isInteger(other.answers[i])
+    ?Number.isInteger(preferred.answers[i])?preferred:other:leading;
+   const alternative=winner===preferred?other:preferred;
+   const at=winner.wrongAnswerEdits?.[i];
+   if(at)wrongAnswerEdits[i]=at;
+   const answer=winner.answers[i];
+   if(!Number.isInteger(answer))return;
+   answers[i]=answer;
+   const same=alternative.answers[i]===answer;
+   if(winner.qfRevealed?.[i]||same&&alternative.qfRevealed?.[i])qfRevealed[i]=true;
+   const graded=winner.wrongBankGraded?.[q.id]||(same&&alternative.wrongBankGraded?.[q.id]);
+   if(graded)wrongBankGraded[q.id]=graded;
+  });
+  const next={...preferred,answers,qfAt:leading.qfAt??0,qfLast:leading.qfLast??null};
+  if(leading.wrongPositionAt)next.wrongPositionAt=leading.wrongPositionAt;
+  else delete next.wrongPositionAt;
+  if(preferred.qfRevealed||Object.keys(qfRevealed).length)next.qfRevealed=qfRevealed;
+  if(preferred.wrongBankGraded||Object.keys(wrongBankGraded).length)next.wrongBankGraded=wrongBankGraded;
+  if(preferred.wrongAnswerEdits||Object.keys(wrongAnswerEdits).length)next.wrongAnswerEdits=wrongAnswerEdits;
+  return next;
+ }
+ function mergeWrongPracticeCopies(preferred,other){
+  const a=wrongPracticeOf(preferred),b=wrongPracticeOf(other);
+  if(!a||!b||wrongPracticeId(a)!==wrongPracticeId(b))return preferred;
+  if(JSON.stringify(a)===JSON.stringify(b))return preferred;
+  const set=mergeWrongPracticeRuns(a,b);
+  if(JSON.stringify(set)===JSON.stringify(a))return preferred;
+  return preferred.set===a?{...preferred,set}:{...preferred,parked:{...preferred.parked,wrong:set}};
  }
  function shape(name,v){if(v===null)return true;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x)),question=q=>obj(q)&&typeof q.id==='string'&&typeof q.question==='string'&&Array.isArray(q.lectureIds)&&q.lectureIds.every(id=>typeof id==='string')&&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&q.options.every(s=>typeof s==='string')&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&typeof q.explanation==='string'&&Array.isArray(q.reasons)&&q.reasons.length===q.options.length;
  const events=(values,width)=>values===undefined||Array.isArray(values)&&values.every(v=>Array.isArray(v)&&v.length===width&&typeof v[0]==='string'&&stamp(v[1])&&(width===2||typeof v[2]==='string'));
@@ -196,6 +251,7 @@ const StudyVault=(()=>{
  for(const [k,v] of Object.entries(b.stores)){const old=stores[k];if(!old){stores[k]=v;continue}const recent=Date.parse(v.at)>Date.parse(old.at)?v:old,older=recent===v?old:v;let value=recent.value;if(old.value&&v.value){
  if(k==='options'){value={...older.value,...recent.value};for(const field of ['mistakes','repairs','reading']){const x=older.value[field],y=recent.value[field];if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){value[field]=field==='reading'&&!Object.keys(y).length?{}:{...x,...y};if(field==='repairs')for(const [id,r] of Object.entries(x))if(y[id]&&Date.parse(r?.at)>Date.parse(y[id]?.at))value[field][id]=r}}if(old.value.notebook||v.value.notebook)value.notebook=mergeNotebook(old.value.notebook,v.value.notebook);if(old.value.practical||v.value.practical)value.practical=LabCore.merge(old.value.practical,v.value.practical);if(old.value.anatomy||v.value.anatomy)value.anatomy={...older.value.anatomy,...recent.value.anatomy,attempts:union(old.value.anatomy?.attempts,v.value.anatomy?.attempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-500)};if(old.value.answerReceipts||v.value.answerReceipts){const receipts=union(old.value.answerReceipts,v.value.answerReceipts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-30);while(receipts.length>1&&JSON.stringify(receipts).length>1800000)receipts.shift();value.answerReceipts=receipts}if(old.value.retentionAttempts||v.value.retentionAttempts)value.retentionAttempts=union(old.value.retentionAttempts,v.value.retentionAttempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-600);for(const field of ['grades','customCountdowns'])if(old.value[field]||v.value[field])value[field]=union(old.value[field],v.value[field],'id','updatedAt');if(typeof window!=='undefined'&&typeof window.mergePhase2Options==='function')value=window.mergePhase2Options(older.value,recent.value,value)}
  else if(k==='wrongBank')value=mergeWrongBank(old.value,v.value);
+ else if(k==='practice')value=mergeWrongPracticeCopies(recent.value,older.value);
  else if(k==='history')value=union(old.value,v.value,'id','finishedAt').filter(e=>Number.isFinite(e.total)&&e.total>=0&&Number.isFinite(e.correct)&&e.correct>=0&&e.correct<=e.total).sort((x,y)=>Date.parse(x.finishedAt)-Date.parse(y.finishedAt)).slice(-100);
  else if(k==='drafts'||k==='originals'){value={...older.value};for(const [id,item] of Object.entries(recent.value)){const prev=value[id];if(!prev){value[id]=item;continue}const sameOriginal=k==='originals'&&stamp(prev.startedAt)&&prev.startedAt===item.startedAt;if(sameOriginal&&!!prev.finishedAt!==!!item.finishedAt)value[id]=prev.finishedAt?prev:item;else value[id]=byTime(prev,item,'updatedAt')}}
  else if(k==='anki'){const cards={...older.value.cards};for(const [id,c] of Object.entries(recent.value.cards||{}))cards[id]=cards[id]?byTime(cards[id],c):c;value={cards,session:recent.value.session}}
@@ -241,7 +297,7 @@ const StudyVault=(()=>{
    return true;
   }finally{resetting.delete(name)}
  }
- return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,wrongReviewHistory,recordWrongReview,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
+ return {read,set,sharedPractice,refreshPracticeForSync,valid,snapshot,apply,merge,wrongPracticeOf,wrongPracticeId,mergeWrongPracticeRuns,wrongReviewHistory,recordWrongReview,undoWrongAnswer,damagedCopies,inspectDamaged,resetDamaged};
 })();
 
 /* A private, opt-in recovery surface. Raw content is never inserted as HTML or sent to telemetry. */

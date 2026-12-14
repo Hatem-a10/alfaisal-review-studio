@@ -105,7 +105,7 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  const context=vm.createContext({
   document:{addEventListener:(event,handler)=>{context[event]=handler},getElementById:()=>startButton},
   wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',
-  wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,
+  wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,parkedPracticeSets:new Map(),crypto:{randomUUID},
   savePracticeDraft:()=>{},render:()=>{},toast:assert.fail
  });
  vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('let wrongPage='),source.indexOf('const setBeforeRepair='))+

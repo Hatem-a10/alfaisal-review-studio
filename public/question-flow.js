@@ -44,6 +44,11 @@
   writeSets(sets);
  }
  const rememberSoon=b=>setTimeout(()=>remember(b),0);
+ function markWrongPracticeAnswer(b,i){
+  if(!b.wrongReview)return;
+  const edits=b.wrongAnswerEdits??={};
+  edits[i]=new Date(Math.max(Date.now(),(Date.parse(edits[i])||0)+1)).toISOString();
+ }
  const isOrder=(o,n)=>Array.isArray(o)&&o.length===n&&[...o].sort((x,y)=>x-y).every((v,j)=>v===j);
  function restore(b){
   const key=setKey(b);if(!key||b.submitted||b.qfRestored)return b;b.qfRestored=true;
@@ -131,8 +136,10 @@
   try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
   window.reviewUndoWrongBatchAnswer?.(b,i);
   delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
+  markWrongPracticeAnswer(b,i);
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
+  if(b.wrongReview)b.wrongPositionAt=b.wrongAnswerEdits[i];
   const el=articleAt(b,root,i),t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
   const fresh=t.content.firstElementChild;if(el&&fresh)el.replaceWith(fresh);
   const count=document.getElementById('batchAnswered');if(count)count.textContent=Object.keys(b.answers).length+' / '+b.questions.length+' answered';
@@ -241,6 +248,7 @@
   const b=batch(),root=box();if(!b||!root)return;
   clear();b.qfHl=null;
   if(b.renderOneQuestion){
+   if(b.wrongReview&&b.qfAt!==n)b.wrongPositionAt=new Date().toISOString();
    b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
   }else show(b,root,articles(root),n,true);
   if(typeof etSet!=='undefined'&&b===etSet)queuePracticeDraftSave();
@@ -264,7 +272,7 @@
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
-  clear();rememberSoon(b);b.qfLast=i;
+  clear();markWrongPracticeAnswer(b,i);rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
    window.reviewRecordWrongBatch?.(b,[i]);
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
