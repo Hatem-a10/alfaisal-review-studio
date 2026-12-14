@@ -86,19 +86,22 @@ test('professor-only sets work and unselecting the category keeps faculty out of
  assert.deepEqual(Array.from(second.ctx.etSet.questions,row=>row.id).sort(),['a1','a2','p1']);
 });
 
-test('faculty banks and individual lectures can be narrowed independently without duplicating paired questions',()=>{
+test('faculty banks use one checkbox even when they cover multiple lectures',()=>{
  const faculty=(id,bank,ids)=>({...q(id,ids),facultyGroup:'olena-vlad',facultyBankId:bank,facultyBankTitle:bank==='quiz'?'QR quiz':'Lecture questions'});
  const {ctx,tick,click}=harness([...bank,faculty('paired','quiz',['REN-A1','REN-A2']),
   faculty('kidney','quiz',['REN-A2']),faculty('slides','slides',['REN-A1'])]);
  ctx.etConceptPanel();
  click({tpNext:''});
- assert.match(ctx.etConceptPanel(),/Start 3 questions/);
- assert.match(ctx.etConceptPanel(),/QR quiz · A1, A2/);
- tick('tpFacultyBank','olena-vlad/slides',false);
- tick('tpLecture','professor:olena-vlad/quiz/REN-A2',false);
- assert.match(ctx.etConceptPanel(),/Start 1 question/);
+ const html=ctx.etConceptPanel();
+ assert.match(html,/<h2>Choose banks<\/h2>/);
+ assert.match(html,/Start 3 questions/);
+ assert.match(html,/QR quiz · A1, A2/);
+ assert.equal([...html.matchAll(/data-tp-faculty-bank="professor:olena-vlad\/quiz"/g)].length,1);
+ assert.doesNotMatch(html,/data-tp-lecture="professor:/);
+ tick('tpFacultyBank','professor:olena-vlad/slides',false);
+ assert.match(ctx.etConceptPanel(),/Start 2 questions/);
  click({tpStart:''});
- assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id),['paired']);
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['kidney','paired']);
 });
 
 test('Extra Questions moves TBL items into subject picks while retaining the attempt lecture ID',()=>{
