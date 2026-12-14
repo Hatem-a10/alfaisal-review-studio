@@ -95,7 +95,7 @@ test('after-each feedback followed by submitting the same set records its mistak
  ctx.window.reviewRecordWrongBatch(batch);
  assert.equal(ctx.active()[0].misses,1);
 });
-test('new mixed sets shuffle the entire filtered bank while individual retries open the chosen question',()=>{
+test('new mixed sets shuffle the entire filtered bank while individual retries open the chosen question',async()=>{
  const source=read('study-workflows.js');
  const entries=Array.from({length:50},(_,i)=>({
   question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],keyUncertain:i===3,reviewInSource:i===9?'original':null},
@@ -106,17 +106,28 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
   document:{addEventListener:(event,handler)=>{context[event]=handler},getElementById:()=>startButton},
   wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',
   wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,parkedPracticeSets:new Map(),crypto:{randomUUID},
-  savePracticeDraft:()=>{},render:()=>{},toast:assert.fail
+  practiceResumePending:false,view:'practice',KEY:'fixture',localStorage:{getItem:()=>null},navigator:{onLine:false},
+  refreshSavedWrong:async()=>context.shared,parkPracticeSet:()=>{},adoptSavedWrong:()=>{},
+  StudyVault:{isWrongPractice:set=>set?.wrongReview===true},
+  savePracticeDraft:()=>{context.shared=context.etSet},render:()=>{},toast:assert.fail
  });
  vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('let wrongPage='),source.indexOf('const setBeforeRepair='))+
   '\nthis.draw=(value)=>Math.random=()=>value;this.page=()=>wrongPage;this.set=()=>etSet;',context);
- const click=(id,dataset={})=>context.click({target:{closest:()=>({id,dataset})}});
+ const click=async(id,dataset={})=>{
+  context.click({target:{closest:()=>({id,dataset})}});
+  await new Promise(resolve=>setImmediate(resolve));
+ };
+ const clear=()=>{context.shared=context.etSet=null};
  click('',{wrongPage:'1'});
  context.draw(.999);
- click('practiceFilteredWrong');
+ await click('practiceFilteredWrong');
  const first=Array.from(context.set().questions,question=>question.id);
+ assert.equal(context.set().wrongShared,true);
+ await click('',{practiceWrongId:'miss-44'});
+ assert.deepEqual(Array.from(context.set().questions,question=>question.id),first);
+ clear();
  context.draw(0);
- click('practiceFilteredWrong');
+ await click('practiceFilteredWrong');
  const second=Array.from(context.set().questions,question=>question.id);
  assert.equal(context.page(),1);
  assert.equal(new Set(first).size,30);
@@ -126,16 +137,19 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  assert.ok([...first,...second].every(id=>!['miss-3','miss-5','miss-9'].includes(id)&&Number(id.slice(5))<45));
  context.change({target:{id:'wrongSetSize',value:'10'}});
  assert.equal(startButton.textContent,'Start mixed set · 10');
- click('practiceFilteredWrong');
+ clear();
+ await click('practiceFilteredWrong');
  assert.equal(context.set().questions.length,10);
  context.change({target:{id:'wrongSetSize',value:'all'}});
  assert.equal(startButton.textContent,'Start mixed set · 42');
- click('practiceFilteredWrong');
+ clear();
+ await click('practiceFilteredWrong');
  assert.deepEqual(
   Array.from(context.set().questions,question=>question.id).sort(),
   entries.slice(0,45).filter(row=>Number.isInteger(row.choice)&&!row.question.keyUncertain&&!row.question.reviewInSource).map(row=>row.question.id).sort()
  );
- click('',{practiceWrongId:'miss-44'});
+ clear();
+ await click('',{practiceWrongId:'miss-44'});
  assert.deepEqual(Array.from(context.set().questions,question=>question.id),['miss-44']);
 });
 test('large Practice runs are valid without raising the Timed Mock limit',()=>{

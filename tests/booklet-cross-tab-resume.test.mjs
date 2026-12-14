@@ -92,3 +92,33 @@ test('concurrent answers and an explicit undo survive a cloud merge',()=>{
  assert.equal(result.wrongBankGraded['miss-39'].id,'bank-event');
  assert.equal(result.qfAt,37);
 });
+
+test('independent starts settle on the cloud set and retain its exact question and answer order',async()=>{
+ const phone={...wrong(4,'phone-set'),wrongShared:true};
+ const laptop={...wrong(0,'laptop-set'),wrongShared:true,questions:[...wrongQuestions].reverse()};
+ const state=vault.merge(wrap(active(laptop),laterAt),wrap(wrongParked(phone),earlierAt)).stores.practice.value;
+ assert.equal(vault.wrongPracticeOf(state).wrongRunId,'phone-set');
+ assert.deepEqual(vault.wrongPracticeOf(state).questions,phone.questions);
+ vault.set('practice',active(laptop));
+ assert.equal(await vault.refreshPracticeForSync({at:earlierAt,value:wrongParked(phone)}),false);
+ const localRace=merge(active(null),active(laptop),wrongParked(phone));
+ assert.equal(vault.wrongPracticeOf(localRace).wrongRunId,'phone-set');
+});
+
+test('closing on either device clears the shared set without reviving it from a stale tab',async()=>{
+ const phone={...wrong(37,'phone-set'),wrongShared:true};
+ const ended=merge(active(phone),active(null),wrongParked(phone));
+ assert.equal(vault.wrongPracticeOf(ended),null);
+ assert.equal(ended.wrongClosed[0][0],'phone-set');
+ for(const [local,cloud] of [[active(phone),ended],[ended,active(phone)]]){
+  const merged=vault.merge(wrap(local,laterAt),wrap(cloud,earlierAt)).stores.practice.value;
+  assert.equal(vault.wrongPracticeOf(merged),null);
+ }
+ vault.set('practice',active(phone));
+ assert.equal(await vault.refreshPracticeForSync({at:earlierAt,value:ended}),false);
+ const next={...wrong(0,'new-set'),wrongShared:true};
+ const restarted=merge(ended,active(next),ended);
+ const finished=merge(active(next),active({...next,finished:true}),restarted);
+ assert.equal(vault.wrongPracticeOf(finished),null);
+ assert.deepEqual(new Set(finished.wrongClosed.map(([id])=>id)),new Set(['phone-set','new-set']));
+});
