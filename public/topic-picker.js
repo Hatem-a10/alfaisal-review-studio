@@ -9,14 +9,14 @@
    old "Lesson selection" panels used. */
 (()=>{
  if(typeof etConceptPanel!=='function'||typeof mixRows!=='function')return;
- const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set(),types:{...defaultTypes}});
+ const fresh=()=>({step:'subjects',subjects:new Set(),lectures:new Set(),facultyOpen:new Set(),types:{...defaultTypes}});
  // The runner is question-flow.js, which owns the After each / At the end choice; the picker just sets it up front.
  const reveal=()=>window.reviewQuestionFlow?.reveal||'now';
  const meta=name=>window.reviewLearnNest?.meta?.(name)||{hue:250,icon:''};
  const subjectName=x=>window.reviewSubjectOf?.(x)||'Lectures';
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
- const facultyTitle='Doctor’s Collected Questions',facultyPrefix='professor:';
- const isProfessor=id=>id.startsWith(facultyPrefix);
+ const facultyTitle='Doctor’s Collected Questions';
+ const isProfessor=id=>id.startsWith(facultySourcePrefix);
  const facultyIcon='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M8 5V3h8v2m-4 4v7m-3.5-3.5h7"/></svg>';
  const metadata=name=>name===facultyTitle?{hue:42,icon:facultyIcon}:meta(name);
  let bookletScope=null;
@@ -73,7 +73,7 @@
    for(const item of bookletItems())counts.set(item.id,matching(bookletQuestions(item),settings,keep).length);
   }else{
    for(const q of mixEligible('sets').filter(extraTypeMatches)){
-    const ids=etScope==='REN'&&q.facultyGroup?[facultyPrefix+mixProfessorGroup(q.facultyGroup)]:mixLectureIds('sets',q);
+    const ids=etScope==='REN'&&q.facultyGroup?mixFacultyLectureIds(q):mixLectureIds('sets',q);
     for(const id of ids)counts.set(id,(counts.get(id)||0)+1);
    }
   }
@@ -84,8 +84,8 @@
   const map=new Map();
   for(const row of rowsFor(mode)){const s=subjectName(row.item);if(!map.has(s))map.set(s,[]);map.get(s).push(row)}
   const groups=[...map].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,rows])=>({name,rows,questions:rows.reduce((n,r)=>n+r.count,0)}));
-  const faculty=mode==='sets'?professorRows():[];
-  if(faculty.length)groups.push({name:facultyTitle,rows:faculty,questions:faculty.reduce((n,row)=>n+row.count,0)});
+  const professors=mode==='sets'?professorRows():[];
+  if(professors.length)groups.unshift({name:facultyTitle,professors,rows:professors.flatMap(p=>p.rows),questions:professors.reduce((n,p)=>n+p.questions.length,0)});
   return groups;
  }
  const lectureIds=(mode,all=groups(mode))=>all.filter(g=>picks[mode].subjects.has(g.name)).flatMap(g=>g.rows.map(r=>r.item.id));
@@ -97,8 +97,7 @@
   const ids=new Set(lectureIds(mode,all));
   for(const id of [...p.lectures])if(!ids.has(id))p.lectures.delete(id);
   if(lessonMix[mode]){lessonMix[mode].enabled=true;lessonMix[mode].ids=[...p.lectures].filter(id=>!isProfessor(id))}
-  if(mode==='sets')lessonMix.sets.professors=etScope==='REN'?
-   new Set([...p.lectures].filter(isProfessor).map(id=>id.slice(facultyPrefix.length))):null;
+  if(mode==='sets')lessonMix.sets.faculty=etScope==='REN'?new Set([...p.lectures].filter(isProfessor)):null;
  }
  const tick='<span class="tp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
  function row({kind,id,hue,icon,code,title,sub,count,countLabel,on}){
@@ -245,21 +244,21 @@
   }
   const all=groups(mode);
   if(all.length&&!notice&&!p.initialized){
-   p.subjects=new Set(all.map(g=>g.name));
+   p.subjects=new Set(all[0].name===facultyTitle?[facultyTitle]:all.map(g=>g.name));
    p.initialized=true;
   }
   sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
   const subjects=p.step==='subjects',counts=subjects?null:countByLecture(mode);
   const hasProfessors=chosen.some(g=>g.name===facultyTitle);
   const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
-  const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':hasProfessors?'Choose lectures and professors':'Choose lectures')+'</h2><p>'
+  const band='<div class="ln-band"><div class="ln-band-text"><h2>'+(subjects?'Choose subjects':hasProfessors?'Choose lectures and banks':'Choose lectures')+'</h2><p>'
    +(subjects?'Tick the categories you want questions from.':hasProfessors?'Choose the sources to mix into one set.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
   let body,foot,bulk,back='';
   if(subjects){
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
    bulk=all.length?'<button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button>':'';
    body=(all.length?'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=metadata(g.name),noun=g.name===facultyTitle?'professor':'lecture';return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
-    sub:plural(g.questions,'question','questions'),count:g.rows.length,countLabel:g.rows.length===1?noun:noun+'s',on:p.subjects.has(g.name)})}).join('')+'</div>'
+    sub:plural(g.questions,'question','questions'),count:(g.professors||g.rows).length,countLabel:(g.professors||g.rows).length===1?noun:noun+'s',on:p.subjects.has(g.name)})}).join('')+'</div>'
     :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
    foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
@@ -268,8 +267,8 @@
    back='<button type="button" data-tp-back>← Subjects</button>';
    body=(mode==='booklet'?bookletFilters():extraTypeFilters())
     +chosen.map(g=>{const m=metadata(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
-    +g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:isProfessor(x.id)?x.title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)})).join('')+'</div></div>'}).join('');
-   const status='<span class="tp-status">'+plural(p.lectures.size,'lecture','lectures')+' selected</span>';
+    +(g.professors?g.professors.map(prof=>professorMarkup(prof,p,m,counts)):g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)}))).join('')+'</div></div>'}).join('');
+   const status='<span class="tp-status">'+(hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
@@ -285,14 +284,47 @@
  function professorRows(){
   const sources=extraSourcePools.get('REN')?.sources;
   if(etScope!=='REN'||!sources)return [];
-  const counts=new Map();
+  const titles={...sources.RENAL_FACULTY_GROUPS,'other-doctors':'Other Doctors'};
+  const professors=new Map(),items=new Map(DATA.items.map(item=>[item.id,item]));
+  const codeFor=id=>id.replace(/^REN-/,'');
+  const ordered=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
   for(const q of mixEligible('sets')){
    if(!q.facultyGroup)continue;
-   const group=mixProfessorGroup(q.facultyGroup);
-   counts.set(group,(counts.get(group)||0)+1);
+   const [id,bankId]=mixFacultyBank(q);
+   if(!professors.has(id))professors.set(id,{id,title:titles[id]||id,questions:[],banks:new Map()});
+   const professor=professors.get(id);
+   professor.questions.push(q);
+   if(!professor.banks.has(bankId))professor.banks.set(bankId,{id:id+'/'+bankId,title:q.facultyBankTitle||titles[q.facultyGroup]||bankId,questions:[],lectures:new Map()});
+   const bank=professor.banks.get(bankId);
+   bank.questions.push(q);
+   mixFacultyLectureIds(q).forEach((key,index)=>{
+    const id=q.lectureIds[index],item=items.get(id);
+    bank.lectures.set(id,{item:{id:key,code:codeFor(id),title:item?title(item):codeFor(id)}});
+   });
   }
-  return Object.entries({...sources.RENAL_FACULTY_GROUPS,'other-doctors':'Other Doctors'}).flatMap(([id,title])=>
-   counts.has(id)?[{item:{id:facultyPrefix+id,title},count:counts.get(id)}]:[]);
+  return Object.keys(titles).flatMap(id=>{
+   const professor=professors.get(id);if(!professor)return [];
+   const banks=[...professor.banks.values()].map(bank=>{
+    const ids=[...bank.lectures.keys()].sort(ordered);
+    const label=bank.title==='QR quiz'?'QR quiz · '+ids.map(codeFor).join(', '):bank.title;
+    return {...bank,title:label,first:codeFor(ids[0]),rows:ids.map(id=>bank.lectures.get(id))};
+   }).sort((a,b)=>ordered(a.first,b.first)||ordered(a.title,b.title));
+   return [{...professor,banks,rows:banks.flatMap(b=>b.rows)}];
+  });
+ }
+ function professorMarkup(prof,p,meta,counts){
+  const {id,title,banks,rows,questions}=prof;
+  const parent=(kind,id,title,rows,questions)=>{
+   const selected=rows.filter(r=>p.lectures.has(r.item.id)).length;
+   const count=questions.filter(extraTypeMatches).length;
+   const sub=plural(count,'question','questions')+(selected>0&&selected<rows.length?' · '+selected+' of '+rows.length+' selected':'');
+   return row({kind,id,title,sub,hue:meta.hue,icon:meta.icon,on:selected===rows.length});
+  };
+  return '<div class="tp-professor">'+parent('professor',id,title,rows,questions)
+   +'<details data-tp-faculty="'+esc(id)+'"'+(p.facultyOpen.has(id)?' open':'')+'><summary>Choose lectures and banks</summary><div class="tp-professor-sources">'
+   +banks.map(bank=>'<div class="tp-professor-bank">'+parent('faculty-bank',bank.id,bank.title,bank.rows,bank.questions)
+    +bank.rows.map(({item:x})=>row({kind:'lecture',id:x.id,code:x.code,title:x.title,sub:plural(counts.get(x.id)||0,'question','questions'),hue:meta.hue,on:p.lectures.has(x.id)})).join('')+'</div>').join('')
+   +'</div></details></div>';
  }
  function launchExtra(questions,name,lectures){
   parkedPracticeSets.delete('sets');
@@ -312,13 +344,18 @@
  };
  const panelBeforePicker=etConceptPanel;
  etConceptPanel=function(){
-  if(etSet?.picked&&!etSet.bookletRun)return runPanel();
+  if(etSet?.picked&&!etSet.bookletRun)return etSet.questions.every(q=>globalThis.wrongFacultyAccess?.(q)!==false)?runPanel():picker('sets');
   return etSet?panelBeforePicker():picker('sets');
  };
  // Opening a tool fresh from the hub starts at step 1 again.
  const resetBeforePicker=resetPracticeSetView;
  resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets'){picks.sets=fresh();Object.assign(practiceFilters,{difficulty:'',objective:'',unseen:false,figure:false})}if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
+ document.addEventListener('toggle',e=>{
+  const id=e.target.dataset?.tpFaculty;
+  if(!id||!e.target.isConnected||modeHere()!=='sets')return;
+  if(e.target.open)picks.sets.facultyOpen.add(id);else picks.sets.facultyOpen.delete(id);
+ },true);
  document.addEventListener('input',e=>{
   const id=e.target.dataset?.bookletWritten;
   if(id&&etSet?.bookletWritten&&e.target.closest('#content .concept-batch')){
@@ -342,7 +379,19 @@
    }
    render();document.querySelector('#content [data-tp-bk="'+key+'"]')?.focus?.({preventScroll:true});return;
   }
-  const d=e.target.dataset,mode=modeHere();if(!mode||(d.tpSubject===undefined&&d.tpLecture===undefined))return;
+  const d=e.target.dataset,mode=modeHere();if(!mode)return;
+  if(mode==='sets'&&(d.tpProfessor||d.tpFacultyBank)){
+   const professors=professorRows();
+   const source=d.tpProfessor?professors.find(p=>p.id===d.tpProfessor):professors.flatMap(p=>p.banks).find(b=>b.id===d.tpFacultyBank);
+   for(const {item} of source?.rows||[]){
+    if(e.target.checked)picks.sets.lectures.add(item.id);else picks.sets.lectures.delete(item.id);
+   }
+   render();
+   const attr=d.tpProfessor?'data-tp-professor':'data-tp-faculty-bank';
+   if(source)document.querySelector('#content ['+attr+'="'+source.id+'"]')?.focus?.({preventScroll:true});
+   return;
+  }
+  if(d.tpSubject===undefined&&d.tpLecture===undefined)return;
   const set=d.tpSubject!==undefined?picks[mode].subjects:picks[mode].lectures,id=d.tpSubject??d.tpLecture;
   if(e.target.checked)set.add(id);else set.delete(id);
   render();

@@ -39,25 +39,26 @@ test('subjects, then their lectures, then a set from only the ticked lectures',(
  assert.equal(ctx.etConceptPanel(),'set');assert.match(ctx.etSet.title,/1 lecture/);
 });
 
-test('the Renal professor category defaults on and mixes selected professors with lectures',()=>{
+test('the Renal professor category comes first and is the only default, with optional lecture mixes',()=>{
  const olena={...q('olena',['REN-A1']),facultyGroup:'olena-vlad'};
  const aniko={...q('aniko',['REN-A1']),facultyGroup:'aniko'};
  const {ctx,click,tick}=harness([...bank,olena,aniko]);
  const subjects=ctx.etConceptPanel();
  assert.match(subjects,/data-tp-subject="Doctor’s Collected Questions" checked/);
- assert.ok(subjects.indexOf('Doctor’s Collected Questions')>subjects.indexOf('data-tp-subject="Physiology"'));
+ assert.ok(subjects.indexOf('Doctor’s Collected Questions')<subjects.indexOf('data-tp-subject="Anatomy"'));
+ assert.doesNotMatch(subjects,/data-tp-subject="(?:Anatomy|Physiology)" checked/);
  assert.doesNotMatch(subjects,/data-tp-lecture="professor:/);
- tick('tpSubject','Physiology',false);
+ tick('tpSubject','Anatomy',true);
  click({tpNext:''});
  const lectures=ctx.etConceptPanel();
- assert.match(lectures,/Choose lectures and professors/);
- assert.match(lectures,/data-tp-lecture="professor:olena-vlad" checked/);
- assert.match(lectures,/data-tp-lecture="professor:other-doctors" checked/);
+ assert.match(lectures,/Choose lectures and banks/);
+ assert.match(lectures,/data-tp-professor="olena-vlad" checked/);
+ assert.match(lectures,/data-tp-professor="other-doctors" checked/);
  assert.match(lectures,/Start 4 questions/);
  click({tpAll:'clear'});
  assert.match(ctx.etConceptPanel(),/data-tp-start disabled/);
  click({tpAll:'all'});
- tick('tpLecture','professor:other-doctors',false);
+ tick('tpProfessor','other-doctors',false);
  tick('tpLecture','REN-A2',false);
  click({tpStart:''});
  assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['a1','olena']);
@@ -77,10 +78,27 @@ test('professor-only sets work and unselecting the category keeps faculty out of
  const second=harness([...bank,olena]);
  second.ctx.etConceptPanel();
  second.tick('tpSubject','Doctor’s Collected Questions',false);
+ second.tick('tpSubject','Anatomy');
+ second.tick('tpSubject','Physiology');
  second.click({tpNext:''});
- assert.doesNotMatch(second.ctx.etConceptPanel(),/data-tp-lecture="professor:olena-vlad"/);
+ assert.doesNotMatch(second.ctx.etConceptPanel(),/data-tp-professor="olena-vlad"/);
  second.click({tpStart:''});
  assert.deepEqual(Array.from(second.ctx.etSet.questions,row=>row.id).sort(),['a1','a2','p1']);
+});
+
+test('faculty banks and individual lectures can be narrowed independently without duplicating paired questions',()=>{
+ const faculty=(id,bank,ids)=>({...q(id,ids),facultyGroup:'olena-vlad',facultyBankId:bank,facultyBankTitle:bank==='quiz'?'QR quiz':'Lecture questions'});
+ const {ctx,tick,click}=harness([...bank,faculty('paired','quiz',['REN-A1','REN-A2']),
+  faculty('kidney','quiz',['REN-A2']),faculty('slides','slides',['REN-A1'])]);
+ ctx.etConceptPanel();
+ click({tpNext:''});
+ assert.match(ctx.etConceptPanel(),/Start 3 questions/);
+ assert.match(ctx.etConceptPanel(),/QR quiz · A1, A2/);
+ tick('tpFacultyBank','olena-vlad/slides',false);
+ tick('tpLecture','professor:olena-vlad/quiz/REN-A2',false);
+ assert.match(ctx.etConceptPanel(),/Start 1 question/);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id),['paired']);
 });
 
 test('Extra Questions moves TBL items into subject picks while retaining the attempt lecture ID',()=>{
@@ -246,12 +264,12 @@ test('Other Doctors combines Anikó, Paul and Atif and includes written work onl
  assert.match(ctx.etConceptPanel(),/data-tp-subject="Doctor’s Collected Questions" checked/);
  click({tpNext:''});
  let html=ctx.etConceptPanel();
- assert.match(html,/data-tp-lecture="professor:other-doctors" checked[^>]*>.*?Other Doctors.*?0 questions/);
- assert.doesNotMatch(html,/data-tp-lecture="professor:(aniko|paul|atif)"/);
+ assert.match(html,/data-tp-professor="other-doctors" checked[^>]*>.*?Other Doctors.*?0 questions/);
+ assert.doesNotMatch(html,/data-tp-professor="(aniko|paul|atif)"/);
  assert.match(html,/data-tp-start disabled/);
  tick('tpExtraType','bookletIncludeSAQ',true);
  html=ctx.etConceptPanel();
- assert.match(html,/data-tp-lecture="professor:other-doctors" checked[^>]*>.*?Other Doctors.*?3 questions/);
+ assert.match(html,/data-tp-professor="other-doctors" checked[^>]*>.*?Other Doctors.*?3 questions/);
  click({tpStart:''});
  assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['aniko','atif','paul']);
 });

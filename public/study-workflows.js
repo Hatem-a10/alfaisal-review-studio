@@ -1,6 +1,6 @@
 'use strict';
 /* Keep remediation, drafts and exam review independent of earned lesson mastery. */
-let reviewFilter='all',wrongFilter='all',wrongCourse='all',repairRun=null,visualDraft=null,visualChecked=false,visualOpen=false;
+let reviewFilter='all',wrongFilter='all',wrongCourse='all',wrongSource='all',repairRun=null,visualDraft=null,visualChecked=false,visualOpen=false;
 function storeOptions(){return StudyVault.read('options',{})}
 function saveOptions(v){StudyVault.set('options',v)}
 function restorePracticeDraft(set){
@@ -61,7 +61,9 @@ const canPracticeWrong=({question})=>!question.keyUncertain&&!question.reviewInS
 const wrongSetLimit=()=>wrongSetSize==='all'?Infinity:Number(wrongSetSize);
 const wrongSetLabel=count=>count?'Start mixed set · '+count:'Start mixed set';
 function filteredWrong(){
- return wrongEntriesInView().filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))&&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null)));
+ return wrongEntriesInView().filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))
+  &&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null))
+  &&(wrongSource==='all'||wrongFacultyQuestion(x.question)));
 }
 function wrongPageRows(entries){
  const last=Math.max(0,Math.ceil(entries.length/wrongPageSize)-1);
@@ -70,7 +72,7 @@ function wrongPageRows(entries){
 }
 const bankBeforeFilters=wrongBankPanel;
 wrongBankPanel=function(){
- if(StudyVault.isWrongPractice(etSet)&&etSet.questions.every(q=>globalThis.reviewStudyItemVisible?.(q)!==false))return bankBeforeFilters();
+ if(StudyVault.isWrongPractice(etSet)&&etSet.questions.every(q=>wrongFacultyAccess(q)&&globalThis.reviewStudyItemVisible?.(q)!==false))return bankBeforeFilters();
  const courses=['all',...etCourses().map(([course])=>course)];
  if(!courses.includes(wrongCourse))wrongCourse='all';
  const available=wrongEntriesInView();
@@ -83,10 +85,12 @@ wrongBankPanel=function(){
  <div class="workflow-actions">
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Source<select id="wrongSource"><option value="all">All sources</option><option value="faculty" ${wrongSource==='faculty'?'selected':''}>Doctor’s Collected Questions</option></select></label>
  <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
  ${resume||`<button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>`}
  <button id="exportWrongBank">Export bank</button></div>
  ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
+ ${wrongFacultyQuestion(x.question)?`<span class="pill">Doctor’s Collected Questions${x.question.facultyBankTitle?' · '+esc(x.question.facultyBankTitle):''}</span>`:''}
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>
  <p>${esc(x.question.selfCheck?x.question.explanation:x.question.options[x.question.answer])}</p>
  ${x.question.selfCheck?'':'<p>'+esc(x.question.explanation)+'</p>'}
@@ -146,6 +150,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const {id,value}=e.target;
+ if(id==='wrongSource'){
+  wrongSource=value==='faculty'?'faculty':'all';wrongPage=0;render();document.getElementById('wrongSource')?.focus?.();return;
+ }
  if(id!=='wrongSetSize'||!wrongSetSizes.includes(value))return;
  wrongSetSize=value;
  const button=document.getElementById('practiceFilteredWrong');

@@ -20,7 +20,7 @@ function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=fa
  const revoked=new Set((wrongBank.undone||[]).filter(([,event])=>event===id).map(([questionId])=>questionId));
  let changed=false;
  questions.forEach((q,i)=>{
-  if(!q||revoked.has(q.id))return;
+  if(!q||revoked.has(q.id)||!wrongFacultyAccess(q))return;
   const choice=answers[i];
   if(!Number.isInteger(choice)||choice<0||choice>=q.options?.length)return;
   const question=bankQuestion(q);
@@ -43,9 +43,17 @@ function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=fa
  if(changed||exam)writeWrongBank({...wrongBank,entries:[...entries.values()],exams:exam?[...wrongBank.exams,id]:wrongBank.exams});
 }
 function bankQuestion(q){
- const {id,lectureIds,question,options,answer,acceptedAnswers,explanation,kind,reasons,caseText,figures,image,imageAlt,bookletDisplayStem,references,sourceUrl,sourceTitle,keyUncertain,selfCheck,reviewInSource}=q;
+ const {id,lectureIds,question,options,answer,acceptedAnswers,explanation,kind,reasons,caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource}=q;
  return {id,lectureIds,question,options,answer,acceptedAnswers,explanation:explanation||'',kind,reasons:options?.map((_,i)=>reasons?.[i]||''),
-  caseText,figures,image,imageAlt,bookletDisplayStem,references,sourceUrl,sourceTitle,keyUncertain,selfCheck,reviewInSource,preserveOptionOrder:selfCheck||q.preserveOptionOrder};
+  caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource,preserveOptionOrder:selfCheck||q.preserveOptionOrder};
+}
+function wrongFacultyQuestion(q){
+ return !!q.facultyGroup||[q.id,q.source].some(value=>/^ren-(?:faculty-|19-anzhelika-|ajr-review)/.test(value||''))
+  ||/[· ](?:Dr\. (?:Anzhelika|Olena|Vlad|Anik[oó]|Paul Ganguly|Atif)|Anzhelika.s Practice Questions|AJR(?:.s)? [Rr]eview)/.test(q.kind||'');
+}
+function wrongFacultyAccess(q){
+ const adapted=q?.facultyBankId==='ren-ajr-review-adapted'||q?.id?.startsWith('ren-ajr-review-adapted-');
+ return !adapted||typeof mayStudyAdaptedAjr==='function'&&mayStudyAdaptedAjr();
 }
 function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
@@ -81,7 +89,7 @@ window.reviewRecordRecallResult=(q,correct)=>{
  recordWrongResults([checked],[correct?0:1]);
 };
 function wrongExport(entries,label){return {app:'alfaisal-review-studio-wrong-answers',version:1,exportedAt:new Date().toISOString(),title:label,questions:entries.map(x=>({...x.question,lectureId:x.question.lectureIds[0],previousChoice:x.choice,previousChoiceText:x.choice===null?'Unanswered':x.question.options[x.choice],missedAt:x.missedAt,misses:x.misses||1,mistakes:x.mistakes||[]}))}}
-function wrongEntriesInView(){return wrongBank.entries.filter(entry=>!wrongMastered(entry)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
+function wrongEntriesInView(){return wrongBank.entries.filter(entry=>!wrongMastered(entry)&&wrongFacultyAccess(entry.question)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
 function wrongReviewState(entry,now=Date.now()){
  const missed=Date.parse(entry?.missedAt),review=entry?.review;
  if(review&&Number.isFinite(Date.parse(review.at))&&Date.parse(review.at)>=missed&&Number.isInteger(review.level)&&review.level>=0&&Number.isFinite(Date.parse(review.dueAt)))return {level:Math.min(review.level,3),dueAt:review.dueAt,due:review.level<3&&Date.parse(review.dueAt)<=now};

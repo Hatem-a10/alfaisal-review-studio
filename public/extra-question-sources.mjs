@@ -56,9 +56,9 @@ export function withoutBookletOverlap(extra,booklet){
  return duplicateGroups(indexed).flatMap(group=>group.some(q=>originals.has(q.original))?[]:[group[0].original]);
 }
 
-function facultyQuestion(q,group){
+function facultyQuestion(q,group,bank){
  const question={...sourcePracticeQuestion(q,q.lectureIds[0],'Lecture · '+RENAL_FACULTY_GROUPS[group]),
-  lectureIds:q.lectureIds,facultyGroup:group};
+  lectureIds:q.lectureIds,...bank};
  if(q.type!=='saq')return question;
  const explanation=question.explanation||q.reviewedAnswer;
  if(!explanation?.trim())return null;
@@ -69,18 +69,31 @@ function facultyQuestion(q,group){
 // Reuse the existing source IDs, figures and keys when grouping questions.
 export function renalExtraQuestions(exams){
  const label={anzhelika:'Anzhelika’s Practice Questions',ajr:'AJR review',tbl19:'Batch 19 TBL'};
+ const sourceTitles=new Map((exams.sources||[]).map(s=>[s.id,s.title]));
+ const ajrOriginal='ren-ajr-review-original',ajrAdapted='ren-ajr-review-adapted';
+ const adaptedIds=new Set(exams.sets.find(set=>set.id===ajrAdapted)?.ids||[]);
+ const facultyBank=(q,group)=>{
+  const form=/^(ren-faculty-forms-[\w-]+)-\d+$/.exec(q.id)?.[1];
+  const instructor=group==='anzhelika'&&q.source?.startsWith('ren-19-anzhelika-');
+  const facultyBankId=group==='ajr'?(adaptedIds.has(q.id)?ajrAdapted:ajrOriginal)
+   :instructor?q.source:form||'ren-faculty-'+group;
+  const facultyBankTitle=group==='ajr'?(facultyBankId===ajrAdapted?'Adapted MCQs':'Original review')
+   :instructor?(sourceTitles.get(q.source)?.split(' · ').slice(1).join(' · ')||'Practice bank')
+   :form?'QR quiz':group==='anzhelika'?'Lecture questions':RENAL_FACULTY_GROUPS[group]+' · Lecture questions';
+  return {facultyGroup:group,facultyBankId,facultyBankTitle};
+ };
  const existing=renMockExtras(exams,Object.fromEntries(Object.keys(REN_MOCK_SETS).map(key=>[key,true])))
   .map(q=>{
    const group=q.verifiedMockSource,review=exams.extraQuestionReviews?.[q.id];
-   return {...q,...review,...(review?.question?{originalStem:q.originalStem||q.question}:{}),kind:'Past · '+label[group],...(group==='tbl19'?{}:{facultyGroup:group})};
+   return {...q,...review,...(review?.question?{originalStem:q.originalStem||q.question}:{}),kind:'Past · '+label[group],...(group==='tbl19'?{}:facultyBank(q,group))};
   });
  const byId=new Map(exams.questions.map(q=>[q.id,q]));
  const faculty=exams.sets.flatMap(set=>{
-  const group=set.id==='ren-ajr-review-original'?'ajr':set.facultyGroup;
+  const group=set.id===ajrOriginal?'ajr':set.facultyGroup;
   if(!Object.hasOwn(RENAL_FACULTY_GROUPS,group))return [];
   return set.ids.map(id=>byId.get(id))
    .filter(q=>q?.lectureIds?.length&&(group!=='ajr'||q.type==='saq'))
-   .map(q=>facultyQuestion(q,group)).filter(Boolean);
+   .map(q=>facultyQuestion(q,group,facultyBank(q,group))).filter(Boolean);
  });
  return existing.concat(faculty);
 }
