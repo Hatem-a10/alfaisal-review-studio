@@ -28,7 +28,7 @@ test('Resume can wait for a cloud request already in progress',async()=>{
  const c=client({fetch:()=>new Promise(resolve=>{respond=resolve})});
  c.ctx.control.setMeta({revision:7,dirty:false});
  const sync=c.ctx.syncCloud();
- const resume=c.ctx.syncCloud(true,{waitForInFlight:true}).then(()=>{finished=true});
+ const resume=c.ctx.syncBeforePracticeResume().then(()=>{finished=true});
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(finished,false);
  respond({ok:true,json:async()=>({revision:7,unchanged:true})});
