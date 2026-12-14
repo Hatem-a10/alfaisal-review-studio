@@ -39,13 +39,32 @@ const renalBookletSections = [
  [/medical images in renal anatomy/i, ['A16'], ['A15']],
 ];
 
+// The booklet prints P1 and P2 together. P1 covers kidney function, the
+// filtration barrier and vascular control. The remaining questions in this
+// section fit P2's mass-balance, solute handling and clearance topics.
+const renalP1P2Section=/^P1\s*&\s*P2:\s*Mass Balances & Kidney structure\b/i;
+const renalBookletP1Ids=new Set([
+ 'ren-booklet-p13-q36',
+ 'ren-booklet-p15-q42',
+ 'ren-booklet-p20-q57',
+ 'ren-booklet-p21-q56',
+ 'ren-booklet-b19-p7-q15',
+ 'ren-booklet-b19-p9-q24',
+]);
+
 export function bookletMatchesLecture(question, lectureId) {
  // An admin mega lecture's booklet set is every question of its source lectures.
  if(Object.hasOwn(renalMegaParts,lectureId))return renalMegaParts[lectureId].some(id=>bookletMatchesLecture(question,id));
- if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
  const [course,code]=lectureId.split('-');
- if(course!=='MOL'&&course!=='REN')return false;
  const primaryTitle=String(question.group||'').trim();
+ if(course==='REN'&&(code==='P1'||code==='P2')&&renalP1P2Section.test(primaryTitle)){
+  const explicitP1=question.lectureId==='REN-P1'||question.lectureIds?.includes('REN-P1')===true;
+  const explicitP2=question.lectureId==='REN-P2'||question.lectureIds?.includes('REN-P2')===true;
+  const belongsToP1=explicitP1===explicitP2?renalBookletP1Ids.has(question.id):explicitP1;
+  return code===(belongsToP1?'P1':'P2');
+ }
+ if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
+ if(course!=='MOL'&&course!=='REN')return false;
  const primarySection=course==='REN'?renalBookletSections.find(([pattern])=>pattern.test(primaryTitle)):null;
  if(primarySection?.[1].includes(code))return true;
  const locations=(question.sourceLocations||[]).map(location=>String(location.section||'').trim());

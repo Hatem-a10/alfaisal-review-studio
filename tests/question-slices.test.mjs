@@ -55,6 +55,19 @@ test('whole-file checks pass before slicing; slice is re-checked in the browser'
  assert.throws(()=>validateBookletSlice({...slice,version:2},meta),/incomplete/);
 });
 
+test('the combined Renal P1 and P2 section yields disjoint lecture sets',()=>{
+ const group='P1 & P2: Mass Balances & Kidney structure (Clearance of Substances)';
+ const p1={id:'ren-booklet-b19-p9-q24',type:'mcq',group};
+ const p2={id:'ren-booklet-p5-q8',type:'mcq',group,sourceLocations:[{section:'P1-P2'}]};
+ const shared={id:'ren-booklet-p13-q36',type:'mcq',group,sourceLocations:[{section:'P1-P2'},{section:'P3'}]};
+ const explicit={id:'renal-explicit-p1',type:'mcq',group,lectureIds:['REN-P1']};
+ const questions=[p1,p2,shared,explicit],pack={questions};
+ for(const [lecture,expected] of [['REN-P1',[p1,shared,explicit]],['REN-P2',[p2]],['REN-P3',[shared]]]){
+  assert.deepEqual(questions.filter(q=>bookletMatchesLecture(q,lecture)),expected);
+  assert.deepEqual(bookletSlice(pack,lecture),expected);
+ }
+});
+
 test('bad requests and missing files send nothing',async()=>{
  const {svc}=service({});
  assert.equal((await svc.slice({kind:'booklet',course:'REN',lecture:'../x'})).status,400);
