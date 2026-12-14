@@ -37,6 +37,7 @@ test('faculty groups preserve the MCQ and self-check pathways and restrict AJR a
  ]};
  const [first,second]=renalExtraQuestions(exams);
  assert.equal(first.facultyGroup,'olena-vlad');
+ assert.equal(first.facultyBankId,'ren-faculty-olena-vlad');
  assert.equal(first.answer,mcq.answer);
  assert.equal(second.facultyGroup,'aniko');
  assert.equal(second.explanation,'Urothelium');
@@ -44,7 +45,7 @@ test('faculty groups preserve the MCQ and self-check pathways and restrict AJR a
  assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);
  try{
   globalThis.reviewAdminRole='admin';
-  assert.equal(renalExtraQuestions(exams).find(row=>row.id==='adapted').facultyGroup,'ajr');
+  assert.equal(renalExtraQuestions(exams).find(row=>row.id==='adapted').facultyBankId,'ren-ajr-review-adapted');
   globalThis.reviewStudentView=true;
   assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);
  }finally{
@@ -65,6 +66,21 @@ test('reviewed Extra Questions choices and rationales leave the original questio
  assert.equal(row.answer,instructor.answer);
  assert.equal(instructor.question,'Original wording');
  assert.deepEqual(instructor.options,['One','Two']);
+});
+
+test('faculty sources preserve individual Moodle activities and group items from the same QR quiz',()=>{
+ const source='ren-19-anzhelika-635612';
+ const instructor=q(source+'-aaaa','Instructor question',{source});
+ const a=q('ren-faculty-forms-quizA-123','First quiz question');
+ const b=q('ren-faculty-forms-quizA-456','Second quiz question');
+ const c=q('ren-faculty-forms-quizB-789','Different quiz');
+ const extras=renalExtraQuestions({questions:[instructor,a,b,c],sources:[{id:source,title:'Anzhelika’s Practice Questions · P1'}],sets:[
+  {id:'ren-19-anzhelika-practice',ids:[instructor.id]},
+  {id:'olena-set',facultyGroup:'olena-vlad',ids:[a.id,b.id,c.id]}
+ ]});
+ assert.deepEqual(extras.map(x=>x.facultyBankId),[source,'ren-faculty-forms-quizA','ren-faculty-forms-quizA','ren-faculty-forms-quizB']);
+ assert.equal(extras[0].facultyBankTitle,'P1');
+ assert.equal(extras[1].facultyBankTitle,'QR quiz');
 });
 
 test('Extra Questions drops explicit booklet provenance and recognizes historical booklet versions',()=>{

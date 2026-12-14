@@ -17,9 +17,22 @@ function setup(){
  const ctx=vm.createContext({Storage,localStorage:new Storage(),window:{},crypto:{randomUUID},toast:assert.fail,KEY:'alfaisal-review-studio-v1'});
  const bank=read('wrong-bank.js').split('const resultsWithWrongBank=')[0];
  vm.runInContext(read('study-vault.js')+'\n'+read('exam-engine.js')+'\n'+bank+
-  '\nthis.snapshot=StudyVault.snapshot;this.merge=StudyVault.merge;this.active=wrongEntriesInView;this.saveExam=saveMissedExam;',ctx);
+  '\nthis.snapshot=StudyVault.snapshot;this.merge=StudyVault.merge;this.active=wrongEntriesInView;this.saveExam=saveMissedExam;this.isFaculty=wrongFacultyQuestion;',ctx);
  return ctx;
 }
+test('faculty misses preserve bank provenance and written self-checks, while adapted AJR stays gated',()=>{
+ const ctx=setup(),record=ctx.window.reviewRecordWrongResults;
+ const faculty={...q,id:'faculty-mcq',facultyGroup:'olena-vlad',facultyBankId:'quiz-a',facultyBankTitle:'QR quiz'};
+ const written={...q,id:'faculty-written',selfCheck:true,facultyGroup:'aniko',options:['I got it right','I need to review it'],reasons:['',''],acceptedAnswers:[0]};
+ const restricted={...q,id:'ren-ajr-review-adapted-5'};
+ record([faculty,written,restricted],[1,1,1],{id:'attempt',at:at(1)});
+ assert.deepEqual(Array.from(ctx.active(),row=>row.question.id),['faculty-mcq','faculty-written']);
+ assert.equal(ctx.active()[0].question.facultyBankId,'quiz-a');
+ assert.equal(ctx.active()[0].question.facultyBankTitle,'QR quiz');
+ assert.equal(ctx.active()[1].question.selfCheck,true);
+ assert.equal(ctx.isFaculty({id:'ren-19-anzhelika-635612-abc'}),true);
+ assert.equal(ctx.isFaculty({kind:'Past · AJR review'}),true);
+});
 test('wrong answers from distinct sessions are retained at low scores and blanks do not count',()=>{
  const ctx=setup(),grade=ctx.window.reviewRecordWrongResults;
  ctx.saveExam({id:'mock',finishedAt:at(1),questions:[q,{...q,id:'skip'}],answers:{0:1},excludedLowScore:true});
@@ -98,13 +111,14 @@ test('after-each feedback followed by submitting the same set records its mistak
 test('new mixed sets shuffle the entire filtered bank while individual retries open the chosen question',async()=>{
  const source=read('study-workflows.js');
  const entries=Array.from({length:50},(_,i)=>({
-  question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],keyUncertain:i===3,reviewInSource:i===9?'original':null},
+  question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],facultyGroup:i<2?'ajr':null,keyUncertain:i===3,reviewInSource:i===9?'original':null},
   choice:i===5?null:1
  }));
  const startButton={textContent:''};
  const context=vm.createContext({
   document:{addEventListener:(event,handler)=>{context[event]=handler},getElementById:()=>startButton},
-  wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',
+  wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',wrongSource:'all',
+  wrongFacultyQuestion:question=>!!question.facultyGroup,
   wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,parkedPracticeSets:new Map(),crypto:{randomUUID},
   practiceResumePending:false,view:'practice',KEY:'fixture',localStorage:{getItem:()=>null},navigator:{onLine:false},
   refreshSavedWrong:async()=>context.shared,parkPracticeSet:()=>{},adoptSavedWrong:()=>{},
@@ -151,6 +165,10 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  clear();
  await click('',{practiceWrongId:'miss-44'});
  assert.deepEqual(Array.from(context.set().questions,question=>question.id),['miss-44']);
+ context.change({target:{id:'wrongSource',value:'faculty'}});
+ clear();
+ await click('practiceFilteredWrong');
+ assert.deepEqual(Array.from(context.set().questions,question=>question.id).sort(),['miss-0','miss-1']);
 });
 test('large Practice runs are valid without raising the Timed Mock limit',()=>{
  const ctx=setup(),timestamp=at(6);

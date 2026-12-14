@@ -22,6 +22,12 @@ html:root body:not(.xp-exam-active) #content .practice-hub .practice-tile-hidden
 html:root body:not(.xp-exam-active) #content .practice-hub .bk-side-spacer{visibility:hidden}
 /* Practice a topic picker (topic-picker.js, owner 2026-12-09): Learn rows with a tick square in place of the chevron. */
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-row{position:relative;grid-template-columns:auto minmax(0,1fr) auto auto}
+html:root body:not(.xp-exam-active) #content .tp-professor{display:grid;gap:6px}
+html:root body:not(.xp-exam-active) #content .tp-professor>details{padding:0 0 0 clamp(10px,2vw,24px);color:var(--rs-ink-2)}
+html:root body:not(.xp-exam-active) #content .tp-professor summary{padding:8px 0;cursor:pointer;font-weight:650}
+html:root body:not(.xp-exam-active) #content .tp-professor-sources{display:grid;gap:12px;padding:4px 0 8px;border-inline-start:2px solid var(--rs-line);padding-inline-start:12px}
+html:root body:not(.xp-exam-active) #content .tp-professor-bank{display:grid;gap:6px}
+html:root body:not(.xp-exam-active) #content .tp-professor-bank>.tp-row:not(:first-child){margin-inline-start:clamp(8px,1.6vw,18px)}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:not(:has(.ln-count)){grid-template-columns:auto minmax(0,1fr) auto}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:has(.tp-input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}

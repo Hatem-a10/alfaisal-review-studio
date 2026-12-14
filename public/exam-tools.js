@@ -19,14 +19,14 @@ function resetPracticeSetView(tool){
  parkPracticeSet();
  etSet=null;
  if(tool==='sets'){etScope=globalThis.reviewCourseScope||'CVP';etLecture='';etConcept=''}
- if(tool==='wrong'){wrongFilter='all';wrongCourse='all'}
+ if(tool==='wrong'){wrongFilter='all';wrongCourse='all';wrongSource='all'}
 }
 function resumablePracticeSet(tool){
  checkParkedPracticeAccount();
  const staff=window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole);
  if(window.reviewManagedFlags?.hiddenPracticeTiles?.includes(tool)&&!staff)return null;
  const set=etSet&&!etSet.finished&&practiceSetTool(etSet)===tool?etSet:parkedPracticeSets.get(tool);
- if(!set||set.finished||!set.questions.length||window.reviewArchivedStudyItem?.(set)&&!window.reviewArchiveEnabled?.())return null;
+ if(!set||set.finished||!set.questions.length||set.questions.some(q=>globalThis.wrongFacultyAccess?.(q)===false)||window.reviewArchivedStudyItem?.(set)&&!window.reviewArchiveEnabled?.())return null;
  return set;
 }
 function practiceSetCourse(set){
