@@ -45,9 +45,9 @@ const cloudAdoptBefore=adoptCloud;adoptCloud=function(remote){recoverBackup();co
 function minimumCoreQuestions(value){return Math.max(1,Math.min(50,Math.trunc(Number(value)||1)))}
 const minBefore=inlineTopicScore;let minSetting;inlineTopicScore=function(...args){const s=minBefore(...args);if(minSetting===undefined){minSetting=minimumCoreQuestions(storeOptions().minimumQuestions);Promise.resolve().then(()=>{minSetting=undefined})}const minimum=minSetting;return {...s,complete:s.complete&&s.total>=Math.min(s.available,minimum)}};
 function topicForQuestion(q){if(!q||globalThis.reviewStudyItemVisible?.(q)===false)return null;for(const id of Array.isArray(q.lectureIds)?q.lectureIds:[]){const l=LEARNING.lessons.find(l=>l.id===id);if(!l||globalThis.reviewStudyItemVisible?.(l)===false)continue;const i=inlineGroups(l).groups.findIndex(g=>Array.isArray(g)&&g.some(v=>v.id===q.id)),topic=inlineTopicsFor(l)[i];if(i>=0&&topic)return {l,i,topic}}return null}
-function startRepair(qid){const q=etBank().concat(wrongBank.entries.map(x=>x.question)).find(q=>q.id===qid),target=q&&topicForQuestion(q);if(!target){toast('No matching lesson topic. Open the source linked to this question.');return}chooseLesson(target.l.id);if(lessonId!==target.l.id)return;if(etSet?.repair)etSet=null;guideTopicLesson=target.l.id;guideTopic=target.i;cardIndex=target.i;deepMode='guide';learnTab='lesson';repairRun={lessonId:target.l.id,topic:target.i,questionId:qid,title:target.topic.title};StudyVault.set('practice',{set:etSet,repair:repairRun});render();document.querySelector('.learning-main')?.scrollIntoView({behavior:'smooth',block:'start'})}
+function startRepair(qid){const q=etBank().concat(wrongBank.entries.map(x=>x.question)).find(q=>q.id===qid),target=q&&topicForQuestion(q);if(!target){toast('No matching lesson topic. Open the source linked to this question.');return}chooseLesson(target.l.id);if(lessonId!==target.l.id)return;if(etSet?.repair)etSet=null;guideTopicLesson=target.l.id;guideTopic=target.i;cardIndex=target.i;deepMode='guide';learnTab='lesson';repairRun={lessonId:target.l.id,topic:target.i,questionId:qid,title:target.topic.title};savePracticeDraft();render();document.querySelector('.learning-main')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function repairQuestions(l,index){if(!l||globalThis.reviewStudyItemVisible?.(l)===false||!Number.isSafeInteger(index)||index<0)return [];const rows=inlineGroups(l).groups[index];return [...new Map((Array.isArray(rows)?rows:[]).filter(q=>!q.duplicateOf&&ExamEngine.usable(q)&&globalThis.reviewStudyItemVisible?.(q)!==false).map(q=>[q.id,q])).values()]}
-function repairRetest(){if(!repairRun)return;const l=LEARNING.lessons.find(l=>l.id===repairRun.lessonId),qs=repairQuestions(l,repairRun.topic),missed=new Set(wrongEntriesInView().map(x=>x.question.id));const selected=qs.slice().sort((a,b)=>Number(missed.has(b.id))-Number(missed.has(a.id))).slice(0,8);if(!selected.length){toast('No explained questions for this topic.');return}if(lessonId!==l.id)chooseLesson(l.id);if(lessonId!==l.id)return;guideTopic=cardIndex=repairRun.topic;guideTopicLesson=l.id;etSet={questions:selected.map(etShuffleQuestion),answers:{},finished:false,repair:true};etPracticeTab='sets';StudyVault.set('practice',{set:etSet,repair:repairRun});learnTab='lesson';go('learning');document.querySelector('.repair-quiz')?.scrollIntoView({behavior:'smooth',block:'start'})}
+function repairRetest(){if(!repairRun)return;const l=LEARNING.lessons.find(l=>l.id===repairRun.lessonId),qs=repairQuestions(l,repairRun.topic),missed=new Set(wrongEntriesInView().map(x=>x.question.id));const selected=qs.slice().sort((a,b)=>Number(missed.has(b.id))-Number(missed.has(a.id))).slice(0,8);if(!selected.length){toast('No explained questions for this topic.');return}if(lessonId!==l.id)chooseLesson(l.id);if(lessonId!==l.id)return;guideTopic=cardIndex=repairRun.topic;guideTopicLesson=l.id;parkPracticeSet();etSet={questions:selected.map(etShuffleQuestion),answers:{},finished:false,repair:true};etPracticeTab='sets';savePracticeDraft();learnTab='lesson';go('learning');document.querySelector('.repair-quiz')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function weakTopics(){const rows=[],wrongById=new Map();wrongBank.entries.forEach((entry,index)=>{if(entry.review?.level>=3)return;const id=entry.question.id;if(!wrongById.has(id))wrongById.set(id,[]);wrongById.get(id).push({entry,index})});for(const l of LEARNING.lessons.filter(item=>globalThis.reviewStudyItemVisible?.(item)!==false)){const ts=inlineTopicsFor(l),gs=inlineGroups(l).groups;let latest;const getLatest=()=>latest??=inlineLatest(l);ts.forEach((t,i)=>{const group=Array.isArray(gs[i])?gs[i]:[];const score=inlineTopicScore(l,group),ids=new Set(group.map(q=>q.id)),indexed=[];for(const id of ids)for(const match of wrongById.get(id)||[])indexed.push(match);const missed=indexed.sort((a,b)=>a.index-b.index).map(x=>x.entry);const resolved=storeOptions().repairs?.[l.id+':'+i],latestAt=Math.max(0,...group.map(q=>Date.parse(getLatest().get(q.id)?.at)||0),...missed.map(v=>Date.parse(v.missedAt)||0));if((missed.length||score.total&&!score.complete)&&!(resolved?.percent>=85&&Date.parse(resolved.at)>=latestAt))rows.push({l,t,i,score,missed,qid:missed[0]?.question.id||group.find(q=>getLatest().get(q.id)?.ok===false)?.id||group[0]?.id})})}return rows.sort((a,b)=>b.missed.length-a.missed.length||a.score.percent-b.score.percent)}
 function studyHub(){return studioPageHeading('Focus & repair','','<button type="button" data-view="activity">← Statistics</button>')+studyRepairPanel()}
 function studyRepairPanel(){const list=weakTopics(),o=storeOptions();return `<section class="panel"><div class="section-head"><h2>Topics to revisit · ${list.length}</h2><details><summary>Mastery settings</summary><label>Minimum questions per topic<input id="minimumQuestions" type="number" min="1" max="50" value="${minimumCoreQuestions(o.minimumQuestions)}"></label></details></div>${list.slice(0,40).map(v=>`<article class="focus-row"><div><span class="pill">${esc(v.l.id)}</span><h3>${esc(v.t.title)}</h3><small>${v.missed.length} saved missed questions · ${v.score.total?v.score.percent+'% lesson accuracy · '+v.score.total+'/'+v.score.available+' answered':'No lesson answers yet'}</small></div><button data-repair="${esc(v.qid)}">Teach → retest</button></article>`).join('')||'<p class="empty">No recorded weak topics yet. Start a lesson or complete a practice exam.</p>'}</section>`}
@@ -70,19 +70,21 @@ function wrongPageRows(entries){
 }
 const bankBeforeFilters=wrongBankPanel;
 wrongBankPanel=function(){
- if(etSet?.wrongReview&&etSet.questions.every(q=>globalThis.reviewStudyItemVisible?.(q)!==false))return bankBeforeFilters();
+ if(StudyVault.isWrongPractice(etSet)&&etSet.questions.every(q=>globalThis.reviewStudyItemVisible?.(q)!==false))return bankBeforeFilters();
  const courses=['all',...etCourses().map(([course])=>course)];
  if(!courses.includes(wrongCourse))wrongCourse='all';
  const available=wrongEntriesInView();
- if(!available.length)return '<section class="panel wrong-empty"><h2>No missed questions to review</h2><p>Missed answers appear here. Get a question right three times to clear it.</p></section>';
+ const shared=resumablePracticeSet('wrong');
+ const resume=shared?'<button type="button" class="primary" data-resume-practice-set="wrong">Resume shared set · Question '+((shared.qfAt||0)+1)+' of '+shared.questions.length+'</button>':'';
+ if(!available.length)return '<section class="panel wrong-bank-list wrong-empty"><h2>No missed questions to review</h2><p>Missed answers appear here. Get a question right three times to clear it.</p>'+resume+'</section>';
  const entries=filteredWrong(),rows=wrongPageRows(entries);
  const practiceCount=Math.min(wrongSetLimit(),entries.filter(canPracticeWrong).length);
- return `<section class="panel"><h2>Wrong-answer bank</h2><p>${entries.length} to review · Earn three credits to clear a question. A correct answer adds one and a wrong answer removes one.</p>
+ return `<section class="panel wrong-bank-list"><h2>Wrong-answer bank</h2><p>${entries.length} to review · Earn three credits to clear a question. A correct answer adds one and a wrong answer removes one.</p>
  <div class="workflow-actions">
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
- <button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>
+ ${resume||`<button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>`}
  <button id="exportWrongBank">Export bank</button></div>
  ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>
@@ -96,13 +98,43 @@ wrongBankPanel=function(){
  ${entries.length>wrongPageSize?`<nav class="workflow-actions" aria-label="Wrong-answer bank pages"><button data-wrong-page="-1" ${wrongPage===0?'disabled':''}>Previous page</button><span>Page ${wrongPage+1} of ${Math.ceil(entries.length/wrongPageSize)}</span><button data-wrong-page="1" ${(wrongPage+1)*wrongPageSize>=entries.length?'disabled':''}>Next page</button></nav>`:''}
  </section>`;
 };
-function practiceWrong(entries,limit){
+function buildWrongPractice(entries,limit){
  const selected=ExamEngine.shuffle(entries.filter(canPracticeWrong)).slice(0,limit);
- if(!selected.length){toast('No eligible questions match these filters.');return;}
- parkedPracticeSets.delete('wrong');
- etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,wrongRunId:crypto.randomUUID(),title:'Wrong answers'};
- etPracticeTab='wrong';
- savePracticeDraft();render();
+ return selected.length?{questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,wrongShared:true,wrongRunId:crypto.randomUUID(),title:'Wrong answers'}:null;
+}
+async function practiceWrong(entries,limit){
+ if(practiceResumePending)return;
+ practiceResumePending=true;
+ const route=view,tab=etPracticeTab,account=localStorage.getItem(KEY+'-account');
+ const stillHere=()=>view===route&&etPracticeTab===tab&&localStorage.getItem(KEY+'-account')===account;
+ try{
+  let set=await refreshSavedWrong({sync:true});
+  if(!stillHere())return;
+  if(!set){
+   set=buildWrongPractice(entries,limit);
+   if(!set){toast('No eligible questions match these filters.');return;}
+   parkPracticeSet();
+   adoptSavedWrong(null);
+   etSet=set;
+   await savePracticeDraft();
+   if(navigator.onLine!==false){
+    await syncBeforePracticeResume();
+    if(syncMeta.dirty&&!syncConflict)await syncBeforePracticeResume();
+   }
+   set=await refreshSavedWrong();
+  }
+  if(!stillHere())return;
+  if(set){
+   if(etSet&&!StudyVault.isWrongPractice(etSet))parkPracticeSet();
+   adoptSavedWrong(set);
+   parkedPracticeSets.delete('wrong');
+   etSet=set;
+  }else if(StudyVault.isWrongPractice(etSet))etSet=null;
+  render();
+ }catch(error){
+  toast('Could not open the shared Wrong Answers set. Try again.');
+  console.warn('Opening shared practice set',error);
+ }finally{practiceResumePending=false}
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-wrong-page],[data-practice-wrong-id],#practiceFilteredWrong');
@@ -193,6 +225,8 @@ function mergePracticeDraft(base,edited,shared){
  }
  const baseWrong=StudyVault.wrongPracticeOf(base),localWrong=StudyVault.wrongPracticeOf(edited),sharedWrong=StudyVault.wrongPracticeOf(shared);
  const baseWrongId=StudyVault.wrongPracticeId(baseWrong),localWrongId=StudyVault.wrongPracticeId(localWrong),sharedWrongId=StudyVault.wrongPracticeId(sharedWrong);
+ const terminalId=localWrong?.finished&&!baseWrong?.finished?localWrongId:baseWrongId&&!localWrong?baseWrongId:null;
+ const closed=StudyVault.mergeWrongClosures(shared.wrongClosed,terminalId?[[terminalId,new Date().toISOString()]]:[]);
  let wrong=sharedWrong;
  if(baseWrongId!==localWrongId){
   // Only a deliberate new set or a close of the same run changes which set is saved.
@@ -200,17 +234,18 @@ function mergePracticeDraft(base,edited,shared){
  }else if(localWrong&&localWrongId===sharedWrongId&&!sameDraftValue(baseWrong,localWrong)){
   wrong=sameDraftValue(baseWrong,sharedWrong)?localWrong:StudyVault.mergeWrongPracticeRuns(localWrong,sharedWrong);
  }
- const activeId=set=>set?.bookletRun?bookletDraftId(set):set?.wrongReview?StudyVault.wrongPracticeId(set):set??null;
+ wrong=StudyVault.chooseWrongPractice(sharedWrongId!==localWrongId?sharedWrong:wrong,wrong,closed);
+ const activeId=set=>set?.bookletRun?bookletDraftId(set):StudyVault.isWrongPractice(set)?StudyVault.wrongPracticeId(set):set??null;
  const baseActive=activeId(base.set),localActive=activeId(edited.set);
  let set=sameDraftValue(baseActive,localActive)?shared.set:edited.set;
  if(set?.bookletRun)set=booklet;
  else if(booklet)parked.booklet=booklet;
- if(set?.wrongReview)set=wrong;
+ if(StudyVault.isWrongPractice(set))set=wrong;
  else if(wrong)parked.wrong=wrong;
- return {set:set??null,repair:sameDraftValue(base.repair,edited.repair)?shared.repair??null:edited.repair,parked};
+ return {set:set??null,repair:sameDraftValue(base.repair,edited.repair)?shared.repair??null:edited.repair,parked,...(closed.length?{wrongClosed:closed}:{})};
 }
 function readPracticeDraftSnapshot(){
- const active=etSet?.finished&&etSet.excludedLowScore?null:etSet;
+ const active=etSet?.finished&&etSet.excludedLowScore&&!StudyVault.isWrongPractice(etSet)?null:etSet;
  const parked=Object.fromEntries([...parkedPracticeSets].map(([tool,set])=>[tool,practiceDraftSnapshot(set)]));
  return JSON.parse(JSON.stringify({set:practiceDraftSnapshot(active),repair:repairRun,parked}));
 }
@@ -250,30 +285,36 @@ async function refreshSavedWrong({sync=false}={}){
  const stored=restorePracticeDraft(StudyVault.wrongPracticeOf(await StudyVault.sharedPractice()));
  return stored&&!stored.finished?stored:null;
 }
-function adoptSavedWrong(set){
- if(set)parkedPracticeSets.set('wrong',set);
+function adoptSavedWrong(set,{active=false}={}){
+ if(set&&!active)parkedPracticeSets.set('wrong',set);
  else parkedPracticeSets.delete('wrong');
  const baseline={...practiceDraftBaseline};
- if(baseline.set?.wrongReview)baseline.set=null;
+ if(active||StudyVault.isWrongPractice(baseline.set))baseline.set=active&&set?structuredClone(set):null;
  baseline.parked={...baseline.parked};
- if(set)baseline.parked.wrong=JSON.parse(JSON.stringify(set));
+ if(set&&!active)baseline.parked.wrong=structuredClone(set);
  else delete baseline.parked.wrong;
  practiceDraftBaseline=baseline;
  practiceDraftGeneration++;
 }
 let refreshingWrong=false;
 async function refreshWrongResume(){
- const canRefresh=()=>!document.hidden&&(
-  view==='dashboard'||view==='practice'&&!!document.querySelector('#content .practice-hub')
- );
+ const active=()=>view==='practice'&&etPracticeTab==='wrong'&&StudyVault.isWrongPractice(etSet)&&!etSet.finished;
+ const visible=()=>view==='dashboard'||view==='practice'&&(active()||!!document.querySelector('#content :is(.practice-hub,.wrong-bank-list)'));
+ const canRefresh=()=>!document.hidden&&visible()&&!document.querySelector('dialog[open]');
  if(refreshingWrong||practiceResumePending||!canRefresh())return;
  refreshingWrong=true;
  try{
+  const wasActive=active(),before=etSet;
   const earlier=resumablePracticeSet('wrong');
   const saved=await refreshSavedWrong();
-  if(practiceResumePending||!canRefresh()||practiceDraftTimer||sameDraftValue(earlier,saved))return;
-  if(etSet?.wrongReview)etSet=null;
-  adoptSavedWrong(saved);
+  if(practiceResumePending||!canRefresh()||practiceDraftTimer||active()!==wasActive||etSet!==before)return;
+  const displayed=set=>set&&[StudyVault.wrongPracticeId(set),set.qfAt??0,set.answers,set.qfRevealed||{}];
+  if(sameDraftValue(displayed(earlier),displayed(saved)))return;
+  if(wasActive){
+   window.reviewQuestionFlow?.pauseAdvance();
+   etSet=saved;
+  }else if(StudyVault.isWrongPractice(etSet)&&!etSet.finished)etSet=null;
+  adoptSavedWrong(saved,{active:wasActive});
   render();
  }catch(error){console.warn('Refreshing saved wrong-answer set',error)}
  finally{refreshingWrong=false}

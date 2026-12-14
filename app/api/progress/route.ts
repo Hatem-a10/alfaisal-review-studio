@@ -105,7 +105,7 @@ function validCompanion(name:string,value:unknown):boolean{
  if(name==='history')return Array.isArray(value)&&value.length<=100&&value.every(x=>obj(x)&&typeof x.id==='string'&&typeof x.correct==='number'&&typeof x.total==='number'&&Number.isFinite(x.correct)&&Number.isFinite(x.total)&&x.correct>=0&&x.total>=x.correct);
  if(!obj(value))return false;
  if(name==='mock')return run(value)&&Number.isFinite(value.deadline)&&obj(value.flags)&&typeof value.id==='string';
- if(name==='practice')return (!value.set||practiceRun(value.set))
+ if(name==='practice')return events(value.wrongClosed,2)&&(!value.set||practiceRun(value.set))
   &&(value.parked===undefined||obj(value.parked)&&Object.entries(value.parked).every(([tool,set])=>['booklet','sets','wrong'].includes(tool)&&practiceRun(set)));
  if(name==='wrongBank')return Array.isArray(value.entries)&&value.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(obj(x.review)?x.review.credits:undefined,2))&&Array.isArray(value.exams)&&value.exams.every((x:unknown)=>typeof x==='string');
  if(name==='drafts')return Object.values(value).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
