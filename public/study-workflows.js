@@ -246,7 +246,7 @@ async function refreshSavedBooklet(){
 async function refreshSavedWrong({sync=false}={}){
  if(practiceDraftTimer)savePracticeDraft();
  await practiceDraftWrites;
- if(sync&&navigator.onLine!==false)await syncCloud(true);
+ if(sync&&navigator.onLine!==false)await syncCloud(true,{waitForInFlight:true});
  const stored=restorePracticeDraft(StudyVault.wrongPracticeOf(await StudyVault.sharedPractice()));
  return stored&&!stored.finished?stored:null;
 }
