@@ -1,4 +1,4 @@
-// Practice placement for source questions that the lesson sets do not already cover.
+// Choose one practice lecture for a shared or otherwise unassigned source question.
 // A placement is a navigation aid; source headings, question identity and scoring are separate.
 import {bookletMatchesLecture} from './learning-practice-sources.mjs';
 
@@ -8,8 +8,8 @@ const topics={
   A2:/abdominal aort|inferior vena cava|lumbar arter|cisterna chyli|lumbar lymph/,
   A3:/renal hilum|renal sinus|renal fascia|gerota|perirenal|pararenal|renal capsule|renal pyramid|renal caly|renal papilla|renal pelvis|renal relations|kidney relation/,
   A4:/renal arter|renal vein|segmental arter|nutcracker|renal pedicle|gonadal vein/,
-  A5:/renal cortex|renal medulla|cortical labyrinth|medullary ray|renal lobe|kidney histolog|renal lobule/,
-  A6:/podocyt|mesangi|glomerul|bowman|macula densa|juxtaglomerular|brush border|thin limb|vasa recta|convoluted tubule|nephron|collecting duct/,
+  A5:/renal cortex|renal medulla|cortical labyrinth|medullary ray|renal lobe|kidney histolog|renal lobule|papillary duct|brush border|thin limb|distal convoluted|proximal convoluted/,
+  A6:/podocyt|mesangi|glomerular basement membrane|filtration barrier|slit diaphragm|foot process|macula densa|juxtaglomerular|vasa recta|nephron/,
   A7:/uret[eé]r|urinary bladder|detrusor|trigone|vesical/,
   A8:/pronephr|mesonephr|metanephr|ureteric bud|blastema|nephrogenic/,
   A9:/urotheli|umbrella cell|transitional epitheli|lower urinary tract histolog/,
@@ -22,16 +22,16 @@ const topics={
   A16:/radiograph|angiogra|computed tomography|ultrasound|urogram|magnetic resonance|\bct (?:scan|image)|\bmri\b/,
   P1:/kidney function|renal function|erythropoietin|vitamin d|renal excret/,
   P2:/clearance|creatinine|inulin|para.aminohippur|\bpah\b|mass balance|filtration fraction/,
-  P3:/glomerular filtration|filtration pressure|hydrostatic|oncotic|starling|filtration barrier|filtration coefficient/,
-  P4:/renal blood flow|renal plasma flow|autoregulation|tubuloglomerular feedback|myogenic|afferent|efferent|\bgfr\b/,
-  P5:/proximal tubul|transport maximum|glucosuria|glycosuria|splay|sodium.glucose|reabsor|secre[ct]|\bsglt/,
-  P6:/distal convoluted|intercalated|principal cell|loop diuretic|thiazide|\benac\b|\bnkcc|\bncc\b|aldosterone|potassium/,
-  P7:/countercurrent|osmotic gradient|medullary gradient|vasa recta|urea recycling|loop of henle/,
-  P8:/vasopressin|aquaporin|water deprivation|diabetes insipidus|osmolality|urine concentr|urine dilut|\badh\b/,
+  P3:/filtration pressure|hydrostatic|oncotic|starling|filtration barrier|filtration coefficient|bowman|ultrafiltrate|mesangi/,
+  P4:/renal blood flow|renal plasma flow|autoregulation|tubuloglomerular feedback|myogenic|afferent|efferent|filtration fraction|peritubular/,
+  P5:/proximal|transport maximum|glucosuria|glycosuria|splay|sodium.glucose|solvent drag|paracellular|tubular.fluid.to.plasma|tf\s*\/\s*p|\bsglt/,
+  P6:/distal convoluted|distal nephron|collecting duct|intercalated|principal cell|thiazide|\benac\b|\bncc\b|aldosterone|potassium secret|hypokalemia|hyperkalemia|pendrin/,
+  P7:/countercurrent|osmotic gradient|medullary gradient|vasa recta|urea recycling|loop of henle|ascending limb|descending limb|loop diuretic|\bnkcc/,
+  P8:/vasopressin|aquaporin|water deprivation|diabetes insipidus|desmopressin|free water clearance|osmolar clearance|obligatory urine|\badh\b/,
   P9:/volume regulation|extracellular fluid|intracellular fluid|fluid compartment|edema|oedema|natriuresis|angiotensin|hyponatremia|hypernatremia|dehydrat/,
-  P10:/buffer|henderson|titratable acid|ammoniagenesis|ammonium|bicarbonate reabsor|acid excret/,
-  P11:/metabolic acidosis|metabolic alkalosis|anion gap|ketoacidosis|diarrhea|diarrhoea|vomiting/,
-  P12:/respiratory acidosis|respiratory alkalosis|hyperventilat|hypoventilat|\bpco2\b|compensation/,
+  P10:/buffer|henderson|titratable acid|ammoniagenesis|ammonium|bicarbonate reabsor|acid excret|carbonic anhydrase|co[₂2] transport|\bpk[’a]?\b/,
+  P11:/metabolic acidosis|metabolic alkalosis|respiratory acidosis|respiratory alkalosis|ketoacidosis|diarrhea|diarrhoea|vomiting|hyperventilat|hypoventilat/,
+  P12:/anion gap|davenport|isobar|mixed disorder|mixed disturbance|arterial blood gas|\babg\b|pa?co[₂2].*hco[₃3]|hco[₃3].*pa?co[₂2]|expected compensation/,
   P13:/micturition|bladder reflex|voiding|incontinence|detrusor/,
  },
  MOL:{
@@ -95,8 +95,8 @@ const topics={
   P8:/hemodynam|poiseuille|laminar|turbulent|vascular resistance/,
   P9:/distensibility|compliance|pulse pressure/,
   P10:/murmur|regurgitation|valvular|heart sound|stenosis/,
-  P11:/cardiac output|venous return|frank.starling/,
-  P12:/contractility|preload|mean systemic filling/,
+  P11:/cardiac output|venous return|frank.starling|contractility|preload|mean (?:systemic|circulatory) filling|equilibrium|fistula/,
+  P12:/barorecept|chemorecept|carotid|cushing|bainbridge|sympathetic|vagal|postur|stand(?:s|ing)|orthostat|ischemic response|volume receptor/,
   P13:/barorecept|blood pressure|orthostat/,
   P14:/shock|hemorrhage|heart failure/,
   P17:/lung volume|residual volume|vital capacity|tidal volume/,
@@ -131,7 +131,13 @@ export function bookletLessonPlacement(question,course,items){
  const primary=lower(question.question),context=lower(question.caseText);
  const answer=lower(question.options?.[question.answer]||question.printedAnswer);
  const label=(question.figures||[]).map(figure=>figure.alt).join(' ').toLowerCase();
- const candidates=direct.length?direct:items;
+ // Explicit single-lecture assignments and unambiguous primary headings
+ // take precedence over cross-references from other booklet appearances.
+ const confirmed=direct.filter(item=>question.lectureId===item.id||question.lectureIds?.includes(item.id));
+ if(confirmed.length===1)return confirmed[0].id;
+ const primaryHeading=direct.filter(item=>bookletMatchesLecture({...question,sourceLocations:[]},item.id));
+ const candidates=confirmed.length?confirmed:primaryHeading.length?primaryHeading:direct.length?direct:items;
+ if(candidates.length===1)return candidates[0].id;
  const scored=candidates.map(item=>{
   const pattern=topics[course]?.[item.id.slice(course.length+1)];
   const hits=text=>pattern?[...new Set(text.match(new RegExp(pattern.source,'g'))||[])].length:0;

@@ -48,6 +48,27 @@
   const items=bookletItems(),byLesson=new Map(items.map(item=>[item.id,lessonBookletQuestions(item)]));
   const identities=q=>[q.id,q.canonicalId,...Object.keys(q.legacyChoices||{})].filter(Boolean);
   const seen=new Set([...byLesson.values()].flatMap(rows=>rows.flatMap(identities)));
+  // Lesson pages can cross-reference a question. The picker needs one owner
+  // per ID so its lecture counts add up to the set that actually starts.
+  const candidates=new Map();
+  for(const item of items)for(const question of byLesson.get(item.id)){
+   if(!candidates.has(question.id))candidates.set(question.id,[]);
+   candidates.get(question.id).push(item);
+  }
+  const sources=new Map();
+  for(const question of all)for(const version of question.bookletVersions||[question]){
+   sources.set(version.id,version);
+   for(const copy of version.bookletCopies||[])sources.set(copy.id,copy);
+  }
+  const owners=new Map();
+  for(const [id,lectures] of candidates){
+   if(lectures.length===1)continue;
+   const row=byLesson.get(lectures[0].id).find(question=>question.id===id);
+   const source=sources.get(id)||row.lessonBookletVersions?.find(version=>version.id===id);
+   owners.set(id,window.reviewBookletLessonPlacement(
+    source||{...row,lectureIds:[]},bookletScope,lectures)||lectures[0].id);
+  }
+  for(const [id,rows] of byLesson)byLesson.set(id,unique(rows.filter(q=>!owners.has(q.id)||owners.get(q.id)===id)));
   for(const question of all){
    if(identities(question).some(id=>seen.has(id)))continue;
    const id=window.reviewBookletLessonPlacement(question,bookletScope,items);

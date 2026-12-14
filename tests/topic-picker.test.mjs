@@ -261,6 +261,39 @@ test('Booklet counts use the same type and status filters as the start action',(
  assert.match(ctx.reviewBookletPractice(),/Start 2 questions/);
 });
 
+test('shared booklet IDs count and launch under only their best-matching lecture',()=>{
+ const {ctx,tick,click}=harness();
+ const p5={id:'REN-P5',course:'REN',code:'P5',title:'Tubular functions I',group:'Physiology'};
+ const p6={id:'REN-P6',course:'REN',code:'P6',title:'Tubular functions II',group:'Physiology'};
+ ctx.DATA={items:[p5,p6]};
+ const group='P5 & P6: Tubular Functions I & II';
+ const sample=[
+  {...q('proximal',[]),type:'mcq',group,question:'How does SGLT transport glucose in the proximal tubule?'},
+  {...q('distal',[]),type:'mcq',group,question:'Which principal cell channel is regulated by aldosterone?'},
+  {...q('assigned',['REN-P6']),type:'mcq',group,question:'Explain the glucose threshold'},
+  {...q('written',[]),type:'saq',group,question:'Describe the action of aldosterone'},
+ ];
+ ctx.mode='booklet';
+ ctx.reviewBookletScope='REN';
+ ctx.reviewLoadLectureBooklets=()=>({status:'ready'});
+ ctx.reviewBookletAllQuestions=()=>sample;
+ ctx.reviewLectureBookletQuestions=x=>sample.slice(0,3).map(row=>({...row,lectureIds:[x.id]}));
+ ctx.reviewLessonPracticeQuestions=()=>sample.slice(3);
+ ctx.reviewBookletPractice();
+ click({tpNext:''});
+ let html=ctx.reviewBookletPractice();
+ assert.match(html,/data-tp-lecture="REN-P5"[^>]*>.*?1 question/);
+ assert.match(html,/data-tp-lecture="REN-P6"[^>]*>.*?2 questions/);
+ assert.match(html,/Start 3 questions/);
+ tick('tpBk','bookletIncludeSAQ',true);
+ html=ctx.reviewBookletPractice();
+ assert.match(html,/data-tp-lecture="REN-P6"[^>]*>.*?3 questions/);
+ assert.match(html,/Start 4 questions/);
+ tick('tpLecture','REN-P5',false);
+ click({tpStart:''});
+ assert.deepEqual(Array.from(ctx.etSet.questions,q=>q.id),['distal','assigned','written']);
+});
+
 test('Other Doctors combines Anikó, Paul and Atif and includes written work only on opt-in',()=>{
  const other=['aniko','paul','atif'].map(id=>({...q(id,['REN-A1']),facultyGroup:id,type:'saq',selfCheck:true}));
  const {ctx,tick,click}=harness(other);
