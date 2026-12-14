@@ -74,11 +74,11 @@ const renalOtherDoctors=new Set(['aniko','paul','atif']);
 const mixProfessorGroup=group=>renalOtherDoctors.has(group)?'other-doctors':group;
 const facultySourcePrefix='professor:';
 const mixFacultyBank=q=>[mixProfessorGroup(q.facultyGroup),q.facultyBankId||q.facultyGroup];
-const mixFacultyLectureIds=q=>q.lectureIds.map(id=>facultySourcePrefix+[...mixFacultyBank(q),id].join('/'));
+const mixFacultyBankKey=q=>facultySourcePrefix+mixFacultyBank(q).join('/');
 function mixPool(mode){
  const eligible=mixEligible(mode),ids=new Set(mixSelected(mode,mixRows(mode,eligible)));
  const faculty=mode==='sets'?lessonMix.sets.faculty:null;
- return eligible.filter(q=>faculty&&q.facultyGroup?mixFacultyLectureIds(q).some(id=>faculty.has(id)):mixLectureIds(mode,q).some(id=>ids.has(id)));
+ return eligible.filter(q=>faculty&&q.facultyGroup?faculty.has(mixFacultyBankKey(q)):mixLectureIds(mode,q).some(id=>ids.has(id)));
 }
 function etMockPool(){return phase2MockPool()}
 function mixControls(mode,eligible=mixEligible(mode)){const m=lessonMix[mode],course=mixScope(mode),rows=mixRows(mode,eligible),selected=mixSelected(mode,rows),count=eligible.filter(q=>mixLectureIds(mode,q).some(id=>selected.includes(id))).length,label=globalThis.reviewCourseConfig?.(course)?.label||({MOL:'MOL 114',REN:'REN 123',CVP:'CVP 112'}[course]||course);return `<details class="lesson-mix" data-mix-panel="${mode}" ${(m.expanded??m.enabled)?'open':''}><summary>Lesson selection</summary><label class="mix-enable"><input type="checkbox" data-mix-enabled="${mode}" ${m.enabled?'checked':''}> Choose individual lessons</label>${m.enabled?`<p class="section-sub">Choose lessons from the selected course.</p><div class="mix-actions"><button type="button" data-mix-all="${mode}" ${rows.length?'':'disabled'}>Select all available</button><button type="button" data-mix-clear="${mode}" ${selected.length?'':'disabled'}>Clear selection</button><span>${selected.length} lessons · ${count} questions</span></div><div class="mix-lessons"><fieldset><legend>${esc(label)}</legend>${rows.length?rows.map(({item:x,count:n})=>`<label><input type="checkbox" data-mix-lesson="${esc(x.id)}" data-mix-mode="${mode}" ${selected.includes(x.id)?'checked':''}><span>${esc(x.code)} · ${esc(title(x))}<small>${n} questions</small></span></label>`).join(''):'<p>No eligible mapped lessons for the current course and sources.</p>'}</fieldset></div>`:''}</details>`}
