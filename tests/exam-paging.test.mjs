@@ -28,7 +28,7 @@ test('Extra Questions with option explanations advance after correct answers and
    window:{},batch:()=>set,box:()=>({querySelector:()=>null}),
    modeOf:()=> 'now',answered:(b,i)=>Number.isInteger(b.answers[i]),
    correct:(b,i)=>b.answers[i]===b.questions[i].answer,
-   clear:()=>{},rememberSoon:()=>{},articleAt:()=>null,patch:()=>null,apply:()=>{},
+   clear:()=>{},markWrongPracticeAnswer:()=>{},rememberSoon:()=>{},articleAt:()=>null,patch:()=>null,apply:()=>{},
    go:index=>{set.qfAt=index},
    setTimeout:(callback,delay)=>{scheduled.push({callback,delay});return scheduled.length}
   });

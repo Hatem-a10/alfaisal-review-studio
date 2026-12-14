@@ -10,7 +10,7 @@ function restorePracticeDraft(set){
  }
  return set;
 }
-let practiceDraftBaseline;
+let practiceDraftBaseline,practiceDraftGeneration=0;
 function hydrateStudyStores(){
  const w=StudyVault.read('wrongBank');if(w&&Array.isArray(w.entries)&&Array.isArray(w.exams))wrongBank={...w,entries:w.entries.filter(x=>ExamEngine.usable(x?.question)&&(x.choice===null||Number.isInteger(x.choice))),exams:w.exams.filter(x=>typeof x==='string'),clearedAt:w.clearedAt};
  const h=StudyVault.read('history',[]);etHistory=Array.isArray(h)?h.filter(e=>e&&typeof e.id==='string'&&Number.isSafeInteger(e.total)&&e.total>=0&&Number.isSafeInteger(e.correct)&&e.correct>=0&&e.correct<=e.total).slice(-100):[];
@@ -23,12 +23,13 @@ function hydrateStudyStores(){
  checkParkedPracticeAccount();
  for(const tool of ['booklet','sets','wrong']){
   const restored=restorePracticeDraft(p?.parked?.[tool]);
-  if(tool==='booklet')parkedPracticeSets.delete(tool);
+  if(tool==='booklet'||tool==='wrong')parkedPracticeSets.delete(tool);
   if(restored&&!restored.finished&&practiceSetTool(restored)===tool&&!parkedPracticeSets.has(tool)){
    parkedPracticeSets.set(tool,restored);
   }
  }
- practiceDraftBaseline=p;
+ practiceDraftBaseline=p&&structuredClone(p);
+ practiceDraftGeneration++;
  restoreStudyPlace();
 }
 function restoreStudyPlace(){const r=StudyVault.read('resume');if(!r||!DATA.items.some(x=>x.id===r.lessonId))return;lessonId=r.lessonId;lessonCourse=(['midterm','all','today'].includes(r.course)||DATA.items.some(x=>x.course===r.course))?r.course:'all';learnTab=['lesson','activities','quiz','checkpoint'].includes(r.tab)?r.tab:'lesson';guideTopicLesson=lessonId;guideTopic=Math.max(0,Number(r.topic)||0);cardIndex=Math.max(0,Number(r.card)||0);deepMode=r.mode==='cards'?'cards':'guide';if(r.filters&&typeof r.filters==='object')filters={...filters,...r.filters}}
@@ -98,7 +99,8 @@ wrongBankPanel=function(){
 function practiceWrong(entries,limit){
  const selected=ExamEngine.shuffle(entries.filter(canPracticeWrong)).slice(0,limit);
  if(!selected.length){toast('No eligible questions match these filters.');return;}
- etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,title:'Wrong answers'};
+ parkedPracticeSets.delete('wrong');
+ etSet={questions:selected.map(x=>etShuffleQuestion(x.question)),answers:{},finished:false,wrongReview:true,wrongRunId:crypto.randomUUID(),title:'Wrong answers'};
  etPracticeTab='wrong';
  savePracticeDraft();render();
 }
@@ -184,17 +186,27 @@ function mergePracticeDraft(base,edited,shared){
  // Closing a set only clears the same saved run. Parking it keeps the resume entry.
  const booklet=before&&!local&&bookletDraftId(before)===bookletDraftId(remote)
   ?null:mergeBookletDraft(before,local,remote);
- const parked={...shared.parked};delete parked.booklet;
- for(const tool of ['sets','wrong']){
-  if(sameDraftValue(base.parked?.[tool],edited.parked?.[tool]))continue;
-  if(edited.parked?.[tool])parked[tool]=edited.parked[tool];
-  else delete parked[tool];
+ const parked={...shared.parked};delete parked.booklet;delete parked.wrong;
+ if(!sameDraftValue(base.parked?.sets,edited.parked?.sets)){
+  if(edited.parked?.sets)parked.sets=edited.parked.sets;
+  else delete parked.sets;
  }
- const baseActive=base.set?.bookletRun?bookletDraftId(base.set):base.set??null;
- const localActive=edited.set?.bookletRun?bookletDraftId(edited.set):edited.set??null;
+ const baseWrong=StudyVault.wrongPracticeOf(base),localWrong=StudyVault.wrongPracticeOf(edited),sharedWrong=StudyVault.wrongPracticeOf(shared);
+ const baseWrongId=StudyVault.wrongPracticeId(baseWrong),localWrongId=StudyVault.wrongPracticeId(localWrong),sharedWrongId=StudyVault.wrongPracticeId(sharedWrong);
+ let wrong=sharedWrong;
+ if(baseWrongId!==localWrongId){
+  // Only a deliberate new set or a close of the same run changes which set is saved.
+  if(localWrong||baseWrongId===sharedWrongId)wrong=localWrong;
+ }else if(localWrong&&localWrongId===sharedWrongId&&!sameDraftValue(baseWrong,localWrong)){
+  wrong=sameDraftValue(baseWrong,sharedWrong)?localWrong:StudyVault.mergeWrongPracticeRuns(localWrong,sharedWrong);
+ }
+ const activeId=set=>set?.bookletRun?bookletDraftId(set):set?.wrongReview?StudyVault.wrongPracticeId(set):set??null;
+ const baseActive=activeId(base.set),localActive=activeId(edited.set);
  let set=sameDraftValue(baseActive,localActive)?shared.set:edited.set;
  if(set?.bookletRun)set=booklet;
  else if(booklet)parked.booklet=booklet;
+ if(set?.wrongReview)set=wrong;
+ else if(wrong)parked.wrong=wrong;
  return {set:set??null,repair:sameDraftValue(base.repair,edited.repair)?shared.repair??null:edited.repair,parked};
 }
 function readPracticeDraftSnapshot(){
@@ -212,11 +224,12 @@ function savePracticeDraft(){
  practiceDraftTimer=0;
  checkParkedPracticeAccount();
  const edited=readPracticeDraftSnapshot();
+ const baseline=practiceDraftBaseline,generation=practiceDraftGeneration;
  practiceDraftWrites=practiceDraftWrites.then(async()=>{
-  const base=practiceDraftBaseline;
+  const base=generation===practiceDraftGeneration?practiceDraftBaseline:baseline;
   if(sameDraftValue(base,edited))return;
   await StudyVault.sharedPractice(shared=>mergePracticeDraft(base,edited,shared));
-  practiceDraftBaseline=edited;
+  if(generation===practiceDraftGeneration)practiceDraftBaseline=edited;
  }).catch(error=>{
   toast('This device could not save the practice set. Keep this page open to retain your place.');
   console.warn('Saving practice set',error);
@@ -230,16 +243,54 @@ async function refreshSavedBooklet(){
  const stored=restorePracticeDraft(bookletDraftOf(shared));
  return stored&&!stored.finished?stored:null;
 }
+async function refreshSavedWrong({sync=false}={}){
+ if(practiceDraftTimer)savePracticeDraft();
+ await practiceDraftWrites;
+ if(sync&&navigator.onLine!==false)await syncCloud(true);
+ const stored=restorePracticeDraft(StudyVault.wrongPracticeOf(await StudyVault.sharedPractice()));
+ return stored&&!stored.finished?stored:null;
+}
+function adoptSavedWrong(set){
+ if(set)parkedPracticeSets.set('wrong',set);
+ else parkedPracticeSets.delete('wrong');
+ const baseline={...practiceDraftBaseline};
+ if(baseline.set?.wrongReview)baseline.set=null;
+ baseline.parked={...baseline.parked};
+ if(set)baseline.parked.wrong=JSON.parse(JSON.stringify(set));
+ else delete baseline.parked.wrong;
+ practiceDraftBaseline=baseline;
+ practiceDraftGeneration++;
+}
+let refreshingWrong=false;
+async function refreshWrongResume(){
+ const canRefresh=()=>!document.hidden&&(
+  view==='dashboard'||view==='practice'&&!!document.querySelector('#content .practice-hub')
+ );
+ if(refreshingWrong||practiceResumePending||!canRefresh())return;
+ refreshingWrong=true;
+ try{
+  const earlier=resumablePracticeSet('wrong');
+  const saved=await refreshSavedWrong();
+  if(practiceResumePending||!canRefresh()||practiceDraftTimer||sameDraftValue(earlier,saved))return;
+  if(etSet?.wrongReview)etSet=null;
+  adoptSavedWrong(saved);
+  render();
+ }catch(error){console.warn('Refreshing saved wrong-answer set',error)}
+ finally{refreshingWrong=false}
+}
+window.addEventListener('study-vault-restored',()=>setTimeout(refreshWrongResume,0));
+window.addEventListener('focus',refreshWrongResume);
 function adoptSavedBooklet(set){
  if(set)parkedPracticeSets.set('booklet',set);
  else parkedPracticeSets.delete('booklet');
  // An adopted save is already durable. Future writes should contain only edits made here.
- const baseline=practiceDraftBaseline??{};
+ const baseline={...practiceDraftBaseline};
  if(baseline.set?.bookletRun)baseline.set=null;
  baseline.parked={...baseline.parked};
  if(set)baseline.parked.booklet=readPracticeDraftSnapshot().parked.booklet;
  else delete baseline.parked.booklet;
  practiceDraftBaseline=baseline;
+ practiceDraftGeneration++;
 }
 let refreshingBooklet=false;
 async function refreshBookletResume(){
@@ -258,10 +309,10 @@ async function refreshBookletResume(){
 window.addEventListener('focus',refreshBookletResume);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-  if(etSet?.bookletRun)window.reviewQuestionFlow?.pauseAdvance();
+  if(etSet?.bookletRun||etSet?.wrongReview)window.reviewQuestionFlow?.pauseAdvance();
   if(practiceDraftTimer)savePracticeDraft();
  }
- else refreshBookletResume();
+ else{refreshBookletResume();refreshWrongResume();}
 });
 window.addEventListener('pagehide',()=>{if(practiceDraftTimer)savePracticeDraft()});
 function visualData(){return StudyVault.read('visual',{exercises:{},results:{}})}
