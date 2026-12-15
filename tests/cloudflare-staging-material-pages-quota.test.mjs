@@ -38,3 +38,10 @@ test('quota uses the same registered bytes for documents and Anki decks, never o
   assert.equal((await get('?quota=1','')).status,401);
  }finally{db.close()}
 });
+test('a tiny file cannot carry a large uncounted text payload',async()=>{
+ const m={exports:{}};
+ new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>name==='cloudflare:workers'?{env:{DB:{},BUCKET:{}}}:name.includes('bounded-request')?{boundedForm:r=>r.formData(),RequestTooLarge:class extends Error{}}:name.includes('course-registry')?{lectureCourses:new Set(['REN-A1'])}:{},m,m.exports);
+ const post=extraction=>{const form=new FormData();form.set('file',new File(['%PDF-'],'a.pdf'));form.set('lectureId','REN-A1');form.set('extraction',extraction);return m.exports.POST(new Request('https://example.test/api/materials',{method:'POST',headers:{'oai-authenticated-user-id':'student'},body:form}))};
+ const big=JSON.stringify({pages:[{page:1,text:'x'.repeat(2000000)}]});
+ assert.equal((await post(big)).status,413);
+});
