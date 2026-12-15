@@ -19,6 +19,8 @@
  };
  const hydrate=hydrateStudyStores;
  hydrateStudyStores=function(){
+  // An owner restore must replace the open run, not keep it.
+  if(window.reviewForceRestore)return hydrate();
   const activeOriginal=originalRun&&!originalRun.finishedAt?originalRun:null,activeSet=etSet&&!etSet.finished?etSet:null;
   hydrate();let restoreOriginal=false,restoreSet=false;
   if(activeOriginal&&(!originalRun||originalRun.setId!==activeOriginal.setId||originalRun.startedAt!==activeOriginal.startedAt||JSON.stringify(originalRun.answers)!==JSON.stringify(activeOriginal.answers))){
