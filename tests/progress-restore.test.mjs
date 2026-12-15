@@ -25,13 +25,14 @@ test('lists saved copies newest first and marks the current one',async()=>{
  assert.deepEqual(backups.map(x=>[x.key,x.current]),[[cur,true],[old,false]]);
 });
 
-test('restoring re-stamps the copy so it beats newer device changes, and keeps the current copy',async()=>{
+test('restoring marks the copy so devices replace their own, and keeps the current copy',async()=>{
  const h=harness(),now=new Date('2026-12-15T12:30:00Z');
  const result=await restoreProgressBackup(h.db,h.bucket,id,old,h.mutate,now);
  assert.equal(result.status,200);assert.equal(result.revision,8);
  const row=h.sqlite.prepare('SELECT revision,snapshot,updated_at FROM study_snapshots').get();
  const restored=JSON.parse(h.objects.get(JSON.parse(row.snapshot).r2Snapshot).body);
  assert.deepEqual(restored.extras.stores.practice,{at:now.toISOString(),value:{set:{answers:{0:1,1:2}}}});
+ assert.equal(restored.restoredAt,now.toISOString());
  assert.equal(row.updated_at,now.toISOString());assert.ok(h.objects.has('progress/'+id+'/'+cur));
  assert.deepEqual(h.audits,['student.progress-restored']);
 });
@@ -43,4 +44,12 @@ test('rejects unknown keys and keeps nothing when the student saved in between',
  const before=h.objects.size;
  assert.equal((await restoreProgressBackup(db,h.bucket,id,old,h.mutate)).status,409);
  assert.equal(h.objects.size,before);assert.deepEqual(h.audits,[]);
+});
+
+test('an owner restore replaces the open practice run instead of keeping it',async()=>{
+ const {readFileSync}=await import('node:fs'),vm=await import('node:vm');
+ const ctx={window:{},etSet:{id:'B'},originalRun:null,originalRuns:{},setTimeout:()=>{},saveOriginalRun(){},hydrateStudyStores(){ctx.etSet={id:'A'}},originalQuestionById:()=>null,setInterval:()=>{},syncBusy:true};
+ vm.runInNewContext(readFileSync('public/answer-protection.js','utf8'),ctx);
+ const run=force=>{ctx.etSet={id:'B'};ctx.window.reviewForceRestore=force;vm.runInNewContext('hydrateStudyStores()',ctx);return vm.runInNewContext('etSet',ctx).id};
+ assert.equal(run(false),'B');assert.equal(run(true),'A');
 });
