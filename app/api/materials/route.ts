@@ -60,7 +60,8 @@ export async function POST(request:Request){
  let form;try{form=await boundedForm(request,29000000)}catch(e){if(e instanceof RequestTooLarge)return json({error:'Upload request is too large.'},413);return json({error:'Use a supported document upload.'},400)}
  const file=form.get('file');if(!(file instanceof File)||file.size>25000000||file.size<1)return json({error:'Choose a file up to 25 MB.'},400);
  const lectureId=String(form.get('lectureId')||'');if(!lectureCourses.has(lectureId))return json({error:'Choose a known lecture.'},400);
- let parsed;const raw=String(form.get('extraction')||'');if(raw.length>8000000)return json({error:'Extracted text is too large; split the document.'},413);try{parsed=JSON.parse(raw)}catch{return json({error:'Document text could not be parsed.'},400)}
+ // shortcut: stored text is not counted in the quota, so it is capped at 3x the file; count it once a migration can add a column
+ let parsed;const raw=String(form.get('extraction')||'');if(raw.length>8000000||raw.length>1000000+3*file.size)return json({error:'Extracted text is too large; split the document.'},413);try{parsed=JSON.parse(raw)}catch{return json({error:'Document text could not be parsed.'},400)}
  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.pages)||parsed.pages.length<1||parsed.pages.length>1200||parsed.pages.some((p:{page:number;text:string},i:number)=>!p||!Number.isInteger(p.page)||p.page!==i+1||typeof p.text!=='string'||p.text.length>100000))return json({error:'Invalid extracted pages.'},400);
  if(parsed.pack!==null&&parsed.pack!==undefined){
   const questions:unknown=parsed.pack.questions;
