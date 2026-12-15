@@ -27,7 +27,7 @@ For every production update, advance the last live site version by exactly 0.01.
 
 - Read [the design brief](docs/DESIGN.md) before any visual change. It lists the owner's taste and rejected designs.
 - Each PR adds one line in `changes/<topic>.md` ([how](changes/README.md)). `node scripts/collect-changes.mjs` shows what the next release bundles.
-- UI-affecting PRs get an informational [screenshot diff](docs/cloudflare/SCREENSHOTS.md) (light, dark, phone) against the latest `cloudflare-staging` baseline.
+- UI-affecting PRs get an informational [screenshot diff](docs/cloudflare/SCREENSHOTS.md) (light, dark, phone, iPad) against the latest `cloudflare-staging` baseline.
 - [Rollback](docs/cloudflare/ROLLBACK.md) is one workflow run. Agents may rehearse it; only the owner starts a real rollback.
 
 ## Academic changes
