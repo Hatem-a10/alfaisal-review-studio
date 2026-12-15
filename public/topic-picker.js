@@ -151,6 +151,9 @@
   pool=unique(pool);
   const settings=bookletNow(),questions=matching(pool,settings);
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
+  // A new run replaces the unfinished one, and its answers live only in that run.
+  const prior=typeof resumablePracticeSet==='function'?resumablePracticeSet('booklet'):null,done=prior?Object.keys(prior.answers||{}).length:0;
+  if(done&&!confirm('Start a new Booklet set? Your unfinished set ('+done+' of '+prior.questions.length+' answered) will be replaced. Choose Cancel and use Resume to keep it.'))return;
   parkedPracticeSets.delete('booklet');
   etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),
    recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
