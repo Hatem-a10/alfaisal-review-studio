@@ -982,5 +982,15 @@
     "units": 30,
     "size": 2042495,
     "sha": "17e5ce64f2515f34316aeff257cb702b64494a37958606d023f6ec3249a59a4f"
+  },
+  {
+    "id": "high-yield-repeat-bank",
+    "title": "REN 123 high-yield repeat bank",
+    "kind": "booklet",
+    "sessions": [],
+    "units": 32,
+    "path": "materials/ren123/high-yield-repeat-bank.pdf",
+    "size": 9720999,
+    "sha": "5bf5d2eb8c76e08d818edfb3c9777920446d274bf0410cf2f6290bdbc400e097"
   }
 ]
