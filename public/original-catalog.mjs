@@ -47,9 +47,6 @@ const familyStyle={
  ospe:{hue:165,icon:'stethoscope',label:'OSPE'},saq:{hue:272,icon:'assessment-written',label:'SAQs'},
  other:{hue:322,icon:'assessment-faculty',label:'Other'},all:{hue:250,icon:'layers',label:'All'}
 };
-// Private PDFs shown in Other for REN (files are imported through Admin like other course materials).
-const otherDocs={REN:[{title:'High-yield repeat bank',sub:'62 MCQs · 7 SAQ cases · 14 OSPE stations, with answer key',url:'/api/site-assets/materials/ren123/high-yield-repeat-bank.pdf'}]};
-const docCard=doc=>`<article class="assessment-paper-card" data-paper-kind="other"><div class="assessment-paper-copy"><div class="assessment-paper-identity"><span class="ln-icon assessment-paper-icon" aria-hidden="true">${familyIcon('other')}</span><div class="assessment-paper-title"><h3>${esc(doc.title)}</h3><p>${esc(doc.sub)}</p></div></div><div class="assessment-paper-meta"><span>PDF</span></div></div><div class="assessment-paper-actions"><a class="assessment-practice-action" href="${esc(doc.url)}" target="_blank" rel="noopener noreferrer">Open PDF<span aria-hidden="true">›</span></a></div></article>`;
 const kinds=['all','other','past','tbl','ospe','saq'];
 const familyIcon=kind=>navGlyph(familyStyle[kind]?.icon||'exam');
 const kindLabel=kind=>familyStyle[kind]?.label||'Assessments';
@@ -189,13 +186,10 @@ function mount(sets) {
    &&[examSetTitle(set),set.title,titleFor(batchFor(set))].some(value=>displayPaperTitle(String(value||'')).toLowerCase().includes(term)));
   count.textContent=filtered.length+(filtered.length===1?' assessment':' assessments')+' shown';
   panel.querySelector('[data-assessment-clear]').disabled=selectedBatch==='all'&&selectedKind==='all'&&!search;
-  const docs=(otherDocs[selectedCourse]||[]).filter(doc=>selectedBatch==='all'&&['all','other'].includes(selectedKind)&&(doc.title+' '+doc.sub).toLowerCase().includes(term));
-  const groups=assessmentGroups(filtered,schedule,clock.date,clock.minute);
-  if(docs.length&&!groups.some(group=>group.kind==='other'))groups.unshift({kind:'other',title:'Other',sets:[]});
-  results.innerHTML=groups.map(group=>`
+  results.innerHTML=assessmentGroups(filtered,schedule,clock.date,clock.minute).map(group=>`
    <section class="assessment-library-group" data-assessment-family="${group.kind}" style="--ln-h:${familyStyle[group.kind].hue}" ${group.upcoming?'data-upcoming':''}>
-    <div class="assessment-family-heading"><div class="assessment-family-title"><span class="ln-icon" aria-hidden="true">${familyIcon(group.kind)}</span><h2>${esc(group.kind==='other'?'Faculty & other practice':group.title)}</h2><span class="assessment-family-count">${group.sets.length+(group.kind==='other'?docs.length:0)} paper${group.sets.length+(group.kind==='other'?docs.length:0)===1?'':'s'}</span></div>${group.upcoming?`<span class="assessment-upcoming">Upcoming · ${esc(fmt(group.date))}</span>`:''}</div>
-    <div class="original-set-grid">${group.sets.map(paperCard).join('')}${group.kind==='other'?docs.map(docCard).join(''):''}</div>
+    <div class="assessment-family-heading"><div class="assessment-family-title"><span class="ln-icon" aria-hidden="true">${familyIcon(group.kind)}</span><h2>${esc(group.kind==='other'?'Faculty & other practice':group.title)}</h2><span class="assessment-family-count">${group.sets.length} paper${group.sets.length===1?'':'s'}</span></div>${group.upcoming?`<span class="assessment-upcoming">Upcoming · ${esc(fmt(group.date))}</span>`:''}</div>
+    <div class="original-set-grid">${group.sets.map(paperCard).join('')}</div>
    </section>`).join('')||'<p class="notice">No assessments match these filters.</p>';
   for(const button of types)button.setAttribute('aria-pressed',String(button.dataset.assessmentKind===selectedKind));
  }
