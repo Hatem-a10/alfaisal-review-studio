@@ -153,6 +153,11 @@ function loadCourseAssessments(course){
    prepareRenalPaperRationales();
   }
   const more=await extra;
+  // Optional public revision bank (course PDF turned into a practice set); never blocks the main assessments.
+  const bank=course==='REN'?await fetch('/ren-high-yield-bank.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
+  if(bank){
+   data={...data,sets:data.sets.concat(bank.sets),questions:data.questions.concat(bank.questions),sources:data.sources.concat([bank.source])};
+  }
   if(more){
    if(course==='REN')ORIGINAL_EXAMS.extraQuestionReviews=more.extraQuestionReviews;
    data={...data,sets:data.sets.concat(more.sets),questions:data.questions.concat(more.questions),sources:data.sources.concat(more.sources)};
