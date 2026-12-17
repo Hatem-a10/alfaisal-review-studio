@@ -73,8 +73,36 @@ const rows=[
  ['am-ct','anatomage','CT section',[['Does a CT axial slice follow the same side rule?','Yes: viewed from the feet, so the patient\'s right is on your left.'],['Which side is the abdominal aorta on?','The patient\'s left of the midline, in front of the vertebra.']]],
 ];
 
+
+// Facts repeated in the 9th, 12th, 14th, 16th and 17th batch REN 123 final OSPEs (images not reproduced; questions rewritten to stand alone).
+const finalRows=[
+ ['morrison-pouch','anatomage','Hepatorenal recess (Morrison pouch)',[['Name the peritoneal space between the liver and the right kidney.','Hepatorenal recess (Morrison pouch).'],['Why does it matter clinically?','Fluid collects here first when the patient lies flat, so fluid there suggests pathology.']]],
+ ['psoas-clinical','anatomy','Psoas major: clinical points',[['Which muscle is involved when spinal tuberculosis spreads (psoas abscess)?','Psoas major (anterior rami L1-L3).'],['What can raise the kidney on CT if the muscle is damaged?','Psoas major disease or injury displaces the kidney forwards and upwards.']]],
+ ['ureter-posterior','anatomy','Posterior relation of the ureter',[['Which nerve lies behind the ureter on psoas major?','Genitofemoral nerve.']]],
+ ['stone-pelvic-brim','xray','Stone at the pelvic brim',[['Which ureteric constriction is the pelvic brim?','Where the ureter crosses the bifurcation of the common iliac vessels (second narrowing).'],['Give the spinal segments of the abdominal ureter that refer its pain.','T11-L2.']]],
+ ['stone-common-site','xray','Where stones stick',[['Name the three common sites of impaction.','Pelviureteric junction, pelvic brim, ureterovesical junction.']]],
+ ['ureteric-bud','anatomy','Embryology of the urinary tract',[['Which structure develops from the ureteric bud?','Ureter, renal pelvis, calyces and collecting ducts.'],['Which gives rise to the nephron, and to the trigone?','Metanephros gives the nephron; the trigone comes from the mesonephric ducts (mesoderm).']]],
+ ['spongy-urethra-origin','anatomy','Origin of the spongy urethra',[['What embryological layer does the answer key give for the spongy urethra?','Mesoderm (the key used in past finals).']]],
+ ['left-pelvic-ureter-supply','anatomy','Pelvic ureter blood supply',[['Name two arteries supplying the left pelvic ureter.','Branches of the left internal iliac artery (inferior vesical) and the gonadal artery.']]],
+ ['prostate-metastasis','anatomy','Prostate cancer and back pain',[['How does prostate cancer reach the spine?','Prostatic venous plexus, internal iliac veins, then the vertebral venous plexus.'],['Why may there be no urinary symptoms?','The peripheral zone does not compress the urethra.']]],
+ ['prostate-coverings','anatomy','Coverings of the prostate',[['Name the capsules of the prostate.','A true fibrous capsule and a false (visceral pelvic fascia) capsule, with the prostatic venous plexus between them.']]],
+ ['suprapubic-basis','anatomy','Why suprapubic access works',[['What is the anatomical basis?','The distended bladder rises out of the pelvis and its inferolateral surfaces touch the anterior abdominal wall, so it can be entered without crossing peritoneum.']]],
+ ['hypogastric-plexus','anatomy','Superior hypogastric plexus',[['Is it sympathetic or parasympathetic?','Sympathetic.'],['What does it do to the internal urethral sphincter?','Contracts it (with detrusor inhibition: storage).']]],
+ ['meralgia','anatomy','Tingling in the anterolateral thigh',[['Which nerve is compressed by a tight belt?','Lateral cutaneous nerve of the thigh (L2-L3).']]],
+ ['gonadal-vein-drainage','anatomy','Gonadal vein drainage',[['Where does each gonadal vein drain?','Right into the IVC; left into the left renal vein.'],['What follows left renal vein compression?','Left varicocele.']]],
+ ['glomerular-endothelium','histology','Glomerular capillary lining',[['What lines the glomerular capillary?','Fenestrated simple squamous endothelium.'],['What process happens across it?','Filtration.']]],
+ ['bladder-dome-cells','histology','Urothelium function',[['What is the function of the dome-shaped cells?','They stretch and flatten to accommodate urine without damaging the epithelium.'],['Name the muscle layer beneath.','Detrusor muscle.']]],
+ ['transitional-sites','histology','Where transitional epithelium lines the tract',[['Name the sites in the kidney and ureter.','Minor calyx, renal pelvis and ureter (also bladder).'],['What is the ureter\'s function?','Peristalsis moves urine as boluses to the bladder.']]],
+ ['membranous-urethra-epithelium','histology','Epithelium of the urethra',[['What epithelium lines the penile and membranous urethra?','Stratified columnar.']]],
+ ['pyramid-cell','histology','Cell of the medullary pyramid',[['Name the principal cell of the collecting duct and its function.','Principal cell: water reabsorption under ADH (pale cell in the duct).']]],
+ ['glomeruli-location','ultrasound','Glomeruli on ultrasound',[['In which part of the kidney are glomeruli found?','Cortex (hypoechoic rim); the black triangles are the medullary pyramids.']]],
+ ['ct-psoas-gonadal','anatomage','CT section: psoas and gonadal vein',[['Name the muscle beside the vertebra and the vein in front of it.','Psoas major; the left gonadal vein lies on it.'],['Which kidney vein crosses in front of the aorta?','Left renal vein.']]],
+];
+
 export const recallSource={id:'ren123-ospe-review',title:'REN OSPE Review (PAL) and REN Lab Guides, weeks 1-4'};
-export const recallStations=rows.map(([id,category,title,parts])=>({
- id:'ren-ospe-recall-'+id,category,title,source:recallSource.id,recall:true,
+export const finalsSource={id:'ren123-ospe-finals',title:'Past REN 123 final OSPEs (9th-17th batch)'};
+const build=(source,prefix)=>rows=>rows.map(([id,category,title,parts])=>({
+ id:prefix+id,category,title,source:source.id,recall:true,
  parts:parts.map(([prompt,answer])=>({prompt,answer,marks:1})),
 }));
+export const recallStations=[...build(recallSource,'ren-ospe-recall-')(rows),...build(finalsSource,'ren-ospe-final-')(finalRows)];
