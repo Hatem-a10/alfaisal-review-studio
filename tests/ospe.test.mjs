@@ -22,3 +22,4 @@ test('station images belong to the question, never only to the explanation',()=>
  for(const id of ['cvp-ospe-cycle-as','cvp-ospe-cycle-ms','cvp-ospe-cycle-ar','cvp-ospe-pft-forced'])assert.equal(pack.stations.find(s=>s.id===id).imageTask.masks.length,0,'Keep graph axes and legends visible');
  const mock=pack.stations.find(s=>s.mockNumber===1);assert.equal(mock.imageTask.masks.length,1,'Only the answer-bearing IEL label is covered');
 });
+test('untimed circuit advances only when the student moves on',()=>{const run={untimed:true,step:0,seconds:90,startedAt:'2026-11-11T10:00:00Z',slots:[{station:'x'},{station:'y'}]};assert.deepEqual(core.position(run,Date.parse('2026-11-12T10:00:00Z')),{index:0,remaining:0,finished:false});run.step=2;assert.equal(core.position(run).finished,true)});
