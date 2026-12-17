@@ -31,10 +31,10 @@ export async function mount(course='CVP'){
   return html;
  }
  function uncachedStationFigure(s,showLabels=false,zoom=false){
-  if(s.recall)return '';
+  if(s.recall&&!s.figures)return '';
   if(s.figures){
    const images=s.figures.map((f,i)=>'<img class="ospe-station-image" src="'+esc(f.image)+'" alt="Station figure '+(i+1)+'" width="'+f.width+'" height="'+f.height+'">').join('');
-   return zoom?images:'<figure class="ospe-image">'+images+'<figcaption>Renal past-paper booklet · p'+s.page+'</figcaption><button data-ospe-zoom="'+s.id+'">Enlarge image</button></figure>';
+   return zoom?images:'<figure class="ospe-image">'+images+'<figcaption>'+(s.recall?'Labelled schematic · structures are numbered':'Renal past-paper booklet · p'+s.page)+'</figcaption><button data-ospe-zoom="'+s.id+'">Enlarge image</button></figure>';
   }
   const t=s.imageTask,w=t.width,h=t.height,n=x=>Number(x)||0;
   const masks=showLabels?'':(t.masks||[]).map(m=>'<rect class="ospe-image-mask" x="'+n(m.x)*w+'" y="'+n(m.y)*h+'" width="'+n(m.w)*w+'" height="'+n(m.h)*h+'" rx="2" fill="#e6e8eb" stroke="#a1a6ad" stroke-width=".5"/>').join('');
