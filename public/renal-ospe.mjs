@@ -1,5 +1,5 @@
 import {loadRenalBooklet} from './renal-booklet-data.mjs';
-import {recallSource,recallStations} from './renal-ospe-recall.mjs';
+import {recallSource,finalsSource,recallStations} from './renal-ospe-recall.mjs';
 
 const source={
  id:'ren123-booklet-source',title:'REN 123 Past Paper Booklet',pages:294,
@@ -57,5 +57,5 @@ export async function loadRenalOspe(){
   return {id:question.id,category,title, source:source.id,page:question.page,
    figures,parts:[{prompt:question.question,answer:question.sourceExplanation,marks:1}]};
  }));
- return {version:1,categories,stations:[...stations,...recallStations],sources:[source,recallSource],corrections:[]};
+ return {version:1,categories,stations:[...stations,...recallStations],sources:[source,recallSource,finalsSource],corrections:[]};
 }
