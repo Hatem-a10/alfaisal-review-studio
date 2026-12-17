@@ -1145,3 +1145,4 @@ html:root body:not(.xp-exam-active) #content {
  html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::before,
  html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none!important}
 }
+.ospe-priority{display:inline-block;grid-column:1;font-size:.78em;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--rs-accent,#0b6fa0) 14%,transparent);color:var(--rs-ink,inherit);margin-block:2px;width:max-content}

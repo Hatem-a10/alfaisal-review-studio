@@ -1,5 +1,5 @@
 import {loadRenalBooklet} from './renal-booklet-data.mjs';
-import {recallSource,finalsSource,recallStations} from './renal-ospe-recall.mjs';
+import {recallSource,recallStations} from './renal-ospe-recall.mjs';
 
 const source={
  id:'ren123-booklet-source',title:'REN 123 Past Paper Booklet',pages:294,
@@ -57,5 +57,23 @@ export async function loadRenalOspe(){
   return {id:question.id,category,title, source:source.id,page:question.page,
    figures,parts:[{prompt:question.question,answer:question.sourceExplanation,marks:1}]};
  }));
- return {version:1,categories,stations:[...stations,...recallStations],sources:[source,recallSource,finalsSource],corrections:[]};
+ return {version:1,categories,stations:[...stations,...await loadHighYield(),...recallStations],sources:[source,recallSource],corrections:[]};
+}
+
+const TIERS=[[6,'Must know'],[5,'Very high yield'],[4,'High yield'],[0,'Supplementary']];
+// Past-final stations with their original images live in a private pack (signed-in students only).
+// shortcut: a missing or unimported pack just hides these stations; no retry until reload.
+export async function loadHighYield(){
+ try{
+  const r=await fetch('/api/site-assets/materials/ren123/high-yield-ospe.json?v=1',{credentials:'same-origin'});
+  if(!r.ok)return [];
+  const pack=await r.json();
+  if(pack?.version!==1||!Array.isArray(pack.stations)||!Array.isArray(pack.topics))return [];
+  const topics=new Map(pack.topics.map(t=>[t.id,t]));
+  return pack.stations.filter(s=>topics.has(s.topic)&&s.figures?.every(f=>/^data:image\/webp;base64,/.test(f.image))&&s.parts?.length).map(s=>{
+   const t=topics.get(s.topic),observed=t.observed.length,adjusted=observed+t.inferred.length;
+   return {...s,priority:{topic:t.title,observed,inferred:t.inferred.length,adjusted,tier:TIERS.find(([n])=>adjusted>=n)[1]},
+    correction:s.review==='pending'?'Recalled key not yet checked against course material; this station is left out of timed circuits.':s.review==='disputed'?'The recalled key conflicts with standard sources; see the marking point.':''};
+  });
+ }catch{return []}
 }
