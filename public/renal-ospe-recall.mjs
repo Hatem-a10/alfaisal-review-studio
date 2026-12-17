@@ -99,10 +99,31 @@ const finalRows=[
  ['ct-psoas-gonadal','anatomage','CT section: psoas and gonadal vein',[['Name the muscle beside the vertebra and the vein in front of it.','Psoas major; the left gonadal vein lies on it.'],['Which kidney vein crosses in front of the aorta?','Left renal vein.']]],
 ];
 
+
+// Labelled schematic drawings (authored for this site, no third-party images); numbers mark the structures asked about.
+const figureRows=[
+ ['us-kidney','ultrasound','Label the kidney ultrasound','us-kidney',[['Name structures 1 and 2 and give each echogenicity.','1 renal cortex, hypoechoic (grey). 2 renal column (extension of the cortex), hypoechoic.'],['Name structures 3 and 4 and give each echogenicity.','3 medullary pyramid, anechoic. 4 renal sinus fat, hyperechoic (white). Use echo terms, not "black" or "white".']]],
+ ['ivu','xray','Intravenous urogram',  'ivu-schematic',[['Name structures 1, 2 and 3.','1 minor calyx, 2 renal pelvis, 3 pelviureteric junction (first constriction). Normal calyces are concave; obstruction blunts them.'],['Name structures 4 and 5 and why they matter.','4 ureter crossing the pelvic brim over the common iliac bifurcation (second constriction). 5 ureterovesical junction (third constriction). Stones stick at all three.']]],
+ ['urethrogram','xray','Male urethrogram','male-urethra',[['Name structures 1, 2 and 3.','1 bladder, 2 prostatic urethra, 3 membranous urethra (narrowest; most at risk in catheterisation, surrounded by the external urethral sphincter).'],['Name structures 4, 5 and 6.','4 bulbar urethra, 5 penile urethra (bulbar + penile = spongy urethra), 6 bladder neck (internal urethral sphincter).']]],
+ ['prostate-zones','anatomy','Prostate zones','prostate-zones',[['Name zones 1 and 2 and the disease each is known for.','1 transitional zone: benign prostatic hyperplasia. 2 peripheral zone: most prostate cancers; felt on rectal examination.'],['Name structures 3 and 4.','3 prostatic urethra. 4 anterior fibromuscular stroma.']]],
+ ['axial-l2','anatomage','Axial section at L2','axial-l2',[['This section is viewed from the feet. Name structures 1 and 2.','1 abdominal aorta (patient\'s left of the midline), 2 inferior vena cava.'],['Name structures 3 and 4 and state the side.','3 left kidney (on the image right), 4 liver (patient\'s right, image left).'],['Name structures 5 and 6.','5 left psoas major, 6 lumbar vertebral body.']]],
+ ['kidney-section','anatomy','Coronal section of the kidney','kidney-section',[['Name structures 1, 2 and 3.','1 renal cortex, 2 renal column, 3 renal sinus (fat and pelvis).'],['Name structures 4, 5 and 6.','4 medullary (renal) pyramid, 5 renal hilum, 6 ureter.']]],
+ ['ureter-section','histology','Section of the ureter','ureter-section',[['Name layers 1 and 2.','1 urothelium (transitional epithelium), 2 lamina propria (fibro-elastic connective tissue).'],['Name layers 3 and 4.','3 muscularis (inner longitudinal and outer circular; a third outer longitudinal layer in the distal third), 4 adventitia. The star-shaped lumen identifies the ureter.']]],
+ ['renal-corpuscle','histology','Renal corpuscle and juxtaglomerular apparatus','renal-corpuscle',[['Name layers 1 and 6.','1 parietal layer of Bowman capsule (simple squamous). 6 podocytes (visceral layer).'],['Name structures 2 and 3.','2 glomerular capillaries (fenestrated endothelium). 3 Bowman space.'],['Name structures 4, 5 and 7 and the function of 5.','4 macula densa (senses NaCl). 5 juxtaglomerular (granular) cells: secrete renin. 7 distal convoluted tubule.']]],
+ ['female-pelvis','anatomage','Female pelvis, sagittal','female-pelvis',[['Anterior is on the left. Name structures 1, 2 and 3.','1 pubic symphysis, 2 urinary bladder, 3 uterus.'],['Name structures 4, 5 and 6.','4 rectum, 5 urethra, 6 vagina.']]],
+ ['bladder-trigone','anatomy','Inside the bladder','bladder-trigone',[['Name the three corners of the shaded triangle (1, 2, 3) and the triangle itself (4).','1 and 2 ureteric orifices, 3 internal urethral orifice, 4 trigone (smooth, no rugae).'],['Name structure 5.','5 rugae (folds that allow stretching).']]],
+ ['lumbar-plexus','anatomy','Lumbar plexus','lumbar-plexus',[['Name nerves 1 and 2 and their root.','1 iliohypogastric (above), 2 ilioinguinal. Both L1.'],['Name nerves 3 and 4 with roots.','3 genitofemoral (L1-L2), 4 lateral cutaneous nerve of the thigh (L2-L3).'],['Name nerves 5 and 6 with roots.','5 femoral (L2-L4, thickest), 6 obturator (L2-L4).']]],
+];
+
 export const recallSource={id:'ren123-ospe-review',title:'REN OSPE Review (PAL) and REN Lab Guides, weeks 1-4'};
 export const finalsSource={id:'ren123-ospe-finals',title:'Past REN 123 final OSPEs (9th-17th batch)'};
 const build=(source,prefix)=>rows=>rows.map(([id,category,title,parts])=>({
  id:prefix+id,category,title,source:source.id,recall:true,
  parts:parts.map(([prompt,answer])=>({prompt,answer,marks:1})),
 }));
-export const recallStations=[...build(recallSource,'ren-ospe-recall-')(rows),...build(finalsSource,'ren-ospe-final-')(finalRows)];
+const figureStations=figureRows.map(([id,category,title,file,parts])=>({
+ id:'ren-ospe-fig-'+id,category,title,source:recallSource.id,recall:true,
+ figures:[{image:'/ren-ospe-figures/'+file+'.svg',width:640,height:420}],
+ parts:parts.map(([prompt,answer])=>({prompt,answer,marks:1})),
+}));
+export const recallStations=[...figureStations,...build(recallSource,'ren-ospe-recall-')(rows),...build(finalsSource,'ren-ospe-final-')(finalRows)];
