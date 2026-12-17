@@ -1,0 +1,1 @@
+- Changed: OSPE timed circuit and circuit review use the same one-screen booklet-style viewer and arrow bar as station practice.
