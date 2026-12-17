@@ -1,17 +1,20 @@
 import {loadRenalBooklet} from './renal-booklet-data.mjs';
+import {recallSource,recallStations} from './renal-ospe-recall.mjs';
 
 const source={
  id:'ren123-booklet-source',title:'REN 123 Past Paper Booklet',pages:294,
  url:'/api/site-assets/materials/ren123/past-paper-booklet.pdf',
 };
 const categories=[
- {id:'dry',title:'Anatomy',description:'Models and anatomical relationships'},
- {id:'histology',title:'Histology',description:'Tissues and microscopic landmarks'},
- {id:'radiology',title:'Radiology & sections',description:'Imaging and sectional anatomy'},
+ {id:'anatomy',title:'Anatomy',description:'Wet and dry lab: muscles, nerves, vessels, kidney, ureter, bladder'},
+ {id:'histology',title:'Histology',description:'Kidney, ureter, bladder, urethra and prostate slides'},
+ {id:'ultrasound',title:'Ultrasound',description:'Echogenicity and kidney structures'},
+ {id:'xray',title:'X-rays',description:'KUB, IVU, urethrogram and catheters'},
+ {id:'anatomage',title:'Anatomage',description:'Cross-sections and sagittal pelvis'},
 ];
 // Booklet IDs selected for usable figures and printed keys. Each item is one self-marked station.
 const stationsByCategory={
- dry:{
+ anatomy:{
   '231-1':'Longitudinal kidney model',
   '232-1':'Posterior relations of the kidney',
   '233-2':'Order of structures at the renal hilum',
@@ -33,9 +36,9 @@ const stationsByCategory={
   '265-1':'Urinary bladder wall and distension',
   '271-2':'Urinary tract wall section',
  },
- radiology:{
-  '280-1':'Kidney ultrasound landmarks',
-  '284-1':'Ureteral junctions on contrast imaging',
+ ultrasound:{'280-1':'Kidney ultrasound landmarks'},
+ xray:{'284-1':'Ureteral junctions on contrast imaging'},
+ anatomage:{
   '290-2':'Axial upper abdominal section',
   '291-1':'Sagittal pelvic section',
  },
@@ -54,5 +57,5 @@ export async function loadRenalOspe(){
   return {id:question.id,category,title, source:source.id,page:question.page,
    figures,parts:[{prompt:question.question,answer:question.sourceExplanation,marks:1}]};
  }));
- return {version:1,categories,stations,sources:[source],corrections:[]};
+ return {version:1,categories,stations:[...stations,...recallStations],sources:[source,recallSource],corrections:[]};
 }
