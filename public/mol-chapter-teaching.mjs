@@ -160,7 +160,7 @@ export const molTeaching = {
     "application": {
       "title": "Locate the start of bacterial translation",
       "body": "The promoter tells RNA polymerase where to begin copying. A Shine–Dalgarno sequence on the resulting message pairs with 16S rRNA to position a bacterial ribosome at a start codon. A promoter mutation can reduce an entire message. A defect in one ribosome-binding site can selectively lower translation of one coding region.",
-      "reading": "MOL 4, slides 25–29 and MOL 6, slides 23–24"
+      "reading": "MOL 4, slides 25–29 and MOL 6, slide 24"
     }
   },
   "MOL-5:guide-1": {
@@ -590,7 +590,12 @@ export const molTeaching = {
       "credit": "MOL 15–16 · slide 6"
     },
     "heading": "Choose a transporter by tissue and energy source",
-    "detail": "GLUT1 supports basal uptake in red cells. GLUT3 helps neurons take up glucose at low concentrations. GLUT2 supports two-way exchange in liver. GLUT4 responds to insulin in muscle and adipose tissue. In intestine and kidney, SGLT can move glucose uphill by coupling it to downhill sodium entry. The sodium gradient ultimately costs ATP because a separate pump maintains it."
+    "detail": "GLUT1 supports basal uptake in red cells. GLUT3 helps neurons take up glucose at low concentrations. GLUT2 supports two-way exchange in liver. GLUT4 responds to insulin in muscle and adipose tissue. In intestine and kidney, SGLT can move glucose uphill by coupling it to downhill sodium entry. The sodium gradient ultimately costs ATP because a separate pump maintains it.",
+    "application": {
+      "title": "Read the transporter curve",
+      "body": "The lecturer asks you to pair location with kinetics. Km is the concentration at half the maximum transport rate. A lower Km means the transporter reaches that point at a lower glucose concentration. GLUT1 can therefore supply red cells at low glucose. Liver GLUT2 has a higher Km and can accommodate a large influx after a meal. Insulin changes GLUT4 availability at the surface of muscle and fat cells.",
+      "reading": "Glycolysis I transcript, pp. 5–10"
+    }
   },
   "MOL-15:0": {
     "figure": {
@@ -601,7 +606,12 @@ export const molTeaching = {
       "credit": "MOL 15–16 · slide 10"
     },
     "heading": "Track the phosphate groups without losing a carbon",
-    "detail": "Hexokinase traps glucose, phosphoglucose isomerase shifts the carbonyl and PFK-1 adds the second phosphate. Aldolase splits fructose-1,6-bisphosphate into G3P and dihydroxyacetone phosphate (DHAP). Triose phosphate isomerase converts DHAP to G3P. Two phosphorylated three-carbon molecules now enter the payoff reactions. No CO₂ has been released, so all six original carbons remain."
+    "detail": "Hexokinase traps glucose, phosphoglucose isomerase shifts the carbonyl and PFK-1 adds the second phosphate. Aldolase splits fructose-1,6-bisphosphate into G3P and dihydroxyacetone phosphate (DHAP). Triose phosphate isomerase converts DHAP to G3P. Two phosphorylated three-carbon molecules now enter the payoff reactions. No CO₂ has been released, so all six original carbons remain.",
+    "application": {
+      "title": "Memorize steps 1, 3 and 10",
+      "body": "The lecturer specifically flags the three irreversible enzymes. Hexokinase or glucokinase traps glucose at step 1. PFK-1 commits the sugar to glycolysis at step 3. Pyruvate kinase makes ATP at step 10. Trapping glucose alone does not commit it to glycolysis because glucose-6-phosphate can still supply glycogen synthesis or the pentose phosphate pathway.",
+      "reading": "Glycolysis I transcript, pp. 16–21"
+    }
   },
   "MOL-15:1": {
     "figure": {
@@ -612,7 +622,12 @@ export const molTeaching = {
       "credit": "MOL 15–16 · slide 15"
     },
     "heading": "Separate the two similarly named enzymes",
-    "detail": "PFK-1 converts fructose-6-phosphate to fructose-1,6-bisphosphate for glycolysis. PFK-2 converts the same starting sugar into fructose-2,6-bisphosphate, a signal. In the liver the enzyme containing PFK-2 also has FBPase-2 activity. Phosphorylation changes which activity dominates. The signal can therefore change rapidly without waiting for the cell to make a new enzyme."
+    "detail": "PFK-1 converts fructose-6-phosphate to fructose-1,6-bisphosphate for glycolysis. PFK-2 converts the same starting sugar into fructose-2,6-bisphosphate, a signal. In the liver the enzyme containing PFK-2 also has FBPase-2 activity. Phosphorylation changes which activity dominates. The signal can therefore change rapidly without waiting for the cell to make a new enzyme.",
+    "application": {
+      "title": "Follow a fasting signal through liver",
+      "body": "Glucagon raises cyclic AMP and activates protein kinase A. Phosphorylation of the liver bifunctional enzyme favors its phosphatase activity. Less fructose-2,6-bisphosphate means weaker activation of PFK-1. Phosphorylation also slows liver pyruvate kinase. Both changes conserve carbon for glucose production.",
+      "reading": "Glycolysis II transcript, pp. 15 and 24–25"
+    }
   },
   "MOL-16:met-gapdh": {
     "figure": {
@@ -623,7 +638,12 @@ export const molTeaching = {
       "credit": "MOL 15–16 · slide 19"
     },
     "heading": "Trace the source of each phosphate",
-    "detail": "At step 6 inorganic phosphate enters during G3P oxidation. The enzyme conserves oxidation energy in 1,3-bisphosphoglycerate. Phosphoglycerate kinase transfers its high-energy phosphate at step 7. Mutase shifts the remaining phosphate, enolase removes water and pyruvate kinase transfers the phosphate from PEP at step 10. Fluoride inhibits enolase, so less PEP reaches that final ATP-producing reaction."
+    "detail": "At step 6 inorganic phosphate enters during G3P oxidation. The enzyme conserves oxidation energy in 1,3-bisphosphoglycerate. Phosphoglycerate kinase transfers its high-energy phosphate at step 7. Mutase shifts the remaining phosphate, enolase removes water and pyruvate kinase transfers the phosphate from PEP at step 10. Fluoride inhibits enolase, so less PEP reaches that final ATP-producing reaction.",
+    "application": {
+      "title": "Use fluoride to locate an enzyme",
+      "body": "Enolase removes water from 2-phosphoglycerate to make phosphoenolpyruvate. Fluoride inhibits enolase. When that reaction slows, less phosphoenolpyruvate reaches pyruvate kinase. The final ATP-producing reaction slows even though its own enzyme is intact.",
+      "reading": "Glycolysis II transcript, pp. 22–24"
+    }
   },
   "MOL-16:met-pyruvate-kinase": {
     "figure": {
@@ -634,7 +654,12 @@ export const molTeaching = {
       "credit": "MOL 15–16 · slide 27"
     },
     "heading": "Compare two ways a red cell loses ATP",
-    "detail": "Pyruvate kinase deficiency directly impairs ATP production and can raise upstream intermediates, including 2,3-BPG. Increased 2,3-BPG reduces hemoglobin’s oxygen affinity and shifts the dissociation curve right. LDH inhibition has an indirect effect. NAD⁺ becomes scarce, preventing continued G3P oxidation. Different blocks can therefore share a low-ATP endpoint."
+    "detail": "Pyruvate kinase deficiency directly impairs ATP production and can raise upstream intermediates, including 2,3-BPG. Increased 2,3-BPG reduces hemoglobin’s oxygen affinity and shifts the dissociation curve right. LDH inhibition has an indirect effect. NAD⁺ becomes scarce, preventing continued G3P oxidation. Different blocks can therefore share a low-ATP endpoint.",
+    "application": {
+      "title": "What does a red cell pay to unload oxygen?",
+      "body": "Normally, 1,3-BPG donates a phosphate to ADP. The red cell can divert it to 2,3-BPG and then return it as 3-phosphoglycerate. Each diverted molecule costs one possible ATP. In exchange, 2,3-BPG stabilizes deoxygenated hemoglobin, helping oxygen leave hemoglobin in tissues.",
+      "reading": "Glycolysis II transcript, pp. 20–21"
+    }
   },
   "MOL-16:1": {
     "figure": {
@@ -672,7 +697,12 @@ export const molTeaching = {
       "credit": "MOL 17 · slide 10"
     },
     "heading": "Rebuild the cycle in four pairs",
-    "detail": "Citrate synthase joins acetyl-CoA and oxaloacetate, then aconitase rearranges citrate. Isocitrate dehydrogenase and α-ketoglutarate dehydrogenase each release one CO₂ and make one NADH. Succinyl-CoA synthetase makes GTP and succinate dehydrogenase transfers electrons through FAD. Fumarase adds water and malate dehydrogenase restores oxaloacetate with one final NADH."
+    "detail": "Citrate synthase joins acetyl-CoA and oxaloacetate, then aconitase rearranges citrate. Isocitrate dehydrogenase and α-ketoglutarate dehydrogenase each release one CO₂ and make one NADH. Succinyl-CoA synthetase makes GTP and succinate dehydrogenase transfers electrons through FAD. Fumarase adds water and malate dehydrogenase restores oxaloacetate with one final NADH.",
+    "application": {
+      "title": "Prioritize the control points",
+      "body": "The lecturer gives step 3 more weight than the rearrangement at step 2. A contracting muscle raises ADP and calcium, activating isocitrate dehydrogenase. ATP and NADH signal energy abundance and slow it. One reaction later, accumulated succinyl-CoA inhibits α-ketoglutarate dehydrogenase. Identify the product that is backing up before choosing the enzyme.",
+      "reading": "TCA cycle transcript, pp. 12–13"
+    }
   },
   "MOL-17:met-17-sdh": {
     "figure": {
@@ -721,7 +751,12 @@ export const molTeaching = {
       "credit": "MOL 18 · slide 18"
     },
     "heading": "Predict what an uncoupler can rescue",
-    "detail": "Oligomycin plugs ATP synthase. The gradient builds and slows electron transport. Add a proton leak and oxygen consumption can recover because protons now return through a different route. ATP production through the blocked enzyme stays low. If cyanide has blocked IV, the same leak cannot restore transfer of electrons to oxygen. The original obstruction determines the outcome."
+    "detail": "Oligomycin plugs ATP synthase. The gradient builds and slows electron transport. Add a proton leak and oxygen consumption can recover because protons now return through a different route. ATP production through the blocked enzyme stays low. If cyanide has blocked IV, the same leak cannot restore transfer of electrons to oxygen. The original obstruction determines the outcome.",
+    "application": {
+      "title": "Locate a block by changing fuel",
+      "body": "Rotenone blocks complex I. Succinate enters through II and can restore electron flow through III and IV. Cyanide and carbon monoxide can inhibit IV, so neither entry route can bypass that block. Carbon monoxide also reduces oxygen delivery by binding hemoglobin. Oligomycin blocks proton return through ATP synthase, so the gradient builds until further pumping becomes difficult.",
+      "reading": "Electron transport chain transcript, pp. 16–21"
+    }
   },
   "MOL-19:met-fasting": {
     "figure": {
@@ -732,7 +767,12 @@ export const molTeaching = {
       "credit": "MOL 19 · slide 9"
     },
     "heading": "Distinguish three fasting substrates",
-    "detail": "Lactate becomes pyruvate through LDH. Alanine transfers its amino group to α-ketoglutarate, giving pyruvate and glutamate, so liver must also handle nitrogen. Glycerol is phosphorylated and oxidized to DHAP. It enters above the pyruvate bypass. A block in pyruvate carboxylase therefore affects glucose production from lactate more directly than glucose production from glycerol."
+    "detail": "Lactate becomes pyruvate through LDH. Alanine transfers its amino group to α-ketoglutarate, giving pyruvate and glutamate, so liver must also handle nitrogen. Glycerol is phosphorylated and oxidized to DHAP. It enters above the pyruvate bypass. A block in pyruvate carboxylase therefore affects glucose production from lactate more directly than glucose production from glycerol.",
+    "application": {
+      "title": "Compare the Cori and alanine cycles",
+      "body": "Lactate carries three carbons to the liver. Alanine carries three carbons plus nitrogen. In the liver, transfer of the amino group regenerates pyruvate and allows the nitrogen to enter disposal pathways. If a question asks how muscle exports nitrogen while providing carbon for glucose synthesis, choose alanine.",
+      "reading": "Gluconeogenesis transcript, pp. 9–10"
+    }
   },
   "MOL-19:0": {
     "figure": {
@@ -743,7 +783,12 @@ export const molTeaching = {
       "credit": "MOL 19 · slide 13"
     },
     "heading": "How the first bypass also solves a transport problem",
-    "detail": "Oxaloacetate cannot simply diffuse across the inner membrane. It can be reduced to malate, exported and reoxidized, generating cytosolic NADH. Alternatively, mitochondrial PEPCK can make PEP before export. Two pyruvate require two ATP at pyruvate carboxylase and two GTP at PEPCK. Two more ATP and two NADH are required later to make one glucose."
+    "detail": "Oxaloacetate cannot simply diffuse across the inner membrane. It can be reduced to malate, exported and reoxidized, generating cytosolic NADH. Alternatively, mitochondrial PEPCK can make PEP before export. Two pyruvate require two ATP at pyruvate carboxylase and two GTP at PEPCK. Two more ATP and two NADH are required later to make one glucose.",
+    "application": {
+      "title": "Why the malate route matters",
+      "body": "Mitochondrial oxaloacetate cannot cross the inner membrane directly. Reducing it to malate allows its carbon skeleton to travel. Oxidation back to oxaloacetate produces NADH in the cytosol, where glucose synthesis needs it. Starting from lactate already supplies cytosolic NADH when lactate becomes pyruvate.",
+      "reading": "Gluconeogenesis transcript, pp. 12–14"
+    }
   },
   "MOL-19:met-fbpase": {
     "figure": {
@@ -754,7 +799,12 @@ export const molTeaching = {
       "credit": "MOL 19 · slide 18"
     },
     "heading": "Separate energy availability from the need for glucose",
-    "detail": "During fasting the liver oxidizes fatty acids and can have plenty of ATP even when blood glucose is low. Acetyl-CoA activates pyruvate carboxylase and discourages further conversion of pyruvate into acetyl-CoA. Low fructose-2,6-bisphosphate favors FBPase-1. The liver can spend its own energy to make glucose for other tissues."
+    "detail": "During fasting the liver oxidizes fatty acids and can have plenty of ATP even when blood glucose is low. Acetyl-CoA activates pyruvate carboxylase and discourages further conversion of pyruvate into acetyl-CoA. Low fructose-2,6-bisphosphate favors FBPase-1. The liver can spend its own energy to make glucose for other tissues.",
+    "application": {
+      "title": "Explain the last phosphate",
+      "body": "Removing the final phosphate creates free glucose that can leave the cell. Liver has glucose-6-phosphatase, while skeletal muscle lacks it. This explains why muscle can contain a large glycogen reserve and still be unable to release that reserve directly as blood glucose.",
+      "reading": "Gluconeogenesis transcript, pp. 19–20 and glycogen metabolism transcript, p. 3"
+    }
   },
   "MOL-20:synthesis": {
     "figure": {
@@ -792,7 +842,12 @@ export const molTeaching = {
       "credit": "Glycogen metabolism · slide 4"
     },
     "heading": "Why exercise has a local override",
-    "detail": "A muscle contraction releases calcium. Calcium binds calmodulin in phosphorylase kinase, allowing fuel mobilization to start with contraction. As ATP is spent, AMP can further stimulate muscle phosphorylase. ATP and glucose-6-phosphate signal that local fuel is adequate. Liver phosphorylase responds instead to rising free glucose. Glucagon acts primarily on liver in this comparison, while epinephrine can signal both tissues."
+    "detail": "A muscle contraction releases calcium. Calcium binds calmodulin in phosphorylase kinase, allowing fuel mobilization to start with contraction. As ATP is spent, AMP can further stimulate muscle phosphorylase. ATP and glucose-6-phosphate signal that local fuel is adequate. Liver phosphorylase responds instead to rising free glucose. Glucagon acts primarily on liver in this comparison, while epinephrine can signal both tissues.",
+    "application": {
+      "title": "Predict what happens during a sprint",
+      "body": "Falling blood glucose signals the liver through glucagon. Skeletal muscle lacks that receptor. It can respond to epinephrine and to contraction itself. Calcium helps activate phosphorylase kinase and AMP activates muscle glycogen phosphorylase. These local signals match fuel release to ATP demand.",
+      "reading": "Glycogen metabolism transcript, pp. 14–16"
+    }
   },
   "MOL-21:oxidative": {
     "figure": {
@@ -803,7 +858,12 @@ export const molTeaching = {
       "credit": "Pentose phosphate pathway · slide 5"
     },
     "heading": "Reconstruct all three oxidative reactions",
-    "detail": "G6PD oxidizes glucose-6-phosphate to a lactone and produces NADPH. Lactonase uses water to open the ring, yielding 6-phosphogluconate. The next dehydrogenase removes a carbon as CO₂ and produces the second NADPH plus ribulose-5-phosphate. Ribulose is a ketose. Isomerization yields the aldose ribose-5-phosphate for nucleotides. High NADPH slows G6PD and use of NADPH replenishes NADP⁺."
+    "detail": "G6PD oxidizes glucose-6-phosphate to a lactone and produces NADPH. Lactonase uses water to open the ring, yielding 6-phosphogluconate. The next dehydrogenase removes a carbon as CO₂ and produces the second NADPH plus ribulose-5-phosphate. Ribulose is a ketose. Isomerization yields the aldose ribose-5-phosphate for nucleotides. High NADPH slows G6PD and use of NADPH replenishes NADP⁺.",
+    "application": {
+      "title": "What to recall without the diagram",
+      "body": "The lecturer says you can follow the lactone and lactonase on the diagram without memorizing their names. Cover the labels and explain the net change instead. One six-carbon glucose-6-phosphate yields a five-carbon sugar, one CO₂ and two NADPH. G6PD controls entry, so loss of G6PD limits the reducing power available to protect red cells.",
+      "reading": "Pentose phosphate pathway transcript, pp. 5–7"
+    }
   },
   "MOL-21:red-cells": {
     "figure": {
@@ -889,7 +949,12 @@ export const molTeaching = {
       "credit": "Alternative pathways · slide 28"
     },
     "heading": "Follow the Leloir pathway beyond the first phosphate",
-    "detail": "Galactokinase uses ATP to make galactose-1-phosphate. GALT transfers a uridine-containing group from UDP-glucose to produce UDP-galactose and glucose-1-phosphate. An epimerase converts UDP-galactose back to UDP-glucose. Defects in those three enzymes cause distinct forms of galactosemia. Aldose reductase diverts excess galactose to galactitol, which can accumulate in the lens. Contrast this with sorbitol made from glucose."
+    "detail": "Galactokinase uses ATP to make galactose-1-phosphate. GALT transfers a uridine-containing group from UDP-glucose to produce UDP-galactose and glucose-1-phosphate. An epimerase converts UDP-galactose back to UDP-glucose. Defects in those three enzymes cause distinct forms of galactosemia. Aldose reductase diverts excess galactose to galactitol, which can accumulate in the lens. Contrast this with sorbitol made from glucose.",
+    "application": {
+      "title": "Use the timing of milk symptoms",
+      "body": "Lactase deficiency leaves lactose in the gut, where water retention and bacterial fermentation cause diarrhea and gas. Classic galactosemia is a problem after absorption. Loss of galactose-1-phosphate uridylyltransferase causes galactose-1-phosphate accumulation and can injure the liver. Cataracts can occur in both galactokinase deficiency and classic galactosemia, so check for systemic illness.",
+      "reading": "Alternative pathways transcript, pp. 27–29"
+    }
   },
   "MOL-23:other-sugars": {
     "figure": {
@@ -900,7 +965,12 @@ export const molTeaching = {
       "credit": "Alternative pathways · slide 9"
     },
     "heading": "Why an aldolase B block affects more than fructose",
-    "detail": "Fructokinase rapidly spends ATP, trapping phosphate in fructose-1-phosphate. A block at aldolase B prevents efficient recovery of that phosphate. Glycogen phosphorylase needs free phosphate, and gluconeogenesis needs energy, so both routes for maintaining blood glucose suffer. Increased breakdown of adenine nucleotides can raise uric acid. Sucrose supplies fructose after digestion and sorbitol can be converted to fructose, so both can reveal the same defect."
+    "detail": "Fructokinase rapidly spends ATP, trapping phosphate in fructose-1-phosphate. A block at aldolase B prevents efficient recovery of that phosphate. Glycogen phosphorylase needs free phosphate, and gluconeogenesis needs energy, so both routes for maintaining blood glucose suffer. Increased breakdown of adenine nucleotides can raise uric acid. Sucrose supplies fructose after digestion and sorbitol can be converted to fructose, so both can reveal the same defect.",
+    "application": {
+      "title": "Match the sugar to the first symptoms",
+      "body": "A baby who tolerated milk becomes ill after fruit or sucrose is introduced. Sucrose releases fructose during digestion. Fructokinase still phosphorylates it, but deficient aldolase B leaves phosphate trapped in fructose-1-phosphate. Compare that with fructokinase deficiency, where the trap never forms and fructose can appear in urine without severe hypoglycemia.",
+      "reading": "Alternative pathways transcript, pp. 9–15"
+    }
   },
   "MOL-23:1": {
     "figure": {
@@ -914,7 +984,7 @@ export const molTeaching = {
     "detail": "In a lactating mammary cell, α-lactalbumin changes the acceptor preference of galactosyltransferase so it transfers galactose from UDP-galactose to glucose. That builds lactose. Intestinal lactase later splits the β(1→4) linkage. A brush-border defect leaves lactose in the gut. A GALT defect acts after absorption and can affect the liver. These steps occur in different tissues and explain very different symptom patterns.",
     "application": {
       "title": "Why tissues handle sorbitol differently",
-      "body": "Aldose reductase uses NADPH, while sorbitol dehydrogenase uses NAD⁺. In tissues with enough of the second enzyme, sorbitol can continue to fructose. In tissues with limited capacity, glucose excess drives accumulation and osmotic stress. The pathway also consumes NADPH needed to keep glutathione reduced, linking sugar overload with oxidative injury.",
+      "body": "Aldose reductase uses NADPH, while sorbitol dehydrogenase uses NAD⁺. In tissues with enough of the second enzyme, sorbitol can continue to fructose. In tissues with limited capacity, glucose excess drives accumulation and osmotic stress. The pathway also consumes NADPH needed to keep glutathione reduced, linking sugar overload with oxidative injury. Lens cells are vulnerable because they can take up glucose even when insulin signaling is poor. Seminal vesicles use this pathway to supply fructose for sperm.",
       "reading": "Alternative pathways transcript, pp. 18–22 and 30–32"
     }
   },
@@ -978,7 +1048,7 @@ export const molTeaching = {
     "detail": "B6-derived PLP supports aminotransferases, neurotransmitter formation and the first step of heme synthesis. Reduced PLP availability can connect isoniazid exposure with neuropathy or impaired heme production. Biotin helps carboxylases, including pyruvate and acetyl-CoA carboxylase. Folate carries one-carbon units needed for purines and thymidylate. Rapidly dividing tissues are particularly sensitive when that supply falls.",
     "application": {
       "title": "Compare the less obvious B vitamins",
-      "body": "B5 is part of CoA and acyl carrier protein. Its deficiency is uncommon and can involve fatigue and tingling. B6 supplies PLP for amino acid metabolism and glycogen phosphorylase. Prolonged excess B6 can itself cause sensory neuropathy. Biotin deficiency can cause dermatitis and hair loss. Avidin in raw egg white binds biotin, reducing its availability. Look for the reaction and exposure together.",
+      "body": "B5 is part of CoA and acyl carrier protein. Its deficiency is uncommon and can involve burning feet. B6 supplies PLP for amino acid metabolism and glycogen phosphorylase. Prolonged excess B6 can itself cause sensory neuropathy. Biotin deficiency can cause dermatitis and hair loss. Avidin in raw egg white binds biotin, reducing its availability. Look for the reaction and exposure together.",
       "reading": "Vitamins transcript, pp. 15–19"
     }
   },
