@@ -329,7 +329,7 @@ async function readinessPreview(){
    ...questions.flatMap(q=>(q.figures||[]).map(f=>f.image)),
    ...labs.flatMap(l=>(l.topics||[]).flatMap(t=>[t.figure?.image,...(t.questions||[]).map(q=>q.figure?.image)])),
   ].filter(Boolean);
-  const missingFigures=stations.filter(s=>!s.figure&&!s.figures?.length).length;
+  const missingFigures=stations.filter(s=>!s.recall&&!s.figure&&!s.figures?.length).length;
   const figurePaths=figures.filter(path=>!path.startsWith('data:image/'));
   const sources=LEARNING.sources.filter(s=>ids.has(s.lectureId)||s.lectureIds?.some(id=>ids.has(id))).map(s=>s.url).filter(url=>url?.startsWith('/api/'));
   const bookletUrl=course==='CVP'?'/cvp19-booklet.json':activeBookletPaths[course];

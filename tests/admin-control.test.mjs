@@ -526,3 +526,9 @@ test('unusual reported model labels cannot expand an account’s daily device hi
  assert.ok(Object.values(modelsByDay).every(rows=>rows.length<=8));
  assert.equal(data.groups.feature[0].seconds,60);
 });
+
+test('only the owner can list or restore a student progress copy',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ assert.equal((await h.call('students/backups?id='+encodeURIComponent(student.id),editor)).status,403);
+ assert.equal((await h.call('students/restore-progress',editor,{id:student.id,key:'11111111-1111-4111-8111-111111111111',confirm:'RESTORE PROGRESS'})).status,403);
+});

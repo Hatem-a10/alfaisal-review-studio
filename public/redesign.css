@@ -881,7 +881,7 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
 :where(body:not(.xp-exam-active)) .ospe-compact-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;margin-block:14px}
 :where(body:not(.xp-exam-active)) .ospe-compact-results button{display:grid;grid-template-columns:1fr auto;gap:3px 8px;text-align:start;align-items:center}
 :where(body:not(.xp-exam-active)) .ospe-compact-results button small{grid-row:2;color:var(--rs-ink-2)}
-:where(body:not(.xp-exam-active)) .ospe-compact-results button span{grid-column:2;grid-row:1/3}
+:where(body:not(.xp-exam-active)) .ospe-compact-results button span[aria-hidden]{grid-column:2;grid-row:1/4}
 :where(body:not(.xp-exam-active)) .ospe-browse-hint{color:var(--rs-ink-2)}
 @media(max-width:720px){
  :where(body:not(.xp-exam-active)) .document-discipline li{grid-template-columns:auto minmax(0,1fr)}
@@ -1145,3 +1145,4 @@ html:root body:not(.xp-exam-active) #content {
  html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::before,
  html:root body:not(.xp-exam-active) #content :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none!important}
 }
+:where(body:not(.xp-exam-active)) .ospe-priority{display:inline-block;grid-column:1;grid-row:3;font-size:.78em;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--rs-accent,#0b6fa0) 14%,transparent);color:var(--rs-ink,inherit);margin-block:2px;width:max-content}

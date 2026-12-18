@@ -1,5 +1,5 @@
 import {renalExtraAssessmentPath} from './renal-assessment-access.mjs';
-export const RELEASE_CACHE='review-studio-sw-v2.19';
+export const RELEASE_CACHE='review-studio-sw-v2.23';
 // Text transcripts are staff-only and never available through an offline download.
 export function rawCourseTranscriptPath(path){
  try{path=decodeURIComponent(path)}catch{return false}

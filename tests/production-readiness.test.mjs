@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {allowProductionWrite,productionPolicy,mayUseProduction,isProductionDatabase} from '../lib/production-access.mjs';
-import {candidateConfig} from '../scripts/prepare-production-config.mjs';
+import {candidateConfig,restrictedCandidate} from '../scripts/prepare-production-config.mjs';
 
 const env={
  REVIEW_STUDIO_DEPLOYMENT:'production',
@@ -12,7 +12,8 @@ const env={
  REVIEW_STUDIO_OWNER_REAUTH:'1',
  REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+'a'.repeat(32)+'$'+'b'.repeat(64),
 };
-const config=JSON.parse(readFileSync(new URL('../wrangler.production.jsonc',import.meta.url)));
+const source=JSON.parse(readFileSync(new URL('../wrangler.production.jsonc',import.meta.url)));
+const config=restrictedCandidate(source);
 const staging=JSON.parse(readFileSync(new URL('../wrangler.staging.jsonc',import.meta.url)));
 
 test('restricted production grants access only to verified immutable subjects and fails closed on incomplete policy',()=>{
@@ -50,7 +51,13 @@ test('prepare production targets only the designated resources with public route
  const prepared=candidateConfig(config,id,'restricted');
  assert.equal(prepared.d1_databases[0].database_id,id);
  assert.equal(prepared.vars.REVIEW_STUDIO_ACCESS,'restricted');
- assert.equal(candidateConfig(config,id,'open').vars.REVIEW_STUDIO_ACCESS,'open');
+ assert.deepEqual(candidateConfig(config,id,'open').vars,source.vars);
+ assert.equal(source.vars.REVIEW_STUDIO_ACCESS,'open');
+ assert.equal(config.vars.REVIEW_STUDIO_RETENTION_DELETE,undefined);
+ for(const key of ['REVIEW_STUDIO_ACCESS','REVIEW_STUDIO_GZIP_SNAPSHOTS','REVIEW_STUDIO_RETENTION_DELETE']){
+  assert.throws(()=>restrictedCandidate({...source,vars:{...source.vars,[key]:undefined}}),/Unexpected production/);
+ }
+ assert.equal(prepared.vars.REVIEW_STUDIO_RETENTION_DELETE,'1');assert.equal(prepared.vars.REVIEW_STUDIO_GZIP_SNAPSHOTS,'1');
  assert.equal(config.vars.REVIEW_STUDIO_ACCESS,'restricted');
  for(const access of [undefined,'','public','OPEN'])assert.throws(()=>candidateConfig(config,id,access),/access mode/);
  assert.equal(prepared.r2_buckets[0].bucket_name,'review-studio-production');
