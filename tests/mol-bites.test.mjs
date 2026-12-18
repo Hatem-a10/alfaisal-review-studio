@@ -14,7 +14,7 @@ test('every MOL chapter has its own ungraded bite and worked answer',()=>{
    assert.ok(!seen.has(key)&&!questions.has(bite.question),key);
    seen.add(key);
    questions.add(bite.question);
-   for(const prop of ['title','intro','mechanism','question','answer'])assert.ok(bite[prop]?.trim(),key+' '+prop);
+   for(const prop of ['title','reading','intro','mechanism','question','answer'])assert.ok(bite[prop]?.trim(),key+' '+prop);
    const html=renderMolBite(bite,String);
    assert.ok(html.includes('<details><summary>Show the reasoning</summary><p>'+bite.answer+'</p></details>'));
    assert.doesNotMatch(html,/data-guide-read|data-answer|<script/);
