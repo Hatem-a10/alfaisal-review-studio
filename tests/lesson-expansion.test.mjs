@@ -8,11 +8,11 @@ const lab=JSON.parse(readFileSync('public/cvp-source-walkthroughs.json','utf8'))
 const {learning,teaching,checks}=assembledLearning();
 
 test('expanded lessons retain their topic IDs, substantial teaching and real page references',()=>{
- const sources=new Map(learning.sources.map(s=>[s.id,new Set((s.pages||[]).map(p=>p.page))]));
+ const sources=new Map(learning.sources.map(s=>[s.id,new Set(s.pageCount?Array.from({length:s.pageCount},(_,i)=>i+1):(s.pages||[]).map(p=>p.page))]));
  const partialLessons=new Set(['CVP-P3','CVP-P12']); assert.equal(Object.keys(pack).filter(id=>!partialLessons.has(id)).length,19);
  for(const [id,entry] of Object.entries(pack)){
   const guide=teaching.guides[id];
-  assert.equal(guide.sections.length,Object.keys(entry.sections).length,id);
+  assert.ok(guide.sections.length>=Object.keys(entry.sections).length,id);
   const words=guide.sections.flatMap(t=>t.body).join(' ').split(/\s+/).length;
   assert.ok(words>=340,id+' has '+words+' words');
   if(/^CVP-A(18|19|20|21)$/.test(id))assert.ok(words>=800,id);

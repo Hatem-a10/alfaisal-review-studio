@@ -247,3 +247,71 @@ html:root body dialog.acc-center .acc-close:hover{background:rgb(255 255 255 / .
 .acc-storage-legend li {display:grid;grid-template-columns:.58rem minmax(0,1fr) auto;align-items:baseline;gap:.52rem;font-size:.86rem}
 .acc-storage-legend i {width:.58rem;height:.58rem;border-radius:50%}
 .acc-storage-legend strong {font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Contain wide records inside their table, including in tablet Split View. */
+.acc-center .acc-content{min-inline-size:0;overflow-wrap:anywhere}
+.acc-center .acc-table-scroll{max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain;scroll-padding-inline:10px}
+.acc-center .acc-table-scroll th{font-weight:670;color:var(--rs-ink,var(--ink));background:var(--rs-sunken,var(--surface))}
+.acc-center .acc-table-scroll td{font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
+.acc-center .acc-table-scroll tbody tr:is(:hover,:focus-within){background:var(--rs-accent-tint,var(--surface))}
+.acc-center .acc-layout nav [aria-current]{box-shadow:inset 3px 0 var(--rs-focus,var(--accent));font-weight:670}
+.acc-center :is(.acc-actions,.acc-filter) :is(button,select,input:not([type=checkbox],[type=radio])){min-height:44px}
+.acc-center .acc-status:not(:empty){padding-block:6px;color:var(--rs-ink-2,var(--ink));line-height:1.45}
+@media(max-width:540px){
+ .acc-center .acc-actions button{white-space:normal;line-height:1.35}
+ .acc-center .acc-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+ .acc-center .acc-filter input:not([type=checkbox]){font-size:1rem}
+}
+
+/* Student directory and owner Trends */
+.acc-directory-toolbar,.acc-trend-toolbar{
+ display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.75rem;
+}
+.acc-directory-toolbar>span,.acc-trend-toolbar>p{
+ flex:1 1 13rem;margin:0;color:var(--rs-muted,var(--muted));font-size:.9rem;
+}
+.acc-student-list{gap:0;border:1px solid var(--rs-line,var(--line));border-radius:14px;overflow:clip}
+.acc-center .acc-student-card{
+ display:grid;grid-template-columns:minmax(175px,1.1fr) minmax(220px,1.6fr) auto;
+ gap:12px 16px;align-items:center;padding:13px 14px;border:0;border-radius:0;
+ background:var(--rs-surface,var(--surface));
+}
+.acc-center .acc-student-card+.acc-student-card{border-block-start:1px solid var(--rs-line,var(--line))}
+.acc-center .acc-student-card .acc-avatar{width:42px;height:42px;flex-basis:42px}
+.acc-center .acc-student-card .acc-chips{margin-inline-start:calc(42px + .65rem)}
+.acc-directory-facts{display:flex;align-items:start;flex-wrap:wrap;gap:8px 18px}
+.acc-directory-fact{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.acc-directory-fact small{color:var(--rs-muted,var(--muted));font-size:.78rem}
+.acc-directory-fact strong{font-size:.86rem;font-weight:630}
+.acc-trend-content{display:grid;gap:14px}
+.acc-trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:12px}
+.acc-trend-section{padding:13px;border:1px solid var(--rs-line,var(--line));border-radius:12px;background:var(--rs-surface,var(--surface))}
+.acc-trend-section h4{margin:0 0 9px;font:730 1rem/1.2 var(--rs-display,inherit)}
+.acc-trend-list{list-style:none;margin:0;padding:0;display:grid;gap:9px;max-height:23rem;overflow:auto}
+.acc-trend-item>div{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:.86rem}
+.acc-trend-item strong{overflow-wrap:anywhere}
+.acc-trend-item>div>span{color:var(--rs-muted,var(--muted));font-variant-numeric:tabular-nums}
+.acc-trend-track{display:block;height:5px;border-radius:999px;background:var(--rs-line,var(--line));margin-block-start:4px}
+.acc-trend-track>span{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+@media(max-width:930px){
+ .acc-center .acc-student-card{grid-template-columns:minmax(0,1fr) auto}
+ .acc-directory-facts{grid-row:2;grid-column:1/-1}
+}
+@media(max-width:560px){
+ .acc-center .acc-student-card{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+ .acc-center .acc-student-card>.acc-actions{justify-content:start}
+ .acc-directory-facts{grid-row:auto}
+}
+.acc-center .acc-directory-search{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+.acc-center .acc-directory-filter-options{grid-column:1/-1}
+.acc-directory-filter-options summary{
+ cursor:pointer;min-height:36px;align-content:center;font-size:.86rem;font-weight:680;
+}
+.acc-directory-filter-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));align-items:end;gap:10px;
+ margin-block:7px 2px;
+}
+.acc-center .acc-trend-toolbar select{width:auto;min-height:38px;flex:0 0 auto}
+html:root body dialog.acc-center .acc-trend-content .acc-card strong{
+ background:none;color:var(--rs-ink,var(--ink));-webkit-text-fill-color:currentColor;
+}

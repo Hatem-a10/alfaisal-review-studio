@@ -1,4 +1,12 @@
 'use strict';
+// Touch laptops and tablets can share an input device, so classify the layout by
+// available width and touch capability. Narrow Split View uses the phone dock.
+const tabletNavigation=matchMedia('(min-width:761px) and (max-width:1400px) and (any-pointer:coarse)');
+function applyTabletNavigation(){document.body.classList.toggle('tablet-navigation',tabletNavigation.matches)}
+tabletNavigation.addEventListener('change',applyTabletNavigation);
+applyTabletNavigation();
+window.reviewTabletNavigation=tabletNavigation;
+
 function installMobileDock(){
  const nav=document.querySelector('.ui-mobile-nav');if(!nav||nav.closest('.mobile-dock-shell'))return;
  const shell=document.createElement('div');shell.className='mobile-dock-shell';shell.setAttribute('role','group');shell.setAttribute('aria-label','Mobile navigation controls');

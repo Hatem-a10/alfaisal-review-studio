@@ -1,8 +1,8 @@
 // Course metadata shared by workspace navigation and progress validation.
 export const courses = {
  CVP: { slug: 'archive', label: 'CVP 112', lectureRanges: [['A', 23], ['P', 28]], archived: true },
- MOL: { slug: 'mol', label: 'MOL 114', lectureRanges: [['', 28]], noOspe: true, assessmentPath: 'materials/mol114/interactive-assessments.json' },
- REN: { slug: 'renal', label: 'REN 123', lectureCodes: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','A12','A13','A14','A15','P1','P2','P3','P4','P5','P6','P7','P8','TBL1','TBL2','HISTO','EMBRYO'], unscheduled: true, assessmentPath: 'materials/ren123/interactive-assessments.json' },
+ MOL: { slug: 'mol', label: 'MOL 114', lectureRanges: [['', 28]], noOspe: true, assessmentPath: 'materials/mol114/interactive-assessments.json', extraAssessmentPath: 'materials/mol114/interactive-assessments-finals-2.json' },
+ REN: { slug: 'renal', label: 'REN 123', lectureCodes: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','A12','A13','A14','A15','A16','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','TBL1','TBL2'], unscheduled: true, assessmentPath: 'materials/ren123/interactive-assessments.json', extraAssessmentPath: 'materials/ren123/batch19-mock-sources.json' },
 };
 
 // Letter grade boundaries from each course syllabus's "Grading Scale" table (Alfaisal College of Medicine scale),
@@ -21,3 +21,17 @@ export const lectureCourses = new Map(Object.entries(courses).flatMap(([course, 
   Array.from({length:last}, (_, index) => prefix + (index + 1)));
  return codes.map(code => [course + '-' + code, config]);
 }));
+
+// Keep saved records from retired lesson pages eligible for sync.
+export const progressLectureCourses = new Map([
+ ...lectureCourses,
+ ['REN-HISTO', courses.REN],
+ ['REN-EMBRYO', courses.REN],
+]);
+
+export function validProgressDates(dates, unscheduled = false) {
+ return Array.isArray(dates) && (dates.length === 3 || (unscheduled && dates.length === 0)) &&
+  dates.every(value => (unscheduled && (value == null || value === '')) ||
+   (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value));
+}

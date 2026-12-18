@@ -41,13 +41,13 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const existing={id:'supplied-ren',name:'supplied.pdf',course:'REN',kind:'Lecture transcript',lectureId:'REN-A7',url:'/api/site-assets/materials/supplied.pdf'};
  const context=vm.createContext({
   LEARNING:{sources:[existing],lessons:[]},
-  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,
+  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,reviewAdminRole:'admin',
   render:()=>resolveRendered(),fetch:async()=>({ok:true,json:async()=>rows}),
   sourcePageURL:target=>target.url,
  });
  let resolveRendered;
  const rendered=new Promise(resolve=>{resolveRendered=resolve});
- vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials}',context);
+ vm.runInContext(newTarget+'\n'+newLibrary+'\nthis.api={loadBatch19Transcripts,libraryLookup,libraryDocuments,libraryMaterials,renalManifestSources}',context);
  const {api}=context;
  const pending=api.loadBatch19Transcripts();
  assert.equal(api.loadBatch19Transcripts(),pending);
@@ -56,6 +56,11 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const forLecture=(course,id)=>api.libraryMaterials({id},null,api.libraryDocuments(api.libraryLookup(course))).transcript;
  assert.equal(forLecture('REN','REN-A7')[0].source.id,existing.id);
  assert.match(forLecture('REN','REN-A8')[0].source.url,/\/api\/site-assets\/.*\.txt$/);
+ const a14=forLecture('REN','REN-A14').map(({source})=>source);
+ assert.equal(a14.length,1);
+ assert.equal(a14[0].id,'batch19-recording-SyUvxJRqY0Q');
+ assert.equal(a14[0].url,'/api/site-assets/materials/batch19-transcripts/ren-a14-youtube-transcript.txt');
+ assert.equal(forLecture('MOL','REN-A14').length,0);
  assert.equal(forLecture('MOL','REN-A8').length,0);
  assert.equal(forLecture('MOL','MOL-25')[0].source.url,forLecture('MOL','MOL-26')[0].source.url);
  assert.equal(forLecture('REN','REN-LAB-kidney-histology-1').length,1);
@@ -63,4 +68,32 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A8')));
  assert.ok(shared.some(source=>source.lectureIds?.includes('REN-A10')));
  assert.ok(!shared.some(source=>source.id==='personal-ren'));
+ const renalMaterials=JSON.parse(readFileSync(new URL('../public/renal-materials.json',import.meta.url),'utf8'));
+ vm.runInContext('this.renalSources=LEARNING.sources',context);
+ context.renalSources.push(...api.renalManifestSources(renalMaterials,context.renalSources));
+ const ids=id=>Array.from(forLecture('REN',id),({source})=>source.id);
+ assert.deepEqual(ids('REN-A3'),['ren123-kidney-anatomy-1-transcription-pdf','ren123-kidney-anatomy-1-transcript']);
+ assert.deepEqual(ids('REN-A4'),['ren123-kidney-anatomy-2-transcription-pdf','ren123-kidney-anatomy-2-transcript']);
+ assert.deepEqual(ids('REN-A7'),['ren123-ureters-urinary-bladder-transcription-pdf','supplied-ren','personal-ren','batch19-recording-aiS0b0NAoE4']);
+ assert.deepEqual(ids('REN-P3'),['ren123-gfr-renal-blood-flow-transcription-pdf','ren123-glomerular-filtration-class-review']);
+ assert.deepEqual(ids('REN-P4'),['batch19-recording-FbAQHwVZp8k']);
+ context.reviewAdminRole='student';
+ const studentPdfIds=['A1','A2','A3','A4','A5','A6','P1','P2','P3'];
+ for(const code of studentPdfIds){
+  const entries=forLecture('REN','REN-'+code);
+  assert.equal(entries.length,code==='P1'?2:1,code+' student transcripts');
+  assert.ok(entries.every(({source})=>source.url.endsWith('-transcription.pdf')));
+ }
+ assert.deepEqual(ids('REN-P1'),['ren123-kidney-functions-lecture-transcription-pdf','ren123-kidney-functions-annotated-transcription-pdf']);
+ assert.equal(forLecture('REN','REN-P4').length,0,'P3 transcription must stay with P3');
+
+ const batchTwoPdfIds={A7:'ureters-urinary-bladder',A8:'renal-development-1',A9:'lower-urinary-tract-histology',
+  A10:'renal-development-2',A11:'prostate-urethra',A14:'urinary-clinical-embryology',
+  P5:'tubular-functions-1',P6:'tubular-functions-2',P7:'urine-concentration-1'};
+ for(const [code,slug] of Object.entries(batchTwoPdfIds)){
+  const entries=forLecture('REN','REN-'+code).filter(({source})=>source.url.endsWith('-transcription.pdf'));
+  assert.deepEqual(Array.from(entries,({source})=>source.id),['ren123-'+slug+'-transcription-pdf']);
+ }
+ assert.equal(forLecture('REN','REN-P8').length,0,'P7 transcription belongs to Part I only');
+ assert.equal(forLecture('REN','REN-A7')[0].source.id,'ren123-ureters-urinary-bladder-transcription-pdf');
 });

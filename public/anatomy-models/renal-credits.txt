@@ -73,3 +73,10 @@ Additional REN 123 models
 The additional BodyParts3D model and preview derivatives share the license above.
 Meshes were assembled in the source coordinate system. Some dense surfaces were
 simplified and the pelvic ureter display focuses on the distal segments.
+
+Complete Model (renal)
+A teaching composite of the posterior abdominal wall, urinary tract, renal vessels,
+kidney relations, male lower urinary tract and iliac vessel models. They share one
+BodyParts3D coordinate frame, so each scene was rescaled and moved back into it and
+every structure is shown once. The kidney section and the nephron are schematics at
+their own scale and are not part of the composite.

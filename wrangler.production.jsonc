@@ -14,7 +14,9 @@
   "vars": {
     "REVIEW_STUDIO_DEPLOYMENT": "production",
     "REVIEW_STUDIO_AUTH_PROVIDER": "clerk",
-    "REVIEW_STUDIO_ACCESS": "restricted",
+    "REVIEW_STUDIO_ACCESS": "open",
+    "REVIEW_STUDIO_GZIP_SNAPSHOTS": "1",
+    "REVIEW_STUDIO_RETENTION_DELETE": "1",
     "REVIEW_STUDIO_OWNER_REAUTH": "1"
   },
   "d1_databases": [{
@@ -27,6 +29,9 @@
     "binding": "BUCKET",
     "bucket_name": "review-studio-production"
   }],
+  "triggers": {
+    "crons": ["15 2 * * *"]
+  },
   "observability": {
     "enabled": true,
     "logs": {"enabled": true, "invocation_logs": false},

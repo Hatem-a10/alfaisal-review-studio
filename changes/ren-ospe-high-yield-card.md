@@ -1,0 +1,4 @@
+- Added: REN OSPE "High-yield past finals" card beside the five sections, opening the past-final stations ranked by yield.
+- Fixed: REN OSPE station cards no longer collapse into a narrow column when they show a high-yield badge.
+- Added: OSPE timed circuit can reveal the answer on the current station and skip ahead to the next station early.
+- Added: OSPE circuit can include all matching stations and run with no timer (0 seconds).

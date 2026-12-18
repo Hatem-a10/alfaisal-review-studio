@@ -21,7 +21,7 @@ test('every gallery card has a thumbnail, lesson mapping and a deferred model',(
   assert.doesNotMatch(atlas.isRenal(id)?archive:renal,pattern);
   assert.match(model[3],/^[AP]\d+( [AP]\d+)*$/);
   assert.equal(readModel(id+'.webp').toString('ascii',8,12),'WEBP');
-  if(id!=='heart'&&id!=='complete')assert.ok(labels[model[5]||id]);
+  if(!['heart','complete','renal-complete'].includes(id))assert.ok(labels[model[5]||id]);
  }
  assert.doesNotMatch(renal+archive,/\.glb|heart-viewer/);
  assert.equal(atlas.models.airway[5],'lungs');
@@ -130,6 +130,37 @@ const bounds=(id,name)=>{
  return {min:accessor.min,max:accessor.max,mid:accessor.min.map((value,axis)=>(value+accessor.max[axis])/2)};
 };
 
+test('renal complete model combines the gross renal models in one frame, each structure once',()=>{
+ const renal=atlas.gallery();
+ assert.match(renal,/^[\s\S]*?<button class="atlas-card atlas-featured"[^>]*data-atlas-model="renal-complete"/);
+ assert.equal((renal.match(/atlas-featured/g)||[]).length,1);
+ const layout=JSON.parse(readModel('renal-complete.json'));
+ // The kidney section and nephron are schematics at their own scale; the lumbar spine model repeats the posterior wall.
+ assert.deepEqual(Object.keys(layout).sort(),['renal-iliac-bed','renal-lower-tract','renal-posterior-wall','renal-relations','renal-urinary','renal-vessels']);
+ const composite=[];
+ for(const [key,placement] of Object.entries(layout)){
+  assert.ok(placement.scale>0&&placement.offset.length===3&&placement.offset.every(Number.isFinite));
+  for(const part of placement.omit||[])assert.ok(Object.hasOwn(labels[key],part),key+'/'+part);
+  for(const part of Object.keys(labels[key]))if(!placement.omit?.includes(part))composite.push(key+'/'+part);
+ }
+ const names=composite.map(id=>{const [key,part]=id.split('/');return labels[key][part];});
+ assert.equal(new Set(names).size,names.length,'a structure appears twice');
+ for(const part of ['right-kidney','left-ureter','urinary-bladder','left-renal-vein','liver','prostate','right-external-iliac-artery','l1-vertebra'])
+  assert.equal(composite.filter(id=>id.endsWith('/'+part)).length,1,part);
+ const groups=atlas.groupParts('renal-complete',composite);
+ assert.ok(groups.every(([name])=>name!=='Other structures'));
+ assert.equal(groups.reduce((sum,[,parts])=>sum+parts.length,0),composite.length,'a structure sits in two layers');
+ // Each structure keeps its explanation card in the composite (the key after the source prefix).
+ const insights=JSON.parse(read('public/structure-insights.json')).atlas;
+ assert.deepEqual(composite.filter(id=>!atlas.insightIn(insights,id.split('/')[1])),[]);
+ // Registration: the same source kidney from another model lands on the posterior wall kidney.
+ const placed=(key,part)=>{const b=bounds(key,part),{scale,offset}=layout[key];return [...b.min,...b.max].map((v,i)=>v*scale+offset[i%3]);};
+ for(const key of ['renal-urinary','renal-vessels','renal-relations']){
+  const a=placed(key,'left-kidney'),b=placed('renal-posterior-wall','left-kidney');
+  assert.ok(a.every((v,i)=>Math.abs(v-b[i])<.01),key);
+ }
+});
+
 test('lecture models cover the mediastinal nerves, kidney relations and the intercostal bundle',()=>{
  for(const part of ['heart','thymus','left-phrenic-nerve','right-phrenic-nerve','left-vagus-nerve','right-vagus-nerve',
   'left-recurrent-laryngeal-nerve','right-recurrent-laryngeal-nerve','hemiazygos-vein','thoracic-duct'])assert.ok(labels.mediastinum[part],part);
@@ -146,7 +177,58 @@ test('lecture models cover the mediastinal nerves, kidney relations and the inte
  const [vein,artery,nerve,needle]=['posterior-intercostal-vein','posterior-intercostal-artery','intercostal-nerve','safe-needle-path'].map(part=>bounds('intercostal-space',part).mid[1]);
  assert.ok(vein>artery&&artery>nerve&&nerve>needle);
  assert.ok(bounds('intercostal-space','safe-needle-path').mid[1]>bounds('intercostal-space','rib-below').max[1]);
- assert.match(atlas.page('intercostal-space'),/teaching schematic/);
- assert.match(atlas.page('mediastinum'),/mediastinum-credits\.txt/);
+ assert.doesNotMatch(atlas.page('intercostal-space'),/lab3d-credits|atlas-lessons/);
+ assert.doesNotMatch(atlas.page('mediastinum'),/lab3d-credits|atlas-lessons/);
+ app.reviewViewingArchive=()=>true;
+ try{
+  const gallery=atlas.gallery();
+  assert.match(gallery,/Model attribution/);
+  assert.match(gallery,/Intercostal space & safe needle path<\/summary>[\s\S]*?teaching schematic/);
+  assert.match(gallery,/mediastinum-credits\.txt/);
+ }finally{delete app.reviewViewingArchive}
  for(const file of ['mediastinum-credits.txt','intercostal-space-credits.txt'])assert.ok(readModel(file).length>200);
+});
+
+test('quick practice uses distinct visible labels and rotates targets without writing a result',()=>{
+ const parts={a:'One',b:'Two',c:'Three',d:'Four',e:'Five',f:'One',hidden:'Hidden'};
+ const enabled=['a','b','c','d','e','f'];
+ const reverse=ids=>[...ids].reverse();
+ let previous='a';
+ for(let i=0;i<10;i++){
+  const {target,choices}=atlas.drillChoices(enabled,parts,previous,reverse);
+  assert.notEqual(parts[target],parts[previous]);
+  assert.ok(choices.includes(target));
+  assert.ok(choices.every(id=>enabled.includes(id)));
+  assert.equal(new Set(choices.map(id=>parts[id])).size,4);
+  previous=target;
+ }
+ const repeated={a:'Minor calyx 1',b:'Minor calyx 2',c:'Ureter'};
+ const question=atlas.drillChoices(['a','b','c'],repeated,'a',reverse);
+ assert.equal(question.target,'c');
+ assert.equal(question.choices.length,2);
+ assert.equal(atlas.drillChoices([],parts,null,reverse),null);
+ assert.equal(atlas.drillChoices(['d'],parts,'d',reverse).target,'d');
+});
+test('Atlas model switching respects the gallery course and embedded lessons',()=>{
+ const renal=atlas.page('renal-vessels');
+ assert.match(renal,/data-atlas-model="renal-nephron"/);
+ assert.doesNotMatch(renal,/data-atlas-model="heart"/);
+ assert.doesNotMatch(atlas.page('renal-vessels',{inLesson:true}),/data-atlas-model=/);
+ assert.match(renal,/data-study="Reading"/);
+ assert.match(renal,/id="atlasQuick" disabled/);
+ for(const camera of ['+','fit','-'])assert.ok(renal.includes('data-camera="'+camera+'"'));
+});
+
+test('linked reading includes both authored text and concept-based histology lessons',async()=>{
+ const {renalTeachingPack}=await import('../public/renal-lessons.mjs');
+ const {guides}=renalTeachingPack();
+ for(const [id,model] of Object.entries(atlas.models)){
+  if(!atlas.isRenal(id))continue;
+  for(const code of model[3].split(' ')){
+   const guide=guides['REN-'+code];
+   assert.ok(guide.sections.some(section=>atlas.readingText(section).length),id+' needs '+code);
+  }
+ }
+ const section=guides['REN-A6'].sections[0];
+ assert.ok(atlas.readingText(section).includes(section.concepts[0].text));
 });

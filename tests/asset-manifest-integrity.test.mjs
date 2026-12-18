@@ -33,7 +33,8 @@ function validate(rows,{label,key,typed=false,renal=false}){
   if(typed)assert.ok(validMime(row.type),label+' invalid MIME type: '+id);
   if(renal){
    assert.ok(validId(row.id)&&typeof row.title==='string'&&row.title.trim(),label+' invalid material metadata: '+id);
-   assert.ok(['overview','lecture','lab','booklet'].includes(row.kind),label+' invalid kind: '+id);
+   assert.ok(['overview','lecture','transcript','lab','booklet'].includes(row.kind),label+' invalid kind: '+id);
+   if(row.kind==='transcript')assert.ok(/\.pdf$/i.test(row.path)&&row.sessions?.length,label+' invalid PDF transcript: '+id);
    assert.ok(Number.isSafeInteger(row.units)&&row.units>0,label+' invalid units: '+id);
    assert.ok(Array.isArray(row.sessions)&&row.sessions.every(code=>renalSessionCodes.has(code))&&new Set(row.sessions).size===row.sessions.length,label+' invalid sessions: '+id);
   }

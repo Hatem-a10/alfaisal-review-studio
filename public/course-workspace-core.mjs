@@ -34,3 +34,25 @@ export function isCvpStudyItem(item){
   ...(Array.isArray(item.lectureIds)?item.lectureIds:[item.lectureIds]),...(Array.isArray(item.references)?item.references:[item.references]).map(ref=>typeof ref==='string'?ref:ref?.source)]
   .some(label=>typeof label==='string'&&/(?:^|[^a-z0-9])cvp(?:[-_ ]?112|19|[-_]|\b)/i.test(label));
 }
+
+ // Account-scoped device storage is hydrated before this module runs. Keep archive
+ // navigation local to its workspace rather than replacing the last active course.
+export function createPracticeCoursePreference(storage){
+ const key='alfaisal-review-studio-v1-practice-course';
+ const active=course=>course==='REN'||course==='MOL';
+ let last='REN';
+ try{const saved=storage.getItem(key);if(active(saved))last=saved;}catch{}
+ return {
+  remember(route){
+   if(!['practice','booklet'].includes(route?.view)||!active(route.course)||route.course===last)return;
+   last=route.course;
+   try{storage.setItem(key,last);}catch{}
+  },
+  resolve(context,archiveAllowed=false){
+   if(['practice','booklet'].includes(context?.view)){
+    if(active(context.course)||context.course==='CVP'&&archiveAllowed)return context.course;
+   }
+   return last;
+  }
+ };
+}

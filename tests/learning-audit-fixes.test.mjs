@@ -19,8 +19,8 @@ test('library resolves correct start pages on shared decks and separates source 
  assert.equal(material('CVP-P24').slides[0].page, 17);
  assert.equal(material('CVP-P21').transcript[0].page, 20);
  assert.equal(material('MOL-11').slides[0].page, 17);
- assert.equal(material('MOL-16').transcript[0].source.id, 'depth-t-13');
- assert.equal(material('MOL-18').transcript.length, 0);
+ assert.equal(material('MOL-16').transcript[0].source.id, 'mol114-glycolysis-2-transcription');
+ assert.equal(material('MOL-18').transcript[0].source.id, 'mol114-electron-transport-chain-transcription');
 });
 
 test('topic quizzes honor explicit objectives and keep unmatched legacy questions out of the topic grade', () => {
@@ -68,7 +68,7 @@ test('lecture rows keep original slide and transcription actions and omit text r
   {id:'full-transcript',name:'A8. Thoracic Wall Transcript - Adam Elmorsy.pdf',lectureId:item.id},
  ];
  const ctx = {
-  reviewCourseScope:'CVP', DATA:{items:[item]}, LEARNING:{sources:sources.slice(0,1)}, uploads:sources.slice(1),
+  history:{state:{libraryCategory:'cvp-a'}},reviewCourseScope:'CVP', DATA:{items:[item]}, LEARNING:{sources:sources.slice(0,1)}, uploads:sources.slice(1),
   lessonById:()=>({}), title:()=> 'Thoracic wall', esc:String,
   sourceTarget:({source,page})=>({url:sources.find(x=>x.id===source).url || '/api/materials/'+source,page}),
   sourcePageURL:({url,page})=>url+'#page='+page,
@@ -191,7 +191,7 @@ test('every lesson objective has five distinct core questions and the study bank
   });
  }
  assert.deepEqual(gaps, []);
- assert.deepEqual(bank.filter(q=>q.options.length<4).map(q=>q.id), []);
+ assert.deepEqual(bank.filter(q=>q.type!=='saq'&&q.options.length<4).map(q=>q.id), []);
 });
 
 test('supplemental questions have valid answer keys, choice-specific feedback and resolvable citations', () => {
@@ -346,7 +346,6 @@ test('extra lecture practice preserves core order and excludes optional variants
  let added=0,held=0;
  for(const row of report.lectures){
   const ids=row.questions.unassignedToInlineTopic;
-  if(!ids.length)continue;
   const topics=teaching.guides[row.id].sections;
   const bank=[...questions.values()].filter(q=>q.lectureIds?.includes(row.id)).map(q=>q.objectiveByLecture?.[row.id]?{...q,objectiveId:q.objectiveByLecture[row.id]}:q);
   const baseline=group(topics,bank,checks),practice=group(topics,bank,checks,true);
@@ -354,7 +353,7 @@ test('extra lecture practice preserves core order and excludes optional variants
   practice.forEach((items,i)=>{
    assert.deepEqual(items.slice(0,baseline[i].length),baseline[i]);
    for(const q of items.slice(baseline[i].length)){
-    assert.ok(ids.includes(q.id)&&!q.duplicateOf&&!seen.has(q.id),q.id);
+    assert.ok(!ids.includes(q.id)&&!q.duplicateOf&&!seen.has(q.id),q.id);
     assert.ok(q.lectureIds.includes(row.id),q.id);
     seen.add(q.id);
    }

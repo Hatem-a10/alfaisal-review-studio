@@ -5,36 +5,44 @@
 
 export const GRADIENTS=[
  {id:'violet-dusk',name:'Violet dusk',a:'#24135e',b:'#5a3bd6',c:'#c42f8f'},
- {id:'ocean',name:'Ocean',a:'#071f4a',b:'#1859c4',c:'#0b8aa6'},
- {id:'lagoon',name:'Lagoon',a:'#032b33',b:'#0d7a8a',c:'#2e9b64'},
- {id:'forest',name:'Forest',a:'#0b2a1a',b:'#1f7a4a',c:'#5f8f1f'},
- {id:'emerald-sky',name:'Emerald sky',a:'#06322a',b:'#0e8065',c:'#2468c9'},
- {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
- {id:'ember',name:'Ember',a:'#3d0a0a',b:'#b3261e',c:'#d9741a'},
- {id:'rose-gold',name:'Rose gold',a:'#4a1630',b:'#b83a6a',c:'#b8762a'},
- {id:'berry',name:'Berry',a:'#3a0a3d',b:'#9c1f8c',c:'#e0346a'},
- {id:'orchid',name:'Orchid',a:'#2a0f52',b:'#8a2fc9',c:'#d6409f'},
+ {id:'lavender',name:'Lavender',a:'#1f1a4a',b:'#5f4fb0',c:'#8a68c8'},
+ {id:'orchid',name:'Orchid',a:'#2a0f52',b:'#9a32c8',c:'#c2508a'},
+ {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
  {id:'indigo-fire',name:'Indigo fire',a:'#140f4a',b:'#3f37c9',c:'#e0425a'},
- {id:'midnight-teal',name:'Midnight teal',a:'#0a1638',b:'#2a3fae',c:'#0f9a9a'},
- {id:'cobalt-mint',name:'Cobalt mint',a:'#0a1a4a',b:'#2350d6',c:'#11a07a'},
- {id:'plum-peach',name:'Plum peach',a:'#33103f',b:'#7d2a8f',c:'#e0603a'},
- {id:'crimson-violet',name:'Crimson violet',a:'#3a0716',b:'#c0193f',c:'#6a2fd6'},
- {id:'copper',name:'Copper',a:'#2e1306',b:'#a3461a',c:'#c47a12'},
- {id:'olive-gold',name:'Olive gold',a:'#1f2408',b:'#5f7a14',c:'#b0861a'},
- {id:'slate-azure',name:'Slate azure',a:'#0f1a2a',b:'#36507a',c:'#1f86c9'},
- {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
- {id:'aurora',name:'Aurora',a:'#062a3a',b:'#0e8173',c:'#7a3fe0'},
- {id:'tropical',name:'Tropical',a:'#05303a',b:'#0a7e8d',c:'#e04a6a'},
- {id:'magenta-blue',name:'Magenta blue',a:'#2a0a4a',b:'#c21f9c',c:'#2f5fe0'},
  {id:'nebula',name:'Nebula',a:'#0a0a3a',b:'#4a2fe0',c:'#1d96d3'},
- {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
- {id:'pine-amber',name:'Pine amber',a:'#08261c',b:'#16704f',c:'#c9741a'},
- {id:'steel-teal',name:'Steel teal',a:'#13212b',b:'#3a5a6e',c:'#138f8f'},
+ {id:'magenta-blue',name:'Magenta blue',a:'#2a0a4a',b:'#c21f9c',c:'#2f5fe0'},
+ {id:'ocean',name:'Ocean',a:'#071f4a',b:'#1859c4',c:'#0b8aa6'},
+ {id:'cobalt-mint',name:'Cobalt mint',a:'#0a1a4a',b:'#2f4fe0',c:'#0f9a5f'},
+ {id:'slate-azure',name:'Slate azure',a:'#0f1a2a',b:'#36507a',c:'#1f86c9'},
+ {id:'royal-gold',name:'Royal gold',a:'#0b1640',b:'#263f8f',c:'#a8770f'},
+ {id:'emerald-sky',name:'Emerald sky',a:'#06322a',b:'#0e8065',c:'#2468c9'},
+ {id:'aurora',name:'Aurora',a:'#062a3a',b:'#0e8173',c:'#7a3fe0'},
+ {id:'lagoon',name:'Lagoon',a:'#032b33',b:'#0d7a8a',c:'#2e9b64'},
+ {id:'tropical',name:'Tropical',a:'#05303a',b:'#0a7e8d',c:'#e04a6a'},
  {id:'frutiger-aero',name:'Frutiger Aero',a:'#063a6e',b:'#1a6fd0',c:'#1f8f3a'},
+ {id:'forest',name:'Forest',a:'#0b2a1a',b:'#1f7a4a',c:'#5f8f1f'},
+ {id:'spruce',name:'Spruce',a:'#06231f',b:'#1a5c55',c:'#3f6f9f'},
+ {id:'pine-amber',name:'Pine amber',a:'#08261c',b:'#16704f',c:'#c9741a'},
+ {id:'olive-gold',name:'Olive gold',a:'#1f2408',b:'#5f7a14',c:'#b0861a'},
+ {id:'copper',name:'Copper patina',a:'#2e1306',b:'#a3461a',c:'#138a7a'},
+ {id:'mocha',name:'Mocha',a:'#1e120c',b:'#6e4430',c:'#a8662e'},
+ {id:'ember',name:'Ember',a:'#2e0606',b:'#a8201a',c:'#b8800f'},
+ {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
+ {id:'rose-gold',name:'Rose gold',a:'#3a1424',b:'#a8456a',c:'#a87a2a'},
+ {id:'rosewood',name:'Rosewood',a:'#2a1210',b:'#8a3a3a',c:'#c04a6a'},
+ {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
+ {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
+ {id:'crimson-violet',name:'Crimson violet',a:'#3a0716',b:'#c0193f',c:'#6a2fd6'},
+ {id:'berry',name:'Berry',a:'#3a0a3d',b:'#9c1f8c',c:'#e0346a'},
+ {id:'plum-peach',name:'Plum peach',a:'#33103f',b:'#7d2a8f',c:'#e0603a'},
 ];
 
+/* Accents that were retired because they looked too close to another one. A student who saved one
+   keeps the accent it most resembled. */
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure'};
+
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
-export const gradientById=id=>byId.get(id)||null;
+export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
 
 const channels=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 /** A colour chosen before gradients existed maps to the closest gradient by its main colour. */

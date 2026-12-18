@@ -48,13 +48,14 @@ const questionImage=q=>[q.image,q.promptImage,q.figure?.image,q.figure,q.imageUr
 const normalize=(value='')=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const identity=q=>normalize(q.question)+'|'+(questionImage(q)||'');
 function distinct(questions){
- const ids=new Set(), stems=new Set(), items=[], duplicates=[];
+ const ids=new Set(), stems=new Set(), items=[], duplicates=[], variants=[];
  for(const q of questions){
   const stem=identity(q);
-  if(q.duplicateOf||ids.has(q.id)||stems.has(stem)){duplicates.push(q.id);continue}
+  if(q.duplicateOf){variants.push(q.id);continue}
+  if(ids.has(q.id)||stems.has(stem)){duplicates.push(q.id);continue}
   ids.add(q.id);stems.add(stem);items.push(q);
  }
- return {items,duplicates};
+ return {items,duplicates,variants};
 }
 const isVisualQuestion=q=>visualPattern.test([q.kind,q.sourceType,q.difficulty].filter(text).join(' '))||!!questionImage(q)&&visualPattern.test(q.question);
 function questionIssues(q){
@@ -84,7 +85,7 @@ function figureEntry(figure,inventory){
  return {path:figure.image||null,source:figure.source||null,page:figure.page||null,availability:inventory.asset(figure.image),validLocator:!!inventory.validRef(figure)};
 }
 function auditQuestions(questions,inventory){
- const {items,duplicates}=distinct(questions);
+ const {items,duplicates,variants}=distinct(questions);
  const valid=items.filter(graded);
  const tagged=q=>[q.kind,q.sourceType,q.difficulty].filter(text).join(' ');
  return {
@@ -98,6 +99,7 @@ function auditQuestions(questions,inventory){
   missingCitations:valid.filter(q=>!q.references?.length).map(q=>q.id),
   invalidCitations:items.flatMap(q=>(q.references||[]).filter(r=>!inventory.validRef(r)).map(r=>({id:q.id,...r}))),
   duplicateCandidates:unique(duplicates),
+  declaredVariants:unique(variants),
   questionImages:valid.filter(questionImage).map(q=>({id:q.id,path:questionImage(q),availability:inventory.asset(questionImage(q))})),
   provenanceLabels:Object.fromEntries([...new Set(valid.map(q=>q.provenance||q.sourceType||q.kind||'unclassified'))].sort().map(label=>[label,valid.filter(q=>(q.provenance||q.sourceType||q.kind||'unclassified')===label).length])),
  };
@@ -155,7 +157,8 @@ export function lectureAudit(){
    const coreGrouped=group(topics,coreBank,checks);
    for(const id of targets.visualTopics||[])assert.ok(topics.some(t=>t.id===id),'unknown visual topic '+id);
    const questions=auditQuestions(bank,inventory);
-   const assigned=new Set(grouped.flat().map(q=>q.id));
+   // Practice grouping also places the curated reviewedSections questions, like the Practice a topic picker.
+   const assigned=new Set(group(topics,bank,checks,true).flat().map(q=>q.id));
    const slots=topics.map((topic,index)=>{
     const refs=topic.references||[];
     const candidates=figureRefs(refs,diagrams);
@@ -220,7 +223,7 @@ export function lectureAudit(){
     topicsWithTeaching:slots.filter(t=>t.teaching).length,topicsBelowMinimum:slots.filter(t=>t.distinctMcqs<min).map(t=>t.id),topics:slots,
     citedTopics:slots.filter(t=>t.validCitations>0).length,
     invalidLectureCitations:lessonRefs.filter(r=>!inventory.validRef(r)),
-    questions:{...questions,unassignedToInlineTopic:bank.filter(q=>graded(q)&&!assigned.has(q.id)).map(q=>q.id)},
+    questions:{...questions,unassignedToInlineTopic:bank.filter(q=>graded(q)&&!q.duplicateOf&&!assigned.has(q.id)).map(q=>q.id)},
     availableFigures,rendererMappedFigureCount:displayed.length,materials,gaps,
     meetsExistingCoreFloor:!gaps.includes('existing-core-floor'),
     editorialStatus:'editorial-review-pending',
@@ -243,7 +246,7 @@ function markdown(report){
   '- Application and visual counts use existing metadata and clear image-dependent stems. Medium difficulty needs a tag. The renderer-mapped figure count includes the referenced galleries the course renderers add. It is a source-level estimate. Device rendering and private file reachability need authorized browser checks.',
   '- Slides and transcripts count mapped documents with a registered, local or external path. Extracted reading and unregistered entries remain in the JSON. Prior mock-pool coverage is a separate [audit](../phase2-practice-audit.md).',
   `- ${lectures.filter(l=>l.meetsExistingCoreFloor).length} lectures meet the existing five-distinct-core-stems rule. ${lectures.filter(l=>!l.gaps.length).length} have no remaining machine flags. Every lecture is pending editorial review. This audit changed no student-facing content.`,
-  `- ${lectures.reduce((sum,l)=>sum+l.questions.duplicateCandidates.length,0)} duplicate candidate placements and ${lectures.reduce((sum,l)=>sum+l.questions.unassignedToInlineTopic.length,0)} unassigned question placements are recorded in the JSON. Cross-lecture placements are counted separately.`,'',
+  `- ${lectures.reduce((sum,l)=>sum+l.questions.duplicateCandidates.length,0)} duplicate candidate placements, ${lectures.reduce((sum,l)=>sum+l.questions.declaredVariants.length,0)} declared similar-version variants (intentional, shown only under Similar versions) and ${lectures.reduce((sum,l)=>sum+l.questions.unassignedToInlineTopic.length,0)} unassigned question placements are recorded in the JSON. Cross-lecture placements are counted separately.`,'',
   '## Priority queue','',
   ...ranked.filter(l=>priority(l)>0).slice(0,12).map(l=>`- **${l.id} ${l.title}** has ${l.topicsBelowMinimum.length} under-target topics and these flags: ${l.gaps.join(', ')}.`),'',
   'Triage unauthorized or unavailable assets and invalid keys/citations before expansion. Then address genuinely uncovered teaching, missing application and visual tasks. Validate lexical matches and add justified lecture-specific goals against the original sources.','',

@@ -1,4 +1,6 @@
+export {molBites,renderMolBite} from './mol-bites.mjs';
 export {lessonStudyExample} from './lesson-study-examples.mjs';
+export {objectiveSections,withObjectiveFigures} from './lesson-objective-figures.mjs';
 // Chapter boundaries follow the current, source-linked MOL teaching order.
 const molChapters={
  1:[[4,'Polarity and hydrogen bonding'],[3,'Hydration and membrane assembly'],[3,'Acids, bases and pH']],
@@ -24,7 +26,7 @@ const molChapters={
  21:[[2,'Oxidative and non-oxidative PPP'],[3,'NADPH demand and G6PD deficiency'],[1,'Carbon transfer reactions']],
  22:[[2,'Reactive species and glutathione'],[2,'Respiratory burst and radical chemistry'],[2,'Detoxification and recycling']],
  23:[[2,'Fructose and galactose disorders'],[2,'Sugar entry points and blocked intermediates'],[2,'Digestion and the polyol pathway']],
- 24:[[2,'Ethanol oxidation and the NADH shift'],[3,'Acetaldehyde, lactate and CYP2E1']],
+ 24:[[2,'Ethanol oxidation and the NADH shift'],[2,'Absorption and clinical mechanisms'],[3,'Acetaldehyde, lactate and CYP2E1']],
  25:[[2,'Reaction types and vitamin-derived cofactors'],[2,'Collagen and thiamine'],[2,'Redox carriers and folate–B₁₂ comparison']],
  26:[[2,'Roles of vitamins A, D, E and K'],[3,'Distinguishing deficiencies and vitamin D forms']],
  27:[[2,'Information flow and molecular interactions'],[3,'Strands, translation and matrix applications']],

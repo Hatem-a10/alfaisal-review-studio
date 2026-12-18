@@ -1,18 +1,21 @@
+import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {escapeHTML as esc} from './html-escape.mjs';
-/* global render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, tasks, dates, done, state, rec, persist, AssessmentPlan, assessmentClock, syncMeta, storageOK, openEdit, settings, toast */
+/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
 import {activeBookletPaths} from './active-booklet-core.mjs';
 import {courses} from './course-registry.mjs';
-import {catchupPreview,revisionQueue,topicCoverage,renalPlanPreview,practicalResumeEntries} from './study-next-core.mjs';
+import {revisionQueue,topicCoverage,practicalResumeEntries} from './study-next-core.mjs';
 
 const content=()=>document.getElementById('content');
 const label=code=>courses[code]?.label||code;
 const localTime=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleString():'No successful sync yet';
 const itemById=id=>DATA.items.find(item=>item.id===id);
 const hiddenCourse=course=>course==='CVP'&&window.reviewCvpArchived?.()&&!window.reviewArchiveEnabled?.();
-let issue=null,preview=null,budget=60,revision=null,seenSchedule=null,paintedLesson='';
+let issue=null,revision=null,seenSchedule=null,paintedLesson='';
 const html=(id,markup)=>{
  const host=content();if(!host||host.querySelector('#'+id))return;
- const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;host.prepend(element);
+ const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;
+ const heading=id==='studyNextResume'&&host.querySelector(':scope > .studio-page-heading');
+ if(heading)heading.after(element);else host.prepend(element);
 };
 const options=()=>storeOptions();
 function saveOption(key,value){const current=options();saveOptions({...current,[key]:value});}
@@ -28,28 +31,33 @@ window.reviewPaintSyncDetails=message=>{
  (issue?`<p role="status">Check ${esc(issue.recordId||issue.area||'the backup')}. This copy is still on your device.</p><div class="study-next-actions">${itemById(issue.recordId)?'<button data-study-sync-edit>Review lesson record</button>':''}<button data-study-sync-export>Export backup</button><button data-study-sync-retry>Retry sync</button></div>`:'');
 };
 document.getElementById('syncWidget')?.addEventListener('toggle',()=>window.reviewPaintSyncDetails());
-window.addEventListener('review-profile-changed',()=>{issue=null;revision=null;preview=null;});
+window.addEventListener('review-profile-changed',()=>{issue=null;revision=null;});
 window.reviewNoteBookletPosition=(course,q,index)=>{
  const current=options().studyNextBooklet;
  if(current?.id!==q.id)saveOption('studyNextBooklet',{course,id:q.id,index,page:q.page,at:new Date().toISOString()});
 };
 function activeAttempt(){
  if(etExam&&!etExam.finishedAt&&!etExam.cancelled)return {kind:'mock',id:etExam.id,course:etExam.questions?.[0]?.lectureIds?.[0]?.split('-')[0],title:'Timed mock',position:etExam.xp?.current,total:etExam.questions?.length,answered:Object.keys(etExam.answers||{}).length,at:etExam.startedAt};
- if(originalRun&&!originalRun.finishedAt){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
+ if(originalRun&&!originalRun.finishedAt&&(!isAdaptedAjrSet(originalRun.setId)||canStudyAdaptedAjr())){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
  return null;
 }
 function resumeCard(){
  const saved=options();
- if(saved.dashboardContinueStudying!==true)return;
+ if(saved.dashboardContinueStudying===false){content()?.querySelector('#studyNextResume')?.remove();return;}
  const entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
- const booklet=saved.studyNextBooklet;if(booklet)entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
+ for(const [tool,title] of [['booklet','Booklet questions'],['sets','Extra Questions']]){
+  const set=resumablePracticeSet(tool);if(!set)continue;
+  entries.push({kind:'practice-set',id:tool,course:practiceSetCourse(set),title,position:set.qfAt||0,total:set.questions.length});
+ }
+ const booklet=saved.studyNextBooklet;
+ if(booklet&&!entries.some(e=>e?.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
  const lesson=saved.studyNextLesson;
  if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
  const slots=entries.filter(e=>e&&!(e.course==='CVP'&&window.reviewCvpArchived?.()));
- if(!slots.length)return;
+ if(!slots.length){content()?.querySelector('#studyNextResume')?.remove();return;}
  html('studyNextResume','<h2>Continue studying</h2><div class="study-next-resume">'+slots.map(e=>{
   const position=e.detail|| (e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):Number.isInteger(e.position)?'Question '+(e.position+1)+(e.total?' of '+e.total:''):e.answered+' of '+e.total+' answered');
-  return `<button data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}"><strong>${esc(e.title)}</strong><span>${esc([label(e.course),position].filter(Boolean).join(' · '))}</span></button>`;
+  return `<button data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}"><strong>${esc(e.kind==='practice-set'?'Resume '+e.title:e.title)}</strong><span>${esc([label(e.course),position].filter(Boolean).join(' · '))}</span></button>`;
  }).join('')+'</div>');
 }
 async function openTopic(id,index){
@@ -118,73 +126,11 @@ function addRevision(){
  saveOption('requiredPlannerTasks',[...list,{id:crypto.randomUUID(),date:today(),title:'Revise '+entries.length+' exam mistakes',revisionKey:revision.key,entries,required:true}]);
  paintRevision();
 }
-function planInputs(){
- const clock=assessmentClock(),items=window.reviewActiveStudyItems?.()||DATA.items,catalog=AssessmentPlan.catalog(DATA.events,DATA.items);
- const targets=new Map(items.map(item=>[item.id,AssessmentPlan.target(item,catalog,clock.date,clock.minute)?.date]));
- return {date:today(),minutes:budget,events:DATA.events,targets,rows:tasks(items)};
-}
-function calculatePlan(){const input=planInputs();return catchupPreview(input.rows,input);}
-let renalPreview=null,renalTimetable=null,renalMinutes=90;
-function currentRenalPlan(){
- const profile=window.reviewManagedAssignment||{},clock=assessmentClock(),items=window.reviewActiveStudyItems?.()||DATA.items;
- const blockedDates=(options().customCountdowns||[]).filter(x=>!x.deleted&&x.blocksStudy===true&&x.date).map(x=>x.date);
- return renalPlanPreview(items,state,{events:renalTimetable?.events||[],group:profile.studentGroup??settings.studentGroup,section:profile.studentSection??settings.studentSection,date:clock.date,minute:clock.minute,minutes:renalMinutes,tasks:tasks(items),blockedDates});
-}
-function renalPlanPanel(){
- if(!DATA.items.some(i=>i.course==='REN'))return;
- html('studyNextRenalPlan',`<h2>REN 123 personal study plan</h2><p>Choose a daily review budget. Only released, currently unscheduled lessons are included; existing dates and completion evidence are retained. Review durations are 40, 30 and 20 minutes.</p><label>Daily review minutes <input id="renalPlanMinutes" type="number" min="20" max="720" step="5" value="${renalMinutes}"></label> <button type="button" data-study-renal-preview>Preview Renal plan</button><div data-renal-plan-output role="status"></div>`);
- paintRenalPlan();
-}
-function paintRenalPlan(){
- const node=content()?.querySelector('[data-renal-plan-output]');if(!node||!renalPreview)return;
- if(renalPreview.error){node.textContent=renalPreview.error;return}
- const {plans,unplaced,notReleased,final,ospe}=renalPreview;
- node.innerHTML=`<p>Final: ${esc(final)}${ospe?' · OSPE: '+esc(ospe):''}. ${plans.length} lessons can be scheduled; ${unplaced.length} do not fit before the deadline; ${notReleased.length} are not yet released for your group.</p>`+
- (plans.length?'<ul>'+plans.map(row=>`<li>${esc(row.title)} · ${row.dates.map(esc).join(' / ')}</li>`).join('')+'</ul><button type="button" data-study-renal-apply>Apply these personal dates</button>':'<p>No new dates to apply.</p>');
-}
-async function previewRenalPlan(){
- const input=document.getElementById('renalPlanMinutes');if(!input?.reportValidity())return;
- renalMinutes=Number(input.value);
- const node=content()?.querySelector('[data-renal-plan-output]');if(node)node.textContent='Reading the official group timetable…';
- const response=await fetch('/group-timetables.json',{cache:'no-cache',credentials:'same-origin'});
- if(!response.ok)throw Error('Timetable unavailable');
- renalTimetable=await response.json();
- if(view!=='planner')return;
- renalPreview=currentRenalPlan();paintRenalPlan();
-}
-function applyRenalPlan(){
- if(!renalPreview?.plans.length||view!=='planner')return;
- const current=currentRenalPlan();
- if(JSON.stringify(current.plans)!==JSON.stringify(renalPreview.plans)){renalPreview=current;paintRenalPlan();return}
- for(const row of current.plans){
-  const item=itemById(row.id);
-  if(!item||dates(item).length)continue;
-  state[item.id]={...rec(item),dates:row.dates};
- }
- renalPreview=null;persist();render();toast('Personal Renal review dates saved.');
-}
-window.addEventListener('review-profile-changed',()=>{renalPreview=null;renalTimetable=null});
 function planPanel(){
  const todayTasks=(options().requiredPlannerTasks||[]).filter(t=>t.date===today()&&!t.deleted&&t.revisionKey);
- html('studyNextPlan',`<h2>Catch-up plan</h2><label>Minutes available today <input id="studyNextBudget" type="number" min="5" max="720" step="5" value="${budget}"></label> <button data-study-preview>Preview changes</button><div data-study-plan-preview></div>`+
+ if(!todayTasks.length||document.querySelector('.plan-tracker-heading'))return;
+ html('studyNextPlan',
  (todayTasks.length?'<h3>Exam revision today</h3><ul>'+todayTasks.map(task=>`<li>${esc(task.title)}${task.completedAt?' · completed':` <button data-study-complete="${esc(task.id)}">Mark complete</button>`}<ul>${task.entries.map((entry,i)=>`<li><button data-study-plan-topic="${esc(task.id)}" data-entry="${i}">${esc(entry.title)}</button>${entry.questionId?` <button data-study-plan-question="${esc(entry.questionId)}" data-lecture="${esc(entry.lectureId)}">Try another question</button>`:''}</li>`).join('')}</ul></li>`).join('')+'</ul>':''));
-}
-function paintPlan(){
- const node=content()?.querySelector('[data-study-plan-preview]');if(!node||!preview)return;
- node.innerHTML=`<p>Keep ${preview.selected.length} reviews today (${preview.used} min). ${preview.unplaced.length} could not be moved within the next 14 days.</p>`+
- (preview.moved.length?'<ul>'+preview.moved.map(m=>`<li>${esc(m.title)} · Review ${m.pass+1} · ${m.from} → ${m.to}</li>`).join('')+'</ul><button data-study-apply>Apply these changes</button>':'');
-}
-function applyPlan(){
- if(!preview?.moved.length)return;
- const current=calculatePlan();
- if(JSON.stringify(preview.moved)!==JSON.stringify(current.moved)){preview=current;paintPlan();return;}
- for(const move of current.moved){
-  const item=itemById(move.id);
-  if(!item||done(item,move.pass)||dates(item)[move.pass]!==move.from||dates(item).length!==3)continue;
-  const record=rec(item),next=dates(item).slice();next[move.pass]=move.to;
-  state[item.id]={...record,dates:next};
- }
- preview=null;persist();render();
 }
 function scheduleAlerts(){
  const payload=window.reviewPublishedAcademic?.(),rows=payload?.changes;
@@ -275,7 +221,7 @@ function paint(){
   if(settings.groupConfigured&&settings.labGroupConfigured&&!settings.labGroup&&window.REVIEW_STUDIO_FRESH_ACCOUNTS)
    html('scheduleChooseLab','<p>Add your lab group to see your assigned labs. <button type="button" data-study-lab-settings>Open Site Settings</button></p>');
  }
- if(view==='planner'){planPanel();paintPlan();renalPlanPanel();}
+ if(view==='planner')planPanel();
  if(view==='practice')reviewPanel();
  if(view==='learning'&&itemById(lessonId)&&document.querySelector('.guide-section,.complete-guide,.teaching-card')){
   const position=guideTopicLesson===lessonId?Number(guideTopic)||0:Number(cardIndex)||0;
@@ -296,8 +242,6 @@ const actionHandlers={
  'build-revision':buildRevision,'add-revision':addRevision,
  'revision-topic':v=>{const t=revision?.rows[Number(v)]?.topic;if(t)return openTopic(t.lectureId,t.index);},
  'revision-practice':v=>{const q=revision?.rows[Number(v)]?.next;if(q)practiceAlternate(q);},
- 'preview':()=>{const input=document.getElementById('studyNextBudget');if(!input.reportValidity())return;budget=Number(input.value)||60;preview=calculatePlan();paintPlan();},
- 'apply':applyPlan,'renal-preview':previewRenalPlan,'renal-apply':applyRenalPlan,
  'complete':id=>{saveOption('requiredPlannerTasks',(options().requiredPlannerTasks||[]).map(t=>t.id===id?{...t,completedAt:new Date().toISOString()}:t));render();},
  'plan-question':async(id,button)=>{await window.reviewEnsureCourses?.([itemById(button.dataset.lecture)?.course].filter(Boolean));const q=allLearningQuestions().find(question=>question.id===id);if(q)practiceAlternate(q);},
  'plan-topic':(id,button)=>{const e=(options().requiredPlannerTasks||[]).find(t=>t.id===id)?.entries?.[Number(button.dataset.entry)];if(e)return openTopic(e.lectureId,e.index);},
@@ -311,8 +255,13 @@ const actionHandlers={
    if(window.REVIEW_STUDIO_FRESH_ACCOUNTS)return window.reviewOpenCourse?.(entry.course,kind==='lab'?'labs':'ospe');
    return go(kind==='lab'?'labs':'ospe');
   }
+  if(kind==='practice-set')return resumePracticeSet(button.dataset.resumeId);
   if(kind==='lesson'&&saved.studyNextLesson)return openTopic(saved.studyNextLesson.id,saved.studyNextLesson.position);
-  if(kind==='booklet'&&saved.studyNextBooklet)return window.reviewOpenCourse?.(saved.studyNextBooklet.course,'booklet');
+  if(kind==='booklet'&&saved.studyNextBooklet){
+   window.reviewRequestedBookletResume=saved.studyNextBooklet;
+   if(window.REVIEW_STUDIO_FRESH_ACCOUNTS)return window.reviewOpenCourse?.(saved.studyNextBooklet.course,'booklet');
+   return go('booklet');
+  }
   const attempt=activeAttempt();if(attempt){originalBrowseOnly=false;etMockLanding=false;etPracticeTab=attempt.kind==='original'?'original':'mock';if(attempt.course&&window.reviewOpenCourse)return window.reviewOpenCourse(attempt.course,'practice');go('practice');}
  },
 };
@@ -372,7 +321,7 @@ async function readinessPreview(){
   const lessons=DATA.items.filter(item=>item.course===course),ids=new Set(lessons.map(l=>l.id));
   const labs=data[2]?.modules?.filter(m=>m.course===course)||[];
   if(course==='REN'&&loaded[0].status==='fulfilled'){
-   const module=await import('./renal-labs.mjs');labs.push(...module.renalLabs(TEACHING.guides,LEARNING.questions).modules);
+   const {renalLabs}=await import('./renal-labs.mjs');labs.push(...renalLabs(TEACHING.guides,LEARNING.questions).modules);
   }
   const stations=data[3]?.stations||[];
   const questions=data[4]?.questions||[],figures=[
@@ -380,7 +329,7 @@ async function readinessPreview(){
    ...questions.flatMap(q=>(q.figures||[]).map(f=>f.image)),
    ...labs.flatMap(l=>(l.topics||[]).flatMap(t=>[t.figure?.image,...(t.questions||[]).map(q=>q.figure?.image)])),
   ].filter(Boolean);
-  const missingFigures=stations.filter(s=>!s.figure&&!s.figures?.length).length;
+  const missingFigures=stations.filter(s=>!s.recall&&!s.figure&&!s.figures?.length).length;
   const figurePaths=figures.filter(path=>!path.startsWith('data:image/'));
   const sources=LEARNING.sources.filter(s=>ids.has(s.lectureId)||s.lectureIds?.some(id=>ids.has(id))).map(s=>s.url).filter(url=>url?.startsWith('/api/'));
   const bookletUrl=course==='CVP'?'/cvp19-booklet.json':activeBookletPaths[course];
@@ -431,11 +380,12 @@ function dashboardResumeSetting(){
   frame.append(panel);
   input=panel.querySelector('input');
   input.addEventListener('change',()=>{
-   saveOption('dashboardContinueStudying',input.checked);
-   if(view==='dashboard')render();
+   try{saveOption('dashboardContinueStudying',input.checked)}
+   catch{input.checked=options().dashboardContinueStudying!==false;toast('Could not save this Home setting.');return}
+   if(view==='dashboard')resumeCard();
   });
  }
- input.checked=options().dashboardContinueStudying===true;
+ input.checked=options().dashboardContinueStudying!==false;
 }
 document.addEventListener('click',event=>{
  if(event.target.closest('#openSiteAdmin'))queueMicrotask(dashboardResumeSetting);

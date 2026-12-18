@@ -34,14 +34,19 @@
  // A button beside the sidebar opens and closes it too (owner, 2026-12-02); dragging and the edge click still work.
  const button=document.createElement('button');
  button.type='button';button.id='sidebarSwitch';button.className='sidebar-switch';button.setAttribute('aria-controls','mainSidebar');
- button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><path d="M9.5 4.5v15"/></svg>';
- button.addEventListener('click',()=>{setStage(stage()==='collapsed'?'expanded':'collapsed');button.focus()});
+ button.innerHTML='<svg class="sidebar-switch-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><path d="M9.5 4.5v15"/></svg><svg class="sidebar-pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-3 1-3 5v3l-3 1-6-6 1-3h3l5-3zM9 15l-6 6"/></svg>';
+ button.addEventListener('click',()=>{setStage(stage()==='collapsed'?'expanded':'collapsed');button.focus({preventScroll:true})});
  body.append(button);
  function place(){
   const s=stage(),left=s==='collapsed'?0:Math.round(sidebar.getBoundingClientRect().right/zoom());
   edge.style.left=Math.max(0,left-6)+'px';edge.dataset.stage=s;
-  button.style.left=(left+14)+'px';button.dataset.stage=s;
-  const open=s!=='collapsed';button.setAttribute('aria-expanded',String(open));button.title=open?'Close sidebar':'Open sidebar';button.setAttribute('aria-label',open?'Close sidebar':'Open sidebar');
+  const folded=body.classList.contains('sidebar-autofold'),peek=body.classList.contains('sidebar-peek');
+  const pinned=body.classList.contains('sidebar-peek-pinned');
+  button.style.left=(folded?(peek?sidebar.offsetWidth-44:14):left+14)+'px';button.dataset.stage=s;
+  const open=folded?peek:s!=='collapsed';
+  const labelText=folded&&open?(pinned?'Unpin sidebar':'Pin sidebar'):open?'Close sidebar':'Open sidebar';
+  button.setAttribute('aria-expanded',String(open));button.title=labelText;button.setAttribute('aria-label',labelText);
+  if(folded&&open)button.setAttribute('aria-pressed',String(pinned));else button.removeAttribute('aria-pressed');
   const label=s==='expanded'?'Resize sidebar. Drag, or click to shrink to icons':s==='compact'?'Sidebar shows icons. Drag to widen or hide, or click to expand':'Sidebar hidden. Drag or click to show it';
   edge.title=s==='expanded'?'Drag to resize · Click to collapse':s==='compact'?'Drag to resize · Click to expand':'Click or drag to show the sidebar';
   edge.setAttribute('aria-label',label);
@@ -87,7 +92,7 @@
  });
  // Keyboard shortcut, as in many editors: Ctrl/⌘ + B toggles full ↔ icon rail.
  document.addEventListener('keydown',e=>{
-  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='b'||!desktop.matches)return;
+  if(window.reviewTabletNavigation?.matches||!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='b'||!desktop.matches)return;
   if(e.target.closest?.('input,textarea,select,[contenteditable="true"]')||document.getElementById('xpExam'))return;
   e.preventDefault();setStage(stage()==='expanded'?'compact':'expanded');
  });

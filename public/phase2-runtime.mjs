@@ -1,5 +1,5 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
-import * as studyStatsModule from './study-stats.mjs?v=7';
+import * as studyStatsModule from './study-stats.mjs?v=12';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
 /* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';
@@ -7,9 +7,9 @@ import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';
 import {snapshotDay,dayCompletion,mergeDaily} from './phase2-daily.mjs';
 import {mergePractice} from './phase2-practice-core.mjs';
-import {catalogKind} from './original-catalog.mjs?v=11';
+import {catalogKind} from './original-catalog.mjs?v=12';
 import {mergeAttemptEntries,originalAttemptId} from './attempt-history.mjs';
-let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false;
+let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false,renMockSources=null;
 window.mergePhase2Options=(older,recent,merged)=>({...merged,...((older.originalAttemptHistory||recent.originalAttemptHistory)?{originalAttemptHistory:mergeAttemptEntries(older.originalAttemptHistory,recent.originalAttemptHistory)}:{}),...((older.attemptStars||recent.attemptStars)?{attemptStars:mergeAttemptEntries(older.attemptStars,recent.attemptStars)}:{}),dailyBaselines:mergeDaily(older.dailyBaselines,recent.dailyBaselines),...((older.phase2Practice||recent.phase2Practice)?{phase2Practice:mergePractice(older.phase2Practice,recent.phase2Practice)}:{})});
 window.reviewRecordOriginalAttempt=(run)=>{
  const set=ORIGINAL_EXAMS.sets.find(item=>item.id===run.setId);
@@ -37,14 +37,22 @@ function activityRow(date,days,baseline=storeOptions().dailyBaselines||{}){const
 function activityView(){const options=storeOptions(),date=today(),{days,questions}=activityData(options,activityAll?null:new Date(Date.parse(date+'T12:00:00Z')-83*86400000).toISOString().slice(0,10)),baseline=options.dailyBaselines||{},dates=historyDates(date,days,baseline,questions,activityAll),active=activityAll?Object.keys(days).filter(d=>d<=date):dates.filter(d=>days[d]);let streak=0;for(let i=dates.length-1;i>=0;i--){if(!days[dates[i]]){if(i===dates.length-1)continue;break}streak++}const info=d=>{const row=activityRow(d,days,baseline);return {row,label:describe(row)}};return '<div class="intro"><h1>Study activity</h1></div><section class="panel activity-panel"><div class="grade-metrics"><div><small>Active days</small><strong>'+active.length+'</strong></div><div><small>Recorded minutes</small><strong>'+active.reduce((n,d)=>n+(days[d].minutes||0),0).toFixed(0)+'</strong></div><div><small>Study streak</small><strong>'+streak+' days</strong></div></div>'+(active.length?'':'<p>Check a topic quiz or complete a review to start recording activity.</p>')+'<div class="activity-map-label"><label>Measure <select id="activityMetric">'+[['completion','Required daily study'],['questions','Questions answered'],['reviews','Completed reviews'],['minutes','Recorded minutes']].map(([id,label])=>'<option value="'+id+'" '+(activityMetric===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label><label>Period <select id="activityPeriod"><option value="all" '+(activityAll?'selected':'')+' >All totals · most recent 366 days shown</option><option value="recent" '+(!activityAll?'selected':'')+'>Last 12 weeks</option></select></label></div><div class="phase2-heatmap">'+dates.map(d=>{const{row,label}=info(d);return '<button type="button" data-phase2-day="'+d+'" data-band="'+row.band+'" '+(d===date?'aria-current="date" ':'')+'title="'+esc(label)+'" aria-label="'+esc(label)+'">'+d.slice(8)+'</button>'}).join('')+'</div><div class="phase2-heatmap-legend">'+(activityMetric==='completion'?[['red','0–19%'],['red-orange','20–39%'],['amber','40–59%'],['yellow','60–79%'],['yellow-green','80–99%'],['green','100%'],['rest','Rest'],['unknown','Unknown']]:[['rest','0 recorded'],['red-orange','1–4'],['amber','5–9'],['yellow','10–19'],['yellow-green','20–39'],['green','40+']]).map(([band,label])=>'<span><i data-band="'+band+'"></i>'+label+'</span>').join('')+'</div><section id="phase2DayDetail" role="status" aria-live="polite">'+detail(info(date).row)+'</section></section>'}
 function describe(row){if(row.metric)return row.date+' · '+Number(row.value.toFixed(1))+' '+(row.metric==='questions'?'unique recorded questions':row.metric==='minutes'?'recorded minutes':'completed reviews')+' · '+(row.activity?.reviews||0)+' reviews';return row.date+' · '+(row.required===null?'Historical schedule unknown':row.required===0?'Rest day':row.completed+' / '+row.required+' required tasks · '+(Math.floor(row.percent*10)/10)+'%')+' · '+(row.activity?(row.activity.reviews||0)+' recorded reviews, '+(row.activity.practice||0)+' practice records, '+(row.activity.minutes||0).toFixed(0)+' minutes':'No recorded activity')}
 function detail(row){return '<p>'+esc(describe(row))+'</p>'+(row.tasks.length?'<ul>'+row.tasks.map(t=>'<li>'+esc(t.title)+' · '+(dayCompletion(row.date,{required:[t]}).completed===1?'Completed':'Incomplete')+'</li>').join('')+'</ul>':'')}
-let enteringPracticeHome=false;
-window.reviewOpenPracticeHome=()=>{
- enteringPracticeHome=true;
- etPracticeTab='start';window.reviewResetPracticePage?.();
- try{return go('practice');}finally{enteringPracticeHome=false;}
-};
-const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeHome)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
+let enteringPracticeDestination=false;
+function openPracticeDestination(tab,course){
+ enteringPracticeDestination=true;
+ etPracticeTab=tab;window.reviewResetPracticePage?.();
+ try{
+  if(course&&window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewCourseConfig?.(course))return window.reviewOpenCourse(course,'practice');
+  if(tab==='start'&&window.reviewOpenPracticeWorkspace?.())return;
+  return go('practice');
+ }finally{enteringPracticeDestination=false;}
+}
+window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
+window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
+window.reviewOpenPracticeSet=openPracticeDestination;
+const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
 const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();
+ if(view==='practice'&&etPracticeTab==='mock')etUseAvailableMockScope();
  if(view==='practice'&&etPracticeTab==='mock'&&etMockScope==='CVP'&&!mockBanksLoaded&&!mockBanksFailed){
   window.reviewPreparingMockSources=true;
   mockBanksPending??=Promise.all([
@@ -52,20 +60,26 @@ const before=render;render=function(...args){if(document.documentElement.dataset
    import('./tbl19-runtime.mjs').then(module=>module.loadTbl19()),
   ]).then(()=>{mockBanksLoaded=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();}).catch(()=>{mockBanksPending=null;mockBanksFailed=true;window.reviewMockSourcesFailed=true;window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render();});
  }
+ // Renal mock extras live in the private REN assessments; load them once when the Renal mock opens.
+ if(view==='practice'&&etPracticeTab==='mock'&&etMockScope==='REN'&&!renMockSources&&typeof loadCourseAssessments==='function'){
+  window.reviewPreparingMockSources=true;
+  renMockSources=Promise.all([import('./ren-mock-sources.mjs'),loadCourseAssessments('REN')]).catch(error=>console.error(error))
+   .finally(()=>{window.reviewPreparingMockSources=false;if(view==='practice'&&etPracticeTab==='mock')render()});
+ }
  if((view==='practice'||view==='booklet')&&!practiceReady){
   const section=view==='booklet'?'Booklet':'Practice';
   document.getElementById('content').innerHTML=studioPageHeading(section)+(practiceFailed?studioState('error',section+' could not open.','practice'):studioState('loading','Opening '+section.toLowerCase()+'…'));
   if(!practiceFailed&&!practicePending){
    const query=practiceRetries?'&retry='+practiceRetries:'';
    practiceInsights??=import('./study-insights.js?v=1499'+query).catch(error=>{practiceInsights=null;throw error});
-   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=4'+query))
+   practicePending=practiceInsights.then(()=>import('./phase2-practice.mjs?v=11'+query))
     .then(module=>{module.install();practiceReady=true;})
     .catch(error=>{practiceFailed=true;console.error(error);})
     .finally(()=>{practicePending=null;if(view==='practice'||view==='booklet')render()});
   }
   return;
  }
- if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='booklet'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)document.getElementById('content').prepend(tabs)}return value};
+ if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();}return value};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-studio-retry=practice]')){practiceFailed=false;practiceRetries++;render();return;}
  if(!event.target.closest('#retryMockSources'))return;

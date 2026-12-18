@@ -4,6 +4,7 @@ import {buildLearningPayload,finalizeLearningPayload} from './learning-payload.m
 import {optimizeClientScripts} from './client-scripts.mjs';
 import {optimizeClientStyles} from './client-styles.mjs';
 import {writeOfflineAssets} from './offline-assets.mjs';
+import {restrictedCandidate} from './prepare-production-config.mjs';
 const root = process.cwd();
 const production = process.argv[2] === '--production-candidate';
 if (process.argv.length > (production ? 3 : 2)) throw Error('Unknown Cloudflare build option');
@@ -23,7 +24,7 @@ const releases = (log.stdout||'').trim().split('\n').filter(Boolean).map(line=>{
 if(!production && (cfg.name!=='review-studio-staging-20261117'||cfg.vars.REVIEW_STUDIO_DEPLOYMENT!=='staging'||cfg.routes?.length||cfg.d1_databases.some(x=>!x.database_name.startsWith('review-studio-staging-'))||cfg.r2_buckets.some(x=>!x.bucket_name.startsWith('review-studio-staging-'))))throw Error('Unsafe staging configuration');
 if (production && (cfg.name !== 'review-studio-production' ||
     cfg.vars.REVIEW_STUDIO_DEPLOYMENT !== 'production' || cfg.vars.REVIEW_STUDIO_AUTH_PROVIDER !== 'clerk' ||
-    cfg.vars.REVIEW_STUDIO_ACCESS !== 'restricted' || cfg.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' ||
+    cfg.vars.REVIEW_STUDIO_ACCESS !== 'open' || cfg.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' ||
     cfg.workers_dev !== false || cfg.preview_urls !== false || cfg.routes?.length || cfg.services?.length ||
     cfg.d1_databases.length !== 1 || cfg.d1_databases[0].database_name !== 'review-studio-production' ||
     cfg.d1_databases[0].database_id !== '00000000-0000-4000-8000-000000000000' ||
@@ -37,7 +38,9 @@ finalizeLearningPayload();const scripts=optimizeClientScripts(root);optimizeClie
 writeFileSync('dist/client/site-build-info.json',JSON.stringify({environment,sourceCommit,sourceClean,releases,siteVersion:release.siteVersion,displayVersion:release.displayVersion,migrated:false,privateMedia:{offloaded:false},startup:scripts,builtAt:new Date().toISOString()}));
 // Keep public curriculum in the independent build, not in the old Sites bucket.
 // Private resource paths are still guarded by the staging Worker before static assets.
-const built=JSON.parse(readFileSync('dist/server/wrangler.json','utf8'));
+const output=JSON.parse(readFileSync('dist/server/wrangler.json','utf8'));
+const built=production ? restrictedCandidate(output) : output;
+if(production)writeFileSync('dist/server/wrangler.json',JSON.stringify(built,null,2)+'\n');
 if(built.vars.REVIEW_STUDIO_DEPLOYMENT!==environment||built.name!==cfg.name||built.d1_databases[0].database_id!==cfg.d1_databases[0].database_id||built.r2_buckets[0].bucket_name!==cfg.r2_buckets[0].bucket_name)throw Error('Cloudflare binding mismatch');
 if (production && (built.vars.REVIEW_STUDIO_ACCESS !== 'restricted' || built.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' || built.workers_dev !== false || built.preview_urls !== false || built.routes?.length)) {
  throw Error('Production candidate unexpectedly exposes routes');

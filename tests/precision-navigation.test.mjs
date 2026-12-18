@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {visibleCatalogSets,catalogKind,assessmentGroups} from '../public/original-catalog.mjs';
-test('practice home uses three uniform centred columns with a centred final row and restricts weak areas to admins',()=>{
+test('Booklet hub lists every tool as a Learn-style row and restricts weak areas to admins',()=>{
  const src=fs.readFileSync(new URL('../public/phase2-practice.mjs',import.meta.url),'utf8');
  const css=fs.readFileSync(new URL('../public/redesign.css',import.meta.url),'utf8');
- assert.match(src,/const practiceCards=\[[\s\S]*?\['mock','Timed mock'[\s\S]*?\['original','Previous exams & TBLs'[\s\S]*?\['sets','Practice a topic'[\s\S]*?\['wrong','Wrong answers'[\s\S]*?\['previous','Your Attempts'/);
- assert.equal(src.match(/class="practice-start-actions"/g)?.length,1);
- assert.match(css,/\.practice-start-actions\{[^}]*--pt-cols:3[^}]*justify-content:center/);
- assert.match(css,/\.practice-tool-card\{flex:0 0 calc\(\(100% - \(var\(--pt-cols\) - 1\) \* var\(--pt-gap\)\) \/ var\(--pt-cols\)\)[^}]*align-items:center[^}]*text-align:center/);
+ assert.match(src,/const practiceCards=\[\s*\['booklet','Booklet questions'[\s\S]*?\['mock','Timed mock'[\s\S]*?\['original','Previous exams & TBLs'[\s\S]*?\['sets','Extra Questions'[\s\S]*?\['wrong','Wrong answers'[\s\S]*?\['previous','Your Attempts'/);
+ assert.match(src,/<div class="ln-band"><h1>Practice<\/h1>\$\{hubPills\(course\)\}<\/div>/);
+ assert.match(src,/class="ln-subject bk-card"/);
+ assert.match(src,/class="ln-card-wrap" data-practice-tile=/);
+ assert.doesNotMatch(src,/Practice results/);
  assert.doesNotMatch(css,/\.practice-tool-card\[data-/);
- assert.doesNotMatch(src,/\['booklet'|Practice results/);
  assert.match(src,/if\(id==='weak'\)return \(window.reviewAdmin===true\|\|window.reviewAdminRole==='admin'\).*adminWeakAreas===true/);
  assert.match(src,/practiceCards.filter\(\(\[id\]\)=>toolAvailable\(id\)\)/);
 });
@@ -47,4 +47,18 @@ test('Renal TBL 3 is hidden in Previous Assessments without affecting other TBL 
  const sets=[paper('ren-17-tbl-3','Renal TBL 3','REN'),paper('ren-17-tbl-2','Renal TBL 2','REN'),paper('cvp19-tbl-3','CVP TBL 3','CVP')];
  assert.deepEqual(visibleCatalogSets(sets,'all','REN').map(set=>set.id),['ren-17-tbl-2']);
  assert.deepEqual(visibleCatalogSets(sets,'tbl','CVP').map(set=>set.id),['cvp19-tbl-3']);
+});
+
+test('the Renal assessment catalogue includes Olena and Vlad, Anzhelika, and AJR',()=>{
+ const sets=[
+  {id:'ren-faculty-olena-vlad',title:'Dr. Olena & Dr. Vlad',category:'review',facultyGroup:'olena-vlad'},
+  {id:'ren-faculty-aniko',title:'Dr. Anikó',category:'review',batch:19,facultyGroup:'aniko'},
+  {id:'ren-19-anzhelika-practice',title:'Anzhelika’s Practice Questions',category:'review',batch:19},
+  {id:'ren-ajr-review-original',title:'AJR review',category:'review',batch:19},
+  {id:'ren-19-tbl-2',title:'Renal TBL 2',category:'tbl',batch:19},
+  {id:'ren-18-final',title:'Renal Final',category:'exam',batch:18},
+ ];
+ assert.deepEqual(visibleCatalogSets(sets,'all','REN').map(set=>set.id),[
+  'ren-faculty-olena-vlad','ren-19-anzhelika-practice','ren-ajr-review-original','ren-19-tbl-2','ren-18-final',
+ ]);
 });

@@ -29,7 +29,7 @@ html[data-theme=amoled]{
   --muted:#b1bbb4;
   --focus-ring:var(--accent-ring);
 }
-html{min-width:320px;scroll-padding-top:72px}
+html{min-width:0;scroll-padding-top:72px;scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 body{overflow-x:hidden;overflow-x:clip}
 body,body *{min-width:0}
 img,video,svg,canvas{max-width:100%}

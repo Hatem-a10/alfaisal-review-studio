@@ -59,3 +59,15 @@ function random(seed){let n=2166136261;for(const c of seed)n=Math.imul(n^c.charC
 for(const f of formulas)if(['cycle','alveolus','minute','dead-space','aa','content'].includes(f.id))f.page=null;
 export const number=v=>Number(v.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3,useGrouping:false});
 export function problems(f,round=0){return Array.from({length:3},(_,i)=>{const rng=random(f.id+':'+round+':'+i),values={};for(const[k,[lo,hi,step]]of Object.entries(f.ranges))values[k]=Number((lo+Math.floor(rng()*(Math.round((hi-lo)/step)+1))*step).toFixed(5));const outputs=Object.keys(f.solve),first=outputs[0];values[first]=f.solve[first](values);const target=outputs[i%outputs.length],answer=f.solve[target](values);values[target]=answer;const eq=f.arrangements[target]||f.equation,givens=Object.entries(values).filter(([k])=>k!==target);const substitute=eq.replace(new RegExp('\\b('+Object.keys(values).sort((a,b)=>b.length-a.length).join('|')+')\\b','g'),key=>key===target?key:number(values[key]));return {id:f.id+':'+round+':'+i,target,answer,values,givens,equation:eq,steps:f.worked?f.worked(values,target):[eq,substitute,`${target} = ${number(answer)} ${f.vars[target].split(' · ')[1]||''}`]}})}
+
+export function recordFormulaResult(formula,problem,value,previous) {
+ if(previous?.checked&&Number(previous.value)===Number(value))return;
+ const unit=key=>formula.vars[key].split(' · ')[1]||'';
+ const givens=problem.givens.map(([key,v])=>key+' = '+number(v)+' '+unit(key)).join(', ');
+ const correct=Math.abs(Number(value)-problem.answer)<=Math.max(.02,Math.abs(problem.answer)*.005);
+ globalThis.reviewRecordRecallResult?.({
+  id:'formula:'+problem.id,lectureIds:[formula.lecture],kind:'Calculation',
+  question:'Find '+problem.target+' ('+unit(problem.target)+'). '+givens,
+  explanation:problem.steps.join('\n'),
+ },correct);
+}

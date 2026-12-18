@@ -6,6 +6,15 @@
   },
   "sources": [
     {
+      "path": "materials/mol114/19th-batch-booklet.pdf",
+      "sha": "33e917339689f802178e75250ad7610cafd434259fb9f09deba1bccca4ae0b2b",
+      "size": 13843294,
+      "title": "MOL 114 · 19th Batch Past Paper Booklet",
+      "batch": 19,
+      "kind": "booklet",
+      "units": 261
+    },
+    {
       "path": "materials/mol114/18th-booklet.pdf",
       "title": "MOL 114 · 18th Batch Past Paper Booklet",
       "batch": 18,
@@ -81,6 +90,605 @@
       "path": "materials/mol114/assessments/mol-16-final-p6-sideroblasts.jpg",
       "size": 13280,
       "sha": "28a4711387642500ecafeb2f1b642810d272a14ad36fc7ea0bc2519fb26846fe"
+    },
+    {
+      "id": "mol114-introduction-to-metabolism-pdf",
+      "title": "Introduction to metabolism",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-14"
+      ],
+      "units": 22,
+      "path": "materials/mol114/introduction-to-metabolism.pdf",
+      "sha": "2db59656e83c836ae0374322f1715b514a30d4cb89fb219941aa5e1c1afd1ae3",
+      "size": 5528254
+    },
+    {
+      "id": "mol114-glycolysis-pdf",
+      "title": "Glycolysis I–II",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-15",
+        "MOL-16"
+      ],
+      "units": 32,
+      "path": "materials/mol114/glycolysis.pdf",
+      "sha": "431e31e766dc1f55fc4f16b01f163ac45ccbe233b2a66e2031186953bde79b98",
+      "size": 8381606
+    },
+    {
+      "id": "mol114-tca-cycle-pdf",
+      "title": "TCA cycle",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-17"
+      ],
+      "units": 21,
+      "path": "materials/mol114/tca-cycle.pdf",
+      "sha": "9d8679ca39f4e4c6cf5431a9e4ece812bda92afac5048247c6e5ce12fcb238e9",
+      "size": 5591990
+    },
+    {
+      "id": "mol114-electron-transport-chain-pdf",
+      "title": "Electron transport chain and oxidative phosphorylation",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-18"
+      ],
+      "units": 20,
+      "path": "materials/mol114/electron-transport-chain.pdf",
+      "sha": "3d46f25033bfc7db58297d3ba220fd5effc558565efaee8b4b6fa1081a78e3dc",
+      "size": 7060361
+    },
+    {
+      "id": "mol114-gluconeogenesis-pdf",
+      "title": "Gluconeogenesis",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-19"
+      ],
+      "units": 23,
+      "path": "materials/mol114/gluconeogenesis.pdf",
+      "sha": "ee58c7867805c4e7d07b82f246ba3282c7c5a0761c26a394d178c6c86aac2713",
+      "size": 6880580
+    },
+    {
+      "id": "mol114-glycogen-metabolism-pdf",
+      "title": "Glycogen metabolism",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-20"
+      ],
+      "units": 19,
+      "path": "materials/mol114/glycogen-metabolism.pdf",
+      "sha": "7efe70d60bee81fc20a1e680ba5305fc9e87ec16a01b1387db06c000d77fbc37",
+      "size": 5735478
+    },
+    {
+      "id": "mol114-pentose-phosphate-pathway-pdf",
+      "title": "Pentose phosphate pathway",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-21"
+      ],
+      "units": 21,
+      "path": "materials/mol114/pentose-phosphate-pathway.pdf",
+      "sha": "be3895bbee7eba151e300b15dc8a2ecff91b3641f82854cd455b598414d024fc",
+      "size": 5749857
+    },
+    {
+      "id": "mol114-alternative-carbohydrate-pathways-pdf",
+      "title": "Alternative pathways of carbohydrate metabolism · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-23"
+      ],
+      "units": 34,
+      "path": "materials/mol114/alternative-carbohydrate-pathways.pdf",
+      "sha": "c65c26bd7cb8e767167dc8ddc11bcdc28b4bce74794c3cc48ff53fd1870397c5",
+      "size": 2654097
+    },
+    {
+      "id": "mol114-reactive-oxygen-species-pdf",
+      "title": "Reactive oxygen species and cellular antioxidants · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-22"
+      ],
+      "units": 38,
+      "path": "materials/mol114/reactive-oxygen-species.pdf",
+      "sha": "17a88aed53e52c35cfd5246a907409fe135d8b30afaa8b244df8c798759df208",
+      "size": 2555801
+    },
+    {
+      "id": "mol114-alcohol-metabolism-pdf",
+      "title": "Alcohol metabolism · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-24"
+      ],
+      "units": 60,
+      "path": "materials/mol114/alcohol-metabolism.pdf",
+      "sha": "362e1bb1bfb5ffe14c263b9da5359fd1b11efa3d92bd43f91a446e22a566d849",
+      "size": 1905691
+    },
+    {
+      "id": "mol114-vitamins-pdf",
+      "title": "Vitamins I–II · Dr. Rajaa",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-25",
+        "MOL-26"
+      ],
+      "units": 44,
+      "path": "materials/mol114/vitamins.pdf",
+      "sha": "45809ee8b52b86797ef6bf9d216fba4291e8745f13ba39e378baa84d556adc3b",
+      "size": 1836339
+    },
+    {
+      "id": "mol114-aljada-22-24-review-pdf",
+      "title": "Key points and practice MCQs · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-23",
+        "MOL-22",
+        "MOL-24"
+      ],
+      "units": 47,
+      "path": "materials/mol114/aljada-22-24-review.pdf",
+      "sha": "02c6de8626add12820895b8c9fe5e4a3281b2bc48755200eabd4c554dae906d8",
+      "size": 1596989
+    },
+    {
+      "id": "mol114-metabolism-review-session-pdf",
+      "title": "Metabolism review session",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-28"
+      ],
+      "units": 15,
+      "path": "materials/mol114/metabolism-review-session.pdf",
+      "sha": "cd6ce8ac61e80018e89e43473729be41522aec2ca30beda66a137abea0888356",
+      "size": 4808364
+    },
+    {
+      "id": "mol114-electron-transport-chain",
+      "title": "Electron transport chain and oxidative phosphorylation",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-18"
+      ],
+      "units": 20,
+      "path": "materials/mol114/electron-transport-chain.pptx",
+      "sha": "d1376cfd57a82f1d8738cd80f736e9ad4f30daa220dfbb52a1f561a63fd12d89",
+      "size": 42908783
+    },
+    {
+      "id": "mol114-gluconeogenesis",
+      "title": "Gluconeogenesis",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-19"
+      ],
+      "units": 23,
+      "path": "materials/mol114/gluconeogenesis.pptx",
+      "sha": "ac8c27cb367b0a5aa5cd1df170577d1d97ae837b642b0ba34e288d1bd32fbae6",
+      "size": 46339864
+    },
+    {
+      "id": "mol114-glycogen-metabolism",
+      "title": "Glycogen metabolism",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-20"
+      ],
+      "units": 19,
+      "path": "materials/mol114/glycogen-metabolism.pptx",
+      "sha": "44f31a486508b60c615bdb33e2509d2f28c5e4a0e73ce995d0b538f5c745b589",
+      "size": 38287410
+    },
+    {
+      "id": "mol114-pentose-phosphate-pathway",
+      "title": "Pentose phosphate pathway",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-21"
+      ],
+      "units": 21,
+      "path": "materials/mol114/pentose-phosphate-pathway.pptx",
+      "sha": "e4b96e26f16fbf8fd5435a094482b52d9d79c0482bbca21422a72f2b3c278358",
+      "size": 39986889
+    },
+    {
+      "id": "mol114-alternative-carbohydrate-pathways",
+      "title": "Alternative pathways of carbohydrate metabolism · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-23"
+      ],
+      "units": 34,
+      "path": "materials/mol114/alternative-carbohydrate-pathways.pptx",
+      "sha": "0a6582e1fe343c2991ddf5da69aa2962136b8b49edb9887a1e9a836483faec4c",
+      "size": 18006177
+    },
+    {
+      "id": "mol114-reactive-oxygen-species",
+      "title": "Reactive oxygen species and cellular antioxidants · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-22"
+      ],
+      "units": 38,
+      "path": "materials/mol114/reactive-oxygen-species.pptx",
+      "sha": "1ca4f3fcb2e8420f76f80e190dc6a6af8bebf363f2f8938e53e13c1427e2937e",
+      "size": 18982847
+    },
+    {
+      "id": "mol114-alcohol-metabolism",
+      "title": "Alcohol metabolism · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-24"
+      ],
+      "units": 60,
+      "path": "materials/mol114/alcohol-metabolism.pptx",
+      "sha": "ea42429b87e3f363ff7c164a8924a620b781a828e3e975211a0f3a3c3a323efa",
+      "size": 12614998
+    },
+    {
+      "id": "mol114-vitamins",
+      "title": "Vitamins I–II · Dr. Rajaa",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-25",
+        "MOL-26"
+      ],
+      "units": 44,
+      "path": "materials/mol114/vitamins.pptx",
+      "sha": "4f167763d826d9af5efb402db3cf235e2538e048d3736018c9eb8b65be2c8499",
+      "size": 3870585
+    },
+    {
+      "id": "mol114-aljada-22-24-review",
+      "title": "Key points and practice MCQs · Dr. Aljada",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-23",
+        "MOL-22",
+        "MOL-24"
+      ],
+      "units": 47,
+      "path": "materials/mol114/aljada-22-24-review.pptx",
+      "sha": "a5e181b5aa6b31c39edc7692d716cac5682a0bf385a847f618f665005dbcf5ff",
+      "size": 203803
+    },
+    {
+      "id": "mol114-metabolism-review-session",
+      "title": "Metabolism review session",
+      "kind": "lecture",
+      "lectureIds": [
+        "MOL-28"
+      ],
+      "units": 15,
+      "path": "materials/mol114/metabolism-review-session.pptx",
+      "sha": "49f9ee11f7b21dcec56fca8157d4710db6e8064c8d00e44bc440d4b603a5063e",
+      "size": 31478217
+    },
+    {
+      "id": "mol114-electron-transport-chain-transcription",
+      "title": "Electron transport chain · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-18"
+      ],
+      "units": 21,
+      "path": "materials/mol114/electron-transport-chain-transcription.pdf",
+      "sha": "a7bfdacb870142641b5efa4d2fc5155623364102c2637a60ee04799a6a07dd98",
+      "size": 1939139
+    },
+    {
+      "id": "mol114-gluconeogenesis-transcription",
+      "title": "Gluconeogenesis · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-19"
+      ],
+      "units": 23,
+      "path": "materials/mol114/gluconeogenesis-transcription.pdf",
+      "sha": "67304161400be6f6da5f224144e5c0746d5cc5a689c195f1d366ea12e0e45f93",
+      "size": 1946516
+    },
+    {
+      "id": "mol114-glycogen-metabolism-transcription",
+      "title": "Glycogen metabolism · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-20"
+      ],
+      "units": 19,
+      "path": "materials/mol114/glycogen-metabolism-transcription.pdf",
+      "sha": "2660322ee4c99557bf3da97d271970f77b1d91587e405e86d513d29130785299",
+      "size": 1197651
+    },
+    {
+      "id": "mol114-pentose-phosphate-pathway-transcription",
+      "title": "Pentose phosphate pathway · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-21"
+      ],
+      "units": 21,
+      "path": "materials/mol114/pentose-phosphate-pathway-transcription.pdf",
+      "sha": "ab5b648466d8c9359fc05da3762f414288bde4732097d1ce6aa60f148d376958",
+      "size": 944463
+    },
+    {
+      "id": "mol114-alternative-carbohydrate-pathways-transcription",
+      "title": "Alternative carbohydrate pathways · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-23"
+      ],
+      "units": 34,
+      "path": "materials/mol114/alternative-carbohydrate-pathways-transcription.pdf",
+      "sha": "c3f0e376ed372c7efe6d48d0e3a0bc0a933b094922b3248ba695a106c62e7726",
+      "size": 4506551
+    },
+    {
+      "id": "mol114-reactive-oxygen-species-transcription",
+      "title": "Reactive oxygen species · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-22"
+      ],
+      "units": 39,
+      "path": "materials/mol114/reactive-oxygen-species-transcription.pdf",
+      "sha": "09a281d2bb91235c82a51a2dbb8a6b881655f13d7f84e180a00192a0e436017c",
+      "size": 3946404
+    },
+    {
+      "id": "mol114-alcohol-metabolism-transcription",
+      "title": "Alcohol metabolism · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-24"
+      ],
+      "units": 60,
+      "path": "materials/mol114/alcohol-metabolism-transcription.pdf",
+      "sha": "acdc8eb011f4a319514e1810b0ffbb77d67cf919b0823aef474e6424338746cb",
+      "size": 5739518
+    },
+    {
+      "id": "mol114-introduction-to-metabolism-transcription",
+      "title": "Introduction to metabolism · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-14"
+      ],
+      "units": 22,
+      "path": "materials/mol114/introduction-to-metabolism-transcription.pdf",
+      "sha": "f73793be32cef8f80943422eb5bf27ee86abfb15ee823b610df75e223dc3da6b",
+      "size": 1235826
+    },
+    {
+      "id": "mol114-glycolysis-1-transcription",
+      "title": "Glycolysis 1 · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-15"
+      ],
+      "units": 24,
+      "path": "materials/mol114/glycolysis-1-transcription.pdf",
+      "sha": "0ab9160c9682da3d9252402e7f59d64800b07bf6bbfec07f8f4a4e812fbcd304",
+      "size": 1051595
+    },
+    {
+      "id": "mol114-glycolysis-2-transcription",
+      "title": "Glycolysis 2 · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-16"
+      ],
+      "units": 32,
+      "path": "materials/mol114/glycolysis-2-transcription.pdf",
+      "sha": "f688da3e69b4a7bc5c18d43974590308995d3388d90d7b5f42ada38b27defb66",
+      "size": 1975592
+    },
+    {
+      "id": "mol114-tca-cycle-transcription",
+      "title": "Tca cycle · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-17"
+      ],
+      "units": 21,
+      "path": "materials/mol114/tca-cycle-transcription.pdf",
+      "sha": "753843d802e0ae32a0aa543ac1e1ac1221a026d82022f986eb0be7305dfd2b59",
+      "size": 1191987
+    },
+    {
+      "id": "mol114-vitamins-transcription",
+      "title": "Vitamins I and II · transcription",
+      "kind": "transcript",
+      "lectureIds": [
+        "MOL-25",
+        "MOL-26"
+      ],
+      "path": "materials/mol114/vitamins-transcription.pdf",
+      "units": 56,
+      "size": 1458006,
+      "sha": "7affbf9447376657439e9c198db0c87e280da3326d252e860b39331d303bb95e"
+    },
+    {
+      "path": "materials/mol114/12th-final.pdf",
+      "size": 874053,
+      "sha": "db67c61361e8c31a145c7dc612c0a9acbf46421efb8cd94f238a4e953dc66697",
+      "title": "MOL 114 · 12th Batch Final",
+      "batch": 12,
+      "kind": "Final",
+      "units": 9
+    },
+    {
+      "path": "materials/mol114/10th-final.pdf",
+      "size": 127803,
+      "sha": "476cb3c6e26aed0297ac942e53820a7cfd5d6cd1e9b48ee901d25d499e7b02b3",
+      "title": "MOL 114 · 10th Batch Final",
+      "batch": 10,
+      "kind": "Final",
+      "units": 6
+    },
+    {
+      "path": "materials/mol114/9th-final.pdf",
+      "size": 584185,
+      "sha": "322c9d234ff29af0c8bf8987aa587156ce67b406f1b89669f5b7e5329b26f21c",
+      "title": "MOL 114 · 9th Batch Final",
+      "batch": 9,
+      "kind": "Final",
+      "units": 12
+    },
+    {
+      "path": "materials/mol114/8th-final.pdf",
+      "size": 511315,
+      "sha": "d75b43b34fff4c4f808e2f1e3424f4281765614f21cc48f48536508f3385f324",
+      "title": "MOL 114 · 8th Batch Final",
+      "batch": 8,
+      "kind": "Final",
+      "units": 13
+    },
+    {
+      "path": "materials/mol114/assessments/mol-10-final-q12.png",
+      "size": 11271,
+      "sha": "92122514484b9f395d535d5c368785a7f5451806d35717d46d2635ca9311484a"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-10-final-q55.png",
+      "size": 26231,
+      "sha": "d4a582ca54cff10ae5133c40f8431e10976b51f45c5fe6f73d0ae83cc4f8a2c2"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-10-final-q62.png",
+      "size": 95082,
+      "sha": "1da67f715f2353500e0465e869f7a7c74953bded40421b00a1ec23846bf89b4e"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-12-final-q-saq1.png",
+      "size": 65235,
+      "sha": "f3818dec187c1411e7c3a40d4b4aa99dc8486f368d0da7adc9ac29912c842f5f"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-12-final-q20.png",
+      "size": 31487,
+      "sha": "56275b452ff71cb402c85f27f5928dc8dc38d8d8424612679a2403e40ab4db36"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-12-final-q25.png",
+      "size": 157149,
+      "sha": "0abfdb7c885c198d656017995a433042999f9ab1cc64e518296046cec4f85479"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-12-final-q32.png",
+      "size": 367513,
+      "sha": "15daf5c30260b683ad37f8ca7b4d7451e8db0200243e4dce34893c236e51c5f0"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q19.png",
+      "size": 87400,
+      "sha": "7f075d5c34c40cc69ac12a0f246ac8763d213fc0442914363cdd24151bcc9c47"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q21.png",
+      "size": 14262,
+      "sha": "324cd355d776e17404626242d140643582a4b55c5d97f0af1d971f09e2499af7"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q22.png",
+      "size": 121626,
+      "sha": "8fb9e998125353bcb241b1ef91198bc25433f10a6fc919c39b96d779abd8ea7a"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q24.png",
+      "size": 26158,
+      "sha": "de15e4611408976da7081ba037ef10bcc35b6c0eb62a93f2549256c963cb4612"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q29.png",
+      "size": 145085,
+      "sha": "bc136d94b5f2462c2125c27cf2b559b699a23c0479209dc930044a715a98229b"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q46.png",
+      "size": 55651,
+      "sha": "46157cb6484448c70bbfbe899d1826b9dd57f2493206a06fd6b0f1dc6f9e93ed"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q53a.png",
+      "size": 57387,
+      "sha": "8de22b13a77ec3128f9922b3d6de05e3d9108706275d3057d96b8d53e57eda48"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-8-final-q53b.png",
+      "size": 228376,
+      "sha": "97652a73e5d79c4f046d469958be69fa6486cfbeaa4c1f2b8ed4f1429a7ffabe"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q30.png",
+      "size": 59177,
+      "sha": "baab49b0321eb8a959f283110710ba000502f20e2877c3181c3385f330d4ca6f"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q31.png",
+      "size": 31479,
+      "sha": "334d4acdd7d08718de5bee70d108e48ae29922f7d8ae16e3e1368b9b27f01ab1"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q32.png",
+      "size": 244742,
+      "sha": "cff8aa2345e8ae82894dba06c09ea6cdb3a3c5798f6395cb019b1e75baacfa3b"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q36.png",
+      "size": 132438,
+      "sha": "1b367baa342ca0fd4ae227bedb854b66d8fe9403a77cba9e0630f1030733f025"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q37.png",
+      "size": 110984,
+      "sha": "f9ceebe2eb363d10731fbfa2d90f7aaaccadfc9d85343f0d4c32ee6fe53a845d"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q38.png",
+      "size": 260827,
+      "sha": "908e68d3118a40620e39ec4aa3999e601b4f8cce8c20c3d8505fdc5a71620671"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q48.png",
+      "size": 483738,
+      "sha": "6213782732323e159dbe2eb374aa4f75b59da95cc7a596acff45d7a82af7b170"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q49.png",
+      "size": 168670,
+      "sha": "6cbdc6230fdd1f864762d055ee3f4472c6a10807e627ee2eda4a865a48d18419"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q52.png",
+      "size": 90131,
+      "sha": "70e34cbbacd75a1da8f1c49470af9339b666b07a5afc617f3663fa8d5e7c1390"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q61.png",
+      "size": 67908,
+      "sha": "79095ce07cb56610a616ae6faf1d3deab040aa57fcefc29b912d4fa9b90b7904"
+    },
+    {
+      "path": "materials/mol114/assessments/mol-9-final-q66.png",
+      "size": 157710,
+      "sha": "1d97ff689b2b7bf8c88dac320280310c32b23950a61adab4915c4b108471e296"
+    },
+    {
+      "path": "materials/mol114/interactive-assessments-finals-2.json",
+      "size": 216032,
+      "sha": "7f8a3511e0a57ce60907c7dda1a76b21c661b31bc4d08418f5902d39a76289ab"
     }
   ],
   "assessments": {

@@ -36,3 +36,15 @@ Physiology targets reflect 37 filtration and clearance questions, 36 transport, 
 The two unresolved recall conflicts, bladder trigone embryological origin and urinary retention in the 80-year-old with prostate enlargement, are withheld from generated Accurate mocks when the conflicting prompt is identified. Original-mode keys are retained.
 
 The blueprint displays the separate SAQ and OSPE observations. Every batch includes an anatomy and physiology SAQ case, with a mean 9.4 clear subquestions. Four complete OSPEs total 48 anatomy, 26 histology and 6 embryology stations. The timed generator draws MCQs. SAQs and OSPEs remain accessible through the existing practice screens.
+
+## Older papers and TBLs in the shared practice reader
+
+Audited the locally verified assessment pack for batches 12, 14, 16, 17 and 18. It contains 544 items, including 396 MCQs. Thirty final-paper MCQs with two or three choices now have four meaningful options in new attempts. Asterisks mark rewritten prompts or changed options. Saved attempts use their original format and option indices.
+
+The 12th-batch OSPE source, pages 26–30, contains 16 three-choice stations. For stations that refer to image labels, the displayed choices follow the labels in the original figure. Where the figure and the keyed structure could be identified, reviewed notes explain the visual cue. Missing labels or uncertain figure details were left for source review.
+
+The audit found 318 of the 396 MCQs with complete per-choice feedback after the update, including specific feedback for both 18th-batch TBLs. This includes reusable reviewed Booklet explanations where the prompt, answer choices, keyed answer and any accompanying figure agree. The other 78 still need complete per-choice feedback. This count excludes written questions and the instructor’s question bank. Source keys and supplied explanations remain recorded independently.
+
+Editorial references for the adapted questions include [urinary development](https://www.ncbi.nlm.nih.gov/books/NBK547747/), [ureter anatomy](https://www.ncbi.nlm.nih.gov/sites/books/NBK532980/), [tubular reabsorption](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-6-tubular-reabsorption), and [renal concentrating physiology](https://pmc.ncbi.nlm.nih.gov/articles/PMC2709207/).
+
+Further editorial checks used [glomerular filtration physiology](https://www.ncbi.nlm.nih.gov/books/NBK500032/), [nephron histology](https://www.ncbi.nlm.nih.gov/books/NBK554411/) and [renal anatomy](https://www.ncbi.nlm.nih.gov/sites/books/NBK482385/). Where a recalled answer conflicts with the supplied values or multiple choices are defensible, the item remains flagged for source review rather than receiving invented distractor explanations.

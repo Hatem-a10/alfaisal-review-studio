@@ -1,10 +1,23 @@
+import {bookletLessonPlacement} from './booklet-lesson-placement.mjs';
+import {groupBookletRepeats,groupRenalBookletWrittenRepeats} from './booklet-repeats.mjs';
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
-import {bookletMatchesLecture,instructorLectureIds,sourcePracticeQuestion} from './learning-practice-sources.mjs';
+import {bookletMatchesLecture,instructorLectureIds,lessonBookletRows,sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
 import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pack.mjs';
 import {PAST_TBL,pastTblIds} from './renal-tbl-past.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
+window.reviewBookletLessonPlacement=bookletLessonPlacement;
+window.reviewBookletAllQuestions=course=>{
+ const pack=packs.get(course);
+ if(!pack)return null;
+ return groupBookletRepeats(pack,course).questions.map(group=>{
+  const current=group.bookletVersions?.[0]||group;
+  const question=current.contextSourceId||current.contextQuestionIds?.length?withQuestionContext(current,pack):current;
+  return {...group,...sourcePracticeQuestion(question,question.lectureIds?.[0]||question.lectureId,question.kind||'Booklet'),lectureIds:question.lectureIds||[]};
+ });
+};
+
 // One lecture's questions, cut on the server (booklet-pack.mjs loadBookletSlice/loadInstructorSlice). A lecture's set
 // opens from its slice; once the whole bank has loaded (Booklet page, mocks, Review), the bank is used instead.
 const slices=new Map(),sliceQuestions=new Map();
@@ -24,7 +37,10 @@ const sliced=(x,kind)=>!!x.id&&(kind==='__instructor'?physiology(x):['REN','MOL'
 const sourceKey=(x,kind)=>kind==='__bitesized'?'bitesized':kind==='__pasttbl'?'assessments':sliced(x,kind)?'slice:'+sliceName(x,kind):kind==='__booklet'?x.course:'instructor';
 function fromSlice(x,kind){
  const name=sliceName(x,kind),rows=slices.get(name);if(!rows)return null;
- if(!sliceQuestions.has(name))sliceQuestions.set(name,rows.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
+ if(!sliceQuestions.has(name)){
+  const questions=kind==='__booklet'&&x.course==='REN'?groupRenalBookletWrittenRepeats(rows):rows;
+  sliceQuestions.set(name,questions.map(q=>sourcePracticeQuestion(q,x.id,labels[kind])));
+ }
  return sliceQuestions.get(name);
 }
 function sourcesFor(x,kind){
@@ -32,8 +48,10 @@ function sourcesFor(x,kind){
   const pack=packs.get(x.course);
   if(!pack)return fromSlice(x,kind)||[];
   if(!bookletQuestions.has(x.id)){
-   const rows=pack.questions.filter(q=>!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id)&&bookletMatchesLecture(q,x.id));
-   bookletQuestions.set(x.id,rows.map(q=>sourcePracticeQuestion(
+   const rows=pack.questions.filter(q=>!q.curriculumExcluded&&(!q.canonicalId||q.canonicalId===q.id));
+   const questions=x.course==='REN'?groupRenalBookletWrittenRepeats(rows):rows;
+   const forLecture=questions.filter(q=>bookletMatchesLecture(q,x.id)||q.bookletCopies?.some(copy=>bookletMatchesLecture(copy,x.id)));
+   bookletQuestions.set(x.id,forLecture.map(q=>sourcePracticeQuestion(
     q.contextSourceId||q.contextQuestionIds?.length?withQuestionContext(q,pack):q,x.id,labels[kind])));
   }
   return bookletQuestions.get(x.id);
@@ -63,6 +81,12 @@ window.reviewLessonPracticeQuestions=(x,kind,options)=>{
  const list=window.reviewQuestionEdits?window.reviewQuestionEdits.applySet(sourcesFor(x,kind),x,kind,options):sourcesFor(x,kind);
  return options?.includeAll?list:list.filter(ExamEngine.usable);
 };
+
+// Keep the raw source list available to the question editor and spaced review.
+window.reviewLectureBookletQuestions=x=>lessonBookletRows(
+ window.reviewLessonPracticeQuestions(x,'__booklet'),x.course,
+ storeOptions().questionSetProgress?.[x.id+'|__booklet']?.a
+);
 
 function loadSource(x,kind,quiet){
  const key=sourceKey(x,kind);
@@ -99,6 +123,12 @@ window.reviewWarmPracticeSources=(course,instructor)=>{
  if(['REN','MOL','CVP'].includes(course)&&!packs.has(course)&&!failed.has(course))loadSource(x,'__booklet',true);
  if(instructor&&course==='REN'&&!failed.has('instructor')&&!instructorBank())loadSource(x,'__instructor',true);
 };
+// Practice's Booklet picker (topic-picker.js) lists every lecture's booklet set, so it loads the course's whole booklet.
+window.reviewLoadLectureBooklets=(course,retry)=>{
+ if(retry)failed.delete(course);
+ if(!packs.has(course)&&!failed.has(course)&&!requests.has(course))loadSource({course},'__booklet');
+ return {status:packs.has(course)?'ready':failed.has(course)?'error':'loading',wait:requests.get(course)};
+};
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
  const x={course},waits=[];
@@ -107,12 +137,28 @@ window.reviewEnsurePracticeSources=course=>{
  return Promise.all(waits.filter(Boolean));
 };
 
+let displayedSelfChecks=new Map();
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('#content [data-lesson-self-mark]');
+ if(!button)return;
+ const question=displayedSelfChecks.get(button.closest('[data-question-id]')?.dataset.questionId);
+ if(!question)return;
+ const feedback=button.closest('details').querySelector('[data-self-mark-feedback]');
+ if(feedback.textContent)return;
+ const checked=window.reviewSelfCheckQuestion?.({...question,explanation:question.sourceExplanation||question.explanation||question.printedAnswer},
+  question.lectureIds,'Lesson · self-check');
+ if(!checked)return;
+ window.reviewRecordWrongResults?.([checked],[Number(button.dataset.lessonSelfMark)]);
+ feedback.textContent='Self-check recorded.';
+});
 function selfCheckMarkup(questions,booklet=true){
+ displayedSelfChecks=new Map(questions.map(q=>[q.id,q]));
  return questions.length?`<section class="panel"><h3>${booklet?'Booklet self-check':'Short-answer self-check'}</h3><p>Written, practical and source-review questions.</p>${questions.map(q=>
-  `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
+  `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.bookletDisplayStem||q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
    ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Booklet question figure')).join('')}
    ${q.options?.length?`<ol type="A">${q.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}
-   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p></details></article>`
+   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p>${q.sourceExplanation||q.explanation||q.printedAnswer?
+    '<div class="lesson-actions"><button type="button" data-lesson-self-mark="0">I got it right</button><button type="button" data-lesson-self-mark="1">I need to review it</button><span role="status" data-self-mark-feedback></span></div>':''}</details></article>`
  ).join('')}</section>`:'';
 }
 if(!document.getElementById('learningPracticeStyles')){const link=document.createElement('link');link.id='learningPracticeStyles';link.rel='stylesheet';link.href='/learning-practice.css?v=146';document.head.append(link)}
@@ -128,7 +174,7 @@ export function markup(x,l,s){
  const key=source?sourceKey(x,b.concept):'';
  const ready=source&&sourceReady(x,b.concept);
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
- const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
+ const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:b.concept==='__booklet'?window.reviewLectureBookletQuestions(x):source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
  if(!b.submitted&&b.questions.map(q=>q.id).join('|')!==current.map(q=>q.id).join('|')){
   const previous=new Map(b.questions.map((q,i)=>[q.id,{order:b.orders[i],answer:b.answers[i]}])),next=makeConceptBatch(x,l,b.concept);
   next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});

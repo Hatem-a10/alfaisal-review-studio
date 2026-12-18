@@ -1,0 +1,1 @@
+Fix the Home next-assessment card spreading its text apart on mid-width screens, and stop the aero hero pattern from showing late or stale (refresh its stylesheet and set the palette before the app loads).

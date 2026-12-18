@@ -1,20 +1,22 @@
 import handler from 'vinext/server/fetch-handler';
 import release from '../public/site-release.json';
 import {allowProductionWrite,isProductionDatabase,mayUseProduction,productionPolicy} from '../lib/production-access.mjs';
-import {authenticateStaging,authenticateStagingSmoke,stagingSmokeLogin} from '../lib/staging-auth.mjs';
+import {authenticateStaging} from '../lib/staging-auth.mjs';
 import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
+import {renalExtraAssessmentPath,studentRenalAssessments} from '../public/renal-assessment-access.mjs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
+import {rawCourseTranscriptPath} from '../public/phase3-cache-policy.mjs';
 import {assetFor,serveAsset,integrityAssets,dataKey} from '../lib/site-assets';
 import {createSliceService,questionSliceEtag} from '../lib/question-slices.mjs';
 // Lets Admin → Storage compare the served course files with what R2 actually holds.
 (globalThis as {reviewCourseAssets?:typeof integrityAssets}).reviewCourseAssets=integrityAssets;
 import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
-import {stampOfflineAccount} from '../lib/offline-account.mjs';
+import {accountKey,stampOfflineAccount} from '../lib/offline-account.mjs';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
 import {withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
@@ -44,9 +46,11 @@ async function controlHandlers(student:boolean,section:string){
 
 const stagingWorker = {
  async scheduled(controller:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){
-  // No production schedule or writes; this is a staging-only audit of academic objects.
-  if(env.REVIEW_STUDIO_DEPLOYMENT!=='staging'||!env.BUCKET)return;
-  ctx.waitUntil((async()=>{const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment:'staging',...report}));const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment:'staging',...retention}))})());
+  // Staging also audits academic objects. Production only reviews old progress backups, as a dry run
+  // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set.
+  const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
+  if(!['staging','production'].includes(environment)||!env.BUCKET)return;
+  ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
   const environment = env.REVIEW_STUDIO_DEPLOYMENT as string;
@@ -67,7 +71,6 @@ const stagingWorker = {
   let authPath;
   try{authPath=decodeURIComponent(originalPath).replace(/\/+$/,'');}
   catch{return adminResponse({error:'Invalid path.'},400);}
-  if(production&&authPath===stagingSmokeLogin)return adminResponse({error:'Not found.'},404);
   if(policy?.restricted&&authPath==='/auth/sign-up')return adminResponse({error:'Registration is closed.'},404);
   if(managed){
    if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
@@ -82,8 +85,7 @@ const stagingWorker = {
   }
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
-  const smokeAuth=environment==='staging' ? await authenticateStagingSmoke(incoming,config) : null;
-  const auth=smokeAuth??(managed?await authenticateManaged(incoming,config,{},{light:staticRequest}):await authenticateStaging(incoming,env));if(auth.response)return auth.response;
+  const auth=managed?await authenticateManaged(incoming,config,{},{light:staticRequest}):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
   const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(Boolean)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
@@ -92,6 +94,10 @@ const stagingWorker = {
   return finish(await (async()=>{
 
   const request=auth.request;let path;try{path=decodeURIComponent(new URL(request.url).pathname).slice(1)}catch{return new Response('Invalid path',{status:400})}
+  const rawTranscript=rawCourseTranscriptPath('/'+path);
+  const renalExtras=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'')===renalExtraAssessmentPath;
+  let includeAdaptedAjr=false;
+  if(rawTranscript&&!managed)return adminResponse({error:'Administrator access required.'},403);
   let observe: ((response:Response)=>void)|undefined;
   let legacyAudit: ReturnType<typeof auditWriter>|undefined;
   // Client error reports are bounded, allowlisted and contain no arbitrary strings or URLs.
@@ -118,6 +124,21 @@ const stagingWorker = {
      }
     }catch{return adminResponse({error:'Account database unavailable.'},503);}
    }
+   if(renalExtras&&new URL(request.url).searchParams.get('adapted')==='1'&&auth.user){
+    try{includeAdaptedAjr=['owner','admin'].includes(await adminRole(env.DB,auth.user,row,owner))}
+    catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
+   }
+   if(rawTranscript){
+    if(!auth.user)return adminResponse({error:'Sign in required.'},401);
+    let role;
+    try{role=await adminRole(env.DB,auth.user,row,owner)}catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
+    if(role!=='owner'&&role!=='admin')return adminResponse({error:'Administrator access required.'},403);
+    if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
+    const assetPath=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'');
+    const response=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),assetPath,request.method==='HEAD');
+    const headers=new Headers(response.headers);headers.set('Cache-Control','private, no-store');
+    return new Response(response.body,{status:response.status,headers});
+   }
    if(path==='auth/session'||path==='staging/session')return adminResponse({authenticated:!!auth.user});
    const canonical=path.replace(/\/+$/,'');
    if(canonical.startsWith('api/control-center/')){
@@ -136,6 +157,8 @@ const stagingWorker = {
       return adminResponse(log);
      }
     }catch{return adminResponse({error:'Lecture change log unavailable.'},503);}
+    // D1 roles decide here; the older route behind this would still accept a legacy R2 admin marker.
+    return adminResponse({error:'Admin authorization required.'},403);
    }
    if(canonical==='auth/admin/accounts'){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
@@ -182,6 +205,15 @@ const stagingWorker = {
    if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
    return questionSlice(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined));
   }
+  if(renalExtras){
+   if(!request.headers.has('oai-authenticated-user-id'))return adminResponse({error:'Sign in required.'},401);
+   if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
+   const storage=courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined);
+   const served=await serveAsset(new Request(request.url),storage,renalExtraAssessmentPath,false);
+   if(!served.ok)return served;
+   const pack=await served.json() as Parameters<typeof studentRenalAssessments>[0];
+   return new Response(request.method==='HEAD'?null:JSON.stringify(includeAdaptedAjr?pack:studentRenalAssessments(pack)),{headers:{'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  }
   if(path.startsWith('materials/')||assetFor(path)){if(!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});if(assetFor(path)){const stored=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),path,request.method==='HEAD');if(stored.status!==404)return stored;}return env.ASSETS.fetch(request);}
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);
   if(production && path==='health'){
@@ -201,8 +233,8 @@ const stagingWorker = {
   if(response.headers.get('content-type')?.includes('text/html')&&['','index.html'].includes(path)){
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
-   const accountKey=auth.user?.id?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('review-studio:'+auth.user.id))),v=>v.toString(16).padStart(2,'0')).join(''):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(smokeAuth?.user?';window.REVIEW_STUDIO_SMOKE_SESSION=true':'')+(accountKey?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+accountKey+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const key=auth.user?.id?await accountKey(auth.user.id):'';
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;

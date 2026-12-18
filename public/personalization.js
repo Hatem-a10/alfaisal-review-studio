@@ -13,7 +13,7 @@ async function setScheduleDefaults(){
  if(button)button.disabled=true;
  try{
   const colors=Object.fromEntries(Object.keys(scheduleDefaultColors).map(kind=>[kind,effectiveScheduleColor(kind)]));
-  const saved=await (await import('/admin-control-center.mjs?v=18')).saveScheduleDefaultColors(colors);
+  const saved=await (await import('/admin-control-center.mjs?v=19')).saveScheduleDefaultColors(colors);
   if(!saved)return;
   window.reviewManagedFlags={...window.reviewManagedFlags,scheduleColors:saved.colors};
   paletteEditorOpen=true;

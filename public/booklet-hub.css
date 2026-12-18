@@ -1,0 +1,225 @@
+/* Booklet hub (the practice route, shown to students as "Booklet", owner 2026-12-09).
+   Laid out like the Learn section on Home: accent band with the course switch, then full-width rows with a
+   neon icon, progress or blurb, a count and a chevron, and a side tile. Row styles come from .ln-* in studio-shell.css. */
+html:root body:not(.xp-exam-active) #content .practice-hub{display:grid;gap:14px}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-browser{margin-top:6px}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{margin:0;color:#fff!important;font:750 clamp(1.35rem,2vw,1.7rem)/1.15 var(--rs-display,inherit);letter-spacing:-.01em}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:empty{border-left-color:transparent}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-sub{margin-top:-4px}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{padding:6px 24px 0;font-size:.78rem}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-more{padding-top:8px}
+html:root body:not(.xp-exam-active) #content .practice-hub .practice-resume{display:flex;flex-wrap:wrap;gap:10px;padding:14px 14px 0}
+/* Side tile: same footprint as Learn's Review tile, in the row's own hue. */
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side{font-family:var(--rs-text,inherit);text-align:center}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-size:11px;font-weight:600;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub div.bk-side{cursor:default;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub div.bk-side svg{color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .practice-hub .practice-tile-hidden{justify-self:start;padding:2px 9px;border:1px dashed var(--rs-line,var(--line));border-radius:999px;font-size:.74rem;font-style:normal;font-weight:600;line-height:1.5;color:var(--rs-ink,var(--ink))}
+@media(max-width:760px){
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{padding:4px 16px 0}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-sub{font-size:.8rem}
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side-spacer{visibility:hidden}
+/* Practice a topic picker (topic-picker.js, owner 2026-12-09): Learn rows with a tick square in place of the chevron. */
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-row{position:relative;grid-template-columns:auto minmax(0,1fr) auto auto}
+html:root body:not(.xp-exam-active) #content .tp-professor{display:grid;gap:6px}
+html:root body:not(.xp-exam-active) #content .tp-professor>details{padding:0 0 0 clamp(10px,2vw,24px);color:var(--rs-ink-2)}
+html:root body:not(.xp-exam-active) #content .tp-professor summary{padding:8px 0;cursor:pointer;font-weight:650}
+html:root body:not(.xp-exam-active) #content .tp-professor-sources{display:grid;gap:6px;padding:4px 0 8px;border-inline-start:2px solid var(--rs-line);padding-inline-start:12px}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:not(:has(.ln-count)){grid-template-columns:auto minmax(0,1fr) auto}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:has(.tp-input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-tick{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--rs-line,#c9ced6);border-radius:8px;color:transparent;transition:background-color .15s,border-color .15s,color .15s}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-on{border-color:hsl(var(--ln-h) 70% 56%/.75);background:color-mix(in srgb,hsl(var(--ln-h) 70% 56%) 9%,var(--rs-surface,#fff))}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-on .tp-tick{border-color:hsl(var(--ln-h) 70% 52%);background:hsl(var(--ln-h) 70% 52%);color:#fff}
+html[data-theme=amoled] body:not(.xp-exam-active) #content .tp-picker .tp-on{background:color-mix(in srgb,hsl(var(--ln-h) 100% 60%) 10%,var(--rs-surface,#0b0b10))}
+html[data-theme=amoled] body:not(.xp-exam-active) #content .tp-picker .tp-on .tp-tick{border-color:hsl(var(--ln-h) 100% 62%);background:hsl(var(--ln-h) 100% 62%/.9);color:#000;box-shadow:0 0 10px -2px hsl(var(--ln-h) 100% 60%/.6)}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-group h3{margin:6px 14px -6px;padding:0 6px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-filters{padding:0 14px}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-empty{padding:18px 20px;color:var(--rs-muted,var(--muted))}
+/* The Next / Start bar stays at the bottom of the screen while the list scrolls (clip, not hidden, so sticky still works). */
+html:root body:not(.xp-exam-active) #content .tp-picker{overflow:clip}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot{position:sticky;bottom:12px;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px 16px;margin:6px 14px 14px;padding:12px 14px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:color-mix(in srgb,var(--rs-surface,#fff) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-left,
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-right{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-right{justify-content:flex-end}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-resume{justify-self:center}
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-resume button{font-weight:750;white-space:nowrap;border:2px solid var(--accent);color:var(--rs-ink);background:color-mix(in srgb,var(--accent) 16%,var(--rs-surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent),0 0 20px color-mix(in srgb,var(--accent) 32%,transparent)}
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-resume button:hover{background:color-mix(in srgb,var(--accent) 26%,var(--rs-surface))}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-status{color:var(--rs-muted,var(--muted));font-size:.9rem;font-weight:600}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-width:150px}
+@media(max-width:760px){
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);bottom:calc(100px + env(safe-area-inset-bottom,0px));margin:6px 8px 10px;padding:10px;gap:8px 10px}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-resume{grid-column:1/-1;grid-row:1}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-resume:empty{display:none}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-left{align-self:end}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .qf-reveal{order:0;flex-basis:auto}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .qf-reveal-label,html:root body:not(.xp-exam-active) #content .tp-picker[data-tp-step=lectures] .tp-status{display:none}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{flex:1 1 auto;min-width:0}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-row{gap:12px;padding:14px}
+}
+/* A pinned rail or Split View can make the picker narrow even on a wide display. */
+@container ln (max-width:760px){
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-resume{grid-column:1/-1;grid-row:1}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-resume:empty{display:none}
+ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-width:0}
+}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 20px 0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-notice p{margin:0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+/* Whole-booklet entry and compact viewer filters. */
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .ln-band .tp-progress{margin-left:auto;flex:none;min-height:0;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13px;font-weight:600;position:relative;z-index:1}
+html:root body:not(.xp-exam-active) #content .booklet-limit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
+/* Timed mock setup (owner, 2026-12-09): one tidy card, no lecture picker. Count and time as two big fields,
+   modes as equal toggle tiles, sources as chips that are always visible, Generate at the bottom right. */
+html:root body:not(.xp-exam-active) #content .mock-setup{display:grid;gap:22px;padding:clamp(18px,3vw,30px)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-head{margin:0;padding:0;background:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+html:root body:not(.xp-exam-active) #content .mock-setup #etMockSummary{margin:0;font-family:var(--rs-display,inherit);font-size:clamp(1.15rem,2.2vw,1.45rem);font-weight:700;letter-spacing:-.01em;color:var(--rs-ink,inherit)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-course{display:flex;align-items:center;gap:10px;margin:0;font-weight:600;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-course select{width:auto;min-width:130px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field{display:grid;gap:6px;margin:0;padding:16px 18px;border:1px solid var(--rs-line,var(--line));border-radius:var(--rs-r-md,16px);background:var(--rs-sunken,transparent);cursor:text}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-title,html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{margin:0;padding:0;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field input{width:100%;min-height:0!important;height:auto!important;margin:0;padding:0!important;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:none;font-family:var(--rs-display,inherit);font-size:clamp(1.9rem,4vw,2.4rem);font-weight:700;line-height:1.1;color:var(--rs-ink,inherit);font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-field small{font-size:.88rem;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-group{display:grid;gap:10px}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{display:flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:10px 14px!important;max-width:none;border:1px solid var(--rs-line,var(--line))!important;border-radius:var(--rs-r-ctl,12px);background:var(--rs-surface,transparent)!important;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label:has(input:checked),html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip:has(input:checked){border-color:color-mix(in srgb,var(--accent) 65%,transparent)!important;background:var(--rs-accent-tint,transparent)!important}
+html:root body:not(.xp-exam-active) #content .mock-setup :is(.mock-mode-row,.mock-source-toggles) input{flex:none;width:18px!important;height:18px!important;margin:0!important;accent-color:var(--accent)}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{float:left;width:100%;margin-bottom:10px}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend small{margin-left:6px;font-weight:600;letter-spacing:0;text-transform:none}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{min-height:40px;padding:7px 14px!important;border-radius:999px;font-size:.95rem}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip-all{font-weight:700}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-menu{margin:0}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-status p{margin:0;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding-top:20px;border-top:1px solid var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-note{flex:1 1 280px;max-width:60ch;margin:0;font-size:.9rem;line-height:1.5;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-go{display:grid;justify-items:end;gap:8px}
+html:root body:not(.xp-exam-active) #content .mock-setup .ms-go small{font-size:.82rem;color:var(--rs-muted,var(--muted))}
+html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{min-width:230px;min-height:52px;font-size:1.05rem}
+html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+@media(max-width:560px){
+ html:root body:not(.xp-exam-active) #content .mock-setup{gap:18px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .ms-field{padding:12px 14px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label{flex-direction:column;justify-content:center;gap:6px;padding:10px 6px!important;font-size:.85rem;text-align:center}
+ html:root body:not(.xp-exam-active) #content .mock-setup .ms-go,html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{width:100%;justify-items:stretch;text-align:center}
+}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{align-items:stretch}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex!important;flex-flow:row wrap}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.ms-chip{flex:0 0 auto;width:auto!important}
+@media(max-width:560px){html:root body:not(.xp-exam-active) #content .mock-setup .ms-foot{display:grid;gap:14px}}
+@media(max-width:560px){
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>.ms-chip{width:100%!important;min-height:46px;padding:8px 10px!important;border-radius:12px;font-size:.86rem;line-height:1.2}
+ html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles>legend{grid-column:1/-1;margin-bottom:2px}
+}
+/* Written and OSPE self-checks inside a Practice booklet set (owner, 2026-12-10). */
+html:root body:not(.xp-exam-active) .self-check-prompt{display:grid;gap:10px;margin:0 0 14px}
+html:root body:not(.xp-exam-active) .self-check-prompt label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+html:root body:not(.xp-exam-active) .self-check-prompt textarea{width:100%;resize:vertical}
+html:root body:not(.xp-exam-active) .self-check-prompt details{border:1px solid var(--rs-line,var(--line));border-radius:12px;padding:10px 14px}
+html:root body:not(.xp-exam-active) .self-check-prompt summary{cursor:pointer;font-weight:600}
+
+/* The modal keeps the question toolbar to one row and uses the existing theme surfaces. */
+html:root .booklet-filter-dialog{box-sizing:border-box;width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--rs-line,var(--line));border-radius:16px;background:var(--rs-surface,var(--paper));color:var(--rs-ink,inherit)}
+.booklet-filter-dialog::backdrop{background:rgb(0 0 0/.48)}
+.booklet-filter-dialog form{display:grid;gap:12px;margin:0}
+.booklet-filter-dialog h2{margin:0;font-size:1.15rem}
+.booklet-filter-dialog fieldset{margin:0;padding:0;border:0}
+.booklet-filter-dialog legend{padding:0;margin:0 0 5px;font-size:.85rem;font-weight:600}
+.booklet-filter-types,.booklet-filter-actions{display:flex;flex-wrap:wrap;gap:6px}
+html:root .booklet-filter-dialog label{margin:0}
+html:root .booklet-filter-types label,html:root .booklet-filter-random{display:flex;align-items:center;gap:7px;min-height:42px}
+html:root .booklet-filter-types label{padding:0 10px;border:1px solid var(--rs-line,var(--line));border-radius:9px}
+html:root .booklet-filter-types label:has(:checked){background:var(--rs-accent-tint);border-color:var(--accent-border,var(--accent))}
+html:root .booklet-filter-dialog input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.booklet-filter-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html:root .booklet-filter-selects label{display:grid;gap:4px;font-size:.85rem}
+html:root .booklet-filter-selects select{min-height:42px;width:100%;margin:0;font-size:16px}
+.booklet-filter-dialog [data-filter-status]{margin:0;color:var(--rs-muted,var(--muted));font-size:.85rem}
+.booklet-filter-actions{justify-content:flex-end}
+@media(max-width:899px){html:root body:not(.xp-exam-active) .qf-booklet-filters{order:2}}
+
+html:root body:not(.xp-exam-active) .qf-jump{display:inline-flex;align-items:center;gap:2px;margin:0}
+html:root body:not(.xp-exam-active) .qf-jump input{appearance:textfield;width:4ch;min-width:0;margin:0;padding:4px 2px;text-align:center;font-size:16px}
+html:root body:not(.xp-exam-active) .qf-jump input::-webkit-inner-spin-button{appearance:none;margin:0}
+
+/* While a Practice set runs (owner, 2026-12-10): the page title and the set title shrink to one slim row each, so the
+   question gets the screen. Pictures size to their own shape (no wide empty band), up to a share of the window. */
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading{position:static;height:auto;min-height:0;margin:0 0 4px;padding:0;gap:8px;flex-wrap:nowrap}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading h1{font-size:1.2rem;line-height:1.2}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.studio-page-heading .practice-back{min-height:34px;margin:0;padding:4px 12px;font-size:13px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle{flex-wrap:nowrap;margin:0 0 6px;gap:8px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle strong{min-width:0;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool>.ln-core-toggle button{flex:none;min-height:34px;padding:4px 12px;font-size:13px}
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged .question-image,html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged .et-question-image{display:block;width:auto!important;height:auto;max-width:100%;margin-inline:auto;background:transparent}
+/* The staging banner sits below the page and would make a running set scroll; it comes back when the set closes. */
+html:root body.qf-on:not(.xp-exam-active) #stagingNotice{display:none}
+/* Phone: the set is already sized to stop above the bottom dock, so the page needs no dock padding of its own. */
+@media(max-width:899px){html:root body.qf-on:not(.xp-exam-active) main{padding-bottom:0!important}}
+/* Center the two columns as a unit. Safe alignment keeps the stem reachable when it overflows. */
+@media(min-width:1000px){
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:safe center}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>*{grid-column:1;min-width:0}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>.section-head{position:static;grid-column:2;grid-row:1;justify-self:end;margin:0 0 8px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>.answer-options{grid-column:2;grid-row:2/span 20;align-self:start}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:is(:has(.question-image),:has(>h3.stem-list)):not(:has(>.answer-feedback))>h3{grid-row:1/span 2;padding-right:0}
+}
+/* Two or more pictures in one question share the height instead of pushing the choices off screen. */
+html:root body.qf-on:not(.xp-exam-active) #content .practice-tool .qf-paged>.concept-question.qf-current:has(.question-image~.question-image) .question-image{max-height:calc(20vh*var(--qf-fit,1))!important}
+/* Phone: "Practice home" and "Close unfinished set" share one row; the set's own bar already says what is open. */
+@media(max-width:640px){
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading h1,html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.ln-core-toggle strong{display:none}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading{grid-column:1;margin:0 0 6px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.studio-page-heading .studio-page-actions{margin-inline-start:0}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.ln-core-toggle{grid-column:2;margin:0 0 6px}
+ html:root body.qf-on:not(.xp-exam-active) #content .practice-tool:has(>.qf-paged)>.qf-paged{grid-column:1/-1}
+}
+/* Booklet picker: question types, status and order, shown with the lecture list. */
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 14px 0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters fieldset{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;padding:0;border:0}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters legend{float:left;margin-right:10px;padding:0;font-weight:650}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-bk-filters label{display:inline-flex;align-items:center;gap:6px}
+
+/* A row without a secondary action uses the entire reading width. */
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(>.bk-side-spacer){
+ grid-template-columns:minmax(0,1fr)
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side-spacer{display:none}
+html:root body:not(.xp-exam-active) #content .practice-hub .ln-block{
+ padding:14px var(--ln-pad) 9px;border-block:1px solid var(--rs-line);background:var(--rs-sunken);
+ color:var(--rs-ink-2);font-size:.9rem;text-transform:none;letter-spacing:0
+}
+html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-size:.75rem;line-height:1.3;white-space:normal}
+@container ln (min-width:720px){
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-browser .ln-band{
+  padding-block:clamp(20px,2.7vh,34px);
+ }
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-browser button.ln-subject{
+  min-height:clamp(84px,10.5vh,126px);
+  gap:18px;
+ }
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{font-size:clamp(1.7rem,2.1vw,2rem)}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-main>strong{font-size:1.15rem}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-icon{width:50px;height:50px}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-icon svg{width:26px;height:26px}
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-browser .bk-side{
+  width:120px;
+  min-height:clamp(60px,8vh,86px);
+  padding:9px 8px;
+ }
+}
+@container ln (max-width:560px){
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(.bk-side-spacer) .ln-subject{grid-template-columns:auto minmax(0,1fr) auto}
+ html:root body:not(.xp-exam-active) #content .practice-hub .bk-rows .ln-card-wrap:has(.bk-side-spacer) .ln-chev{display:block}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-card-wrap:has(.bk-side-spacer) .ln-count:not(:empty){display:flex;align-items:baseline;gap:4px;grid-area:2/2;padding:0;border:0}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:not(:empty) b{font-size:.86rem}
+ html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{font-size:1.25rem}
+}

@@ -37,6 +37,6 @@ test('A5-108 measurements are strictly page-local, release resources on pagehide
  assert.match(runtime,/reviewApiPerformance=\(\)=>apiTimingMetrics\.summary\(\)/);
  assert.match(runtime,/observer\.observe\(\{type:'resource',buffered:true\}\)/);
  assert.match(runtime,/observer\.disconnect\(\)/);
- const module=readFileSync(new URL('../public/phase3-api-metrics.mjs',import.meta.url),'utf8');
- assert.doesNotMatch(module,/fetch\(|localStorage|sendBeacon|navigator\.send|XMLHttpRequest/);
+ const metricsSource=readFileSync(new URL('../public/phase3-api-metrics.mjs',import.meta.url),'utf8');
+ assert.doesNotMatch(metricsSource,/fetch\(|localStorage|sendBeacon|navigator\.send|XMLHttpRequest/);
 });

@@ -107,4 +107,53 @@ export const renalTranscriptReview={
    ['47:23–47:38','The recording ends before the full tubuloglomerular feedback explanation. Use the source diagram and the topic explanation for the macula densa pathway.'],
   ],
  },
+ // Supplied PDF transcriptions. Locators are physical PDF pages, not slide numbers.
+ 'A12-axial-abdomen':{
+  asset:'renal-cross-sectional-anatomy-transcription',pdfPage:2,
+  passages:[
+   ['PDF pp. 2–4','Review Dr. Olena’s orientation instructions and the upper abdominal cadaver section before identifying sides.'],
+   ['PDF pp. 5–8','Follow the labeled kidneys, fascial planes, hilar vessels, vertebrae and posterior abdominal wall muscles through successive levels.'],
+  ],
+ },
+ 'A12-axial-pelvis':{
+  asset:'renal-cross-sectional-anatomy-transcription',pdfPage:9,
+  passages:[
+   ['PDF pp. 9–11','Compare the male pelvic sections at the bladder, seminal vesicles and prostate.'],
+   ['PDF pp. 12–14','Review the female pelvis at successive levels using the annotated cadaver images.'],
+  ],
+ },
+ 'A12-axial-ct':{
+  asset:'renal-cross-sectional-anatomy-transcription',pdfPage:15,
+  passages:[
+   ['PDF pp. 15–22','Work through the axial CT images and labels alongside the lecture’s Q&A slides. Identify the organ and side before checking the supplied annotations.'],
+  ],
+ },
+ 'A13-renal-clinical':{
+  asset:'renal-clinical-anatomy-transcription',pdfPage:7,
+  passages:[
+   ['PDF pp. 7–11','Review the stone images, ureteric constrictions and staghorn calculus example.'],
+   ['PDF pp. 12–18','Compare the examples of left renal vein compression, perinephric abscess, renal carcinoma, nephroptosis and transplantation.'],
+  ],
+ },
+ 'A13-pelvic-clinical':{
+  asset:'renal-clinical-anatomy-transcription',pdfPage:4,
+  passages:[
+   ['PDF pp. 4–6','Review the introductory autonomic and sensory innervation diagram.'],
+   ['PDF pp. 20–26','Find the ureter in the female pelvis, bladder access, prostate cancer, benign prostatic hyperplasia and prostatectomy examples.'],
+  ],
+ },
+ 'A15-plexuses':{
+  asset:'renal-visceral-innervation-transcription',pdfPage:4,
+  passages:[
+   ['PDF pp. 4–13','Review the autonomic plexuses, visceral afferents, pelvic pain line and organ-specific referred pain table.'],
+   ['PDF pp. 15–19','Compare the upper-tract innervation diagrams and the lecturer’s questions about preganglionic and postganglionic neurons.'],
+  ],
+ },
+ 'A15-storage-voiding':{
+  asset:'renal-visceral-innervation-transcription',pdfPage:21,
+  passages:[
+   ['PDF pp. 21–26','Review the bladder, micturition reflex and urethral sphincter diagrams and distinguish the three motor pathways.'],
+   ['PDF pp. 28–33','Review the prostate pathways, summary table and two quiz questions.'],
+  ],
+ },
 };

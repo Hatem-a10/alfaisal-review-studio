@@ -1,0 +1,22 @@
+# Reminds a PR into cloudflare-staging to add its one-line note in changes/ (see changes/README.md).
+# Warning only: a missing note never fails the PR or blocks auto-merge.
+name: Change note
+on:
+  pull_request:
+    branches: [cloudflare-staging]
+permissions:
+  contents: read
+concurrency:
+  group: change-note-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check for a change note
+        run: |
+          node scripts/collect-changes.mjs --check "origin/${{ github.base_ref }}" | tee -a "$GITHUB_STEP_SUMMARY"

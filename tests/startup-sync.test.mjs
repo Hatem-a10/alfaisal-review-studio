@@ -23,6 +23,18 @@ function client(overrides={}){
 }
 test('client polls with known revision and can save dirty state after a small unchanged response',async()=>{const calls=[],c=client({fetch:async(url,o)=>{calls.push({url,method:o.method||'GET'});return {ok:true,json:async()=>o.method==='PUT'?{revision:8,updatedAt:'now'}:{revision:7,unchanged:true}}}});c.ctx.control.setMeta({revision:7,dirty:false});await c.ctx.syncCloud();assert.deepEqual(calls,[{url:'/api/progress?since=7',method:'GET'}]);c.ctx.scheduleSync();assert.equal(c.timers.at(-1).ms,300);await c.ctx.syncCloud();assert.equal(calls.at(-1).method,'PUT');assert.equal(c.ctx.control.meta().revision,8);assert.equal(c.ctx.control.meta().dirty,false)});
 test('edits arriving during a request remain dirty and trigger another sync',async()=>{let release;const c=client({fetch:async(url,o)=>o.method==='PUT'?await new Promise(r=>release=()=>r({ok:true,json:async()=>({revision:8,updatedAt:'now'})})):{ok:true,json:async()=>({revision:7,unchanged:true})}});c.ctx.control.setMeta({revision:7,dirty:true});const run=c.ctx.syncCloud();await new Promise(r=>setImmediate(r));c.ctx.scheduleSync();await c.ctx.syncCloud();release();await run;assert.equal(c.ctx.control.meta().dirty,true);assert.equal(c.timers.at(-1).ms,300)});
+test('Resume can wait for a cloud request already in progress',async()=>{
+ let respond,finished=false;
+ const c=client({fetch:()=>new Promise(resolve=>{respond=resolve})});
+ c.ctx.control.setMeta({revision:7,dirty:false});
+ const sync=c.ctx.syncCloud();
+ const resume=c.ctx.syncBeforePracticeResume().then(()=>{finished=true});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(finished,false);
+ respond({ok:true,json:async()=>({revision:7,unchanged:true})});
+ await Promise.all([sync,resume]);
+ assert.equal(finished,true);
+});
 test('failed sync keeps local changes with backoff and a manual retry can bypass it',async()=>{let n=0;const c=client({fetch:async()=>{n++;throw Error('offline')}});c.ctx.control.setMeta({revision:7,dirty:true});await c.ctx.syncCloud();await c.ctx.syncCloud();assert.equal(n,1);assert.equal(c.ctx.control.meta().dirty,true);await c.ctx.syncCloud(true);assert.equal(n,2)});
 test('startup waits for the runtime before revealing the interface and keeps the shell on failure',async()=>{const html=read('public/index.html'),sources=[...html.matchAll(/<script type="application\/x-review-studio" data-src="([^"]+)"><\/script>/g)];assert.ok(sources.length>=70);assert.match(sources.at(-1)[1],/^startup-ready\.js\?v=\d+$/);const bootstrap=read('public/device-storage.js');assert.ok(bootstrap.indexOf('await hydrate()')<bootstrap.indexOf('for(const tag'));assert.match(bootstrap,/for\(const tag[\s\S]*?await new Promise[\s\S]*?script.onload=resolve;script.onerror=/);const src=read('public/startup-ready.js').replace(/import\("\/phase1-runtime\.mjs\?v=\d+"\)/,'loadRuntime()').replace(/import\('\/study-next\.mjs(?:\?v=\d+)?'\)/, 'Promise.resolve()');let release;const root={dataset:{boot:'loading'}},shell={hidden:false},status={textContent:''},retry={hidden:true},ctx={window:{dispatchEvent(){}},document:{readyState:'complete',documentElement:root,getElementById:id=>({appBoot:shell,hubTopControls:{},appBootText:status,retryStartup:retry}[id])},performance:{mark(){}},view:'dashboard',requestAnimationFrame:fn=>fn(),render(){},Event,loadRuntime:()=>new Promise(r=>release=r),console};vm.runInNewContext(src,ctx);assert.equal(root.dataset.boot,'loading');assert.equal(shell.hidden,false);release();await new Promise(r=>setImmediate(r));assert.equal(root.dataset.boot,'ready');assert.equal(shell.hidden,true);const failedRoot={dataset:{boot:'loading'}},failedShell={hidden:false},failure={...ctx,document:{...ctx.document,documentElement:failedRoot,getElementById:id=>({appBoot:failedShell,hubTopControls:{},appBootText:status,retryStartup:retry}[id])},loadRuntime:()=>Promise.reject(Error('offline')),console:{error(){}}};vm.runInNewContext(src,failure);await new Promise(r=>setImmediate(r));assert.equal(failedRoot.dataset.boot,'loading');assert.equal(failedShell.hidden,false);assert.equal(retry.hidden,false);assert.match(status.textContent,/saved progress/)});
 
@@ -62,4 +74,12 @@ test('account switch while saving the repair backup prevents reconciliation or u
   fetch:async()=>{requests++;return {ok:true,json:async()=>({accountKey:'account-a',revision:8,snapshot:{records:{},settings:{}}})}},resolveAutoConflict:()=>assert.fail('must not merge after switch')});
  const repair=c.ctx.repairCloudSync();store.set('test-account','account-b');release();
  await assert.rejects(repair,/Account changed/);assert.equal(requests,0);
+});
+test('unchanged inline snapshots are not loaded, R2 pointers and changed revisions are',async()=>{
+ const {DatabaseSync}=await import('node:sqlite'),db=new DatabaseSync(':memory:');
+ db.exec('CREATE TABLE study_snapshots (user_id TEXT PRIMARY KEY, revision INTEGER, snapshot TEXT, updated_at TEXT)');
+ const inline=JSON.stringify({app:'alfaisal-review-studio',version:2,records:{}}),pointer=JSON.stringify({r2Snapshot:'progress/x/00000000-0000-4000-8000-000000000000'});
+ db.prepare('INSERT INTO study_snapshots VALUES (?,?,?,?)').run('inline',3,inline,'t');db.prepare('INSERT INTO study_snapshots VALUES (?,?,?,?)').run('r2',3,pointer,'t');
+ const sql=read('app/api/progress/route.ts').match(/prepare\(`(SELECT revision, updated_at, CASE[^`]*)`\)/)[1],get=(since,id)=>db.prepare(sql).get(id,since).snapshot;
+ assert.equal(get(3,'inline'),'');assert.equal(get(3,'r2'),pointer);assert.equal(get(2,'inline'),inline);assert.equal(get(-1,'inline'),inline);
 });

@@ -2,7 +2,7 @@ import {escapeHTML as escape} from './html-escape.mjs';
 
 const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
 const labelsPath='/microscope-labels.json?v=2';
-let libraryRequest,viewerRequest,labelsRequest;
+let libraryRequest,viewerRequest,labelsRequest,insightsRequest;
 
 // Hide duplicate catalog entries. The Purple Kidney no-label entry duplicates the labeled specimen,
 // and the Kidney 22 full scan is listed under the corresponding mammal-kidney specimen. Kidney 2 is a smaller
@@ -21,6 +21,14 @@ export function slideLabels(doc,id,width,height){
  return entry.labels.filter(label=>typeof label?.id==='string'&&typeof label.name==='string'&&label.name.trim()&&
   Number.isFinite(label.x)&&Number.isFinite(label.y)&&label.x>=0&&label.y>=0&&label.x<=width&&label.y<=height&&
   Number.isFinite(label.zoom)&&label.zoom>0).map(label=>({...label,reviewed:label.reviewed===true}));
+}
+// Short "what it is / why it matters" notes per label id, shared with the 3D Anatomy Lab.
+function insights(){
+ return insightsRequest??=fetch('/structure-insights.json?v=1').then(response=>response.ok?response.json():null).catch(()=>null).then(doc=>{if(!doc)insightsRequest=null;return doc?.microscope||null});
+}
+export function insightFor(map,label){
+ const note=label&&map?.[label.id];
+ return Array.isArray(note)&&note.length===2?note:null;
 }
 function labels(){
  return labelsRequest??=fetch(labelsPath).then(response=>response.ok?response.json():null).catch(()=>null).then(doc=>{if(!doc)labelsRequest=null;return doc});
@@ -435,13 +443,15 @@ async function coverFor(scans,title,detail){
  return url;
 }
 
-export function mount(host){
+export function mount(host,{initialSlide}={}){
  let viewer=null,generation=0;
  const controller=new AbortController();
- host.innerHTML=`<div class="intro"><span class="eyebrow">Histology lab</span><h1>Microscope Lab</h1></div>
- <div class="anatomy-layout microscope-layout">
+ host.classList.toggle('lesson-microscope',Boolean(initialSlide));
+ // Standalone page = the 3D Lab look (owner, 2026-12-10): slide fills the page, controls float over it on glass.
+ host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';host.dataset.picker=initialSlide?'off':'on';
+ host.innerHTML=`<div class="anatomy-layout microscope-layout">
   <section class="panel anatomy-workspace">
-   <div class="section-head"><h2 data-slide-title>Slide viewer</h2><div class="microscope-tools">
+   <div class="section-head"><div class="scope-title"><h1 class="scope-eyebrow">Microscope Lab</h1><h2 data-slide-title>${initialSlide?'Slide viewer':'Choose a slide'}</h2></div><div class="microscope-tools">
     <div role="group" aria-label="Labels" class="microscope-label-tools" hidden>
      <button type="button" data-labels aria-pressed="true">Labels</button>
      <button type="button" data-quiz aria-pressed="false">Quiz me</button>
@@ -452,13 +462,14 @@ export function mount(host){
      <button type="button" data-mag="home" disabled>Fit</button>
      <button type="button" data-mag="in" aria-label="Zoom in" disabled>+</button>
     </div>
-   </div></div>
+   </div>${initialSlide?'':'<span class="scope-toggles"><button type="button" data-scope-slides aria-controls="scopeLibrary" aria-expanded="false">Slides</button><button type="button" data-scope-side aria-expanded="true" hidden>Structures</button><button type="button" data-scope-full aria-pressed="false">Full screen</button></span>'}</div>
    <div class="microscope-stage" data-slide-stage aria-label="Slide image"></div>
    <p role="status" data-slide-status>Select a slide to begin.</p>
    <section class="microscope-structures" data-structures hidden aria-label="Labelled structures">
     <h3>Structures on this slide</h3>
     <p class="microscope-label-note" data-label-note></p>
     <div class="microscope-structure-list" data-structure-list></div>
+    <div class="microscope-insight" data-structure-insight aria-live="polite" hidden></div>
     <div class="microscope-editor" data-editor-panel hidden>
      <p>Click the slide to place a label, name it, then copy the labels for this slide.</p>
      <form data-editor-form hidden><label>Label name <input data-editor-name maxlength="80" required></label>
@@ -467,20 +478,44 @@ export function mount(host){
     </div>
    </section>
   </section>
-  <section class="panel microscope-library"><h2>Slide library</h2>
+  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
    <div data-slide-library role="group" aria-label="Shared Renal slides"><p>Opening the slide library…</p></div>
-   <label class="microscope-import">Open a local slide<input type="file" accept=".rslide,image/jpeg,image/png,image/webp"></label>
   </section>
  </div>`;
  const stage=host.querySelector('[data-slide-stage]'),status=host.querySelector('[data-slide-status]'),title=host.querySelector('[data-slide-title]'),list=host.querySelector('[data-slide-library]');
  const controls=[...host.querySelectorAll('[data-mag]')];
  const labelTools=host.querySelector('.microscope-label-tools'),labelsButton=host.querySelector('[data-labels]'),quizButton=host.querySelector('[data-quiz]'),editorButton=host.querySelector('[data-editor]');
  const structures=host.querySelector('[data-structures]'),structureList=host.querySelector('[data-structure-list]'),labelNote=host.querySelector('[data-label-note]');
+ const insightBox=host.querySelector('[data-structure-insight]');
+ let insightMap=null;
+ insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
  const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
+ if(!initialSlide){
+  const [slidesButton,sideButton,fullButton]=['slides','side','full'].map(key=>host.querySelector('[data-scope-'+key+']'));
+  const fold=(key,button,open)=>{host.dataset[key]=open?'open':'closed';button.setAttribute('aria-expanded',String(open))};
+  // Desktop: the lab fills the window below its top edge and bleeds into the page padding, like the 3D Lab.
+  const fit=()=>{
+   const main=host.closest('main'),pad=matchMedia('(min-width:1050px)').matches&&main?getComputedStyle(main):null;
+   host.style.marginInline=pad?`calc(10px - ${pad.paddingLeft}) calc(10px - ${pad.paddingRight})`:'';
+   const z=host.currentCSSZoom||1;
+   host.style.setProperty('--lab-h',Math.max(520,Math.floor((innerHeight-host.getBoundingClientRect().top-scrollY)/z-10))+'px');
+  };
+  fit();addEventListener('resize',fit,{signal:controller.signal});
+  try{if(localStorage.getItem('scope-side')==='closed')fold('side',sideButton,false)}catch{}
+  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus()};
+  sideButton.onclick=()=>{const open=host.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('scope-side',open?'open':'closed')}catch{}};
+  const full=on=>{host.classList.toggle('scope-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fit()};
+  fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
+  addEventListener('keydown',event=>{if(event.key==='Escape'&&host.classList.contains('scope-full'))full(false)},{signal:controller.signal});
+  controller.signal.addEventListener('abort',()=>document.body.classList.remove('lab3d-full-on'));
+  host.closeSlides=()=>{host.dataset.picker='off';fold('slides',slidesButton,false)};
+  host.sideToggle=sideButton;
+ }
+ let sharedSlides=new Map();
  let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
   pins=[];slideInfo=null;selected=null;pending=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
-  structures.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
+  structures.hidden=true;if(host.sideToggle)host.sideToggle.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
  // Staff see the label editor. It only builds JSON in this browser; nothing is saved to the server.
  fetch('/api/control-center/access',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null)
   .then(access=>{if(access?.role&&!controller.signal.aborted)editorButton.hidden=false}).catch(()=>{});
@@ -499,6 +534,10 @@ export function mount(host){
    element.setAttribute('aria-label',named?label.name:'Structure to name');
   }
   placeQuizCard();
+  // Selecting a structure (outside a quiz) shows what it is and why it matters under the list.
+  const chosen=!quiz&&slideInfo.labels.find(label=>label.id===selected),note=insightFor(insightMap,chosen);
+  insightBox.hidden=!note;
+  insightBox.innerHTML=note?'<strong>'+escape(chosen.name)+'</strong><p><span>What it is</span>'+escape(note[0])+'</p><p><span>Why it matters</span>'+escape(note[1])+'</p>':'';
   for(const button of structureList.querySelectorAll('[data-label]'))button.setAttribute('aria-pressed',String(button.dataset.label===selected));
  }
  function flyTo(label){
@@ -522,6 +561,7 @@ export function mount(host){
  function renderStructures(){
   const items=slideInfo.labels;
   structures.hidden=!items.length&&!editing;
+  if(host.sideToggle)host.sideToggle.hidden=structures.hidden;
   labelTools.hidden=!items.length&&editorButton.hidden;
   const reviewed=items.length&&items.every(label=>label.reviewed);
   labelNote.textContent=reviewed?'':'Draft labels, not yet checked by faculty. Compare with your lab guide.';
@@ -572,6 +612,7 @@ export function mount(host){
    quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
     <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.answer?'Not quite.':'Answer')}</strong>
     ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}It is <b>${escape(label.name)}</b>.</span>`}</p>
+    ${insightFor(insightMap,label)?`<p class="microscope-quiz-why"><b>Why it matters:</b> ${escape(insightFor(insightMap,label)[1])}</p>`:''}
     <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
   }
   updateQuizProgress();
@@ -592,6 +633,14 @@ export function mount(host){
   const result=reveal?false:checkAnswer(answer,label.name);
   quiz.answer=answer;quiz.result=result||'wrong';
   if(result)quiz.correct++;
+  if(!reveal&&label.reviewed!==false){
+   const slide=sharedSlides.get(slideInfo.id);
+   if(slide)window.reviewRecordRecallResult?.({
+    id:'microscope:'+slideInfo.id+':'+label.id,lectureIds:[slide.course==='CVP'?'CVP-Microscope':'REN-Microscope'],
+    question:'Identify the highlighted structure on '+displayName(slide)+'.',explanation:label.name,
+    kind:'Microscope Lab',reviewInSource:'microscope',
+   },!!result);
+  }
   refreshPins();renderQuizCard();
  }
  function nextQuestion(){
@@ -683,6 +732,13 @@ export function mount(host){
   libraryRequest.then(groups=>{
    if(controller.signal.aborted)return;
    groups=libraryGroups(groups);
+   sharedSlides=new Map(groups.flatMap(group=>group.slides).map(slide=>[slide.id,slide]));
+   if(initialSlide){
+    const slide=groups.flatMap(group=>group.slides).find(item=>item.id===initialSlide&&!isLabelScan(item));
+    if(!slide)throw Error('This lesson slide is unavailable.');
+    open(displayName(slide),()=>sharedSlide(slide),slide.id);
+    return;
+   }
    list.innerHTML=groups.map(microscopeCards).join('');
    const specimens=new Map();
    for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
@@ -707,30 +763,19 @@ export function mount(host){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);
     if(!slide||isLabelScan(slide))return;
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
+    host.closeSlides?.();
     if(!event.auto&&matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
-   // The viewer is never empty: the first slide in the library opens unless one is already open.
-   const first=list.querySelector('button[data-slide]');
-   if(first&&!generation)list.onclick({target:first,auto:true});
   }).catch(error=>{
    if(controller.signal.aborted)return;
-   list.textContent=error.message+' ';
-   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=loadLibrary;list.append(retry);
+   const target=initialSlide?status:list;
+   target.textContent=error.message+' ';
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=loadLibrary;target.append(retry);
   });
  }
+ if(initialSlide)status.textContent='Finding the lesson slide…';
  loadLibrary();
- host.querySelector('input[type=file]').onchange=event=>{
-  const file=event.target.files[0];event.target.value='';
-  if(!file)return;
-  if(!/[.]rslide$/i.test(file.name)&&!['image/jpeg','image/png','image/webp'].includes(file.type)){
-   status.textContent='Choose a converted .rslide, JPEG, PNG or WebP file.';return;
-  }
-  for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed','false');
-  open(file.name,()=>/[.]rslide$/i.test(file.name)
-   ?slideSource((offset,length)=>file.slice(offset,offset+length).arrayBuffer(),file.size)
-   :Promise.resolve({type:'image',url:URL.createObjectURL(file)}));
- };
  structureList.onclick=event=>{
   const label=slideInfo?.labels.find(item=>item.id===event.target.closest('[data-label]')?.dataset.label);
   if(label)flyTo(label);

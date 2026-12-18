@@ -35,10 +35,17 @@ body:not(.xp-exam-active) .ln-pills button:hover{background:rgb(255 255 255/.14)
 body:not(.xp-exam-active) .ln-pills button.selected{background:#fff;color:#2b2470}
 body:not(.xp-exam-active) .ln-pills button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* On the accent band the course switch is a frosted segmented control: the selected course is a white pill, never the dark accent-bg fill. */
-html:root body:not(.xp-exam-active) #content .ln-band .ln-pills{gap:2px;padding:3px;border:1px solid rgb(255 255 255/.24);background:rgb(255 255 255/.12);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 6px 18px -10px rgb(0 0 0/.45)}
-html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button{padding:6px 18px;border:1px solid transparent;color:rgb(255 255 255/.86);font-weight:650;letter-spacing:.005em;transition:background-color .18s,color .18s,box-shadow .18s}
+/* The selected pill fills the track edge to edge: no padding or gap, the rim is an inset shadow the pill covers, and the pills share the track's full radius.
+   No backdrop-filter: blurring over the drifting hero pattern made Safari repaint the track in patches whenever a hover changed it. */
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills{gap:0;padding:0;border:0;border-radius:999px;background:rgb(255 255 255/.16);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.26),0 6px 18px -10px rgb(0 0 0/.45)}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;color:rgb(255 255 255/.86);font-weight:650;letter-spacing:.005em;transition:background-color .18s,color .18s,box-shadow .18s}
 html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:not(.selected):hover{background:rgb(255 255 255/.14);color:#fff}
-html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:is(.selected,[aria-pressed=true]){border-color:transparent;background:#fff;color:color-mix(in srgb,var(--accent,#5b4bd0) 62%,#120c2c);box-shadow:0 1px 2px rgb(0 0 0/.18),0 4px 12px -4px rgb(0 0 0/.3)}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:is(.selected,[aria-pressed=true]){border-color:transparent;background:#fff;color:color-mix(in srgb,var(--accent,#5b4bd0) 62%,#120c2c);box-shadow:0 1px 3px rgb(0 0 0/.2)}
+/* The same switch in the Learn page heading sits on the page canvas, so it uses theme ink instead of white text (MOL was white on a light page). */
+html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills{gap:0;padding:0;border:0;border-radius:999px;background:var(--rs-sunken);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--rs-line)}
+html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;background:transparent;color:var(--rs-ink-2);font-weight:650;transition:background-color .18s,color .18s}
+html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:not(.selected):hover{background:color-mix(in srgb,var(--rs-ink) 7%,transparent);color:var(--rs-ink)}
+html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:is(.selected,[aria-pressed=true]){background:var(--rs-grad);color:var(--on-accent,#fff);box-shadow:0 1px 3px rgb(0 0 0/.18)}
 body:not(.xp-exam-active) .ln-subjects{display:grid;gap:10px;padding:14px}
 body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color .15s,transform .15s,box-shadow .15s}
 body:not(.xp-exam-active) .ln-subject:hover{border-color:color-mix(in srgb,var(--ln-tint) 55%,var(--rs-line,#ddd));background:color-mix(in srgb,var(--ln-tint) 9%,var(--rs-surface,#fff));transform:translateY(-1px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
@@ -55,6 +62,7 @@ body:not(.xp-exam-active) .ln-main{display:grid;gap:8px;min-width:0}
 body:not(.xp-exam-active) .ln-main>strong{font:700 1.12rem/1.25 var(--rs-display,inherit);color:var(--rs-ink,#111)}
 body:not(.xp-exam-active) .ln-sub{margin-top:-5px;color:var(--rs-muted,#667);font-size:.85rem}
 body:not(.xp-exam-active) .ln-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+body:not(.xp-exam-active) .ln-metrics>.ln-metric:only-child{grid-column:1/-1}
 body:not(.xp-exam-active) .ln-metric{display:grid;gap:5px;min-width:0}
 body:not(.xp-exam-active) .ln-metric small{color:var(--rs-muted,#667);font-size:.86rem}
 body:not(.xp-exam-active) .ln-metric b{color:var(--rs-ink,#111);font-weight:700}
@@ -277,9 +285,12 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 .home-agenda-preview .home-a
 /* Question sets one at a time, on one screen (question-flow.js). The set fills the window below the crumbs;
    only a very long question or explanation scrolls inside its own column. */
 html:root body.qf-on:not(.xp-exam-active) .ln-band-only,html:root body.qf-on:not(.xp-exam-active) .concept-batch-header.qf-header:not(:has(.muted:not(#batchAnswered))){display:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question:not(.qf-current){display:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
+html:root body:not(.xp-exam-active) .qf-paged{display:flex;flex-direction:column;height:var(--qf-h,auto);min-height:340px;margin:0;padding:12px 18px 0;overflow:hidden}
+html:root body:not(.xp-exam-active) .qf-paged.qf-with-dock{min-height:180px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question:not(.qf-current){display:none}
+/* Navigation focuses the article for keyboard and screen reader continuity. Only interactive controls need a ring. */
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:focus-visible{outline:none!important}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{position:absolute;top:8px;right:0;margin:0;z-index:1}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head>.pill{display:none}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .rs-report-trigger{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
@@ -311,9 +322,9 @@ html:root body:not(.xp-exam-active) .qf-paged>.practice-result{flex:none;margin:
 html:root body:not(.xp-exam-active) .qf-reveal{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 html:root body:not(.xp-exam-active) .qf-reveal-label{color:var(--muted);font-weight:600}
 html:root body:not(.xp-exam-active) .qf-switch{display:inline-flex;padding:2px;border-radius:999px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch [data-qf-reveal]{min-height:0;padding:4px 10px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font-size:12px;font-weight:600}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch [data-qf-reveal][aria-checked=true]{background:var(--rs-surface,#fff);color:var(--rs-ink,#111);box-shadow:0 1px 2px rgb(0 0 0/.25)}
-html:root body:not(.xp-exam-active) .qf-switch [data-qf-reveal]:disabled{cursor:default}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch :is([data-qf-reveal],[data-paper-answer-mode]){min-height:0;padding:4px 10px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font-size:12px;font-weight:600}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch :is([data-qf-reveal],[data-paper-answer-mode])[aria-checked=true]{background:var(--rs-surface,#fff);color:var(--rs-ink,#111);box-shadow:0 1px 2px rgb(0 0 0/.25)}
+html:root body:not(.xp-exam-active) .qf-switch :is([data-qf-reveal],[data-paper-answer-mode]):disabled{cursor:default}
 html:root body:not(.xp-exam-active) .qf-paged .answer-feedback{font-size:.95rem;line-height:1.5}
 html:root body:not(.xp-exam-active) .qf-paged .answer-feedback h4{margin:10px 0 4px;font-size:1rem}
 /* Question bar: ‹ · 3 / 21 and a progress track · Answers switch · Next › (owner, 2026-12-02). */
@@ -355,7 +366,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-foot .batch-submit-bar b
  html:root body:not(.xp-exam-active) .qf-nav-next{order:2}
  html:root body:not(.xp-exam-active) .qf-reveal{order:3;flex-basis:100%;justify-content:center}
  html:root body:not(.xp-exam-active) .qf-keys{display:none}
- html:root body:not(.xp-exam-active) .concept-batch.qf-paged{padding:10px 14px 0}
+ html:root body:not(.xp-exam-active) .qf-paged{padding:10px 14px 0}
  html:root body:not(.xp-exam-active) .qf-foot{margin:6px -14px 0;padding:6px 14px;justify-content:flex-end;min-height:0}
  html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar)){display:none}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{padding-right:0;margin-top:30px;font-size:1.05rem}
@@ -368,14 +379,6 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{font-size:cla
 html:root body:not(.xp-exam-active) .qf-paged .answer-options{gap:clamp(8px,1.2vh,12px)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .answer-option{padding:clamp(10px,2.2vh,22px) 20px;font-size:clamp(1rem,.55rem + .45vw + .45vh,1.35rem)}
 /* Mega lessons: the lesson card, then a drop-down with the lectures it combines (owner, 2026-12-07). */
-body:not(.xp-exam-active) .ln-mega{display:grid;gap:6px}
-body:not(.xp-exam-active) .ln-mega-toggle{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding:6px 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-body:not(.xp-exam-active) .ln-mega-toggle:hover,body:not(.xp-exam-active) .ln-mega-toggle:focus-visible{color:var(--text,inherit);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-body:not(.xp-exam-active) .ln-mega-arrow{display:inline-block;transition:transform .15s;transform:rotate(-90deg)}
-body:not(.xp-exam-active) .ln-mega.is-open .ln-mega-arrow{transform:none}
-body:not(.xp-exam-active) .ln-mega-parts{display:grid;gap:10px;margin-left:18px;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--accent) 35%,transparent)}
-body:not(.xp-exam-active) .ln-mega-parts[hidden]{display:none}
-@container ln (max-width:520px){body:not(.xp-exam-active) .ln-mega-parts{margin-left:6px;padding-left:8px;gap:8px}}
 /* Spaced review: a Review tile beside every subject and lecture card (spaced-review.mjs). */
 body:not(.xp-exam-active) .ln-card-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
 html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{display:grid;place-content:center;justify-items:center;gap:3px;width:108px;min-width:0;min-height:0;padding:10px 8px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rs-line,#e3e6eb));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:none;color:var(--rs-ink,inherit);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
@@ -443,12 +446,12 @@ body:not(.xp-exam-active) .ln-browser{container:ln/inline-size}
 
 /* Question sets fit the screen without a scroll bar: question-flow.js sets --qf-fit (0.55–1) on the current question.
    Sizes start from the reader's own text size (--reading-size, phase1-ui.css) and shrink only when needed. */
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
-html:root body:not(.xp-exam-active) .concept-batch.qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{overflow:hidden;scrollbar-width:none}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current.qf-overflow{overflow:auto;scrollbar-width:thin}
 html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current>h3{font-size:max(15px,calc(var(--reading-size,17px)*1.1*var(--qf-fit,1)));margin-bottom:calc(clamp(12px,2vh,22px)*var(--qf-fit,1))}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .answer-options{gap:calc(clamp(8px,1.2vh,12px)*var(--qf-fit,1))}
 html[data-ui=modern] body:not(.xp-exam-active) #content .qf-paged>.concept-question.qf-current .answer-option{padding:calc(clamp(10px,2.2vh,22px)*var(--qf-fit,1)) 20px;font-size:max(14px,calc(var(--reading-size,17px)*max(var(--qf-fit,1),.75)));line-height:calc(1.25 + .45*var(--qf-fit,1))}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current .question-image{max-height:calc(32vh*var(--qf-fit,1))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current :is(.question-image,.et-question-image,.original-question-figure img){max-height:calc(32vh*var(--qf-fit,1))}
 
 .ln-study-nav{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.3rem 1rem}
 .ln-study-nav:last-child{margin-block:1rem .15rem}
@@ -498,10 +501,9 @@ body:not(.xp-exam-active) .ss-card{padding:16px 18px 18px;min-width:0}
 body:not(.xp-exam-active) .ss-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 body:not(.xp-exam-active) .ss-card-head h2{margin:0;font-weight:750;font-size:16px;line-height:1.25;color:var(--rs-ink)}
 body:not(.xp-exam-active) .ss-card-head>span{font-size:12.5px;color:var(--rs-muted)}
+body:not(.xp-exam-active) .ss-cal-head{flex-wrap:wrap}body:not(.xp-exam-active) .ss-cal-head .ss-best{margin-left:auto}body:not(.xp-exam-active) .ss-best b{color:var(--rs-ink)}
 body:not(.xp-exam-active) .ss-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 body:not(.xp-exam-active) .ss-empty{margin:6px 0;color:var(--rs-muted);font-size:14px}
-body:not(.xp-exam-active) .ss-empty-card h2{margin:0 0 6px;font-size:17px;color:var(--rs-ink)}
-body:not(.xp-exam-active) .ss-empty-card p{margin:0;color:var(--rs-muted)}
 body:not(.xp-exam-active) .ss-cols{display:grid;grid-template-columns:34px 1fr;grid-template-rows:var(--plot) auto;column-gap:8px}
 body:not(.xp-exam-active) .ss-yaxis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--rs-muted);font-variant-numeric:tabular-nums;margin:-7px 0}
 body:not(.xp-exam-active) .ss-colplot{display:flex;align-items:stretch;gap:2px;border-bottom:1px solid var(--rs-line-strong);background:linear-gradient(var(--rs-line),var(--rs-line)) 0 0/100% 1px no-repeat,linear-gradient(var(--rs-line),var(--rs-line)) 0 50%/100% 1px no-repeat}
@@ -676,3 +678,444 @@ html:root body:not(.xp-exam-active) #content .home-spotlight .ss-hero-side .ss-h
 @container homespot (max-width:593px){html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-month:nth-child(-n+3 of :not(.ss-month-short)){display:none}}
 @container homespot (max-width:520px){html:root body:not(.xp-exam-active) #content .ss-hero-side{--cell:10px}html:root body:not(.xp-exam-active) #content .ss-hero-side .ss-heat{--cell:10px}}
 @media(max-width:520px){html:root body:not(.xp-exam-active) #content .home-spotlight.has-ss-side{padding-bottom:22px!important}}
+/* Timed mock and previous papers page like a lecture's question set (question-flow.js, owner 2026-12-09):
+   the segment strip replaces the number grid, and Cancel / Finish sit in the footer. */
+html:root body:not(.xp-exam-active) :is(.et-workspace,.original-run):has(>.ex-batch)>:is(.et-exam-nav,.et-exam-actions,.section-sub,#etFinishMockBottom,.original-jumps,.original-written-heading,.original-submit,p.muted:not(#originalAnswered)){display:none}
+html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar{margin-bottom:8px}
+html:root body:not(.xp-exam-active) .ex-batch.qf-paged{margin:0 -18px;border-top:1px solid var(--rs-line,var(--line))}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question{border-top:0;scroll-margin-top:0}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{display:flex;align-items:center;gap:8px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head [data-et-flag]{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .question-kind{display:none}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag]{background:#e0a100}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag][aria-current]{background:#e0a100;box-shadow:0 0 0 2px color-mix(in srgb,#e0a100 40%,transparent)}
+html:root body:not(.xp-exam-active) .ex-batch .batch-submit-bar{display:flex;gap:8px}
+@media(max-width:899px){
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch){padding:10px 12px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -12px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar{position:static;flex-wrap:nowrap;padding:8px 12px;margin-bottom:6px}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar>div{display:none}
+ html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch)>.et-exam-bar #etCountdown{font-size:20px;margin-right:auto}
+}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>#originalAnswered,html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch small{display:none}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch{align-items:center;padding:8px 12px;margin:8px 0}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label{display:flex;align-items:center;gap:8px}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch input{width:80px}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head{margin:4px 0}
+html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -18px}
+@media(max-width:899px){
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch){padding:10px 12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-paged{margin:0 -12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.eyebrow{display:none}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head{flex-wrap:nowrap;gap:8px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head h2{font-size:15px;margin:0}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch)>.section-head button{flex:none;min-height:0;padding:6px 10px;font-size:12px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch{flex-wrap:nowrap;gap:8px;padding:6px 10px;margin:6px 0}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label{font-size:0;gap:6px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch label::before{content:'Timer (min)';font-size:11px;white-space:nowrap}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch input{width:56px;min-height:0;padding:6px;font-size:14px}
+ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .xp-original-launch button{min-height:0;padding:8px 12px;font-size:13px}
+}
+
+/* Auto-fold: off Home on desktop the sidebar slides out of the way and overlays the page when peeked. */
+@media(min-width:761px){
+ html[data-ui=modern] body.sidebar-autofold:not(.sidebar-peek-pinned):not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
+ body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;opacity:0;pointer-events:none;box-shadow:none}
+ body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;opacity:1}
+ body.sidebar-autofold>#mainSidebar{transition:transform .17s ease-out,opacity .15s ease-out}
+ body.sidebar-autofold:not(.sidebar-peek-pinned).sidebar-peek>#mainSidebar{animation:sidebar-appear .17s ease-out}
+ body.sidebar-autofold.sidebar-peek:not(.sidebar-peek-pinned)>#mainSidebar{box-shadow:0 0 44px rgb(0 0 0/.35)}
+ body.sidebar-autofold:not(.sidebar-peek)>.sidebar-edge{display:none}
+ body.sidebar-autofold:not(.sidebar-peek-pinned) #timerBar{left:25px!important}
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage]{
+  --pinned-sidebar-width:var(--rs-sidebar-w,282px);
+ }
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage=compact]{--pinned-sidebar-width:72px}
+ html[data-ui=modern] body.sidebar-peek-pinned:not(.xp-exam-active)[data-sidebar-stage]>main{
+  margin-left:var(--pinned-sidebar-width)!important;width:calc(100% - var(--pinned-sidebar-width))!important;
+ }
+ body.sidebar-peek-pinned:not(.xp-exam-active) #timerBar{left:calc(var(--pinned-sidebar-width) + 25px)!important}
+}
+@media(min-width:761px) and (max-width:850px){
+ html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)>#mainSidebar{
+  position:fixed;inset:0 auto 0 0;height:100dvh;overflow-y:auto;
+  border-right:1px solid var(--rs-line,var(--line));border-bottom:0;
+ }
+ html[data-ui=modern] body.sidebar-autofold:not(.xp-exam-active)[data-sidebar-stage=compact]>#mainSidebar{width:72px;padding-inline:8px}
+}
+@keyframes sidebar-appear{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.sidebar-autofold>#mainSidebar{transition:none!important;animation:none!important}}
+html[data-reading-motion=reduce] body.sidebar-autofold>#mainSidebar{transition:none!important;animation:none!important}
+
+/* The desktop toggle becomes a pin inside the open overlay. */
+html:root body .sidebar-switch .sidebar-pin-icon,
+html:root body.sidebar-peek .sidebar-switch .sidebar-switch-icon{display:none}
+html:root body.sidebar-peek .sidebar-switch .sidebar-pin-icon{display:block}
+html:root body.sidebar-peek-pinned .sidebar-switch{color:var(--accent-text,var(--accent));background:var(--rs-accent-tint)}
+html:root body.sidebar-autofold .sidebar-switch{transition:background-color .15s,color .15s}
+html:root body.sidebar-autofold > #mainSidebar{padding-top:52px}
+
+/* Touch layouts share the phone's destinations and More menu. The desktop
+   zoom would scale the fixed dock and page independently of the viewport. */
+html:root body.tablet-navigation:not(.xp-exam-active){--studio-zoom:1;zoom:1}
+html:root body.tablet-navigation > :is(#mainSidebar,#sidebarToggle,.sidebar-edge,.sidebar-switch){display:none!important}
+html:root[data-ui=modern] body.tablet-navigation:not(.xp-exam-active)[data-sidebar-stage] > main{
+ margin-inline:0!important;width:100%!important;
+}
+html:root body.tablet-navigation:not(.xp-exam-active):not(:has(#content [data-question-context="active-exam"])) > main{
+ padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;
+}
+html:root body.tablet-navigation .mobile-dock-shell{
+ position:fixed;z-index:100;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin-inline:auto;
+ display:flex;align-items:center;width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:5px;
+ background:var(--rs-surface,var(--white));border:1px solid var(--rs-line,var(--line));border-radius:18px;
+ box-shadow:var(--rs-shadow-pop,0 8px 24px #0002);backdrop-filter:none;
+}
+html:root body.tablet-navigation .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav{
+ position:static!important;inset:auto;border:0;box-shadow:none;background:transparent;padding:0!important;
+ width:100%!important;grid-template-columns:repeat(var(--studio-dock-columns,5),minmax(0,1fr));
+}
+html:root body.tablet-navigation .ui-mobile-nav button{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;white-space:nowrap;
+}
+html:root body.tablet-navigation .ui-mobile-nav button svg{width:20px;height:20px;flex:none}
+html[data-boot=loading] .mobile-dock-shell{visibility:hidden}
+html:root body:is(.xp-exam-active,:has(#content [data-question-context="active-exam"])) .mobile-dock-shell{display:none!important}
+
+/* The lab chooser uses the viewport left after the header and touch dock. */
+html[data-ui=modern]:has(#labSelector){overflow:hidden}
+html[data-ui=modern] body:has(#labSelector){height:calc(100dvh / var(--studio-zoom,1));overflow:clip;padding-bottom:0}
+html:root[data-ui=modern] body:has(#labSelector)>main{
+ display:flex;flex-direction:column;height:calc(100dvh / var(--studio-zoom,1));min-height:0;overflow:clip;
+ padding-bottom:10px!important;
+}
+html[data-ui=modern] body:has(#labSelector)>main>header{flex:none}
+html[data-ui=modern] body:has(#labSelector) #content{display:flex;flex:1;min-height:0;width:100%}
+@media(max-width:760px){
+ html:root[data-ui=modern] body:has(#labSelector)>main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+html:root[data-ui=modern] body.tablet-navigation:has(#labSelector)>main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+@media(orientation:landscape) and (max-height:550px) and (any-pointer:coarse){
+ html:root[data-ui=modern] body:has(#labSelector)>main{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+
+/* Labs launch from the sidebar and the touch navigation's More menu. */
+html[data-ui=modern] #labSelector{
+ display:flex;flex-direction:column;align-items:stretch;gap:clamp(14px,3vw,28px);
+ flex:1;min-width:0;min-height:0;color:var(--rs-ink);
+}
+#labSelector h1:focus{outline:none}
+#labSelector h1{margin:0;font-size:clamp(1.65rem,3vw,2.45rem)}
+#labSelector .lab-selector-grid{
+ display:grid;flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(10px,2.5vw,30px);padding:4px;
+}
+html[data-ui=modern] #labSelector .lab-choice{
+ --lab-color:var(--pal-b,var(--accent));--lab-glow:var(--lab-color);--lab-backdrop:#15394a;
+ position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;
+ border:1px solid var(--rs-line-strong);border-radius:14px;box-shadow:none;
+ background:var(--rs-surface);color:var(--rs-ink);
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease;
+}
+html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:var(--pal-c,var(--accent));--lab-backdrop:#583347}
+#labSelector .lab-choice-preview{
+ position:absolute;inset:0;z-index:-2;display:block;overflow:hidden;
+ background:radial-gradient(ellipse at center,var(--lab-backdrop),#14131a 85%);
+ filter:grayscale(1);opacity:.64;transition:filter .22s ease,opacity .22s ease;
+}
+#labSelector .lab-choice-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
+#labSelector .lab-choice-anatomy img{object-position:50% 45%}
+#labSelector .lab-choice-microscope img{object-position:53% 50%}
+#labSelector .lab-photo-credits{align-self:flex-end;font-size:.8rem;color:var(--rs-muted)}
+#labSelector .lab-photo-credits summary{cursor:pointer}
+#labSelector .lab-photo-credits p{margin:8px 0 0}
+#labSelector .lab-choice::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(0deg,#090b11 0%,#090b11e8 14%,#090b1160 34%,transparent 65%);
+}
+html[data-ui=modern] #labSelector .lab-choice :is(strong,small,svg){color:#fff}
+@media(max-width:380px){#labSelector .lab-choice-copy svg{display:none}#labSelector .lab-choice-copy strong{grid-column:1/-1}}
+#labSelector .lab-choice-copy{
+ display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;
+ width:100%;column-gap:8px;row-gap:6px;padding:clamp(10px,3vw,32px);overflow-wrap:anywhere;
+}
+@media(orientation:landscape) and (any-pointer:coarse){
+ html:root body.tablet-navigation .ui-mobile-nav button{flex-direction:row;gap:6px}
+ html:root body.tablet-navigation .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav button:not([data-mobile-extra]){min-height:44px!important}
+ html:root body.tablet-navigation:not(.xp-exam-active):not(:has(#content [data-question-context="active-exam"])) > main{
+  padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
+/* In phone landscape, use the wide edge for navigation and save height for study. */
+@media(orientation:landscape) and (max-height:550px) and (any-pointer:coarse){
+ html:root body:has(.mobile-dock-shell){padding-bottom:0}
+ html:root body:has(>.mobile-dock-shell) > :is(#mainSidebar,#sidebarToggle,.sidebar-edge,.sidebar-switch){display:none!important}
+ html:root[data-ui=modern] body:not(.xp-exam-active):has(>.mobile-dock-shell) > main{
+  margin-inline:0!important;width:100%!important;
+  padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+ }
+ html:root[data-ui=modern] body:not(.xp-exam-active):not(:has(#content [data-question-context="active-exam"])):has(>.mobile-dock-shell) > main{
+  padding-right:calc(88px + env(safe-area-inset-right,0px))!important;
+ }
+ html:root body:has(>.mobile-dock-shell) > .mobile-dock-shell{
+  inset:50% max(8px,env(safe-area-inset-right)) auto auto;
+  width:72px;max-height:calc(100dvh - 16px);margin:0;padding:3px;
+  transform:translateY(-50%);overflow:auto;
+ }
+ html:root body .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav{grid-template-columns:minmax(0,1fr)!important}
+ html:root body .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav button:not([data-mobile-extra]){
+  min-height:44px!important;padding:3px!important;flex-direction:column;font-size:11px!important;
+ }
+ html:root body .mobile-dock-shell .ui-mobile-nav.simple-mobile-nav svg{width:18px;height:18px}
+ html:root body #mobileToolsMenu{width:min(680px,calc(100vw - 40px));max-height:calc(100dvh - 24px)}
+ html:root body #mobileToolsMenu .more-tool-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:root body #mobileToolsMenu .mobile-tools-grid{grid-template-columns:minmax(0,1fr)}
+ html:root body:not(.xp-exam-active) .qf-paged{min-height:180px}
+ html:root body:not(.xp-exam-active) .qf-keys{display:none}
+ html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar:not([hidden]))){display:none}
+ html[data-ui=modern] #labSelector{gap:8px}
+ #labSelector .lab-choice-copy{padding:12px}
+ #labSelector .lab-choice-copy strong{font-size:clamp(1.05rem,3vw,1.7rem)}
+}
+#labSelector .lab-choice-copy svg{width:18px;height:18px;flex:none}
+#labSelector .lab-choice-copy strong{font-size:clamp(1rem,3.3vw,2.5rem);line-height:1.14}
+#labSelector .lab-choice-copy small{grid-column:1/-1;font-size:clamp(.78rem,1.4vw,1.08rem);line-height:1.35}
+html[data-ui=modern] #labSelector .lab-choice:is(:focus-visible,:active){
+ z-index:1;transform:translateY(-3px);border-color:var(--lab-color);
+ box-shadow:0 0 0 2px var(--lab-color),0 0 22px color-mix(in srgb,var(--lab-color) 50%,transparent),0 6px 26px color-mix(in srgb,var(--lab-glow) 30%,transparent);
+}
+#labSelector .lab-choice:is(:focus-visible,:active) .lab-choice-preview{filter:none;opacity:1}
+#labSelector .lab-selector-grid:has(.lab-choice:focus-visible) .lab-choice:not(:focus-visible){opacity:.68;transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){
+ html[data-ui=modern] #labSelector .lab-selector-grid:not(:has(.lab-choice:focus-visible)) .lab-choice:hover{
+  z-index:1;transform:translateY(-3px);border-color:var(--lab-color);
+  box-shadow:0 0 0 2px var(--lab-color),0 0 22px color-mix(in srgb,var(--lab-color) 50%,transparent),0 6px 26px color-mix(in srgb,var(--lab-glow) 30%,transparent);
+ }
+ #labSelector .lab-selector-grid:not(:has(.lab-choice:focus-visible)) .lab-choice:hover .lab-choice-preview{filter:none;opacity:1}
+ #labSelector .lab-selector-grid:has(.lab-choice:hover):not(:has(.lab-choice:focus-visible)) .lab-choice:not(:hover){opacity:.68;transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui=modern] #labSelector .lab-selector-grid .lab-choice,
+ html[data-ui=modern] #labSelector .lab-choice-preview{transition:none!important;transform:none!important}
+}
+html[data-reading-motion=reduce] #labSelector .lab-selector-grid .lab-choice,
+html[data-reading-motion=reduce] #labSelector .lab-choice-preview{transition:none!important;transform:none!important}
+
+/* Statistics: one viewport, all charts on wide screens; compact section controls when space is limited.
+   Keep overflow local to data-heavy cards so no recorded lecture, day or subject becomes unreachable. */
+html[data-ui=modern]:has(#content .ss-workspace){overflow:hidden}
+html[data-ui=modern] body:has(#content .ss-workspace){height:calc(100dvh / var(--studio-zoom,1));overflow:clip;padding-bottom:0}
+html:root[data-ui=modern] body:has(#content .ss-workspace)>main{
+ display:flex;flex-direction:column;height:calc(100dvh / var(--studio-zoom,1));min-height:0;overflow:clip;padding-bottom:10px!important;
+}
+html[data-ui=modern] body:has(#content .ss-workspace)>main>header{flex:none}
+html[data-ui=modern] body:has(#content .ss-workspace) #content{
+ display:flex;flex:1;min-height:0;min-width:0;width:100%;container:stats-viewport / size;
+}
+@media(max-width:760px){
+ html:root[data-ui=modern] body:has(#content .ss-workspace)>main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+html:root[data-ui=modern] body.tablet-navigation:has(#content .ss-workspace)>main{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+@media(orientation:landscape) and (max-height:550px) and (any-pointer:coarse){
+ html:root[data-ui=modern] body:has(#content .ss-workspace)>main{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+html:root body:not(.xp-exam-active) #content .ss-workspace{
+ flex:1;width:100%;max-width:none;min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:0;gap:8px;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;
+}
+#content .ss-workspace .ss-head{position:static;padding:0;align-items:center;gap:6px 12px;background:none;border:0;box-shadow:none}
+#content .ss-workspace .ss-head h1{font-size:clamp(22px,2.5vw,32px)}
+#content .ss-workspace .ss-filters{gap:6px}
+#content .ss-workspace .ss-seg-control button{padding:7px 8px}
+#content .ss-workspace .ss-select select{max-width:100%;padding-block:5px}
+#content .ss-workspace .ss-compact-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--rs-line);border-radius:10px;background:var(--rs-sunken)}
+#content .ss-workspace .ss-compact-tabs button{font-size:clamp(10px,2.8vw,13px);min-width:0;min-height:32px;padding:4px 2px;margin:0;border:0;background:transparent;color:var(--rs-muted);border-radius:7px;box-shadow:none}
+#content .ss-workspace .ss-compact-tabs button[aria-pressed=true]{background:var(--rs-raised);color:var(--rs-ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
+#content .ss-workspace .ss-card{padding:10px 12px;border-radius:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#content .ss-workspace .ss-card-head{gap:6px;margin-bottom:8px}
+#content .ss-workspace .ss-card-head h2{font-size:14px}
+#content .ss-workspace .ss-card-head>span{font-size:11px}
+#content .ss-workspace .ss-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#content .ss-workspace .ss-tile{padding:9px 10px;gap:3px;border-radius:11px}
+#content .ss-workspace .ss-tile strong{font-size:clamp(20px,2vw,28px)}
+#content .ss-workspace .ss-tile small,#content .ss-workspace .ss-tile>span{font-size:11px}
+#content .ss-workspace .ss-spark{display:none}
+#content .ss-workspace .ss-grid2{gap:8px;min-height:0;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain}
+#content .ss-workspace .ss-bars{gap:5px}
+#content .ss-workspace .ss-bar-row{grid-template-columns:minmax(80px,36%) minmax(0,1fr) 35px;gap:5px}
+#content .ss-workspace .ss-bar-name,#content .ss-workspace .ss-bar-row b{font-size:12px}
+#content .ss-workspace .ss-bar-name small{font-size:10px}
+#content .ss-workspace .ss-bar-track{height:10px}
+#content .ss-workspace .ss-big{font-size:24px;margin-bottom:7px}
+#content .ss-workspace .ss-big small{font-size:11px}
+#content .ss-workspace .ss-seg{height:23px}
+#content .ss-workspace .ss-seg span{padding-inline:3px;min-width:0}
+#content .ss-workspace .ss-legend{gap:4px 9px;margin-top:6px;font-size:11px}
+#content .ss-workspace .ss-legend-col{margin:0;gap:5px}
+#content .ss-workspace .ss-donut-wrap{gap:8px}
+#content .ss-workspace .ss-donut{width:104px;height:104px}
+#content .ss-workspace .ss-cols{grid-template-columns:28px minmax(0,1fr);column-gap:5px;grid-template-rows:minmax(45px,var(--plot)) auto}
+#content .ss-workspace .ss-xaxis{font-size:9px}
+#content .ss-workspace .ss-heat-row{--cell:12px;grid-template-columns:minmax(0,1fr);gap:8px}
+#content .ss-workspace .ss-heat{gap:3px}
+#content .ss-workspace :is(.ss-week,.ss-days,.ss-mweeks){gap:2px}
+#content .ss-workspace .ss-weeks{gap:5px}
+#content .ss-workspace .ss-month{display:grid}
+#content .ss-workspace .ss-daydetail{padding:7px 9px;border-radius:8px}
+#content .ss-workspace .ss-daydetail h3{margin-bottom:5px;font-size:12px}
+#content .ss-workspace .ss-mini{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#content .ss-workspace .ss-mini span{font-size:10px}
+#content .ss-workspace .ss-mini b{font-size:15px}
+#content .ss-workspace .ss-lectures{display:flex;flex-direction:column}
+#content .ss-workspace .ss-lectures .ss-card-head{flex:none}
+#content .ss-workspace .ss-table-wrap{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0}
+#content .ss-workspace .ss-table{font-size:12px}
+#content .ss-workspace .ss-table :is(th,td){padding:6px 5px}
+#content .ss-workspace .ss-table tbody th{min-width:120px}
+#content .ss-workspace .ss-table thead th{position:sticky;top:0;z-index:1;background:var(--rs-raised)}
+#content .ss-workspace .ss-table thead button{font-size:11px}
+#content .ss-workspace .ss-acc{display:none}
+#content .ss-workspace[data-active-panel] > :is(.ss-tiles,.ss-trend,.ss-grid2,.ss-calendar,.ss-lectures){display:none}
+html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel=overview]{grid-template-rows:auto auto auto minmax(0,1fr)}
+#content .ss-workspace[data-active-panel=overview] > .ss-tiles,#content .ss-workspace[data-active-panel=performance] > .ss-grid2{display:grid}
+#content .ss-workspace[data-active-panel=overview] > .ss-trend,#content .ss-workspace[data-active-panel=calendar] > .ss-calendar{display:block}
+#content .ss-workspace[data-active-panel=lectures] > .ss-lectures{display:flex}
+@container stats-viewport (min-width:650px){
+ #content .ss-workspace .ss-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #content .ss-workspace .ss-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container stats-viewport (min-width:1000px) and (min-height:610px){
+ html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel]{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(200px,.85fr) minmax(0,1.5fr);
+  grid-template-areas:"head head" "tiles tiles" "trend calendar" "charts lectures";
+ }
+ #content .ss-workspace .ss-head{grid-area:head}
+ #content .ss-workspace .ss-compact-tabs{display:none}
+ #content .ss-workspace[data-active-panel] > .ss-tiles{display:grid;grid-area:tiles}
+ #content .ss-workspace[data-active-panel] > .ss-trend{display:block;grid-area:trend}
+ #content .ss-workspace[data-active-panel] > .ss-calendar{display:block;grid-area:calendar}
+ #content .ss-workspace[data-active-panel] > .ss-grid2{display:grid;grid-area:charts;grid-template-rows:repeat(2,minmax(0,1fr));overflow:visible}
+ #content .ss-workspace[data-active-panel] > .ss-lectures{display:flex;grid-area:lectures}
+ #content .ss-workspace .ss-heat-row{--cell:10px}
+ #content .ss-workspace .ss-calendar .ss-daydetail{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px}
+ #content .ss-workspace .ss-calendar .ss-daydetail details{grid-column:1/-1}
+ #content .ss-workspace .ss-calendar .ss-daydetail h3{margin:0}
+ #content .ss-workspace .ss-trend .ss-cols{grid-template-rows:minmax(60px,clamp(72px,13vh,140px)) auto}
+}
+@container stats-viewport (max-width:420px){
+ #content .ss-workspace .ss-filters{width:100%}
+ #content .ss-workspace .ss-seg-control button{padding-inline:5px;font-size:11px}
+ #content .ss-workspace .ss-card{padding:8px}
+ #content .ss-workspace .ss-xaxis em{font-size:8px}
+}
+
+
+body:not(.xp-exam-active) #content .material-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 7px 12px;
+  color: var(--rs-ink, var(--ink));
+  background: var(--rs-sunken, var(--bg));
+  border: 1px solid var(--rs-line-strong, var(--line));
+  text-decoration: none;
+}
+body:not(.xp-exam-active) #content .material-action:hover {
+  background: var(--rs-accent-tint, var(--light));
+  border-color: var(--accent);
+}
+
+body:not(.xp-exam-active) .paper-player .original-question-figure {
+  margin: 0 0 8px;
+}
+body:not(.xp-exam-active) .paper-player .question-image {
+  display: block;
+  margin-inline: auto;
+}
+body:not(.xp-exam-active) .paper-player .original-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+body:not(.xp-exam-active) .paper-player [data-paper-answer-mode][aria-checked=true] {
+  color: var(--rs-ink);
+  background: var(--rs-sunken);
+}
+body:not(.xp-exam-active) .paper-player .original-submit #originalAnswered {
+  margin-inline-start: auto;
+  color: var(--rs-muted);
+}
+
+
+/* A calendar is one keyboard stop. Keep the current date reachable in a short first week. */
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-month-short:has([aria-current=date]){display:grid!important}
+html:root body:not(.xp-exam-active) #content .ss-root .ss-day:focus-visible{
+ outline:2px solid var(--rs-ink)!important;outline-offset:2px!important;z-index:2
+}
+html:root body:not(.xp-exam-active) #content .home-spotlight .ss-home .ss-day:focus-visible{
+ outline-color:white!important;background:var(--rs-hema-deep)!important;box-shadow:0 0 0 2px var(--rs-hema-deep)!important
+}
+
+/* Lecture navigation, shared with Practice. Allow the entire progress phrase to wrap. */
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker){
+ --ln-pad:clamp(10px,1.3vw,18px);background:var(--rs-surface);border-radius:var(--rs-section-radius);box-shadow:none
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects{
+ padding:0 var(--ln-pad);gap:0;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects>:is(.ln-card-wrap,.ln-subject){
+ border-bottom:1px solid var(--rs-line)
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subjects>:last-child{border-bottom:0}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-card-wrap{
+ align-items:center;gap:10px
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) button.ln-subject{
+ padding:14px 6px;gap:14px;min-height:70px;line-height:1.3;text-align:start;
+ background:transparent;box-shadow:none;border:0;border-radius:0!important;transform:none;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-subject:is(:hover,:focus-visible){
+ background:color-mix(in srgb,var(--ln-tint) 7%,var(--rs-surface))
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-main{gap:6px;overflow-wrap:anywhere}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-main>strong{font-size:1.04rem;line-height:1.32;letter-spacing:-.012em;text-wrap:pretty}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-metric small{
+ white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;font-size:.82rem
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-bar{height:5px;background:var(--rs-line)}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-count{font-variant-numeric:tabular-nums}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn:not(.bk-side-spacer){
+ min-height:52px;padding:7px 5px;box-shadow:none;border-radius:var(--rs-control-radius)!important;
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn[data-state=empty]{
+ border-color:var(--rs-line-strong);background:transparent;color:var(--rs-ink-2)
+}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon{width:42px;height:42px;border-radius:10px;box-shadow:none}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon svg{width:23px;height:23px;filter:none}
+html:root body:not(.xp-exam-active) #content .ln-crumbs button{min-height:42px;padding:6px 9px;line-height:1.3}
+@container ln (max-width:560px){
+ html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) button.ln-subject{padding:12px 2px;gap:10px;min-height:62px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-main>strong{font-size:1rem}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon:not(.ln-icon-code){width:34px;height:36px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-icon svg{width:21px;height:21px}
+ html:root body:not(.xp-exam-active) #content .ln-browser:not(.tp-picker) .ln-card-wrap{gap:6px}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-chev{display:none}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject{grid-template-columns:auto minmax(0,1fr)}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-count{display:none}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn{width:76px;font-size:.8rem}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-band{padding:11px 12px;gap:8px 12px;justify-content:space-between}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-band .ln-pills button{padding-inline:12px;min-height:44px;font-size:.88rem}
+}
+@container ln (max-width:350px){
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject:has(.ln-metrics) .ln-main{display:contents}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-card-wrap .ln-subject :is(.ln-metrics,.ln-sub){grid-column:1/-1}
+ html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject .ln-sub{margin:0}
+}
+
+.doc-panel-btn[hidden]{display:none!important}
+@media(max-width:760px){.doc-panel.is-upper,.doc-panel.is-lower{width:100vw!important}}

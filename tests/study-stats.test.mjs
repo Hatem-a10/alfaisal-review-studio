@@ -7,8 +7,8 @@ globalThis.window=globalThis;
 globalThis.DATA={items:[{id:'REN-A1',course:'REN',code:'A1',title:'Wall I',group:'Anatomy'},{id:'REN-P1',course:'REN',code:'P1',title:'Kidney',group:'Physiology'},{id:'MOL-1',course:'MOL',code:'1',title:'Water',group:'x'}],events:[]};
 globalThis.today=()=>'2026-12-04';
 globalThis.state={
- 'REN-A1':{done:{1:at('2026-12-01'),2:at('2026-12-03')},learning:{attempts:[{q:'a',ok:true,at:at('2026-12-04')},{q:'b',ok:false,at:at('2026-12-03')},{q:'c',ok:true,at:at('2026-10-01')}]},sessions:[{id:'s',seconds:1800,endedAt:at('2026-12-02')}]},
- 'REN-P1':{done:{1:at('2026-12-02'),2:at('2026-12-02'),3:at('2026-12-02')},learning:{attempts:[{q:'d',ok:true,at:at('2026-12-02')}]},mcqs:[{id:'quiz',correct:3,total:4,createdAt:at('2026-12-02',12)}]},
+ 'REN-A1':{done:{0:at('2026-12-01'),1:at('2026-12-03')},learning:{attempts:[{q:'a',ok:true,at:at('2026-12-04')},{q:'b',ok:false,at:at('2026-12-03')},{q:'c',ok:true,at:at('2026-10-01')}]},sessions:[{id:'s',seconds:1800,endedAt:at('2026-12-02')}]},
+ 'REN-P1':{done:{0:at('2026-12-02'),1:at('2026-12-02'),2:at('2026-12-02')},learning:{attempts:[{q:'d',ok:true,at:at('2026-12-02')}]},mcqs:[{id:'quiz',correct:3,total:4,createdAt:at('2026-12-02',12)}]},
  'MOL-1':{learning:{attempts:[{q:'m',ok:true,at:at('2026-12-04')}]}},
 };
 let options={phase2Practice:{booklet:{'REN-BK-1':{correct:true,at:at('2026-12-04')},'MOL-BK-1':{correct:false,at:at('2026-12-04')}}},spacedReview:{v:1,cards:{a:{streak:3,ivl:25,due:Date.parse(at('2026-12-20')),l:'REN-A1'},b:{streak:0,ivl:0,due:Date.parse(at('2026-12-01')),l:'REN-A1'},m:{streak:1,ivl:3,due:0,l:'MOL-1'}}},dailyBaselines:{}};
@@ -29,7 +29,8 @@ test('stats count only recorded answers, by period and course, booklet included'
 
 test('the page draws tiles, charts, calendar and the lecture table from those numbers',()=>{
  const html=m.statsView();
- assert.match(html,/<h1>Study stats<\/h1>/);
+ assert.doesNotMatch(html,/data-ss-page|data-ss-page-step/);
+ assert.match(html,/<h1>Statistics<\/h1>/);
  // 2 + 5 + 1 booklet = 8 answers, 6 correct.
  assert.match(html,/<strong>75%<\/strong><span>6 correct answers of 8/);
  assert.match(html,/class="ss-cols"/);// daily columns
@@ -37,6 +38,7 @@ test('the page draws tiles, charts, calendar and the lecture table from those nu
  assert.match(html,/class="ss-seg"/);// review passes
  assert.match(html,/class="ss-donut"/);// spaced review cards
  assert.match(html,/class="ss-heat"/);// calendar
+ assert.match(html,/<h2>Activity calendar<\/h2><span class="ss-best">Longest streak <b>4 days<\/b>/);// Dec 1–4
  assert.match(html,/<table class="ss-table">/);
  assert.match(html,/<th scope="row"><b>A1<\/b> Wall I<\/th>/);
  // Every chart mark has a readable tooltip and the table keeps every value.
@@ -50,7 +52,7 @@ test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  finally{globalThis.state=saved;options=o}
 });
 
-test('Home gets the same activity calendar, and Study stats keeps it',()=>{
+test('Home shows the compact calendar and Statistics omits repair shortcuts',()=>{
  const home=m.homeCalendar();
  assert.match(home,/class="ss-root ss-home"/);assert.match(home,/class="ss-heat"/);assert.match(home,/ss-heat-legend/);
  // Only the calendar and its legend: no header, picker or day panel on Home.
@@ -58,6 +60,10 @@ test('Home gets the same activity calendar, and Study stats keeps it',()=>{
  assert.match(m.statsView(),/<h2>Activity calendar<\/h2>/);
  const nest=readFileSync(new URL('../public/learn-nest.js',import.meta.url),'utf8');
  assert.match(nest,/window\.reviewStudyStats\?\.home\?\.\(spot\?6:0\)/);
+ const stats=m.statsView();
+ assert.doesNotMatch(stats,/progressRepair|data-progress-wrong|Topics to revisit|Wrong answers/);
+ for(const panel of ['overview','performance','calendar','lectures'])assert.ok(stats.includes('data-ss-panel="'+panel+'"'));
+ assert.match(stats,/data-active-panel="overview"/);
  // In the Next assessment card: the last three months only (owner, 2026-12-05).
  const three=m.homeCalendar(3),months=[...three.matchAll(/class="ss-month" data-month="([\d-]+)"/g)].length;
  assert.ok(months>=3&&months<=4,'three full months, plus at most the current one: '+months);
@@ -82,4 +88,29 @@ test('the calendar draws each month as its own block and shows a streak from 3 d
  assert.equal(streakOf(days,'2026-12-05'),4);
  assert.equal(streakOf(days,'2026-12-06'),0);
  assert.equal(streakOf({...days,'2026-12-02':{practice:0}},'2026-12-04'),2);
+});
+
+test('with a course selected, its Booklet and mock answers still reach the calendar',()=>{
+ const saved=options,mock=(id,lec)=>({snapshot:{finishedAt:at('2026-12-03'),questions:[{id:'x1',lectureIds:['MOL-1']},{id,lectureIds:[lec]}],answers:[0,1]}});
+ options={...saved,phase2Practice:{...saved.phase2Practice,mocks:[mock('r1','REN-A1')]}};
+ try{
+  const days=m.gather().days;
+  assert.equal(days['2026-12-04'].practice,2);// REN attempt + REN booklet answer, not MOL's
+  assert.equal(days['2026-12-03'].practice,2);// the REN question of the mock, plus the 12-03 REN attempt
+ }finally{options=saved}
+});
+
+test('Activity calendar has one tab stop, including a partial first week in a new month',()=>{
+ const previous=globalThis.today;
+ try{
+  for(const date of ['2026-12-01','2026-12-04','2027-01-01','2027-01-31']){
+   globalThis.today=()=>date;
+   for(const html of [m.homeCalendar(6),m.statsView()]){
+    const focusable=[...html.matchAll(/<span role="button" tabindex="0" class="ss-day ss-hit" data-ss-day="([^"]+)"/g)];
+    assert.deepEqual(focusable.map(match=>match[1]),[date]);
+    assert.match(html,/tabindex="-1" class="ss-day ss-hit"/);
+    assert.match(html,/aria-label="Daily activity\. Up and down move one day/);
+   }
+  }
+ }finally{globalThis.today=previous}
 });

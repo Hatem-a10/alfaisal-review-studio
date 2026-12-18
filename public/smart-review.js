@@ -100,11 +100,11 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
   ${picks.length?`<ul class="sr-mix">${parts}</ul><button type="button" class="primary" data-sr-start>Start ${picks.length} questions</button>`:'<p class="notice">Nothing to review yet. Answer a few lesson checks or practice questions first.</p>'}${flagged.length?`<p class="sr-flagged">You have flagged ${flagged.length} question${flagged.length===1?'':'s'}. <button type="button" data-sr-flagged>Practice flagged</button></p>`:''}</section>`;
  }
  function srSummary(){
-  const s=etSet,grade=ExamEngine.grade(s),wrong=s.questions.filter((q,i)=>!ExamEngine.isCorrect(q,s.answers[i]));
+  const s=etSet,grade=ExamEngine.grade(s),wrong=s.questions.filter((q,i)=>Number.isInteger(s.answers[i])&&!ExamEngine.isCorrect(q,s.answers[i]));
   const byObjective=new Map();s.questions.forEach((q,i)=>{const o=q.objectiveId||q.concept;if(!o)return;const v=byObjective.get(o)||{q,ok:0,n:0};v.n++;if(ExamEngine.isCorrect(q,s.answers[i]))v.ok++;byObjective.set(o,v)});
   const weakest=[...byObjective.values()].filter(v=>v.ok<v.n).sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
   const lecture=weakest?.q.lectureIds?.[0],item=lecture&&DATA.items.find(x=>x.id===lecture);
-  const queue=s.excludedLowScore?'This score is below 15%, so it wasn’t saved and won’t change what comes back.':wrong.length?`${wrong.length} question${wrong.length===1?'':'s'} you missed will come back tomorrow.`:'All correct. These come back later to check they stick.';
+  const queue=wrong.length?`${wrong.length} question${wrong.length===1?'':'s'} you missed were added to Wrong answers.`:'All correct. These come back later to check they stick.';
   return `<section class="panel sr-summary" aria-label="Smart Review summary"><p><strong>${grade.correct} / ${grade.total} correct.</strong> ${queue}</p>${item?`<p>Weakest here: <strong>${esc(item.title)}</strong> <button type="button" data-sr-lesson="${esc(item.id)}">Review lesson</button></p>`:''}<button type="button" class="primary" data-sr-again>New Smart Review</button></section>`;
  }
  const srBase=etPracticeWorkspace;

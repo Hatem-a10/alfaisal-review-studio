@@ -1,4 +1,6 @@
+import {bookletDisplayStem} from './active-booklet-core.mjs';
 import {renalMegaParts} from './renal-mega-parts.mjs';
+import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
 // Instructor activity labels identify the lecture or paired lecture. Paired
 // activities are split by the topic taught in each lecture, using stable IDs.
 const instructorParts = {
@@ -15,14 +17,16 @@ const instructorParts = {
   P8: '3cfe8457362a8fd1 5fcb522e54c11f90 278f025c47df91b3 5efc6bd70ea9ba8f 386f4599c0f3155c dcf19d4d21319893 a1976f75ed7afd05 a5a9ae046c08fbf7 6a7eb93b78bdbc4f',
  },
 };
-const instructorSingles = {'635612':'P1','636164':'P1','635615':'P2'};
+const instructorActivities = {
+ '635612':['P1'],'636164':['P1'],'635615':['P2'],
+ '638155':['P9'],'638156':['P10','P11','P12'],'638162':['P13'],
+};
 
 export function instructorLectureIds(question) {
  const match=/^ren-19-anzhelika-(\d+)-([a-f0-9]+)$/.exec(question.id);
  if(!match||question.source!=='ren-19-anzhelika-'+match[1])return [];
  const [,activity,id]=match;
- const lecture=instructorSingles[activity];
- const codes=lecture?[lecture]:Object.entries(instructorParts[activity]||{})
+ const codes=instructorActivities[activity]||Object.entries(instructorParts[activity]||{})
   .filter(([,ids])=>ids.split(' ').includes(id)).map(([code])=>code);
  return codes.map(code=>'REN-'+code);
 }
@@ -35,13 +39,32 @@ const renalBookletSections = [
  [/medical images in renal anatomy/i, ['A16'], ['A15']],
 ];
 
+// The booklet prints P1 and P2 together. P1 covers kidney function, the
+// filtration barrier and vascular control. The remaining questions in this
+// section fit P2's mass-balance, solute handling and clearance topics.
+const renalP1P2Section=/^P1\s*&\s*P2:\s*Mass Balances & Kidney structure\b/i;
+const renalBookletP1Ids=new Set([
+ 'ren-booklet-p13-q36',
+ 'ren-booklet-p15-q42',
+ 'ren-booklet-p20-q57',
+ 'ren-booklet-p21-q56',
+ 'ren-booklet-b19-p7-q15',
+ 'ren-booklet-b19-p9-q24',
+]);
+
 export function bookletMatchesLecture(question, lectureId) {
- // A mega lesson's booklet set is every question of its source lectures.
+ // An admin mega lecture's booklet set is every question of its source lectures.
  if(Object.hasOwn(renalMegaParts,lectureId))return renalMegaParts[lectureId].some(id=>bookletMatchesLecture(question,id));
- if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
  const [course,code]=lectureId.split('-');
- if(course!=='MOL'&&course!=='REN')return false;
  const primaryTitle=String(question.group||'').trim();
+ if(course==='REN'&&(code==='P1'||code==='P2')&&renalP1P2Section.test(primaryTitle)){
+  const explicitP1=question.lectureId==='REN-P1'||question.lectureIds?.includes('REN-P1')===true;
+  const explicitP2=question.lectureId==='REN-P2'||question.lectureIds?.includes('REN-P2')===true;
+  const belongsToP1=explicitP1===explicitP2?renalBookletP1Ids.has(question.id):explicitP1;
+  return code===(belongsToP1?'P1':'P2');
+ }
+ if(question.lectureIds?.includes(lectureId)||question.lectureId===lectureId)return true;
+ if(course!=='MOL'&&course!=='REN')return false;
  const primarySection=course==='REN'?renalBookletSections.find(([pattern])=>pattern.test(primaryTitle)):null;
  if(primarySection?.[1].includes(code))return true;
  const locations=(question.sourceLocations||[]).map(location=>String(location.section||'').trim());
@@ -71,11 +94,32 @@ export function decodeEntities(text){
 }
 
 export function sourcePracticeQuestion(question, lectureId, source) {
+ const stem=bookletDisplayStem(question);
  return {
   ...question,lectureIds:[lectureId],kind:source, preserveOptionOrder:true,
   question:decodeEntities(question.question),
+  ...(stem!==question.question?{bookletDisplayStem:decodeEntities(stem)}:{}),
   ...(Array.isArray(question.options)?{options:question.options.map(decodeEntities)}:{}),
   explanation:decodeEntities(question.explanation||question.sourceExplanation||question.printedAnswer||''),
   reasons:question.options?.map((_,index)=>decodeEntities(question.reasons?.[index]||''))||[],
  };
+}
+
+// Keep existing draft choices on their original question IDs and with their original grading.
+export function lessonBookletRows(questions,course,saved={}){
+ if(course!=='REN')return questions;
+ return groupBookletRepeats({questions},course,{lesson:true}).questions.flatMap(group=>{
+  const versions=(group.bookletVersions||[group]).flatMap(q=>[q,...(q.bookletCopies||[])]);
+  if(versions.length<2)return [group];
+  const answered=versions.filter(q=>{
+   const selected=Object.hasOwn(saved,q.id)?saved[q.id]?.c:null;
+   return Number.isInteger(selected)&&selected>=0&&selected<q.options.length;
+  });
+  return (answered.length?answered:[versions[0]]).map(current=>({
+   ...current,
+   lessonBookletVersions:versions,
+   lessonBookletMainId:versions[0].id,
+   lessonBookletRepeatCount:bookletRepeatCount(group),
+  }));
+ });
 }

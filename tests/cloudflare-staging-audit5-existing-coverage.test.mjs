@@ -21,7 +21,7 @@ test('A5-163/A5-167 OSPE pools and score already run through bounded per-circuit
 test('A5-168 OSPE review displays only selected image',()=>{
  const review=source('ospe.js').split('\n').find(l=>l.startsWith(' function review('));
  assert.match(review,/const slots=run.slots.filter\(x=>x.station\),s=lookup\(/);
- assert.equal((review.match(/stationFigure\(/g)||[]).length,1);
+ assert.equal((review.match(/figure\(/g)||[]).length,1);
 });
 test('A5-170 OSPE tick repaints on station change, otherwise only timer text',()=>{
  const tick=source('ospe.js').split('\n').find(l=>l.includes('setInterval(()=>{if(!run||run.finished)'));

@@ -9,7 +9,8 @@
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={
   Anatomy:{hue:22,icon:svg('<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M7 10h10"/>')},
-  Histology:{hue:330,icon:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')},
+  // Tissue cells, so Histology doesn't share the Microscope Lab icon.
+  Histology:{hue:330,icon:svg('<path d="M12 3l4 2.3v4.6L12 12 8 9.9V5.3zM8 9.9l-4 2.3v4.6L8 19l4-2.2M16 9.9l4 2.3v4.6L16 19l-4-2.2M12 12v4.8"/>')},
   Embryology:{hue:168,icon:svg('<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="2.2"/><circle cx="14.5" cy="10" r="2.2"/><circle cx="12" cy="14.6" r="2.2"/>')},
   Physiology:{hue:212,icon:svg('<path d="M3 12h4l2-5 4 10 2-5h6"/>')},
   'Team-based learning':{hue:42,icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
@@ -26,39 +27,108 @@
  const ORDER=Object.keys(SUBJECTS);
  // Owner's choice (2026-12-01): no TBL card for now.
  const HIDDEN=new Set(['Team-based learning']);
- const OSPE_ICON=svg('<path d="M7 3h5v8H7zM9 11v3M15 7a7 7 0 0 1 0 14H4m0-7h9"/>');
+ // Stethoscope for OSPE and a route between stations for station practice (both were microscopes).
+ const OSPE_ICON=svg('<path d="M5 3v6a4 4 0 0 0 8 0V3M9 13v2a5 5 0 0 0 10 0v-2M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>');
+ const STATIONS_ICON=svg('<path d="M5 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/>');
  // OSPE sits with the subjects for courses that have one (not MOL).
  const hasOspe=c=>c!=='MOL'&&window.reviewCourseConfig?.(c)?.noOspe!==true;
- function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>OSPE</strong><span class="ln-sub">Practicals and timed station practice</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
+ function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>Practicals</strong></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
  let reviewScope=null;
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
  const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
+ const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
+ const lessonVisual=id=>window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
+ const visualIcons={
+  model:svg('<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>'),
+  slide:svg('<path d="m9 3 4 2-3 7-4-2 3-7Zm1 9a5 5 0 1 1 0 8H5m2-4h8M4 22h16"/>')
+ };
+ // Extra models cover the same landmarks, vessels or urinary structures as the lecture.
+ const relatedLessonModels={
+  'REN-A1':['renal-lumbar-spine'],'REN-A2':['renal-lumbar-spine'],
+  'REN-A3':['renal-urinary','renal-vessels'],'REN-A4':['renal-urinary','renal-vessels'],
+  'REN-A7':['renal-lower-tract'],'REN-A11':['renal-urinary'],
+  'REN-A12':['renal-relations'],'REN-A13':['renal-iliac-bed'],
+ };
+ function modelChoices(lecture){
+  const parts=lecture.parts||[lecture],targets=parts.map(part=>lessonVisual(part.id)).filter(target=>target?.kind==='model');
+  const choices=new Map(targets.map(target=>[target.id,target]));
+  for(const part of parts){
+   if(lessonVisual(part.id)?.kind!=='model')continue;
+   for(const id of relatedLessonModels[part.id]||[])if(!choices.has(id))choices.set(id,{kind:'model',id});
+  }
+  return [...choices.values()];
+ }
+ function openVisual(trigger,target,choices=[]){
+  if(document.getElementById('lessonVisualViewer')||document.querySelector('dialog[open]'))return;
+  const dialog=document.createElement('dialog'),top=scrollY,left=scrollX;
+  dialog.id='lessonVisualViewer';
+  dialog.setAttribute('aria-label',target.kind==='model'?'Lesson 3D model':'Lesson microscope slide');
+  dialog.innerHTML='<div class="lesson-visual-bar"><button type="button" autofocus>← Back to lesson</button></div><div data-lesson-visual-host><p role="status">Opening visual…</p></div>';
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  const returnToLesson=()=>{
+   window.removeEventListener('popstate',closeOnNavigation);
+   dialog.remove();
+   if(view!=='learning')return;
+   if(trigger.isConnected)trigger.focus({preventScroll:true});
+   else document.querySelector('[data-lesson-visual="'+CSS.escape(trigger.dataset.lessonVisual)+'"]')?.focus({preventScroll:true});
+   window.scrollTo({top,left,behavior:'instant'});
+  };
+  const closeOnNavigation=()=>{if(dialog.open)dialog.close()};
+  window.addEventListener('popstate',closeOnNavigation);
+  dialog.addEventListener('close',returnToLesson,{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+  const host=dialog.querySelector('[data-lesson-visual-host]');
+  function load(selected){
+   dialog.classList.remove('lesson-model-picker');
+   host.innerHTML='<p role="status">Opening visual…</p>';
+   dialog.querySelector('.lesson-visual-bar button').focus({preventScroll:true});
+   import('./lesson-visual-viewer.mjs').then(module=>{
+    if(dialog.open)module.openLessonVisual(dialog,selected);
+   }).catch(()=>{
+    if(dialog.open)host.querySelector('[role=status]').textContent='The visual could not load. Close this view to retry.';
+   });
+  }
+  if(!choices.length){load(target);return}
+  dialog.classList.add('lesson-model-picker');
+  host.innerHTML='<h2>Choose a 3D model</h2><div class="lesson-model-options">'+choices.map(({id})=>{
+   const model=AnatomyAtlas.models[id];
+   return '<button type="button" data-lesson-model="'+esc(id)+'"><img alt="" src="/anatomy-models/'+esc(id)+'.webp"><span>'+esc(model?.[0]||id)+'</span></button>';
+  }).join('')+'</div>';
+  host.addEventListener('click',function choose(e){
+   const id=e.target.closest('[data-lesson-model]')?.dataset.lessonModel,selected=choices.find(option=>option.id===id);
+   if(!selected)return;
+   host.removeEventListener('click',choose);
+   load(selected);
+  });
+ }
+
  const items=()=>(DATA.items||[]).filter(visible);
  // Renal lectures from the official Renal schedule that have no lesson yet (owner, 2026-12-02). Slides, when supplied, still open from the PowerPoint nest.
  const PLACEHOLDERS=[
-  {id:'REN-A16',code:'A16',course:'REN',title:'Medical images in renal anatomy',group:'Anatomy',placeholder:true},
   {id:'REN-A17',code:'A17',course:'REN',title:'Gross anatomy review',group:'Anatomy',placeholder:true},
   {id:'REN-A18',code:'A18',course:'REN',title:'Microscopic anatomy review',group:'Histology',placeholder:true},
-  {id:'REN-P9',code:'P9',course:'REN',title:'Regulation of volume and ion concentrations in ECF and ICF',group:'Physiology',placeholder:true},
-  {id:'REN-P10',code:'P10',course:'REN',title:'Acid, base and buffering',group:'Physiology',placeholder:true},
-  {id:'REN-P11',code:'P11',course:'REN',title:'Acid–base disturbances and their compensations I',group:'Physiology',placeholder:true},
-  {id:'REN-P12',code:'P12',course:'REN',title:'Acid–base disturbances and their compensations II',group:'Physiology',placeholder:true},
   {id:'REN-P13',code:'P13',course:'REN',title:'Bladder structure and micturition',group:'Physiology',placeholder:true},
   {id:'REN-P14',code:'P14',course:'REN',title:'Renal physiology review',group:'Physiology',placeholder:true}
  ];
  const placeholders=c=>PLACEHOLDERS.filter(x=>x.course===c&&!(DATA.items||[]).some(y=>y.id===x.id));
- // Physiology lectures the professor teaches as one (her folders Physio3-4, Physio5-6, Physio7-8) are listed as one lecture (owner, 2026-12-02).
+ // Explicit Renal Part I and II pairs share one student-facing menu.
  // Each part keeps its own lesson, questions and progress; the group only gathers them.
  const GROUPS=[
+  {id:'REN-A8-10',code:'A8 + A10',course:'REN',title:'Development of the renal system',parts:['REN-A8','REN-A10']},
   {id:'REN-P3-4',code:'P3–4',course:'REN',title:'Glomerular filtration and renal blood flow',parts:['REN-P3','REN-P4']},
   {id:'REN-P5-6',code:'P5–6',course:'REN',title:'Tubular functions',parts:['REN-P5','REN-P6']},
-  {id:'REN-P7-8',code:'P7–8',course:'REN',title:'Urine concentration and dilution',parts:['REN-P7','REN-P8']}
+  {id:'REN-P7-8',code:'P7–8',course:'REN',title:'Urine concentration and dilution',parts:['REN-P7','REN-P8']},
+  {id:'REN-P11-12',code:'P11–12',course:'REN',title:'Acid–base disturbances and their compensations',parts:['REN-P11','REN-P12']},
+  {id:'MOL-4-5',code:'4–5',course:'MOL',title:'RNA Transcription',parts:['MOL-4','MOL-5']},
+  {id:'MOL-15-16',code:'15–16',course:'MOL',title:'Glycolysis',parts:['MOL-15','MOL-16']},
+  {id:'MOL-25-26',code:'25–26',course:'MOL',title:'Vitamins',parts:['MOL-25','MOL-26']}
  ];
  // A group whose lessons are still marked under development is listed anyway (owner, 2026-12-02: "include all"),
  // with its slides and recordings; its notes and questions open once the lessons are released.
  function groupItem(g,pending){
-  const all=g.parts.map(id=>(DATA.items||[]).find(y=>y.id===id));if(all.some(y=>!y))return null;
-  if(all.every(visible))return {...g,group:all[0].group,parts:all,isGroup:true};
+  const all=g.parts.map(id=>(DATA.items||[]).find(y=>y.id===id)||PLACEHOLDERS.find(y=>y.id===id));if(all.some(y=>!y))return null;
+  if(all.every(x=>!x.placeholder&&visible(x)))return {...g,group:all[0].group,parts:all,isGroup:true};
   return pending?{...g,group:all[0].group,parts:all,isGroup:true,pending:true,placeholder:true,hasSlides:true}:null;
  }
  const megaPartItems=x=>(x?.megaParts||[]).map(id=>(DATA.items||[]).find(y=>y.id===id)).filter(Boolean);
@@ -115,16 +185,9 @@
    if(!g.parts.every(id=>list.some(y=>y.id===id)))continue;const gi=groupItem(g);if(!gi)continue;
    list.splice(list.findIndex(y=>y.id===g.parts[0]),1,gi);for(const id of g.parts.slice(1))list.splice(list.findIndex(y=>y.id===id),1);
   }
-  // A subject's mega lesson leads the list and holds its lectures, which open from its drop-down (owner, 2026-12-07).
-  for(const list of groups.values()){
-   for(const [k,x] of list.entries()){
-    if(!x.megaParts)continue;
-    const kids=list.filter(y=>x.megaParts.includes(y.id));
-    if(kids.length)list[k]={...x,children:kids};
-   }
-   for(let k=list.length-1;k>=0;k--)if(list.some(x=>x.children?.includes(list[k])))list.splice(k,1);
-   list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
-  }
+  // Admin-only mega lectures lead their subject as their own cards; the lectures stay beside them, never nested
+  // under them (owner, 2026-12-08).
+  for(const list of groups.values())list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
@@ -132,18 +195,23 @@
  function statusOf(x,map){if(x.parts){const all=x.parts.map(y=>statusOf(y,map));return {pending:all.every(v=>v.pending),passed:all.every(v=>v.passed),known:all.reduce((n,v)=>n+(v.known||0),0),total:all.reduce((n,v)=>n+(v.total||0),0)}}if(x.placeholder)return {pending:true,passed:false,known:0,total:0};try{return learningStatus(x.id,map)}catch{return {pending:true,passed:false,label:'Open the lecture to load progress'}}}
  const passesOf=x=>{if(x.parts)return x.parts.reduce((n,y)=>n+passesOf(y),0);if(x.placeholder)return 0;
   if(x.megaParts&&typeof done==='function'){const parts=megaPartItems(x);try{return [0,1,2].filter(p=>done(x,p)||parts.length&&parts.every(y=>done(y,p))).length}catch{return 0}}
- try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
+  try{return Math.max(0,Math.min(3,completed(x)||0))}catch{return 0}};
  function stats(list,map){
+  // Subject totals leave out the admin-only mega lectures, so they match what students see.
+  list=list.filter(x=>!x.megaParts);
   const real=list.flatMap(x=>x.parts||[x]).filter(x=>!x.placeholder),passes=real.reduce((n,x)=>n+passesOf(x),0),mastered=real.filter(x=>statusOf(x,map).passed).length;
   return {passes,totalPasses:real.length*3,mastered,total:list.length,real:real.length};
  }
  const pct=(n,d)=>d?Math.round(n/d*100):0;
+ // Subject cards show only "lectures mastered" and lecture cards only "review passes done"; the owner can bring back
+ // the second bar on each ("review passes done" / "topics at 85% or higher") with the extraProgressBars site setting.
+ const extraBars=()=>window.reviewManagedFlags?.extraProgressBars===true;
  const plural=(n,one,many)=>n+' '+(n===1?one:many);
  function pills(active){
   const list=courses();if(list.length<2)return '';
   return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(c=>{
    const label=COURSE_NAMES[c]||c,code=window.reviewCourseConfig?.(c)?.label||c;
-   return '<button type="button" data-ln-course="'+esc(c)+'" aria-pressed="'+(c===active)+'" class="'+(c===active?'selected':'')+'" title="'+esc(code)+'">'+esc(label)+'</button>';
+   return '<button type="button" data-ln-course="'+esc(c)+'" aria-pressed="'+(c===active)+'" class="ln-pill'+(c===active?' selected':'')+'" title="'+esc(code)+'">'+esc(label)+'</button>';
   }).join('')+'</div>';
  }
  function subjectCard(c,s,map){
@@ -151,7 +219,7 @@
   return '<button type="button" class="ln-subject" data-ln-course="'+esc(c)+'" data-ln-subject="'+esc(s.name)+'" style="--ln-h:'+m.hue+'">'
    +'<span class="ln-icon">'+m.icon+'</span>'
    +'<span class="ln-main"><strong>'+esc(s.name)+'</strong>'+(single?'<span class="ln-sub">'+esc(window.reviewCourseConfig?.(c)?.label||c)+' · all lectures</span>':'')
-   +'<span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.passes,st.totalPasses)+'%"></i></span><small><b>'+st.passes+'</b> of '+st.totalPasses+' review passes done</small></span>'
+   +'<span class="ln-metrics">'+(extraBars()?'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.passes,st.totalPasses)+'%"></i></span><small><b>'+st.passes+'</b> of '+st.totalPasses+' review passes done</small></span>':'')
    +'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.mastered,st.real)+'%"></i></span><small><b>'+st.mastered+'</b> of '+plural(st.real,'lecture','lectures')+' mastered</small></span></span></span>'
    +'<span class="ln-count"><b>'+st.total+'</b><small>'+(st.total===1?'lecture':'lectures')+'</small></span><span class="ln-chev" aria-hidden="true">›</span></button>';
  }
@@ -209,17 +277,9 @@
   if(x.placeholder)return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:x.title,sub:x.pending?'Slides and recordings ready · notes being prepared':x.hasSlides?'Slides ready · notes not added yet':'Lecture content not added yet',cls:x.hasSlides?'':'ln-empty-nest'});
   const s=statusOf(x,map),p=passesOf(x),dev=typeof guideFor==='function'&&(x.parts||[x]).some(y=>guideFor(y.id)?.underDevelopment);
   return card({attrs:'data-ln-lecture="'+esc(x.id)+'"',hue:meta(subjectOf(x)).hue,code:codeOf(x),title:lectureTitle(x),sub:dev?'Under development':'',cls:s.passed?'mastered':'',
-   metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]});
+   metrics:[metric(p,3*(x.parts?.length||1),'review passes done'),...(extraBars()?[s.pending?'<span class="ln-metric"><span class="ln-bar"><i style="width:0%"></i></span><small>Topics not started</small></span>':metric(s.known,s.total,'topics at 85% or higher')]:[])]});
  }
  const listCard=(x,map)=>x.placeholder?lectureCard(x,map):withReview(lectureCard(x,map),'lecture|'+x.id,codeOf(x)+' '+lectureTitle(x));
- // A mega lesson's own lectures stay folded under it until the student opens the drop-down.
- const openMegas=new Set();
- function megaCard(x,map){
-  const open=openMegas.has(x.id),codes=x.children.map(y=>y.code).join(', ');
-  return '<div class="ln-mega'+(open?' is-open':'')+'">'+listCard(x,map)
-   +'<button type="button" class="ln-mega-toggle" data-ln-mega-toggle="'+esc(x.id)+'" aria-expanded="'+open+'" aria-controls="ln-mega-'+esc(x.id)+'"><span class="ln-mega-arrow" aria-hidden="true">▾</span>'+(open?'Hide':'Show')+' the '+x.children.length+' lectures ('+esc(codes)+')</button>'
-   +'<div class="ln-mega-parts" id="ln-mega-'+esc(x.id)+'"'+(open?'':' hidden')+'>'+x.children.map(y=>listCard(y,map)).join('')+'</div></div>';
- }
  function subjectPage(c,name){
   const s=subjects(c).find(s=>s.name===name);
   if(!s){subject=null;return browser('learn')}
@@ -227,30 +287,30 @@
   const blocks=[[null,s.list]];
   return crumbs(subjects(c).length===1?[homeCrumb,{label:COURSE_TITLES[c]||c}]:[homeCrumb,courseCrumb(c),{label:name}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
    +band(name,plural(st.total,'lecture','lectures')+(st.real?' · '+st.passes+' of '+st.totalPasses+' review passes · '+st.mastered+' mastered':''))
-   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>x.children?megaCard(x,map):listCard(x,map)).join('')).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+blocks.map(([head,list])=>(head?'<h3 class="ln-block">'+esc(head)+'</h3>':'')+list.map(x=>listCard(x,map)).join('')).join('')+'</div></section>';
  }
  // ---- Lecture level: Summary, Questions (Booklet, Lecture questions, Anzhelika's), Videos, PowerPoint ----
  const NESTS={
   booklet:{title:'Booklet',icon:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')},
   videos:{title:'Videos',icon:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>')},
   questions:{title:'Questions',icon:svg('<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2zM9.5 8a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 14.5h.01"/>')},
-  lectureq:{title:'Lecture questions',icon:svg('<path d="M9 3h6v3H9zM7 5H5v16h14V5h-2M8 11l1 1 2-3M13 11h3M8 17l1 1 2-3M13 17h3"/>')},
-  pasttbl:{title:'Past TBL 2 questions',icon:svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')},
+  lectureq:{title:'Lecture questions',icon:svg('<path d="M10 6h10M10 12h10M10 18h10M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/>')},
+  pasttbl:{title:'Past TBL 2 questions',icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
   anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
   slides:{title:'Presentation',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
-  summary:{title:'Bite-sized lecture',icon:svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>')}
+  // A bitten cookie: "bite-sized", and no longer the Previous exams page icon.
+  summary:{title:'Bite-sized lecture',icon:svg('<path d="M21 12a9 9 0 1 1-9-9 3 3 0 0 0 4 4 3 3 0 0 0 5 5zM8.5 10h.01M10 15h.01M15 14.5h.01"/>')}
  };
- NESTS.bvideos={title:'Bite-sized videos',icon:NESTS.videos.icon};
- NESTS.bquestions={title:'Bite-sized questions',icon:NESTS.questions.icon};
+ NESTS.bvideos={title:'Bite-sized videos',icon:svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>')};
+ NESTS.bquestions={title:'Bite-sized questions',icon:svg('<path d="M3 5h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-6"/>')};
  // Practicals keep their own nest names.
  const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
  // Videos and Questions end with their bite-sized counterparts (owner, 2026-12-05).
  const BITE={videos:'bvideos',questions:'bquestions'};
  const BITE_PARENT={bvideos:'videos',bquestions:'questions'};
- // Owner (2026-12-05): the bite-sized lecture (the former Lesson) first, then Presentation (the lecturer's PowerPoints and
- // transcripts only), then Videos and Questions, which keep their bite-sized versions at the bottom.
+ // Show Questions immediately after Bite-sized lecture. Presentation and Videos follow.
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
- const NEST_ORDER=['summary','slides','videos','questions'];
+ const NEST_ORDER=['summary','questions','slides','videos'];
  const isTbl=x=>/^[A-Z]+-TBL\d+$/.test(x?.id||'');
  const nestOrder=x=>isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER;
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).
@@ -322,12 +382,27 @@
   'REN-A1':[['gQtrpQmK2Qc','Posterior abdominal wall 1 · Dr Olena']],'REN-A2':[['Sv4gsPxlQ0Y','Posterior abdominal wall 2 · Dr Olena']],
   'REN-A3':[['316ZBTijTTs','Anatomy of the Kidney I · Dr Olena']],'REN-A4':[['ghj0Zzco5Yw','Anatomy of the Kidney II · Dr Olena']],
   'REN-A5':[['yvHHN9FklCw','Histological Organization of the Kidney · Dr Ani']],'REN-A6':[['GxTmFVtMokc','Histology of the nephron · Dr Ani']],
-  'REN-A7':[['KF5bujhEo48','Ureters and Urinary Bladder · Dr Olena']],'REN-A8':[['OccGH0Dx-u8','Development of Renal System 1 · Dr Paul']],
+  'REN-A7':[['aiS0b0NAoE4','Ureters and Urinary Bladder · Dr Olena']],'REN-A8':[['OccGH0Dx-u8','Development of Renal System 1 · Dr Paul']],
+  'REN-A9':[['gezC-MVQTB0','Microscopic anatomy practical · ureter and bladder · Dr Ani']],
   'REN-A10':[['jS-HE2cT7wU','Development of Renal System 2 · Dr Paul']],
   'REN-A11':[['T7yHtkK8OzQ','Prostate and Urethra · Dr Olena']],
-  'REN-P1':[['dx6H1HnD1Sk','Kidney Structure and Function · Dr Anzhelika']],'REN-P2':[['zrJ7e2eCUMs','Mass Balances · Dr Anzhelika']],
-  'REN-P3':[['20eDOJg2MzQ','Glomerular Filtration & Renal Plasma Flow I · Dr Anzhelika']],'REN-P4':[['pn61UzDvuC0','Glomerular Filtration & Renal Plasma Flow II · Dr Anzhelika'],['FbAQHwVZp8k','GFR autoregulation and filtration exercises · Dr Anzhelika']],
+  'REN-A12':[['H3nPUMlKdTo','Cross-sectional anatomy of the renal system · Dr Olena']],
+  'REN-A13':[['Kh2l6QH8Fow','Renal clinical anatomy · Dr Vlad']],
+  'REN-A14':[['SyUvxJRqY0Q','Urinary clinical embryology · Dr Paul']],
+  'REN-A15':[['lH4vH9d2scw','Innervation of the urinary system organs · Dr Vlad']],
+  'REN-A16': [['_ioGV3xFC3c','Medical images in renal anatomy · Dr Atif']],
+  'REN-P1':[['dx6H1HnD1Sk','Kidney Structure and Function · Dr Anzhelika']],
+  'REN-P2':[['zrJ7e2eCUMs','Mass balances · Dr Anzhelika'],['20eDOJg2MzQ','Mass balances continued: renal clearance · Dr Anzhelika']],
+  'REN-P3':[['pn61UzDvuC0','Glomerular filtration and renal plasma flow I · Dr Anzhelika']],
+  'REN-P4':[['FbAQHwVZp8k','GFR autoregulation and filtration exercises · Dr Anzhelika']],
   'REN-P5':[['9GbjJP2BYno','Proximal tubular function and glucose titration · Dr Anzhelika']],
+  'REN-P6':[['HbpIAswFLk4','Tubular functions II · Dr Anzhelika']],
+  'REN-P7':[['3Y7Gd-pYKX0','Urine concentration and dilution I · Dr Anzhelika']],
+  'REN-P8':[['1ku0V8KfwbE','Urine concentration and dilution II and salt–water balance · Dr Anzhelika']],
+  'REN-P9':[['VZi1ifxMISo','ECF and ICF volume and osmolarity · Dr Anzhelika']],
+  'REN-P10':[['lrwC_fkOc7w','Acid–base balance and buffering · Dr Anzhelika']],
+  'REN-P11':[['VHXGM3Fn9W8','Acid–base disturbances and compensation · shared case review']],
+  'REN-P12':[['VHXGM3Fn9W8','Acid–base disturbances and compensation · shared case review']],
   'MOL-1':[['NqRe5VfWtto','Biochemical Properties of Water · Dr Hanaa']],'MOL-2':[['W6Pl4gqm2GA','Nucleic Acid Structure · Dr Ahmad']],
   'MOL-3':[['Iv2ePnaQ_bQ','DNA Replication and Repair · Dr Hanaa']],'MOL-4':[['xphupp92c5Q','RNA Transcription 1 · Dr Ahmad']],
   'MOL-5':[['aM2KjXht--Q','RNA Transcription 2 · Dr Ahmad']],'MOL-6':[['xBzId5Kwps0','Protein Synthesis · Dr Ahmad']],
@@ -347,7 +422,7 @@
  };
  function videosFor(x,raw){
   if(x?.parts)return x.parts.reduce((all,y)=>mergeVideos(all,videosFor(y)),[]);
-  // A mega lesson (all of a discipline's lectures in one) lists every source lecture's recordings, then its own links.
+  // A mega lecture lists every source lecture's recordings, then its own links.
   if(x?.megaParts)return mergeVideos(megaPartItems(x).reduce((all,y)=>mergeVideos(all,videosFor(y)),[]),linkedVideos(x,raw));
   const key=x?.id||raw?.id,listed=key&&RECORDINGS[key]?RECORDINGS[key].map(([id,title])=>({id,title,times:[]})):[];
   return mergeVideos(listed,linkedVideos(x,raw));
@@ -389,6 +464,7 @@
   // A deck converted for the slide viewer falls back to what is already stored until its PDF is imported:
   // the lecturer's PowerPoint opens the supplementary PDF, a converted histology deck opens its original .pptx.
   const supplementary=slides.find(r=>!main(r))?.url;
+  if(x.course==='REN')slides.push(...rows(picked.handouts).map(r=>({...r,kind:'Lab handout'})));
   slides=slides.map(r=>{
    // Until it is imported, the PowerPoint's only stand-in is the supplementary PDF itself, so say so plainly.
    if(main(r))return supplementary?{...r,fallback:supplementary,fallbackNote:'The lecturer’s PowerPoint has not been uploaded yet, so this is the Supplementary doc (the Google Slides export) for now.'}:r;
@@ -406,22 +482,34 @@
  const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.length||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Each part’s booklet, lecture and Anzhelika’s questions':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Booklet and lecture questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
   const label={videos:v.length===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
-  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})).join('');
+  const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
+  const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
+  const visualCards=[...(model?[model]:[]),...visuals.filter(part=>lessonVisual(part.id).kind==='slide')].map(part=>{
+   const target=lessonVisual(part.id);
+   return card({
+    attrs:'data-lesson-visual="'+esc(part.id)+'" aria-haspopup="dialog"',
+    hue:m.hue,
+    icon:visualIcons[target.kind],
+    title:target.kind==='model'?'3D Anatomy Lab':'Microscope Lab',
+    sub:target.kind==='model'?'Choose a model for this lesson':target.label
+   });
+  }).join('');
+  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
   if(x.id!==id)lecture=x.id;
-  const name=subjectOf(x),list=(subjects(x.course).find(s=>s.name===name)?.list||[]).flatMap(y=>[y,...(y.children||[])]),i=list.findIndex(y=>y.id===id);
+  const name=subjectOf(x),list=(subjects(x.course).find(s=>s.name===name)?.list||[]).flatMap(y=>[y,...(y.children||[])]),i=list.findIndex(y=>y.id===x.id);
   const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null;
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
   return crumbs([...upCrumbs(x),{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
-   +band(codeOf(x)+' · '+lectureTitle(x),x.pending?x.parts.map(y=>y.code).join(' + ')+', taught as one lecture · notes being prepared':x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes'+(x.parts?' · '+x.parts.map(y=>y.code).join(' + ')+', taught as one lecture':''))+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
+   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  const studyPositions=new Map();
  let studyPageModule=null,studyPageRequest=null,studyPageFailed=false,studyPageRetries=0;
@@ -441,14 +529,15 @@
    '<div>'+pageButton(index-1,'← Previous',index<0)+pageButton(index+1,'Next →',index===pages.length-1)+'</div></nav>';
  }
  function studyOutline(pages){
-  return '<ol class="ln-study-outline">'+pages.map((page,i)=>'<li><button type="button" data-ln-study-page="'+i+'"><strong>'+esc(page.title)+'</strong>'+
+  return '<ol class="ln-study-outline">'+pages.map((page,i)=>'<li><button type="button" data-ln-study-page="'+i+'"><strong>'+esc(page.bite?.title||page.title)+'</strong>'+
    (page.detail?'<small>'+esc(page.detail)+'</small>':'')+'</button></li>').join('')+'</ol>';
  }
  function lectureStudyPages(x){
   return (x.parts||[x]).flatMap(item=>{
-   const lesson=lessonById(item.id),guide=guideFor(item.id),sections=guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[];
+   const lesson=lessonById(item.id),guide=guideFor(item.id),sections=(studyPageModule.withObjectiveFigures||((id,list)=>list))(item.id,guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[]);
    if(!sections.length)return [];
    return studyPageModule.lessonStudyPages(item.id,sections).map(page=>({...page,item,guide,sections,
+    bite:studyPageModule.molBites?.[sections[page.indices[0]]?.id],
     detail:[x.parts?item.code:'',page.indices.length>1?page.indices.map(i=>sections[i].title).join(' · '):''].filter(Boolean).join(' · ')}));
   });
  }
@@ -460,11 +549,12 @@
    const scope=pages.map(({item,guide})=>{
     if(seen.has(item.id)||!guide)return '';
     seen.add(item.id);
-    const links=studyPageModule.lessonObjectiveLinks[item.id]||{};
-    const objectives=(guide.objectives||[]).map(objective=>{
-     const covered=[links[objective]].flat().filter(Boolean);
-     const linked=pages.map((page,i)=>({page,i})).filter(({page})=>page.item===item&&page.indices.some(i=>covered.includes(page.sections[i].id)));
-     return '<li>'+esc(objective)+(linked.length?'<div>'+linked.map(({page,i})=>pageButton(i,page.title)).join('')+'</div>':'')+'</li>';
+    const links=studyPageModule.lessonObjectiveLinks[item.id]||{},mapped=studyPageModule.objectiveSections?.[item.id]||[];
+    const objectives=(guide.objectives||[]).map((objective,o)=>{
+     const covered=[links[objective],mapped[o]].flat().filter(Boolean);
+     const teaches=(page,i)=>covered.includes(page.sections[i].id)||(page.concepts?page.sections[i].concepts.slice(...page.concepts):page.sections[i].concepts||[]).some(concept=>concept.objective===objective);
+     const linked=pages.map((page,i)=>({page,i})).filter(({page})=>page.item===item&&page.indices.some(i=>teaches(page,i)));
+     return '<li>'+esc(objective)+(linked.length?'<div>'+linked.map(({page,i})=>pageButton(i,page.bite?.title||page.title)).join('')+'</div>':'')+'</li>';
     }).join('');
     return '<section class="ln-study-scope">'+(x.parts?'<h3>'+esc(item.code+' · '+lectureTitle(item))+'</h3>':'')+
      guideParagraphs(guide.overview)+(objectives?'<ul class="ln-study-objectives">'+objectives+'</ul>':'')+
@@ -476,7 +566,19 @@
   const topicHtml=page.indices.map(i=>{
    const authored=page.sections[i],example=studyPageModule.lessonStudyExample(authored.id);
    const full=example?{...authored,examples:[...(authored.examples||[]),example]}:authored;
-   if(!page.concepts)return sectionCard(page.item,full,i);
+   if(!page.concepts){
+    const lead=page.bite?.teaching?.figure.image;
+    if(!lead)return sectionCard(page.item,full,i);
+    // Keep every other diagram, including siblings extracted from the same slide.
+    const diagrams=typeof DIAGRAMS==='undefined'?{}:DIAGRAMS;
+    const ref=full.figure||(full.references||[]).find(r=>diagrams[r.source+':'+r.page]);
+    const originals=ref?.image?[ref]:diagrams[ref?.source+':'+ref?.page]||[];
+    if(!originals.some(f=>f.image===lead))return sectionCard(page.item,full,i);
+    const rest=originals.filter(f=>f.image!==lead);
+    if(!rest.length)return sectionCard(page.item,full,i,true,false);
+    return sectionCard(page.item,{...full,figure:{...rest[0],source:ref.source,page:ref.page}},i)+
+     rest.slice(1).map(f=>guideFigure({...f,source:ref.source,page:ref.page},full.title)).join('');
+   }
    const concepts=full.concepts.slice(...page.concepts);
    const cue=full.recordedExamCue;
    const section={...full,title:page.title,concepts,
@@ -489,6 +591,11 @@
   }).join('');
   const next=lastForPart?'<section class="ln-study-recap">'+(page.guide?.summary?.length?'<h3>Lecture recap</h3>'+guideList(page.guide.summary):'')+
    '<button type="button" data-ln-nest="lectureq" data-ln-lecture-id="'+esc(page.item.id)+'">Practice lecture questions →</button></section>':'';
+  const bite=page.bite;
+  if(bite){
+   return studyNavigation(index,pages)+studyPageModule.renderMolBite(bite,esc,guideFigure)+
+    topicHtml+next+studyNavigation(index,pages);
+  }
   return studyNavigation(index,pages)+(page.indices.length>1?'<h2 class="ln-study-chapter" tabindex="-1">'+esc(page.title)+'</h2>':'')+
    topicHtml+next+studyNavigation(index,pages);
  }
@@ -505,12 +612,13 @@
   const activePart=pages[Math.max(0,activePage(x.id,pages.length))]?.item;
   const print=activePart&&guideFor(activePart.id)?'<span class="ln-step"><button type="button" data-print-lesson data-print-lecture="'+esc(activePart.id)+'" aria-label="Print study sheet">Print</button></span>':'';
   const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
-  const open='<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
+  const open='<section class="ln-browser ln-level" data-activity-nest="'+kind+'" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+studioState('empty',t)+bite()+'</section>';
   // The nest's bite-sized counterpart, at the bottom of Videos and Questions.
   function bite(){
    const b=BITE[kind];if(!b)return '';
    const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized',{includeAll:true})||[]).length}catch{return 0}})():0;
+   if(!n&&!canEditQuestions())return '';
    const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
    const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
    return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';
@@ -552,14 +660,14 @@
  let labLoading=null,labFailed=false;
  function labPack(){
   const p=window.reviewLabPack?.();if(p)return p;
-  if(!labLoading&&!labFailed)labLoading=import('/labs.js?v=5').then(()=>{outermost();return window.reviewLabLoad?.()}).then(()=>{if(!window.reviewLabPack?.())labFailed=true},()=>{labFailed=true}).finally(()=>{labLoading=null;if(view==='learning'&&['ospe','practical','pnest'].includes(mode))render()});
+  if(!labLoading&&!labFailed)labLoading=import('/labs.js?v=6').then(()=>{outermost();return window.reviewLabLoad?.()}).then(()=>{if(!window.reviewLabPack?.())labFailed=true},()=>{labFailed=true}).finally(()=>{labLoading=null;if(view==='learning'&&['ospe','practical','pnest'].includes(mode))render()});
   return null;
  }
  const labData=()=>{try{return LabCore.merge({},storeOptions().practical||{})}catch{return null}};
  const practicalsFor=c=>(labPack()?.modules||[]).filter(m=>m.course===c);
  const practicalById=id=>(labPack()?.modules||[]).find(m=>m.id===id);
  const labSubject=m=>/histo/i.test(String(m.category||'')+' '+m.title)?'Histology':/embryo/i.test(String(m.category||'')+' '+m.title)?'Embryology':/physio/i.test(String(m.category||''))?'Physiology':'Anatomy';
- const ospeCrumb=c=>({label:'OSPE',attrs:'data-ln-ospe="'+esc(c)+'"'});
+ const ospeCrumb=c=>({label:'Practicals',attrs:'data-ln-ospe="'+esc(c)+'"'});
  const practicalCrumb=m=>({label:m.title,attrs:'data-ln-practical="'+esc(m.id)+'"'});
  const labQuestions=m=>m.topics.reduce((n,t)=>n+(t.questions?.length||0),0);
  const labSource=m=>{const ids=[m.source,...(m.sources||[])].filter(Boolean);return ids.map(id=>(typeof LEARNING!=='undefined'?LEARNING.sources:[]).find(s=>s.id===id)).filter(Boolean)};
@@ -572,8 +680,8 @@
     kind:/transcript/i.test(source.kind||'')?'Transcript':'Lab handout'})).filter(row=>row.url);
  }
  function ospePage(c){
-  const head=crumbs([homeCrumb,courseCrumb(c),{label:'OSPE'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('OSPE','Practicals and timed station practice');
-  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:OSPE_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
+  const head=crumbs([homeCrumb,courseCrumb(c),{label:'Practicals'}]),open='<section class="ln-browser ln-level" style="--ln-h:286">'+band('Practicals','');
+  const stations=card({attrs:'data-ln-stations="'+esc(c)+'"',hue:286,icon:STATIONS_ICON,title:'Station practice',sub:'Timed OSPE stations, as in the exam'});
   const pack=labPack();
   if(!pack)return head+open+'<div class="ln-subjects">'+stations+'<div class="ln-panel" role="status">'+(labFailed?'Practicals could not load. <button type="button" data-ln-lab-retry>Try again</button>':'Loading practicals…')+'</div></div></section>';
   const d=labData(),mods=practicalsFor(c),groups=new Map();
@@ -638,8 +746,8 @@
   return crumbs(parts).replace('class="ln-crumbs"','class="ln-crumbs ln-reader-crumbs"');
  }
  // Wrappers stay outermost even if a course pack wraps learning/dashboard later.
- let learnBase,homeBase,myLearning,myDashboard,planBase,myPlanner;
- // Home widgets that live in My Study Plan instead (owner, 2026-12-02).
+ let learnBase,homeBase,myLearning,myDashboard;
+ // Keep study-planning widgets out of Home.
  const PLAN_PARTS='.home-shortcuts,.home-today-strip,.home-content-grid';
  function install(){
   if(learning!==myLearning){learnBase=learning;myLearning=learning=function(){
@@ -675,21 +783,17 @@
    let activity='';try{activity=window.reviewStudyStats?.home?.(spot?6:0)||''}catch(error){console.warn('Home activity calendar',error)}
    if(spot&&activity){spot.classList.add('has-ss-side');spot.querySelector('.home-spotlight-content')?.insertAdjacentHTML('afterend',activity.replace('class="ss-root ss-home"','class="ss-root ss-home ss-in-hero ss-hero-side"'));activity=''}
    if(grid)grid.insertAdjacentHTML('afterend',browser('home')+activity);
+   // Measure the actual study area, including when the slide viewer or sidebar is pinned.
+   const learn=grid?.nextElementSibling;
+   if(learn?.matches('[data-ln-where="home"]')){
+    const frame=document.createElement('div'),layout=document.createElement('div');
+    frame.className='home-workspace';layout.className='home-layout';
+    grid.before(frame);frame.append(layout);layout.append(grid,learn);
+   }
    const box=document.createElement('div');box.append(t.content.cloneNode(true));
    return studioPageHeading('Home')+box.innerHTML+(grid?'':browser('home')+activity);
   }}
-  if(planner!==myPlanner){planBase=planner;myPlanner=planner=function(){
-   let html='';try{html=homeBase?homeBase.apply(this,arguments):''}catch(error){console.warn('Study plan widgets unavailable',error)}
-   const t=document.createElement('template');t.innerHTML=html;
-   const parts=[...t.content.children].filter(n=>n.matches(PLAN_PARTS));
-   if(!parts.length)return planBase.apply(this,arguments);
-   parts.forEach(n=>n.querySelectorAll('[data-view="planner"]').forEach(b=>b.remove()));
-   // Today's schedule stays on Home only (owner, 2026-12-02).
-   parts.forEach(n=>n.querySelectorAll('.home-agenda').forEach(b=>b.remove()));
-   // Learn sits on Home, so the Lessons shortcut goes.
-   parts.forEach(n=>n.querySelectorAll('.home-shortcut[data-view="learning"]').forEach(b=>b.remove()));
-   return intro('Your daily goal, reviews and progress','My Study Plan',fullDate(day))+'<div class="ln-plan">'+parts.map(n=>n.outerHTML).join('')+'</div>';
-  }}
+
  }
  install();
  // Opening a lecture from Home or My Study Plan can happen before its course pack has loaded; load it first
@@ -772,11 +876,17 @@
  document.addEventListener('pointerover',warmFrom,{passive:true});document.addEventListener('focusin',warmFrom);
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
+  if(b.dataset.lessonVisual){
+   const current=view==='learning'&&mode==='lecture'?itemById(lecture):null;
+   const part=(current?.parts||(current?[current]:[])).find(item=>item.id===b.dataset.lessonVisual);
+   const target=part&&lessonVisual(part.id);
+   if(target)openVisual(b,target,target.kind==='model'?modelChoices(current):[]);
+   return;
+  }
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
   if(b.dataset.lnReview){e.preventDefault();e.stopPropagation();reviewScope=b.dataset.lnReview;if(b.hasAttribute('data-ln-review-fresh')&&typeof conceptBatch!=='undefined')conceptBatch=null;mode='review';const c=reviewScope.split('|')[1]?.split('-')[0];if(c&&COURSE_NAMES[c])chooseCourse(c);toLearn();return}
   if(b.hasAttribute('data-ln-review-back')){e.preventDefault();const [kind,a,n]=String(reviewScope||'').split('|');if(typeof conceptBatch!=='undefined'&&conceptBatch?.review)conceptBatch=null;if(kind==='lecture'){mode='lecture';lecture=a;toLearn()}else{chooseCourse(a);mode='browse';subject=n;toLearn()}return}
-  if(b.dataset.lnMegaToggle){e.preventDefault();const id=b.dataset.lnMegaToggle;if(openMegas.has(id))openMegas.delete(id);else openMegas.add(id);render();document.querySelector('[data-ln-mega-toggle="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});return}
   if(b.dataset.studioRetry==='lesson-pages'){studyPageFailed=false;studyPageRetries++;render();return}
   if(b.hasAttribute('data-ln-lab-retry')){e.preventDefault();labFailed=false;render();return}
   if(b.dataset.lnOspe){e.preventDefault();chooseCourse(b.dataset.lnOspe);mode='ospe';toLearn();return}
@@ -861,7 +971,7 @@
   }
   // Coverage is for the shared curriculum. Personal uploads do not fill its gaps.
   await loadBatch19Transcripts({retry:true});
-  if(batch19TranscriptState!=='ready')throw Error('Recording transcript index could not load. Try again.');
+  if(canViewRawTranscripts()&&batch19TranscriptState!=='ready')throw Error('Recording transcript index could not load. Try again.');
   const snapshot=libraryLookup(courseId,{includeUploads:false}),documents=libraryDocuments(snapshot);
   return [...DATA.items.filter(item=>item.course===courseId),...placeholders(courseId)].map(item=>{
    const lesson=lessonById(item.id);
@@ -873,6 +983,7 @@
     emptyTopics:topics.filter(topic=>!topic.questions.length).map(topic=>topic.title)};
   });
  }
- window.reviewLearnNest={courses,subjects,subjectOf,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
+ window.reviewLearnNest={courses,subjects,subjectOf,meta,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
+ window.addEventListener('review-learn-bars',()=>{if(view==='dashboard'||view==='learning')render()});
 })();

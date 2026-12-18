@@ -339,7 +339,10 @@
     "units": 979,
     "path": "materials/ren123/glomerular-filtration-class-review.txt",
     "size": 36851,
-    "sha": "614d5df992aab76fbcf81b7082d18087bb4d34deb13ad7461553c4129c0fbc17"
+    "sha": "614d5df992aab76fbcf81b7082d18087bb4d34deb13ad7461553c4129c0fbc17",
+    "presentationSessions": [
+      "P3"
+    ]
   },
   {
     "id": "kidney-anatomy-1-transcript",
@@ -364,7 +367,10 @@
     "units": 697,
     "path": "materials/ren123/kidney-anatomy-2-transcript.txt",
     "size": 31417,
-    "sha": "49a641b816fad6f2aef6399ad151f32cf5bdaf22bc987bde1efa519d8f0880c3"
+    "sha": "49a641b816fad6f2aef6399ad151f32cf5bdaf22bc987bde1efa519d8f0880c3",
+    "presentationSessions": [
+      "A4"
+    ]
   },
   {
     "id": "tbl1-objectives",
@@ -576,5 +582,405 @@
     "units": 64,
     "size": 11715049,
     "sha": "e0ecc51e2b16846948eecc7a8399d90a601fdb1aae8936100d2c5e181e0ab964"
+  },
+  {
+    "id": "posterior-wall-1-transcription-pdf",
+    "title": "Posterior abdominal wall I",
+    "kind": "transcript",
+    "sessions": [
+      "A1"
+    ],
+    "units": 35,
+    "path": "materials/ren123/posterior-wall-1-transcription.pdf",
+    "size": 1109745,
+    "sha": "75886b493d05642de029f1e369e702835e5d4fbd6eaa7466b72e1daa567da90d"
+  },
+  {
+    "id": "posterior-wall-2-transcription-pdf",
+    "title": "Posterior abdominal wall II",
+    "kind": "transcript",
+    "sessions": [
+      "A2"
+    ],
+    "units": 19,
+    "path": "materials/ren123/posterior-wall-2-transcription.pdf",
+    "size": 4024846,
+    "sha": "3ec35ed1ddb42457f5129c3da585a10d46ffe7b1565e82d22295cee5101409e9"
+  },
+  {
+    "id": "kidney-anatomy-1-transcription-pdf",
+    "title": "Anatomy of the kidney I",
+    "kind": "transcript",
+    "sessions": [
+      "A3"
+    ],
+    "units": 34,
+    "path": "materials/ren123/kidney-anatomy-1-transcription.pdf",
+    "size": 1144875,
+    "sha": "509fc54edb6648c2727f8cdbe1cdf503c7d3e9384ccec923dc2982f4ec552e10"
+  },
+  {
+    "id": "kidney-anatomy-2-transcription-pdf",
+    "title": "Anatomy of the kidney II",
+    "kind": "transcript",
+    "sessions": [
+      "A4"
+    ],
+    "units": 19,
+    "path": "materials/ren123/kidney-anatomy-2-transcription.pdf",
+    "size": 1866216,
+    "sha": "df458f8b14ff2d7283c6dc03f8100928455bbf5f03c7c39e9ee91a774bdc5c2b"
+  },
+  {
+    "id": "kidney-histology-1-transcription-pdf",
+    "title": "Histological organization of the kidney",
+    "kind": "transcript",
+    "sessions": [
+      "A5"
+    ],
+    "units": 26,
+    "path": "materials/ren123/kidney-histology-1-transcription.pdf",
+    "size": 3956519,
+    "sha": "312953d6018eb943ad843a393a97d3d0b87d61c13bc92bd75348d2aafd6ddfb4"
+  },
+  {
+    "id": "kidney-histology-2-transcription-pdf",
+    "title": "Histology of the nephron",
+    "kind": "transcript",
+    "sessions": [
+      "A6"
+    ],
+    "units": 35,
+    "path": "materials/ren123/kidney-histology-2-transcription.pdf",
+    "size": 2398075,
+    "sha": "b96d1befce60bd5abbadd4db1c2085f996cd5680ff42dc5efc1e858d02136521"
+  },
+  {
+    "id": "kidney-functions-lecture-transcription-pdf",
+    "title": "Kidney structure and functions · lecture transcription",
+    "kind": "transcript",
+    "sessions": [
+      "P1"
+    ],
+    "units": 23,
+    "path": "materials/ren123/kidney-functions-lecture-transcription.pdf",
+    "size": 1101786,
+    "sha": "46ad986f828faf36f63aacafe96e49c32f190f3925b19800606a1a4b6f4a78b6"
+  },
+  {
+    "id": "kidney-functions-annotated-transcription-pdf",
+    "title": "Kidney structure and functions · annotated copy",
+    "kind": "transcript",
+    "sessions": [
+      "P1"
+    ],
+    "units": 23,
+    "path": "materials/ren123/kidney-functions-annotated-transcription.pdf",
+    "size": 2760392,
+    "sha": "0e9c72792f55946b70ead9651fd1e8aaa138a3348c2f81bba4501425a36d9214"
+  },
+  {
+    "id": "renal-clearance-transcription-pdf",
+    "title": "Mass balances and renal clearance",
+    "kind": "transcript",
+    "sessions": [
+      "P2"
+    ],
+    "units": 24,
+    "path": "materials/ren123/renal-clearance-transcription.pdf",
+    "size": 656510,
+    "sha": "e7967093df133ce0df17acc4fe38f318aeae271ed67756de52d885079924c3c6"
+  },
+  {
+    "id": "gfr-renal-blood-flow-transcription-pdf",
+    "title": "Glomerular filtration rate and renal blood flow",
+    "kind": "transcript",
+    "sessions": [
+      "P3"
+    ],
+    "units": 31,
+    "path": "materials/ren123/gfr-renal-blood-flow-transcription.pdf",
+    "size": 694281,
+    "sha": "f553f3512f1fb5f3fdff4eb32f92be8e60e117cbe0e3d06379346ca788fcdad2"
+  },
+  {
+    "id": "ureters-urinary-bladder-transcription-pdf",
+    "title": "Ureters and urinary bladder",
+    "kind": "transcript",
+    "sessions": [
+      "A7"
+    ],
+    "path": "materials/ren123/ureters-urinary-bladder-transcription.pdf",
+    "units": 30,
+    "size": 2481434,
+    "sha": "70028aa11e97acf8739afe0a160675f203fbee8d4b4ca7dfa30c1920d8ee557d"
+  },
+  {
+    "id": "renal-development-1-transcription-pdf",
+    "title": "Development of the renal system I",
+    "kind": "transcript",
+    "sessions": [
+      "A8"
+    ],
+    "path": "materials/ren123/renal-development-1-transcription.pdf",
+    "units": 27,
+    "size": 2737679,
+    "sha": "2f83af131a816b5434a2d43366d1e9ec014fb23112d93caf929c3eeb14ecf65a"
+  },
+  {
+    "id": "lower-urinary-tract-histology-transcription-pdf",
+    "title": "Lower urinary tract histology",
+    "kind": "transcript",
+    "sessions": [
+      "A9"
+    ],
+    "path": "materials/ren123/lower-urinary-tract-histology-transcription.pdf",
+    "units": 45,
+    "size": 2753331,
+    "sha": "0feaeadcd1a5004a95a6fe16cf9431a560a964ae79b3bc6f4ad3e8dbd0287844"
+  },
+  {
+    "id": "renal-development-2-transcription-pdf",
+    "title": "Development of the renal system II",
+    "kind": "transcript",
+    "sessions": [
+      "A10"
+    ],
+    "path": "materials/ren123/renal-development-2-transcription.pdf",
+    "units": 35,
+    "size": 2738309,
+    "sha": "ce7e9cfb30cf8037a6be9387aa65d3c91a2529e56be1c5fa526ba89aeef17894"
+  },
+  {
+    "id": "prostate-urethra-transcription-pdf",
+    "title": "Prostate and urethra",
+    "kind": "transcript",
+    "sessions": [
+      "A11"
+    ],
+    "path": "materials/ren123/prostate-urethra-transcription.pdf",
+    "units": 26,
+    "size": 986933,
+    "sha": "75f9bd550c69165a0a58ac3c23796b86bdf9eddb85d874c9c6d01c585eacd2a0"
+  },
+  {
+    "id": "urinary-clinical-embryology-transcription-pdf",
+    "title": "Clinical embryology of the urinary system",
+    "kind": "transcript",
+    "sessions": [
+      "A14"
+    ],
+    "path": "materials/ren123/urinary-clinical-embryology-transcription.pdf",
+    "units": 64,
+    "size": 12679700,
+    "sha": "9100daca551c45db55ee29c118cacaf7c449934550723261578cb6f5dbbab427"
+  },
+  {
+    "id": "tubular-functions-1-transcription-pdf",
+    "title": "Tubular functions I",
+    "kind": "transcript",
+    "sessions": [
+      "P5"
+    ],
+    "path": "materials/ren123/tubular-functions-1-transcription.pdf",
+    "units": 39,
+    "size": 1121576,
+    "sha": "6f2b85850e42c566cdfaafe2b04ca47e6cf52736f03ed42c02a76488b1f9dbf3"
+  },
+  {
+    "id": "tubular-functions-2-transcription-pdf",
+    "title": "Tubular functions II",
+    "kind": "transcript",
+    "sessions": [
+      "P6"
+    ],
+    "path": "materials/ren123/tubular-functions-2-transcription.pdf",
+    "units": 37,
+    "size": 3789977,
+    "sha": "44da70175c2348ac8a24a53fc2cd9e7818f18b35bee1e115052f68a63f2cc5a0"
+  },
+  {
+    "id": "urine-concentration-1-transcription-pdf",
+    "title": "Urine concentration and dilution I",
+    "kind": "transcript",
+    "sessions": [
+      "P7"
+    ],
+    "path": "materials/ren123/urine-concentration-1-transcription.pdf",
+    "units": 17,
+    "size": 604377,
+    "sha": "645805ff4b81ddd024d042d7bf6a41a72dd37dfa955293b8c1da13a5dbcd5347"
+  },
+  {
+    "id": "salt-water-balance",
+    "title": "Salt–water balance",
+    "kind": "lecture",
+    "sessions": [
+      "P9"
+    ],
+    "path": "materials/ren123/salt-water-balance.pdf",
+    "units": 26,
+    "size": 3596707,
+    "sha": "003d11b562faea634f8ea1593a4dcbeb9ec8c68d667cad294b125e69d6202cb7"
+  },
+  {
+    "id": "acid-base-balance",
+    "title": "Acid–base balance · P10–P12",
+    "kind": "lecture",
+    "sessions": [
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "path": "materials/ren123/acid-base-balance.pdf",
+    "units": 28,
+    "size": 2853933,
+    "sha": "9502628eebd9976fa226316a455a6e9000cd17561ea74f244277625624f07247"
+  },
+  {
+    "id": "micturition",
+    "title": "Micturition",
+    "kind": "lecture",
+    "sessions": [
+      "P13"
+    ],
+    "path": "materials/ren123/micturition.pdf",
+    "units": 16,
+    "size": 3877864,
+    "sha": "7d9e08e604832999522515882dbe63b4e5972ac6885f7b3f8a64677fe904a56d"
+  },
+  {
+    "id": "urinary-system-radiology",
+    "title": "Radiology of the urinary system · Dr. Atif",
+    "kind": "lecture",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology.pdf",
+    "units": 22,
+    "size": 6500647,
+    "sha": "fe218c6a4a83436278ede786a0db15bf937b0fd0c0124f244ad9f8da2ae23174"
+  },
+  {
+    "id": "urinary-system-radiology-lab",
+    "title": "Radiology and cross-sections lab · Dr. Atif",
+    "kind": "lab",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology-lab.pdf",
+    "units": 15,
+    "size": 3294288,
+    "sha": "96f147d5a63e7871f14eee5f9f81b78d1e11156bd5f60ee2bf6f9210cc19b6e6"
+  },
+  {
+    "id": "renal-cross-sectional-anatomy-animated",
+    "title": "Cross-sectional anatomy · animated PowerPoint · Dr. Olena",
+    "kind": "lecture",
+    "sessions": [
+      "A12"
+    ],
+    "path": "materials/ren123/renal-cross-sectional-anatomy-animated.pptx",
+    "units": 22,
+    "size": 38926191,
+    "sha": "96939733a054e36dda2e21d085fb776c74c8e6ef53bd166e6186dad2a55ea634"
+  },
+  {
+    "id": "prostate-urethra-wet-lab",
+    "title": "Prostate and urethra · wet-lab slides",
+    "kind": "lab",
+    "sessions": [
+      "A11"
+    ],
+    "path": "materials/ren123/prostate-urethra-wet-lab.pptx",
+    "units": 9,
+    "size": 9579428,
+    "sha": "5ec0cb0475b86398adf2f34f85f114ce44a0651951c6cf23858078a0989d7750"
+  },
+  {
+    "id": "renal-cross-sectional-anatomy-transcription-pdf",
+    "title": "Cross-sectional anatomy of the renal system · Haadiya Zeeshan",
+    "kind": "transcript",
+    "sessions": [
+      "A12"
+    ],
+    "path": "materials/ren123/renal-cross-sectional-anatomy-transcription.pdf",
+    "units": 24,
+    "size": 4229015,
+    "sha": "2d4fe14fc1beb99d60763da4e9a11173dd2fbe899c3ad25be21c3eac9d4b4b4c"
+  },
+  {
+    "id": "renal-clinical-anatomy-transcription-pdf",
+    "title": "Clinical anatomy of the renal system · Ruba",
+    "kind": "transcript",
+    "sessions": [
+      "A13"
+    ],
+    "path": "materials/ren123/renal-clinical-anatomy-transcription.pdf",
+    "units": 29,
+    "size": 3286837,
+    "sha": "0979088db4fbfe29de47aa397d6e8f14023791fed139e147d0245e871aca5af3"
+  },
+  {
+    "id": "renal-visceral-innervation-transcription-pdf",
+    "title": "Innervation of the renal viscera · Merehan Soliman",
+    "kind": "transcript",
+    "sessions": [
+      "A15"
+    ],
+    "path": "materials/ren123/renal-visceral-innervation-transcription.pdf",
+    "units": 35,
+    "size": 1720526,
+    "sha": "392a3f02d69385c3651ef013c4be4c7b81d4d9ad1ee8160c7c310afc0fe2bd27"
+  },
+  {
+    "id": "urinary-system-radiology-transcription-pdf",
+    "title": "Medical images in renal anatomy · transcription",
+    "kind": "transcript",
+    "sessions": [
+      "A16"
+    ],
+    "path": "materials/ren123/urinary-system-radiology-transcription.pdf",
+    "units": 24,
+    "size": 2811217,
+    "sha": "1ab88a3fd076aee42ecb16b2844ea2a67e18f663eb8de572a6fa2481bb86ac79"
+  },
+  {
+    "id": "salt-water-balance-transcription-pdf",
+    "title": "Salt–water balance · Ola Abdalla",
+    "kind": "transcript",
+    "sessions": [
+      "P9"
+    ],
+    "path": "materials/ren123/salt-water-balance-transcription.pdf",
+    "units": 31,
+    "size": 885340,
+    "sha": "3e1a3767bbba05b06cbca1f3f4630358004b260ea74686bee4053a3986d7eba6"
+  },
+  {
+    "id": "acid-base-balance-transcription-pdf",
+    "title": "Acid–base balance P10–P12 · Ola Abdalla",
+    "kind": "transcript",
+    "sessions": [
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "path": "materials/ren123/acid-base-balance-transcription.pdf",
+    "units": 37,
+    "size": 771399,
+    "sha": "bf9daafaf631649cbd1565fae32cca19af216fce817244db642c417ffebac463"
+  },
+  {
+    "id": "acid-base-disturbances-part-1-transcription-pdf",
+    "title": "Acid–base disturbances I · alternative transcription",
+    "kind": "transcript",
+    "sessions": [
+      "P10"
+    ],
+    "path": "materials/ren123/acid-base-disturbances-part-1-transcription.pdf",
+    "units": 30,
+    "size": 2042495,
+    "sha": "17e5ce64f2515f34316aeff257cb702b64494a37958606d023f6ec3249a59a4f"
   }
 ]

@@ -1,0 +1,8 @@
+{
+  "renal-posterior-wall": {"scale": 1.0, "offset": [0.0, 0.0, 0.0]},
+  "renal-urinary": {"scale": 1.0952, "offset": [0.0115, -0.0649, 0.3823], "omit": ["right-kidney", "left-kidney"]},
+  "renal-vessels": {"scale": 0.7669, "offset": [0.0115, 0.7747, 0.2594], "omit": ["right-kidney", "left-kidney", "right-adrenal-gland", "left-adrenal-gland", "right-ureter", "left-ureter"]},
+  "renal-relations": {"scale": 0.8256, "offset": [-0.0243, 0.9141, 0.3435], "omit": ["right-kidney", "left-kidney", "right-adrenal-gland", "left-adrenal-gland", "right-psoas-major", "left-psoas-major", "right-twelfth-rib", "left-twelfth-rib", "l1-vertebra", "l2-vertebra", "l3-vertebra", "abdominal-aorta", "inferior-vena-cava"]},
+  "renal-lower-tract": {"scale": 0.7936, "offset": [-0.0006, -0.6821, 0.1202], "omit": ["urinary-bladder", "urethra", "left-distal-ureter", "right-distal-ureter", "left-hip-bone", "right-hip-bone", "sacrum"]},
+  "renal-iliac-bed": {"scale": 0.7936, "offset": [-0.0007, -0.5492, -0.0081], "omit": ["left-common-iliac-artery", "right-common-iliac-artery", "left-common-iliac-vein", "right-common-iliac-vein", "right-iliacus", "left-iliacus", "left-hip-bone", "right-hip-bone", "sacrum", "urinary-bladder"]}
+}

@@ -11,7 +11,11 @@ test('all actual REN manifest entries validate and mapped originals reach lectur
  for(const row of manifest.filter(r=>r.kind==='lecture'&&r.sessions.length)){
   const source=rows.find(r=>r.id==='ren123-'+row.id);
   assert.deepEqual(Array.from(source.lectureIds),row.sessions.map(code=>'REN-'+code));
-  for(const code of row.sessions)assert.equal(api.libraryMaterials({id:'REN-'+code},null,[source])[row.path.endsWith('.txt')?'transcript':'slides'][0].source,source);
+  for(const code of row.sessions){
+   const category=row.path.endsWith('.txt')?'transcript':'slides';
+   const listed=api.libraryMaterials({id:'REN-'+code},null,[source])[category];
+   assert.deepEqual(Array.from(listed,entry=>entry.source),(row.presentationSessions||row.sessions).includes(code)?[source]:[],row.id+' in '+code);
+  }
  }
 });
 test('malformed, duplicate and out-of-course manifest paths never modify the source list',()=>{
@@ -42,13 +46,31 @@ test('Renal document rows show the original files under their scheduled sessions
   sourceTarget:({source,page})=>({url:sources.find(row=>row.id===source)?.url||'',page}),
   sourcePageURL:({url})=>url,
  };
- const html=runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',context);
+ const render=(category,role='admin')=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
+  ...context,reviewAdminRole:role,history:{state:{libraryCategory:category}},
+ });
+ const student=render('','student');
+ assert.match(student,/>Slides<\/a>/);
+ assert.match(student,/>Transcription<\/a>/);
+ assert.doesNotMatch(student,/material-alternates|Posterior abdominal wall lab|kidney-lab-1\.pptx|tbl1-objectives\.docx|Textbooks &amp; external resources/);
+ const home=render(''),anatomy=render('ren-a'),physiology=render('ren-p'),tbl=render('ren-tbl');
+ assert.match(home,/data-discipline="anatomy"/);
+ assert.match(home,/data-discipline="physiology"/);
+ assert.match(home,/data-library-category="ren-tbl"/);
+ assert.doesNotMatch(home,/data-discipline="team-based-learning"/);
+ assert.doesNotMatch(anatomy,/REN P9|data-discipline="physiology"/);
+ assert.doesNotMatch(physiology,/REN A14|data-discipline="anatomy"/);
+ const html=anatomy+physiology+tbl;
  const sharedDeck='/api/site-assets/materials/ren123/urinary-system-embryology.pdf';
  for(const code of ['A8','A10','A14']){
   const row=html.split('<li>').find(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));
   assert.ok(row?.split('</li>')[0].includes(sharedDeck),code+' should link the shared embryology deck');
  }
- assert.equal(html.split(sharedDeck).length,4,'one shared file is linked from all three sessions');
+ assert.equal(html.split('href="'+sharedDeck+'"').length,4,'one shared file is linked from all three sessions');
+ for(const [code,file] of [['A16','urinary-system-radiology.pdf'],['A16','urinary-system-radiology-lab.pdf'],['A11','prostate-urethra-wet-lab.pptx'],['A12','renal-cross-sectional-anatomy-animated.pptx'],['P9','salt-water-balance.pdf'],['P10','acid-base-balance.pdf'],['P11','acid-base-balance.pdf'],['P12','acid-base-balance.pdf'],['P13','micturition.pdf']]){
+  const row=html.split('<li>').find(row=>row.startsWith('<span class="document-lecture-code">REN '+code+'</span>'));
+  assert.ok(row?.split('</li>')[0].includes('/api/site-assets/materials/ren123/'+file),code+' must link to its official slide deck');
+ }
  const expected={
   'A5':['kidney-lab-1.pptx','kidney-histology-1.pptx'],
   'A6':['kidney-lab-2.pptx','kidney-histology-2.pptx'],

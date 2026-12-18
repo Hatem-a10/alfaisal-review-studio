@@ -5,7 +5,7 @@
  const resolve=window.resolveAutoConflict;window.resolveAutoConflict=function(...args){return stableApply(resolve,args)};
  const beforeRender=render;render=function(){if(window.studySessionStable){window.studySessionRefreshPending=true;return}return beforeRender()};
  const resume=restoreStudyPlace;restoreStudyPlace=function(){if(!window.skipRemoteResume)resume()};
- const beforeGo=go;go=function(v){if(window.studySessionRefreshPending&&v!==view){window.studySessionRefreshPending=false;window.skipRemoteResume=true;try{hydrateStudyStores();if(typeof refreshAnkiProgress==='function')refreshAnkiProgress()}finally{window.skipRemoteResume=false}}return beforeGo(v)};
+ const beforeGo=go;go=function(v){if(view==='practice'&&v!==view&&etSet)savePracticeDraft();if(window.studySessionRefreshPending&&v!==view){window.studySessionRefreshPending=false;window.skipRemoteResume=true;try{hydrateStudyStores();if(typeof refreshAnkiProgress==='function')refreshAnkiProgress()}finally{window.skipRemoteResume=false}}return beforeGo(v)};
  const beforeTheme=applyTheme;applyTheme=function(){beforeTheme();const c=StudioReliability.colors(settings.accent||'#5b4bd0',settings.theme==='amoled'),r=document.documentElement;r.style.setProperty('--green',c.text);r.style.setProperty('--accent-text',c.text);r.style.setProperty('--on-accent',c.onAccent)};applyTheme();
  function receiptRead(){const rows=StudyVault.read('options',{}).answerReceipts;return Array.isArray(rows)?rows.filter(StudioReliability.validReceipt):[]}
  function saveReceipt(r){

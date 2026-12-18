@@ -17,8 +17,8 @@ test('quiz modes never reveal names on hover',()=>{
  assert.match(lab,/nameOf:id=>mode==='explore'\?/);
 });
 
-test('nothing is highlighted until a structure is chosen; it can be cleared',()=>{
- assert.match(atlas,/current=null;filter\(\);update\(\);/);
+test('standalone models start clear, and a valid lesson selection can be cleared',()=>{
+ assert.match(atlas,/current=part&&visibleIds\(\)\.includes\(part\)\?part:null;filter\(\);update\(\);/);
  assert.doesNotMatch(atlas,/current=visibleIds\(\)\[0\]/);
  assert.match(atlas,/addEventListener\('click',\(\)=>\{pinned\.clear\(\);isolated=false;current=null;update\(\);\}\)/);
  assert.match(atlas,/if\(pinned\.has\(id\)\)\{pinned\.delete\(id\);if\(current===id\)current=null;update\(\);return;\}/);

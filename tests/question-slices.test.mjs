@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {createSliceService,bookletSlice} from '../lib/question-slices.mjs';
-import {validateBookletSlice} from '../public/active-booklet-core.mjs';
-import {validateInstructorSlice} from '../public/booklet-pack.mjs';
-import {bookletMatchesLecture} from '../public/learning-practice-sources.mjs';
+import {activeBookletPaths,validateBookletSlice} from '../public/active-booklet-core.mjs';
+import {activeBookletMeta,validateInstructorSlice} from '../public/booklet-pack.mjs';
+import {bookletMatchesLecture,lessonBookletRows} from '../public/learning-practice-sources.mjs';
 
-const meta={version:3,pages:294};
-// A synthetic Renal pack with exactly the 645 MCQs the real pack declares.
-function renPack(mcqs=645){
+const meta=activeBookletMeta.REN;
+// Create the declared number of MCQs, including one outside the curriculum.
+function renPack(mcqs=meta.mcqs-1){
  const questions=[];
  for(let i=0;i<mcqs;i++)questions.push({id:'REN-Q'+i,type:'mcq',question:'Question '+i,page:1+i%290,group:i%3===0?'A1 Posterior abdominal wall':i%3===1?'P5 Tubular functions':'P7 Urine concentration',options:['a','b','c','d'],answer:i%4});
  questions[3].contextQuestionIds=['REN-Q0'];questions[0].caseText='Shared case';
@@ -14,24 +14,23 @@ function renPack(mcqs=645){
  questions.push({id:'REN-X1',type:'mcq',question:'Excluded',page:5,group:'A1',options:['a','b'],answer:0,curriculumExcluded:true});
  return {version:3,counts:{mcq:mcqs+1,saq:1,ospe:0},questions};
 }
-const PACK='materials/ren123/interactive-booklet-v3-context.json',ASSESS='materials/ren123/interactive-assessments.json';
+const PACK=activeBookletPaths.REN.replace('/api/site-assets/',''),ASSESS='materials/ren123/interactive-assessments.json';
 function service(files,shas={[PACK]:'a'.repeat(64),[ASSESS]:'b'.repeat(64)}){
  const reads=[];
  return {reads,svc:createSliceService({shaOf:p=>shas[p],readJson:async p=>{reads.push(p);return files[p]??null}})};
 }
 
 test('a pack that fails the whole-file checks sends no slice',async()=>{
- const pack=renPack(645);pack.counts.mcq=646;// 645 + one excluded = 646 MCQs, but the real metadata declares 645
+ const pack=renPack(meta.mcqs); // One additional excluded item puts the fixture over the declared count.
  const {svc}=service({[PACK]:pack});
  await assert.rejects(svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'}),/number of unique booklet MCQs/);
  // A failed check is not remembered as success: the next request reads and checks the file again.
- const fixed=renPack(644);fixed.counts.mcq=645;
+ const fixed=renPack();
  const again=service({[PACK]:fixed});assert.equal((await again.svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'})).status,200);
 });
 
 test('whole-file checks pass before slicing; slice is re-checked in the browser',async()=>{
- const pack=renPack(644);// 644 + 1 excluded = 645 declared MCQs
- pack.counts.mcq=645;
+ const pack=renPack();
  const {svc,reads}=service({[PACK]:pack});
  const r=await svc.slice({kind:'booklet',course:'REN',lecture:'REN-A1'});
  assert.equal(r.status,200);
@@ -54,6 +53,19 @@ test('whole-file checks pass before slicing; slice is re-checked in the browser'
  const dup=structuredClone(slice);dup.questions.push(dup.questions[0]);
  assert.throws(()=>validateBookletSlice(dup,meta,{course:'REN',lecture:'REN-A1'}),/duplicate/);
  assert.throws(()=>validateBookletSlice({...slice,version:2},meta),/incomplete/);
+});
+
+test('the combined Renal P1 and P2 section yields disjoint lecture sets',()=>{
+ const group='P1 & P2: Mass Balances & Kidney structure (Clearance of Substances)';
+ const p1={id:'ren-booklet-b19-p9-q24',type:'mcq',group};
+ const p2={id:'ren-booklet-p5-q8',type:'mcq',group,sourceLocations:[{section:'P1-P2'}]};
+ const shared={id:'ren-booklet-p13-q36',type:'mcq',group,sourceLocations:[{section:'P1-P2'},{section:'P3'}]};
+ const explicit={id:'renal-explicit-p1',type:'mcq',group,lectureIds:['REN-P1']};
+ const questions=[p1,p2,shared,explicit],pack={questions};
+ for(const [lecture,expected] of [['REN-P1',[p1,shared,explicit]],['REN-P2',[p2]],['REN-P3',[shared]]]){
+  assert.deepEqual(questions.filter(q=>bookletMatchesLecture(q,lecture)),expected);
+  assert.deepEqual(bookletSlice(pack,lecture),expected);
+ }
 });
 
 test('bad requests and missing files send nothing',async()=>{
@@ -88,4 +100,32 @@ test('the browser opens lecture sets from slices and warms them near a set',()=>
  assert.match(nest,/reviewWarmLectureSources\?\.\(items\)/);
  assert.match(worker,/path==='api\/question-slice'&&request\.method==='GET'/);
  assert.match(worker,/if\(!request\.headers\.has\('oai-authenticated-user-id'\)\)return new Response\('Sign in required',\{status:401/);
+});
+
+test('lecture Booklet groups variants while preserving answered question IDs',()=>{
+ const main={id:'ren-booklet-p15-q42',type:'mcq',page:15,question:'Which synthetic option fits?',options:['First','Second'],answer:0};
+ const alternate={...main,id:'ren-booklet-p37-q5',page:37,options:['Third','Fourth'],answer:1,caseText:'An alternate case'};
+ const other={...main,id:'other',question:'Separate question'};
+ const source=[main,alternate,other],fresh=lessonBookletRows(source,'REN');
+ assert.deepEqual(fresh.map(q=>q.id),[main.id,other.id]);
+ assert.deepEqual(fresh[0].lessonBookletVersions,[main,alternate]);
+ assert.equal(fresh[0].lessonBookletRepeatCount,2);
+ const draft={ [alternate.id]:{c:1,o:[0,1]} };
+ const resumed=lessonBookletRows(source,'REN',draft);
+ assert.deepEqual(resumed.map(q=>q.id),[alternate.id,other.id]);
+ assert.equal(resumed[0].lessonBookletMainId,main.id);
+ assert.equal(resumed[0].answer,1);
+ assert.equal(resumed[0].caseText,'An alternate case');
+ assert.deepEqual(lessonBookletRows(source,'REN',{...draft,[main.id]:{c:0,o:[0,1]}}).map(q=>q.id),[main.id,alternate.id,other.id]);
+ assert.deepEqual(lessonBookletRows(source,'REN',{[alternate.id]:{c:9}}).map(q=>q.id),[main.id,other.id]);
+ assert.equal(lessonBookletRows(source,'MOL'),source);
+});
+
+
+test('Week 3 instructor activities use the original Moodle lecture groupings',async()=>{
+ const {instructorLectureIds}=await import('../public/learning-practice-sources.mjs');
+ const lectures=id=>instructorLectureIds({id:'ren-19-anzhelika-'+id+'-aa',source:'ren-19-anzhelika-'+id});
+ assert.deepEqual(lectures('638155'),['REN-P9']);
+ assert.deepEqual(lectures('638156'),['REN-P10','REN-P11','REN-P12']);
+ assert.deepEqual(lectures('638162'),['REN-P13']);
 });

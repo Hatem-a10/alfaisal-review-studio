@@ -218,5 +218,25 @@ export const renalTopicFigures={
     "page": 30,
     "path": "renal-lower-histology-p30.jpg",
     "caption": "Prostate comparison: 1 secretory acini, 2 fibromuscular stroma, 3 corpora amylacea"
+  },
+  "A16-modalities": {
+    "page": 7,
+    "path": "urinary-system-radiology-p7.jpg",
+    "caption": "Plain KUB radiograph. Locate the side marker, lumbar vertebrae and circled pelvic opacity."
+  },
+  "A16-cross-sectional": {
+    "page": 14,
+    "path": "urinary-system-radiology-p14.jpg",
+    "caption": "Axial CT through both kidneys, showing their relation to the vertebral body, aorta and IVC."
+  },
+  "P9-shifts": {
+    "page": 25,
+    "path": "salt-water-balance-p25.jpg",
+    "caption": "Compare the six changes in ECF volume, ICF volume and osmolarity."
+  },
+  "P12-abg-davenport": {
+    "page": 17,
+    "path": "acid-base-balance-p17.jpg",
+    "caption": "Davenport diagram with pH, bicarbonate and PaCO₂ isobars."
   }
 };

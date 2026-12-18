@@ -10,6 +10,7 @@
      carries on where you were (owner, 2026-12-06).
    - "Undo answer" (or U) clears the current question's answer so it can be tried again, until the set is recorded (owner, 2026-12-06).
    - ← on the question you answered last does the same undo; anywhere else ← still goes back (owner, 2026-12-07).
+   - With "After each" on, → answers the option highlighted with ↑ ↓ (like Enter); the next → moves on (owner, 2026-12-08).
    Works on the existing concept-batch markup, so recording, scoring and stored answers are unchanged. */
 (()=>{
  if(window.reviewQuestionFlow)return;
@@ -20,7 +21,8 @@
  const modeOf=b=>b?.review?'now':reveal;
  const batch=()=>typeof conceptBatch!=='undefined'?conceptBatch:null;
  const box=()=>document.querySelector('#content .concept-batch');
- const articles=b=>[...b.querySelectorAll(':scope>.concept-question')];
+ const articles=root=>[...root.querySelectorAll(':scope>.concept-question')];
+ const articleAt=(b,root,i)=>b.renderOneQuestion?root.querySelector('#concept-question-'+i):articles(root)[i];
  const answered=(b,i)=>Number.isInteger(b.answers[i]);
  const revealed=(b,i)=>b.submitted||!!b.qfRevealed?.[i];
  const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
@@ -31,9 +33,10 @@
  const savedSets=()=>{try{const s=typeof storeOptions==='function'?storeOptions()[SAVED]:null;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch{return {}}};
  function writeSets(sets){try{if(typeof saveOptions==='function')saveOptions({...storeOptions(),[SAVED]:sets})}catch(err){console.warn('Saving answers',err)}}
  function remember(b){
+  if(typeof etSet!=='undefined'&&b===etSet){queuePracticeDraftSave();return}
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
-  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{})}});
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
   if(!Object.keys(a).length){if(sets[key]){delete sets[key];writeSets(sets)}return}
   sets[key]={t:Date.now(),a};
   const keys=Object.keys(sets);
@@ -41,6 +44,11 @@
   writeSets(sets);
  }
  const rememberSoon=b=>setTimeout(()=>remember(b),0);
+ function markWrongPracticeAnswer(b,i){
+  if(!b.wrongReview)return;
+  const edits=b.wrongAnswerEdits??={};
+  edits[i]=new Date(Math.max(Date.now(),(Date.parse(edits[i])||0)+1)).toISOString();
+ }
  const isOrder=(o,n)=>Array.isArray(o)&&o.length===n&&[...o].sort((x,y)=>x-y).every((v,j)=>v===j);
  function restore(b){
   const key=setKey(b);if(!key||b.submitted||b.qfRestored)return b;b.qfRestored=true;
@@ -49,7 +57,7 @@
    const s=Object.hasOwn(saved,q?.id)?saved[q.id]:null,n=q?.options?.length||0;
    if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
-   b.answers[i]=s.c;if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
   });
   return b;
@@ -64,16 +72,22 @@
   next.dataset.qfRevealed='true';el.replaceWith(next);return next;
  }
  const chevron=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
- function bar(b,n){
-  const track=b.questions.map((q,i)=>{
-   const state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
-   return '<button type="button" class="qf-seg" data-qf-go="'+i+'"'+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
+ function bar(b,n,paper=null){
+  // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
+  const size=b.renderOneQuestion?Math.min(21,n):n;
+  const start=b.renderOneQuestion?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
+  const track=Array.from({length:size},(_,offset)=>{
+   const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
+   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':'')+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
-   +'<button type="button" class="qf-nav" data-qf-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
-   +'<div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'
-   +(b.review?'':toggle(b))
-   +'<button type="button" class="qf-nav qf-nav-next" data-qf-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
+   +'<button type="button" class="qf-nav" '+(paper?'data-instructor-jump="'+(b.qfAt-1)+'"'+(b.qfAt===0?' disabled':''):'data-qf-step="-1"')+' aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
+   +'<div class="qf-progress">'
+   +(size<n||paper?'<form class="qf-count qf-jump'+(paper?' instructor-jump':'')+'" '+(paper?'':'data-qf-jump')+'><input '+(paper?'id="instructorQuestion" value="'+esc(paper.jump)+'" ':'')+'type="number" inputmode="numeric" min="1" max="'+n+'" step="1" aria-label="Jump to question number" title="Enter a question number to jump" required><span>/ '+n+'</span></form>'
+    :'<span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span>')
+   +'<div class="qf-track'+(n>60&&!b.renderOneQuestion?' qf-dense':'')+'">'+track+'</div></div>'
+   +(paper?paper.controls:b.bookletPool&&!b.submitted?'<button type="button" class="qf-nav qf-booklet-filters" aria-haspopup="dialog" data-booklet-filters>Filters</button>':b.review||b.bookletPool?'':toggle(b))
+   +'<button type="button" class="qf-nav qf-nav-next" '+(paper?'data-instructor-jump="'+(b.qfAt+1)+'"'+(b.qfAt===n-1?' disabled':''):'data-qf-step="1"')+' aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
  }
  const KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>↑</kbd><kbd>↓</kbd> highlight</span><span><kbd class="qf-enter">Enter</kbd> choose</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
  function toggle(b){
@@ -84,9 +98,15 @@
  }
  // The set fills the window below what sits above it, so nothing on the page scrolls.
  function fit(root){
-  const z=document.body.currentCSSZoom||1,dock=document.querySelector('.ui-mobile-nav'),dockH=dock&&dock.getClientRects().length?Math.max(0,innerHeight-dock.getBoundingClientRect().top):0;
-  const top=root.getBoundingClientRect().top+scrollY,h=Math.floor((innerHeight-dockH-12)/z-top/z);
-  const value=Math.max(340,h)+'px';if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
+  const z=document.body.currentCSSZoom||1;
+  const dock=document.querySelector('.mobile-dock-shell')||document.querySelector('.ui-mobile-nav');
+  const bounds=root.getBoundingClientRect(),nav=dock?.getClientRects().length?dock.getBoundingClientRect():null;
+  // A landscape side rail already has its own column and does not take vertical space.
+  const dockHeight=nav&&nav.left<bounds.right&&nav.right>bounds.left?Math.max(0,innerHeight-nav.top):0;
+  const top=bounds.top+scrollY,h=Math.floor((innerHeight-dockHeight-12-top)/z);
+  const value=Math.max(nav||innerHeight<=550?180:340,h)+'px';
+  if(root.style.getPropertyValue('--qf-h')!==value)root.style.setProperty('--qf-h',value);
+  root.classList.toggle('qf-with-dock',dockHeight>0);
   shrink(root);
  }
  // A long question is drawn smaller until it fits, so the set never needs a scroll bar (owner, 2026-12-03).
@@ -96,13 +116,14 @@
   let s=1;el.style.setProperty('--qf-fit','1');el.classList.remove('qf-overflow');
   while(s>0.55&&el.scrollHeight>el.clientHeight+1){s=Math.round((s-0.05)*100)/100;el.style.setProperty('--qf-fit',String(s))}
   if(el.scrollHeight>el.clientHeight+1)el.classList.add('qf-overflow');
-  for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{const r=box();if(r)shrink(r)},{once:true})}
+  for(const img of el.querySelectorAll('img'))if(!img.complete&&!img.dataset.qfFit){img.dataset.qfFit='1';img.addEventListener('load',()=>{if(root.isConnected)shrink(root)},{once:true})}
  }
  // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
  // at once, so it has no undo.
  const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo answer</span>';
- function undoButtons(b,list){
-  list.forEach((el,i)=>{
+ function undoButtons(b,list,offset=0){
+  list.forEach((el,index)=>{
+   const i=index+offset;
    const head=el.querySelector(':scope>.section-head');if(!head)return;
    const want=!b.submitted&&!b.review&&answered(b,i),btn=head.querySelector(':scope>.qf-undo');
    if(want&&!btn){const u=document.createElement('button');u.type='button';u.className='qf-undo';u.dataset.qfUndo=String(i);u.title='Clear your answer and try this question again (U)';u.setAttribute('aria-label','Undo answer to question '+(i+1));u.innerHTML=UNDO;head.prepend(u)}
@@ -113,10 +134,13 @@
   const b=batch(),root=box();if(!b||!root||b.submitted||b.review||!answered(b,i))return;
   clear();clearTimeout(finishing);finishing=0;
   try{window.reviewSpaced?.unseed?.(b,i)}catch(err){console.warn('Spaced review undo',err)}
+  window.reviewUndoWrongBatchAnswer?.(b,i);
   delete b.answers[i];if(b.qfLast===i)b.qfLast=null;
+  markWrongPracticeAnswer(b,i);
   if(b.qfRevealed?.[i]){const r={...b.qfRevealed};delete r[i];b.qfRevealed=r}
   b.qfHl=null;b.qfAt=i;
-  const el=articles(root)[i],t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
+  if(b.wrongReview)b.wrongPositionAt=b.wrongAnswerEdits[i];
+  const el=articleAt(b,root,i),t=document.createElement('template');t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
   const fresh=t.content.firstElementChild;if(el&&fresh)el.replaceWith(fresh);
   const count=document.getElementById('batchAnswered');if(count)count.textContent=Object.keys(b.answers).length+' / '+b.questions.length+' answered';
   remember(b);
@@ -124,40 +148,84 @@
   apply();root.querySelector('.qf-current')?.focus?.({preventScroll:true});
  }
  function apply(){
-  const b=batch(),root=box();
-  document.body.classList.toggle('qf-on',!!(b&&root&&b.questions?.length));
+  const exam=examApply(),b=batch(),root=box();
+  const paper=document.querySelector('#content .paper-player');
+  document.body.classList.toggle('qf-on',exam||!!paper||!!(b&&root&&b.questions?.length));
+  if(paper){fit(paper);return}
+
   if(!b||!root||!b.questions?.length)return;
-  let list=articles(root);if(list.length!==b.questions.length)return;
-  if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
-  undoButtons(b,list);
+  const count=b.questions.length;
+  if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=count){
+   const first=b.questions.findIndex((_,i)=>!answered(b,i));b.qfAt=first<0?0:first;
+  }
+  let list=articles(root);
+  if(b.renderOneQuestion){
+   const i=b.qfAt;
+   let el=list[0];
+   if(el?.id!=='concept-question-'+i){
+    const t=document.createElement('template');
+    t.innerHTML=conceptQuestionMarkup(b.questions[i],i,b).trim();
+    const next=t.content.firstElementChild;
+    if(el)el.replaceWith(next);else root.prepend(next);
+    el=next;
+   }
+   if(!b.submitted&&modeOf(b)==='now'&&b.qfRevealed?.[i]&&!el.dataset.qfRevealed)el=patch(b,el,i);
+   el.tabIndex=-1;
+   list=[el];
+  }else{
+   if(list.length!==count)return;
+   if(!b.submitted&&modeOf(b)==='now')list=list.map((el,i)=>el.dataset.qfRevealed||!b.qfRevealed?.[i]?el:patch(b,el,i));
+  }
+  undoButtons(b,list,b.renderOneQuestion?b.qfAt:0);
   root.classList.add('qf-paged');
-  if(!Number.isInteger(b.qfAt)||b.qfAt<0||b.qfAt>=list.length){const first=b.questions.findIndex((q,i)=>!answered(b,i));b.qfAt=first<0?0:first}
   document.querySelector('#content .concept-batch-header')?.classList.add('qf-header');
   let top=root.querySelector(':scope>.qf-top');
   if(!top){top=document.createElement('div');top.className='qf-top';root.prepend(top)}
-  const html=bar(b,list.length);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  const html=bar(b,count);if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
   // Keys and the set's submit button sit in a footer at the bottom of the screen.
   let foot=root.querySelector(':scope>.qf-foot');
   if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=KEYS}
   const submit=root.querySelector(':scope>.batch-submit-bar');if(submit)foot.append(submit);
   // "Submit set & explain" only matters in "At the end" mode; "After each" records the set by itself (owner, 2026-12-06).
-  const submitBar=foot.querySelector('.batch-submit-bar');if(submitBar)submitBar.hidden=!b.submitted&&modeOf(b)==='now';
+  const submitBar=foot.querySelector('.batch-submit-bar');if(submitBar)submitBar.hidden=!b.submitted&&modeOf(b)==='now'&&(!b.bookletPool||!b.questions.every((_,i)=>answered(b,i)));
   if(root.lastElementChild!==foot)root.append(foot);
   show(b,root,list,b.qfAt,false);
   if(!root.dataset.qfFit){root.dataset.qfFit='1';scrollTo({top:0})}
   fit(root);
  }
- addEventListener('resize',()=>{const root=box();if(root?.classList.contains('qf-paged'))fit(root)});
+ function fitVisibleRuns(){
+  const root=box();
+  if(root?.classList.contains('qf-paged'))fit(root);
+  const paper=document.querySelector('#content .paper-player');if(paper)fit(paper);
+  const ex=document.querySelector('#content .ex-batch');
+  if(ex)fit(ex);
+ }
+ addEventListener('resize',fitVisibleRuns);
+ const dockShell=document.querySelector('.mobile-dock-shell'),main=document.querySelector('body>main');
+ if(typeof ResizeObserver!=='undefined'){
+  let mainWidth;
+  const observer=new ResizeObserver(entries=>{
+   // Pinning the sidebar changes the available width without a window resize.
+   const changed=entries.some((entry)=>entry.target!==main||entry.contentRect.width!==mainWidth);
+   const mainEntry=entries.find(entry=>entry.target===main);
+   if(mainEntry)mainWidth=mainEntry.contentRect.width;
+   if(changed)requestAnimationFrame(fitVisibleRuns);
+  });
+  if(dockShell)observer.observe(dockShell);
+  if(main)observer.observe(main);
+ }
  function show(b,root,list,n,scroll){
-  n=Math.max(0,Math.min(list.length-1,n));b.qfAt=n;
-  list.forEach((el,i)=>el.classList.toggle('qf-current',i===n));
+  n=Math.max(0,Math.min(b.questions.length-1,n));b.qfAt=n;
+  list.forEach((el,i)=>el.classList.toggle('qf-current',b.renderOneQuestion||i===n));
   const top=root.querySelector(':scope>.qf-top');
   const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
-  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  const jump=top?.querySelector('[data-qf-jump] input');
+  if(jump&&document.activeElement!==jump)jump.value=label;
+  top?.querySelectorAll('.qf-seg').forEach(d=>Number(d.dataset.qfGo)===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
-  if(back)back.disabled=n===0;if(next)next.disabled=n===list.length-1;
-  shrink(root);paint(b,root);
-  if(scroll){list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
+  if(back)back.disabled=n===0;if(next)next.disabled=n===b.questions.length-1;
+  paint(b,root);
+  if(scroll){shrink(root);list[n].scrollTop=0;if(root.getBoundingClientRect().top<0)scrollTo({top:0})}
  }
  // ↑ ↓ highlight: b.qfHl={at,i} remembers the highlighted option of the current question across re-renders.
  const radios=el=>[...el.querySelectorAll('.answer-option input[type=radio]')];
@@ -176,7 +244,22 @@
   pos=pos<0?(step>0?0:open.length-1):(pos+step+open.length)%open.length;
   b.qfHl={at:b.qfAt,i:open[pos]};paint(b,root);return true;
  }
- function go(n){const b=batch(),root=box();if(!b||!root)return;clear();b.qfHl=null;show(b,root,articles(root),n,true);root.querySelector('.qf-current')?.focus?.({preventScroll:true})}
+ function go(n){
+  const b=batch(),root=box();if(!b||!root)return;
+  clear();b.qfHl=null;
+  if(b.renderOneQuestion){
+   if(b.wrongReview&&b.qfAt!==n)b.wrongPositionAt=new Date().toISOString();
+   b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
+  }else show(b,root,articles(root),n,true);
+  if(typeof etSet!=='undefined'&&b===etSet)queuePracticeDraftSave();
+  root.querySelector('.qf-current')?.focus?.({preventScroll:true});
+ }
+ document.addEventListener('submit',e=>{
+  if(!e.target.matches?.('[data-qf-jump]'))return;
+  e.preventDefault();
+  const n=e.target.querySelector('input').valueAsNumber;
+  if(Number.isInteger(n))go(n-1);
+ });
  // In "at the end" mode, go to the next question still waiting for an answer.
  function nextOpen(b,i){for(let k=i+1;k<b.questions.length;k++)if(!answered(b,k))return k;for(let k=0;k<i;k++)if(!answered(b,k))return k;return i}
  function finish(b,root){
@@ -189,10 +272,11 @@
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
-  clear();rememberSoon(b);b.qfLast=i;
+  clear();markWrongPracticeAnswer(b,i);rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
+   window.reviewRecordWrongBatch?.(b,[i]);
    b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
-   const el=articles(root)[i],fresh=patch(b,el,i);fresh?.classList.add('qf-current');
+   const el=articleAt(b,root,i),fresh=patch(b,el,i);fresh?.classList.add('qf-current');
    const top=root.querySelector(':scope>.qf-top');if(top){top.dataset.html='';}apply();
    if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
    if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
@@ -204,6 +288,7 @@
  document.addEventListener('click',e=>{
   // A recorded set starts fresh next time, so its saved answers are let go.
   if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
+  if(e.target.closest?.('.lesson-booklet-versions'))clear();
   const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
   const b=batch();if(!b)return;
   if(t.dataset.qfUndo)undo(Number(t.dataset.qfUndo));
@@ -214,7 +299,7 @@
    reveal=t.dataset.qfReveal==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}
    const top0=box().querySelector(':scope>.qf-top');if(top0)top0.dataset.html='';apply();
    // Switching to "right after each question" shows the questions already answered.
-   if(reveal==='now'){const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(()=>finish(b,root),600)}
+   if(reveal==='now'){window.reviewRecordWrongBatch?.(b);const r={};b.questions.forEach((q,i)=>{if(answered(b,i))r[i]=true});b.qfRevealed=r;const top=box().querySelector(':scope>.qf-top');if(top)top.dataset.html='';apply();if(b.questions.every((q,i)=>answered(b,i)))finishing=setTimeout(()=>finish(b,root),600)}
   }
  });
  const typing=el=>el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!(el.tagName==='INPUT'&&el.type==='radio'));
@@ -222,7 +307,7 @@
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||document.querySelector('dialog[open]'))return;
   if(document.getElementById('docPanel')?.contains(document.activeElement))return;
   const b=batch(),root=box();if(!b||!root||!root.offsetParent)return;
-  const list=articles(root),el=list[b.qfAt||0];if(!el)return;
+  const el=articleAt(b,root,b.qfAt||0);if(!el)return;
   if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
   const k=e.key.toLowerCase();
   if(k==='u'){if(answered(b,b.qfAt||0)&&!b.submitted&&!b.review){e.preventDefault();undo(b.qfAt||0)}return}
@@ -238,6 +323,11 @@
    if(input&&!input.disabled&&!input.checked){e.preventDefault();b.qfHl=null;input.click();return}
    if(e.key==='Enter')return;
   }
+  if(e.key==='ArrowRight'&&modeOf(b)==='now'&&!b.submitted){
+   // With "After each" on, → answers the highlighted option first (same as Enter); the next → moves on.
+   const at=b.qfAt||0,input=b.qfHl?.at===at&&!answered(b,at)?radios(el)[b.qfHl.i]:null;
+   if(input&&!input.disabled&&!input.checked){e.preventDefault();b.qfHl=null;input.click();return}
+  }
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go((b.qfAt||0)+1)}
   else if(e.key==='ArrowLeft'){
    // ← undoes the answer just given while still on that question; otherwise it goes back.
@@ -245,8 +335,106 @@
    if(b.qfLast===at&&answered(b,at)&&!b.submitted&&!b.review)undo(at);else go(at-1);
   }
  });
+ // ---- Timed mock and previous papers: the same one-at-a-time page while they are being sat (owner, 2026-12-09) ----
+ // Answers stay hidden until Submit. Timer, flags, Submit, saving and active-time tracking stay with exam-tools.js and
+ // original-exams.js: this only moves the question articles into a paged box and shows one of them.
+ const EXAMS=[{kind:'mock',root:'.et-workspace',actions:'#etDiscardMock'},{kind:'original',root:'.original-run:not(.instructor-viewer)',actions:'.original-submit>button'}];
+ const examAt=new Map();
+ function examRun(){
+  if(document.body.classList.contains('xp-exam-active'))return null;
+  for(const x of EXAMS){
+   const root=document.querySelector('#content '+x.root);if(!root)continue;
+   const list=[...root.querySelectorAll(':scope>[id^="'+x.kind+'-question-"],:scope>.ex-batch>[id^="'+x.kind+'-question-"]')].filter(a=>a.dataset.questionContext==='active-exam');
+   if(list.length)return {...x,root,list,key:x.kind==='mock'?(typeof etExam!=='undefined'&&etExam?.id||''):(typeof originalRun!=='undefined'&&originalRun?.setId||'')};
+  }
+  return null;
+ }
+ const examDone=a=>!!(a.querySelector('input[type=radio]:checked')||a.querySelector('textarea')?.value.trim());
+ const examFlag=(r,i)=>r.kind==='mock'?!!r.list[i].querySelector('[data-et-flag][aria-pressed=true]'):!!(typeof originalRun!=='undefined'&&originalRun?.xp?.flags?.[i]);
+ const EXAM_KEYS='<p class="qf-keys"><span><kbd>A</kbd>–<kbd>E</kbd> answer</span><span><kbd>F</kbd> flag</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd class="qf-space">Space</kbd> next</span></p>';
+ function examApply(){
+  const r=examRun();if(!r)return false;
+  let box=r.root.querySelector(':scope>.ex-batch');
+  if(!box){box=document.createElement('div');box.className='ex-batch qf-paged';r.list[0].before(box)}
+  for(const a of r.list){a.classList.add('concept-question');if(a.parentElement!==box)box.append(a)}
+  let top=box.querySelector(':scope>.qf-top');if(!top){top=document.createElement('div');top.className='qf-top';box.prepend(top)}
+  const n=r.list.length,track=r.list.map((a,i)=>{const done=examDone(a),flag=examFlag(r,i);return '<button type="button" class="qf-seg" data-ex-go="'+i+'"'+(done?' data-state="done"':'')+(flag?' data-flag=""':'')+' aria-label="Question '+(i+1)+(done?', answered':', unanswered')+(flag?', flagged':'')+'"></button>'}).join('');
+  const check=r.kind==='original'&&paperAfterEach()?'<button type="button" data-ex-check>Check answer</button>':'';
+  const html='<div class="qf-bar" role="group" aria-label="Move between questions"><button type="button" class="qf-nav" data-ex-step="-1" aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button><div class="qf-progress"><span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span><div class="qf-track'+(n>60?' qf-dense':'')+'">'+track+'</div></div>'+check+'<button type="button" class="qf-nav qf-nav-next" data-ex-step="1" aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
+  if(top.dataset.html!==html){top.innerHTML=html;top.dataset.html=html}
+  let foot=box.querySelector(':scope>.qf-foot');
+  if(!foot){foot=document.createElement('div');foot.className='qf-foot';foot.innerHTML=EXAM_KEYS+'<div class="batch-submit-bar"></div>'}
+  const actions=foot.querySelector('.batch-submit-bar');for(const b of r.root.querySelectorAll(r.actions))if(!actions.contains(b))actions.append(b);
+  if(box.lastElementChild!==foot)box.append(foot);
+  let at=examAt.get(r.key);if(!Number.isInteger(at)){const first=r.list.findIndex(a=>!examDone(a));at=first<0?0:first}
+  examShow(r,box,at);
+  if(!box.dataset.qfFit){box.dataset.qfFit='1';scrollTo({top:0})}
+  fit(box);return true;
+ }
+ function examShow(r,box,n){
+  n=Math.max(0,Math.min(r.list.length-1,n));examAt.set(r.key,n);
+  r.list.forEach((a,i)=>a.classList.toggle('qf-current',i===n));
+  const top=box.querySelector(':scope>.qf-top'),count=top?.querySelector('[data-qf-count]');if(count&&count.textContent!==String(n+1))count.textContent=String(n+1);
+  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  const back=top?.querySelector('[data-ex-step="-1"]'),next=top?.querySelector('[data-ex-step="1"]');if(back)back.disabled=n===0;if(next)next.disabled=n===r.list.length-1;
+  shrink(box);
+ }
+ let examTimer=0;
+ function confirmPaper(run,article){
+  if(!checkPaperAnswer(originalQuestionById(article?.dataset.questionId)))return false;
+  render();
+  apply();
+  const current=examRun()?.root.querySelector('.qf-current h3');
+  if(current){current.tabIndex=-1;current.focus({preventScroll:true})}
+  return true;
+ }
+ function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);r.list[examAt.get(r.key)].scrollTop=0}
+ document.addEventListener('click',e=>{
+  const check=e.target.closest?.('[data-ex-check]');
+  if(check){const r=examRun();if(r?.kind==='original')confirmPaper(r,r.list[examAt.get(r.key)||0]);return}
+  const t=e.target.closest?.('[data-ex-step],[data-ex-go]');
+  if(t){const r=examRun();if(r)examGo(t.dataset.exGo!==undefined?Number(t.dataset.exGo):(examAt.get(r.key)||0)+Number(t.dataset.exStep));return}
+  if(e.target.closest?.('[data-et-flag],[data-et-jump],[data-original-jump],#etFirstUnanswered'))setTimeout(()=>{const r=examRun();if(!r)return;const j=e.target.closest('[data-et-jump],[data-original-jump]');if(j)examAt.set(r.key,Number(j.dataset.etJump??j.dataset.originalJump));else if(e.target.closest('#etFirstUnanswered')){const i=r.list.findIndex(a=>!examDone(a));if(i>=0)examAt.set(r.key,i)}apply()},0);
+ });
+ // Answering moves on to the next question still waiting for an answer, as "At the end" does in a lecture.
+ document.addEventListener('change',e=>{
+  const t=e.target;if(t?.type!=='radio'||!t.closest?.('#content .ex-batch'))return;
+  const r=examRun();if(!r||r.kind==='original'&&paperAfterEach())return;apply();
+  const i=examAt.get(r.key),open=[...r.list.keys()].slice(i+1).concat([...r.list.keys()].slice(0,i)).find(k=>!examDone(r.list[k]));
+  clearTimeout(examTimer);if(open!==undefined)examTimer=setTimeout(()=>{if(examAt.get(r.key)===i)examGo(open)},280);
+ });
+ // Runs before exam-tools' own keys (which page by scrolling), so ← → and Space move between pages here.
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||document.querySelector('dialog[open]'))return;
+  const r=examRun();if(!r||!r.root.querySelector(':scope>.ex-batch')?.offsetParent)return;
+  const at=examAt.get(r.key)||0,el=r.list[at],k=e.key.toLowerCase();
+  if(e.target?.closest?.('button,a[href],summary,[role="button"]')&&(e.key==='Enter'||e.key===' '))return;
+  if(['arrowright','arrowleft',' ','enter'].includes(k)){
+   e.preventDefault();
+   if(r.kind==='original'&&paperAfterEach()&&confirmPaper(r,el))return;
+   examGo(at+(k==='arrowleft'?-1:1));return;
+  }
+  if(r.kind==='original'&&(k==='arrowup'||k==='arrowdown')){
+   e.preventDefault();
+   const choices=[...el.querySelectorAll('input[type=radio]:enabled')],selected=choices.findIndex(choice=>choice.checked),step=k==='arrowup'?-1:1;
+   const index=selected<0?(step===1?0:choices.length-1):(selected+step+choices.length)%choices.length;
+   choices[index]?.click();choices[index]?.focus({preventScroll:true});return;
+  }
+  if(k==='f'){if(r.kind==='mock'){e.preventDefault();el.querySelector('[data-et-flag]')?.click()}else setTimeout(apply,0);return}
+  const idx=/^[a-h]$/.test(k)?k.charCodeAt(0)-97:/^[1-8]$/.test(k)?Number(k)-1:-1;
+  if(idx>=0){const input=el.querySelectorAll('.answer-option input[type=radio]')[idx];if(input&&!input.disabled){e.preventDefault();input.click()}}
+ },true);
  let queued=0;
  const content=document.getElementById('content');
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
- window.reviewQuestionFlow={get reveal(){return reveal},apply};
+ window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply,pauseAdvance:clear,
+  undoMarkup:UNDO,
+  paperToolbar({questions,answers,position,finished,checked,jump,controls}){
+   const batch={questions,answers:Object.fromEntries(questions.flatMap((q,i)=>{
+    const answer=answers[q.id];
+    return Number.isInteger(answer)?[[i,answer]]:typeof answer==='string'&&answer.trim()?[[i,-1]]:[];
+   })),qfAt:position,renderOneQuestion:true,submitted:finished,
+   qfRevealed:Object.fromEntries(questions.flatMap((q,i)=>checked(q.id)?[[i,true]]:[]))};
+   return bar(batch,questions.length,{jump,controls});
+  },keys:KEYS};
 })();

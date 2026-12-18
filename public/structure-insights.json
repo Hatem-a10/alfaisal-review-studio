@@ -1,0 +1,564 @@
+{
+ "version": 1,
+ "note": "Short 'what it does' and 'why it matters' notes for labelled structures. First-year level; cross-checked with the REN 123 lesson text where it covers the structure.",
+ "atlas": {
+  "right-kidney": [
+   "Filters about 180 L of plasma a day, controls fluid, electrolyte and acid-base balance, and makes renin and erythropoietin.",
+   "The liver pushes it a little lower than the left. Its hilum faces the 2nd part of the duodenum, which is at risk in a right nephrectomy."
+  ],
+  "left-kidney": [
+   "Filters blood and makes urine, renin and erythropoietin, like the right kidney.",
+   "It sits higher and has the longer renal vein, so surgeons usually choose it for living-donor transplantation."
+  ],
+  "adrenal-gland": [
+   "The cortex makes aldosterone, cortisol and androgens. The medulla releases adrenaline and noradrenaline.",
+   "Sits on the upper pole inside the renal fascia but in its own compartment, so it stays in place when the kidney is ectopic or removed."
+  ],
+  "ureter": [
+   "A muscular tube that moves urine from the renal pelvis to the bladder by peristalsis.",
+   "Stones lodge at its three narrowings: the pelviureteric junction, the pelvic brim and the bladder wall. Ureteric colic spreads from loin to groin."
+  ],
+  "distal-ureter": [
+   "The pelvic ureter runs to the bladder and crosses the bladder wall obliquely.",
+   "That oblique course acts as a valve that stops reflux when the bladder contracts. The ureterovesical junction is the narrowest point, where stones often stick."
+  ],
+  "urinary-bladder": [
+   "Stores urine at low pressure and empties it when the detrusor contracts.",
+   "Pelvic splanchnic (S2–S4) fibres drive voiding. A full bladder rises above the pubis, so a suprapubic catheter can enter it without crossing the peritoneum."
+  ],
+  "urethra": [
+   "Carries urine from the bladder to the exterior. In males it also carries semen.",
+   "The prostatic part is narrowed by benign prostatic hyperplasia. Pelvic fractures can tear the membranous part."
+  ],
+  "descending-aorta": [
+   "The abdominal aorta gives the renal arteries at about L1–L2, then divides into the common iliacs at L4.",
+   "The kidneys receive about 20–25% of cardiac output from it. An abdominal aortic aneurysm usually lies below the renal arteries."
+  ],
+  "abdominal-aorta": [
+   "Supplies the gut, kidneys and posterior wall. It gives the renal arteries at about L1–L2.",
+   "It lies just left of the midline, behind the left renal vein, which crosses in front of it below the superior mesenteric artery."
+  ],
+  "inferior-vena-cava": [
+   "Returns blood from the lower body and kidneys to the right atrium. It forms at L5, to the right of the aorta.",
+   "The right renal and right gonadal veins drain straight into it. The right kidney's short renal vein is why the left kidney is usually preferred for transplant."
+  ],
+  "celiac-trunk": [
+   "The artery of the foregut, from the aorta at T12. It supplies the stomach, liver, spleen and part of the pancreas.",
+   "The superior mesenteric artery arises just below it, and the renal arteries just below that, so it helps you count down the aortic branches."
+  ],
+  "superior-mesenteric-artery": [
+   "The artery of the midgut, from the aorta at L1.",
+   "The left renal vein passes in the angle between it and the aorta. Compression there (nutcracker syndrome) causes haematuria and a left varicocele."
+  ],
+  "inferior-mesenteric-artery": [
+   "The artery of the hindgut, from the aorta at about L3.",
+   "A horseshoe kidney gets caught under it during its ascent, which is why horseshoe kidneys lie low."
+  ],
+  "right-renal-artery": [
+   "Brings blood to the right kidney. It is longer than the left and passes behind the inferior vena cava.",
+   "Renal artery stenosis cuts perfusion, which raises renin release and causes renovascular hypertension."
+  ],
+  "left-renal-artery": [
+   "Brings blood to the left kidney from the aorta at about L1–L2.",
+   "Its segmental branches are end arteries, so blocking one causes infarction of that segment."
+  ],
+  "right-renal-vein": [
+   "A short vein that drains the right kidney straight into the inferior vena cava.",
+   "Its short length makes the right kidney harder to transplant, so donors usually give the left."
+  ],
+  "left-renal-vein": [
+   "Drains the left kidney and also receives the left suprarenal and left gonadal veins. It crosses in front of the aorta.",
+   "It runs under the superior mesenteric artery. Compression there (nutcracker) or a tumour in it can cause a left varicocele."
+  ],
+  "right-suprarenal-vein": [
+   "Drains the right suprarenal gland straight into the inferior vena cava.",
+   "It is very short, so it is easily torn when the right adrenal is removed."
+  ],
+  "left-suprarenal-vein": [
+   "Drains the left suprarenal gland into the left renal vein.",
+   "This asymmetry with the right side is a frequent exam question: left gonadal and suprarenal veins join the left renal vein."
+  ],
+  "gonadal-artery": [
+   "Supplies the testis or ovary. It arises from the aorta just below the renal arteries.",
+   "It starts high because the gonads develop on the posterior wall and descend later. It crosses in front of the ureter."
+  ],
+  "right-gonadal-vein": [
+   "Drains the right testis or ovary into the inferior vena cava.",
+   "It enters the vena cava obliquely, so right-sided varicoceles are uncommon and a new one should be investigated."
+  ],
+  "left-gonadal-vein": [
+   "Drains the left testis or ovary into the left renal vein at a right angle.",
+   "That drainage is why varicoceles are much more common on the left, and why a left renal tumour or vein compression can cause one."
+  ],
+  "common-iliac-artery": [
+   "One of the two terminal branches of the aorta, from L4. It divides into external and internal iliac arteries.",
+   "The ureter crosses its bifurcation at the pelvic brim, the middle narrowing where stones often lodge."
+  ],
+  "common-iliac-vein": [
+   "Joins its partner at L5 to form the inferior vena cava.",
+   "The right common iliac artery crosses the left vein, which can compress it and lead to left leg deep vein thrombosis."
+  ],
+  "external-iliac-artery": [
+   "Continues to the leg as the femoral artery.",
+   "In a kidney transplant the graft's renal artery is usually joined to it in the iliac fossa."
+  ],
+  "internal-iliac-artery": [
+   "Supplies the pelvic organs, including the bladder through the vesical arteries.",
+   "It can also take a graft renal artery. The distal ureter passes close to its branches in the pelvis."
+  ],
+  "external-iliac-vein": [
+   "Drains the leg into the common iliac vein.",
+   "The graft's renal vein is usually joined to it, which is why a transplanted kidney sits in the iliac fossa."
+  ],
+  "glomerular-capillaries": [
+   "Filter plasma through fenestrated endothelium, the basement membrane and podocyte slits to form about 180 L of filtrate a day.",
+   "Damage to this barrier lets protein (nephrotic) or blood (nephritic) into the urine. Its pressure is what sets the GFR."
+  ],
+  "glomerular-capsule": [
+   "Collects filtrate in the capsular space and passes it to the proximal tubule at the urinary pole.",
+   "Its visceral layer is the podocytes. In rapidly progressive glomerulonephritis, cells fill the space as crescents."
+  ],
+  "afferent-arteriole": [
+   "Brings blood into the glomerulus. Its tone keeps GFR steady through myogenic and tubuloglomerular feedback.",
+   "Constricting it lowers GFR. Prostaglandins keep it open, so NSAIDs can tip a vulnerable kidney into acute injury."
+  ],
+  "efferent-arteriole": [
+   "Drains the glomerulus and feeds the peritubular capillaries or vasa recta.",
+   "Angiotensin II constricts it to hold GFR up, so ACE inhibitors can drop GFR sharply in bilateral renal artery stenosis."
+  ],
+  "juxtaglomerular-cells": [
+   "Modified smooth muscle cells in the afferent arteriole wall that secrete renin.",
+   "Renin starts the renin–angiotensin–aldosterone system. Low perfusion pressure, sympathetic β1 input and low NaCl at the macula densa all release it."
+  ],
+  "extraglomerular-mesangial-cells": [
+   "Lacis cells between the arterioles, thought to relay signals from the macula densa to the arterioles and juxtaglomerular cells.",
+   "They complete the juxtaglomerular apparatus, the unit behind tubuloglomerular feedback and renin control."
+  ],
+  "proximal-tubule": [
+   "Reabsorbs about two thirds of filtered sodium and water, and nearly all glucose, amino acids and bicarbonate. Its brush border gives it a huge surface.",
+   "It is the segment most easily hurt by ischaemia and toxins (acute tubular necrosis). SGLT2 inhibitors and Fanconi syndrome act here."
+  ],
+  "thick-descending-limb": [
+   "The straight part of the proximal tubule. It keeps reabsorbing and secretes organic acids and many drugs.",
+   "It lies in the outer medulla where oxygen is low, so it is very prone to ischaemic injury."
+  ],
+  "descending-limb": [
+   "Permeable to water but not to salt, so water leaves into the salty medulla and the fluid concentrates.",
+   "This is the first half of the countercurrent multiplier, which lets the kidney make concentrated urine."
+  ],
+  "thin-ascending-limb": [
+   "Permeable to NaCl but not to water, so salt leaves passively and the fluid starts to dilute.",
+   "It adds salt to the inner medulla, helping build the gradient for urine concentration."
+  ],
+  "ascending-limb": [
+   "Pumps out Na⁺, K⁺ and 2 Cl⁻ through NKCC2 but lets no water follow, so it dilutes the fluid and builds the medullary gradient.",
+   "Loop diuretics such as furosemide block NKCC2 here. It also makes uromodulin (Tamm–Horsfall protein), the matrix of urinary casts."
+  ],
+  "macula-densa": [
+   "Senses NaCl in the fluid reaching the end of the thick ascending limb.",
+   "High NaCl constricts the afferent arteriole to lower GFR (tubuloglomerular feedback). Low NaCl triggers renin release."
+  ],
+  "distal-tubule": [
+   "Reabsorbs NaCl through the NCC cotransporter, and calcium under PTH control. It is impermeable to water.",
+   "Thiazide diuretics block NCC here, which is also why they lower urinary calcium."
+  ],
+  "connecting-tubule": [
+   "Links the distal tubule to the collecting duct. Aldosterone-sensitive cells first appear here.",
+   "Its cells respond to aldosterone and ADH like the collecting duct, so it helps fine-tune sodium, potassium and water."
+  ],
+  "collecting-duct": [
+   "Principal cells reabsorb Na⁺ and secrete K⁺ under aldosterone. Intercalated cells handle acid and bicarbonate.",
+   "Spironolactone and amiloride spare potassium here. Faulty intercalated cells cause distal renal tubular acidosis."
+  ],
+  "medullary-collecting-duct": [
+   "Its water permeability is set by ADH through aquaporin-2. It also recycles urea into the medulla.",
+   "Without ADH, or if the duct cannot respond, large volumes of dilute urine result (diabetes insipidus)."
+  ],
+  "fibrous-capsule": [
+   "A tough layer of connective tissue around the kidney.",
+   "It resists swelling, so acute inflammation stretches it and causes loin pain. It can contain a subcapsular bleed after trauma."
+  ],
+  "renal-cortex": [
+   "Holds the renal corpuscles and convoluted tubules, and receives most of the renal blood flow.",
+   "A corpuscle always means cortex. It is the layer sampled in a renal biopsy."
+  ],
+  "medullary-background": [
+   "Renal columns are cortex reaching down between the pyramids. Interlobar vessels run through them.",
+   "An enlarged column (column of Bertin) can look like a tumour on imaging."
+  ],
+  "renal-column": [
+   "Cortex reaching down between two pyramids. It carries the interlobar arteries and veins.",
+   "An enlarged column (column of Bertin) can look like a tumour on imaging."
+  ],
+  "medullary-pyramid": [
+   "Holds the loops of Henle, vasa recta and collecting ducts that build and use the concentration gradient.",
+   "Each pyramid with its cortex is a lobe. Its tip (papilla) can die in papillary necrosis, for example in analgesic overuse, diabetes or sickle cell disease."
+  ],
+  "minor-calyx": [
+   "A cup around one papilla that collects urine from its papillary ducts.",
+   "The first part of the collecting system. A stone can fill the calyces as a branching staghorn calculus."
+  ],
+  "major-calyx": [
+   "Formed by two or three minor calyces. Two or three major calyces join to form the renal pelvis.",
+   "Calyces are lined by urothelium. Their shape on imaging helps detect obstruction (clubbed calyces in hydronephrosis)."
+  ],
+  "renal-pelvis": [
+   "The funnel that collects urine from the major calyces and narrows into the ureter.",
+   "The pelviureteric junction is the first ureteric narrowing. A blockage there causes hydronephrosis."
+  ],
+  "psoas-major": [
+   "Flexes the hip. It runs from the lumbar vertebrae to the lesser trochanter, and the lumbar plexus forms inside it.",
+   "The kidneys lie on it. An abscess or inflammation next to it makes hip extension painful (psoas sign)."
+  ],
+  "iliacus": [
+   "Fills the iliac fossa and joins psoas to flex the hip. It is supplied by the femoral nerve.",
+   "A transplanted kidney is placed in the iliac fossa over it, close to the iliac vessels and bladder."
+  ],
+  "quadratus-lumborum-muscle": [
+   "Runs from the iliac crest to rib 12. It fixes the 12th rib during breathing and bends the trunk to the side.",
+   "It lies behind the kidney. The subcostal, iliohypogastric and ilioinguinal nerves cross it, so kidney inflammation can refer pain to the groin."
+  ],
+  "twelfth-rib": [
+   "The last floating rib. It lies across the back of the upper kidney.",
+   "The pleura reaches below it posteriorly, so a posterior kidney approach or a rib fracture here risks pneumothorax and kidney injury."
+  ],
+  "left-twelfth-rib": [
+   "The last floating rib. The left kidney sits higher, so the 11th and 12th ribs lie behind it.",
+   "The pleura reaches below it posteriorly, so a posterior kidney approach or a rib fracture here risks pneumothorax and kidney injury."
+  ],
+  "right-twelfth-rib": [
+   "The last floating rib. The right kidney sits lower, so usually only the 12th rib lies behind it.",
+   "The pleura reaches below it posteriorly, so a posterior kidney approach or a rib fracture here risks pneumothorax and kidney injury."
+  ],
+  "l1-vertebra": [
+   "Level of the transpyloric plane and the renal hila. The superior mesenteric artery arises here.",
+   "The adult spinal cord ends at about L1–L2, so lumbar puncture is done well below this level."
+  ],
+  "l2-vertebra": [
+   "The renal hila and renal vessels lie at about L1–L2.",
+   "Use the vertebral levels to place the kidneys and vessels on X-ray and CT."
+  ],
+  "l3-vertebra": [
+   "Level of the inferior mesenteric artery and roughly the lower pole of the kidneys.",
+   "The umbilicus lies near L3–L4, a quick surface landmark for this level."
+  ],
+  "l4-vertebra": [
+   "The aorta divides into the common iliac arteries here. The top of the iliac crests lies at this level.",
+   "The line between the iliac crests marks L4, which guides lumbar puncture at L3–L4 or L4–L5."
+  ],
+  "l5-vertebra": [
+   "The lowest lumbar vertebra, just above the sacrum. The inferior vena cava forms in front of it.",
+   "The L5–S1 joint carries much of the body's weight and is a common site of disc problems."
+  ],
+  "sacrum": [
+   "Five fused vertebrae that transmit body weight to the pelvis.",
+   "Its S2–S4 segments carry the parasympathetic nerves that make the bladder contract during voiding."
+  ],
+  "hip-bone": [
+   "Forms the bony pelvis that holds the bladder and pelvic organs.",
+   "The pubic symphysis lies just in front of the bladder, so pelvic fractures can rupture the bladder or tear the urethra."
+  ],
+  "femur": [
+   "Upper end of the thigh bone. Psoas and iliacus insert on its lesser trochanter.",
+   "It shows where iliopsoas acts: hip flexion."
+  ],
+  "prostate": [
+   "Surrounds the first part of the urethra and adds a thin, slightly acidic secretion (with PSA) to semen.",
+   "Benign hyperplasia in the transition zone squeezes the urethra. Cancer usually starts in the peripheral zone, which is felt on rectal exam."
+  ],
+  "seminal-vesicle": [
+   "Makes most of the seminal fluid, rich in fructose. Its duct joins the vas deferens to form the ejaculatory duct.",
+   "It lies behind the bladder base, so it is a posterior relation of the bladder in males."
+  ],
+  "rectum": [
+   "Stores faeces before defecation. In males it lies just behind the bladder and prostate.",
+   "The prostate is examined through its front wall during a digital rectal examination."
+  ],
+  "liver": [
+   "A large anterior relation of the right kidney's upper part.",
+   "It pushes the right kidney lower. Fluid collects between them in the hepatorenal pouch, the most dependent part of the upper abdomen when lying flat."
+  ],
+  "gallbladder": [
+   "Stores and concentrates bile. It sits under the liver, in front of the duodenum and near the right kidney.",
+   "Biliary pain from here can be confused with right renal colic."
+  ],
+  "stomach": [
+   "Lies in front of the left kidney and suprarenal gland, separated by the lesser sac.",
+   "The left kidney is part of the stomach bed, the group of structures behind the stomach. A posterior ulcer can erode into the pancreas or splenic artery."
+  ],
+  "spleen": [
+   "Touches the upper lateral part of the left kidney.",
+   "Blunt trauma to the left flank can injure both. The spleen must be protected during left kidney surgery."
+  ],
+  "pancreas": [
+   "Its body and tail cross in front of the left kidney near the hilum.",
+   "The tail can be injured during left nephrectomy, causing a pancreatic leak."
+  ],
+  "duodenum": [
+   "Its second part lies in front of the right kidney's hilum.",
+   "It is at risk in right kidney surgery and is a classic right-only anterior relation in exams."
+  ],
+  "ascending-colon": [
+   "Lies in front of the lower right kidney, with the right colic flexure near its lower pole.",
+   "The colon must be moved aside to reach the right kidney from the front."
+  ],
+  "transverse-colon": [
+   "Crosses in front of both kidneys; its mesocolon attaches across the posterior wall.",
+   "Its mesocolon root crosses the kidneys, duodenum and pancreas, a key plane in abdominal surgery."
+  ],
+  "descending-colon": [
+   "Lies in front of the lateral border of the left kidney, with the left colic flexure near the spleen.",
+   "It must be moved medially to reach the left kidney from the front."
+  ],
+  "diaphragm": [
+   "The main breathing muscle. The upper part of each kidney lies against it.",
+   "The kidneys move down by 2–3 cm with deep inspiration, which is why they are palpated as the patient breathes in."
+  ]
+ },
+ "microscope": {
+  "renal-capsule": [
+   "Dense connective tissue wrapping the kidney.",
+   "It marks the outer edge of the cortex, so start orienting the slide here."
+  ],
+  "cortex": [
+   "Holds the renal corpuscles and convoluted tubules.",
+   "Seeing a glomerulus means you are in the cortex. It is the layer sampled in a renal biopsy."
+  ],
+  "glomerulus": [
+   "A tuft of capillaries inside Bowman's capsule that filters the plasma.",
+   "The landmark of the cortex. Glomerular disease shows here as thickened walls, extra cells or crescents."
+  ],
+  "juxtamedullary-glomerulus": [
+   "A glomerulus deep in the cortex, next to the medulla. Its nephron has a long loop of Henle.",
+   "Its efferent arterioles form the vasa recta, and its long loops build the gradient for concentrated urine."
+  ],
+  "bowmans-space": [
+   "The space between the two layers of Bowman's capsule where filtrate first collects.",
+   "It opens into the proximal tubule. Cells filling it (crescents) mean severe glomerular injury."
+  ],
+  "pct": [
+   "Cuboidal cells with a brush border and pink cytoplasm. They reabsorb most of the filtrate.",
+   "Its fuzzy lumen tells it apart from the distal tubule. It is the segment hit first in acute tubular necrosis."
+  ],
+  "dct": [
+   "Smaller cuboidal cells, paler, with a clear lumen and no brush border.",
+   "Fewer cells per profile than the proximal tubule. It fine-tunes NaCl and calcium and is where thiazides act."
+  ],
+  "peritubular-capillary": [
+   "Capillaries around the cortical tubules, fed by efferent arterioles.",
+   "They take back what the tubules reabsorb and supply them with oxygen, so poor flow here injures tubules."
+  ],
+  "arcuate-artery": [
+   "Arches along the border between cortex and medulla and gives off interlobular arteries.",
+   "Its position marks the corticomedullary junction on the slide."
+  ],
+  "arcuate-vein": [
+   "Runs with the arcuate artery at the corticomedullary junction and drains into interlobar veins.",
+   "A thin-walled partner of the artery; together they mark the cortex–medulla border."
+  ],
+  "arcuate-vessel": [
+   "An artery or vein arching along the corticomedullary junction.",
+   "Use it to find where the cortex ends and the medulla begins."
+  ],
+  "arcuate-vessels": [
+   "Arteries and veins arching along the corticomedullary junction.",
+   "Use them to find where the cortex ends and the medulla begins."
+  ],
+  "interlobular-vessel": [
+   "Runs straight up through the cortex from the arcuate vessels and gives the afferent arterioles.",
+   "It lies between medullary rays and marks the edge of a lobule."
+  ],
+  "medulla": [
+   "Holds loops of Henle, collecting ducts and vasa recta, with no glomeruli.",
+   "It makes concentrated urine. No corpuscles in the field means you are in the medulla."
+  ],
+  "outer-medulla": [
+   "Contains thick limbs and collecting ducts, next to the cortex.",
+   "Its low oxygen makes the straight tubules here prone to ischaemic injury."
+  ],
+  "inner-medulla": [
+   "Mostly collecting ducts and thin limbs, heading toward the papilla.",
+   "This is where ADH-controlled water reabsorption makes the urine most concentrated."
+  ],
+  "medullary-ray": [
+   "Straight tubules and collecting ducts reaching up into the cortex.",
+   "The centre of a renal lobule. It looks striped, unlike the cortical labyrinth around it."
+  ],
+  "medullary-rays": [
+   "Straight tubules and collecting ducts reaching up into the cortex.",
+   "The centre of a renal lobule. It looks striped, unlike the cortical labyrinth around it."
+  ],
+  "vasa-recta": [
+   "Long, straight capillaries running beside the loops of Henle in the medulla.",
+   "They carry blood without washing out the medullary gradient. Red cells inside tell them apart from thin limbs."
+  ],
+  "renal-papilla": [
+   "The tip of a pyramid, where collecting ducts empty urine into a minor calyx.",
+   "It can die in papillary necrosis, for example from analgesic overuse, diabetes or sickle cell disease."
+  ],
+  "papillary-ducts": [
+   "Large collecting ducts (of Bellini) with tall, pale cells that open on the papilla.",
+   "The last part of the nephron system before urine reaches the calyx."
+  ],
+  "collecting-ducts": [
+   "Ducts with clear cuboidal-to-columnar cells and sharp cell borders.",
+   "Their water uptake is controlled by ADH, which sets how concentrated the urine is."
+  ],
+  "papilla-epithelium": [
+   "The lining over the papilla, which becomes urothelium where it meets the calyx.",
+   "It marks where the kidney's tubules end and the urinary drainage system begins."
+  ],
+  "minor-calyx": [
+   "The space that cups the papilla and collects urine.",
+   "Lined by urothelium. It is the first part of the urinary collecting system."
+  ],
+  "renal-pelvis": [
+   "The urine-collecting space around the papilla that leads to the ureter.",
+   "Lined by urothelium. Obstruction below it dilates it (hydronephrosis)."
+  ],
+  "renal-sinus": [
+   "Fat and connective tissue around the calyces and vessels inside the kidney.",
+   "It carries the branching vessels and cushions the collecting system."
+  ],
+  "sinus-artery": [
+   "A branch of the renal artery running through the renal sinus.",
+   "Segmental and interlobar arteries are end arteries, so blocking one infarcts its territory."
+  ],
+  "hilar-vessel": [
+   "A large renal vessel in the connective tissue near the hilum.",
+   "Vessels and the pelvis enter and leave the kidney at the hilum."
+  ],
+  "transitional-epithelium": [
+   "Urothelium lining the calyx. It stretches and seals urine away from the tissue.",
+   "The same lining runs from calyx to urethra, which is why urothelial cancer can arise anywhere along it."
+  ],
+  "urothelium": [
+   "A stretchy, many-layered lining that stops urine leaking into the wall.",
+   "Its cells flatten when the organ fills. Urothelial (transitional cell) carcinoma arises here."
+  ],
+  "umbrella-cells": [
+   "Large dome-shaped surface cells, sometimes with two nuclei. Uroplakin plaques and tight junctions make them waterproof.",
+   "They form the urine barrier and flatten when stretched. Their dome shape identifies urothelium."
+  ],
+  "basal-layer": [
+   "The deepest row of small cells resting on the basement membrane.",
+   "These cells renew the urothelium. Cancer that crosses the basement membrane becomes invasive."
+  ],
+  "lamina-propria": [
+   "Loose connective tissue with vessels under the epithelium.",
+   "In bladder cancer, invasion into it (stage T1) or beyond into muscle changes treatment."
+  ],
+  "muscularis": [
+   "Smooth muscle layers that squeeze urine along by peristalsis.",
+   "Stones trigger strong spasms of this muscle, causing colicky pain."
+  ],
+  "adventitia": [
+   "The outer connective tissue coat that anchors the ureter.",
+   "Its vessels supply the ureter, so stripping it in surgery can cause ureteric ischaemia."
+  ],
+  "adventitial-vessel": [
+   "Small blood vessels in the outer coat that supply the ureter.",
+   "Preserving them in surgery prevents ischaemic narrowing of the ureter."
+  ],
+  "adipose": [
+   "Fat around the ureter in the retroperitoneum.",
+   "The ureter travels in this fatty layer, which helps surgeons find and protect it."
+  ],
+  "lumen": [
+   "The star-shaped lumen of a relaxed ureter, formed by longitudinal folds.",
+   "A stellate lumen with urothelium is the quick way to identify the ureter."
+  ],
+  "mucosal-folds": [
+   "Longitudinal folds of urothelium and lamina propria.",
+   "They let the ureter stretch to pass a bolus of urine and give the lumen its star shape."
+  ],
+  "rugae": [
+   "Folds of the bladder lining that flatten as it fills.",
+   "They let the bladder hold more urine without a big rise in pressure."
+  ],
+  "detrusor": [
+   "Thick bundles of smooth muscle running in many directions.",
+   "It contracts to empty the bladder under S2–S4 parasympathetic control. Thick bundles identify the bladder."
+  ],
+  "outer-layer": [
+   "Serosa over the top of the bladder and adventitia elsewhere.",
+   "Only the upper surface is covered by peritoneum, which matters for bladder rupture and surgery."
+  ],
+  "vessel": [
+   "A blood vessel in the outer bladder wall.",
+   "The bladder gets its blood from the vesical branches of the internal iliac artery."
+  ],
+  "papillary-infoldings": [
+   "Prostatic glands with folds of epithelium projecting into a wide lumen.",
+   "The irregular folded outline helps identify prostate tissue."
+  ],
+  "gland-epithelium": [
+   "Tall columnar cells that secrete prostatic fluid, including PSA.",
+   "PSA from these cells is measured in blood to screen for and monitor prostate cancer."
+  ],
+  "secretion": [
+   "Prostatic fluid in the gland lumen.",
+   "It forms part of semen and contains PSA, citrate and zinc."
+  ],
+  "fibromuscular-stroma": [
+   "Smooth muscle and connective tissue between the glands.",
+   "It squeezes secretion out at ejaculation. Its tone narrows the urethra, which is why alpha-blockers ease BPH symptoms."
+  ],
+  "stroma-smooth-muscle": [
+   "Smooth muscle cells in the prostatic stroma.",
+   "Alpha-1 blockers relax it, easing urinary symptoms in benign prostatic hyperplasia."
+  ],
+  "glands": [
+   "Tubuloalveolar glands of the prostate set in stroma.",
+   "Glands in fibromuscular stroma place a section in the prostate. They enlarge in BPH."
+  ],
+  "ducts": [
+   "Ducts that carry prostatic secretion into the prostatic urethra.",
+   "They open beside the urethral crest, so prostate secretion joins semen in the urethra."
+  ],
+  "capsule": [
+   "The fibromuscular capsule around the prostate.",
+   "Whether a cancer has spread through it changes staging and treatment."
+  ],
+  "periprostatic": [
+   "Connective tissue, vessels and nerves around the prostate.",
+   "It carries the nerves for erection, which surgeons try to spare in prostatectomy."
+  ],
+  "corpora-amylacea": [
+   "Pink, layered concretions of condensed secretion in a gland lumen.",
+   "They become more common with age and are a classic clue that the tissue is prostate."
+  ],
+  "corpora-amylacea-2": [
+   "Several layered concretions of condensed secretion in the gland lumens.",
+   "They become more common with age and are a classic clue that the tissue is prostate."
+  ],
+  "urethra": [
+   "The urethral lumen within the penis.",
+   "Urine and semen both pass through it."
+  ],
+  "urethral-epithelium": [
+   "The lining of the penile urethra, mostly stratified or pseudostratified columnar.",
+   "The lining changes along the urethra: urothelium near the bladder, squamous near the tip."
+  ],
+  "urethral-lamina-propria": [
+   "Connective tissue under the urethral lining, with small glands and vessels.",
+   "Infection here (urethritis) causes painful urination and discharge."
+  ],
+  "lamina-propria-capillaries": [
+   "Small capillaries under the urethral lining.",
+   "They nourish the epithelium and explain bleeding with urethral injury."
+  ],
+  "vascular-spaces": [
+   "Blood-filled spaces of erectile tissue.",
+   "Filling these spaces with blood produces erection."
+  ],
+  "surface-epithelium": [
+   "Stratified squamous epithelium covering the surface.",
+   "It protects against friction. The urethra changes to this type at its external opening."
+  ],
+  "connective-tissue": [
+   "Dense connective tissue that wraps the erectile bodies.",
+   "It traps blood in the erectile tissue during erection. A tear causes penile fracture."
+  ]
+ }
+}

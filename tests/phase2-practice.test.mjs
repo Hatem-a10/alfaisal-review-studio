@@ -22,7 +22,7 @@ test('each practice tool has a standalone screen with a back button and no share
  t.after(()=>{delete globalThis.studioPageHeading});
  const {practiceNavigation}=await import('../public/phase2-practice.mjs');
  const main=practiceNavigation('Timed mock','<div class="et-practice-tabs"><button data-et-tab="sets">Sets</button></div><section>Existing</section>');
- assert.match(main,/data-practice-home[^>]*>← Practice Home/);assert.match(main,/<h1>Timed mock<\/h1>/);
+ assert.match(main,/data-practice-home[^>]*>← Practice home/);assert.match(main,/<h1>Timed mock<\/h1>/);
  assert.match(main,/<section>Existing<\/section>/);assert.doesNotMatch(main,/et-practice-tabs|data-et-tab="sets"/);
  assert.match(practiceNavigation('Previous mocks','<section><h2>Previous mocks</h2>Saved mocks</section>'),/<h1>Previous mocks<\/h1>[\s\S]*<section>Saved mocks/);
 });
@@ -48,4 +48,34 @@ test('merged booklet entries count old progress once and remap choices and navig
  assert.deepEqual(previousBooklet(questions,visible).bookletHistory,[]);
  assert.deepEqual(state,original);
  assert.equal(bookletEntry(merged,{other:state.booklet.other}).answer,undefined);
+});
+
+
+test('additional mock summaries preserve legacy scores without duplicating visible full attempts',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/exam-tools.js',import.meta.url),'utf8');
+ const start=source.indexOf('function etHistoryMarkup('),end=source.indexOf('function etPracticeWorkspace(',start);
+ const summary=(id,scope)=>({id,scope,correct:3,total:4,finishedAt:'2026-12-09'});
+ const html=runInNewContext(source.slice(start,end)+';etHistoryMarkup(new Set(["visible"]))',{
+  etHistory:[summary('visible','Visible full attempt'),summary('legacy','Legacy score')],esc:String,stamp:String
+ });
+ assert.match(html,/Legacy score/);
+ assert.match(html,/id="exportMockHistory"/);
+ assert.doesNotMatch(html,/Visible full attempt/);
+ const mock=source.slice(source.indexOf('function etMockPanel('),start);
+ assert.match(mock,/Resume timed mock/);
+ assert.doesNotMatch(mock,/etHistoryMarkup\(|exportMockHistory/);
+});
+
+test('booklet revisions retain completed results without treating removed choices as a new selection',async()=>{
+ const {bookletEntry}=await import('../public/phase2-practice-core.mjs');
+ const q={id:'revised',options:['A','B','C','D'],previousOptions:['B','D'],choiceRevision:'ren19-v1',choiceHistory:{'reviewed-v2':['D','Removed']}};
+ const old={completed:true,correct:true,answer:0,choiceRevision:'reviewed-v2'};
+ assert.equal(bookletEntry(q,{revised:old}).answer,3);
+ const removed=bookletEntry(q,{revised:{...old,answer:1}});
+ assert.equal(removed.answer,undefined);
+ assert.equal(removed.completed,true);
+ assert.equal(removed.priorChoice,'Removed');
+ assert.equal(bookletEntry(q,{revised:{...old,choiceRevision:'ren19-v1'}}).answer,0);
 });

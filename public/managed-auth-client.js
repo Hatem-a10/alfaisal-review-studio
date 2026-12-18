@@ -1,14 +1,14 @@
 /* Included only by the independent managed-auth Worker. Never stores credentials. */
 (async()=>{
- const deadline=async(operation,ms=15000)=>{let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account service timed out.')),ms)})])}finally{clearTimeout(timer)}};
- const mode=document.body.dataset.authPage,mount=document.getElementById('managedAuthMount');
- let cfg;
- if(mode||window.REVIEW_STUDIO_SMOKE_SESSION!==true){
-  const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');cfg=await response.json();
-  const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
-  await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
-  await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));
+ if(!document.body.dataset.authPage){
+  import('/student-activity-client.mjs').then(({startStudentActivity})=>startStudentActivity()).catch(()=>{});
  }
+ const deadline=async(operation,ms=15000)=>{let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account service timed out.')),ms)})])}finally{clearTimeout(timer)}};
+ const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');const cfg=await response.json();
+ const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
+ await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
+ await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));
+ const mode=document.body.dataset.authPage,mount=document.getElementById('managedAuthMount');
  if(mode==='sign-out'){
   mount.replaceChildren();const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.textContent='Sign out on this device';status.setAttribute('role','status');button.onclick=async()=>{
    if(button.disabled)return;button.disabled=true;status.textContent='Signing out…';
@@ -70,22 +70,13 @@
   }
   window.addEventListener('review-managed-controls-refresh',()=>status(true));
   setInterval(()=>{if(document.visibilityState==='visible')status();},300000);
-  let lastInteraction=-Infinity;
-  for(const event of ['pointerdown','keydown','scroll']){
-   window.addEventListener(event,()=>{lastInteraction=performance.now()},{passive:true});
-  }
-  setInterval(()=>{
-   if(document.visibilityState!=='visible'||!document.hasFocus()||
-    !navigator.onLine||performance.now()-lastInteraction>60000)return;
-   fetch(api+'active-minute',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
-  },60000);
   function label(text){const el=document.createElement('p');el.textContent=text;return el;}
   async function resetProfile(btn){
    if(refreshProfile||typeof settings==='undefined'||!currentStatus?.resetId)return;
    refreshProfile=true;btn.disabled=true;
    const resetId=currentStatus.resetId;
    try{
-    const profile=await (await import('/student-profile.mjs?v=8')).setup({reset:true,...StudentProfile.reviewSetupContext()});
+    const profile=await (await import('/student-profile.mjs?v=9')).setup({reset:true,...StudentProfile.reviewSetupContext()});
     if(!profile)return;
     await StudentProfile.addSetupReviews(profile);
     const {profileName,studentNumber,profileCreatedAt,studentGroup,studentSection,groupConfigured,labGroup,labGroupConfigured,englishFrequency,englishStartTime}=profile;
@@ -108,8 +99,11 @@
    if(!currentStatus||!document.querySelector('#content'))return;
    const {flags,assignment,resetId}=currentStatus;
    window.reviewManagedAssignment=assignment;
-   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{});
+   const previousArchive=window.reviewManagedFlags?.archiveCvp,previousEnds=JSON.stringify(window.reviewManagedFlags?.courseEnds||{}),previousBars=window.reviewManagedFlags?.extraProgressBars===true,previousMega=window.reviewManagedFlags?.megaLectures===true,previousTiles=JSON.stringify(window.reviewManagedFlags?.hiddenPracticeTiles||[]);
    window.reviewManagedFlags=flags;
+   if(previousBars!==(flags.extraProgressBars===true))window.dispatchEvent(new Event('review-learn-bars'));
+   if(previousMega!==(flags.megaLectures===true))window.dispatchEvent(new Event('mega-lessons-preference'));
+   if(previousTiles!==JSON.stringify(flags.hiddenPracticeTiles||[]))window.dispatchEvent(new Event('review-practice-tiles'));
    if(previousArchive!==flags.archiveCvp||previousEnds!==JSON.stringify(flags.courseEnds||{}))window.dispatchEvent(new Event('review-course-controls'));
    const key=JSON.stringify({flags,assignment,resetId});
    if(key!==appliedStatus){
@@ -182,7 +176,7 @@
    const status=document.createElement('p');status.setAttribute('role','status');
    const signout=document.createElement('a');signout.href='/auth/sign-out';signout.textContent='Sign out';
    panel.append(title,signout,status);frame.append(panel);
-   if(window.Clerk?.user&&typeof window.Clerk.openUserProfile==='function'){
+   if(window.Clerk.user&&typeof window.Clerk.openUserProfile==='function'){
     const methods=document.createElement('button');
     methods.type='button';
     methods.textContent='Manage sign-in methods';

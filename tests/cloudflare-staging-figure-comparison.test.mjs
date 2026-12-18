@@ -19,3 +19,12 @@ test('comparison uses only current exposed DOM figures and supports independent 
  assert.match(css,/html\[data-theme=amoled\].*background-color:#f4f3f0/);
  assert.doesNotMatch(css,/filter:invert/);
 });
+test('figure viewer fills the window and centres the figure',()=>{
+ const js=readFileSync(new URL('../public/phase2-image-zoom.mjs',import.meta.url),'utf8');
+ // Fit scales small figures up to the stage instead of capping at natural size.
+ assert.match(js,/fitted=Math\.max\(\.02,Math\.min\(\(viewport\.clientWidth-gap\)\/width,\(viewport\.clientHeight-gap\)\/height\)\)/);
+ assert.match(js,/margin:auto'/);assert.doesNotMatch(js,/<section/);
+ const css=readFileSync(new URL('../public/phase2-ui.css',import.meta.url),'utf8');
+ assert.match(css,/:root #phase2ImageZoom\{[^}]*width:calc\(\(100vw - 32px\) \/ var\(--studio-zoom,1\)\)/);
+ assert.match(css,/\.phase2-zoom-viewport>:is\(img,svg\)\{flex:none;margin:auto;/);
+});

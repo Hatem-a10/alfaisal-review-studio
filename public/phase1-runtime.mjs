@@ -4,17 +4,20 @@ import {ASSESSMENT_GRADIENTS,gradientById,chosenGradient,mountGradientPicker} fr
 import {declutter} from './phase1-copy.mjs';
 import {mountAcademicAdmin} from './phase1-academic-admin.mjs';
 import {installSearch} from './phase1-search.mjs';
-import {preloadCriticalModules} from './phase1-critical-preloads.mjs';
+import {preloadCriticalModules} from './phase1-critical-preloads.mjs?v=2';
 import {installAdaptivePrefetch} from './adaptive-prefetch.mjs';
+import {renalLessonVisuals} from './renal-lesson-visual-targets.mjs';
+window.reviewRenalLessonVisuals=renalLessonVisuals;
 preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);
 await import("./mobile-dock.js?v=1498");
-await import("./studio-navigation.js?v=1504");
+await import("./studio-navigation.js?v=1510");
 await import("./sidebar-resize.js?v=1");
+await import("./sidebar-autofold.js?v=3");
 await import("./doc-panel.js?v=7");
-await import("./learn-nest.js?v=20");
-await import("./question-flow.js?v=11");
+await import("./learn-nest.js?v=24");
+await import("./question-flow.js?v=18");
 await import("./spaced-review.mjs?v=8");
 let solver,solverRetries=0;
 const assessmentPalettes=ASSESSMENT_GRADIENTS.map(gradientById);
@@ -42,7 +45,7 @@ function themes(){
   for(const key of ['a','b','c'])if(root.style.getPropertyValue('--pal-'+key)!==palette[key])root.style.setProperty('--pal-'+key,palette[key]);
   if(!paletteEntries||palette.b!==lastColor||dark!==lastDark){paletteEntries=Object.entries(deriveAccent(palette.b,dark));lastColor=palette.b;lastDark=dark}
   for(const [key,value] of paletteEntries)if(root.style.getPropertyValue(key)!==value||root.style.getPropertyPriority(key))root.style.setProperty(key,value);
-  const value=JSON.stringify({stops:[palette.a,palette.b,palette.c],dark});
+  const value=JSON.stringify({id:palette.id,stops:[palette.a,palette.b,palette.c],dark});
   if(value!==bootGradient){bootGradient=value;try{localStorage.setItem('review-studio-boot-gradient',value)}catch{}}
   return result;
  };
@@ -67,16 +70,16 @@ async function readingData({enrich=false}={}){
  };
 }
 function jump(item){if(window.reviewArchivedStudyItem?.({...item,lectureId:item.lecture}))return;if(item.kind==='material'){go('library');const url=libraryDocumentURL(sourceById(item.id));if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click()}return}let id=item.lecture,topic=item.topic,index=-1;if(item.kind==='question'){for(const lesson of LEARNING.lessons){if(window.reviewLessonVisible?.(lesson.id)===false)continue;const groups=inlineGroups(lesson).groups;const found=groups.findIndex(group=>group.some(q=>q.id===item.id));if(found>=0){id=lesson.id;topic=found;index=groups[found].findIndex(q=>q.id===item.id);break}}}if(!lessonById(id)||window.reviewLessonVisible?.(id)===false)return;chooseLesson(id);if(Number.isInteger(topic)){guideTopic=cardIndex=topic;guideTopicLesson=id;learnTab='lesson';render()}requestAnimationFrame(()=>{const target=index>=0?document.getElementById('inline-question-'+index):document.querySelector('.guide-section,.complete-guide,.teaching-card,#inlineTopicQuestions');target?.scrollIntoView({block:'start',behavior:'instant'})})}
-function enhance(){declutter(document);mountAcademicAdmin();if(view==='grades'){solver??=solverRetries?import('./grade-solver.mjs?retry='+solverRetries):import('./grade-solver.mjs');const pending=solver;pending.then(m=>{if(view==='grades')m.mountGradeSolver(document.getElementById('content'),()=>storeOptions().grades||[])}).catch(()=>{if(solver===pending){solver=null;solverRetries++}globalThis.reviewAutoRetry?.schedule('grade-solver',()=>{if(view==='grades')enhance()})})}}
+function enhance(){declutter(document);mountAcademicAdmin();if(view==='grades'&&document.querySelector('[data-grade-solver-host]')){solver??=solverRetries?import('./grade-solver.mjs?retry='+solverRetries):import('./grade-solver.mjs');const pending=solver;pending.then(m=>{if(view==='grades')m.mountGradeSolver(document.querySelector('[data-grade-solver-host]'),()=>window.reviewSyllabusGradeRows())}).catch(()=>{if(solver===pending){solver=null;solverRetries++}globalThis.reviewAutoRetry?.schedule('grade-solver',()=>{if(view==='grades')enhance()})})}}
 themes();const old=render;render=function(...args){const result=old.apply(this,args);enhance();return result};
 installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('#xpExam')});
 // Wizard is mounted asynchronously outside the content tree.
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
-await import('./phase2-runtime.mjs?v=1504');
+await import('./phase2-runtime.mjs?v=1511');
 
-await import("./phase3-runtime.mjs?v=2");
+await import("./phase3-runtime.mjs?v=4");
 await import("./course-workspace.mjs");
 /* Settings → Appearance: a gradient picker replaces the free colour input and the separate
    Auto accent checkbox. The old controls stay in the DOM, hidden, so existing handlers and

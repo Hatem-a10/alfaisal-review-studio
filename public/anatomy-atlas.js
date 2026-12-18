@@ -15,6 +15,7 @@ const AnatomyAtlas=(()=>{
   lungs:['Lungs & bronchopulmonary segments','Pulmonary','Isolate named segments and see how they surround the branching airway.','A16 A17 P16 P17 P23 P24','#4d6ca2'],
  };
  const renalModels={
+  'renal-complete':['Complete Model','Integrated renal atlas','Explore the kidneys, urinary tract, renal vessels, abdominal relations and the posterior abdominal wall together in one layered model.','A1 A2 A3 A4','#7a5a8e'],
   'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the section to trace the cortex, renal columns, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
@@ -154,16 +155,39 @@ const AnatomyAtlas=(()=>{
   'Diaphragm & upper abdominal organs':/^diaphragm\//,
   'Nasal cavity & sinuses':/^nose\//,Pharynx:/^pharynx\//,Larynx:/^larynx\//,
  };
- const defaultLayer=(id,name)=>id==='complete'?name!=='Intercostal muscles':
+ // Renal composite: the gross anatomy models share one BodyParts3D frame (renal-complete.json). The kidney section
+ // and nephron are schematics with their own scale, so they stay separate models.
+ const renalCompleteLayers={
+  'Kidneys & suprarenal glands':/-kidney$|adrenal/,'Ureters, bladder & urethra':/ureter|urinary-bladder|urethra/,
+  Arteries:/aorta|artery|celiac/,Veins:/vein|vena-cava/,
+  'Abdominal organs':/^renal-relations\/(?!diaphragm$)/,Diaphragm:/\/diaphragm$/,
+  'Prostate, seminal vesicles & rectum':/prostate|seminal|rectum/,
+  Muscles:/psoas|iliacus|quadratus/,'Lumbar spine & ribs':/vertebra|rib$/,'Pelvis & femur':/hip-bone|sacrum|femur/,
+ };
+ const compositeLayers={complete:completeLayers,'renal-complete':renalCompleteLayers};
+ const isComposite=id=>Object.hasOwn(compositeLayers,id);
+ const defaultLayer=(id,name)=>id==='complete'?name!=='Intercostal muscles':id==='renal-complete'?!['Abdominal organs','Diaphragm'].includes(name):
   id==='renal-lower-tract'?name!=='Bony pelvis':id==='renal-relations'?name!=='Diaphragm':id!=='ribcage'||!name.endsWith('intercostals');
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
   const fixed=fixedParts[id], always=fixed?ids.filter(part=>fixed.test(part)):[], free=ids.filter(part=>!always.includes(part));
-  const groups=Object.entries(id==='complete'?completeLayers:layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
+  const groups=Object.entries(compositeLayers[id]||layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
   const used=new Set(groups.flatMap(([,parts])=>parts)), other=free.filter(part=>!used.has(part));
   if(other.length)groups.push(['Other structures',other]);
   return always.length?groups.map(([name,parts])=>[name,[...parts,...always]]):groups;
  }
+ // "What it does / why it matters" notes, shared with the Microscope Lab (public/structure-insights.json).
+ let insightRequest;
+ const loadInsights=()=>insightRequest??=fetch('/structure-insights.json?v=1').then(r=>r.ok?r.json():null).catch(()=>null).then(doc=>{if(!doc)insightRequest=null;return doc});
+ // Paired and numbered parts share one note: right-ureter → ureter, minor-calyx-3 → minor-calyx, upper-major-calyx → major-calyx.
+ function insightIn(map,key){
+  if(!map||!key)return null;
+  const plain=key.replace(/-\d+$/,'');
+  for(const k of [key,plain,plain.replace(/^(right|left)-/,''),plain.replace(/^(upper|lower)-/,'')])if(Array.isArray(map[k]))return map[k];
+  return null;
+ }
+ const insightHTML=(name,[does,matters])=>(name?'<strong class="lab3d-insight-name">'+esc(name)+'</strong>':'')+
+  '<p><span>What it does</span>'+esc(does)+'</p><p><span>Why it matters</span>'+esc(matters)+'</p>';
  function matchesLabel(answer,label){
   const aliases=[label,...label.split(' · ')];
   if(label.includes(' · '))aliases.push(label.split(' · ').reverse().join(' '));
@@ -176,11 +200,11 @@ const AnatomyAtlas=(()=>{
   const course=galleryCourse();
   return intro((course==='REN'?'REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
-   `<button class="atlas-card${id==='complete'?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
-    <span class="atlas-art"><span class="atlas-category">${group}</span><img src="${root+id}.webp?v=5" alt="" width="560" height="300" ${index>2?'loading="lazy"':''}></span>
+   `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
+    <span class="atlas-art"><span class="atlas-category">${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
-    <span class="atlas-card-footer"><span class="atlas-codes">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">↗</span></span></span>
-   </button>`).join('')+'</section>';
+    <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
+   </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
  }
  function exploreControls(prefix,highlight=true){
   const disabled=prefix==='atlas'?' disabled':'';
@@ -212,22 +236,51 @@ const AnatomyAtlas=(()=>{
   const value=total===undefined?known:known+' / '+total;
   return `<div class="anatomy-progress"><strong id="${id}" aria-live="polite">${value}</strong><small>Latest identification correct · separate from MCQ mastery</small></div>`;
  }
- function page(id){
-  const [title,group,note,lessons,,shared]=models[id];
+ function attribution(id){
+  const [title,,,,,shared]=models[id];
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
-   id==='renal-posterior-wall'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
+   id==='renal-posterior-wall'||id==='renal-complete'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
    isRenal(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
+  return `<details class="muted lab3d-credits"><summary>${title}</summary>
+      ${id==='renal-complete'?'<p>Teaching composite of the REN 123 gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
+      <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
+      ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
+      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
+      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>`;
+ }
+ // Sample distinct displayed names, including in composite models with duplicate anatomy.
+ const drillName=label=>label?.replace(/^(Medullary pyramid|Minor calyx|Renal column) [0-9]+$/,'$1');
+ function drillChoices(ids,labels,previous,shuffle){
+  const unique=[...new Map(shuffle(ids).map(key=>[drillName(labels[key]),key])).values()];
+  const first=shuffle(unique.filter(key=>drillName(labels[key])!==drillName(labels[previous])))[0]||unique[0];
+  if(!first)return null;
+  const rest=shuffle(unique.filter(key=>key!==first)).slice(0,3);
+  return {target:first,choices:shuffle([first,...rest])};
+ }
+ function readingText(section){
+  // Histology and some older guides put teaching prose in concepts, with an empty body.
+  const paragraphs=[section.body,section.paragraphs,(section.concepts||[]).map(c=>c.text)].flat()
+   .filter(line=>typeof line==='string'&&line.trim());
+  return [...new Set(paragraphs)];
+ }
+ function modelShelf(id){
+  return galleryModels().filter(([key])=>isRenal(key)===isRenal(id)).map(([key,[title]])=>
+   '<button type="button" data-atlas-model="'+key+'" '+(key===id?'aria-current="true" disabled':'')+'>'+
+   '<img src="'+root+key+'.webp?v=6" alt="" width="58" height="44" loading="lazy">'+title+'</button>').join('');
+ }
+ function page(id,{inLesson=false}={}){
+  const [title,group,note]=models[id];
   const course=isRenal(id)?'REN':'CVP';
   // Model-first layout (owner, 2026-12-06: "the model real estate should be kept MAXIMIZED"): the stage fills the whole
   // page and everything else floats over it. Layers and Structures fold away; Full screen hides the app around it.
   return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-layers="closed" data-side="open">
      <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
-      ${back.replace('← All models','<span aria-hidden="true">←</span> Models')}
+      ${inLesson?'':back.replace('← All models','<span aria-hidden="true">←</span> Models')}
       <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
       <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
        <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
@@ -242,43 +295,60 @@ const AnatomyAtlas=(()=>{
       <p class="lab3d-about">${note}</p>
       <label class="heart-model-picker">Show<select id="atlasPreset" disabled><option value="all">Complete model</option><option value="custom" disabled>Custom layers</option></select></label>
       <fieldset class="atlas-layer-menu"><legend>Layers</legend><div id="atlasLayers"></div></fieldset>
+
      </aside>
      <section class="panel anatomy-workspace atlas-viewport" aria-label="3D model">
-      <div id="atlasStage" class="heart-stage atlas-stage"><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
+      <div id="atlasStage" class="heart-stage atlas-stage">
+       <div class="atlas-camera" role="group" aria-label="Model camera">
+        <button type="button" data-camera="+" aria-label="Zoom in" title="Zoom in" disabled>+</button>
+        <button type="button" data-camera="fit" aria-label="Fit model" title="Fit model" disabled>◎</button>
+        <button type="button" data-camera="-" aria-label="Zoom out" title="Zoom out" disabled>−</button>
+       </div><div id="atlasStatus" role="status">Loading model…</div><output id="atlasSelected" class="heart-picked" aria-live="polite" hidden></output><div class="heart-orientation" aria-hidden="true">Anatomical model · illustrative colors</div></div>
+      <div id="atlasInsight" class="lab3d-insight" role="group" aria-label="About the selected structure" hidden><button type="button" id="atlasInsightFold" class="lab3d-insight-fold" aria-expanded="true">Hide notes</button><div id="atlasInsightBody"></div></div>
       ${exploreControls('atlas')}${gestures}
      </section>
      <aside id="atlasSidebar" class="panel heart-notes atlas-parts" aria-label="Structure sidebar">
-      <div id="atlasExplore"><h2>Structures</h2>${structureSearch('atlas')}
-       <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p></div>
+      <div id="atlasStudy" role="group" aria-label="Explore model">
+       <button type="button" data-study="Explore" aria-pressed="true">Structures</button>
+       <button type="button" data-study="Reading" aria-pressed="false">Read</button>
+       ${inLesson?'':'<button type="button" data-study="Shelf" aria-pressed="false">Models</button>'}
+      </div>
+      <div id="atlasReading" class="atlas-scroll" hidden></div>
+      ${inLesson?'':'<div id="atlasShelf" class="atlas-scroll" hidden>'+modelShelf(id)+'</div>'}
+      <div id="atlasExplore">${structureSearch('atlas')}
+       <div id="atlasDescription" hidden><h3 id="atlasPartName"></h3><p id="atlasNote" class="muted" hidden></p><div id="atlasInsightSide" class="lab3d-insight-side" hidden></div></div>
        <div id="atlasParts" class="heart-structure-list atlas-part-list"></div>
+       <button type="button" id="atlasQuick" disabled>Identify a structure</button>
       </div>
       <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
       <div id="atlasActivity" aria-live="polite" hidden></div>
-      <div class="lab3d-foot"><p class="atlas-lessons"><span>Lectures</span>${lessons.split(' ').map(code=>`<button type="button" data-lesson="${course}-${code}">${code} ↗</button>`).join(' ')}</p>
-      <details class="muted lab3d-credits"><summary>Model credits &amp; limitations</summary>
-      ${id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
-      <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
-      ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
-      ${isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
-      <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details></div>
+
     </aside>
    </div>`;
  }
- function mount(id,loadViewer,heartParts=[]){
-  const shell=document.querySelector('#atlasExplorer'), get=id=>shell.querySelector('#'+id);
+ function mount(id,loadViewer,heartParts=[],{host=document,part,orientation}={}){
+  const shell=host.querySelector('#atlasExplorer'), get=id=>shell.querySelector('#'+id);
   const request=new AbortController(), pinned=new Set(), hiddenParts=new Set();
   const signal=request.signal, asset=models[id][5]||id;
   const status=get('atlasStatus'), list=get('atlasParts'), label=get('atlasSelected');
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
-  const defaultView=id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior';
+  const defaultView=orientation||(id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior');
   const activity=get('atlasActivity');
+  let insightDoc=null;
+  const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
+  const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
+  // Students can fold the notes down to a small button; the choice is remembered.
+  function foldInsight(open){insightCard.dataset.open=String(open);insightFold.setAttribute('aria-expanded',String(open));insightFold.textContent=open?'Hide notes':'Why it matters';}
+  try{foldInsight(localStorage.getItem('atlas-insight')!=='closed');}catch{foldInsight(true);}
+  insightFold.addEventListener('click',()=>{const open=insightCard.dataset.open!=='true';foldInsight(open);try{localStorage.setItem('atlas-insight',open?'open':'closed')}catch{}});
+  loadInsights().then(doc=>{if(signal.aborted||!doc)return;insightDoc=doc;update();});
   // Desktop: the workspace fills the window below its own top edge, so the stage gets every spare pixel.
   function fitHeight(){
    const wide=matchMedia('(min-width:1050px)').matches, main=shell.closest('main');
    // Bleed into the page's side padding so the model gets the full width too.
    const pad=wide&&main?getComputedStyle(main):null;
    shell.style.marginInline=pad?`calc(10px - ${pad.paddingLeft}) calc(10px - ${pad.paddingRight})`:'';
-   const z=shell.currentCSSZoom||1, top=shell.getBoundingClientRect().top+scrollY;
+   const z=shell.currentCSSZoom||1, top=shell.getBoundingClientRect().top+(host===document?scrollY:0);
    shell.style.setProperty('--lab-h',Math.max(520,Math.floor((innerHeight-top)/z-10))+'px');
   }
   fitHeight();addEventListener('resize',fitHeight,{signal});
@@ -296,7 +366,7 @@ const AnatomyAtlas=(()=>{
   const orderedIds=()=>Object.keys(labels);
   const visibleIds=()=>[...new Set([...get('atlasLayers').querySelectorAll('input:checked')].flatMap(box=>groups[Number(box.value)][1]))];
   function noteFor(part){
-   const [source,key]=id==='complete'?(part||'').split('/'):[id,part];
+   const [source,key]=isComposite(id)?(part||'').split('/'):[id,part];
    if(source==='heart')return heartParts.find(row=>row.id===key)?.note||'';
    return source==='mediastinum'&&key==='esophagus'?'Trace the esophagus posterior to the trachea into the posterior mediastinum.':notes[key]||'';
   }
@@ -329,6 +399,12 @@ const AnatomyAtlas=(()=>{
    const note=get('atlasNote');
    note.textContent=current?noteFor(current):'';
    note.hidden=!note.textContent;
+   const insight=ready&&current?insightFor(current):null;
+   insightCard.hidden=!insight;
+   get('atlasInsightBody').innerHTML=insight?insightHTML(labels[current],insight):'';
+   const side=get('atlasInsightSide');
+   side.hidden=!insight;
+   side.innerHTML=insight?insightHTML('',insight):'';
    if(isolated&&shown.length)viewer?.isolate(shown);
    else viewer?.showAll();
    viewer?.select(current,get('atlasHighlight').checked?[...new Set([...chosen,current])]:[]);
@@ -359,15 +435,125 @@ const AnatomyAtlas=(()=>{
     id:crypto.randomUUID(),model:id,kind:mode,at}));
    if(attempts.length)saveOptions({...options,anatomy:{...anatomy,attempts:[...(anatomy.attempts||[]),...attempts].slice(-500)}});
   }
+  // Reading uses the same course pack and visibility gate as Learn. No progress writes.
+  const reading=get('atlasReading'), study=get('atlasStudy');
+  let chapters=[], readingPending=false;
+  function paintReading(index){
+   const chapter=chapters[index];
+   reading.innerHTML='<label>Linked lesson<select id="atlasChapter">'+chapters.map(({title},i)=>
+    '<option value="'+i+'" '+(index===i?'selected':'')+'>'+esc(title)+'</option>').join('')+'</select></label>'+
+    chapter.sections.map(({title,text},i)=>'<details '+(i===0?'open':'')+'><summary>'+esc(title)+'</summary>'+
+     text.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>').join('');
+   reading.scrollTop=0;
+  }
+  reading.addEventListener('change',e=>{
+   if(e.target.id==='atlasChapter'){paintReading(Number(e.target.value));get('atlasChapter').focus({preventScroll:true});}
+  });
+  async function readAlong(){
+   if(chapters.length||readingPending)return;
+   readingPending=true;
+   reading.textContent='Loading linked lessons…';
+   const course=isRenal(id)?'REN':'CVP';
+   try{
+    await window.reviewEnsureCourses?.([course]);
+    if(signal.aborted)return;
+    chapters=models[id][3].split(' ').flatMap(code=>{
+     const key=course+'-'+code;
+     if(window.reviewLessonVisible?.(key)===false)return [];
+     const guide=guideFor(key);
+     const sections=(guide?.sections||[]).flatMap(section=>{
+      const text=readingText(section);
+      return text.length?[{title:section.title,text}]:[];
+     });
+     return sections.length?[{title:code+' · '+(DATA.items.find(item=>item.id===key)?.title||guide.title||course),sections}]:[];
+    });
+    if(chapters.length)paintReading(0);
+    else reading.textContent='No linked lesson text is available. Select a structure for its notes.';
+   }catch{reading.innerHTML='Could not load lessons. <button type="button">Retry</button>';}
+   finally{readingPending=false;}
+  }
+  reading.addEventListener('click',e=>{if(e.target.closest('button'))readAlong();});
+  function showStudy(name){
+   for(const button of study.children){
+    const active=button.dataset.study===name;
+    button.setAttribute('aria-pressed',String(active));
+    get('atlas'+button.dataset.study).hidden=!active;
+   }
+   if(name==='Reading')readAlong();
+  }
+  study.addEventListener('click',e=>{if(e.target.dataset.study)showStudy(e.target.dataset.study);});
+  const camera=shell.querySelector('.atlas-camera');
+  camera.addEventListener('click',e=>{
+   if(!ready)return;
+   const key=e.target.dataset.camera;
+   if(key==='fit')viewer.setView(defaultView,true);
+   // Reuse the renderer’s bounded keyboard zoom without changing the signed viewer bundle.
+   else if(key==='+'||key==='-')get('atlasStage').querySelector('canvas')?.dispatchEvent(new KeyboardEvent('keydown',{key}));
+  });
+  function enableStudy(){
+   get('atlasQuick').disabled=!ready||!visibleIds().length;
+   for(const button of camera.children)button.disabled=!ready;
+  }
+  // Quick identification has no timer, attempt record, or mastery side effects.
+  let drill=null;
+  function identify(){
+   const ids=visibleIds();
+   drill=drillChoices(ids,labels,drill?.target,ExamEngine.shuffle);
+   if(!drill)return;
+   viewer.setParts(ids);
+   viewer.isolate(drill.target);
+   viewer.setView(defaultView,true);
+   viewer.select(drill.target);
+   activity.innerHTML='<h3>Name the highlighted structure</h3><p>Quick practice · ungraded</p>'+
+    '<button type="button" data-compare>Show in context</button>'+
+    '<div class="atlas-choices">'+drill.choices.map((key,i)=>'<button type="button" data-guess="'+i+'">'+
+     '<b>'+String.fromCharCode(65+i)+'</b> '+esc(drillName(labels[key]))+'</button>').join('')+'</div>'+
+    '<div id="atlasFeedback"></div><button type="button" data-return>Back to structures</button>';
+   activity.scrollTop=0;
+   activity.querySelector('[data-guess]').focus({preventScroll:true});
+   if(matchMedia('(max-width:1049px)').matches&&!shell.classList.contains('lab3d-full')){
+    get('atlasStage').scrollIntoView({block:'start'});
+   }
+  }
+  get('atlasQuick').addEventListener('click',()=>{
+   if(!ready)return;
+   setMode('identify');identify();
+  });
+  function quickAction(button){
+   if(button.hasAttribute('data-return')){
+    setMode('explore');get('atlasQuick').focus({preventScroll:true});
+   }else if(button.hasAttribute('data-compare')){
+    drill.context=!drill.context;
+    if(drill.context)viewer.showAll();else viewer.isolate(drill.target);
+    viewer.setView(defaultView,true);viewer.select(drill.target);
+    button.textContent=drill.context?'Isolate structure':'Show in context';
+   }else if(button.hasAttribute('data-guess')&&!drill.answered){
+    drill.answered=true;
+    const correct=drill.choices[Number(button.dataset.guess)]===drill.target;
+    for(const option of activity.querySelectorAll('[data-guess]')){
+     option.disabled=true;
+     if(drill.choices[Number(option.dataset.guess)]===drill.target)option.dataset.result='correct';
+     else if(option===button)option.dataset.result='miss';
+    }
+    get('atlasFeedback').innerHTML='<p><strong>'+(correct?'Correct. ':'Answer: ')+esc(drillName(labels[drill.target]))+
+     '</strong> '+esc(noteFor(drill.target))+'</p><button type="button" class="primary" data-another>Next structure</button>';
+    activity.querySelector('[data-another]').focus({preventScroll:true});
+    get('atlasFeedback').scrollIntoView({block:'nearest'});
+   }else if(button.hasAttribute('data-another'))identify();
+  }
   function setMode(value){
+   const leavingDrill=mode==='identify';
    clearInterval(timer);run=null;mode=value;
    const exploring=mode==='explore';
    for(const button of quizModes)button.setAttribute('aria-pressed',String(button.dataset.atlasMode===mode));
-   get('atlasExplore').hidden=!exploring;
+   drill=null;
+   study.hidden=!exploring;
+   showStudy(exploring?'Explore':'');
    get('atlasSearchJump').hidden=!exploring;
    get('atlasSelected').hidden=true;
+   insightCard.hidden=true;
    get('atlasLayerTools').hidden=!exploring;
-   get('atlasQuizNotes').hidden=exploring;
+   get('atlasQuizNotes').hidden=exploring||mode==='identify';
    get('atlasOpacity').disabled=!exploring;
    get('atlasHighlight').disabled=!exploring;
    for(const control of ['ShowAll','Pin','Isolate','Hide','Clear','Reset'])get('atlas'+control).disabled=!exploring;
@@ -376,7 +562,7 @@ const AnatomyAtlas=(()=>{
    viewer?.setParts(exploring?visibleIds():orderedIds());
    viewer?.setOpacity(exploring?Number(get('atlasOpacity').value):1);
    viewer?.select(null);
-   if(exploring)update();else{get('atlasPins').textContent='';paint();}
+   if(exploring){update();if(leavingDrill)viewer?.setView(defaultView,isolated);}else{get('atlasPins').textContent='';if(mode!=='identify')paint();}
   }
   function start(ids){
    const targetIds=ids||ExamEngine.shuffle(visibleIds()).slice(0,12);
@@ -397,13 +583,22 @@ const AnatomyAtlas=(()=>{
    if(mode==='practical')get('atlasStage').querySelector('canvas')?.focus({preventScroll:true});
    if(mode==='label')get('atlasAnswer')?.focus({preventScroll:true});
   }
+  function bankStructure(structure,correct){
+   const course=isRenal(id)?'REN':'CVP';
+   const [model,,,lectures]=models[id];
+   window.reviewRecordRecallResult?.({
+    id:'atlas:'+id+':'+structure,lectureIds:lectures?lectures.split(' ').map(code=>course+'-'+code):[course+'-Anatomy'],
+    question:'Identify the structure in '+model+'.',explanation:labels[structure]+(noteFor(structure)?' · '+noteFor(structure):''),
+    kind:'3D Lab',reviewInSource:'anatomy',
+   },correct);
+  }
   function record(answer){
    if(!run||run.finished||run.answers.length>run.index)return;
    if(run.deadline&&Date.now()>=run.deadline){finish();return;}
    const structure=run.ids[run.index];
    const correct=answer!==null&&(mode==='label'?matchesLabel(answer,labels[structure]):answer===structure);
    run.answers.push({structure,correct,answer});
-   if(mode==='label'){paint();get('atlasNext')?.focus({preventScroll:true});}else next();
+   if(mode==='label'){if(answer!==null)bankStructure(structure,correct);paint();get('atlasNext')?.focus({preventScroll:true});}else next();
   }
   function next(){
    if(++run.index>=run.ids.length)finish();else present();
@@ -411,6 +606,7 @@ const AnatomyAtlas=(()=>{
   function finish(){
    if(run.finished)return;
    clearInterval(timer);run.finished=true;
+   if(mode==='practical')for(const row of run.answers)if(row.answer!==null)bankStructure(row.structure,row.correct);
    for(const structure of run.ids.slice(run.answers.length))run.answers.push({structure,correct:false,answer:null});
    run.correct=run.answers.filter(answer=>answer.correct).length;
    run.saved=mode==='label'||run.correct/run.ids.length>=.15;
@@ -449,6 +645,7 @@ const AnatomyAtlas=(()=>{
     '<h3>'+(labeling?'Name the highlighted structure':'Find: '+esc(labels[target]))+'</h3>'+
     (labeling?(result?'<p class="answer-feedback '+(result.correct?'success':'retry')+'">'+
       (result.correct?'Correct. ':'Review: ')+esc(labels[target])+ (noteFor(target)?' · '+esc(noteFor(target)):'')+
+      (insightFor(target)?'<span class="lab3d-insight-why"><b>Why it matters:</b> '+esc(insightFor(target)[1])+'</span>':'')+
       '</p><button type="button" class="primary" id="atlasNext" data-atlas-action="next">Next</button>':
       '<form id="atlasLabelForm"><label>Your label<input id="atlasAnswer" required autocomplete="off" maxlength="120"></label><button class="primary">Check label</button> <button type="button" data-atlas-action="reveal">Show answer</button></form>'):
       '<p>Select the structure on the model. Rotate or use the view menu to inspect another angle.</p><button type="button" data-atlas-action="finish">Finish &amp; review</button>')+
@@ -456,7 +653,8 @@ const AnatomyAtlas=(()=>{
   }
   function error(message){
    if(signal.aborted)return;
-   ready=false;
+   ready=false;enableStudy();
+   if(mode==='identify')setMode('explore');
    for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=true;
    status.hidden=false;
    status.textContent=message+' ';
@@ -468,7 +666,7 @@ const AnatomyAtlas=(()=>{
    try{
     const [response,module,layoutResponse]=await Promise.all([
      fetch(root+'structures.json?v=10',{signal}),loadViewer(),
-     id==='complete'?fetch(root+'complete.json?v=2',{signal}):null
+     isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');
     const all=await response.json();
@@ -505,15 +703,15 @@ const AnatomyAtlas=(()=>{
       if(orderedIds().some(key=>!ids.includes(key)))throw Error('The model is missing a listed structure.');
       status.hidden=true;ready=true;
       // Called again after a lost 3D context comes back: unlock the study modes and repaint the selection.
-      if(viewer){for(const button of quizModes)button.disabled=false;update();}
+      enableStudy();if(viewer){for(const button of quizModes)button.disabled=false;update();}
      },
      onViewChange(value){get('atlasView').value=value;}
     });
     if(signal.aborted){instance?.dispose();return;}
-    viewer=instance;
+    viewer=instance;enableStudy();
     viewer?.setView(defaultView);
     for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=!ready;
-    current=null;filter();update();
+    current=part&&visibleIds().includes(part)?part:null;filter();update();
    }catch(e){error(e.message);}
   }
   list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(part)pick(part);});
@@ -523,11 +721,13 @@ const AnatomyAtlas=(()=>{
   }
   get('atlasSearch').addEventListener('input',filter);
   get('atlasSearchJump').addEventListener('click',()=>{
+   showStudy('Explore');fold('side',sideButton,true);
    get('atlasSidebar').scrollIntoView({block:'start'});
    get('atlasSearch').focus({preventScroll:true});
   });
   const boxes=()=>[...get('atlasLayers').querySelectorAll('input')];
   function applyLayers(){
+   enableStudy();
    const ids=visibleIds();
    for(const part of pinned)if(!ids.includes(part))pinned.delete(part);
    if(!ids.includes(current))current=null;
@@ -546,6 +746,7 @@ const AnatomyAtlas=(()=>{
   activity.addEventListener('submit',e=>{e.preventDefault();const answer=get('atlasAnswer').value.trim();if(answer)record(answer);});
   activity.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button)return;
+   if(mode==='identify'){quickAction(button);return;}
    const {atlasAction:action,atlasReview:review}=button.dataset;
    if(review){
     setMode('explore');pinned.clear();hiddenParts.delete(review);current=review;isolated=true;update();
@@ -577,5 +778,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isRenal,galleryCourse,models,back,gallery,page,mount,groupParts,matchesLabel,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {isRenal,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();

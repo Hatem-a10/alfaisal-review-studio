@@ -6,7 +6,7 @@ const apiRoot = '/api/control-center/';
 const tabs = {
  overview:'Overview', students:'Students', roles:'Roles & Permissions', academics:'Academic Management',coverage:'Course Coverage',
  resources:'Resource Library', questions:'Question Editor', reports:'Question Bank & Reports', announcements:'Announcements',
- analytics:'Analytics', storage:'Storage & Backups', audit:'Security & Audit Logs', site:'Site Controls',
+ analytics:'Analytics', trends:'Trends', storage:'Storage & Backups', audit:'Security & Audit Logs', site:'Site Controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
@@ -19,19 +19,20 @@ const sectionIcons={
  questions:'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
  reports:'M4 4h16v12H8l-4 4z M12 7v4 M12 13.5h.01',
  announcements:'M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14',
+ trends:'M3 20h18 M4 16l5-6 4 3 7-8 M15 5h5v5',
  analytics:'M3 20h18 M6 16v-5 M11 16V7 M16 16v-8 M21 16V4',
  storage:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
  audit:'M12 3a9 9 0 1 0 9 9 M12 7v5l3 2 M17 3h4v4',
  site:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4',
 };
 // Navigation groups: Overview, then people, content, insights and site settings.
-const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','questions','reports','announcements'],['Insights','analytics','storage','audit'],['Site','site']];
-const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',questions:'Edit, add and reorder questions',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Opt-in study activity',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
+const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','questions','reports','announcements'],['Insights','analytics','trends','storage','audit'],['Site','site']];
+const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',questions:'Edit, add and reorder questions',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Study and operational totals',trends:'Active time, features and devices',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',sectionIcons[section]||sectionIcons.overview);svg.append(path);return svg;
 }
-const css = '/admin-control-center.css';
+const css = '/admin-control-center.css?v=2';
 const formatDate = value => value && Number.isFinite(new Date(value).getTime()) ? new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : '—';
 const bytes = value => value==null?'Unavailable':new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(value/1048576)+' MiB';
 
@@ -129,7 +130,7 @@ function studentIdentity(person,photo){
  const root=node('div',null,{class:'acc-identity'});
  const avatar=node('span',initials(person.name),{class:'acc-avatar','aria-hidden':'true'});
  if(photo){
-  const image=node('img',null,{src:photo,alt:'',referrerpolicy:'no-referrer'});
+  const image=node('img',null,{src:photo,alt:'',referrerpolicy:'no-referrer',loading:'lazy'});
   image.addEventListener('error',()=>image.remove(),{once:true});
   avatar.append(image);
  }
@@ -137,9 +138,25 @@ function studentIdentity(person,photo){
  root.append(avatar,name);
  return root;
 }
-function minutes(value){
- if(value==null)return 'No time recorded';
- return value<60?value+' min':Math.floor(value/60)+' h '+value%60+' min';
+function activityDuration(seconds){
+ if(!Number.isFinite(seconds))return 'No tracked time';
+ if(seconds<60)return seconds+' s';
+ const minutes=Math.floor(seconds/60);
+ const hours=Math.floor(minutes/60);
+ return hours?hours+' h '+minutes%60+' min':minutes+' min';
+}
+function deviceSummary(device){
+ if(!device)return 'Device unavailable';
+ const osVersion=['iOS','iPadOS'].includes(device.os)
+  ? device.os+' '+(device.version?(device.versionSource==='Safari version estimate'?'≈ ':'')+device.version:'version unavailable')
+  :device.version?device.os+' '+device.version:device.os;
+ return [device.model||device.family,osVersion,device.browser].filter(Boolean).join(' · ');
+}
+const activityDate=value=>value&&Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date(value)):'No study activity';
+function directoryFact(label,value){
+ const fact=node('div',null,{class:'acc-directory-fact'});
+ fact.append(node('small',label),node('strong',value));
+ return fact;
 }
 function cards(entries) {
  const row=node('div',null,{class:'acc-metrics'});
@@ -184,7 +201,8 @@ function openForm(title, fields, submitLabel='Save', submit) {
  });
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
-const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users'};
+const practiceTileLabels=[['booklet','Booklet questions'],['mock','Timed mock'],['original','Previous exams & TBLs'],['sets','Extra Questions'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
+const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Enable Archive for all users',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
 
 let active;
 function confirmOwner(){
@@ -239,7 +257,8 @@ export async function openAdminCenter(){
  document.body.append(dialog);
  dialog.showModal();
  const nav=new Map();
- let selected, viewVersion=0;
+ let selected,viewVersion=0,studentRequest=0,studentRefreshTimer;
+ dialog.addEventListener('close',()=>clearTimeout(studentRefreshTimer));
 
  function pager(page,more,load){
   return actions(button('Previous',()=>load(page-1),null),node('span','Page '+(page+1)),button('Next',()=>load(page+1)));
@@ -318,7 +337,9 @@ export async function openAdminCenter(){
   const details=node('section',null,{class:'acc-detail-body'});
   const {studentGroup,studentSection,labGroup,studentNumberOverride}=result.profile;
   const group=[studentGroup,studentSection].filter(Boolean).join('-')+(labGroup?' · '+labGroup:'');
-  details.append(cards([['Account',person.suspended?'Suspended':'Active'],['Academic group',group||'Unset'],['Estimated active time',minutes(result.activeMinutes)],
+  details.append(cards([['Account',person.suspended?'Suspended':'Active'],['Academic group',group||'Unset'],
+   ...(access.role==='owner'?[['Tracked active time',activityDuration(result.activity?.seconds)],
+    ['Last study activity',activityDate(result.activity?.lastActiveAt||person.lastActive)],['Latest study device',deviceSummary(result.activity?.device)]]:[]),
    ...(studentNumberOverride?[['Student number override',studentNumberOverride]]:[])]),
    node('h3','Recent sign-ins'),
    table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
@@ -364,6 +385,19 @@ export async function openAdminCenter(){
    cards([['Registered files',record.files],['Registered file bytes',bytes(record.registeredBytes)],['Database progress row',bytes(record.progressRowBytes)],['R2 objects',record.objects],['R2 bytes'+(record.partial?' (partial)':''),bytes(record.r2Bytes)]]),
   ],'Done',()=>true);
  }
+ async function restoreProgress(student){
+  const {backups=[],partial}=await request('students/backups'+query({id:student.id}));
+  if(!backups.length)return openForm('Restore progress',[node('p','No saved copies were found for this student.')],'Done',()=>null);
+  const when=value=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+  const choice=await openForm('Restore progress',[
+   node('p','Saved copies, newest first'+(partial?' (only the newest are listed)':'')+'. The restored copy replaces their progress on every device, even where a device has newer changes. Their current copy stays saved, so you can restore it again.'),
+   field('key','Saved copy',{choices:backups.map(x=>[x.key,when(x.uploaded)+' · '+bytes(x.size)+(x.current?' · current':'')]),value:backups.find(x=>!x.current)?.key||backups[0].key}),
+  ],'Continue',values=>values.key);
+  if(!choice)return null;
+  const picked=backups.find(x=>x.key===choice);
+  const result=await put('students','restore-progress',{id:student.id,key:choice,confirm:'RESTORE PROGRESS'},'Restore the copy from '+when(picked.uploaded)+'?','Ask the student to close the site first. Their devices will switch to this copy on their next sync.');
+  return result&&{message:'Progress restored. Their devices switch to it on their next sync.'};
+ }
  async function groupImport(){
   const rows=await openForm('Dry-run group assignment CSV',[node('p','Use email,studentGroup,studentSection,labGroup. Maximum 30 registered accounts. Preview first; no assignment changes until you confirm.'),field('csv','CSV text',{type:'textarea',required:true,maxLength:32000,rows:10})],'Check assignments',values=>parseGroupCSV(values.csv));
   if(!rows)return null;
@@ -374,19 +408,41 @@ export async function openAdminCenter(){
  }
  const canManageStudent=person=>person.role!=='owner'&&(access.role==='owner'||person.role==='student');
  async function students(roleOnly=false, params=new URLSearchParams(), page=0,version=viewVersion,cursors=[null]){
-  const values=Object.fromEntries(params);
+  clearTimeout(studentRefreshTimer);
+  const sequence=++studentRequest,values=Object.fromEntries(params);
   const data=await request((roleOnly?'roles':'students')+'/list'+query({...values,page,...(cursors[page]?{cursor:cursors[page]}:{})}));
-  if(version!==viewVersion)return;
-  panel.replaceChildren(searchBar([
-   field('q','Name or verified email',{value:values.q}),
+  if(version!==viewVersion||sequence!==studentRequest||!dialog.open)return;
+  const search=field('q','Name or verified email',{value:values.q});
+  const filters=[
    field('class','Class',{choices:[['','All classes'],...classes],value:values.class}),
    field('group','Section',{choices:[['','All sections'],'A','B'],value:values.group}),
    field('lab','Lab group',{value:values.lab}),
-   field('status','Account',{choices:[['','All accounts'],['active','Active'],['suspended','Suspended']],value:values.status}),
-  ],p=>within(()=>students(roleOnly,p,0,version))));
-  if(!roleOnly&&access.role==='owner')panel.append(rowAction('Import group CSV (dry-run)',groupImport));
+   field('status','Account',{choices:[['','All accounts'],['active','Enabled'],['suspended','Suspended']],value:values.status}),
+  ];
+  const apply=p=>within(()=>students(roleOnly,p,0,version));
+  if(roleOnly)panel.replaceChildren(searchBar([search,...filters],apply));
+  else{
+   search.querySelector('input').placeholder='Name or verified email';
+   const active=['class','group','lab','status','sort'].filter(key=>values[key]).length;
+   const filterGroup=node('details',null,{class:'acc-directory-filter-options'});
+   filterGroup.open=active>0;
+   const inputs=node('div',null,{class:'acc-directory-filter-grid'});
+   inputs.append(...filters,field('sort','Sort by',{choices:[['','Most recently active'],['joined','Most recently joined']],value:values.sort}));
+   filterGroup.append(node('summary',active?'Filters and sorting ('+active+')':'Filters and sorting'),inputs);
+   const searchForm=searchBar([search],apply);
+   searchForm.classList.add('acc-directory-search');
+   searchForm.append(filterGroup);
+   panel.replaceChildren(searchForm);
+  }
+  if(!roleOnly){
+   const toolbar=node('div',null,{class:'acc-directory-toolbar'});
+   toolbar.append(node('span',values.sort==='joined'?'Newest accounts first':'Most recently active first'));
+   toolbar.append(rowAction('Refresh',()=>students(false,params,0,version),{reload:false}));
+   if(access.role==='owner')toolbar.append(rowAction('Import group CSV',groupImport));
+   panel.append(toolbar);
+  }
   const rows=data.students.map(person=>{
-   const name=studentIdentity(person);
+   const name=studentIdentity(person,person.photo);
    if(roleOnly){
     const controls=person.role==='owner'?node('span','Protected'):rowAction('Change role',()=>openForm('Change role',[
      field('role','Role',{choices:Object.entries(roleNames).filter(([role])=>role!=='owner'),value:person.role}),
@@ -397,6 +453,7 @@ export async function openAdminCenter(){
    if(access.role==='owner'&&canManageStudent(person)){
     options.push(
      rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
+     rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Revoke sessions',async()=>{
       const result=await put('students','revoke',{id:person.id},'Revoke Clerk sessions?','The student will need to sign in again.');
       return result&&{message:result.revoked+' sessions revoked.'+(result.partial?' Some sessions may remain.':'')};
@@ -414,13 +471,20 @@ export async function openAdminCenter(){
    const card=node('article',null,{class:'acc-student-card'});
    const chips=node('div',null,{class:'acc-chips'});
    const group=[person.studentGroup,person.studentSection].filter(Boolean).join('-')+(person.labGroup?' · '+person.labGroup:'');
-   chips.append(node('span',person.suspended?'Suspended':'Active',{'data-suspended':person.suspended}),node('span',group||'Group unset'),
-    node('span',person.onboarding==='complete'?'Onboarded':person.onboarding==='reset requested'?'Profile reset requested':'Onboarding pending'));
+   chips.append(node('span',group||'Group unset'));
+   if(person.suspended)chips.append(node('span','Suspended',{'data-suspended':'true'}));
+   if(person.onboarding!=='complete')chips.append(node('span',person.onboarding==='reset requested'?'Profile reset requested':'Onboarding pending'));
+   if(person.role!=='student')chips.append(node('span',roleNames[person.role]));
    const identity=node('div');identity.append(name,chips);
    const canView=access.role==='owner'||person.role==='student';
    const controls=canView?actions(rowAction('View account',()=>studentDetails(person),{reload:false}),menu):node('span',roleNames[person.role]);
-   const dates=node('small','Joined '+formatDate(person.createdAt)+' · Last active '+formatDate(person.lastActive));
-   card.append(identity,controls,dates);
+   const facts=node('div',null,{class:'acc-directory-facts'});
+   facts.append(directoryFact('Last active',activityDate(person.lastActive)));
+   if(access.role==='owner'){
+    facts.append(directoryFact('Tracked time',activityDuration(person.activity?.seconds)));
+    if(person.activity?.device)facts.append(directoryFact('Latest device',deviceSummary(person.activity.device)));
+   }
+   card.append(identity,facts,controls);
    return card;
   });
   if(roleOnly)panel.append(table(['Student','Role','Action'],rows,'No accounts match these filters.'));
@@ -435,6 +499,23 @@ export async function openAdminCenter(){
    const history=n>page?[...cursors.slice(0,page+1),data.nextCursor]:cursors;
    within(()=>students(roleOnly,params,n,version,history));
   });
+  if(!roleOnly&&page===0){
+   const refreshWhenIdle=()=>{
+    if(version!==viewVersion||sequence!==studentRequest||!dialog.open)return;
+    if(document.hidden||panel.contains(document.activeElement)||dialog.querySelector('.acc-student-actions[open]')||
+       [...document.querySelectorAll('.acc-dialog[open]')].some(other=>other!==dialog)){
+     studentRefreshTimer=setTimeout(refreshWhenIdle,45000);
+     return;
+    }
+    students(false,params,0,version).catch(()=>{
+     // The visible directory stays available during interruptions.
+     if(version===viewVersion&&dialog.open){
+      status.textContent='Refresh unavailable. Use Refresh to try again.';
+     }
+    });
+   };
+   studentRefreshTimer=setTimeout(refreshWhenIdle,45000);
+  }
  }
  async function academics(version){
   const current=await request('academics/config');
@@ -619,6 +700,57 @@ export async function openAdminCenter(){
   });
   panel.append(healthTitle,check,healthStatus,healthDetails);
  }
+ function trendPanel(title,rows=[]){
+  const section=node('section',null,{class:'acc-trend-section'});
+  section.append(node('h4',title));
+  if(!rows.length){section.append(node('p','No activity recorded for this period.',{class:'acc-empty'}));return section;}
+  const max=Math.max(1,...rows.map(row=>row.seconds));
+  const list=node('ul',null,{class:'acc-trend-list'});
+  for(const row of rows){
+   const item=node('li',null,{class:'acc-trend-item'});
+   const line=node('div');
+   line.append(node('strong',row.label),node('span',activityDuration(row.seconds)+' · '+row.accounts+(row.accounts===1?' account':' accounts')));
+   const track=node('span',null,{class:'acc-trend-track','aria-hidden':'true'});
+   const bar=node('span');
+   bar.style.width=(100*row.seconds/max)+'%';
+   track.append(bar);item.append(line,track);list.append(item);
+  }
+  section.append(list);
+  return section;
+ }
+ async function trends(version){
+  if(access.role!=='owner')return;
+  const toolbar=node('div',null,{class:'acc-trend-toolbar'});
+  const period=node('select',null,{'aria-label':'Trends period'});
+  for(const [value,label] of [['7','Last 7 days'],['30','Last 30 days']])period.append(node('option',label,{value}));
+  period.value='30';
+  const intro=node('p','Estimates reflect foreground use and are grouped by Riyadh date. Tracking starts with this update.');
+  toolbar.append(intro,period);
+  const content=node('div',null,{class:'acc-trend-content'});
+  const message=node('p',null,{role:'status'});
+  panel.append(toolbar,message,content);
+  let generation=0;
+  async function refresh(){
+   const selected=++generation;
+   message.textContent='Loading trends…';
+   try{
+    const result=await request('trends'+query({days:period.value}));
+    if(version!==viewVersion||generation!==selected)return;
+    const groups=result.groups;
+    const totals=groups.total?.[0]||{accounts:0,seconds:0};
+    const grid=node('div',null,{class:'acc-trend-grid'});
+    grid.append(trendPanel('Most used features',groups.feature),trendPanel('Device families',groups.device),
+     trendPanel('Operating systems',groups.os),trendPanel('Browsers',groups.browser),
+     trendPanel('iOS and iPadOS versions',groups.appleVersion),trendPanel('Reported device models',groups.model));
+    const daily=[...(groups.day||[])].sort((a,b)=>b.label.localeCompare(a.label));
+    content.replaceChildren(cards([['Active accounts',totals.accounts],['Tracked time',activityDuration(totals.seconds)]]),
+     trendPanel('Daily activity',daily),grid);
+    message.textContent='';
+   }catch(error){if(version===viewVersion&&generation===selected)message.textContent=error.message;}
+  }
+  period.addEventListener('change',refresh);
+  await refresh();
+ }
  async function audit(page=0,version=viewVersion,params=new URLSearchParams()){
   const base=Object.fromEntries(params);
   const data=await request('audit'+query({...base,page}));
@@ -672,6 +804,11 @@ export async function openAdminCenter(){
    }
    form.append(box);
   }
+  // Booklet hub rows hidden from students. The rest close up.
+  const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
+  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
+  for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
+  form.append(tiles);
   form.append(node('button','Save site controls',{type:'submit',class:'primary'}));
   form.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -680,13 +817,15 @@ export async function openAdminCenter(){
     values.courseEnds={...(data.flags.courseEnds||{})};
     for(const key of Object.keys(values).filter(k=>k.startsWith('courseEnd:'))){values.courseEnds[key.slice(10)]=values[key];delete values[key];}
    }
+   values.hiddenPracticeTiles=practiceTileLabels.map(([id])=>id).filter(id=>values['hideTile:'+id]===true);
+   for(const key of Object.keys(values).filter(k=>k.startsWith('hideTile:')))delete values[key];
    if(!await confirm('Apply site controls?','These controls take effect across this environment.'))return;
    event.submitter.disabled=true;
    try{if(await mutation('site/save',values)){status.textContent='Site controls saved.';window.dispatchEvent(new Event('review-managed-controls-refresh'));}}
    catch(error){status.textContent=error.message;}
    finally{event.submitter.disabled=false;}
   });
-  panel.append(cards([['Environment',data.environment],['Deployed version',info.displayVersion],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
+  panel.append(cards([['Environment',data.environment],['Deployed version',[info.displayVersion,info.sourceCommit?.slice(0,7)].filter(Boolean).join(' · ')],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
    node('h4','Recent source revisions'),table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.'));
  }
  async function storage(version){
@@ -780,7 +919,7 @@ export async function openAdminCenter(){
  function studyPreferences(){
   const section=node('section',null,{class:'acc-card'});
   section.append(node('h4','My study tools'));
-  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas']]){
+  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas'],['adminMegaLessons','Mega lectures (Renal histology and embryology, only for you)']]){
    const existing=document.getElementById(id);
    const choice=field(id,label,{type:'checkbox',value:existing?.checked===true});
    choice.querySelector('input').disabled=!existing;
@@ -814,8 +953,9 @@ export async function openAdminCenter(){
  }
  const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
   academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
-  analytics,storage,audit:v=>audit(0,v),site};
+  analytics,trends,storage,audit:v=>audit(0,v),site};
  async function load(section){
+  clearTimeout(studentRefreshTimer);
   selected=section;const version=++viewVersion;
   heading.textContent=tabs[section];panel.replaceChildren();status.textContent='Loading…';
   for(const [key,tab] of nav){if(key===section)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
