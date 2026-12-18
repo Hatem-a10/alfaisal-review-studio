@@ -5,6 +5,8 @@ import {renalWrittenRepeatFamilies} from './renal-booklet-written-repeats.mjs';
 const tidy=value=>typeof value==='string'?value.normalize('NFKC').replace(/\s+/g,' ').trim():'';
 const choice=value=>tidy(value).toLowerCase();
 const groupedPacks=new WeakMap(),renalPacks=new WeakMap(),renalLessonPacks=new WeakMap();
+const stemWords=q=>new Set(tidy(q.question).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').filter(Boolean));
+const jaccard=(a,b)=>{let both=0;for(const word of a)if(b.has(word))both++;return both/(a.size+b.size-both||1)};
 const questionType=q=>q.type==='short'?(q.id.startsWith('cvp19-ospe-')?'ospe':'saq'):q.type;
 
 function questionContext(q){
@@ -83,7 +85,8 @@ export function groupBookletRepeats(pack,course,{lesson=false}={}){
    for(const copy of copies)replacements.set(copy.id,null);
   }
  }
- const unique=pack.questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+ const exact=pack.questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+ const unique=course==='MOL'?groupNearBookletRepeats(exact):exact;
  const questions=course==='REN'?groupBookletVariants(groupRenalBookletWrittenRepeats(unique),renalBookletVariants,{requireSameAnswerAndContext:!lesson}):unique;
  const counts={mcq:0,saq:0,ospe:0};
  for(const q of questions)counts[questionType(q)]++;
@@ -126,6 +129,42 @@ export function groupBookletVariants(questions,families,{requireSameAnswerAndCon
    // Preserve the first chronological position independently of which item is Main.
    const position=questions.find(q=>membersById.has(q.id)).id;
    for(const id of membersById){claimed.add(id);replacements.set(id,id===position?group:null);}
+  }
+ }
+ return questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
+}
+
+// MOL repeats are often retyped with a changed typo, option order or distractors. Two MCQs are one repeat when the
+// setup (figure/case) and the correct answer match and the stems are almost identical words. Different keys never merge.
+export function groupNearBookletRepeats(questions){
+ const buckets=new Map();
+ for(const q of questions){
+  const options=q.type==='mcq'?q.options?.map(choice):null;
+  if(!options?.length||q.answer===null)continue;
+  const words=stemWords(q);
+  if(words.size<6)continue;
+  const key=JSON.stringify([questionContext(q),acceptedTexts(q,options)]);
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push({q,words});
+ }
+ const replacements=new Map();
+ for(const bucket of buckets.values()){
+  const groups=[];
+  // Compare with the first question of each group, so similarity cannot chain from one question to an unrelated one.
+  for(const item of bucket){
+   const group=groups.find(g=>jaccard(g[0].words,item.words)>=0.85);
+   if(group)group.push(item);else groups.push([item]);
+  }
+  for(const group of groups){
+   if(group.length<2)continue;
+   const [first,...rest]=group.map(item=>item.q);
+   replacements.set(first.id,{
+    ...first,
+    bookletCopies:[...(first.bookletCopies||[]),...rest.flatMap(q=>[q,...(q.bookletCopies||[])])],
+    disciplines:[...new Set([first,...rest].flatMap(q=>[q.discipline,...(q.disciplines||[])]).filter(Boolean))],
+    sourceLocations:occurrences([first,...rest]),
+   });
+   for(const copy of rest)replacements.set(copy.id,null);
   }
  }
  return questions.flatMap(q=>replacements.has(q.id)?replacements.get(q.id)||[]:q);
