@@ -552,6 +552,15 @@ export const molBites = {
     ]
   },
   'MOL-16:1': {
+    saq: {
+      "pair": "15–16",
+      "prompt": "A mature red cell takes up one free glucose. Trace the ATP balance to lactate and explain why blocking LDH eventually stops ATP production.",
+      "points": [
+        "Hexokinase and PFK-1 each consume one ATP. Two three-carbon molecules enter the payoff phase.",
+        "Phosphoglycerate kinase and pyruvate kinase each produce two ATP per glucose. Four made minus two spent gives two ATP net.",
+        "LDH regenerates NAD⁺ as it converts two pyruvate to two lactate. Without NAD⁺, G3P oxidation stalls and the ATP-producing steps lose their substrate."
+      ]
+    },
     "reading": "Slides 27–30 · Lecture transcript pp. 27–30",
     "title": "Choose a destination for pyruvate",
     "intro": "Pyruvate has three carbons. It can become lactate to recycle NAD⁺, alanine to carry nitrogen, acetyl-CoA for oxidation or oxaloacetate to replenish the cycle or make glucose.",
@@ -615,6 +624,15 @@ export const molBites = {
     "answer": "2 × 2.5 + 1.5 = 6.5 ATP equivalents. The difference reflects the proton pumping skipped at I."
   },
   'MOL-18:met-18-inhibitors': {
+    saq: {
+      "pair": "17–18",
+      "prompt": "Isolated mitochondria receive pyruvate and malate. Rotenone is added, then succinate. Predict oxygen use at each step and explain why ATP yield differs.",
+      "points": [
+        "Pyruvate oxidation and the TCA cycle provide NADH. Rotenone blocks electron transfer from I to Q, lowering oxygen consumption from these substrates.",
+        "Succinate dehydrogenase is complex II. It passes electrons to Q beyond the block, so oxygen use can resume through III and IV.",
+        "Complex II does not pump protons. Bypassing I means fewer protons pumped per electron pair and less ATP per pair."
+      ]
+    },
     "reading": "Slides 16–19 · Lecture transcript pp. 16–19",
     "title": "Low ATP with high or low oxygen use?",
     "intro": "Block complex IV with cyanide and electrons cannot reach oxygen. Oxygen consumption falls. Block ATP synthase with oligomycin and protons pile up outside, making further pumping difficult.",
@@ -684,6 +702,15 @@ export const molBites = {
     ]
   },
   'MOL-20:0': {
+    saq: {
+      "pair": "19–20",
+      "prompt": "After an overnight fast, trace two ways the liver supplies blood glucose. Explain why muscle cannot do the same and predict the effect of losing liver glucose-6-phosphatase.",
+      "points": [
+        "Glycogen breakdown supplies glucose-1-phosphate, which becomes glucose-6-phosphate. Gluconeogenesis also makes glucose-6-phosphate from precursors such as lactate.",
+        "Liver glucose-6-phosphatase releases free glucose. Muscle lacks this step and uses its glucose-6-phosphate locally.",
+        "The two liver pathways share this final step. Losing it impairs both routes of blood glucose support and can cause severe fasting hypoglycemia."
+      ]
+    },
     "reading": "Slides 4, 10, 16 · Lecture transcript pp. 4, 10, 16",
     "title": "Why make so many branches?",
     "intro": "Each glycogen particle has one reducing end associated with glycogenin and many nonreducing ends. Enzymes can work at many ends simultaneously. More branches give faster access to stored fuel.",
@@ -761,6 +788,15 @@ export const molBites = {
     ]
   },
   'MOL-22:1': {
+    saq: {
+      "pair": "21–22",
+      "prompt": "After eating fava beans, a person develops hemolysis. Link G6PD to peroxide removal in three steps and explain why NADPH oxidase deficiency presents differently.",
+      "points": [
+        "G6PD supports NADPH production in the oxidative pentose phosphate pathway. Reduced G6PD activity limits NADPH during oxidant stress.",
+        "Glutathione reductase needs NADPH to restore GSH. Glutathione peroxidase needs GSH to remove peroxide.",
+        "Oxidation damages hemoglobin and the membrane, causing hemolysis. In contrast, phagocytes with deficient NADPH oxidase cannot generate a normal respiratory burst and struggle to kill microbes."
+      ]
+    },
     "reading": "Slides 35–37 · ROS transcript pp. 34–37",
     "title": "Follow the substrate in the question",
     "intro": "Start with the molecule that must disappear. Superoxide calls for superoxide dismutase. Hydrogen peroxide can enter catalase, producing water and oxygen, or glutathione peroxidase, consuming GSH.",
@@ -918,6 +954,7 @@ export const molBites = {
     ]
   },
   'MOL-28:carbon-review': {
+    "emphasis": "Review session slide 2 gives greater weight to lectures 14–26. Practice the four lecture pairs at the ends of MOL 16, 18, 20 and 22. The fifth short-answer topic covers lab material.",
     "reading": "MOL 14 slides 15–18 and MOL 21 slides 12–18",
     "title": "Choose a pathway from the tissue and time",
     "intro": "After a meal, insulin promotes muscle glucose uptake and glycogen storage. Overnight, liver mobilizes glycogen and makes glucose. During a sprint, muscle uses its own glycogen while red cells continuously convert glucose to lactate.",
@@ -947,12 +984,15 @@ export const molBites = {
 };
 
 export function renderMolBite(bite, esc) {
-  const {title,intro,mechanism,question,answer,tip,papers,emphasis} = bite;
+  const {title,intro,mechanism,question,answer,tip,papers,emphasis,saq} = bite;
   return '<section class="guide-section mol-bite"><h2 tabindex="-1">'+esc(title)+'</h2>'+
     '<p>'+esc(intro)+'</p><p>'+esc(mechanism)+'</p>'+
     (tip?'<div class="guide-key"><h3>Repeated exam topic</h3><p>'+esc(tip)+'</p><small>'+esc(papers.join(' · '))+'</small></div>':'')+
     (emphasis?'<p><strong>Lecture emphasis</strong> · '+esc(emphasis)+'</p>':'')+
     '<div class="worked-example"><h3>Check yourself</h3><p>'+esc(question)+'</p>'+
     '<details><summary>Show the reasoning</summary><p>'+esc(answer)+'</p></details></div>'+
+    (saq?'<div class="worked-example"><h3>Short-answer practice · MOL '+esc(saq.pair)+'</h3>'+
+      '<small>Original practice based on the final exam blueprint, review slide 2</small><p>'+esc(saq.prompt)+'</p>'+
+      '<details><summary>Compare your answer</summary><ol>'+saq.points.map(point=>'<li>'+esc(point)+'</li>').join('')+'</ol></details></div>':'')+
     '<small>'+esc(bite.reading)+'</small></section>';
 }

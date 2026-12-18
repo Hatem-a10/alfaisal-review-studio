@@ -26,3 +26,12 @@ test('every MOL chapter has its own ungraded bite and worked answer',()=>{
  }
  assert.deepEqual(seen,new Set(Object.keys(molBites)));
 });
+test('the four lecture pairs in the final review each have one ungraded short answer',()=>{
+ const pairs=Object.values(molBites).filter(bite=>bite.saq);
+ assert.deepEqual(pairs.map(b=>b.saq.pair),['15–16','17–18','19–20','21–22']);
+ for(const bite of pairs){
+  const html=renderMolBite(bite,String);
+  assert.equal(bite.saq.points.length,3);
+  assert.ok(bite.saq.points.every(point=>html.includes(point)));
+ }
+});
