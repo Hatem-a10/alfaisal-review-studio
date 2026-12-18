@@ -8,8 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: Full SHA on cloudflare-staging that passed staging CI
-        required: true
+        description: Full SHA on cloudflare-staging that passed staging CI (leave empty for the latest staging commit)
+        required: false
+        default: ''
         type: string
       access_mode:
         description: REVIEW_STUDIO_ACCESS for this version (production currently uses open)
