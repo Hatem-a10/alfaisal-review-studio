@@ -1,0 +1,1 @@
+- Changed: OSPE station practice is a one-screen, booklet-style viewer: image beside the questions, and → reveals the answers then moves to the next station.

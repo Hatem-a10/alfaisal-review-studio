@@ -36,7 +36,7 @@ Start the application database with the following approved schemas in order. Use
 
 Each production update advances the last live displayed version by exactly 0.01. Advance `public/site-release.json`, the in-app badge, and the offline cache key together with `node scripts/set-site-version.mjs`. Review and merge that version bump on staging before dispatching the release. The workflow compares the approved build against the live version and verifies the new version after deployment. Operational rollback remains the path to restore a prior build.
 
-**Access mode.** Production currently runs with `REVIEW_STUDIO_ACCESS=open` (public registration), set on the live Worker. `prepare-production-config.mjs` therefore requires `--access open|restricted` explicitly; the built template stays `restricted` as a fail-closed default. Check the live value under Worker Settings → Variables before releasing.
+**Access mode.** Production currently runs with `REVIEW_STUDIO_ACCESS=open` (public registration), mirrored in `wrangler.production.jsonc` alongside gzip snapshots and scheduled backup deletion. `prepare-production-config.mjs` therefore requires `--access open|restricted` explicitly; the build temporarily restricts access and removes the deletion flag until release preparation. Check the live value under Worker Settings → Variables before releasing.
 
 **Version.** Every production release advances the site by exactly 0.01; the release workflow refuses anything else. Run `node scripts/set-site-version.mjs` (without arguments) once in the release's PR, which updates `public/site-release.json`, the version badge and the offline cache name together.
 

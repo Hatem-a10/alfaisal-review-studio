@@ -107,7 +107,7 @@
  function syllabusGradeRows(course,saved){
   return gradeScheme(course).map(part=>{
    const row=saved.find(r=>r.scheme===part.id)||saved.find(r=>!r.scheme&&r.name?.trim().toLowerCase()===part.name.toLowerCase());
-   return {...row,id:row?.id||part.id,course,name:part.name,weight:part.weight,total:row?.total??100,completed:row?.completed===true,scheme:part.id};
+   return {...row,id:row?.id||part.id,course,name:part.name,weight:part.weight,total:part.weight,earned:row?.earned!=null&&row.total>0?Math.round(row.earned/row.total*part.weight*100)/100:row?.earned,completed:row?.completed===true,scheme:part.id};
   });
  }
  window.reviewSyllabusGradeRows=()=>{
@@ -125,8 +125,8 @@
   return studioPageHeading('Grade Calculator')+`<div class="grade-calc">${tabs}<section class="grade-hero" aria-label="${code} summary"><div class="grade-hero-ring">${gradeRing(list,result)}<div class="grade-ring-label"><strong>${gradeNum(result.contribution)}</strong><small>points earned</small></div></div><div class="grade-hero-copy"><small>${code}</small><h2>${headline}</h2><p>${description}</p></div></section>
   <section class="panel grade-course"><h2>Assessment marks</h2><div class="grade-simple-list">${list.map(row=>`<form class="grade-simple-row" data-grade-marks="${esc(row.scheme)}">
    <div><strong>${esc(row.name)}</strong><small>${row.weight}% of course</small></div>
-   <label>Earned<input type="number" name="earned" min="0" step="any" inputmode="decimal" required value="${row.completed?esc(row.earned??''):''}"></label>
-   <label>Out of<input type="number" name="total" min="0.01" step="any" inputmode="decimal" required value="${esc(row.total)}"></label>
+   <label>Earned<input type="number" name="earned" min="0" max="${row.weight}" step="any" inputmode="decimal" required value="${row.completed?esc(row.earned??''):''}"></label>
+   <label>Out of<input type="number" name="total" readonly aria-readonly="true" tabindex="-1" title="Fixed by the course weight" value="${esc(row.weight)}"></label>
    <div class="grade-simple-actions"><button type="submit">Save</button>${row.completed?'<button type="button" data-clear-grade-marks>Clear</button>':''}</div></form>`).join('')}</div></section>
   ${result.valid?`<details class="panel grade-targets" data-grade-detail="simple-targets"><summary>Grade targets</summary>${GRADE_LETTERS[course].map(([letter,target])=>gradeTargetCard(course,list,target,letter)).join('')}<div data-grade-solver-host></div></details>`:''}
   ${custom.length?`<details class="panel" data-grade-detail="saved-custom"><summary>Saved custom assessments (${custom.length})</summary><p class="muted">These entries are stored separately from the syllabus calculation.</p>${custom.map(gradeCard).join('')}</details>`:''}
@@ -136,7 +136,7 @@
   const part=gradeScheme(gradeTab).find(row=>row.id===form?.dataset.gradeMarks);if(!part)return;
   const rows=opts().grades||[],active=rows.filter(r=>!r.deleted&&r.course===gradeTab);
   const row=active.find(r=>r.scheme===part.id)||active.find(r=>!r.scheme&&r.name?.trim().toLowerCase()===part.name.toLowerCase());
-  const earned=form.elements.earned.valueAsNumber,total=form.elements.total.valueAsNumber;
+  const earned=form.elements.earned.valueAsNumber,total=part.weight;
   if(!clear&&(!Number.isFinite(earned)||!Number.isFinite(total)||earned<0||total<=0||earned>total)){toast('Enter marks between zero and the total.');return}
   const next={...row,id:row?.id||crypto.randomUUID(),course:gradeTab,name:part.name,scheme:part.id,weight:part.weight,lockedWeight:true,total:clear?row.total:total,earned:clear?row.earned:earned,completed:!clear,updatedAt:new Date().toISOString()};
   set('grades',[...rows.filter(r=>r.id!==next.id),next]);render();

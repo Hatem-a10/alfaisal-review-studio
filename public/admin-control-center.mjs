@@ -385,6 +385,19 @@ export async function openAdminCenter(){
    cards([['Registered files',record.files],['Registered file bytes',bytes(record.registeredBytes)],['Database progress row',bytes(record.progressRowBytes)],['R2 objects',record.objects],['R2 bytes'+(record.partial?' (partial)':''),bytes(record.r2Bytes)]]),
   ],'Done',()=>true);
  }
+ async function restoreProgress(student){
+  const {backups=[],partial}=await request('students/backups'+query({id:student.id}));
+  if(!backups.length)return openForm('Restore progress',[node('p','No saved copies were found for this student.')],'Done',()=>null);
+  const when=value=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+  const choice=await openForm('Restore progress',[
+   node('p','Saved copies, newest first'+(partial?' (only the newest are listed)':'')+'. The restored copy replaces their progress on every device, even where a device has newer changes. Their current copy stays saved, so you can restore it again.'),
+   field('key','Saved copy',{choices:backups.map(x=>[x.key,when(x.uploaded)+' · '+bytes(x.size)+(x.current?' · current':'')]),value:backups.find(x=>!x.current)?.key||backups[0].key}),
+  ],'Continue',values=>values.key);
+  if(!choice)return null;
+  const picked=backups.find(x=>x.key===choice);
+  const result=await put('students','restore-progress',{id:student.id,key:choice,confirm:'RESTORE PROGRESS'},'Restore the copy from '+when(picked.uploaded)+'?','Ask the student to close the site first. Their devices will switch to this copy on their next sync.');
+  return result&&{message:'Progress restored. Their devices switch to it on their next sync.'};
+ }
  async function groupImport(){
   const rows=await openForm('Dry-run group assignment CSV',[node('p','Use email,studentGroup,studentSection,labGroup. Maximum 30 registered accounts. Preview first; no assignment changes until you confirm.'),field('csv','CSV text',{type:'textarea',required:true,maxLength:32000,rows:10})],'Check assignments',values=>parseGroupCSV(values.csv));
   if(!rows)return null;
@@ -440,6 +453,7 @@ export async function openAdminCenter(){
    if(access.role==='owner'&&canManageStudent(person)){
     options.push(
      rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
+     rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Revoke sessions',async()=>{
       const result=await put('students','revoke',{id:person.id},'Revoke Clerk sessions?','The student will need to sign in again.');
       return result&&{message:result.revoked+' sessions revoked.'+(result.partial?' Some sessions may remain.':'')};

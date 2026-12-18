@@ -23,6 +23,9 @@ export const MODES=[
  {name:'desktop-dark',viewport:{width:1440,height:960},theme:'amoled'},
  {name:'phone-light',viewport:{width:390,height:844},theme:'light',mobile:true},
  {name:'phone-dark',viewport:{width:390,height:844},theme:'amoled',mobile:true},
+ // iPad Safari reports a desktop browser with touch, so tablet layouts key off touch, not isMobile.
+ {name:'ipad-landscape-light',viewport:{width:1180,height:820},theme:'light',touch:true},
+ {name:'ipad-portrait-dark',viewport:{width:820,height:1180},theme:'amoled',touch:true},
 ];
 // A documented Renal weekday, so schedules and countdowns don't change with the runner's clock.
 const FIXED_TIME=new Date('2026-11-30T10:15:00+03:00');
@@ -77,7 +80,7 @@ async function capture(outDir){
   await delay(1500);
   const state=await setup.storageState();await setup.close();
   for(const mode of MODES){
-   const context=await browser.newContext({viewport:mode.viewport,isMobile:!!mode.mobile,hasTouch:!!mode.mobile,deviceScaleFactor:1,
+   const context=await browser.newContext({viewport:mode.viewport,isMobile:!!mode.mobile,hasTouch:!!(mode.mobile||mode.touch),deviceScaleFactor:1,
     reducedMotion:'reduce',ignoreHTTPSErrors:true,serviceWorkers:'block',storageState:state,extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.43'}});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    const tab=await context.newPage();await tab.clock.setFixedTime(FIXED_TIME);

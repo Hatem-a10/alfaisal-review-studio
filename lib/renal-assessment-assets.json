@@ -238,5 +238,10 @@
     "path": "materials/ren123/assessments/anzhelika/95e88ef777fd1c01dd4c617402004c0d0a10b69b235293ca9e3682e1a9ffba6f.png",
     "size": 137941,
     "sha": "95e88ef777fd1c01dd4c617402004c0d0a10b69b235293ca9e3682e1a9ffba6f"
+  },
+  {
+    "path": "materials/ren123/high-yield-ospe.json",
+    "size": 2693241,
+    "sha": "1940caa1f057904a06c9405faa58d1ec593d418c1cfe90fce3a62422b57eaddb"
   }
 ]
