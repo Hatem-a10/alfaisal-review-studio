@@ -733,7 +733,7 @@ try{
    const visual=page.locator('#lessonVisualViewer');
    await modelLink.click();
    await visual.getByRole('heading',{name:'Choose a 3D model',exact:true}).waitFor();
-   assert.equal(await visual.locator('[data-lesson-model]').count(),4);
+   assert.equal(await visual.locator('[data-lesson-model]').count(),3);
    await visual.getByRole('button',{name:'Kidney section & collecting system',exact:true}).click();
    await visual.getByRole('heading',{name:'Kidney section & collecting system',exact:true}).waitFor({state:'visible'});
    const bounds=await visual.boundingBox();
