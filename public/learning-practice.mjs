@@ -1,3 +1,4 @@
+import {conceptQuestionsChanged,reconcileConceptDraft,snapshotConceptQuestions} from './concept-practice-draft.mjs';
 import {bookletLessonPlacement} from './booklet-lesson-placement.mjs';
 import {groupBookletRepeats,groupRenalBookletWrittenRepeats} from './booklet-repeats.mjs';
 import {hasMolCoreCheck,molCoreQuestions} from './lesson-study-pages.mjs';
@@ -175,11 +176,14 @@ export function markup(x,l,s){
  const ready=source&&sourceReady(x,b.concept);
  if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
  const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:b.concept==='__booklet'?window.reviewLectureBookletQuestions(x):source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
- if(!b.submitted&&b.questions.map(q=>q.id).join('|')!==current.map(q=>q.id).join('|')){
-  const previous=new Map(b.questions.map((q,i)=>[q.id,{order:b.orders[i],answer:b.answers[i]}])),next=makeConceptBatch(x,l,b.concept);
-  next.questions.forEach((q,i)=>{const old=previous.get(q.id);if(old){next.orders[i]=old.order;if(Number.isInteger(old.answer))next.answers[i]=old.answer}});
-  conceptBatch=b=next;
+ if(!b.submitted&&conceptQuestionsChanged(b.questions,current)){
+  const next=makeConceptBatch(x,l,b.concept);
+  next.questions=snapshotConceptQuestions(next.questions);
+  conceptBatch=b=reconcileConceptDraft(b,next);
+ }else if(!b.submitted&&!b.draftSnapshot){
+  b.questions=snapshotConceptQuestions(b.questions);
  }
+ if(!b.submitted) b.draftSnapshot=true;
  const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true})||[]).length||b.concept==='__bitesized';
  const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
@@ -204,13 +208,9 @@ document.addEventListener('click',event=>{
   if(!l||!hasMolCoreCheck(x.id)||!['__core','__all'].includes(kind))return;
   const old=conceptBatch,next=makeConceptBatch(x,l,kind);
   if(old?.lecture===x.id&&!old.submitted){
-   const answered=new Map(old.questions.map((q,i)=>[q.id,i]));
    if(Object.keys(old.answers).some(i=>!next.questions.some(q=>q.id===old.questions[Number(i)]?.id))&&
     !window.confirm('Switch sets? Answers to questions outside the new set will be cleared.'))return;
-   next.questions.forEach((q,i)=>{
-    const original=answered.get(q.id);
-    if(Number.isInteger(old.answers[original])){next.answers[i]=old.answers[original];next.orders[i]=old.orders[original];}
-   });
+   reconcileConceptDraft(old,next);
   }
   conceptBatch=next;render();return;
  }

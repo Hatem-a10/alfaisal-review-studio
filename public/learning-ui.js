@@ -103,7 +103,18 @@ function normalizeRecall(text){return String(text||'').normalize('NFKC').toLower
 function recallLab(x,l,s){return adaptiveQuiz(x,l,s)}
 
 function saveLearningMark(key,id=lessonId){const x=DATA.items.find(v=>v.id===id);if(!x)return;const r=rec(x).learning||{},read=new Set([...(r.read||[]),key]),g=guideFor(x.id);if(key.startsWith('section:')&&g?.sections?.every((s,i)=>read.has('section:'+(s.id||x.id+'-section-'+i))))for(const f of lessonById(x.id).facts)read.add(f.id);state[x.id]={...rec(x),learning:{...r,read:[...read]}};persist()}
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='guideTopic'||t.id==='guideTopicBottom'){guideTopic=Number(t.value)||0;render()}if(t.id==='objectiveCard'){selectObjectiveCard(guideFor(lessonId),Number(t.value));render()}if(t.id==='deepConcept'){cardIndex=+t.value;render()}if(t.id==='batchConcept'){const x=DATA.items.find(x=>x.id===lessonId);conceptBatch=makeConceptBatch(x,lessonById(lessonId),t.value);render()}if(t.dataset.batchQuestion!==undefined&&conceptBatch&&!conceptBatch.submitted){conceptBatch.answers[+t.dataset.batchQuestion]=+t.value;if($('#batchAnswered'))$('#batchAnswered').textContent=Object.keys(conceptBatch.answers).length+' / '+conceptBatch.questions.length+' answered'}if(t.dataset.matchGroup!==undefined){const q=guideFor(lessonId).matching[+t.dataset.matchGroup],id=q.id||lessonId+'-match-'+t.dataset.matchGroup;recallAnswers[id+':'+t.dataset.matchIndex]=t.value}});
+function recordConceptChoice(input){
+ const batch=conceptBatch;
+ const index=Number(input.dataset.batchQuestion),choice=Number(input.value);
+ const question=batch?.questions[index];
+ if(view!=='learning'||!batch||batch.submitted||batch.lecture!==lessonId||
+    !Number.isSafeInteger(index)||!question||input.closest('[data-question-id]')?.dataset.questionId!==question.id||
+    !input.checked||input.value===''||!Number.isSafeInteger(choice)||choice<0||choice>=question.options.length)return;
+ batch.answers[index]=choice;
+ const answered=$('#batchAnswered');
+ if(answered)answered.textContent=Object.keys(batch.answers).length+' / '+batch.questions.length+' answered';
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='guideTopic'||t.id==='guideTopicBottom'){guideTopic=Number(t.value)||0;render()}if(t.id==='objectiveCard'){selectObjectiveCard(guideFor(lessonId),Number(t.value));render()}if(t.id==='deepConcept'){cardIndex=+t.value;render()}if(t.id==='batchConcept'){const x=DATA.items.find(x=>x.id===lessonId);conceptBatch=makeConceptBatch(x,lessonById(lessonId),t.value);render()}if(t.dataset.batchQuestion!==undefined)recordConceptChoice(t);if(t.dataset.matchGroup!==undefined){const q=guideFor(lessonId).matching[+t.dataset.matchGroup],id=q.id||lessonId+'-match-'+t.dataset.matchGroup;recallAnswers[id+':'+t.dataset.matchIndex]=t.value}});
 document.addEventListener('input',e=>{if(e.target.dataset.recallAnswer)recallAnswers[e.target.dataset.recallAnswer]=e.target.value});
 // Replace only the graded question set and its status. Keep lesson navigation,
 // study tab selection, search state, scroll position and unrelated controls mounted.
