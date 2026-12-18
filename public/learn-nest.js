@@ -566,7 +566,19 @@
   const topicHtml=page.indices.map(i=>{
    const authored=page.sections[i],example=studyPageModule.lessonStudyExample(authored.id);
    const full=example?{...authored,examples:[...(authored.examples||[]),example]}:authored;
-   if(!page.concepts)return sectionCard(page.item,full,i);
+   if(!page.concepts){
+    const lead=page.bite?.teaching?.figure.image;
+    if(!lead)return sectionCard(page.item,full,i);
+    // Keep every other diagram, including siblings extracted from the same slide.
+    const diagrams=typeof DIAGRAMS==='undefined'?{}:DIAGRAMS;
+    const ref=full.figure||(full.references||[]).find(r=>diagrams[r.source+':'+r.page]);
+    const originals=ref?.image?[ref]:diagrams[ref?.source+':'+ref?.page]||[];
+    if(!originals.some(f=>f.image===lead))return sectionCard(page.item,full,i);
+    const rest=originals.filter(f=>f.image!==lead);
+    if(!rest.length)return sectionCard(page.item,full,i,true,false);
+    return sectionCard(page.item,{...full,figure:{...rest[0],source:ref.source,page:ref.page}},i)+
+     rest.slice(1).map(f=>guideFigure({...f,source:ref.source,page:ref.page},full.title)).join('');
+   }
    const concepts=full.concepts.slice(...page.concepts);
    const cue=full.recordedExamCue;
    const section={...full,title:page.title,concepts,
@@ -581,9 +593,8 @@
    '<button type="button" data-ln-nest="lectureq" data-ln-lecture-id="'+esc(page.item.id)+'">Practice lecture questions →</button></section>':'';
   const bite=page.bite;
   if(bite){
-   return studyNavigation(index,pages)+studyPageModule.renderMolBite(bite,esc)+
-    '<details class="ln-study-scope"><summary>Full notes and sources · '+esc(page.title)+'</summary>'+
-    topicHtml+'</details>'+next+studyNavigation(index,pages);
+   return studyNavigation(index,pages)+studyPageModule.renderMolBite(bite,esc,guideFigure)+
+    topicHtml+next+studyNavigation(index,pages);
   }
   return studyNavigation(index,pages)+(page.indices.length>1?'<h2 class="ln-study-chapter" tabindex="-1">'+esc(page.title)+'</h2>':'')+
    topicHtml+next+studyNavigation(index,pages);

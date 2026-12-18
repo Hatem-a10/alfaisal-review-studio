@@ -1,3 +1,4 @@
+import {molTeaching} from './mol-chapter-teaching.mjs';
 // Key by lecture and first stable section so grouped lectures retain their own progress.
 export const molBites = {
   'MOL-1:guide-1': {
@@ -983,10 +984,20 @@ export const molBites = {
   },
 };
 
-export function renderMolBite(bite, esc) {
+for (const [id, bite] of Object.entries(molBites)) {
+  bite.teaching = molTeaching[id];
+}
+
+export function renderMolBite(bite, esc, renderFigure) {
+  const {figure,heading,detail,application}=bite.teaching;
   const {title,intro,mechanism,question,answer,tip,papers,emphasis,saq} = bite;
   return '<section class="guide-section mol-bite"><h2 tabindex="-1">'+esc(title)+'</h2>'+
-    '<p>'+esc(intro)+'</p><p>'+esc(mechanism)+'</p>'+
+    '<p>'+esc(intro)+'</p>'+
+    (renderFigure?renderFigure(figure,figure.caption):'')+
+    '<p>'+esc(mechanism)+'</p>'+
+    '<h3>'+esc(heading)+'</h3><p>'+esc(detail)+'</p>'+
+    (application?'<h3>'+esc(application.title)+'</h3><p>'+esc(application.body)+'</p>'+
+      '<small>'+esc(application.reading)+'</small>':'')+
     (tip?'<div class="guide-key"><h3>Repeated exam topic</h3><p>'+esc(tip)+'</p><small>'+esc(papers.join(' · '))+'</small></div>':'')+
     (emphasis?'<p><strong>Lecture emphasis</strong> · '+esc(emphasis)+'</p>':'')+
     '<div class="worked-example"><h3>Check yourself</h3><p>'+esc(question)+'</p>'+
