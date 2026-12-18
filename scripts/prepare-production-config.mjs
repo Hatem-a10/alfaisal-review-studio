@@ -10,6 +10,7 @@ const ACCESS_MODES=['open','restricted'];
 
 // access: the REVIEW_STUDIO_ACCESS value for the release. Must be explicit, because the
 // live production Worker runs 'open' while the built template is always 'restricted'.
+// Pinned here so a release never drops the dashboard values: backup cleanup and gzip are on in production.
 export function candidateConfig(config,databaseId,access){
  if(!ACCESS_MODES.includes(access))throw Error('Supply the production access mode explicitly: open or restricted.');
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(databaseId||'')||
@@ -23,7 +24,7 @@ export function candidateConfig(config,databaseId,access){
     config.r2_buckets?.length!==1 || config.r2_buckets[0].binding!=='BUCKET' || config.r2_buckets[0].bucket_name!==productionName){
   throw Error('Build the isolated, restricted production candidate first.');
  }
- return {...config,vars:{...config.vars,REVIEW_STUDIO_ACCESS:access},d1_databases:[{...config.d1_databases[0],database_id:databaseId}]};
+ return {...config,vars:{...config.vars,REVIEW_STUDIO_ACCESS:access,REVIEW_STUDIO_RETENTION_DELETE:'1',REVIEW_STUDIO_GZIP_SNAPSHOTS:'1'},d1_databases:[{...config.d1_databases[0],database_id:databaseId}]};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -51,6 +51,7 @@ test('prepare production targets only the designated resources with public route
  assert.equal(prepared.d1_databases[0].database_id,id);
  assert.equal(prepared.vars.REVIEW_STUDIO_ACCESS,'restricted');
  assert.equal(candidateConfig(config,id,'open').vars.REVIEW_STUDIO_ACCESS,'open');
+ assert.equal(prepared.vars.REVIEW_STUDIO_RETENTION_DELETE,'1');assert.equal(prepared.vars.REVIEW_STUDIO_GZIP_SNAPSHOTS,'1');
  assert.equal(config.vars.REVIEW_STUDIO_ACCESS,'restricted');
  for(const access of [undefined,'','public','OPEN'])assert.throws(()=>candidateConfig(config,id,access),/access mode/);
  assert.equal(prepared.r2_buckets[0].bucket_name,'review-studio-production');
