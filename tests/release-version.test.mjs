@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {nextReleaseVersion} from '../scripts/check-release-version.mjs';
+import {nextBuild,nextReleaseVersion} from '../scripts/check-release-version.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
@@ -20,4 +20,14 @@ test('the release manifest, badge and offline cache agree',()=>{
  const workflow=read('.github/workflows/production-release.yml');
  assert.ok(workflow.indexOf('node scripts/check-release-version.mjs')<workflow.indexOf('wrangler versions upload'));
  assert.match(workflow,/\[ "\$DISPLAY" = "\$SITE_VERSION" \]/);
+});
+
+test('the release advances the version itself, so no bump PR is needed',()=>{
+ assert.equal(nextBuild('v2.24'),225);
+ assert.equal(nextBuild('v1.99'),200);
+ const workflow=read('.github/workflows/production-release.yml');
+ assert.match(workflow,/check-release-version\.mjs --next/);
+ assert.match(workflow,/commit_sha:[\s\S]*?required: false/);
+ assert.ok(workflow.indexOf('check-release-version.mjs --next')<workflow.indexOf('npm run build:production-candidate'));
+ assert.doesNotMatch(workflow,/git push/);
 });

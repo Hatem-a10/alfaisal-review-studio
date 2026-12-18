@@ -15,7 +15,7 @@ Branch from the latest `cloudflare-staging`, use a focused feature PR, and check
 
 Owner approval is required for the exact production release, auth/provider/account-role or access changes affecting live users, DNS, public registration, paid services, production migrations, sensitive data exports, destructive actions and legacy publication. Keep secrets, student data, private academic originals and backups out of Git, chats, screenshots and logs. Use the approved provider secret store and signed-in operator workflows.
 
-For every production update, advance the last live site version by exactly 0.01. Run `node scripts/set-site-version.mjs` when the candidate still has the live build number. The production workflow checks the live version before upload and the new displayed version after deployment.
+For every production update, advance the last live site version by exactly 0.01. The Cloudflare production workflow sets the new version itself; run `node scripts/set-site-version.mjs` only for legacy releases. The production workflow checks the live version before upload and the new displayed version after deployment.
 
 ## Account and data invariants
 
