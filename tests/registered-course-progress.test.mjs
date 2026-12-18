@@ -131,6 +131,9 @@ test('deferred papers retain valid saved question IDs before their protected ban
  assert.equal(matches('ren-17-final','ren-17-final-ospe-20'),false);
  assert.equal(matches('ren-14-final-saq','ren-12-final-saq-2-3'),false);
  assert.equal(matches('mol-18-final','mol-18-final-p2-item3'),true);
+ assert.equal(matches('mol-8-final','mol-8-final-p4-item4'),true);
+ assert.equal(matches('mol-12-final','mol-12-final-p8-item2'),true);
+ assert.equal(matches('mol-9-final','mol-8-final-p4-item4'),false);
  assert.equal(matches('ren-18-tbl-1','ren-18-tbl-2-mcq-3'),false);
  assert.equal(matches('ren-18-collection-ospe','ren-18-collection-saq-2'),false);
  assert.equal(matches('ren-18-tbl-1','ren-18-tbl-1-mcq-NaN'),false);
