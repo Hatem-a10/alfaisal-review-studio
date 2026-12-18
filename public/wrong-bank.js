@@ -59,6 +59,8 @@ function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
 }
 function recordWrongBatch(batch,indices=batch.questions.map((_,i)=>i)){
+ // Booklet sets count each revealed answer toward booklet progress now, not only when the set is submitted.
+ if(batch.bookletRun){const ix=indices.filter(i=>Number.isInteger(batch.answers[i]));window.reviewRecordBookletAnswers?.(ix.map(i=>batch.questions[i]),ix.map(i=>batch.answers[i]))}
  batch.wrongBankGraded??={};
  const pending=indices.filter(i=>Number.isInteger(batch.answers[i])&&!Object.hasOwn(batch.wrongBankGraded,batch.questions[i].id));
  if(!pending.length)return;
