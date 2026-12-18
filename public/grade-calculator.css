@@ -218,3 +218,4 @@ html:root body:not(.xp-exam-active) #content .grade-calc .grade-field:focus-with
  html:root body:not(.xp-exam-active) #content .grade-calc input:not([type=checkbox]){font-size:1rem;min-width:0}
  html:root body:not(.xp-exam-active) #content .grade-calc .grade-row{overflow-wrap:anywhere}
 }
+html:root body:not(.xp-exam-active) .grade-calc .grade-simple-row input[readonly]{opacity:.7;cursor:default}
