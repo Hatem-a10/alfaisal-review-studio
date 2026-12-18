@@ -35,3 +35,19 @@ test('preserves the selected answer while following required display order', () 
  assert.deepEqual(next.answers,{0:2});
  assert.deepEqual(next.orders,[[0,1,2]]);
 });
+
+test('the shared answer handler accepts a Booklet choice and ignores a stale question', async () => {
+ const {readFile} = await import('node:fs/promises');
+ const {runInNewContext} = await import('node:vm');
+ const source = await readFile(new URL('../public/learning-ui.js', import.meta.url), 'utf8');
+ const draft = batch(item);
+ const context = {conceptBatch:draft, view:'practice', lessonId:'unrelated', $:()=>null};
+ const choose = runInNewContext(source.slice(source.indexOf('function recordConceptChoice('),
+  source.indexOf("document.addEventListener('change'"))+ '\nrecordConceptChoice', context);
+ const radio = id => ({dataset:{batchQuestion:'0'}, value:'1', checked:true,
+  closest:()=>({dataset:{questionId:id}})});
+ choose(radio('stale'));
+ assert.deepEqual(draft.answers,{});
+ choose(radio(item.id));
+ assert.deepEqual(draft.answers,{0:1});
+});

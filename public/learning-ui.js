@@ -107,7 +107,7 @@ function recordConceptChoice(input){
  const batch=conceptBatch;
  const index=Number(input.dataset.batchQuestion),choice=Number(input.value);
  const question=batch?.questions[index];
- if(view!=='learning'||!batch||batch.submitted||batch.lecture!==lessonId||
+ if(!batch||batch.submitted||
     !Number.isSafeInteger(index)||!question||input.closest('[data-question-id]')?.dataset.questionId!==question.id||
     !input.checked||input.value===''||!Number.isSafeInteger(choice)||choice<0||choice>=question.options.length)return;
  batch.answers[index]=choice;
