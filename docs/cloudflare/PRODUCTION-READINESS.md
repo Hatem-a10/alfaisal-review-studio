@@ -34,11 +34,11 @@ Start the application database with the following approved schemas in order. Use
 
 ## Release and rollback
 
-Each production update advances the last live displayed version by exactly 0.01. Advance `public/site-release.json`, the in-app badge, and the offline cache key together with `node scripts/set-site-version.mjs`. Review and merge that version bump on staging before dispatching the release. The workflow compares the approved build against the live version and verifies the new version after deployment. Operational rollback remains the path to restore a prior build.
+Each production update advances the last live displayed version by exactly 0.01. The release workflow advances `public/site-release.json`, the in-app badge and the offline cache key together. The workflow compares the approved build against the live version and verifies the new version after deployment. Operational rollback remains the path to restore a prior build.
 
 **Access mode.** Production currently runs with `REVIEW_STUDIO_ACCESS=open` (public registration), mirrored in `wrangler.production.jsonc` alongside gzip snapshots and scheduled backup deletion. `prepare-production-config.mjs` therefore requires `--access open|restricted` explicitly; the build temporarily restricts access and removes the deletion flag until release preparation. Check the live value under Worker Settings → Variables before releasing.
 
-**Version.** Every production release advances the site by exactly 0.01; the release workflow refuses anything else. Run `node scripts/set-site-version.mjs` (without arguments) once in the release's PR, which updates `public/site-release.json`, the version badge and the offline cache name together.
+**Version.** Every production release advances the site by exactly 0.01; the release workflow refuses anything else. The release workflow does this itself: when the staged commit is not at live + 0.01 it runs `node scripts/set-site-version.mjs <live+1>` and commits the result locally on the runner (never pushed), so no version-bump PR is needed. `commit_sha` may be left empty to release the current `cloudflare-staging` head, which must still have passed staging CI. The deployed commit is then that local commit; the receipt lists the staged commit too.
 
 **Static file caching and sign-in cost.** `lib/static-cache.mjs` controls the app's own files:
 - **Build files:** content-hashed files under `/_studio/` are sent as `private, max-age=31536000, immutable`, on both 200 and 304 responses. A changed file always gets a new name.

@@ -6,6 +6,11 @@
 # version at 100% and that alfaisal.review's public sign-in flow responds, and
 # rolls back to the previous version if that check fails.
 #
+# The site version is advanced here: the release sets it to exactly live + 0.01 in a local commit
+# (never pushed) on top of the staged commit, so no version-bump PR is needed. Leave commit_sha empty
+# to release the current cloudflare-staging head; verify-reviewed-release.mjs still requires it to
+# have passed staging CI.
+#
 # Never runs migrations, never touches D1/R2 data, secrets, routes or DNS.
 # Requires the "production" GitHub environment with:
 #   secret CLOUDFLARE_API_TOKEN  (Workers Scripts:Edit, Account Settings:Read, D1:Read, R2:Read)
@@ -16,8 +21,9 @@ on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: Full SHA on cloudflare-staging that passed staging CI
-        required: true
+        description: Full SHA on cloudflare-staging that passed staging CI (leave empty for the latest staging commit)
+        required: false
+        default: ''
         type: string
       access_mode:
         description: REVIEW_STUDIO_ACCESS for this version (production currently uses open)
@@ -34,7 +40,7 @@ on:
   # that runs this file from cloudflare-staging, so release logic changes need one PR.
   workflow_call:
     inputs:
-      commit_sha: {required: true, type: string}
+      commit_sha: {required: false, default: '', type: string}
       access_mode: {required: true, type: string}
       deploy: {required: true, type: boolean}
 
@@ -63,7 +69,10 @@ jobs:
       SITE: https://alfaisal.review
     steps:
       - name: Validate inputs and environment
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          [ -n "$SHA" ] || { SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/cloudflare-staging" --jq .commit.sha); echo "SHA=$SHA" >> "$GITHUB_ENV"; echo "No commit_sha given; using the cloudflare-staging head $SHA"; }
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "commit_sha must be a full 40-character SHA"; exit 1; }
           [[ "$ACCESS_MODE" =~ ^(open|restricted)$ ]] || { echo "access_mode must be open or restricted"; exit 1; }
           [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$PRODUCTION_D1_ID" ] \
@@ -72,7 +81,7 @@ jobs:
       - name: Check out the exact commit
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.commit_sha }}
+          ref: ${{ env.SHA }}
           fetch-depth: 0
 
       - name: Keep the pinned Node version for commits made before it existed
@@ -92,6 +101,25 @@ jobs:
           git fetch --no-tags origin refs/heads/cloudflare-staging:refs/remotes/origin/cloudflare-staging
           node scripts/verify-reviewed-release.mjs --commit "$SHA" --staging-ref origin/cloudflare-staging \
             --workflow .github/workflows/cloudflare-staging-check.yml
+
+      - name: Record the live version and advance the site version
+        id: previous
+        run: |
+          npx --no-install wrangler deployments status --name "$WORKER" --json > "$RUNNER_TEMP/status.json"
+          PREV=$(node -e 'const s=require(process.argv[1]);const v=s.versions?.length===1&&s.versions[0].percentage===100&&s.versions[0];if(!v){console.error("Expected one active production version");process.exit(1)}console.log(v.version_id)' "$RUNNER_TEMP/status.json")
+          LIVE_VERSION=$(curl -fsS --max-time 15 -D - -o /dev/null "$SITE/auth/config" | tr -d '\r' | awk 'tolower($1)=="x-review-studio-version:"{print $2}')
+          # Staged commit is not at live + 0.01 yet: set it here and commit locally so the build,
+          # the production config check and the deployed commit all use the advanced version.
+          SITE_VERSION=$(node scripts/check-release-version.mjs "$LIVE_VERSION" "$PREV" 2>/dev/null) || {
+            node scripts/set-site-version.mjs "$(node scripts/check-release-version.mjs --next "$LIVE_VERSION" "$PREV")"
+            git -c user.name=release-bot -c user.email=release-bot@users.noreply.github.com commit -qam "Advance site version for release"
+            echo "STAGED_SHA=$SHA" >> "$GITHUB_ENV"
+            echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+            SITE_VERSION=$(node scripts/check-release-version.mjs "$LIVE_VERSION" "$PREV")
+          }
+          echo "site_version=$SITE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "version=$PREV" >> "$GITHUB_OUTPUT"
+          echo "Previous live version: $PREV"
 
       - name: Build the production candidate
         run: |
@@ -125,17 +153,6 @@ jobs:
           STAGING_BUCKET=$(node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");console.log(/"bucket_name":\s*"([^"]+)"/.exec(t)[1])' "$PWD/wrangler.staging.jsonc")
           node scripts/sync-production-assets.mjs --bucket "$BUCKET" --from "$STAGING_BUCKET"
           node scripts/check-production-assets.mjs --bucket "$BUCKET"
-
-      - name: Record the current live version
-        id: previous
-        run: |
-          npx --no-install wrangler deployments status --name "$WORKER" --json > "$RUNNER_TEMP/status.json"
-          PREV=$(node -e 'const s=require(process.argv[1]);const v=s.versions?.length===1&&s.versions[0].percentage===100&&s.versions[0];if(!v){console.error("Expected one active production version");process.exit(1)}console.log(v.version_id)' "$RUNNER_TEMP/status.json")
-          LIVE_VERSION=$(curl -fsS --max-time 15 -D - -o /dev/null "$SITE/auth/config" | tr -d '\r' | awk 'tolower($1)=="x-review-studio-version:"{print $2}')
-          SITE_VERSION=$(node scripts/check-release-version.mjs "$LIVE_VERSION" "$PREV")
-          echo "site_version=$SITE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "version=$PREV" >> "$GITHUB_OUTPUT"
-          echo "Previous live version: $PREV"
 
       - name: Upload new version
         id: upload
@@ -198,7 +215,7 @@ jobs:
         run: |
           {
             echo "### Production release"
-            echo "- Commit: \`$SHA\`"
+            echo "- Commit: \`$SHA\` (staged \`${STAGED_SHA:-$SHA}\`)"
             echo "- Access mode: \`$ACCESS_MODE\`"
             echo "- Previous version: \`${{ steps.previous.outputs.version }}\`"
             echo "- Site version: ${{ steps.previous.outputs.site_version }}"
