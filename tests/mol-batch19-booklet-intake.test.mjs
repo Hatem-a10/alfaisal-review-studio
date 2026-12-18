@@ -15,9 +15,6 @@ test('MOL batch 19 uses its own verified source pack and original PDF',()=>{
  assert.deepEqual(activeBookletMeta.MOL,{version:3,pages:261,mcqs:1102});
  const pdf=JSON.parse(read('public/mol-study-assets.json')).sources.find(x=>x.kind==='booklet'&&x.batch===19);
  assert.equal(pdf.units,261);
- const view=read('public/phase2-practice.mjs');
- assert.ok(view.includes('/api/site-assets/'+pdf.path));
- assert.match(view,/newLocation\?\(mol\?newestMolPdf:newestRenalPdf\):original/);
 });
 test('Home can combine parts without merging the booklet lecture selection',()=>{
  const first={type:'mcq',lectureIds:['MOL-15'],group:'MOL 15: Glycolysis I'};

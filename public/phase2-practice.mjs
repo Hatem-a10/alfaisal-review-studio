@@ -129,7 +129,7 @@ function progressMarkup(pack,entries){
     const state=entry?.correct===false?'wrong':entry?.completed&&entry.correct===true?'correct':'pending';
     counts[state]++;
     const label=state==='pending'&&entry?.completed?'Self-checked without a grade':bookletProgressLabels[state];
-    return `<button type="button" data-booklet-review-id="${escapeHTML(question.id)}" data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}</button>`;
+    return `<span data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}</span>`;
    });
    const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.pending} unanswered or ungraded`;
    return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary><div class="booklet-progress-cells">${cells.join('')}</div></details>`;
@@ -170,19 +170,8 @@ if(resume?.course===bookletCourse()){
   writeBooklet(d);
  }
 }
-if(bookletProgressCourse===bookletCourse())return progressMarkup(pack,d.booklet);
-const {a,group,q,position}=current(d),completed=pack.questions.filter(q=>{const x=bookletGroupEntry(q,d.booklet);return x?.completed&&x.correct!==false}).length;
-const inventory=pack.counts?'<p>'+pack.counts.mcq+' unique MCQs'+(pack.counts.saq?' · '+pack.counts.saq+' written questions':'')+(pack.counts.ospe?' · '+pack.counts.ospe+' OSPE questions':'')+'</p>':'';
-const overview=`<section class="panel booklet-overview"><div class="booklet-overview-heading"><div><h1>${heading}</h1>${inventory}</div><div class="booklet-overview-actions"><button type="button" data-booklet-progress="open">Lecture progress</button>${source}</div></div>
- <div class="booklet-progress"><progress value="${completed}" max="${pack.questions.length}" aria-label="Booklet completion"></progress><span>${completed} of ${pack.questions.length} completed</span></div>
- ${filters(d)}</section>`;
-if(!q)return overview+studioState('empty','No questions match these filters.');
-displayedBookletQuestion=q;
-const stored=bookletEntry(q,d.booklet)||{},retry=stored.correct===false&&d.bookletFeedbackId!==group.id,v=retry?{...stored,completed:false,revealed:false}:stored,index=pack.questions.findIndex(x=>x.id===group.id);
-const annotation=bookletAnnotation(q,d.bookletAnnotations);
-const newLocation=renal||mol?q.batch19Locations?.[0]:null;
-const questionPdf=newLocation?(mol?newestMolPdf:newestRenalPdf):original,sourcePage=newLocation?.page??q.page;
-window.reviewNoteBookletPosition?.(bookletCourse(),group,index);return overview+`<section class="panel booklet-question" data-question-id="${escapeHTML(q.id)}"${window.reviewReportAttrs?.(q,{course:bookletCourse(),paper:heading})||''} data-question-context="${v.completed||v.revealed?'review':'practice'}"><div class="booklet-question-meta" data-report-placement><p>${v.completed||v.revealed?'Answer review':'Showing '+(position+1)+' / '+a.length} · ${escapeHTML(q.group||q.type)} · ${renal||mol?`<a href="${questionPdf}#page=${Number(sourcePage)}" target="_blank" rel="noopener">${newLocation?'19th Batch · p. ':'Source page '}${Number(sourcePage)} ↗</a>`:`page ${q.page}`}</p></div><div class="booklet-annotations"><button type="button" id="p2flag" aria-pressed="${annotation.flagged===true}">${annotation.flagged?'Unflag question':'Flag question'}</button><details><summary>Personal note${annotation.note?.trim()?' · saved':''}</summary><label>Private study note<textarea id="p2note" rows="3" maxlength="5000">${escapeHTML(annotation.note||'')}</textarea></label><button type="button" id="p2saveNote">Save note</button></details>${bookletVersionPicker(group,q,original,d.booklet)}</div>${q.caseText?`<div class="original-case"><b>Case context</b><p style="white-space:pre-wrap">${escapeHTML(q.caseText)}</p></div>`:''}<h2 id="bookletStem" tabindex="-1">${escapeHTML(bookletDisplayStem(q))}</h2>${q.bookletContextNote?`<p class="muted">${escapeHTML(q.bookletContextNote)}</p>`:''}${(q.figures||[]).map(f=>`<img src="${escapeHTML(f.image)}" alt="${escapeHTML(f.alt||'Booklet question figure')}" ${f.width&&f.height?`width="${Number(f.width)}" height="${Number(f.height)}"`:""} style="max-width:100%;height:auto">`).join('')}${q.type==='mcq'&&q.options?.length?`<div class="booklet-answers" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<label class="answer-option ${v.completed?((q.acceptedAnswers||[q.answer]).includes(i)?'correct':v.answer===i?'incorrect':''):''}"><input type="radio" name="p2answer" value="${i}" ${v.answer===i?'checked':''} ${v.completed?'disabled':''}><span class="booklet-option-letter" aria-hidden="true">${String.fromCharCode(65+i)}</span><span>${escapeHTML(o)}</span></label>`).join('')}</div>`:`<label>Your answer<textarea id="p2written" rows="4">${escapeHTML(v.answer||'')}</textarea></label>`}<div class="et-exam-actions booklet-actions"><button id="p2prev" ${!d.bookletHistory?.length&&(d.position||0)<=0?'disabled':''}>Previous</button><button id="p2next" ${!v.completed&&position>=a.length-1&&!d.bookletForward?.length?'disabled':''}>Next</button><button id="p2resume">First unanswered</button>${!v.completed&&!v.revealed?`<button id="p2check" class="primary">${q.type==='mcq'&&q.answer!==null?'Check answer':'Reveal source answer'}</button>`:''}</div>${v.completed?`<div class="answer-feedback" tabindex="-1"><strong>${v.previousResult?'Previous result: '+(v.correct===true?'correct':v.correct===false?'incorrect':'self-check'):typeof v.correct==='boolean'?(v.correct?'Correct':'Review answer'):'Self-check completed'}</strong>${v.previousResult&&v.priorChoice?`<p>Previous selection: ${escapeHTML(v.priorChoice)}</p>`:''}<p style="white-space:pre-wrap">${escapeHTML((q.type==='mcq'?q.explanation:q.sourceExplanation)||q.explanation||q.printedAnswer||'No answer supplied in the source.')}</p>${bookletAnswerDetails(q,v)}${q.sourceIssue?`<p class="notice">${escapeHTML(q.sourceIssue)}</p>`:''}</div>`:''}${v.revealed&&!v.completed?`<div class="answer-feedback" tabindex="-1"><p style="white-space:pre-wrap">${escapeHTML(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer supplied in the source.')}</p>${bookletAnswerDetails(q,{completed:true})}${q.sourceIssue?`<p class="notice">${escapeHTML(q.sourceIssue)}</p>`:''}<button data-p2-self="correct">I got it right</button> <button data-p2-self="incorrect">Review again</button> <button data-p2-self="ungraded">Mark complete without grading</button></div>`:''}<details class="booklet-shortcuts"><summary>Keyboard shortcuts</summary><p><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>A–E</kbd> <kbd>1–5</kbd> Select an answer<br><kbd>Enter</kbd> or <kbd>→</kbd> Check or continue<br><kbd>←</kbd> Previous question</p></details></section>`}
+return progressMarkup(pack,d.booklet);
+}
 export function bookletRepeatBadge(q){
  const count=bookletRepeatCount(q);
  return count>1?` <span class="booklet-repeat" title="Appears ${count} times in the source booklet">×${count}</span>`:'';
@@ -541,7 +530,6 @@ export function install(){if(installed)return;installed=true;
   attemptReviewLoading=false;
   if(view==='practice'&&selected==='previous')render();
  });
- document.addEventListener('keydown',handleBookletKey);
  document.addEventListener('input',e=>{if(e.target.id!=='p2written'||!bookletPack())return;const d=readBooklet(),{q}=current(d);if(!q)return;d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:e.target.value,at:new Date().toISOString()};writeBooklet(d)});
  document.addEventListener('change',e=>{if(e.target.name==='p2answer'&&bookletPack()){const q=displayedBookletQuestion;if(q?.id===e.target.closest('[data-question-id]')?.dataset.questionId){const d=readBooklet();d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:Number(e.target.value),...(q.choiceRevision?{choiceRevision:q.choiceRevision}:{}),at:new Date().toISOString()};writeBooklet(d)}}if(e.target.dataset.bookletMode&&bookletPack()){const d=readBooklet(),key=e.target.dataset.bookletMode;if(!['bookletRandom','bookletIncludeSAQ','bookletIncludeOSPE','bookletIncludeMCQ'].includes(key))return;bookletVersion=null;d[key]=e.target.checked;if(key==='bookletRandom'&&d[key])randomizeBooklet(bookletPack().questions,d);delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletHistory=[];d.bookletForward=[];d.bookletQueue=[];d.position=0;writeBooklet(d);render();return}if(e.target.id==='p2filter'||e.target.id==='bookletDiscipline'){bookletVersion=null;const d=readBooklet();delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletForward=[];d.bookletHistory=[];if(e.target.id==='bookletDiscipline')d.bookletDiscipline=e.target.value;else d.filter=e.target.value;d.position=0;writeBooklet(d);render()}});
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p2Tab){if(b.dataset.p2Tab==='weak'&&!toolAvailable('weak'))return;selected=b.dataset.p2Tab;render();return}if(b.dataset.p2Export){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Export);if(m)downloadJSON({app:'alfaisal-review-studio-saved-mock',mock:m},'saved-mock-'+m.id+'.json');return}if(b.dataset.p2Delete){if(!confirm('Delete this saved mock and its snapshot?'))return;const d=read();d.mocks=(d.mocks||[]).filter(x=>x.id!==b.dataset.p2Delete);d.deletedMocks??={};d.deletedMocks[b.dataset.p2Delete]=new Date().toISOString();write(d);render();return}if(b.dataset.p2Retry){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Retry);if(m&&(!globalThis.reviewArchivedStudyItem?.(m.snapshot)||globalThis.reviewCourseScope==='CVP')&&window.Phase2Practice.startRetry){try{window.Phase2Practice.startRetry(clone(m.snapshot))}catch(err){toast(err.message)}}else toast('Retry is unavailable.');return}if(b.id==='p2weak'){if(!toolAvailable('weak'))return;const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
@@ -553,18 +541,6 @@ export function install(){if(installed)return;installed=true;
   render();
   const target=document.querySelector('[data-booklet-progress]');
   target?.focus({preventScroll:true});
-  return;
- }
- if(b.dataset.bookletReviewId){
-  bookletVersion=null;
-  const question=booklet.questions.find(item=>item.id===b.dataset.bookletReviewId);
-  if(!question)return;
-  const d=readBooklet();
-  d.filter='all';d.bookletViewId=question.id;d.bookletDiscipline='all';
-  d.bookletIncludeMCQ=true;d.bookletIncludeSAQ=true;d.bookletIncludeOSPE=true;
-  d.bookletHistory=[];d.bookletForward=[];d.bookletQueue=[];
-  delete d.bookletFeedbackId;
-  if(writeBooklet(d)){bookletProgressCourse=null;render();const stem=document.getElementById('bookletStem');stem?.focus({preventScroll:true});revealBookletTarget(stem);}
   return;
  }
  const d=readBooklet(),{group,q}=current(d);if(!q)return;d.booklet??={};

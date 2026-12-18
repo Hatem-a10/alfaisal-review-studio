@@ -63,10 +63,6 @@ test('overlay assets are pinned privately and Booklet keeps feedback below the n
  assert.match(shared,/reviewedBookletLoader\('MOL'\)/);assert.match(shared,/reviewedBookletLoader\('REN'\)/);
  assert.match(s,/loadBookletPack\('MOL'\)/);assert.match(s,/loadBookletPack\('REN'\)/);assert.doesNotMatch(s,/Answer and explanation reviewed by Review Studio|REVIEWED_LABEL/);
  assert.match(readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8'),/loadBookletPack\(x\.course\)/);
- const markup=s.slice(s.indexOf('function bookMarkup'),s.indexOf('function repeatedSourceMarkup'));
- assert.match(markup,/data-report-placement/);
- assert.ok(markup.indexOf('class="answer-option')<markup.indexOf('id="p2prev"'));
- assert.ok(markup.indexOf('id="p2resume"')<markup.indexOf('class="answer-feedback"'));
 });
 
 test('a reconciled review pins the exact served ID, page, stem and options, and may replace the choice count',()=>{
