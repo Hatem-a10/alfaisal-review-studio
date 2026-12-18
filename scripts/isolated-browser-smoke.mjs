@@ -726,7 +726,7 @@ try{
     await tile.getByText(title,{exact:true}).waitFor();
     return tile;
    }
-   const modelLink=await openVisualLesson('REN-A3','Anatomy','3D Anatomy Lab');
+   const modelLink=await openVisualLesson('REN-A4','Anatomy','3D Anatomy Lab');
    await page.waitForFunction(()=>renalLibraryReady);
    await modelLink.evaluate(node=>node.scrollIntoView({block:'nearest'}));
    const readPosition=await page.evaluate(()=>scrollY);
