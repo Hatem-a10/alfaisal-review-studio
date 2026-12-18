@@ -154,7 +154,7 @@ document.addEventListener('click',event=>{
 });
 function selfCheckMarkup(questions,booklet=true){
  displayedSelfChecks=new Map(questions.map(q=>[q.id,q]));
- return questions.length?`<section class="panel"><h3>${booklet?'Booklet self-check':'Short-answer self-check'}</h3><p>Written, practical and source-review questions.</p>${questions.map(q=>
+ return questions.length?`<section class="panel">${questions.map(q=>
   `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.bookletDisplayStem||q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
    ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Booklet question figure')).join('')}
    ${q.options?.length?`<ol type="A">${q.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}
