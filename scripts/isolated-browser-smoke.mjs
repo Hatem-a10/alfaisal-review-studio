@@ -680,8 +680,17 @@ try{
    assert.equal(await page.locator('#content article.guide-section').count(),0,'The outline must not render the whole lesson');
    await outline.first().click();
    assert.equal(await page.locator('#content article.guide-section').count(),4,'Only the selected reading page should render');
+   const molIntro=page.locator('#content .ln-summary .mol-bite');
+   assert.equal(await molIntro.locator('h2').innerText(),'Why does water have two poles?');
+   assert.equal(await molIntro.locator('details p').isVisible(),false);
+   await molIntro.locator('summary').click();
+   assert.equal(await molIntro.locator('details p').isVisible(),true);
+   await page.locator('#content .ln-summary details.ln-study-scope > summary').click();
+   assert.equal(await page.locator('#content .ln-summary article.guide-section').first().isVisible(),true);
    await page.getByRole('button',{name:'Next →',exact:true}).first().click();
    assert.equal(await page.locator('#content article.guide-section').count(),3,'Next should replace the old page');
+   assert.match(await molIntro.innerText(),/Batch 18 final p\. 8/);
+   assert.equal(await molIntro.locator('details p').isVisible(),false);
    await page.locator('.ln-summary nav button[data-ln-study-page="-1"]').first().click();
    await outline.first().waitFor();
    await page.locator('.ln-crumbs button[data-ln-lecture="MOL-1"]').click();
