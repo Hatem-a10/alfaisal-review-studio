@@ -457,7 +457,7 @@ export function recordBookletAnswers(entries,questions,answers,at=new Date().toI
  return changed?next:null;
 }
 export function install(){if(installed)return;installed=true;
- window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
+ window.reviewBookletEntry=q=>{try{return bookletEntry(q,read().booklet)}catch{return null}};window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
  window.reviewBookletFilter=filter=>{

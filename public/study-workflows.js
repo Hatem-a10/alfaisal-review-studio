@@ -88,7 +88,7 @@ wrongBankPanel=function(){
  <label>Source<select id="wrongSource"><option value="all">All sources</option><option value="faculty" ${wrongSource==='faculty'?'selected':''}>Doctor’s Collected Questions</option></select></label>
  <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
  ${resume||`<button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>`}
- <button id="exportWrongBank">Export bank</button></div>
+ <button id="exportWrongBank">Export bank</button>${wrongBank.entries.length?'<button id="clearWrongBank">Clear bank</button>':''}</div>
  ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
  ${wrongFacultyQuestion(x.question)?`<span class="pill">Doctor’s Collected Questions${x.question.facultyBankTitle?' · '+esc(x.question.facultyBankTitle):''}</span>`:''}
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>

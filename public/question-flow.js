@@ -52,9 +52,11 @@
  const isOrder=(o,n)=>Array.isArray(o)&&o.length===n&&[...o].sort((x,y)=>x-y).every((v,j)=>v===j);
  function restore(b){
   const key=setKey(b);if(!key||b.submitted||b.qfRestored)return b;b.qfRestored=true;
-  const saved=savedSets()[key]?.a;if(!saved||typeof saved!=='object')return b;
+  const stored=savedSets()[key]?.a,saved=stored&&typeof stored==='object'?stored:{};
+  // A lesson's booklet set shares answers with the Practice booklet, so answers given there show up here.
+  const shared=q=>{const e=b.concept==='__booklet'?window.reviewBookletEntry?.(q):null;return e?.completed&&Number.isInteger(e.answer)?{c:e.answer}:null};
   b.questions.forEach((q,i)=>{
-   const s=Object.hasOwn(saved,q?.id)?saved[q.id]:null,n=q?.options?.length||0;
+   const s=Object.hasOwn(saved,q?.id)?saved[q.id]:shared(q),n=q?.options?.length||0;
    if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
    b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
