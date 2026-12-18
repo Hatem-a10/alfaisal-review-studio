@@ -726,14 +726,14 @@ try{
     await tile.getByText(title,{exact:true}).waitFor();
     return tile;
    }
-   const modelLink=await openVisualLesson('REN-A3-4','Anatomy','3D Anatomy Lab','REN-A3');
+   const modelLink=await openVisualLesson('REN-A4','Anatomy','3D Anatomy Lab');
    await page.waitForFunction(()=>renalLibraryReady);
    await modelLink.evaluate(node=>node.scrollIntoView({block:'nearest'}));
    const readPosition=await page.evaluate(()=>scrollY);
    const visual=page.locator('#lessonVisualViewer');
    await modelLink.click();
    await visual.getByRole('heading',{name:'Choose a 3D model',exact:true}).waitFor();
-   assert.equal(await visual.locator('[data-lesson-model]').count(),4);
+   assert.equal(await visual.locator('[data-lesson-model]').count(),3);
    await visual.getByRole('button',{name:'Kidney section & collecting system',exact:true}).click();
    await visual.getByRole('heading',{name:'Kidney section & collecting system',exact:true}).waitFor({state:'visible'});
    const bounds=await visual.boundingBox();

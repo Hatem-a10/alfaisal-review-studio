@@ -115,8 +115,6 @@
  // Explicit Renal Part I and II pairs share one student-facing menu.
  // Each part keeps its own lesson, questions and progress; the group only gathers them.
  const GROUPS=[
-  {id:'REN-A1-2',code:'A1–2',course:'REN',title:'Posterior abdominal wall',parts:['REN-A1','REN-A2']},
-  {id:'REN-A3-4',code:'A3–4',course:'REN',title:'Anatomy of the kidney',parts:['REN-A3','REN-A4']},
   {id:'REN-A8-10',code:'A8 + A10',course:'REN',title:'Development of the renal system',parts:['REN-A8','REN-A10']},
   {id:'REN-P3-4',code:'P3–4',course:'REN',title:'Glomerular filtration and renal blood flow',parts:['REN-P3','REN-P4']},
   {id:'REN-P5-6',code:'P5–6',course:'REN',title:'Tubular functions',parts:['REN-P5','REN-P6']},
