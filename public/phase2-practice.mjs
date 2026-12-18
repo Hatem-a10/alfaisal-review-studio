@@ -329,7 +329,14 @@ function hubBookletStats(course){
  return {done,total:questions.length};
 }
 const hubPct=(n,d)=>d?Math.round(n/d*100):0;
+// Answers already revealed in the open booklet set (given before they counted live) are written to progress once.
+function backfillOpenBookletSet(){
+ const set=resumablePracticeSet('booklet');if(!set?.bookletRun)return;
+ const entries=read().booklet||{},ix=set.questions.map((_,i)=>i).filter(i=>Number.isInteger(set.answers[i])&&set.qfRevealed?.[i]&&!bookletEntry(set.questions[i],entries)?.completed);
+ if(ix.length)window.reviewRecordBookletAnswers?.(ix.map(i=>set.questions[i]),ix.map(i=>set.answers[i]));
+}
 function practiceStart(){
+ backfillOpenBookletSet();
  const savedPaper=originalRun&&!originalRun.finishedAt&&availableOriginalRun();
  const savedMock=etExam&&!etExam.cancelled&&(!window.reviewArchivedStudyItem?.(etExam)||window.reviewCourseScope==='CVP');
  const course=hubCourse(),cards=practiceCards.filter(([id])=>toolAvailable(id));
