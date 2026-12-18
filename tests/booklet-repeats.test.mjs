@@ -134,3 +134,13 @@ test('reviewed Renal written repeats retain one card, both source IDs and prior 
  assert.equal(groupBookletRepeats(pack,'MOL').counts.ospe,3);
  assert.equal(pack.questions.length,3);
 });
+
+test('MOL near-identical retyped questions group with the same key; a different key stays separate',()=>{
+ const base={id:'a',type:'mcq',page:1,number:1,question:'A double-stranded RNA genome from a virus contains 15% uracil. What is the percentage of guanine in this genome?',options:['35','15','30','70'],answer:0};
+ const retyped={...base,id:'b',page:2,question:base.question.replace('percentage','percent-age').replace('What','what'),options:['35','25','15','70']};
+ const otherKey={...base,id:'c',page:3,options:['35','15','30','70'],answer:2};
+ const grouped=groupBookletRepeats({questions:[base,retyped,otherKey]},'MOL');
+ assert.deepEqual(grouped.questions.map(q=>q.id),['a','c']);
+ assert.equal(bookletRepeatCount(grouped.questions[0]),2);
+ assert.equal(groupBookletRepeats({questions:[base,retyped]},'REN').questions.length,2);
+});
