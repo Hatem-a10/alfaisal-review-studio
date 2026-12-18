@@ -26,7 +26,7 @@ test('Renal lecture pairs retain registered part IDs and original physiology dec
  const registry=read('public/course-registry.mjs'),codes=JSON.parse(/REN:[^\n]*lectureCodes: (\[[^\]]*\])/.exec(registry)[1].replace(/'/g,'"'));
  const materials=JSON.parse(read('public/renal-materials.json'));
  assert.deepEqual(groups.map(g=>g.parts),[
-  ['REN-A1','REN-A2'],['REN-A3','REN-A4'],['REN-A8','REN-A10'],['REN-P3','REN-P4'],
+  ['REN-A8','REN-A10'],['REN-P3','REN-P4'],
   ['REN-P5','REN-P6'],['REN-P7','REN-P8'],['REN-P11','REN-P12'],
   ['MOL-4','MOL-5'],['MOL-15','MOL-16'],['MOL-25','MOL-26'],
  ]);

@@ -23,7 +23,7 @@ function deferredOriginalQuestion(setId,id){
   const part=setId==='ren-18-collection'?'mcq':setId.split('-').at(-1);
   return id.startsWith('ren-18-collection-'+part+'-')&&/^[1-9]\d*$/.test(id.split('-').at(-1))&&id.split('-').length===5;
  }
- if(/^mol-(?:14|16|17|18)-final$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
+ if(/^mol-(?:8|9|10|12|14|16|17|18)-final$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  return false;
 }
 function examSetTitle(set){return settings.examNames?.[set?.id]||set?.title||'Original question set'}
@@ -153,6 +153,11 @@ function loadCourseAssessments(course){
    prepareRenalPaperRationales();
   }
   const more=await extra;
+  // Optional public revision bank (course PDF turned into a practice set); never blocks the main assessments.
+  const bank=course==='REN'?await fetch('/ren-high-yield-bank.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
+  if(bank){
+   data={...data,sets:data.sets.concat(bank.sets),questions:data.questions.concat(bank.questions),sources:data.sources.concat([bank.source])};
+  }
   if(more){
    if(course==='REN')ORIGINAL_EXAMS.extraQuestionReviews=more.extraQuestionReviews;
    data={...data,sets:data.sets.concat(more.sets),questions:data.questions.concat(more.questions),sources:data.sources.concat(more.sources)};

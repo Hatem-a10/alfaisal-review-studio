@@ -115,8 +115,6 @@
  // Explicit Renal Part I and II pairs share one student-facing menu.
  // Each part keeps its own lesson, questions and progress; the group only gathers them.
  const GROUPS=[
-  {id:'REN-A1-2',code:'A1–2',course:'REN',title:'Posterior abdominal wall',parts:['REN-A1','REN-A2']},
-  {id:'REN-A3-4',code:'A3–4',course:'REN',title:'Anatomy of the kidney',parts:['REN-A3','REN-A4']},
   {id:'REN-A8-10',code:'A8 + A10',course:'REN',title:'Development of the renal system',parts:['REN-A8','REN-A10']},
   {id:'REN-P3-4',code:'P3–4',course:'REN',title:'Glomerular filtration and renal blood flow',parts:['REN-P3','REN-P4']},
   {id:'REN-P5-6',code:'P5–6',course:'REN',title:'Tubular functions',parts:['REN-P5','REN-P6']},
@@ -531,7 +529,7 @@
    '<div>'+pageButton(index-1,'← Previous',index<0)+pageButton(index+1,'Next →',index===pages.length-1)+'</div></nav>';
  }
  function studyOutline(pages){
-  return '<ol class="ln-study-outline">'+pages.map((page,i)=>'<li><button type="button" data-ln-study-page="'+i+'"><strong>'+esc(page.title)+'</strong>'+
+  return '<ol class="ln-study-outline">'+pages.map((page,i)=>'<li><button type="button" data-ln-study-page="'+i+'"><strong>'+esc(page.bite?.title||page.title)+'</strong>'+
    (page.detail?'<small>'+esc(page.detail)+'</small>':'')+'</button></li>').join('')+'</ol>';
  }
  function lectureStudyPages(x){
@@ -539,6 +537,7 @@
    const lesson=lessonById(item.id),guide=guideFor(item.id),sections=(studyPageModule.withObjectiveFigures||((id,list)=>list))(item.id,guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[]);
    if(!sections.length)return [];
    return studyPageModule.lessonStudyPages(item.id,sections).map(page=>({...page,item,guide,sections,
+    bite:studyPageModule.molBites?.[sections[page.indices[0]]?.id],
     detail:[x.parts?item.code:'',page.indices.length>1?page.indices.map(i=>sections[i].title).join(' · '):''].filter(Boolean).join(' · ')}));
   });
  }
@@ -555,7 +554,7 @@
      const covered=[links[objective],mapped[o]].flat().filter(Boolean);
      const teaches=(page,i)=>covered.includes(page.sections[i].id)||(page.concepts?page.sections[i].concepts.slice(...page.concepts):page.sections[i].concepts||[]).some(concept=>concept.objective===objective);
      const linked=pages.map((page,i)=>({page,i})).filter(({page})=>page.item===item&&page.indices.some(i=>teaches(page,i)));
-     return '<li>'+esc(objective)+(linked.length?'<div>'+linked.map(({page,i})=>pageButton(i,page.title)).join('')+'</div>':'')+'</li>';
+     return '<li>'+esc(objective)+(linked.length?'<div>'+linked.map(({page,i})=>pageButton(i,page.bite?.title||page.title)).join('')+'</div>':'')+'</li>';
     }).join('');
     return '<section class="ln-study-scope">'+(x.parts?'<h3>'+esc(item.code+' · '+lectureTitle(item))+'</h3>':'')+
      guideParagraphs(guide.overview)+(objectives?'<ul class="ln-study-objectives">'+objectives+'</ul>':'')+
@@ -567,7 +566,19 @@
   const topicHtml=page.indices.map(i=>{
    const authored=page.sections[i],example=studyPageModule.lessonStudyExample(authored.id);
    const full=example?{...authored,examples:[...(authored.examples||[]),example]}:authored;
-   if(!page.concepts)return sectionCard(page.item,full,i);
+   if(!page.concepts){
+    const lead=page.bite?.teaching?.figure.image;
+    if(!lead)return sectionCard(page.item,full,i);
+    // Keep every other diagram, including siblings extracted from the same slide.
+    const diagrams=typeof DIAGRAMS==='undefined'?{}:DIAGRAMS;
+    const ref=full.figure||(full.references||[]).find(r=>diagrams[r.source+':'+r.page]);
+    const originals=ref?.image?[ref]:diagrams[ref?.source+':'+ref?.page]||[];
+    if(!originals.some(f=>f.image===lead))return sectionCard(page.item,full,i);
+    const rest=originals.filter(f=>f.image!==lead);
+    if(!rest.length)return sectionCard(page.item,full,i,true,false);
+    return sectionCard(page.item,{...full,figure:{...rest[0],source:ref.source,page:ref.page}},i)+
+     rest.slice(1).map(f=>guideFigure({...f,source:ref.source,page:ref.page},full.title)).join('');
+   }
    const concepts=full.concepts.slice(...page.concepts);
    const cue=full.recordedExamCue;
    const section={...full,title:page.title,concepts,
@@ -580,6 +591,11 @@
   }).join('');
   const next=lastForPart?'<section class="ln-study-recap">'+(page.guide?.summary?.length?'<h3>Lecture recap</h3>'+guideList(page.guide.summary):'')+
    '<button type="button" data-ln-nest="lectureq" data-ln-lecture-id="'+esc(page.item.id)+'">Practice lecture questions →</button></section>':'';
+  const bite=page.bite;
+  if(bite){
+   return studyNavigation(index,pages)+studyPageModule.renderMolBite(bite,esc,guideFigure)+
+    topicHtml+next+studyNavigation(index,pages);
+  }
   return studyNavigation(index,pages)+(page.indices.length>1?'<h2 class="ln-study-chapter" tabindex="-1">'+esc(page.title)+'</h2>':'')+
    topicHtml+next+studyNavigation(index,pages);
  }

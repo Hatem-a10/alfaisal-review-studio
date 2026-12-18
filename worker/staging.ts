@@ -47,7 +47,7 @@ async function controlHandlers(student:boolean,section:string){
 const stagingWorker = {
  async scheduled(controller:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){
   // Staging also audits academic objects. Production only reviews old progress backups, as a dry run
-  // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set (production config does not set it).
+  // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set.
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
