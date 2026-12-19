@@ -4,3 +4,20 @@ test('catalog caches scans but invalidates after event edits and protects caller
 test('jump navigation ignores hidden optional questions and includes them only after explicit expansion',()=>{const api=vm.runInNewContext(read('hub-domain.js')+';HubDomain'),s={questions:[{answer:0},{answer:1,duplicateOf:'core'}],answers:{0:0,1:0},graded:{0:true,1:true}};assert.equal(api.reviewAttention(s),-1);assert.equal(api.reviewAttention(s,[],true),1);s.graded={0:true};s.answers={0:0};assert.equal(api.reviewAttention(s),-1);assert.equal(api.reviewAttention(s,[],true),1);assert.ok(!read('hub-upgrade.js').includes("closest('details')?.setAttribute('open'"))});
 test('optional section state follows user intent instead of graded optional answers',()=>{const src=read('inline-topics.js'),fn=src.slice(src.indexOf('function inlineQuizMarkup('),src.indexOf('\n',src.indexOf('function inlineQuizMarkup('))),s={topic:{id:'topic',title:'Topic'},questions:[{id:'q',answer:0,options:['a','b'],duplicateOf:'core'}],answers:{0:1},graded:{0:true},optionalOpen:false};const ctx={inlineSession:()=>s,inlineTopicScore:()=>({complete:false,available:0,total:0,correct:0,fullPercent:0,percent:0}),conceptQuestionMarkup:()=>'',esc:String,scoreRing:()=>''};vm.runInNewContext(fn,ctx);let html=ctx.inlineQuizMarkup({});assert.match(html,/<details class="similar-versions" data-inline-optional="topic" >/);s.optionalOpen=true;html=ctx.inlineQuizMarkup({});assert.match(html,/<details class="similar-versions" data-inline-optional="topic" open>/);assert.match(src,/s.optionalOpen===d.open/)});
 test('stylesheet consolidation preserves ordering around inline overrides and is repeatable',()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-css-'));try{const out=path.join(dir,'dist/client');fs.mkdirSync(out,{recursive:true});for(const [f,color]of [['a','red'],['b','blue'],['c','green']])fs.writeFileSync(path.join(out,f+'.css'),'.'+f+' { color: '+color+'; }');fs.writeFileSync(path.join(out,'index.html'),'<head><link rel="stylesheet" href="a.css?v=1"><link rel="stylesheet" href="b.css"><style id="custom">.a{color:black}</style><link rel="stylesheet" href="c.css"></head>');const r=optimizeClientStyles(dir),html=fs.readFileSync(path.join(out,'index.html'),'utf8');assert.equal(r.requestsBefore,3);assert.equal(r.requestsAfter,2);assert.ok(html.indexOf('<link')<html.indexOf('<style'));assert.ok(html.lastIndexOf('<link')>html.indexOf('</style>'));const css=fs.readFileSync(path.join(out,html.match(/href="([^"]+)"/)[1]),'utf8');assert.ok(css.indexOf('.a{')<css.indexOf('.b{'));optimizeClientStyles(dir);assert.equal(fs.readFileSync(path.join(out,'index.html'),'utf8'),html)}finally{fs.rmSync(dir,{recursive:true,force:true})}});
+
+test('deferred tool styles keep their position and activation script across repeat builds',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'tool-styles-'));
+ try{
+  const dir=path.join(root,'dist/client'),index=path.join(dir,'index.html');
+  fs.mkdirSync(dir,{recursive:true});
+  const sheets=['home.css','labs.css','theme.css'];
+  for(const name of sheets)fs.writeFileSync(path.join(dir,name),'.tool { color: red }');
+  fs.writeFileSync(index,'<head>'+sheets.map(name=>'<link rel="stylesheet" href="'+name+'">').join('')+'</head>');
+  optimizeClientStyles(root);
+  const html=fs.readFileSync(index,'utf8');
+  assert.deepEqual([...html.matchAll(/<link [^>]+>/g)].map(m=>m[0].includes('data-tool-style')),[false,true,false]);
+  assert.match(html,/studio-ready/);
+  optimizeClientStyles(root);
+  assert.equal(fs.readFileSync(index,'utf8'),html);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

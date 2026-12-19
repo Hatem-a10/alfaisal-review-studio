@@ -4,7 +4,7 @@
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
 import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards} from './spaced-review-core.mjs?v=5';
-import {duplicateGroups} from './phase2-question-quality.mjs?v=2';
+import {duplicateGroups} from './phase2-question-quality.mjs';
 (()=>{
  if(window.reviewSpaced)return;
  const KEY='spacedReview',STALE=20*60000;
@@ -86,6 +86,12 @@ import {duplicateGroups} from './phase2-question-quality.mjs?v=2';
  // Only touch what changed: the page watches for changes and would otherwise repaint forever.
  function set(btn,state,count,title){
   if(btn.dataset.state!==state)btn.dataset.state=state;if(btn.title!==title)btn.title=title;
+  const label=btn.querySelector('span'),text=state==='empty'?'Start':state==='clear'?'Caught up':'Review';
+  if(label&&label.textContent!==text)label.textContent=text;
+  const subject=btn.dataset.reviewName||btn.getAttribute('aria-label')?.replace(/^Review /,'')||'';
+  if(!btn.dataset.reviewName)btn.dataset.reviewName=subject;
+  const accessible=text+' '+subject+(count?' · '+count+' due':'');
+  if(btn.getAttribute('aria-label')!==accessible)btn.setAttribute('aria-label',accessible);
   const n=btn.querySelector('.ln-review-n');if(n&&n.textContent!==count)n.textContent=count;
  }
  function paint(btn,cards,now){

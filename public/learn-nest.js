@@ -508,7 +508,9 @@
   const prev=i>0?list[i-1]:null,next=i>=0&&i<list.length-1?list[i+1]:null;
   const step='<span class="ln-step">'+(prev?'<button type="button" data-ln-lecture="'+esc(prev.id)+'" title="'+esc(lectureTitle(prev))+'">‹ Previous</button>':'')+(next?'<button type="button" data-ln-lecture="'+esc(next.id)+'" title="'+esc(lectureTitle(next))+'">Next ›</button>':'')+'</span>';
   const p=passesOf(x);
-  return crumbs([...upCrumbs(x),{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
+  const path=upCrumbs(x),parent=path.at(-1);
+  const compact=parent?.attrs?'<nav class="ln-compact" aria-label="Lesson navigation"><button type="button" '+parent.attrs+'>‹ Back</button><details><summary>'+esc(x.code)+' ▾</summary>'+crumbs([...path,{label:x.code}])+'</details>'+step+'</nav>':'';
+  return compact+crumbs([...path,{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
    +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  const studyPositions=new Map();
@@ -885,6 +887,10 @@
   }
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
+  if(b.dataset.lnReview&&b.dataset.state==='empty'){
+   const entry=b.closest('.ln-card-wrap')?.querySelector('button[data-ln-subject],button[data-ln-lecture]');
+   if(entry){e.preventDefault();e.stopPropagation();entry.click();return}
+  }
   if(b.dataset.lnReview){e.preventDefault();e.stopPropagation();reviewScope=b.dataset.lnReview;if(b.hasAttribute('data-ln-review-fresh')&&typeof conceptBatch!=='undefined')conceptBatch=null;mode='review';const c=reviewScope.split('|')[1]?.split('-')[0];if(c&&COURSE_NAMES[c])chooseCourse(c);toLearn();return}
   if(b.hasAttribute('data-ln-review-back')){e.preventDefault();const [kind,a,n]=String(reviewScope||'').split('|');if(typeof conceptBatch!=='undefined'&&conceptBatch?.review)conceptBatch=null;if(kind==='lecture'){mode='lecture';lecture=a;toLearn()}else{chooseCourse(a);mode='browse';subject=n;toLearn()}return}
   if(b.dataset.studioRetry==='lesson-pages'){studyPageFailed=false;studyPageRetries++;render();return}

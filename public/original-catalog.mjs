@@ -157,7 +157,7 @@ export function catalog() {
     <div class="assessment-library-total"><b>${sets.length}</b><span>available papers</span></div>
    </div>
    <div class="assessment-filter-body">
-    <div class="assessment-type-grid" role="group" aria-label="Assessment type">${kinds.filter(kind=>counts[kind]||kind===selectedKind).map(id=>`<button type="button" data-assessment-kind="${id}" style="--ln-h:${familyStyle[id].hue}" aria-pressed="${selectedKind===id}"><span class="ln-icon" aria-hidden="true">${familyIcon(id)}</span><span class="assessment-type-label">${kindLabel(id)}</span><b>${counts[id]}</b></button>`).join('')}</div>
+    <button type="button" data-paper-filters aria-expanded="false">Filters</button><div class="assessment-type-grid" role="group" aria-label="Assessment type">${kinds.filter(kind=>counts[kind]||kind===selectedKind).map(id=>`<button type="button" data-assessment-kind="${id}" style="--ln-h:${familyStyle[id].hue}" aria-pressed="${selectedKind===id}"><span class="ln-icon" aria-hidden="true">${familyIcon(id)}</span><span class="assessment-type-label">${kindLabel(id)}</span><b>${counts[id]}</b></button>`).join('')}</div>
     <div class="assessment-search-row">
      <label class="assessment-search">Search assessments<input type="search" id="originalSearch" value="${esc(search)}" placeholder="Title or batch"></label>
      <label>Batch<select id="originalBatchFilter"><option value="all">All batches</option>${batches.map(batch=>`<option value="${esc(batch)}" ${batch===selectedBatch?'selected':''}>${esc(titleFor(batch))}</option>`).join('')}</select></label>
@@ -172,6 +172,8 @@ export function catalog() {
 
 function mount(sets) {
  const panel=document.querySelector('.assessment-library');
+ const toggle=panel?.querySelector('[data-paper-filters]');
+ toggle?.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true')));
  if(!panel||panel.dataset.mounted)return;
  panel.dataset.mounted='true';
  const results=panel.querySelector('[data-assessment-results]');
@@ -181,6 +183,8 @@ function mount(sets) {
  function paint(){
   const clock=assessmentClock();
   const term=search.trim().toLowerCase();
+  const active=[selectedKind,selectedBatch].filter(value=>value!=='all').length;
+  toggle.textContent=active?'Filters ('+active+')':'Filters';
   const filtered=sets.filter(set=>(selectedBatch==='all'||batchFor(set)===selectedBatch)
    &&(selectedKind==='all'||selectedKind===catalogKind(set))
    &&[examSetTitle(set),set.title,titleFor(batchFor(set))].some(value=>displayPaperTitle(String(value||'')).toLowerCase().includes(term)));

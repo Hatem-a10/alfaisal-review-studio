@@ -422,3 +422,26 @@ html:root body dialog.acc-center>header.acc-head{flex-flow:row nowrap!important}
  .acc-student-detail .acc-card{overflow-wrap:anywhere}
  .acc-booklets>div{grid-template-columns:1fr}
 }
+
+.acc-center .acc-site{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:52rem}
+.acc-site h4{margin:1.2rem 0 .5rem}
+.acc-center .acc-site label:has(input[type=checkbox]){
+ display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:1rem;
+ min-height:48px;padding:10px 2px;border-bottom:1px solid var(--rs-line,var(--line))
+}
+.acc-center .acc-site label input[type=checkbox]{margin:0!important;flex:0 0 21px;width:21px!important;height:21px!important;min-height:0!important;accent-color:var(--accent)}
+.acc-center .acc-site>label:has(textarea),.acc-site>.acc-fold,.acc-site>button{margin-top:14px}
+.acc-center .acc-reports{gap:6px}
+.acc-center .acc-report{padding:0;min-width:0}
+.acc-report>summary{display:block;cursor:pointer;position:relative;padding:12px 36px 12px 14px}
+.acc-report>summary::-webkit-details-marker{display:none}
+.acc-report>summary:after{content:'\203a';position:absolute;right:14px;top:12px;font-size:1.35rem}
+.acc-report[open]>summary:after{transform:rotate(90deg)}
+.acc-report>summary p{margin:4px 0 0;font-size:.92rem;overflow-wrap:anywhere}
+.acc-report:not([open])>summary p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.acc-center .acc-report>:not(summary){margin:0 14px 12px}
+.acc-report[open]{border-color:var(--accent)}
+.acc-report>summary:hover{background:var(--rs-grad-tint,#8881)}
+.acc-center .acc-filter>.acc-fold{flex:1 1 240px;grid-column:1/-1}
+.acc-filter>.acc-fold[open]>label{display:inline-grid;width:48%;margin-inline:1%}
+.acc-center :is(.acc-content,.acc-report>summary):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}

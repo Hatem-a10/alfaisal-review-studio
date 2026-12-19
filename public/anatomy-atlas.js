@@ -199,8 +199,9 @@ const AnatomyAtlas=(()=>{
  function gallery(){
   const course=galleryCourse();
   return intro((course==='REN'?'REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
+   '<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
-   `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}">
+   `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
     <span class="atlas-art"><span class="atlas-category">${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>

@@ -284,8 +284,9 @@ function libraryLectureLists() {
  const current=sections.find(section=>section.id===globalThis.history?.state?.libraryCategory);
  if(current)return `<div class="library-category-page"><button type="button" data-library-category="">← Library</button>${status}${current.body}</div>`;
  const primary=sections.filter(section=>section.primary),additional=sections.filter(section=>!section.primary);
- return status+(additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'')
-  +primary.map(section=>section.body).join('')+(!sections.length&&!status?'<p>No documents are available for this course yet.</p>':'');
+ const jump=primary.length>1?`<label class="library-jump">Jump to <select data-library-jump><option value="">Subject</option>${primary.map(({id,label})=>`<option value="${esc(id)}">${esc(label)}</option>`).join('')}</select></label>`:'';
+ return status+jump+(additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'')
+  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(!sections.length&&!status?'<p>No documents are available for this course yet.</p>':'');
 }
 
 globalThis.window?.addEventListener('review-admin-role',()=>{if(view==='library')render()});

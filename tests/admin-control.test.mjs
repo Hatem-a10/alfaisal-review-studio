@@ -533,7 +533,7 @@ test('only the owner can list or restore a student progress copy',async t=>{
  assert.equal((await h.call('students/restore-progress',editor,{id:student.id,key:'11111111-1111-4111-8111-111111111111',confirm:'RESTORE PROGRESS'})).status,403);
 });
 
-test('booklet progress is scoped, audited and returns only totals from shared synced data',async t=>{
+test('booklet progress is scoped, audited and returns only totals from synced data regardless of the legacy flag',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const route='students/booklets?id='+encodeURIComponent(student.id);
  const pack={questions:[{id:'first',type:'short'},{id:'second',type:'short'},{id:'third',type:'short'}]};
@@ -543,16 +543,20 @@ test('booklet progress is scoped, audited and returns only totals from shared sy
  await h.challenge();
  await h.call('roles/set',owner,{id:editor.id,role:'admin'});
  assert.equal((await h.call(route,editor)).status,403);
- assert.deepEqual(await (await get()).json(),{state:'private'});
- h.sqlite.prepare('UPDATE review_accounts SET analytics_opt_in=1 WHERE id=?').run(student.id);
  assert.deepEqual(await (await get()).json(),{state:'empty'});
+ h.sqlite.prepare('UPDATE review_accounts SET analytics_opt_in=0 WHERE id=?').run(student.id);
  const booklet={first:{completed:true,correct:false,answer:'secret'},second:{completed:true},third:{answer:'draft'},other:{completed:true}};
  const snapshot={app:'alfaisal-review-studio',version:2,records:{},extras:{stores:{options:{value:{phase2Practice:{booklet}}}}}};
  const save=value=>h.sqlite.prepare('INSERT OR REPLACE INTO study_snapshots(user_id,snapshot,updated_at) VALUES(?,?,?)').run(student.id,JSON.stringify(value),'2026-12-12');
  save(snapshot);
  const result=await (await get()).json();
- assert.deepEqual(result.booklets[0],{course:'REN',attempted:2,solved:1,total:3});
+ assert.deepEqual(result.booklets[0],{course:'REN',attempted:2,solved:1,total:3,selfChecked:1});
  assert.ok(result.booklets[2].total>0);
+ const streamed=await h.call(route+'&stream=1',owner,undefined,{loadBooklet});
+ assert.match(streamed.headers.get('content-type'),/ndjson/);
+ const [summary,...rows]=(await streamed.text()).trim().split('\n').map(line=>JSON.parse(line));
+ assert.equal(summary.updatedAt,result.updatedAt);
+ assert.deepEqual(rows.sort((a,b)=>a.course.localeCompare(b.course)),[...result.booklets].sort((a,b)=>a.course.localeCompare(b.course)));
  assert.doesNotMatch(JSON.stringify(result),/secret|draft|first|second|answer|records/);
  assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.booklets-viewed' AND target=?").get(student.id));
  const key='progress/'+student.id+'/'+crypto.randomUUID();

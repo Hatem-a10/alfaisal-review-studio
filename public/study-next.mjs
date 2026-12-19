@@ -15,7 +15,9 @@ const html=(id,markup)=>{
  const host=content();if(!host||host.querySelector('#'+id))return;
  const element=document.createElement('section');element.id=id;element.className='panel study-next-panel';element.innerHTML=markup;
  const heading=id==='studyNextResume'&&host.querySelector(':scope > .studio-page-heading');
- if(heading)heading.after(element);else host.prepend(element);
+ const start=id==='studyNextResume'&&host.querySelector('.home-start');
+ if(start&&matchMedia('(max-width:700px)').matches)start.after(element);
+ else if(heading)heading.after(element);else host.prepend(element);
 };
 const options=()=>storeOptions();
 function saveOption(key,value){const current=options();saveOptions({...current,[key]:value});}

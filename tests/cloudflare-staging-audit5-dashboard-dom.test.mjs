@@ -51,3 +51,11 @@ test('A5-034 non-dashboard pages render exactly as before, including active butt
  assert.equal(b.observations.badges,a.observations.badges);
  assert.equal(b.observations.writes,a.observations.writes-1,'only the second identical dashboard repaint is skipped');
 });
+
+test('Home replaces a lab mounted outside the main render loop',()=>{
+ const v=create(candidate);
+ v.render();
+ v.root.innerHTML='<section>3D Lab</section>';
+ v.render();
+ assert.equal(v.getHTML(),'<section>Dashboard</section>');
+});
