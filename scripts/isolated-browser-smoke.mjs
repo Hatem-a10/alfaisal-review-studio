@@ -135,7 +135,7 @@ try{
    }else{
     for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await stats.locator(selector).waitFor({state:'visible'});
    }
-   const sampleAssessment={version:1,sets:[{id:'ren-16-final',title:'16th Batch · Renal Final Exam',category:'exam',batch:16,course:'REN',ids:['ren-16-final-mcq-3','synthetic-paper-2']}],questions:[{id:'ren-16-final-mcq-3',type:'mcq',number:1,question:'Synthetic incomplete practice item',options:['Ureter','Bladder'],letters:['A','B'],figures:[],answer:1,source:'synthetic-renal-source',page:2},{id:'synthetic-paper-2',type:'mcq',number:2,question:'Synthetic second paper item',options:['One','Two','Three','Four'],letters:['A','B','C','D'],figures:[],answer:0,source:'synthetic-renal-source',page:3}],sources:[{id:'synthetic-renal-source',title:'Synthetic assessment',url:'/favicon.svg'}]};
+   const sampleAssessment={version:1,sets:[{id:'ren-16-final',title:'16th Batch · Renal Final Exam',category:'exam',batch:16,course:'REN',ids:['ren-16-final-mcq-3','synthetic-paper-2']}],questions:[{id:'ren-16-final-mcq-3',type:'mcq',number:1,question:'Synthetic incomplete practice item',options:['Ureter','Bladder'],letters:['A','B'],figures:[],answer:1,source:'synthetic-renal-source',page:2},{id:'synthetic-paper-2',type:'mcq',number:2,question:'Synthetic second paper item',options:['One','Two','Three','Four'],letters:['A','B','C','D'],figures:[],answer:0,reasons:['First option explanation.','Second option explanation.','Third option explanation.','Fourth option explanation.'],source:'synthetic-renal-source',page:3}],sources:[{id:'synthetic-renal-source',title:'Synthetic assessment',url:'/favicon.svg'}]};
    const renalAssessmentRequest=url=>url.pathname==='/api/site-assets/materials/ren123/interactive-assessments.json';
    await page.route(renalAssessmentRequest,route=>route.fulfill({json:sampleAssessment}));
    const assessmentResult=await page.evaluate(async()=>{
@@ -183,6 +183,13 @@ try{
    assert.equal(await paper.locator('.answer-feedback').count(),0);assert.equal(await paper.locator('[data-original-answer]:checked').count(),1);
    await page.keyboard.press('ArrowLeft');assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);
    await page.keyboard.press('ArrowRight');await paper.getByText('Synthetic second paper item',{exact:true}).waitFor();
+   await paper.locator('[data-paper-answer-mode=each]').click();
+   await paperQuestion.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+   await paper.getByText('First option explanation.',{exact:false}).waitFor({state:'visible'});
+   assert.equal(await paper.locator('.booklet-option-reasons summary').count(),0);
+   assert.equal(await paper.getByRole('link',{name:/Original PDF/}).count(),0);
+   await paper.locator('[data-paper-undo]').click();
+   assert.equal(await paper.locator('.booklet-option-reasons').count(),0);
    await page.keyboard.press('ArrowLeft');assert.equal(await paper.locator('[data-original-answer]').count(),4);
    await paper.locator('[data-paper-answer-mode=each]').click();
    await page.locator('#originalClose').click();
