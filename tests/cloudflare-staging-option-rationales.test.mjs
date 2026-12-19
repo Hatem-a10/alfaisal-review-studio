@@ -30,7 +30,10 @@ test('original option reasons are escaped and inserted only in revealed answer f
  assert.match(f({id:'mol-q',type:'mcq',options:['A','B'],reasons:['<unsafe','Other reason']}),/&lt;unsafe/);
  assert.equal(f({id:'cvp-q',type:'mcq',options:['A','B'],reasons:['A reason','B reason']}),'');
  const markup=src.slice(src.indexOf('function originalQuestionMarkup('),src.indexOf('\n',src.indexOf('function originalQuestionMarkup(')));
- assert.ok(markup.indexOf('done?')<markup.indexOf('originalOptionRationales(q)'));
+ const inline=f({id:'mol-q',type:'mcq',options:['A','B'],reasons:['<unsafe','Other reason']},{inline:true});
+ assert.match(inline,/^<div class="booklet-option-reasons">.*&lt;unsafe/);
+ assert.doesNotMatch(inline,/<summary|<details/);
+ assert.ok(markup.indexOf('done?')<markup.indexOf('originalOptionRationales(q,{inline:true})'));
 });
 
 test('runtime reconstruction also includes all 23 MOL option-rationale sets without changing the grading key',()=>{

@@ -21,9 +21,8 @@ function fixture(source,n=1000){
  return {questions,run,markup:ctx.markup,lookup,reads:()=>sourceIdReads};
 }
 function beforePresentation(html){
- const live=html.includes('data-question-context="active-exam"');
- const prepared=html.replace('data-question-context="active-exam"','data-question-context="practice"');
- return live?prepared.replace(/<div class="source-links">[\s\S]*?<\/div>/,''):prepared.replace('<div class="source-links"><a href=','<div class="source-links"><a class="material-action" href=');
+ return html.replace('data-question-context="active-exam"','data-question-context="practice"')
+  .replace(/<div class="source-links">[\s\S]*?<\/div>/,'');
 }
 const median=fn=>{fn();const v=[];for(let i=0;i<7;i++){const start=performance.now();fn();v.push(performance.now()-start)}return v.sort((a,b)=>a-b)[3]};
 test('A5-156 first-match source precedence, answer status and markup match original exams',()=>{
@@ -34,6 +33,13 @@ test('A5-156 first-match source precedence, answer status and markup match origi
  }}
  assert.match(sourceContent,/originalQuestionMarkup\(question,index\)/);
  assert.doesNotMatch(candidate,/Source page/);
+ const web=fixture(candidate,1);
+ web.run.finishedAt='2026-11-24T00:00:00Z';
+ const source=web.lookup.get('source700');
+ source.web=true;
+ source.linkLabel='Instructor question';
+ assert.match(web.markup(web.questions[0],0,web.lookup),/href="\/api\/materials\/first-700"/);
+ assert.equal(web.markup(web.questions[0],0,web.lookup),web.markup(web.questions[0],0));
 });
 test('A5-156 large original exam source lookups benchmark',()=>{
  const a=fixture(baseline),b=fixture(candidate);
