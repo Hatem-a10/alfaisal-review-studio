@@ -30,7 +30,7 @@
     "bucket_name": "review-studio-production"
   }],
   "triggers": {
-    "crons": ["15 2 * * *"]
+    "crons": ["15 */6 * * *"]
   },
   "observability": {
     "enabled": true,

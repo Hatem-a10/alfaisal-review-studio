@@ -11,7 +11,7 @@ const baselines=["const json=(body:unknown,status=200)=>Response.json(body,{stat
 function load(i,env,assets=[],old=false){
  const code=ts.transpileModule(old?baselines[i]:sources[i],{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const m={exports:{}};
- new Function('require','module','exports','env','STUDY_ASSETS',code)(n=>n==='cloudflare:workers'?{env}:n.includes('study-asset-registry')?{STUDY_ASSETS:assets}:n.includes('publisher-packs-manifest')?{PUBLISHER_PACKS:assets}:n.includes('course-registry')?{lectureCourses:new Map()}:n.includes('progress-delta')?{ProgressDelta:{}}:n.includes('published-course-reader')?{courseStorage}:{},m,m.exports,env,assets);
+ new Function('require','module','exports','env','STUDY_ASSETS',code)(n=>n==='cloudflare:workers'?{env}:n.includes('owner-access')?{requestOwner:async()=>true}:n.includes('study-asset-registry')?{STUDY_ASSETS:assets}:n.includes('publisher-packs-manifest')?{PUBLISHER_PACKS:assets}:n.includes('course-registry')?{lectureCourses:new Map()}:n.includes('progress-delta')?{ProgressDelta:{}}:n.includes('published-course-reader')?{courseStorage}:{},m,m.exports,env,assets);
  return m.exports;
 }
 const origin='https://synthetic.example',auth={'oai-authenticated-user-id':'synthetic-student'};
