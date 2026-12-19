@@ -313,6 +313,7 @@ const oldPracticeBar=/<div class="et-practice-tabs">[\s\S]*?<\/div>/;
 const practiceBack=()=>'<button type="button" class="practice-back" data-view="practice" data-practice-home>← Practice home</button>';
 export function practiceNavigation(title,content,actions=''){
  const body=content.replace(oldPracticeBar,'').replace(/<h2>([^<]+)<\/h2>/,(heading,text)=>text===escapeHTML(title)?'':heading);
+ if(body.includes('class="paper-session-bar"'))return '<div class="phase2-practice practice-tool">'+body+'</div>';
  return '<div class="phase2-practice practice-tool">'+studioPageHeading(title,title==='Extra Questions'?'non-booklet questions':'',practiceBack()+actions)+body+'</div>';
 }
 // The course the hub shows. Fresh accounts are always inside a course workspace; older accounts only have CVP.

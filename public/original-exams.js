@@ -230,8 +230,11 @@ function instructorViewer(set,run,questions,grade){
  const tools=done?'':`<button type="button" data-instructor-first>First unanswered</button>
    ${question?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'Unflag':'Flag'} question</button>`:''}
    ${question&&paperAfterEach()&&!paperAnswerChecked(question.id)&&(!question.options.length||Object.hasOwn(run.answers,question.id))?'<button type="button" data-paper-check>Check answer</button>':''}`;
- return `<section class="original-run instructor-viewer"><div class="section-head"><h2>${esc(examSetTitle(set))}</h2>
-  <button id="originalClose">${done?'Back to sets':'Save & return'}</button></div>
+ return `<section class="original-run instructor-viewer"><div class="paper-session-bar">
+   <div class="paper-launch-slot"><!--paper-launch--></div>
+   <h1>${esc(examSetTitle(set))}</h1>
+   <button id="originalClose">${done?'Back to sets':'Save & return'}</button>
+  </div>
   ${done?`<p role="status">${grade.correct} / ${grade.answered} correct · ${grade.keyed-grade.answered} unanswered${run.excludedLowScore?' · Excluded from lecture performance':''}</p>`:''}
   <div class="paper-tools-slot" hidden></div>
   <section class="panel qf-paged paper-player"><div class="qf-top">${toolbar||''}</div>${questionMarkup}

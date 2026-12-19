@@ -77,6 +77,7 @@ function courseSelector(route){
  if(route==='practice'&&document.querySelector('#etMockScope,#etScope'))return '';
  const active=context?.course||'REN';
  // The Booklet hub carries its own course switch in its band; the archive keeps its way back.
+ if(route==='practice'&&document.querySelector('#content .paper-session-bar'))return '';
  if(route==='practice'&&document.querySelector('#content .practice-hub'))return active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'';
  const options=(active==='CVP'?archiveCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
   .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);

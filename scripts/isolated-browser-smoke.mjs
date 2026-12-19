@@ -160,6 +160,17 @@ try{
    await page.locator('.assessment-library [data-original-start="ren-16-final"]:not([data-launch-paper])').click();
    const paper=page.locator('.paper-player');await paper.waitFor();
    assert.equal(await paper.locator('[data-paper-answer-mode=each]').getAttribute('aria-checked'),'true');
+   const paperBar=page.locator('#content .paper-session-bar');
+   await paperBar.locator('[data-xp-action="enter-original"]').waitFor();
+   assert.equal(await page.locator('#content .workspace-course-select,#content [data-practice-home]').count(),0);
+   assert.equal(await paperBar.locator('#originalClose').count(),1);
+   assert.ok(await paperBar.evaluate(el=>{
+    const bar=el.getBoundingClientRect(),title=el.querySelector('h1').getBoundingClientRect();
+    return Math.abs(title.left+title.width/2-bar.left-bar.width/2)<1&&el.scrollWidth<=el.clientWidth+1;
+   }));
+   await paperBar.locator('.paper-clock').click();
+   await paperBar.locator('#xpOriginalMinutes').waitFor();
+   await paperBar.locator('#paperTimerSetup button').click();
    const paperQuestion=paper.locator('.original-question');
    await paperQuestion.focus();await page.keyboard.press('ArrowDown');
    assert.equal(await paper.locator('.qf-hl').count(),1);assert.equal(await paper.locator('[data-original-answer]:checked').count(),0);
