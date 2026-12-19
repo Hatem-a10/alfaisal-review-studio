@@ -309,17 +309,22 @@ try{
     const secondResume=bookletTab.locator('#content [data-resume-practice-set=booklet]');
     await secondResume.waitFor({state:'visible'});
     await viewer.locator('.qf-current [data-batch-question]').first().evaluate(input=>input.click());
-    await page.evaluate(()=>{
-     window.reviewQuestionFlow.pauseAdvance();
-     etSet.qfAt=186;
-     return savePracticeDraft();
-    });
+    // Move the visible question and the saved position together, even when
+    // the background tab's animation frame runs after the second tab resumes.
+    await page.evaluate(()=>window.reviewQuestionFlow.pauseAdvance());
+    await jump.fill('187');
+    await jump.press('Enter');
+    await viewer.locator('.qf-current').getByText('Synthetic booklet question 187',{exact:true}).waitFor();
+    await page.evaluate(()=>savePracticeDraft());
     await secondResume.click();
     const secondViewer=bookletTab.locator('#content .concept-batch');
     await secondViewer.getByText('Synthetic booklet question 187',{exact:true}).waitFor();
     await secondViewer.getByRole('button',{name:'Previous question',exact:true}).click();
     assert.equal(await secondViewer.locator('.qf-current [data-batch-question]:checked').count(),1);
    }finally{await bookletTab.close();}
+   await viewer.getByRole('button',{name:'Previous question',exact:true}).click();
+   await viewer.locator('.qf-current').getByText('Synthetic booklet question 186',{exact:true}).waitFor();
+   assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);
 
 
    if(engine===webkit){
