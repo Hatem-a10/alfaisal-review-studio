@@ -241,6 +241,8 @@ function attemptRows(options){
 let attemptDetails=null,attemptReviewLoading=false;
 function attemptAnswerReview(row){
  const receipt=row.run.receipt;
+ const mol=!row.mock&&/^mol-/.test(row.run.setId);
+ const sources=mol&&receipt?new Map(ORIGINAL_EXAMS.questions.map(q=>[q.id,q])):null;
  const qs=receipt?.questions|| (row.mock?row.run.questions:row.run.ids.map(id=>{
   const q=row.run.questionSnapshots?.[id]||ORIGINAL_EXAMS.questions.find(item=>item.id===id);
   return originalQuestionForRun(q,row.run);
@@ -249,7 +251,12 @@ function attemptAnswerReview(row){
  return '<ol>'+qs.map((q,i)=>{
   const choice=receipt?q.selected:row.run.answers?.[row.mock?i:q.id],selected=Number.isInteger(choice)?q.options?.[choice]:choice;
   const key=receipt?q.key:q.answer,accepted=receipt?q.acceptedKeys:q.acceptedAnswers;
-  return '<li><strong>'+escapeHTML(q.question)+'</strong><p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(Number.isInteger(key)?'<p>Correct answer · '+escapeHTML((accepted||[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+'</li>';
+  let notes='';
+  if(mol&&typeof originalOptionRationales==='function'){
+   const source=receipt?originalQuestionForRun(row.run.questionSnapshots?.[q.id]||sources.get(q.id),row.run):q;
+   if(source&&source.options.length===q.options?.length&&source.options.every((text,index)=>text===q.options[index]))notes=originalOptionRationales(source);
+  }
+  return '<li><strong>'+escapeHTML(q.question)+'</strong><p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(Number.isInteger(key)?'<p>Correct answer · '+escapeHTML((accepted||[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+notes+'</li>';
  }).join('')+'</ol>';
 }
 let attemptQuery='',attemptAll=false,attemptResult='';
@@ -540,7 +547,7 @@ export function install(){if(installed)return;installed=true;
   }
   if(attemptRetry){try{window.Phase2Practice.startRetry(clone(row.run))}catch(error){toast(error.message)}return;}
   attemptDetails=attemptDetails===row.id?null:row.id;
-  if(!attemptDetails||row.mock||row.run.receipt){render();return;}
+  if(!attemptDetails||row.mock||row.run.receipt&&!/^mol-/.test(row.run.setId)){render();return;}
   const set=ORIGINAL_EXAMS.sets.find(item=>item.id===row.run.setId)||{id:row.run.setId,title:row.title};
   attemptReviewLoading=true;render();
   const course=catalogCourse(set);

@@ -689,11 +689,20 @@
       "path": "materials/mol114/interactive-assessments-finals-2.json",
       "size": 216032,
       "sha": "7f8a3511e0a57ce60907c7dda1a76b21c661b31bc4d08418f5902d39a76289ab"
+    },
+    {
+      "path": "materials/mol114/19th-midterm.pdf",
+      "title": "MOL 114 · 19th Batch Midterm",
+      "batch": 19,
+      "kind": "Midterm",
+      "units": 22,
+      "size": 1930897,
+      "sha": "572da77d9319f05d0c75d4a90165bb59ae8b48b049a4557e110cc830097ecb1b"
     }
   ],
   "assessments": {
     "path": "materials/mol114/interactive-assessments.json",
-    "size": 164721,
-    "sha": "28c47c5cfe73951c123905495db8951013e9a7d3964e113c3788da7a9d1e6963"
+    "size": 622767,
+    "sha": "338ca690316bb047d7241fdecfa7a4385fd1f75667242e2bb9b2292e74aba670"
   }
 }
