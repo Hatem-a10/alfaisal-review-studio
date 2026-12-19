@@ -123,7 +123,9 @@ export function assessmentGroups(sets,schedule=[],date='',minute=0){
  }
  const future=[...tblDates.values()].filter(upcoming).sort(byDate);
  const nextNumber=future[0]?.number;
- const exams=[...groups.values()].filter(group=>group.kind==='past');
+ const nextExam=schedule.filter(event=>!event.hubCustom&&['midterm','final'].includes(event.kind)&&upcoming(event)).sort(byDate)[0];
+ const priority=nextExam?.kind==='midterm'?'Midterm':'Final Exam';
+ const exams=[...groups.values()].filter(group=>group.kind==='past').sort((a,b)=>Number(b.title===priority)-Number(a.title===priority));
  const tbls=[...groups.values()].filter(group=>group.kind==='tbl').sort((a,b)=>{
   const left=tblDates.get(a.number),right=tblDates.get(b.number);
   const leftFuture=left&&upcoming(left),rightFuture=right&&upcoming(right);

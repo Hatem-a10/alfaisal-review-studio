@@ -270,7 +270,7 @@ try{
    await viewer.getByRole('button',{name:/^Question 1,/}).click();
    assert.equal(await viewer.locator('.qf-seg').count(),3);
    assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);
-   await page.locator('#etCancelSet').click();
+   {page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
 
    await page.evaluate(()=>{
     const sample=window.syntheticBookletMcqs?.[0]||window.reviewLectureBookletQuestions(DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)))[0];
@@ -364,7 +364,7 @@ try{
      await filterDialog.getByRole('button',{name:'Cancel',exact:true}).tap();
     }
     await page.setViewportSize({width:844,height:390});
-    await page.locator('#etCancelSet').click();
+    {page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
     const sample=await page.evaluate(()=>window.syntheticBookletMcqs[0]);
     await page.evaluate(question=>window.Phase2Exam.start([question],1,15,{scope:'Synthetic tablet mock'}),sample);
     await page.locator('#content [data-question-context="active-exam"]').waitFor();
@@ -375,7 +375,7 @@ try{
     await page.setViewportSize(viewport);
     console.log('PASS tablet portrait, landscape, Split View, Booklet clearance, and active mock navigation');
    }
-   if(engine!==webkit)await page.locator('#etCancelSet').click();
+   if(engine!==webkit){page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
    await page.evaluate(prior=>{Object.assign(window,prior);window.reviewQuestionFlow.reveal='now'},restoreBookletFixture);
    const practiceHome=page.locator('#content [data-practice-home]');
    if(await practiceHome.isVisible())await practiceHome.click();

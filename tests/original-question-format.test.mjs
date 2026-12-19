@@ -28,3 +28,12 @@ test('written prompts come after MCQs and choice capitalization preserves scient
  for(const label of ['mRNA','pH 7','mmHg','eGFR','cAMP','mg/dL'])assert.equal(format.displayOption(label),label);
  assert.equal(format.displayOption('reduced plasma flow'),'Reduced plasma flow');
 });
+test('new final practice adds options without mutating the stored paper or earlier grading',()=>{
+ const q={id:'mol-16-final-p5-item3',type:'mcq',question:'Example',answer:1,options:['one','two'],letters:['A','B']};
+ const old=structuredClone(q),adapted=format.finalPractice(format.prepare(q));
+ assert.equal(adapted.options.length,4);
+ assert.deepEqual(Array.from(adapted.options.slice(0,2)),old.options);
+ assert.equal(adapted.answer,1);
+ assert.deepEqual(q,old);
+ assert.equal(format.prepare(q).options.length,2);
+});

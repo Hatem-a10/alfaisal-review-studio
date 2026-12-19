@@ -47,7 +47,7 @@ function resumeCard(){
  const saved=options();
  if(saved.dashboardContinueStudying===false){content()?.querySelector('#studyNextResume')?.remove();return;}
  const entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
- for(const [tool,title] of [['booklet','Booklet questions'],['sets','Extra Questions']]){
+ for(const [tool,title] of [['booklet','Booklet questions'],['sets','Extra Questions'],['wrong','Wrong answers']]){
   const set=resumablePracticeSet(tool);if(!set)continue;
   entries.push({kind:'practice-set',id:tool,course:practiceSetCourse(set),title,position:set.qfAt||0,total:set.questions.length});
  }

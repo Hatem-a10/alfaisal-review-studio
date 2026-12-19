@@ -48,7 +48,7 @@ function topicForQuestion(q){if(!q||globalThis.reviewStudyItemVisible?.(q)===fal
 function startRepair(qid){const q=etBank().concat(wrongBank.entries.map(x=>x.question)).find(q=>q.id===qid),target=q&&topicForQuestion(q);if(!target){toast('No matching lesson topic. Open the source linked to this question.');return}chooseLesson(target.l.id);if(lessonId!==target.l.id)return;if(etSet?.repair)etSet=null;guideTopicLesson=target.l.id;guideTopic=target.i;cardIndex=target.i;deepMode='guide';learnTab='lesson';repairRun={lessonId:target.l.id,topic:target.i,questionId:qid,title:target.topic.title};savePracticeDraft();render();document.querySelector('.learning-main')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function repairQuestions(l,index){if(!l||globalThis.reviewStudyItemVisible?.(l)===false||!Number.isSafeInteger(index)||index<0)return [];const rows=inlineGroups(l).groups[index];return [...new Map((Array.isArray(rows)?rows:[]).filter(q=>!q.duplicateOf&&ExamEngine.usable(q)&&globalThis.reviewStudyItemVisible?.(q)!==false).map(q=>[q.id,q])).values()]}
 function repairRetest(){if(!repairRun)return;const l=LEARNING.lessons.find(l=>l.id===repairRun.lessonId),qs=repairQuestions(l,repairRun.topic),missed=new Set(wrongEntriesInView().map(x=>x.question.id));const selected=qs.slice().sort((a,b)=>Number(missed.has(b.id))-Number(missed.has(a.id))).slice(0,8);if(!selected.length){toast('No explained questions for this topic.');return}if(lessonId!==l.id)chooseLesson(l.id);if(lessonId!==l.id)return;guideTopic=cardIndex=repairRun.topic;guideTopicLesson=l.id;parkPracticeSet();etSet={questions:selected.map(etShuffleQuestion),answers:{},finished:false,repair:true};etPracticeTab='sets';savePracticeDraft();learnTab='lesson';go('learning');document.querySelector('.repair-quiz')?.scrollIntoView({behavior:'smooth',block:'start'})}
-function weakTopics(){const rows=[],wrongById=new Map();wrongBank.entries.forEach((entry,index)=>{if(entry.review?.level>=3)return;const id=entry.question.id;if(!wrongById.has(id))wrongById.set(id,[]);wrongById.get(id).push({entry,index})});for(const l of LEARNING.lessons.filter(item=>globalThis.reviewStudyItemVisible?.(item)!==false)){const ts=inlineTopicsFor(l),gs=inlineGroups(l).groups;let latest;const getLatest=()=>latest??=inlineLatest(l);ts.forEach((t,i)=>{const group=Array.isArray(gs[i])?gs[i]:[];const score=inlineTopicScore(l,group),ids=new Set(group.map(q=>q.id)),indexed=[];for(const id of ids)for(const match of wrongById.get(id)||[])indexed.push(match);const missed=indexed.sort((a,b)=>a.index-b.index).map(x=>x.entry);const resolved=storeOptions().repairs?.[l.id+':'+i],latestAt=Math.max(0,...group.map(q=>Date.parse(getLatest().get(q.id)?.at)||0),...missed.map(v=>Date.parse(v.missedAt)||0));if((missed.length||score.total&&!score.complete)&&!(resolved?.percent>=85&&Date.parse(resolved.at)>=latestAt))rows.push({l,t,i,score,missed,qid:missed[0]?.question.id||group.find(q=>getLatest().get(q.id)?.ok===false)?.id||group[0]?.id})})}return rows.sort((a,b)=>b.missed.length-a.missed.length||a.score.percent-b.score.percent)}
+function weakTopics(){const rows=[],wrongById=new Map();wrongBank.entries.forEach((entry,index)=>{if(wrongDismissed(entry)||entry.review?.level>=3)return;const id=entry.question.id;if(!wrongById.has(id))wrongById.set(id,[]);wrongById.get(id).push({entry,index})});for(const l of LEARNING.lessons.filter(item=>globalThis.reviewStudyItemVisible?.(item)!==false)){const ts=inlineTopicsFor(l),gs=inlineGroups(l).groups;let latest;const getLatest=()=>latest??=inlineLatest(l);ts.forEach((t,i)=>{const group=Array.isArray(gs[i])?gs[i]:[];const score=inlineTopicScore(l,group),ids=new Set(group.map(q=>q.id)),indexed=[];for(const id of ids)for(const match of wrongById.get(id)||[])indexed.push(match);const missed=indexed.sort((a,b)=>a.index-b.index).map(x=>x.entry);const resolved=storeOptions().repairs?.[l.id+':'+i],latestAt=Math.max(0,...group.map(q=>Date.parse(getLatest().get(q.id)?.at)||0),...missed.map(v=>Date.parse(v.missedAt)||0));if((missed.length||score.total&&!score.complete)&&!(resolved?.percent>=85&&Date.parse(resolved.at)>=latestAt))rows.push({l,t,i,score,missed,qid:missed[0]?.question.id||group.find(q=>getLatest().get(q.id)?.ok===false)?.id||group[0]?.id})})}return rows.sort((a,b)=>b.missed.length-a.missed.length||a.score.percent-b.score.percent)}
 function studyHub(){return studioPageHeading('Focus & repair','','<button type="button" data-view="activity">← Statistics</button>')+studyRepairPanel()}
 function studyRepairPanel(){const list=weakTopics(),o=storeOptions();return `<section class="panel"><div class="section-head"><h2>Topics to revisit · ${list.length}</h2><details><summary>Mastery settings</summary><label>Minimum questions per topic<input id="minimumQuestions" type="number" min="1" max="50" value="${minimumCoreQuestions(o.minimumQuestions)}"></label></details></div>${list.slice(0,40).map(v=>`<article class="focus-row"><div><span class="pill">${esc(v.l.id)}</span><h3>${esc(v.t.title)}</h3><small>${v.missed.length} saved missed questions · ${v.score.total?v.score.percent+'% lesson accuracy · '+v.score.total+'/'+v.score.available+' answered':'No lesson answers yet'}</small></div><button data-repair="${esc(v.qid)}">Teach → retest</button></article>`).join('')||'<p class="empty">No recorded weak topics yet. Start a lesson or complete a practice exam.</p>'}</section>`}
 let savedWorkflowMarkup=etQuestionMarkup;etQuestionMarkup=function(q,i,a,f,p,x){let html=savedWorkflowMarkup(q,i,a,f,p,x);if(f){if(p==='mockresult'&&reviewFilter!=='all'&&(reviewFilter==='wrong'?(a[i]===q.answer||!Number.isInteger(a[i])):reviewFilter==='unanswered'?Number.isInteger(a[i]):reviewFilter==='flagged'?!etExam?.flags?.[i]:false))return '';const target=topicForQuestion(q),note=storeOptions().mistakes?.[q.id]||'';html=html.replace('</article>',`<div class="question-review-tools">${target?`<button data-repair="${esc(q.id)}">Review ${esc(target.topic.title)} →</button>`:''}<label>Why I missed it<select data-mistake-note="${esc(q.id)}">${[['','Choose a reason…'],['knowledge','Knowledge gap'],['misread','Misread the question'],['reasoning','Application / reasoning'],['time','Ran out of time'],['key','Suspect question / key']].map(([v,t])=>`<option value="${v}" ${note===v?'selected':''}>${t}</option>`).join('')}</select></label></div></article>`)}return html};
@@ -60,10 +60,54 @@ let wrongSetSize='30';
 const canPracticeWrong=({question})=>!question.keyUncertain&&!question.reviewInSource;
 const wrongSetLimit=()=>wrongSetSize==='all'?Infinity:Number(wrongSetSize);
 const wrongSetLabel=count=>count?'Start mixed set · '+count:'Start mixed set';
+let wrongType='',wrongSearch='',wrongSort='recent',wrongDue=false,wrongHidden=false,wrongLecture='',wrongUndo=[],wrongReturn='',wrongOwner;
+function resetWrongFilters(){
+ wrongType=wrongSearch=wrongLecture='';wrongCourse=wrongSource=wrongFilter='all';wrongSort='recent';wrongPage=0;wrongDue=false;
+}
 function filteredWrong(){
- return wrongEntriesInView().filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))
+ const term=wrongSearch.trim().toLowerCase();
+ const rows=wrongEntriesInView(wrongHidden).filter(x=>(wrongCourse==='all'||x.question.lectureIds.some(id=>id.startsWith(wrongCourse+'-')))
+  &&(!wrongType||(x.question.selfCheck?'written':'mcq')===wrongType)
+  &&(!wrongLecture||x.question.lectureIds.includes(wrongLecture))
+  &&(!wrongDue||canPracticeWrong(x)&&wrongReviewState(x).due)
+  &&(!term||[x.question.id,x.question.question,x.question.bookletDisplayStem,x.question.kind,...x.question.lectureIds].join(' ').toLowerCase().includes(term))
   &&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null))
   &&(wrongSource==='all'||wrongFacultyQuestion(x.question)));
+ return rows.sort((a,b)=>wrongSort==='misses'?(b.misses||1)-(a.misses||1):wrongSort==='due'?Date.parse(wrongReviewState(a).dueAt)-Date.parse(wrongReviewState(b).dueAt):Date.parse(b.missedAt)-Date.parse(a.missedAt));
+}
+function wrongFocus(id){
+ const node=document.getElementById(id)||document.getElementById('wrongResults');
+ node?.focus?.({preventScroll:true});node?.scrollIntoView?.({block:'nearest'});
+}
+function quickRetry(x,gridButton){
+ if(!x||!canPracticeWrong(x))return;
+ const q=etShuffleQuestion(x.question),dialog=document.createElement('dialog');
+ dialog.className='single-review';dialog.setAttribute('aria-label','Practice one question');
+ dialog.innerHTML=`<form method="dialog"><button>Back to list</button></form><p>${esc(q.caseText||'')}</p><h2>${esc(q.bookletDisplayStem||q.question)}</h2>
+ ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Question figure')).join('')}
+ ${q.image?`<img src="${esc(q.image)}" alt="Question figure">`:''}
+ ${q.selfCheck?`<details><summary>Check answer</summary>${esc(q.explanation)}</details>`:''}
+ ${q.options.map((item,i)=>`<button data-single="${i}">${esc(item)}</button>`).join('')}<p role="status"></p>`;
+ document.body.append(dialog);
+ let graded=false;
+ dialog.onclick=e=>{
+  if(graded||e.target.dataset.single===undefined)return;
+  const i=Number(e.target.dataset.single);graded=true;
+  recordWrongResults([q],[i]);
+  if(gridButton)window.reviewRecordBookletAnswers?.([q],[i]);
+  for(const b of dialog.querySelectorAll('[data-single]'))b.disabled=true;
+  dialog.querySelector('[role=status]').textContent=(ExamEngine.isCorrect(q,i)?'Correct. ':'Review again. ')+(q.selfCheck?'':q.options[q.answer]+' · '+q.explanation);
+  dialog.querySelector('form button').focus({preventScroll:true});
+ };
+ dialog.onclose=()=>{dialog.remove();
+  if(gridButton){
+   const opened=[...document.querySelectorAll('.booklet-progress-lecture')].map(row=>row.open);
+   if(graded)render();
+   document.querySelectorAll('.booklet-progress-lecture').forEach((row,i)=>row.open=opened[i]);
+   document.querySelector('[data-grid-question="'+CSS.escape(gridButton.dataset.gridQuestion)+'"]')?.focus();return;
+  }
+  if(graded)render();wrongFocus('miss-'+q.id)};
+ dialog.showModal();
 }
 function wrongPageRows(entries){
  const last=Math.max(0,Math.ceil(entries.length/wrongPageSize)-1);
@@ -75,31 +119,52 @@ wrongBankPanel=function(){
  if(StudyVault.isWrongPractice(etSet)&&etSet.questions.every(q=>wrongFacultyAccess(q)&&globalThis.reviewStudyItemVisible?.(q)!==false))return bankBeforeFilters();
  const courses=['all',...etCourses().map(([course])=>course)];
  if(!courses.includes(wrongCourse))wrongCourse='all';
- const available=wrongEntriesInView();
+ const owner=localStorage.getItem(KEY+'-account');
+ if(owner!==wrongOwner){wrongOwner=owner;resetWrongFilters();wrongUndo=[];wrongHidden=false;wrongReturn=''}
+ const active=wrongEntriesInView(),removed=wrongEntriesInView(true),available=wrongHidden?removed:active;
  const shared=resumablePracticeSet('wrong');
- const resume=shared?'<button type="button" class="primary" data-resume-practice-set="wrong">Resume shared set · Question '+((shared.qfAt||0)+1)+' of '+shared.questions.length+'</button>':'';
- if(!available.length)return '<section class="panel wrong-bank-list wrong-empty"><h2>No missed questions to review</h2><p>Missed answers appear here. Get a question right three times to clear it.</p>'+resume+'</section>';
- const entries=filteredWrong(),rows=wrongPageRows(entries);
- const practiceCount=Math.min(wrongSetLimit(),entries.filter(canPracticeWrong).length);
- return `<section class="panel wrong-bank-list"><h2>Wrong-answer bank</h2><p>${entries.length} to review · Earn three credits to clear a question. A correct answer adds one and a wrong answer removes one.</p>
+ const resume=shared?'<button type="button" class="primary" data-resume-practice-set="wrong">Resume saved set · Question '+((shared.qfAt||0)+1)+' of '+shared.questions.length+'</button>':'';
+ const entries=filteredWrong(),rows=wrongPageRows(entries),eligible=entries.filter(canPracticeWrong);
+ const due=eligible.filter(x=>wrongReviewState(x).due).length,practiceCount=Math.min(wrongSetLimit(),eligible.length);
+ const lectures=[...new Set(available.flatMap(x=>x.question.lectureIds))].sort();
+ const paging=entries.length>wrongPageSize?`<nav class="workflow-actions" aria-label="Result pages"><button data-wrong-page="-1" ${wrongPage===0?'disabled':''}>Previous page</button><span>Page ${wrongPage+1} of ${Math.ceil(entries.length/wrongPageSize)}</span><button data-wrong-page="1" ${(wrongPage+1)*wrongPageSize>=entries.length?'disabled':''}>Next page</button></nav>`:'';
+ const filtering=wrongType||wrongDue||wrongSearch||wrongCourse!=='all'||wrongSource!=='all'||wrongFilter!=='all'||wrongLecture;
+ if(wrongReturn){const id=wrongReturn;wrongReturn='';requestAnimationFrame(()=>wrongFocus(id))}
+ return `<section class="panel wrong-bank-list">
+ <div class="workflow-actions">${resume}${wrongHidden?'':`<button id="practiceFilteredWrong" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button><button id="wrongDueRun" ${due?'':'disabled'}>Review due · ${Math.min(due,wrongSetLimit())}</button>`}</div>
+ <p role="status">${wrongHidden?entries.length+' removed':entries.length+' matched · '+eligible.length+' playable · '+due+' due · '+(entries.length-eligible.length)+' source only'}</p>
+ <form id="wrongFind" class="workflow-actions"><input type="search" name="term" aria-label="Find a mistake" placeholder="Question, ID or lecture" value="${esc(wrongSearch)}"><button>Search</button>${filtering?'<button type="button" id="wrongReset">Reset filters</button>':''}</form>
+ <details id="wrongTools"><summary>Filters, set size & manage · ${wrongHidden?'Removed':wrongSetSize+' per set'}</summary>
+ <p>Three credits clear a question. Each correct retry adds one and a miss takes one away. A new miss brings a removed question back. Saved sets keep their original questions.</p>
  <div class="workflow-actions">
+ <label>Question type<select id="wrongType"><option value="">All types</option><option value="mcq" ${wrongType==='mcq'?'selected':''}>MCQ</option><option value="written" ${wrongType==='written'?'selected':''}>Self-check</option></select></label>
+ <label>Lecture<select id="wrongLecture"><option value="">All lectures</option>${lectures.map(v=>`<option ${wrongLecture===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+ <label>Sort<select id="wrongSort">${[['recent','Newest'],['due','Earliest due'],['misses','Most missed']].map(([v,t])=>`<option value="${v}" ${wrongSort===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label><input type="checkbox" id="wrongDue" ${wrongDue?'checked':''}> Due only</label>
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
  <label>Source<select id="wrongSource"><option value="all">All sources</option><option value="faculty" ${wrongSource==='faculty'?'selected':''}>Doctor’s Collected Questions</option></select></label>
  <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
- ${resume||`<button id="practiceFilteredWrong" class="primary" ${practiceCount?'':'disabled'}>${wrongSetLabel(practiceCount)}</button>`}
- <button id="exportWrongBank">Export bank</button>${wrongBank.entries.length?'<button id="clearWrongBank">Clear bank</button>':''}</div>
- ${rows.map(x=>`<article class="focus-row"><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' / 3 correct'}</span>
+ <p>Question exports are for reading. Download a full progress backup to restore history from Settings.</p>
+ <button id="wrongBackup">Download full backup</button><button id="wrongRemoved">${wrongHidden?'Active questions':'Removed'} (${wrongHidden?active.length:removed.length})</button>
+ <button id="exportWrongBank">Export active (${active.length})</button><button id="wrongExportMatches">Export matches (${entries.length})</button>
+ <button id="clearWrongBank" ${entries.length?'':'disabled'}>${wrongHidden?'Restore':'Remove'} matches (${entries.length})</button></div></details>
+ <div id="wrongResults" tabindex="-1">${entries.length?`<strong>${wrongPage*wrongPageSize+1}–${wrongPage*wrongPageSize+rows.length} of ${entries.length}</strong>`:''}${wrongUndo.length?`<button id="wrongUndo">Undo removal (${wrongUndo.length})</button>`:''}${paging}</div>
+ ${rows.map(x=>`<article class="focus-row" data-question-context="review" data-question-id="${esc(x.question.id)}" ${window.reviewReportAttrs?.(x.question)||''}><div><span class="pill">${esc(x.question.lectureIds.join(' · '))} · ${x.question.keyUncertain?'Key uncertain':wrongReviewState(x).level+' of 3 credits · '+(!canPracticeWrong(x)?'Source only':wrongReviewState(x).due?'Due now':'Due '+esc(new Date(wrongReviewState(x).dueAt).toLocaleDateString()))}</span>
  ${wrongFacultyQuestion(x.question)?`<span class="pill">Doctor’s Collected Questions${x.question.facultyBankTitle?' · '+esc(x.question.facultyBankTitle):''}</span>`:''}
  <h3>${esc(x.question.bookletDisplayStem||x.question.question)}</h3><details><summary>Answer, explanation & source</summary>
+ <p>${x.misses||1} missed · ${esc(new Date(x.missedAt).toLocaleDateString())} · ${canPracticeWrong(x)?wrongReviewState(x).due?'Due now':'Due '+esc(new Date(wrongReviewState(x).dueAt).toLocaleDateString()):'Review in source'}</p>
+ <p>Last choice · ${esc(x.question.options[x.choice]||'Unanswered')}</p>
+ ${x.question.keyUncertain?'Check the source key':(x.question.acceptedAnswers||[]).length>1?'<p>Accepted · '+esc(x.question.acceptedAnswers.map(i=>x.question.options[i]).join(' / '))+'</p>':''}
  <p>${esc(x.question.selfCheck?x.question.explanation:x.question.options[x.question.answer])}</p>
  ${x.question.selfCheck?'':'<p>'+esc(x.question.explanation)+'</p>'}
  ${(x.question.references||[]).map(sourceLink).join('')}
  ${x.question.sourceUrl?`<p><a href="${esc(x.question.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.question.sourceTitle||'Original exam')} · source ↗</a></p>`:''}
  ${(x.question.figures||[]).map(f=>practiceSourceFigure(f,'Question figure')).join('')}
  ${x.question.image?`<img loading="lazy" class="et-question-image" src="${esc(x.question.image)}" alt="${esc(x.question.imageAlt||'Question figure')}">`:''}</details></div>
- ${x.question.keyUncertain?'':x.question.reviewInSource?`<button data-view="${esc(x.question.reviewInSource)}">Open ${esc(x.question.kind)}</button>`:`<button data-practice-wrong-id="${esc(x.question.id)}">Practice</button>`}</article>`).join('')||'<p class="empty">No questions match these filters.</p>'}
- ${entries.length>wrongPageSize?`<nav class="workflow-actions" aria-label="Wrong-answer bank pages"><button data-wrong-page="-1" ${wrongPage===0?'disabled':''}>Previous page</button><span>Page ${wrongPage+1} of ${Math.ceil(entries.length/wrongPageSize)}</span><button data-wrong-page="1" ${(wrongPage+1)*wrongPageSize>=entries.length?'disabled':''}>Next page</button></nav>`:''}
+ <div class="workflow-actions"><button id="miss-${esc(x.question.id)}" data-remove-miss="${esc(x.question.id)}">${wrongHidden?'Restore':'Remove'}</button>
+ ${wrongHidden||x.question.keyUncertain?'':x.question.reviewInSource?`<button data-view="${esc(x.question.reviewInSource)}">Open ${esc(x.question.kind)}</button>`:`<button data-practice-wrong-id="${esc(x.question.id)}">Practice</button>`}</div></article>`).join('')||'<p class="empty">No questions match these filters.</p>'}
+ ${paging}
  </section>`;
 };
 function buildWrongPractice(entries,limit){
@@ -114,7 +179,10 @@ async function practiceWrong(entries,limit){
  try{
   let set=await refreshSavedWrong({sync:true});
   if(!stillHere())return;
-  if(!set){
+  if(set&&!confirm('Replace the saved Wrong Answers set? Your graded answers stay saved.'))return;
+  {
+   const activeIds=new Set(wrongEntriesInView().map(x=>x.question.id));
+   entries=entries.filter(x=>activeIds.has(x.question.id));
    set=buildWrongPractice(entries,limit);
    if(!set){toast('No eligible questions match these filters.');return;}
    parkPracticeSet();
@@ -140,23 +208,52 @@ async function practiceWrong(entries,limit){
   console.warn('Opening shared practice set',error);
  }finally{practiceResumePending=false}
 }
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='wrongFind')return;
+ e.preventDefault();wrongSearch=e.target.elements.term.value;wrongPage=0;render();wrongFocus('wrongResults');
+});
 document.addEventListener('click',e=>{
- const button=e.target.closest?.('[data-wrong-page],[data-practice-wrong-id],#practiceFilteredWrong');
+ const button=e.target.closest?.('.wrong-bank-list button');
  if(!button)return;
+ const id=button.id,data=button.dataset;
+ if(!id&&!data.wrongPage&&!data.practiceWrongId&&!data.removeMiss&&!data.view)return;
  const entries=filteredWrong();
- if(button.id==='practiceFilteredWrong')practiceWrong(entries,wrongSetLimit());
- else if(button.dataset.wrongPage){wrongPage+=Number(button.dataset.wrongPage);render()}
- else practiceWrong(entries.filter(x=>x.question.id===button.dataset.practiceWrongId),1);
+ if(id==='practiceFilteredWrong'||id==='wrongDueRun'){
+  wrongReturn='wrongResults';
+  practiceWrong(id==='wrongDueRun'?entries.filter(x=>wrongReviewState(x).due):entries,wrongSetLimit());
+ }else if(data.wrongPage){
+  wrongPage+=Number(data.wrongPage);render();wrongFocus('wrongResults');
+  document.getElementById('wrongResults')?.scrollIntoView?.({block:'start'});
+ }else if(data.practiceWrongId)quickRetry(entries.find(x=>x.question.id===data.practiceWrongId));
+ else if(id==='wrongBackup')downloadJSON({...bundle(),exportedAt:new Date().toISOString()},'review-studio-backup-'+today()+'.json');
+ else if(id==='wrongExportMatches')downloadJSON(wrongExport(entries,'Matching questions'),'matches-'+today()+'.json');
+ else if(id==='wrongReset'||id==='wrongRemoved'){
+  if(id==='wrongRemoved')wrongHidden=!wrongHidden;
+  resetWrongFilters();render();wrongFocus('wrongResults');
+ }else if(data.removeMiss||id==='clearWrongBank'||id==='wrongUndo'){
+  const undo=id==='wrongUndo',hide=!undo&&!wrongHidden;
+  const targets=undo?wrongEntriesInView(true).filter(x=>wrongUndo.includes(x.question.id)):data.removeMiss?entries.filter(x=>x.question.id===data.removeMiss):entries;
+  if(id==='clearWrongBank'&&!confirm((hide?'Remove ':'Restore ')+targets.length+' matching questions across all pages ('+[...new Set(targets.map(x=>x.question.lectureIds[0]?.split('-')[0]))].join(', ')+')? Attempts are preserved. You can restore removed questions from Manage.'))return;
+  if(!setWrongDismissed(targets,hide))return;
+  wrongUndo=hide?targets.map(x=>x.question.id):[];
+  const next=entries[entries.indexOf(targets[0])+1];
+  render();wrongFocus(data.removeMiss&&next?'miss-'+next.question.id:'wrongResults');
+ }else if(data.view)wrongReturn='miss-'+button.closest('article').dataset.questionId;
 });
 document.addEventListener('change',e=>{
  const {id,value}=e.target;
- if(id==='wrongSource'){
-  wrongSource=value==='faculty'?'faculty':'all';wrongPage=0;render();document.getElementById('wrongSource')?.focus?.();return;
- }
- if(id!=='wrongSetSize'||!wrongSetSizes.includes(value))return;
- wrongSetSize=value;
- const button=document.getElementById('practiceFilteredWrong');
- if(button)button.textContent=wrongSetLabel(Math.min(wrongSetLimit(),filteredWrong().filter(canPracticeWrong).length));
+ if(id==='wrongSource')wrongSource=value==='faculty'?'faculty':'all';
+ else if(id==='wrongCourse')wrongCourse=value;
+ else if(id==='wrongFilter')wrongFilter=value;
+ else if(id==='wrongSort')wrongSort=value;
+ else if(id==='wrongDue')wrongDue=e.target.checked;
+ else if(id==='wrongType')wrongType=value;
+ else if(id==='wrongLecture')wrongLecture=value;
+ else if(id==='wrongSetSize'&&wrongSetSizes.includes(value))wrongSetSize=value;
+ else return;
+ if(id!=='wrongSetSize')wrongPage=0;
+ render();const tools=document.getElementById('wrongTools');if(tools)tools.open=true;
+ document.getElementById(id)?.focus?.({preventScroll:true});
 });
 const setBeforeRepair=etSetMarkup;etSetMarkup=function(){let html=setBeforeRepair();if(etSet?.repair){const g=etSet.finished?ExamEngine.grade(etSet):null;html=`<div class="repair-banner"><b>Targeted retest · ${esc(repairRun?.title||'Weak topic')}</b><p>${g?(g.correct*100>=g.total*85?'85% target reached. Continue with your next weak topic.':'Review the explanations, revisit the teaching, then retry to reach 85%.'):'Answer without looking back at the teaching.'}</p>${repairRun?`<button data-repair="${esc(repairRun.questionId)}">Revisit teaching</button>`:''}${g?'<button id="nextRepair">Next weak topic →</button>':''}</div>`+html}return html};
 const learningBeforeRepair=learning;learning=function(){let html=learningBeforeRepair();if(repairRun?.lessonId===lessonId)html=html.replace('<div class="learning-main">',`<div class="learning-main"><section class="panel repair-banner"><b>Repair: ${esc(repairRun.title)}</b><p>Read the relevant topic, then take a short retest. Retest scores remain separate from Learn completion.</p><button class="primary" id="repairRetest">Ready for my retest →</button><button id="endRepair">End focused repair</button></section>`);return html};
@@ -373,7 +470,7 @@ function validMaskBox(box){return !!box&&['x','y','w','h'].every(k=>typeof box[k
 function visualLabelMatches(label,answer){const normalized=normalizeRecall(answer);return !!normalized&&String(label||'').split('/').some(v=>normalizeRecall(v)===normalized)}
 let drawing=null;document.addEventListener('pointerdown',e=>{const stage=e.target.closest('[data-visual-stage]');if(!stage||visualDraft?.key!==stage.dataset.visualStage)return;e.preventDefault();const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;drawing={stage,r,key:visualDraft.key,pointerId:e.pointerId,x:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),y:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))};stage.setPointerCapture(e.pointerId)});
 document.addEventListener('pointercancel',e=>{if(drawing?.pointerId===e.pointerId)drawing=null});document.addEventListener('pointerup',e=>{if(!drawing||drawing.pointerId!==e.pointerId)return;if(!visualDraft||visualDraft.key!==drawing.key||!drawing.stage.isConnected){drawing=null;return}const {r,x,y}=drawing,nx=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),ny=Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));visualDraft.box={x:Math.min(x,nx),y:Math.min(y,ny),w:Math.abs(nx-x),h:Math.abs(ny-y)};drawing=null;render()});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='minimumQuestions'){const o=storeOptions();o.minimumQuestions=minimumCoreQuestions(t.value);saveOptions(o);render()}if(t.id==='examReviewFilter'){reviewFilter=t.value;render()}if(t.id==='wrongCourse'){wrongCourse=t.value;wrongPage=0;render()}if(t.id==='wrongFilter'){wrongFilter=t.value;wrongPage=0;render()}if(t.dataset.mistakeNote){const o=storeOptions();o.mistakes={...o.mistakes,[t.dataset.mistakeNote]:t.value};saveOptions(o)}if(t.matches('[data-et-answer], [data-inline-question], [data-batch-question]')){savePracticeDraft();if(t.dataset.inlineQuestion!==undefined)inlineSaveDraft(lessonById(lessonId),inlineSession(lessonById(lessonId)))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='minimumQuestions'){const o=storeOptions();o.minimumQuestions=minimumCoreQuestions(t.value);saveOptions(o);render()}if(t.id==='examReviewFilter'){reviewFilter=t.value;render()}if(t.dataset.mistakeNote){const o=storeOptions();o.mistakes={...o.mistakes,[t.dataset.mistakeNote]:t.value};saveOptions(o)}if(t.matches('[data-et-answer], [data-inline-question], [data-batch-question]')){savePracticeDraft();if(t.dataset.inlineQuestion!==undefined)inlineSaveDraft(lessonById(lessonId),inlineSession(lessonById(lessonId)))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.repair)startRepair(b.dataset.repair);if(b.id==='repairRetest')repairRetest();if(b.id==='etSubmitSet'&&etSet?.finished&&etSet.repair&&!etSet.excludedLowScore&&repairRun){const g=ExamEngine.grade(etSet),o=storeOptions();o.repairs={...o.repairs,[repairRun.lessonId+':'+repairRun.topic]:{percent:Math.round(g.correct/g.total*1000)/10,correct:g.correct,total:g.total,at:new Date().toISOString()}};saveOptions(o);document.querySelector('.repair-quiz .et-set-summary')?.scrollIntoView({behavior:'smooth',block:'center'})}if(b.id==='endRepair'){repairRun=null;if(etSet?.repair)etSet=null;savePracticeDraft();render()}if(b.id==='nextRepair'){const next=weakTopics().find(v=>v.qid&&(v.l.id!==repairRun?.lessonId||v.i!==repairRun?.topic));if(next)startRepair(next.qid);else toast('No other recorded weak topics.')}if(b.dataset.visualEdit){visualDraft=visualDraft?.key===b.dataset.visualEdit?null:{key:b.dataset.visualEdit,box:null};render()}if(b.id==='applyVisualCoordinates'&&visualDraft){const box=Object.fromEntries([...document.querySelectorAll('[data-mask-coordinate]')].map(t=>[t.dataset.maskCoordinate,t.value.trim()===''?NaN:Number(t.value)]));if(!validMaskBox(box)){toast('Use positive width and height and keep the mask inside the figure.');return}visualDraft.label=$('#visualLabel')?.value||'';visualDraft.box=box;render();document.getElementById('applyVisualCoordinates')?.focus();return}if(b.id==='saveVisualMask'){const label=$('#visualLabel')?.value.trim(),box=visualDraft?.box;if(!label||label.length>200||!label.split('/').some(v=>normalizeRecall(v))||!validMaskBox(box)){toast('Draw a mask and enter the source label.');return}const d=visualData(),sourceImage=visualDraft.key.slice(visualDraft.key.indexOf(':/')+1);const existing=d.exercises[visualDraft.key]??BUILT_IN_LABELS[sourceImage]??[];if(existing.length>=30){toast('This figure already has 30 masks. Remove existing masks before adding more.');return}d.exercises[visualDraft.key]=[...existing,{...box,label}];StudyVault.set('visual',d);visualDraft=null;render()}if(b.dataset.visualReset&&confirm('Remove the masks for this figure?')){const d=visualData();d.exercises[b.dataset.visualReset]=[];StudyVault.set('visual',d);render()}if(b.dataset.checkVisual){const key=b.dataset.checkVisual,d=visualData(),ex=d.exercises[key]??BUILT_IN_LABELS[key.slice(key.indexOf(':/')+1)]??[],inputs=[...document.querySelectorAll('[data-visual-answer]')].filter(t=>t.dataset.visualAnswer===key);let correct=0;const html=ex.map((m,i)=>{const answer=inputs[i]?.value||'',ok=visualLabelMatches(m.label,answer);if(ok)correct++;return `<p>${ok?'✓':'↻'} ${i+1}. ${esc(m.label)}</p>`}).join('');const target=[...document.querySelectorAll('[data-visual-feedback]')].find(t=>t.dataset.visualFeedback===key);if(target)target.innerHTML=html;d.results[key]={correct,total:ex.length,at:new Date().toISOString()};StudyVault.set('visual',d)}setTimeout(()=>{saveStudyPlace();if(view==='practice')queuePracticeDraftSave()},0)});
 const sourcesBeforeUpgrade=sources;sources=function(){return sourcesBeforeUpgrade().replace('Running timers and imported question banks stay on the device.','Running study timers stay on the device. Wrong-answer banks, exam history, lesson drafts and saved study position are included in sync and full backups. Anki packages are stored separately with their own cloud status.').replace('Import validates the backup before replacing saved progress.','Import validates and merges backups, keeping a recovery copy before changes.')};
 // Restore drafts once after every companion script has loaded.

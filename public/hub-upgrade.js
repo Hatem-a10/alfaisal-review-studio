@@ -85,7 +85,23 @@
  function openGradeCourses(){return ['REN','CVP','MOL'].filter(c=>!globalThis.reviewCourseClosed?.(c))}
  // Grade calculator (friendlier layout, 2026-12-06): one course at a time with a themed summary, assessment cards and switches.
  // Data shape and HubDomain.grades maths are unchanged; every field still saves through [data-grade-field].
- let gradeTab=null;
+ let gradeTab=null,gradeOwner;
+ const gradeDrafts=new Map(),draftKey=scheme=>gradeTab+'|'+scheme;
+ document.addEventListener('input',event=>{
+  const input=event.target,form=input.form;
+  if(input.name!=='earned'||!form?.dataset.gradeMarks)return;
+  gradeDrafts.set(draftKey(form.dataset.gradeMarks),input.value);
+  form.querySelector('button[type=submit]').textContent='Save changes';
+ });
+ document.addEventListener('click',event=>{
+  if(event.target.id!=='gradeSaveAll')return;
+  const forms=[...document.querySelectorAll('[data-grade-marks]')].filter(form=>gradeDrafts.has(draftKey(form.dataset.gradeMarks)));
+  if(!forms.length){toast('No unsaved marks.');return}
+  if(forms.some(form=>!form.reportValidity()))return;
+  let rows=opts().grades||[];
+  for(const form of forms)rows=saveGradeMarks(form,false,rows);
+  set('grades',rows);render();toast('Saved '+forms.length+' marks.');
+ });
  // Syllabus mark schemes (owner asked 2026-12-06 that these be prefilled and locked). Sources: CVP 112 syllabus as recorded in app.js;
  // REN 123 Course Syllabus 2026-27 and MOL114 Syllabus 2026-27 "Assessments and Grading Breakdown" tables, supplied by the owner.
  const GRADE_SCHEMES={
@@ -115,6 +131,8 @@
   return Object.keys(GRADE_SCHEMES).flatMap(course=>syllabusGradeRows(course,saved.filter(r=>r.course===course)));
  };
  function gradePage(){
+  const owner=localStorage.getItem(KEY+'-account');
+  if(owner!==gradeOwner){gradeDrafts.clear();gradeOwner=owner}
   const rows=(opts().grades||[]).filter(r=>!r.deleted),courses=openGradeCourses();
   if(!courses.length)return studioPageHeading('Grade Calculator')+'<section class="panel"><p>No current courses.</p></section>';
   if(!courses.includes(gradeTab))gradeTab=courses.find(c=>rows.some(r=>r.course===c))||courses[0];
@@ -123,23 +141,26 @@
   const tabs=courses.length>1?`<nav class="grade-tabs" aria-label="Course">${courses.map(c=>`<button type="button" data-grade-tab="${c}" aria-pressed="${c===course}" class="${c===course?'active':''}"><b>${c} ${GRADE_CODES[c]}</b></button>`).join('')}</nav>`:'';
   const [headline,description]=gradeHeadline(code,list,result);
   return studioPageHeading('Grade Calculator')+`<div class="grade-calc">${tabs}<section class="grade-hero" data-ungraded="${!list.some(row=>row.completed)}" aria-label="${code} summary"><div class="grade-hero-ring">${gradeRing(list,result)}<div class="grade-ring-label"><strong>${list.some(row=>row.completed)?gradeNum(result.contribution):'—'}</strong><small>points earned</small></div></div><div class="grade-hero-copy"><small>${code}</small><h2>${headline}</h2><p>${description}</p></div></section>
-  <section class="panel grade-course"><h2>Assessment marks</h2><div class="grade-simple-list">${list.map(row=>`<form class="grade-simple-row" data-grade-marks="${esc(row.scheme)}">
+  <section class="panel grade-course"><h2>Assessment marks</h2><button type="button" id="gradeSaveAll">Save all changes</button><div class="grade-simple-list">${list.map(row=>`<form class="grade-simple-row" data-grade-marks="${esc(row.scheme)}">
    <div><strong>${esc(row.name)}</strong><small>${row.weight}% of course</small></div>
-   <label>Earned<input type="number" name="earned" min="0" max="${row.weight}" step="any" inputmode="decimal" required value="${row.completed?esc(row.earned??''):''}"></label>
+   <label>Earned<input type="number" name="earned" min="0" max="${row.weight}" step="any" inputmode="decimal" required value="${esc(gradeDrafts.get(draftKey(row.scheme))??(row.completed?row.earned??'':''))}"></label>
    <label>Out of<input type="number" name="total" readonly aria-readonly="true" tabindex="-1" title="Fixed by the course weight" value="${esc(row.weight)}"></label>
-   <div class="grade-simple-actions"><button type="submit">Save</button>${row.completed?'<button type="button" data-clear-grade-marks>Clear</button>':''}</div></form>`).join('')}</div></section>
+   <div class="grade-simple-actions"><button type="submit">${gradeDrafts.has(draftKey(row.scheme))?'Save changes':'Save'}</button>${row.completed?'<button type="button" data-clear-grade-marks>Clear</button>':''}</div></form>`).join('')}</div></section>
   ${result.valid?`<details class="panel grade-targets" data-grade-detail="simple-targets"><summary>Grade targets</summary>${GRADE_LETTERS[course].map(([letter,target])=>gradeTargetCard(course,list,target,letter)).join('')}<div data-grade-solver-host></div></details>`:''}
   ${custom.length?`<details class="panel" data-grade-detail="saved-custom"><summary>Saved custom assessments (${custom.length})</summary><p class="muted">These entries are stored separately from the syllabus calculation.</p>${custom.map(gradeCard).join('')}</details>`:''}
   </div>`;
  }
- function saveGradeMarks(form,clear=false){
+ function saveGradeMarks(form,clear=false,batch=null){
   const part=gradeScheme(gradeTab).find(row=>row.id===form?.dataset.gradeMarks);if(!part)return;
-  const rows=opts().grades||[],active=rows.filter(r=>!r.deleted&&r.course===gradeTab);
+  const rows=batch||opts().grades||[],active=rows.filter(r=>!r.deleted&&r.course===gradeTab);
   const row=active.find(r=>r.scheme===part.id)||active.find(r=>!r.scheme&&r.name?.trim().toLowerCase()===part.name.toLowerCase());
   const earned=form.elements.earned.valueAsNumber,total=part.weight;
   if(!clear&&(!Number.isFinite(earned)||!Number.isFinite(total)||earned<0||total<=0||earned>total)){toast('Enter marks between zero and the total.');return}
   const next={...row,id:row?.id||crypto.randomUUID(),course:gradeTab,name:part.name,scheme:part.id,weight:part.weight,lockedWeight:true,total:clear?row.total:total,earned:clear?row.earned:earned,completed:!clear,updatedAt:new Date().toISOString()};
-  set('grades',[...rows.filter(r=>r.id!==next.id),next]);render();
+  gradeDrafts.delete(draftKey(part.id));
+  const updated=[...rows.filter(r=>r.id!==next.id),next];
+  if(batch)return updated;
+  set('grades',updated);render();toast(part.name+(clear?' cleared.':' saved.'));
   document.querySelector(`[data-grade-marks="${part.id}"] input[name="earned"]`)?.focus({preventScroll:true});
  }
  document.addEventListener('submit',event=>{if(!event.target.matches('[data-grade-marks]'))return;event.preventDefault();saveGradeMarks(event.target)});

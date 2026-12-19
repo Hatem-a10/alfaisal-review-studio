@@ -22,3 +22,11 @@ test('the redesigned catalogue keeps stable launch attributes and independent fi
  assert.match(css,/container: assessment \/ inline-size/);
  assert.match(css,/@container assessment \(max-width:480px\)/);
 });
+test('past papers follow the next scheduled exam and favor finals after midterms',()=>{
+ const sets=['Midterm','Final Exam'].map(title=>({id:title,category:'exam',title}));
+ const schedule=['midterm','final'].map((kind,i)=>({kind,date:'2026-12-0'+(1+i),endMinute:600}));
+ const first=(day,time)=>assessmentGroups(sets,schedule,day,time)[0].title;
+ assert.equal(first('2026-12-01',599),'Midterm');
+ assert.equal(first('2026-12-01',600),'Final Exam');
+ assert.equal(first('2026-12-03',0),'Final Exam');
+});
