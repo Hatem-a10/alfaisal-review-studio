@@ -12,6 +12,7 @@
  if(mode==='sign-out'){
   mount.replaceChildren();const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.textContent='Sign out on this device';status.setAttribute('role','status');button.onclick=async()=>{
    if(button.disabled)return;button.disabled=true;status.textContent='Signing out…';
+   try{for(const key of Object.keys(sessionStorage))if(key.startsWith('review-tools:')&&key.includes(':draft:'))sessionStorage.removeItem(key)}catch{}
    try{localStorage.setItem('review-studio-managed-signed-out','1')}catch{}
    try{await window.Clerk.signOut({redirectUrl:'/auth/sign-in'})}catch{status.textContent='Sign-out did not finish. Reconnect and try again.';button.disabled=false}
   };mount.append(button,status);return;

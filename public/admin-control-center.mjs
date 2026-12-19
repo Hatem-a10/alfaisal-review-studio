@@ -1160,7 +1160,7 @@ export async function openAdminCenter(){
   if(page&&!data.reports.length)return reports(version,params,page-1);
   refreshList=()=>reports(version,params,page);
   const search=searchBar([
-   field('q','Question ID or details',{value:params.get('q')}),
+   field('q',access.role==='owner'?'Question ID or details or sender':'Question ID or details',{value:params.get('q')}),
    field('status','Status',{choices:[['','All'],'open','investigating','resolved','rejected'],value:params.get('status')}),
    field('category','Category',{value:params.get('category'),choices:[['','All'],...['incorrect-answer','incorrect-explanation','missing-source','ambiguous-wording','duplicate','broken-image','broken-link','other','technical'].map(key=>[key,key.replaceAll('-',' ')])]}),
   ],p=>within(()=>reports(version,p,0)));
@@ -1171,9 +1171,31 @@ export async function openAdminCenter(){
   const list=node('div',null,{class:'acc-reports'});
   panel.append(list);
   if(!data.reports?.length)list.append(node('p','No reports match these filters.',{class:'acc-empty'}));
+  const groups=new Map();
   for(const report of data.reports||[]){
    const id=report.id;
    const controls=[];
+   const related=report.category!=='technical'&&report.questionId!=='site-technical';
+   if(related){
+    const preview=node('section');
+    controls.push(rowAction('Open question',async()=>{
+     if(preview.childElementCount){preview.replaceChildren();return}
+     preview.textContent='Looking up question…';
+     const key=report.questionId,course=key.match(/^(?:original-)?(REN|MOL|CVP|FND)/i)?.[1].toUpperCase()||report.details.match(/^(REN|MOL|CVP|FND)\b/)?.[1];
+     try{
+      if(course)await window.reviewEnsureCourses?.([course]);
+      const find=()=>[...(typeof LEARNING==='undefined'?[]:LEARNING.questions||[]),...(typeof ORIGINAL_EXAMS==='undefined'?[]:ORIGINAL_EXAMS.questions||[])].find(q=>q.id===key);
+      let q=find();
+      if(!q&&course){
+       await Promise.allSettled([window.reviewLoadLectureBooklets?.(course)?.wait,typeof loadCourseAssessments==='function'?loadCourseAssessments(course):null]);
+       q=find()||window.reviewBookletAllQuestions?.(course)?.find(item=>item.id===key);
+      }
+      if(!q){preview.textContent='Question unavailable in the loaded courses · '+key;return}
+      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
+     }catch{preview.textContent='Could not open this question. Try again.'}
+    }));
+    controls.push(preview);
+   }
    if(access.role!=='editor')controls.push(rowAction('Update status',()=>openForm('Moderate report',[
     field('status','Status',{choices:['open','investigating','resolved','rejected'],value:report.status}),
     field('note','Review note',{type:'textarea',value:report.reviewNote,maxLength:1200}),
@@ -1220,7 +1242,12 @@ export async function openAdminCenter(){
    if(access.role==='owner'&&report.reporter?.id)record.append(node('p','Sender account · '+report.reporter.id));
    item.append(record);
    if(controls.length)item.append(actions(...controls));
-   list.append(item);
+   if(related&&data.reports.filter(r=>r.questionId===report.questionId).length>1){
+    if(!groups.has(report.questionId)){
+     const group=fold(report.questionId+' · Related reports on this page');group.open=true;groups.set(report.questionId,group);list.append(group);
+    }
+    groups.get(report.questionId).append(item);
+   }else list.append(item);
   }
   const exportCsv=button('Export filtered reports CSV',async()=>{
    exportCsv.disabled=true;status.textContent='Collecting report triage rows…';

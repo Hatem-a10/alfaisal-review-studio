@@ -127,6 +127,7 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  });
  vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('let wrongPage='),source.indexOf('const setBeforeRepair='))+
   '\nthis.draw=(value)=>Math.random=()=>value;this.page=()=>wrongPage;this.set=()=>etSet;',context);
+ vm.runInContext('quickRetry=x=>globalThis.chosen=x.question.id',context);
  const click=async(id,dataset={})=>{
   context.click({target:{closest:()=>({id,dataset})}});
   await new Promise(resolve=>setImmediate(resolve));
@@ -138,6 +139,7 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  const first=Array.from(context.set().questions,question=>question.id);
  assert.equal(context.set().wrongShared,true);
  await click('',{practiceWrongId:'miss-44'});
+ assert.equal(context.chosen,'miss-44');
  assert.deepEqual(Array.from(context.set().questions,question=>question.id),first);
  clear();
  context.draw(0);
@@ -150,12 +152,12 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  assert.ok(second.includes('miss-33'));
  assert.ok([...first,...second].every(id=>!['miss-3','miss-5','miss-9'].includes(id)&&Number(id.slice(5))<45));
  context.change({target:{id:'wrongSetSize',value:'10'}});
- assert.equal(startButton.textContent,'Start mixed set · 10');
+ assert.equal(vm.runInContext('wrongSetLimit()',context),10);
  clear();
  await click('practiceFilteredWrong');
  assert.equal(context.set().questions.length,10);
  context.change({target:{id:'wrongSetSize',value:'all'}});
- assert.equal(startButton.textContent,'Start mixed set · 42');
+ assert.equal(vm.runInContext('wrongSetLimit()',context),Infinity);
  clear();
  await click('practiceFilteredWrong');
  assert.deepEqual(
@@ -164,7 +166,7 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  );
  clear();
  await click('',{practiceWrongId:'miss-44'});
- assert.deepEqual(Array.from(context.set().questions,question=>question.id),['miss-44']);
+ assert.equal(context.chosen,'miss-44');assert.equal(context.set(),null);
  context.change({target:{id:'wrongSource',value:'faculty'}});
  clear();
  await click('practiceFilteredWrong');
@@ -227,4 +229,23 @@ test('undo retains a legacy wrong answer whose history predates the miss counter
  ctx.window.reviewUndoWrongBatchAnswer(batch,0);
  assert.equal(ctx.active()[0].examId,'legacy-attempt');
  assert.equal(ctx.active()[0].misses,1);
+});
+test('removal and restore survive stale device merges while a new mistake returns to review',()=>{
+ const a=setup(),b=setup();
+ a.window.reviewRecordWrongResults([q,{...q,id:'other'}],[1,1],{at:at(1),id:'old'});
+ const stale=a.snapshot();
+ vm.runInContext('setWrongDismissed([wrongEntriesInView()[0]],true)',a);
+ const removed=a.snapshot();
+ function receive(left,right){
+  b.bundle=b.merge(left,right);
+  vm.runInContext('wrongBank=bundle.stores.wrongBank.value',b);
+  return Array.from(b.active(),e=>e.question.id);
+ }
+ assert.deepEqual(receive(removed,stale),['other']);
+ assert.deepEqual(receive(stale,removed),['other']);
+ vm.runInContext('setWrongDismissed(wrongEntriesInView(true),false)',b);
+ assert.equal(receive(b.snapshot(),removed).length,2);
+ a.window.reviewRecordWrongResults([q],[1],{at:'2099-01-01T00:00:00Z',id:'later'});
+ assert.equal(receive(removed,a.snapshot()).length,2);
+ assert.equal(b.active().find(e=>e.question.id==='q').misses,2);
 });

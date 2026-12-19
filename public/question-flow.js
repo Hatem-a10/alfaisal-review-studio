@@ -86,7 +86,7 @@
    +'<button type="button" class="qf-nav" '+(paper?'data-instructor-jump="'+(b.qfAt-1)+'"'+(b.qfAt===0?' disabled':''):'data-qf-step="-1"')+' aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
    +'<div class="qf-progress">'
    +(size<n||paper?'<form class="qf-count qf-jump'+(paper?' instructor-jump':'')+'" '+(paper?'':'data-qf-jump')+'><input '+(paper?'id="instructorQuestion" value="'+esc(paper.jump)+'" ':'')+'type="number" inputmode="numeric" min="1" max="'+n+'" step="1" aria-label="Jump to question number" title="Enter a question number to jump" required><span>/ '+n+'</span></form>'
-    :'<span class="qf-count" aria-live="polite" aria-atomic="true"><strong data-qf-count></strong><span>/ '+n+'</span></span>')
+    :'<button type="button" class="qf-count" data-open-grid aria-label="Choose question" aria-haspopup="dialog"><strong data-qf-count></strong><span>/ '+n+' ▦</span></button>')
    +'<div class="qf-track'+(n>60&&!b.renderOneQuestion?' qf-dense':'')+'">'+track+'</div></div>'
    +(paper?paper.controls:b.bookletPool&&!b.submitted?'<button type="button" class="qf-nav qf-booklet-filters" aria-haspopup="dialog" data-booklet-filters>Filters</button>':b.review||b.bookletPool?'':toggle(b))
    +'<button type="button" class="qf-nav qf-nav-next" '+(paper?'data-instructor-jump="'+(b.qfAt+1)+'"'+(b.qfAt===n-1?' disabled':''):'data-qf-step="1"')+' aria-label="Next question" title="Next (→ or Space)"><span>Next</span>'+chevron(1)+'</button></div>';
@@ -290,6 +290,15 @@
  document.addEventListener('click',e=>{
   // A recorded set starts fresh next time, so its saved answers are let go.
   if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
+  if(e.target.closest?.('[data-open-grid]')){
+   const b=batch();if(!b)return;
+   clear();
+   const dialog=document.createElement('dialog');dialog.className='single-review';dialog.setAttribute('aria-label','Choose question');
+   dialog.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose question</h2><p>✓ Answered</p><div class="jump-grid">'+b.questions.map((_,i)=>
+    '<button type="button" data-question-index="'+i+'" '+(i===b.qfAt?'aria-current="step"':'')+'>'+(i+1)+(answered(b,i)?' ✓':'')+'</button>').join('')+'</div>';
+   dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();if(batch()===b)go(Number(event.target.dataset.questionIndex))}};
+   dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();return;
+  }
   if(e.target.closest?.('.lesson-booklet-versions'))clear();
   const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
   const b=batch();if(!b)return;

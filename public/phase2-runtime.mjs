@@ -85,8 +85,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('#retryMockSources'))return;
  mockBanksFailed=false;window.reviewMockSourcesFailed=false;render();
 });
-const previousBank=wrongBankPanel;wrongBankPanel=function(){const html=previousBank();if(wrongEntriesInView().length!==wrongBank.entries.length||!wrongBank.entries.some(x=>!Number.isInteger(x.choice)))return html;return html.replace('</h2>','</h2><button type="button" id="clearUnansweredBank">Clear unanswered only</button>')};
-document.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;if(button.id==='clearUnansweredBank'&&wrongEntriesInView().length===wrongBank.entries.length){const next=clearUnanswered(wrongBank);try{localStorage.setItem(wrongBankKey,JSON.stringify(next));wrongBank=next;render();toast('Unanswered entries cleared')}catch{toast('Could not save the bank. No entries were removed.')}}if(button.dataset.phase2Day){const date=button.dataset.phase2Day,options=storeOptions();document.getElementById('phase2DayDetail').innerHTML=detail(activityRow(date,activityData(options).days,options.dailyBaselines||{}))}});
+document.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;if(button.dataset.phase2Day){const date=button.dataset.phase2Day,options=storeOptions();document.getElementById('phase2DayDetail').innerHTML=detail(activityRow(date,activityData(options).days,options.dailyBaselines||{}))}});
 window.addEventListener('study-vault-restored',()=>{capture();if(view==='activity')render()});setInterval(()=>{capture();if(view==='activity')render()},60000);
 
 installImageZoom();

@@ -1,4 +1,5 @@
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
+import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
 import {catalogCourse,catalogKind} from './original-catalog.mjs?v=12';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
@@ -110,8 +111,9 @@ function current(d){
  };
 }
 let bookletProgressCourse=null;
-const bookletProgressLabels={correct:'Correct',wrong:'Mistake',pending:'Unanswered'};
+const bookletProgressLabels={self:'Self-checked without grade',correct:'Correct',wrong:'Mistake',pending:'Unanswered'};
 function progressMarkup(pack,entries){
+ const misses=bookletWrongIds(),isMiss=q=>[q,...q.bookletVersions||[]].some(v=>[v,...v.bookletCopies||[]].some(item=>misses.has(item.id)));
  const groups=new Map();
  for(const question of pack.questions){
   const heading=question.group?.trim()||(question.lectureIds||[]).join(' & ')||question.discipline||'Other questions';
@@ -120,19 +122,20 @@ function progressMarkup(pack,entries){
  }
  return `<section class="panel booklet-progress-page">
   <div class="section-head"><h1>Booklet progress by lecture</h1><button type="button" data-booklet-progress="close">Back to questions</button></div>
-  <p>Questions follow the lecture headings in the source booklet. Shared sections stay together.</p>
+  <p>Questions follow the lecture headings in the source booklet. Correct and self-checked items count toward completion. Select a number to practice. A dot marks a question in Wrong Answers. An earlier correct answer still counts toward completion after a later miss.</p>
   <ul class="booklet-progress-legend" aria-label="Progress colours">${Object.entries(bookletProgressLabels).map(([state,label])=>`<li data-state="${state}">${state==='wrong'?'Mistakes':label}</li>`).join('')}</ul>
   ${Array.from(groups,([heading,questions])=>{
-   const counts={correct:0,wrong:0,pending:0};
+   const retry=questions.filter(q=>isMiss(q)||bookletGroupEntry(q,entries)?.correct===false);
+   const counts={self:0,correct:0,wrong:0,pending:0};
    const cells=questions.map((question,index)=>{
     const entry=bookletGroupEntry(question,entries);
-    const state=entry?.correct===false?'wrong':entry?.completed&&entry.correct===true?'correct':'pending';
+    const state=entry?.correct===false?'wrong':entry?.completed&&entry.correct===true?'correct':entry?.completed?'self':'pending';
     counts[state]++;
-    const label=state==='pending'&&entry?.completed?'Self-checked without a grade':bookletProgressLabels[state];
-    return `<span data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}</span>`;
+    const label=bookletProgressLabels[state]+(isMiss(question)?' · In Wrong Answers':'');
+    return `<button type="button" data-grid-question="${escapeHTML(question.id)}" ${isMiss(question)||state==='wrong'?'data-needs-review':''} data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}${isMiss(question)?' •':''}</button>`;
    });
-   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.pending} unanswered or ungraded`;
-   return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary><div class="booklet-progress-cells">${cells.join('')}</div></details>`;
+   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.self} self-checked · ${counts.pending} unanswered`;
+   return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary>${retry.length?`<button data-retry-lecture="${escapeHTML(questions[0].id)}">Retry mistakes in this lecture (${retry.length})</button>`:''}<div class="booklet-progress-cells">${cells.join('')}</div></details>`;
   }).join('')}</section>`;
 }
 let displayedBookletQuestion=null;
@@ -249,14 +252,21 @@ function attemptAnswerReview(row){
   return '<li><strong>'+escapeHTML(q.question)+'</strong><p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(Number.isInteger(key)?'<p>Correct answer · '+escapeHTML((accepted||[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+'</li>';
  }).join('')+'</ol>';
 }
+let attemptQuery='',attemptAll=false,attemptResult='';
 function previousMarkup(){
- const options=storeOptions(),rows=recentAttempts(attemptRows(options),options.attemptStars);
- return `<section class="panel attempt-history"><p class="muted">Your five most recent attempts and any older attempts you’ve starred.</p>${rows.map(row=>{
+ const options=storeOptions(),all=attemptRows(options);
+ const rows=attemptAll?all.filter(row=>{
+  const date=new Date(row.at),grade=row.mock?ExamEngine.grade(row.run):row.grade;
+  const text=[row.title,row.kind,row.run.setId,row.run.course,row.run.questions?.[0]?.lectureIds?.[0],date.toLocaleDateString(),String(row.at).slice(0,10)].join(' ').toLowerCase();
+  return text.includes(attemptQuery.toLowerCase())&&(!attemptResult||(attemptResult==='star'?options.attemptStars?.[row.id]?.starred:grade&&grade.correct<(row.mock?grade.total:grade.answered)));
+ }).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)):recentAttempts(all,options.attemptStars);
+ return `<section class="panel attempt-history"><p class="muted">${attemptAll?rows.length+' matching saved attempts':'Your five most recent attempts and any older attempts you’ve starred.'}</p>
+ <form id="attemptFind" class="workflow-actions"><input name="term" value="${escapeHTML(attemptQuery)}" placeholder="Course, paper or date" aria-label="Search all attempts"><select name="result" aria-label="Result"><option value="">Any result</option><option value="miss" ${attemptResult==='miss'?'selected':''}>With mistakes</option><option value="star" ${attemptResult==='star'?'selected':''}>Starred</option></select><button>Browse all (${all.length})</button>${attemptAll?'<button type="button" id="attemptRecent">Recent</button>':''}</form>${rows.map(row=>{
   const starred=options.attemptStars?.[row.id]?.starred===true,id=escapeHTML(row.id),show=attemptDetails===row.id;
   const grade=row.mock?ExamEngine.grade(row.run):row.grade;
   const result=row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+(row.mock?grade.total:grade.answered)+' correct':row.run.ids.length+' questions';
   return `<article><div class="section-head"><h2>${escapeHTML(row.title)}</h2><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p class="muted">${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><div class="attempt-history-actions"><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}</div>${show?attemptAnswerReview(row):''}</article>`;
- }).join('')||'<p>No completed attempts yet.</p>'}${etHistoryMarkup(new Set(rows.filter(row=>row.mock).map(row=>row.run.id)))}</section>`;
+ }).join('')||'<p>No completed attempts yet.</p>'}${attemptAll?'':etHistoryMarkup(new Set(rows.filter(row=>row.mock).map(row=>row.run.id)))}</section>`;
 }
 function weakMarkup(){const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
  if(archive&&!pack){load();return '<section class="panel">Loading analytics…</section>'}
@@ -457,6 +467,11 @@ export function recordBookletAnswers(entries,questions,answers,at=new Date().toI
  return changed?next:null;
 }
 export function install(){if(installed)return;installed=true;
+ document.addEventListener('submit',e=>{
+  if(e.target.id!=='attemptFind')return;
+  e.preventDefault();attemptQuery=e.target.elements.term.value.trim();attemptResult=e.target.elements.result.value;attemptAll=true;attemptDetails=null;render();
+ });
+ document.addEventListener('click',e=>{if(e.target.id==='attemptRecent'){attemptQuery=attemptResult='';attemptAll=false;attemptDetails=null;render()}});
  window.reviewBookletEntry=q=>{try{return bookletEntry(q,read().booklet)}catch{return null}};window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
@@ -473,7 +488,7 @@ export function install(){if(installed)return;installed=true;
   const markup=tool==='booklet'?window.reviewBookletPractice?.()||'':tool==='formulas'?formulaPage():tool==='previous'?previousMarkup():tool==='weak'?weakPreview()+weakMarkup():etPracticeWorkspace();
   const attemptsLink=tool==='mock'&&toolAvailable('previous')&&(!etExam||etExam.finishedAt||etMockLanding)?
    '<button type="button" data-p2-tab="previous">Your Attempts</button>':'';
-  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='wrong'||tool==='booklet')&&!etSet&&!markup.includes('class="ln-browser tp-picker"')?resumePracticeSetButton(tool):'')+markup,attemptsLink);
+  return practiceNavigation(practiceTools.get(tool)?.[1]||'Practice',((tool==='sets'||tool==='booklet')&&!etSet&&!markup.includes('class="ln-browser tp-picker"')?resumePracticeSetButton(tool):'')+markup,attemptsLink);
  };
  document.addEventListener('click',event=>{
   if(view!=='booklet'||!event.target.closest('[data-studio-retry=booklet]'))return;
@@ -540,7 +555,19 @@ export function install(){if(installed)return;installed=true;
  document.addEventListener('input',e=>{if(e.target.id!=='p2written'||!bookletPack())return;const d=readBooklet(),{q}=current(d);if(!q)return;d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:e.target.value,at:new Date().toISOString()};writeBooklet(d)});
  document.addEventListener('change',e=>{if(e.target.name==='p2answer'&&bookletPack()){const q=displayedBookletQuestion;if(q?.id===e.target.closest('[data-question-id]')?.dataset.questionId){const d=readBooklet();d.booklet??={};d.booklet[q.id]={...d.booklet[q.id],answer:Number(e.target.value),...(q.choiceRevision?{choiceRevision:q.choiceRevision}:{}),at:new Date().toISOString()};writeBooklet(d)}}if(e.target.dataset.bookletMode&&bookletPack()){const d=readBooklet(),key=e.target.dataset.bookletMode;if(!['bookletRandom','bookletIncludeSAQ','bookletIncludeOSPE','bookletIncludeMCQ'].includes(key))return;bookletVersion=null;d[key]=e.target.checked;if(key==='bookletRandom'&&d[key])randomizeBooklet(bookletPack().questions,d);delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletHistory=[];d.bookletForward=[];d.bookletQueue=[];d.position=0;writeBooklet(d);render();return}if(e.target.id==='p2filter'||e.target.id==='bookletDiscipline'){bookletVersion=null;const d=readBooklet();delete d.bookletFeedbackId;delete d.bookletViewId;d.bookletForward=[];d.bookletHistory=[];if(e.target.id==='bookletDiscipline')d.bookletDiscipline=e.target.value;else d.filter=e.target.value;d.position=0;writeBooklet(d);render()}});
  document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p2Tab){if(b.dataset.p2Tab==='weak'&&!toolAvailable('weak'))return;selected=b.dataset.p2Tab;render();return}if(b.dataset.p2Export){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Export);if(m)downloadJSON({app:'alfaisal-review-studio-saved-mock',mock:m},'saved-mock-'+m.id+'.json');return}if(b.dataset.p2Delete){if(!confirm('Delete this saved mock and its snapshot?'))return;const d=read();d.mocks=(d.mocks||[]).filter(x=>x.id!==b.dataset.p2Delete);d.deletedMocks??={};d.deletedMocks[b.dataset.p2Delete]=new Date().toISOString();write(d);render();return}if(b.dataset.p2Retry){const m=(read().mocks||[]).find(x=>x.id===b.dataset.p2Retry);if(m&&(!globalThis.reviewArchivedStudyItem?.(m.snapshot)||globalThis.reviewCourseScope==='CVP')&&window.Phase2Practice.startRetry){try{window.Phase2Practice.startRetry(clone(m.snapshot))}catch(err){toast(err.message)}}else toast('Retry is unavailable.');return}if(b.id==='p2weak'){if(!toolAvailable('weak'))return;const archive=globalThis.reviewCourseScope==='CVP'||!globalThis.reviewCvpArchived?.();
- if(archive&&!pack)await load();const d=read(),weak=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items),wrong=StudyVault.read('wrongBank',{entries:[]}).entries.filter(x=>globalThis.reviewStudyItemVisible?.(x.question)!==false);const pool=rankWeakQuestions(etMockPool(),weak,wrong);if(window.Phase2Practice.startWeighted){try{window.Phase2Practice.startWeighted(pool)}catch(err){toast(err.message)}}else toast('Weak-area mock is unavailable.');return}if(b.id==='renalMockRetry'){loadActiveBooklet(etMockScope);render();return}if(b.id==='renalBookletRetry'){loadActiveBooklet(bookletCourse());return}const booklet=bookletPack();if(!booklet||view!=='booklet')return;
+ if(archive&&!pack)await load();const d=read(),weak=analytics(d.booklet,(d.mocks||[]).filter(m=>archive||!globalThis.reviewArchivedStudyItem?.(m.snapshot)),archive?pack?.questions||[]:[...(activeBooklets.REN?.questions||[]),...(activeBooklets.MOL?.questions||[])],DATA.items),wrong=wrongEntriesInView();const pool=rankWeakQuestions(etMockPool(),weak,wrong);if(window.Phase2Practice.startWeighted){try{window.Phase2Practice.startWeighted(pool)}catch(err){toast(err.message)}}else toast('Weak-area mock is unavailable.');return}if(b.id==='renalMockRetry'){loadActiveBooklet(etMockScope);render();return}if(b.id==='renalBookletRetry'){loadActiveBooklet(bookletCourse());return}const booklet=bookletPack();if(!booklet||view!=='booklet')return;
+ if(b.dataset.gridQuestion||b.dataset.retryLecture){
+  const ids=b.dataset.gridQuestion?[b.dataset.gridQuestion]:Array.from(b.closest('details').querySelectorAll('[data-needs-review]'),el=>el.dataset.gridQuestion);
+  const byId=new Map(bookletPack().questions.map(q=>[q.id,q]));
+  const queue=ids.map(id=>byId.get(id)).filter(Boolean).map(group=>{
+  const raw=withQuestionContext(group.bookletVersions?.[0]||group,rawBookletPack());
+  const q=sourcePracticeQuestion(raw,raw.lectureIds?.[0]||raw.lectureId||bookletCourse()+'-Booklet','Booklet');
+  const question=q.type==='mcq'&&ExamEngine.usable(q)?q:window.reviewSelfCheckQuestion(q,q.lectureIds,'Booklet');
+  return {question};
+  });
+  quickRetry(queue[0],b,queue.slice(1));
+  return;
+ }
  if(b.dataset.bookletProgress){
   // Back to questions: the new Booklet picker in Practice, opened the way the hub's Booklet row opens it.
   if(b.dataset.bookletProgress==='close'){bookletProgressCourse=null;go('practice');document.querySelector('#content [data-practice-fresh="booklet"]')?.click();return}

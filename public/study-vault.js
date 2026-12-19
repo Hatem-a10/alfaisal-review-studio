@@ -135,7 +135,7 @@ const StudyVault=(()=>{
  const run=(x,limit=200)=>obj(x)&&Array.isArray(x.questions)&&x.questions.length>0&&x.questions.length<=limit&&x.questions.every(question)&&obj(x.answers);
  const practiceRun=x=>obj(x)&&run(x,x.wrongReview===true?Infinity:2400);
  if(name==='history')return Array.isArray(v)&&v.length<=100&&v.every(x=>obj(x)&&typeof x.id==='string'&&Number.isFinite(x.correct)&&Number.isFinite(x.total));
- if(name==='wrongBank')return obj(v)&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2)&&events(x.reviewHistory,2)&&(x.reviewStart===undefined||stamp(x.reviewStart)))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string')&&(v.undone===undefined||Array.isArray(v.undone)&&v.undone.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string')));
+ if(name==='wrongBank')return obj(v)&&(v.dismissals===undefined||Array.isArray(v.dismissals)&&v.dismissals.every(pair=>Array.isArray(pair)&&pair.length===3&&typeof pair[0]==='string'&&stamp(pair[1])&&typeof pair[2]==='boolean'))&&Array.isArray(v.entries)&&v.entries.every(x=>obj(x)&&question(x.question)&&(x.choice===null||Number.isInteger(x.choice))&&events(x.mistakes,3)&&events(x.review?.credits,2)&&events(x.reviewHistory,2)&&(x.reviewStart===undefined||stamp(x.reviewStart)))&&Array.isArray(v.exams)&&v.exams.every(x=>typeof x==='string')&&(v.undone===undefined||Array.isArray(v.undone)&&v.undone.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>typeof id==='string')));
  if(name==='mock')return run(v)&&Number.isFinite(v.deadline)&&obj(v.flags)&&typeof v.id==='string';
  if(name==='practice')return obj(v)&&events(v.wrongClosed,2)&&(!v.set||practiceRun(v.set))&&(v.parked===undefined||obj(v.parked)&&Object.entries(v.parked).every(([tool,set])=>['booklet','sets','wrong'].includes(tool)&&practiceRun(set)));
  if(name==='drafts')return obj(v)&&Object.values(v).every(x=>obj(x)&&Array.isArray(x.ids)&&Array.isArray(x.orders)&&obj(x.answers)&&obj(x.graded));
@@ -218,7 +218,11 @@ const StudyVault=(()=>{
  function mergeWrongBank(x,y){
   const clearedAt=(Date.parse(y.clearedAt)||0)>(Date.parse(x.clearedAt)||0)?y.clearedAt:x.clearedAt;
   const unansweredClearedAt=(Date.parse(y.unansweredClearedAt)||0)>(Date.parse(x.unansweredClearedAt)||0)?y.unansweredClearedAt:x.unansweredClearedAt;
-  const all=new Map(),undone=new Map();
+  const all=new Map(),undone=new Map(),visibility=new Map();
+  for(const change of [...(x.dismissals||[]),...(y.dismissals||[])]){
+   const [id,at,hidden]=change,previous=visibility.get(id);
+   if(!previous||Date.parse(at)>Date.parse(previous[1])||Date.parse(at)===Date.parse(previous[1])&&!hidden)visibility.set(id,change);
+  }
   for(const [id,event] of [...(x.undone||[]),...(y.undone||[])]){
    if(!undone.has(id))undone.set(id,new Set());
    undone.get(id).add(event);
@@ -268,7 +272,7 @@ const StudyVault=(()=>{
    }else delete combined.review;
    all.set(e.question.id,combined);
   }
-  return {entries:[...all.values()],exams:[...new Set([...x.exams,...y.exams])],...(revoked.length?{undone:revoked}:{}),...(clearedAt?{clearedAt}:{}),...(unansweredClearedAt?{unansweredClearedAt}:{})};
+  return {entries:[...all.values()],exams:[...new Set([...x.exams,...y.exams])],...(visibility.size?{dismissals:[...visibility.values()]}:{}),...(revoked.length?{undone:revoked}:{}),...(clearedAt?{clearedAt}:{}),...(unansweredClearedAt?{unansweredClearedAt}:{})};
  }
  function byNewestMiss(a,b){return (Date.parse(b.missedAt)||0)>(Date.parse(a.missedAt)||0)?b:a}
  function merge(a,b){a=valid(a);b=valid(b);const stores={...a.stores};

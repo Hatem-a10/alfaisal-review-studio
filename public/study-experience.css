@@ -65,3 +65,28 @@ html:root body:not(.xp-exam-active) :is(#content,#siteAdmin) :is(.ln-compact,.ho
   color:var(--rs-ink)!important;background:var(--rs-surface)!important;border:1px solid var(--rs-line-strong)!important;
  }
 }
+
+.single-review{width:min(92vw,42rem);max-height:85dvh;overflow:auto;background:var(--panel,#fff);color:var(--text,#182536);border:1px solid #8597aa;border-radius:18px;padding:1.4rem}
+.single-review::backdrop{background:#0d203878}
+.single-review img{max-width:100%}
+.single-review [data-single]{display:block;width:100%;text-align:left;margin:.55rem 0;min-height:44px}
+#wrongResults,.wrong-bank-list [data-remove-miss]{scroll-margin-block:6rem}
+.wrong-bank-list #wrongFind input{flex:1;min-width:9rem}
+.wrong-bank-list #wrongTools{margin:10px 0}
+.wrong-bank-list .focus-row{flex-wrap:wrap;gap:.6rem}
+.wrong-bank-list .focus-row>div:first-child{flex:1 1 27rem;min-width:0;overflow-wrap:anywhere}
+.wrong-bank-list summary{cursor:pointer;padding:.55rem 0}
+@media(max-width:700px),(pointer:coarse){.qf-bar .qf-progress:has(.qf-jump, [data-open-grid]) .qf-track{display:none!important}.qf-bar .qf-jump input{min-width:44px;min-height:40px;font-size:16px}}
+.jump-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:.5rem}
+.jump-grid button,.qf-bar [data-open-grid]{min-height:44px;min-width:44px}
+.jump-grid [aria-current]{outline:2px solid currentColor}
+.booklet-progress-page [data-state=self]{background:#e6ddff;color:#40277c}
+.booklet-progress-page [data-grid-question]{min-height:42px}
+.single-review{overflow-wrap:anywhere}
+.wrong-bank-list .review-start,.wrong-bank-list #wrongFind,.wrong-bank-list nav.workflow-actions{padding-block:6px;gap:6px;align-items:center}
+.wrong-bank-list .review-start>button{flex:1 1 auto;padding-inline:.65rem}
+.wrong-bank-list .miss-check{display:inline-flex;align-items:center;gap:.4rem}
+.wrong-bank-list .miss-check input{width:18px;height:18px}
+.wrong-bank-list #wrongResults{margin-top:8px}
+.wrong-bank-list #wrongResults>strong{font-size:.85rem}
+@media(max-width:560px){.wrong-bank-list .review-start button{font-size:.875rem}.wrong-bank-list .focus-row{padding-block:14px}}

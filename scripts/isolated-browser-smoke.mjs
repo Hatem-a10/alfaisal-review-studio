@@ -253,7 +253,7 @@ try{
    await filterDialog.getByLabel('OSPE',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
-   await viewer.locator('.qf-seg').nth(1).waitFor();
+   await viewer.getByRole('button',{name:'Choose question'}).waitFor();
    assert.equal(await viewer.locator('.qf-seg').count(),2);
    await viewer.locator('.qf-current').getByText(/Synthetic (written|practical) question/).waitFor();
    await filters.click();
@@ -267,10 +267,13 @@ try{
    await filterDialog.getByLabel('MCQ',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
-   await viewer.getByRole('button',{name:/^Question 1,/}).click();
+   await viewer.getByRole('button',{name:'Choose question'}).click();
+   const grid=page.getByRole('dialog',{name:'Choose question'});
+   assert.equal(await grid.locator('[data-question-index]').count(),3);
+   await grid.locator('[data-question-index="0"]').click();
    assert.equal(await viewer.locator('.qf-seg').count(),3);
    assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);
-   await page.locator('#etCancelSet').click();
+   {page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
 
    await page.evaluate(()=>{
     const sample=window.syntheticBookletMcqs?.[0]||window.reviewLectureBookletQuestions(DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)))[0];
@@ -364,7 +367,7 @@ try{
      await filterDialog.getByRole('button',{name:'Cancel',exact:true}).tap();
     }
     await page.setViewportSize({width:844,height:390});
-    await page.locator('#etCancelSet').click();
+    {page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
     const sample=await page.evaluate(()=>window.syntheticBookletMcqs[0]);
     await page.evaluate(question=>window.Phase2Exam.start([question],1,15,{scope:'Synthetic tablet mock'}),sample);
     await page.locator('#content [data-question-context="active-exam"]').waitFor();
@@ -375,7 +378,7 @@ try{
     await page.setViewportSize(viewport);
     console.log('PASS tablet portrait, landscape, Split View, Booklet clearance, and active mock navigation');
    }
-   if(engine!==webkit)await page.locator('#etCancelSet').click();
+   if(engine!==webkit){page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
    await page.evaluate(prior=>{Object.assign(window,prior);window.reviewQuestionFlow.reveal='now'},restoreBookletFixture);
    const practiceHome=page.locator('#content [data-practice-home]');
    if(await practiceHome.isVisible())await practiceHome.click();
