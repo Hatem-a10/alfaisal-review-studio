@@ -288,6 +288,8 @@
   }
  });
  document.addEventListener('click',e=>{
+  // A recorded set starts fresh next time, so its saved answers are let go.
+  if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
   if(e.target.closest?.('[data-open-grid]')){
    const b=batch();if(!b)return;
    clear();
@@ -297,8 +299,6 @@
    dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();if(batch()===b)go(Number(event.target.dataset.questionIndex))}};
    dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();return;
   }
-  // A recorded set starts fresh next time, so its saved answers are let go.
-  if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
   if(e.target.closest?.('.lesson-booklet-versions'))clear();
   const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
   const b=batch();if(!b)return;

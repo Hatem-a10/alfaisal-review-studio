@@ -46,7 +46,26 @@
      const card=document.createElement('details'),line=document.createElement('summary'),details=document.createElement('p');
      line.textContent=[row.status,row.kind.replaceAll('-',' '),new Date(row.created_at).toLocaleDateString(),row.question_id].join(' · ');
      details.textContent=row.details+' — Report '+row.id;
-     card.append(line,details);body.append(card);
+     card.append(line,details);
+     if(row.kind!=='technical'){
+      const open=document.createElement('button');open.type='button';open.textContent='View question';
+      open.onclick=async()=>{
+       open.disabled=true;
+       const id=row.question_id,course=id.match(/^(?:original-)?(mol|ren|cvp|fnd)/i)?.[1].toUpperCase();
+       try{
+        if(course)await window.reviewEnsureCourses?.([course]);
+        if(course&&typeof loadCourseAssessments==='function')await loadCourseAssessments(course);
+        const question=(typeof LEARNING!=='undefined'?LEARNING.questions:[])?.find(q=>q.id===id)
+         ||(typeof ORIGINAL_EXAMS!=='undefined'?ORIGINAL_EXAMS.questions:[])?.find(q=>q.id===id)
+         ||(typeof wrongEntriesInView==='function'?wrongEntriesInView():[]).find(x=>x.question.id===id)?.question
+         ||window.reviewBookletAllQuestions?.(course)?.find(q=>q.id===id);
+        const text=document.createElement('p');text.textContent=question?.bookletDisplayStem||question?.question||'Question unavailable in current materials.';
+        open.replaceWith(text);
+       }catch{open.disabled=false;open.textContent='Retry question'}
+      };
+      card.append(open);
+     }
+     body.append(card);
     }
    }catch(error){body.textContent=error.message}
   };
@@ -66,7 +85,7 @@
  function loadErrata(){if(errataCache||errataLoading)return;errataLoading=true;fetch(errataUrl,{credentials:'same-origin'}).then(async response=>{if(response.status===401)return {errata:[]};if(!response.ok)throw Error('Errata unavailable');return response.json()}).then(data=>{errataCache=new Map();for(const item of data.errata||[]){if(!errataCache.has(item.questionId))errataCache.set(item.questionId,item);}scan(document.querySelector('#content'))}).catch(()=>{errataCache=new Map()}).finally(()=>{errataLoading=false})}
  function mount(container){style();if(!container)return;scan(container);if(!observer){observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)scan(node);announcements()});observer.observe(container,{childList:true,subtree:true})}}
  function renderAnnouncements(){const host=document.querySelector('#content'),rows=announcementCache;if(!host||host.querySelector('.rs-announcement-stack')||!rows?.length)return;const stack=document.createElement('section');stack.className='rs-announcement-stack';stack.setAttribute('aria-label','Announcements');stack.setAttribute('aria-live','polite');for(const item of rows){
-  const key=accountKey('notice:'+item.id),revision=JSON.stringify([item.updated_at,item.title,item.body,item.priority]);
+  const key=accountKey('notice:'+item.id),revision=item.updated_at||JSON.stringify([item.title,item.body,item.priority]);
   if(stored('localStorage',key)===revision)continue;
   const card=document.createElement('article');card.className='rs-announcement';card.dataset.priority=item.priority||'normal';const title=document.createElement('div');title.className='rs-announcement-title';title.textContent=item.title||'Announcement';const body=document.createElement('p');body.textContent=item.body||'';const close=document.createElement('button');close.type='button';close.className='rs-announcement-close';close.setAttribute('aria-label','Dismiss announcement');close.textContent='×';close.addEventListener('click',()=>{stored('localStorage',key,revision);card.remove();if(!stack.children.length)stack.remove()});card.append(title,body,close);stack.append(card)}if(stack.children.length)host.prepend(stack)}
  function announcements(){if(loadedAnnouncements){renderAnnouncements();return}if(announcementLoading)return;const host=document.querySelector('#content');if(!host)return;announcementLoading=true;fetch(noticeUrl,{credentials:'same-origin'}).then(async response=>{if(response.status===401)return {announcements:[]};if(!response.ok)throw Error('Announcements unavailable');return response.json()}).then(data=>{announcementCache=Array.isArray(data.announcements)?data.announcements:[];loadedAnnouncements=true;renderAnnouncements()}).catch(()=>{loadedAnnouncements=false}).finally(()=>{announcementLoading=false})}
