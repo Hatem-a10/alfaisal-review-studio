@@ -26,6 +26,7 @@ const fixtures={
  site:{flags:{readOnly:false,resourceLibrary:true,reports:true,sharedUploads:true,maintenance:'',hiddenPracticeTiles:['mock']},environment:'staging',database:true,storage:true},
 };
 const styles=[...readFileSync('public/index.html','utf8').matchAll(/<link rel="stylesheet" href="([^"?]+\.css)/g)].map(match=>match[1]);
+let finishBooklets;
 const server=createServer((req,res)=>{
  const {pathname}=new URL(req.url,'http://localhost');
  let data;
@@ -51,6 +52,14 @@ const server=createServer((req,res)=>{
  if(pathname.startsWith('/api/control-center/')){
   const section=pathname.split('/api/control-center/')[1];
   data=fixtures[section];
+  if(section==='students/booklets'){
+   const {booklets,...meta}=data;
+   res.writeHead(200,{'content-type':'application/x-ndjson'});
+   res.write(JSON.stringify(meta)+'\n'+JSON.stringify(booklets[0])+'\n');
+   finishBooklets=()=>res.end(booklets.slice(1).reverse().map(x=>JSON.stringify(x)+'\n').join(''));
+   return;
+  }
+  if(section==='reports/update')data={saved:true};
   if(section==='site/save')data={saved:true};
   if(section==='challenge'){authorized=true;data={expires:Date.now()+600000};}
   if(section==='students/profile'&&req.method==='POST'){
@@ -105,7 +114,9 @@ try{
   await details.getByText('1 h 32 min').waitFor();
   await details.getByText('Booklet progress',{exact:true}).click();
   await details.getByText('300 / 600 solved (50%)').waitFor();
-  assert.equal(await details.locator('.acc-booklets progress').count(),3);
+  assert.equal(await details.locator('.acc-booklets progress').count(),1);
+  finishBooklets();
+  await details.locator('.acc-booklets progress').nth(2).waitFor();
   if(process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS)await page.screenshot({path:process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS+'/progress-'+width+'-'+theme+'.png'});
   await details.getByText('Sign-ins and profile history').click();
   await details.getByText('Safari',{exact:true}).waitFor();
@@ -133,9 +144,15 @@ try{
    await page.waitForFunction(()=>!document.querySelector('.acc-content>.acc-status')?.textContent);
    if(name==='Reports'){
     await page.getByText('From Synthetic Student',{exact:true}).waitFor();
+    await page.getByLabel('Question ID or details').fill('REN');
+    await Promise.all([page.waitForResponse(r=>r.url().includes('reports/list?q=REN')),page.getByRole('button',{name:'Search',exact:true}).click()]);
     await page.locator('.acc-report>summary').click();
     await page.getByRole('button',{name:'Update status'}).waitFor();
-    await page.getByText('The diagram is missing from the second question.').waitFor();
+    await page.getByRole('button',{name:'Update status'}).click();
+    await page.getByRole('dialog',{name:'Moderate report'}).getByLabel('Status').selectOption('investigating');
+    await Promise.all([page.waitForResponse(r=>r.url().includes('reports/list?q=REN')),page.getByRole('button',{name:'Save status'}).click()]);
+    await page.waitForFunction(()=>document.activeElement.matches('.acc-report>summary'));
+    assert.equal(await page.getByLabel('Question ID or details').inputValue(),'REN');
     if(process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS)await page.screenshot({path:process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS+'/reports-'+width+'-'+theme+'.png'});
    }
    if(name==='Site controls'){

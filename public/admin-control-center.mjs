@@ -415,29 +415,29 @@ export async function openAdminCenter(){
   const note=node('p','Loading account…',{role:'status',class:'acc-status'});
   if(access.role==='owner')details.append(bookletProgress(person));
   async function loadProfile(){
-  note.textContent='Loading account…';
-  try{
-  const result=await request('students/details'+query({id:person.id,summary:1}));
-  if(!detail.open)return;
-  note.textContent='';
-  const {studentGroup,studentSection,labGroup,studentNumberOverride}=result.profile;
-  const group=[studentGroup,studentSection].filter(Boolean).join('-')+(labGroup?' · '+labGroup:'');
-  details.append(cards([['Account',person.suspended?'Suspended':'Active'],['Academic group',group||'Unset'],
-   ...(access.role==='owner'?[['Tracked active time',activityDuration(result.activity?.seconds)],
-    ['Last study activity',activityDate(result.activity?.lastActiveAt||person.lastActive)],['Latest study device',deviceSummary(result.activity?.device)]]:[]),
-   ...(studentNumberOverride?[['Student number override',studentNumberOverride]]:[])]),
-  );
-  if(canManageStudent(person)){
-   const edit=button('Edit information',async()=>{
-    edit.disabled=true;note.textContent='';
-    try{
-     if(await editProfile(person,result.profile)){detail.close();if(card.isConnected)await refreshRecord(card);status.textContent='Profile saved.';}
-    }catch(error){note.textContent=error.message;}
-    finally{edit.disabled=false;}
-   },'primary');
-   details.append(actions(edit));
-  }
-  }catch(error){note.replaceChildren(error.message,button('Retry',loadProfile));}
+   note.textContent='Loading account…';
+   try{
+    const result=await request('students/details'+query({id:person.id,summary:1}));
+    if(!detail.open)return;
+    note.textContent='';
+    const {studentGroup,studentSection,labGroup,studentNumberOverride}=result.profile;
+    const group=[studentGroup,studentSection].filter(Boolean).join('-')+(labGroup?' · '+labGroup:'');
+    details.append(cards([['Account',person.suspended?'Suspended':'Active'],['Academic group',group||'Unset'],
+     ...(access.role==='owner'?[['Tracked active time',activityDuration(result.activity?.seconds)],
+      ['Last study activity',activityDate(result.activity?.lastActiveAt||person.lastActive)],['Latest study device',deviceSummary(result.activity?.device)]]:[]),
+     ...(studentNumberOverride?[['Student number override',studentNumberOverride]]:[])]),
+    );
+    if(canManageStudent(person)){
+     const edit=button('Edit information',async()=>{
+      edit.disabled=true;note.textContent='';
+      try{
+       if(await editProfile(person,result.profile)){detail.close();if(card.isConnected)await refreshRecord(card);status.textContent='Profile saved.';}
+      }catch(error){note.textContent=error.message;}
+      finally{edit.disabled=false;}
+     },'primary');
+     details.append(actions(edit));
+    }
+   }catch(error){note.replaceChildren(error.message,button('Retry',loadProfile));}
   }
   if(access.role==='owner'){
    const body=node('div');
@@ -448,32 +448,32 @@ export async function openAdminCenter(){
      const result=await request('students/details'+query({id:person.id}));
      if(!detail.open)return;
      if(result.photo)header.firstChild.replaceWith(studentIdentity(person,result.photo));
-  const sessionRows=result.sessions?.map(session=>[
-   formatDate(session.createdAt),session.device||'Unavailable',session.browser||'Unavailable',formatDate(session.lastActiveAt),
-  ])||[];
-  body.replaceChildren(
-   node('h3','Recent sign-ins'),
-   table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
-  const history=node('details',null,{class:'acc-profile-history'});
-  history.append(node('summary','Profile history'+(result.revisions?.length?' · '+result.revisions.length:'')));
-  const labels={name:'Display name',providerName:'Sign-in name',email:'Verified email',studentNumber:'Student number',studentGroup:'Class',studentSection:'Section',labGroup:'Lab group',englishEnabled:'English schedule',englishFrequency:'English days per week',englishStartTime:'English start',profilePhoto:'Profile picture'};
-  const describe=(value,field)=>{
-   if(field==='profilePhoto'&&value)return node('img',null,{src:value,alt:'Recorded profile picture',class:'acc-history-photo',loading:'lazy'});
-   return node('span',value==null||value===''?'Unset':typeof value==='boolean'?(value?'On':'Off'):String(value));
-  };
-  for(const revision of result.revisions||[]){
-   const section=node('section',null,{class:'acc-profile-revision'});
-   const header=node('h4');
-   const timestamp=new Date(revision.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'});
-   header.append(node('time',timestamp,{datetime:revision.at}),' · '+({profile:'Student profile',assignment:'Admin corrections',identity:'Sign-in identity'})[revision.kind]);
-   section.append(header);
-   section.append(table(['Field','Previous','Updated'],revision.changes.map(change=>[
-    labels[change.field],describe(change.previous,change.field),describe(change.current,change.field),
-   ])));
-   history.append(section);
-  }
-  if(!result.revisions?.length)history.append(node('p',result.revisions?'No profile changes recorded yet.':'Profile history is unavailable on this deployment.'));
-  body.append(history);
+     const sessionRows=result.sessions?.map(session=>[
+      formatDate(session.createdAt),session.device||'Unavailable',session.browser||'Unavailable',formatDate(session.lastActiveAt),
+     ])||[];
+     body.replaceChildren(
+      node('h3','Recent sign-ins'),
+      table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
+     const history=node('details',null,{class:'acc-profile-history'});
+     history.append(node('summary','Profile history'+(result.revisions?.length?' · '+result.revisions.length:'')));
+     const labels={name:'Display name',providerName:'Sign-in name',email:'Verified email',studentNumber:'Student number',studentGroup:'Class',studentSection:'Section',labGroup:'Lab group',englishEnabled:'English schedule',englishFrequency:'English days per week',englishStartTime:'English start',profilePhoto:'Profile picture'};
+     const describe=(value,field)=>{
+      if(field==='profilePhoto'&&value)return node('img',null,{src:value,alt:'Recorded profile picture',class:'acc-history-photo',loading:'lazy'});
+      return node('span',value==null||value===''?'Unset':typeof value==='boolean'?(value?'On':'Off'):String(value));
+     };
+     for(const revision of result.revisions||[]){
+      const section=node('section',null,{class:'acc-profile-revision'});
+      const header=node('h4');
+      const timestamp=new Date(revision.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'});
+      header.append(node('time',timestamp,{datetime:revision.at}),' · '+({profile:'Student profile',assignment:'Admin corrections',identity:'Sign-in identity'})[revision.kind]);
+      section.append(header);
+      section.append(table(['Field','Previous','Updated'],revision.changes.map(change=>[
+       labels[change.field],describe(change.previous,change.field),describe(change.current,change.field),
+      ])));
+      history.append(section);
+     }
+     if(!result.revisions?.length)history.append(node('p',result.revisions?'No profile changes recorded yet.':'Profile history is unavailable on this deployment.'));
+     body.append(history);
 
     }catch(error){body.replaceChildren(error.message,button('Retry',loadHistory));}
    }
