@@ -1,6 +1,7 @@
 import {boundedForm,RequestTooLarge} from '../../../lib/bounded-request';
 import {sharedUploadAccess} from '../../../lib/shared-upload-owner';
 import {env} from 'cloudflare:workers';
+import {requestOwner} from '../../../lib/owner-access';
 import {PRIVATE_MEDIA,hashBytes,manifestHash,mediaKey,mediaPrefix} from '../../../lib/private-media';
 
 export const dynamic='force-dynamic';
@@ -10,6 +11,7 @@ const authorized=(request:Request)=>Boolean(request.headers.get('oai-authenticat
 
 export async function GET(request:Request){
  if(!authorized(request))return json({error:'Sign in required.'},401);
+ if(!await requestOwner(request))return json({error:'Owner authorization required.'},403);
  const bucket=env.BUCKET;if(!bucket)return json({error:'Private storage unavailable.'},503);
  const stored=new Map<string,R2Object>();
  let cursor:string|undefined;

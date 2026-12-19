@@ -116,7 +116,7 @@ const stagingWorker = {
    // App code, styles and fonts carry no personal data: skip the account lookup for them (sign-in is still required).
    if(auth.user&&!isStaticFile(path,request.method,assetFor)){
     try{
-     row=await env.DB.prepare('SELECT * FROM review_accounts WHERE id=?').bind(auth.user.id).first();
+     row=await env.DB.prepare(path==='api/progress'?'SELECT id,disabled,last_seen_at FROM review_accounts WHERE id=?':'SELECT * FROM review_accounts WHERE id=?').bind(auth.user.id).first();
      if(row?.disabled&&!owner)return adminResponse({error:'This account is suspended.'},403);
      if(!row||['','index.html'].includes(path)||path.startsWith('auth/'))row=await managedAccount(env.DB,auth.user);
      else if(path==='api/progress'&&Date.now()-Date.parse(String(row?.last_seen_at))>3600000){
