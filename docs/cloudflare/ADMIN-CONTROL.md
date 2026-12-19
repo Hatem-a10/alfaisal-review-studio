@@ -72,6 +72,10 @@ Students defaults to most recently active and shows academic group, account stat
 
 Active time is estimated in five-second intervals while a tab is visible, focused and recently interacted with, or while visible video is playing. Simultaneous intervals across tabs and devices count once per account. Students shows the last observed study activity and the total tracked since the new measurement began. Older minute counters remain available as historical data in storage.
 
+**People → Students → View account → Booklet progress** lets the unlocked owner read aggregate attempted and solved counts from the latest synced snapshot for accounts with study counts enabled. The server logs the lookup, checks the account-specific storage key and returns no questions or student responses. Solved matches Practice, including self-checked entries and grouped repeats. A missing save or unavailable pack is distinct from zero progress.
+
+**Questions & reports → Reports** shows the sender’s current profile name or sign-in name to the owner, with the account identifier under Report details. Other roles and the report CSV omit sender fields.
+
 **Trends** is available to the owner. It shows active accounts, time by feature, device family, operating system, browser, reported device models, and iOS and iPadOS version information over 7 or 30 days, grouped by Riyadh date. The owner’s own usage is excluded. Device and feature labels come from allowlisted categories and browser-reported fields. Exact Apple models and OS versions appear when provided, and estimates are labelled. The activity endpoint stores normalized labels and short-lived duplicate checks in the existing account JSON. Daily totals older than 30 days age out of Trends, and are dropped from an account’s JSON on its next activity report.
 
 ### Course archive and active workspace

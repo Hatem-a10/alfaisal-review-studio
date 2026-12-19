@@ -144,3 +144,9 @@ test('MOL near-identical retyped questions group with the same key; a different 
  assert.equal(bookletRepeatCount(grouped.questions[0]),2);
  assert.equal(groupBookletRepeats({questions:[base,retyped]},'REN').questions.length,2);
 });
+
+test('owner totals count a booklet repeat and its legacy copies once, just like Practice',async()=>{
+ const {bookletCounts}=await import('../lib/admin-booklet-progress.mjs');
+ assert.deepEqual(bookletCounts({questions:[first,copy]},'MOL',{first:{completed:true,correct:false},old:{completed:true,correct:true}}),
+  {course:'MOL',solved:1,attempted:1,total:1});
+});

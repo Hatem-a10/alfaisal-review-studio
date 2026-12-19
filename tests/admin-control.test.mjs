@@ -52,7 +52,7 @@ function harness() {
    headers:{...(data===undefined?{}:{origin,'Content-Type':'application/json'}),...options.headers},
    body:data===undefined?undefined:JSON.stringify(data),
   });
-  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,clerk:options.clerk});
+  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,clerk:options.clerk,loadBooklet:options.loadBooklet});
  };
  return {env,sqlite,call,challenge:()=>call('challenge',owner,{phrase})};
 }
@@ -531,4 +531,40 @@ test('only the owner can list or restore a student progress copy',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  assert.equal((await h.call('students/backups?id='+encodeURIComponent(student.id),editor)).status,403);
  assert.equal((await h.call('students/restore-progress',editor,{id:student.id,key:'11111111-1111-4111-8111-111111111111',confirm:'RESTORE PROGRESS'})).status,403);
+});
+
+test('booklet progress is scoped, audited and returns only totals from shared synced data',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const route='students/booklets?id='+encodeURIComponent(student.id);
+ const pack={questions:[{id:'first',type:'short'},{id:'second',type:'short'},{id:'third',type:'short'}]};
+ const loadBooklet=async course=>course==='CVP'?JSON.parse(readFileSync('public/cvp19-booklet.json','utf8')):pack;
+ const get=()=>h.call(route,owner,undefined,{loadBooklet});
+ for(const actor of [student,editor,moderator])assert.equal((await h.call(route,actor)).status,403);
+ await h.challenge();
+ await h.call('roles/set',owner,{id:editor.id,role:'admin'});
+ assert.equal((await h.call(route,editor)).status,403);
+ assert.deepEqual(await (await get()).json(),{state:'private'});
+ h.sqlite.prepare('UPDATE review_accounts SET analytics_opt_in=1 WHERE id=?').run(student.id);
+ assert.deepEqual(await (await get()).json(),{state:'empty'});
+ const booklet={first:{completed:true,correct:false,answer:'secret'},second:{completed:true},third:{answer:'draft'},other:{completed:true}};
+ const snapshot={app:'alfaisal-review-studio',version:2,records:{},extras:{stores:{options:{value:{phase2Practice:{booklet}}}}}};
+ const save=value=>h.sqlite.prepare('INSERT OR REPLACE INTO study_snapshots(user_id,snapshot,updated_at) VALUES(?,?,?)').run(student.id,JSON.stringify(value),'2026-12-12');
+ save(snapshot);
+ const result=await (await get()).json();
+ assert.deepEqual(result.booklets[0],{course:'REN',attempted:2,solved:1,total:3});
+ assert.ok(result.booklets[2].total>0);
+ assert.doesNotMatch(JSON.stringify(result),/secret|draft|first|second|answer|records/);
+ assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.booklets-viewed' AND target=?").get(student.id));
+ const key='progress/'+student.id+'/'+crypto.randomUUID();
+ const bytes=new TextEncoder().encode(JSON.stringify(snapshot));
+ const gzip=await new Response(new Response(bytes).body.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+ const sha256=Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex');
+ const pointer={r2Snapshot:key,encoding:'gzip-v1',storedBytes:gzip.byteLength,bytes:bytes.length,sha256};
+ h.env.BUCKET={get:async path=>{assert.equal(path,key);return {body:new Response(gzip).body,size:gzip.byteLength}}};
+ save(pointer);
+ assert.deepEqual(await (await get()).json(),result);
+ save({...pointer,sha256:'0'.repeat(64)});
+ assert.equal((await get()).status,503);
+ save({r2Snapshot:key.replace(student.id,owner.id)});
+ assert.equal((await get()).status,503);
 });
