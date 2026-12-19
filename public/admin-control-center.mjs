@@ -54,6 +54,7 @@ function button(label, handler, cssClass) {
 }
 async function request(path, options={}, retried=false) {
  const response=await fetch(apiRoot+path,{cache:'no-store',credentials:'same-origin',...options});
+ if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson'))return response;
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
  if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity())return request(path,options,true);
@@ -251,7 +252,7 @@ export async function openAdminCenter(){
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
  const navigation=node('nav',null,{'aria-label':'Administration sections'});
- const main=node('section',null,{class:'acc-content','aria-label':'Selected admin section'});
+ const main=node('section',null,{class:'acc-content',tabindex:'0','aria-label':'Selected admin section'});
  const heading=node('h3');
  const status=node('p',null,{role:'status',class:'acc-status'});
  const panel=node('div',null,{class:'acc-panel'});
@@ -287,13 +288,29 @@ export async function openAdminCenter(){
    return request(path,options);
   }
  }
+ let refreshList;
+ async function refreshRecord(target){
+  if(!refreshList)return load(selected);
+  const record=target?.closest('[data-record]');
+  const index=[...panel.querySelectorAll('[data-record]')].indexOf(record);
+  const version=viewVersion,scroll=main.scrollTop;
+  await refreshList();
+  if(version!==viewVersion)return;
+  main.scrollTop=scroll;
+  if(index<0)return;
+  const rows=[...panel.querySelectorAll('[data-record]')];
+  const next=rows.find(row=>row.dataset.record===record.dataset.record)||rows[Math.min(rows.length-1,index)];
+  const focus=next?.querySelector('summary,button')||main;
+  focus.focus({preventScroll:true});
+  focus.scrollIntoView({block:'nearest'});
+ }
  function rowAction(label, work, {reload=true}={}){
   return button(label,async event=>{
-   const target=event.currentTarget;target.disabled=true;status.textContent='';
+   const target=event.currentTarget,version=viewVersion;target.disabled=true;status.textContent='';
    try{
     const result=await work();
-    if(result){
-     if(reload)await load(selected);
+    if(result&&version===viewVersion){
+     if(reload)await refreshRecord(target);
      if(dialog.open)status.textContent=result.message||'Saved.';
     }
    }catch(error){status.textContent=error.message;}
@@ -340,47 +357,101 @@ export async function openAdminCenter(){
   async function refresh(){
    content.replaceChildren(node('p','Reading saved progress…'));
    try{
-    const result=await request('students/booklets'+query({id:person.id}));
-    if(result.state!=='ready'){
-     content.replaceChildren(node('p',result.state==='private'?'Study counts are not shared for this account.':'No synced progress yet.'));
-     return;
-    }
-    content.replaceChildren();
-    for(const row of result.booklets){
-     const line=node('div');
-     line.append(node('strong',courseRegistry[row.course].label));
+    const result=await request('students/booklets'+query({id:person.id,stream:1}));
+    const rows=new Map();
+    let retry=false;
+    function render(row){
+     if(row.state){
+      if(row.state!=='ready'){content.replaceChildren(node('p','No synced progress yet.'));return;}
+      content.replaceChildren(node('small','Last sync '+formatDate(row.updatedAt)+' · Solved includes correct and self-checked questions. Repeated questions count once.'));
+      for(const course of ['REN','MOL','CVP']){
+       const line=node('div');
+       line.append(node('strong',courseRegistry[course].label),node('span','Counting…'));
+       rows.set(course,line);content.append(line);
+      }
+      return;
+     }
+     const line=rows.get(row.course);
+     if(!line)return;
+     rows.delete(row.course);
+     line.lastChild.remove();
+     retry||=row.unavailable;
      if(row.unavailable)line.append(node('span','Unavailable'));
      else{
       const percent=row.total?Math.round(100*row.solved/row.total):0;
       line.append(node('span',row.solved+' / '+row.total+' solved ('+percent+'%)'),
        node('progress',null,{value:row.solved,max:row.total||1,'aria-label':row.course+' solved'}),
-       node('small',row.attempted+' attempted · '+(row.attempted-row.solved)+' incorrect · '+(row.total-row.attempted)+' unattempted'));
+       node('small',(row.selfChecked||0)+' self-checked · '+row.attempted+' attempted · '+(row.attempted-row.solved)+' incorrect · '+(row.total-row.attempted)+' unattempted'));
      }
-     content.append(line);
     }
-    content.append(node('small','Solved includes correct and self-checked questions. Repeats count once. Last sync '+formatDate(result.updatedAt)+'.'));
-    if(result.booklets.some(row=>row.unavailable))content.append(button('Retry',refresh));
+    if(result instanceof Response){
+     const reader=result.body.getReader(),decoder=new TextDecoder();
+     let buffer='';
+     while(true){
+      const {done,value}=await reader.read();
+      if(!content.isConnected){await reader.cancel();return;}
+      buffer+=decoder.decode(value,{stream:!done});
+      const lines=buffer.split('\n');
+      buffer=lines.pop();
+      for(const line of lines)if(line)render(JSON.parse(line));
+      if(done)break;
+     }
+    }else{
+     render(result);
+     for(const row of result.booklets||[])render(row);
+    }
+    for(const line of rows.values())line.lastChild.textContent='Unavailable';
+    if(retry||rows.size)content.append(button('Retry',refresh));
    }catch(error){content.replaceChildren(node('p',error.message),button('Retry',refresh));}
   }
   box.addEventListener('toggle',()=>{if(box.open&&!loaded){loaded=true;refresh();}});
   return box;
  }
- async function studentDetails(person){
-  const result=await request('students/details'+query({id:person.id}));
+ function studentDetails(person,card){
   const detail=node('dialog',null,{class:'acc-dialog acc-student-detail','aria-label':'Student details'});
   const header=node('div',null,{class:'acc-detail-header'});
-  header.append(studentIdentity(person,result.photo),button('Close',()=>detail.close()));
-  const sessionRows=result.sessions?.map(session=>[
-   formatDate(session.createdAt),session.device||'Unavailable',session.browser||'Unavailable',formatDate(session.lastActiveAt),
-  ])||[];
+  header.append(studentIdentity(person,person.photo),button('Close',()=>detail.close()));
   const details=node('section',null,{class:'acc-detail-body'});
+  const note=node('p','Loading account…',{role:'status',class:'acc-status'});
+  if(access.role==='owner')details.append(bookletProgress(person));
+  async function loadProfile(){
+  note.textContent='Loading account…';
+  try{
+  const result=await request('students/details'+query({id:person.id,summary:1}));
+  if(!detail.open)return;
+  note.textContent='';
   const {studentGroup,studentSection,labGroup,studentNumberOverride}=result.profile;
   const group=[studentGroup,studentSection].filter(Boolean).join('-')+(labGroup?' · '+labGroup:'');
   details.append(cards([['Account',person.suspended?'Suspended':'Active'],['Academic group',group||'Unset'],
    ...(access.role==='owner'?[['Tracked active time',activityDuration(result.activity?.seconds)],
     ['Last study activity',activityDate(result.activity?.lastActiveAt||person.lastActive)],['Latest study device',deviceSummary(result.activity?.device)]]:[]),
    ...(studentNumberOverride?[['Student number override',studentNumberOverride]]:[])]),
-   ...(access.role==='owner'?[bookletProgress(person)]:[]),
+  );
+  if(canManageStudent(person)){
+   const edit=button('Edit information',async()=>{
+    edit.disabled=true;note.textContent='';
+    try{
+     if(await editProfile(person,result.profile)){detail.close();if(card.isConnected)await refreshRecord(card);status.textContent='Profile saved.';}
+    }catch(error){note.textContent=error.message;}
+    finally{edit.disabled=false;}
+   },'primary');
+   details.append(actions(edit));
+  }
+  }catch(error){note.replaceChildren(error.message,button('Retry',loadProfile));}
+  }
+  if(access.role==='owner'){
+   const body=node('div');
+   const log=fold('Sign-ins and profile history',body);
+   async function loadHistory(){
+    body.textContent='Loading history…';
+    try{
+     const result=await request('students/details'+query({id:person.id}));
+     if(!detail.open)return;
+     if(result.photo)header.firstChild.replaceWith(studentIdentity(person,result.photo));
+  const sessionRows=result.sessions?.map(session=>[
+   formatDate(session.createdAt),session.device||'Unavailable',session.browser||'Unavailable',formatDate(session.lastActiveAt),
+  ])||[];
+  body.replaceChildren(
    node('h3','Recent sign-ins'),
    table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
   const history=node('details',null,{class:'acc-profile-history'});
@@ -402,22 +473,18 @@ export async function openAdminCenter(){
    history.append(section);
   }
   if(!result.revisions?.length)history.append(node('p',result.revisions?'No profile changes recorded yet.':'Profile history is unavailable on this deployment.'));
-  details.append(history);
-  const note=node('p',null,{role:'status',class:'acc-status'});
-  if(canManageStudent(person)){
-   const edit=button('Edit information',async()=>{
-    edit.disabled=true;note.textContent='';
-    try{
-     if(await editProfile(person,result.profile)){detail.close();await load('students');status.textContent='Profile saved.';}
-    }catch(error){note.textContent=error.message;}
-    finally{edit.disabled=false;}
-   },'primary');
-   details.append(actions(edit));
+  body.append(history);
+
+    }catch(error){body.replaceChildren(error.message,button('Retry',loadHistory));}
+   }
+   log.addEventListener('toggle',()=>{if(log.open&&!body.childNodes.length)loadHistory();});
+   details.append(log);
   }
   detail.append(header,details,note);
   detail.addEventListener('close',()=>detail.remove(),{once:true});
   document.body.append(detail);
   detail.showModal();
+  loadProfile();
  }
  async function showStudentStorage(student){
   const record=await request('students/storage'+query({id:student.id}));
@@ -452,6 +519,8 @@ export async function openAdminCenter(){
   const sequence=++studentRequest,values=Object.fromEntries(params);
   const data=await request((roleOnly?'roles':'students')+'/list'+query({...values,page,...(cursors[page]?{cursor:cursors[page]}:{})}));
   if(version!==viewVersion||sequence!==studentRequest||!dialog.open)return;
+  if(page&&!data.students.length)return students(roleOnly,params,page-1,version,cursors);
+  refreshList=()=>students(roleOnly,params,page,version,cursors);
   const search=field('q','Name or verified email',{value:values.q});
   const filters=[
    field('class','Class',{choices:[['','All classes'],...classes],value:values.class}),
@@ -462,7 +531,7 @@ export async function openAdminCenter(){
   const apply=p=>within(()=>students(roleOnly,p,0,version));
   if(roleOnly)panel.replaceChildren(searchBar([search,...filters],apply));
   else{
-   search.querySelector('input').placeholder='Name or verified email';
+
    const active=['class','group','lab','status','sort'].filter(key=>values[key]).length;
    const filterGroup=node('details',null,{class:'acc-directory-filter-options'});
    filterGroup.open=active>0;
@@ -478,7 +547,7 @@ export async function openAdminCenter(){
    const toolbar=node('div',null,{class:'acc-directory-toolbar'});
    toolbar.append(node('span',values.sort==='joined'?'Newest accounts first':'Most recently active first'));
    toolbar.append(rowAction('Refresh',()=>students(false,params,0,version),{reload:false}));
-   if(access.role==='owner')toolbar.append(rowAction('Import group CSV',groupImport));
+   if(access.role==='owner')toolbar.append(fold('Bulk actions',rowAction('Import group CSV',groupImport)));
    panel.append(toolbar);
   }
   const rows=data.students.map(person=>{
@@ -508,7 +577,7 @@ export async function openAdminCenter(){
     );
    }
    const menu=node('details',null,{class:'acc-student-actions'});menu.append(node('summary','Actions'),actions(...options));
-   const card=node('article',null,{class:'acc-student-card'});
+   const card=node('article',null,{class:'acc-student-card','data-record':person.id});
    const chips=node('div',null,{class:'acc-chips'});
    const group=[person.studentGroup,person.studentSection].filter(Boolean).join('-')+(person.labGroup?' · '+person.labGroup:'');
    chips.append(node('span',group||'Group unset'));
@@ -517,7 +586,7 @@ export async function openAdminCenter(){
    if(person.role!=='student')chips.append(node('span',roleNames[person.role]));
    const identity=node('div');identity.append(name,chips);
    const canView=access.role==='owner'||person.role==='student';
-   const controls=canView?actions(rowAction('View account',()=>studentDetails(person),{reload:false}),menu):node('span',roleNames[person.role]);
+   const controls=canView?actions(rowAction('View account',()=>studentDetails(person,card),{reload:false}),menu):node('span',roleNames[person.role]);
    const facts=node('div',null,{class:'acc-directory-facts'});
    facts.append(directoryFact('Last active',activityDate(person.lastActive)));
    if(access.role==='owner'){
@@ -831,7 +900,12 @@ export async function openAdminCenter(){
   const [data, info]=await Promise.all([request('site'),fetch('/site-build-info.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   if(version!==viewVersion)return;
   const form=node('form',null,{class:'acc-editor'});
-  for(const [key,label] of Object.entries(publicFlags))form.append(field(key,label,{type:'checkbox',value:data.flags[key]}));
+  form.classList.add('acc-site');
+  for(const [key,label] of Object.entries(publicFlags)){
+   if(key==='readOnly')form.append(node('h4','Access and services'));
+   if(key==='archiveCvp')form.append(node('h4','Student experience'));
+   form.append(field(key,label,{type:'checkbox',value:data.flags[key]}));
+  }
   form.append(field('maintenance','Maintenance announcement',{type:'textarea',value:data.flags.maintenance,maxLength:300}));
   // Course end dates: after this day a course gets no scheduled reviews. Blank = use the last final/OSPE/practical on the calendar.
   const ends=globalThis.reviewCourseEndInfo?.()||{courses:[],detected:{}};
@@ -849,23 +923,30 @@ export async function openAdminCenter(){
   tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
   for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
   form.append(fold('Booklet visibility',tiles));
+  let initial=formValues(form);
   form.append(node('button','Save site controls',{type:'submit',class:'primary'}));
   form.addEventListener('submit',async event=>{
    event.preventDefault();
    const values=formValues(form);
+   const next={...values};
+   const changes=Object.keys(values).filter(key=>initial[key]!==values[key]).map(key=>{
+    const label=form.elements.namedItem(key).closest('label').firstChild.textContent;
+    return label+' → '+(typeof values[key]==='boolean'?(values[key]?'On':'Off'):values[key]||'Cleared');
+   });
+   if(!changes.length){status.textContent='No changes to save.';return;}
    if(ends.courses.length){
     values.courseEnds={...(data.flags.courseEnds||{})};
     for(const key of Object.keys(values).filter(k=>k.startsWith('courseEnd:'))){values.courseEnds[key.slice(10)]=values[key];delete values[key];}
    }
    values.hiddenPracticeTiles=practiceTileLabels.map(([id])=>id).filter(id=>values['hideTile:'+id]===true);
    for(const key of Object.keys(values).filter(k=>k.startsWith('hideTile:')))delete values[key];
-   if(!await confirm('Apply site controls?','These controls take effect across this environment.'))return;
+   if(!await confirm('Apply site controls?',changes.join(' · ')))return;
    event.submitter.disabled=true;
-   try{if(await mutation('site/save',values)){status.textContent='Site controls saved.';window.dispatchEvent(new Event('review-managed-controls-refresh'));}}
+   try{if(await mutation('site/save',values)){initial=next;status.textContent='Site controls saved.';window.dispatchEvent(new Event('review-managed-controls-refresh'));}}
    catch(error){status.textContent=error.message;}
    finally{event.submitter.disabled=false;}
   });
-  panel.append(cards([['Environment',data.environment],['Deployed version',[info.displayVersion,info.sourceCommit?.slice(0,7)].filter(Boolean).join(' · ')],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
+  panel.append(form,fold('Deployment details',cards([['Environment',data.environment],['Deployed version',[info.displayVersion,info.sourceCommit?.slice(0,7)].filter(Boolean).join(' · ')],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ])),
    fold('Recent source revisions',table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.')));
  }
  async function storage(version){
@@ -1000,8 +1081,8 @@ export async function openAdminCenter(){
    const columns=node('div',null,{class:'acc-overview-columns'});
    if(info){
     const sharing=node('div',null,{class:'acc-sharing'});
-    sharing.append(node('h4','Shared study activity'),node('p','Totals from accounts that share study data.'));
-    for(const [label,value] of [['Sharing accounts',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
+    sharing.append(node('h4','Shared study activity'),node('p','Study counts are reported automatically for all students.'));
+    for(const [label,value] of [['Accounts reporting',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
      const row=node('div');
      row.append(node('span',label),node('strong',value??'Suppressed'));
      sharing.append(row);
@@ -1025,7 +1106,8 @@ export async function openAdminCenter(){
   analytics,trends,storage,audit:v=>audit(0,v),site};
  async function load(section){
   clearTimeout(studentRefreshTimer);
-  if(selected!==section)main.scrollTop=0;
+  refreshList=null;
+  if(selected!==section){main.scrollTop=0;if(viewVersion)main.focus({preventScroll:true});}
   selected=section;picker.value=section;
   const group=nav.get(section)?.closest('details');
   if(group)group.open=true;
@@ -1075,11 +1157,17 @@ export async function openAdminCenter(){
  async function reports(version, params=new URLSearchParams(), page=0){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));
   if(version!==viewVersion)return;
-  panel.replaceChildren(searchBar([
+  if(page&&!data.reports.length)return reports(version,params,page-1);
+  refreshList=()=>reports(version,params,page);
+  const search=searchBar([
    field('q','Question ID or details',{value:params.get('q')}),
    field('status','Status',{choices:[['','All'],'open','investigating','resolved','rejected'],value:params.get('status')}),
    field('category','Category',{value:params.get('category'),choices:[['','All'],...['incorrect-answer','incorrect-explanation','missing-source','ambiguous-wording','duplicate','broken-image','broken-link','other','technical'].map(key=>[key,key.replaceAll('-',' ')])]}),
-  ],p=>within(()=>reports(version,p,0))));
+  ],p=>within(()=>reports(version,p,0)));
+  const filters=fold('Status and category',search.children[1],search.children[2]);
+  filters.open=!!(params.get('status')||params.get('category'))||matchMedia('(min-width:761px)').matches;
+  search.append(filters);
+  panel.replaceChildren(node('strong',(data.openCount??0)+' open overall · '+(data.total??data.reports.length)+' matching'),search);
   const list=node('div',null,{class:'acc-reports'});
   panel.append(list);
   if(!data.reports?.length)list.append(node('p','No reports match these filters.',{class:'acc-empty'}));
@@ -1104,7 +1192,7 @@ export async function openAdminCenter(){
     rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
     rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
    );
-   const item=node('article',null,{class:'acc-report'});
+   const item=node('details',null,{class:'acc-report',name:'acc-reports','data-record':id});
    const head=node('div',null,{class:'acc-report-head'});
    const category=(report.category||report.kind||'Other').replaceAll('-',' ');
    head.append(node('h4',category[0].toUpperCase()+category.slice(1)),
@@ -1115,7 +1203,9 @@ export async function openAdminCenter(){
     meta.append(name);
    }
    meta.append(node('time',formatDate(report.createdAt)),node('span',report.questionId));
-   item.append(head,meta,node('p',report.details));
+   const preview=node('summary');
+   preview.append(head,meta,node('p',report.details));
+   item.append(preview);
    if(report.reviewNote)item.append(node('p','Review note — '+report.reviewNote,{class:'acc-review-note'}));
    const patch=report.revision?.patch;
    if(patch){

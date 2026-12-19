@@ -180,7 +180,10 @@
    else if(cur.kind==='text')startText(cur);
    else el.querySelector('[data-doc-close]').focus({preventScroll:true});
   }
-  function close(){stopSlides();bodyEl.innerHTML='';p.current=null;setState(null)}
+  function close(){stopSlides();bodyEl.innerHTML='';p.current=null;setState(null);
+   const source=p.source;p.source=null;
+   if(source?.isConnected){source.focus({preventScroll:true});source.scrollIntoView({block:'nearest'});}
+  }
   function minimise(){if(p.current)setState('min')}
   function restore(){if(p.current)setState('open')}
   el.addEventListener('click',e=>{
@@ -282,6 +285,7 @@
  document.addEventListener('click',e=>{
   const a=e.target.closest?.('a[data-doc]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();
+  route({url:a.dataset.doc,kind:a.dataset.docKind,label:a.dataset.docLabel}).source=a;
   open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload,fallback:a.dataset.docFallback,fallbackNote:a.dataset.docFallbackNote});
  });
  // Warm a deck as soon as the pointer or keyboard reaches its link, and the first deck when a list of slides appears.

@@ -54,7 +54,7 @@ test('report listings omit student identity for editors and paginate without pri
  const {db}=await fixture(),env={DB:db};
  for(let i=0;i<3;i++)await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'Q'+i,kind:'other',details:'Review'}),env,user:{id:'student-1'},row:{},path:'/api/control-center/student/reports'});
  const context={request:request('/api/control-center/reports/list'),env,user:{id:'editor'},row:{},role:'editor'};
- const result=await callAdmin(context,'reports','list',{limit:2});const value=await result.json();assert.equal(value.reports.length,2);assert.equal(value.hasMore,true);assert.equal(value.total,3);assert.equal(Object.hasOwn(value.reports[0],'reporter'),false);
+ const result=await callAdmin(context,'reports','list',{limit:2});const value=await result.json();assert.equal(value.reports.length,2);assert.equal(value.openCount,3);assert.equal(value.hasMore,true);assert.equal(value.total,3);assert.equal(Object.hasOwn(value.reports[0],'reporter'),false);
  const filtered=await contentAdmin({...context,request:request('/api/control-center/reports/list?q=Q2&status=open&page=0&limit=10'),section:'reports',action:'list',...writer(env)});const filteredValue=await filtered.json();assert.equal(filteredValue.total,1);assert.equal(filteredValue.reports[0].questionId,'Q2');
  const owner=await callAdmin({...context,user:{id:'owner'},role:'owner'},'reports','list',{limit:2});assert.equal((await owner.json()).reports[0].reporter.name,'Private Name');
 });

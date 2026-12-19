@@ -17,7 +17,7 @@ const fixtures={
  'academics/config':{active:null,draft:null,revisions:[]},
  'resources/list':{resources:[],total:0},
  'questions/list':{edits:[]},
- 'reports/list':{reports:[{id:'demo',reporter:{name:'Synthetic Student',id:'synthetic'},category:'broken-image',questionId:'REN-A1-02',status:'open',createdAt:'2026-12-13T09:00:00Z',details:'The diagram is missing from the second question.'}]},
+ 'reports/list':{openCount:1,total:1,reports:[{id:'demo',reporter:{name:'Synthetic Student',id:'synthetic'},category:'broken-image',questionId:'REN-A1-02',status:'open',createdAt:'2026-12-13T09:00:00Z',details:'The diagram is missing from the second question.'}]},
  'announcements/list':{announcements:[]},
  trends:{days:30,groups:{total:[{label:'Active',seconds:5520,accounts:1}],feature:[{label:'Booklet',seconds:5520,accounts:1}],device:[{label:'iPhone',seconds:5520,accounts:1}],appleVersion:[{label:'iOS ≈ 26.2',seconds:5520,accounts:1}]}},
  analytics:{summary:{registered:1,active7:1,active30:1,onboarded:1,sharing:0},problems:[],registrations:[],activity:[]},
@@ -107,6 +107,7 @@ try{
   await details.getByText('300 / 600 solved (50%)').waitFor();
   assert.equal(await details.locator('.acc-booklets progress').count(),3);
   if(process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS)await page.screenshot({path:process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS+'/progress-'+width+'-'+theme+'.png'});
+  await details.getByText('Sign-ins and profile history').click();
   await details.getByText('Safari',{exact:true}).waitFor();
   await details.getByRole('button',{name:'Edit information'}).click();
   const edit=page.getByRole('dialog',{name:'Edit student information'});
@@ -132,10 +133,13 @@ try{
    await page.waitForFunction(()=>!document.querySelector('.acc-content>.acc-status')?.textContent);
    if(name==='Reports'){
     await page.getByText('From Synthetic Student',{exact:true}).waitFor();
+    await page.locator('.acc-report>summary').click();
+    await page.getByRole('button',{name:'Update status'}).waitFor();
     await page.getByText('The diagram is missing from the second question.').waitFor();
     if(process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS)await page.screenshot({path:process.env.REVIEW_STUDIO_ADMIN_SCREENSHOTS+'/reports-'+width+'-'+theme+'.png'});
    }
    if(name==='Site controls'){
+    await page.getByLabel('Read-only maintenance').check();
     const save=page.waitForRequest(r=>r.url().endsWith('/site/save'));
     await page.getByText('Save site controls').click();
     await page.getByRole('button',{name:'Confirm',exact:true}).click();

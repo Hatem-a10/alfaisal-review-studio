@@ -1,0 +1,62 @@
+/* Keep the next action within reach as the workspace narrows. */
+html:root body:not(.xp-exam-active) :is(#content,#siteAdmin) :is(.ln-compact,.home-start,[data-paper-filters],[data-next-exam],.sm-picker,.atlas-card[hidden]){display:none!important}
+#content .ln-review-btn:is([data-state=empty],[data-state=clear])::after{content:none!important}
+#siteAdmin .sm-sidebar small{display:block;margin-top:4px;line-height:1.45}
+#content .home-scope{margin-block:6px 12px;max-width:52ch;font-size:.9rem;line-height:1.5;color:inherit}
+#content .home-scope summary{cursor:pointer;font-weight:600}
+#content :is(.atlas-region,.library-jump){display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--rs-surface,var(--surface));border:1px solid var(--rs-line,var(--line));border-radius:12px;margin-block:8px 14px;font-weight:600}
+#content :is(.atlas-region,.library-jump) select{min-width:0;max-width:75%;min-height:44px;flex:1;font-size:1rem}
+#content .library-jump{position:sticky;top:8px;z-index:4}
+#content [data-library-anchor]{scroll-margin-top:90px}
+#content .ss-workspace[data-empty=true] :is(.ss-card,.ss-tiles,.ss-grid2,.ss-trend,.ss-empty){min-height:0!important;height:auto!important}
+#content .ss-workspace[data-empty=true] .ss-empty{margin:8px 0;padding:8px 0;display:block}
+#content .ss-workspace[data-empty=true] .ss-empty button{display:block;margin-top:12px;min-height:44px}
+#content .ss-welcome{grid-column:1/-1;padding:18px;background:var(--rs-grad-tint);line-height:1.45}
+#content .ss-welcome button{min-height:44px;font-weight:700}
+#content .ss-workspace[data-empty=true] .ss-trend{align-self:start}
+#content .ss-workspace[data-empty=true] .ss-welcome p{margin:6px 0 14px}
+@media(min-width:681px) and (max-width:1024px) and (orientation:portrait){
+ html:root body #content .assessment-library .assessment-type-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(hover:none),(max-width:680px){
+ html:root body #siteAdmin .sm-sidebar{display:none!important}
+}
+@media(max-width:680px){
+ html:root body:not(.xp-exam-active) #siteAdmin .sm-nav{display:none!important}
+ html:root body:not(.xp-exam-active) #siteAdmin .sm-body .sm-picker{display:block!important;width:calc(100% - 24px);margin:6px 12px;min-height:44px;font-size:1rem}
+ html:root body:not(.xp-exam-active) #content .assessment-library .assessment-library-band{display:none!important}
+ html:root body:not(.xp-exam-active) #content .assessment-library [data-paper-filters]{display:block!important;min-height:44px;width:100%}
+ #content .assessment-library:has([data-paper-filters][aria-expanded=false]) :is(.assessment-type-grid,label:has(#originalBatchFilter)){display:none!important}
+ html:root body #content .assessment-library .assessment-search-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #content .assessment-library .assessment-search{grid-column:1/-1}
+ #content .assessment-library .assessment-filter-body{padding:10px!important;gap:8px!important}
+ #content .assessment-library .assessment-clear:disabled{display:none!important}
+ html:root body:not(.xp-exam-active) #content .ln-compact:has(+.ln-crumbs){display:flex!important;align-items:center;gap:5px;position:relative;margin-bottom:8px}
+ #content .ln-compact+.ln-crumbs{display:none!important}
+ #content .ln-compact :is(button,summary){min-height:44px;padding:6px 8px;display:flex;align-items:center;cursor:pointer;font-size:.875rem}
+ #content .ln-compact .ln-step{display:flex;margin-left:auto;gap:4px;flex-wrap:wrap}
+ #content .ln-compact details nav{position:absolute;top:100%;inset-inline:0;z-index:5;background:var(--rs-surface,var(--surface));border:1px solid var(--rs-line,var(--line));border-radius:12px;padding:8px;box-shadow:0 10px 32px #0003;flex-wrap:wrap}
+ html:root body:not(.xp-exam-active):has(.concept-batch .qf-current) main>header{display:none!important}
+ html:root body:not(.xp-exam-active) #content:has(.concept-batch .qf-current) .ln-crumbs{margin-block:0 6px!important}
+ html:root body #content .grade-calc .grade-hero[data-ungraded=true] .grade-hero-ring{display:none!important}
+ html:root body #content .grade-calc .grade-hero[data-ungraded=true]{grid-template-columns:1fr!important;padding:12px!important;gap:8px!important;min-height:0!important}
+}
+@media(max-width:700px){
+ html:root body:not(.xp-exam-active) #content:not(:has(#studyNextResume)) .home-feature-grid .home-start{display:block!important;width:100%;min-height:46px;background:var(--rs-accent,var(--accent));color:white;font-weight:700}
+ html:root body #content .home-feature-grid .home-spotlight{min-height:0!important;height:auto!important;padding:18px!important}
+ html:root body #content .home-feature-grid .home-spotlight.has-ss-side:not(:has(.home-scope[open])) .ss-hero-side{display:none!important}
+ html:root body #content .home-feature-grid .home-spotlight .home-scope summary{min-height:32px;line-height:32px}
+ html:root body #content .ln-compact .ln-step{flex:0 1 auto!important;width:auto!important;margin-inline-start:auto!important}
+ #content .ln-compact summary{white-space:nowrap}
+ html:root body #content .home-feature-grid .home-spotlight-content h2{font-size:1.55rem!important;margin-block:6px!important}
+ #content .home-feature-grid #studyNextResume{margin:0;padding:12px}
+ #content .home-feature-grid #studyNextResume .study-next-resume{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+ #content .home-feature-grid #studyNextResume button{flex:0 0 85%;scroll-snap-align:start}
+ html:root body:not(.xp-exam-active) #content .schedule-next>[data-next-exam]{display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-height:44px;white-space:normal;text-align:left}
+ #content [data-next-exam]::after{content:'▾'}
+ #content [data-next-exam][aria-expanded=true]::after{content:'▴'}
+ html:root body:not(.xp-exam-active) #content .schedule-next>[data-next-exam][aria-expanded=false]~*{display:none!important}
+}
+@media(min-width:701px){
+ #content .home-calendar-hint,#content .home-scope:has(summary:only-child):not(:has(.home-calendar-hint:not(:empty))){display:none}
+}

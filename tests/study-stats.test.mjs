@@ -48,7 +48,7 @@ test('the page draws tiles, charts, calendar and the lecture table from those nu
 
 test('nothing recorded shows an empty state, not zeros dressed as charts',()=>{
  const saved=globalThis.state;globalThis.state={};const o=options;options={};
- try{const html=m.statsView();assert.match(html,/Nothing recorded yet/);assert.doesNotMatch(html,/class="ss-bars"|class="ss-donut"/)}
+ try{const html=m.statsView();assert.match(html,/Nothing recorded yet/);assert.match(html,/data-view="practice">Start practice/);assert.doesNotMatch(html,/No answers yet/);assert.doesNotMatch(html,/class="ss-bars"|class="ss-donut"/)}
  finally{globalThis.state=saved;options=o}
 });
 

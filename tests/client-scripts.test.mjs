@@ -25,3 +25,28 @@ test('bundle cleanup removes redundant deployed copies and keeps independent ent
   assert.ok(fs.existsSync(path.join(dist,'lazy.mjs')));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test('Home preloads match runtime versions and skip speculative downloads on reduced data',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-preload-'));
+ try{
+  const dir=path.join(root,'dist/client'),pub=path.join(root,'public');
+  fs.mkdirSync(dir,{recursive:true});fs.mkdirSync(pub);
+  for(const file of ['one.js','two.js']){
+   fs.writeFileSync(path.join(pub,file),'void 0;');
+   fs.writeFileSync(path.join(dir,file),'void 0;');
+  }
+  fs.writeFileSync(path.join(dir,'index.html'),'<head></head><script type="application/x-review-studio" data-src="one.js"></script><script type="application/x-review-studio" data-src="two.js"></script>');
+  for(const name of ['startup-ready.js','phase1-runtime.mjs','phase2-runtime.mjs','phase3-runtime.mjs','course-workspace.mjs','doc-panel.js','grade-solver.mjs'])fs.writeFileSync(path.join(dir,name),'');
+  fs.writeFileSync(path.join(dir,'startup-ready.js'),'import("/phase1-runtime.mjs?v=99")');
+  fs.writeFileSync(path.join(dir,'phase1-runtime.mjs'),'await import("./phase3-runtime.mjs?v=7");await import("./doc-panel.js?v=5");import("./grade-solver.mjs");');
+  optimizeClientScripts(root);
+  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+  assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1]),['/phase1-runtime.mjs?v=99','/phase3-runtime.mjs?v=7']);
+  const script=[...html.matchAll(/<script>(.*?)<\/script>/gs)].find(m=>m[1].includes('saveData'))[1];
+  for(const saveData of [true,false]){
+   const links=[];
+   vm.runInNewContext(script,{navigator:{connection:{saveData}},document:{createElement:()=>({}),head:{append:l=>links.push(l.href)}}});
+   assert.deepEqual(links,saveData?[]:['/doc-panel.js?v=5']);
+  }
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});

@@ -1,6 +1,6 @@
 'use strict';
 // Settings menu: sorts the panels other scripts add to #siteAdmin into a few sections with a
-// side list (a tab strip on phones), so only one section shows at a time. Panels are moved,
+// side list (a section picker on phones), so only one section shows at a time. Panels are moved,
 // never rebuilt, so their controls, listeners and saved preferences stay exactly as they were.
 (()=>{
  const dialog=document.getElementById('siteAdmin'),frame=dialog?.querySelector('.admin-frame');
@@ -52,7 +52,10 @@
   pane.innerHTML='<h3 class="sm-pane-title">'+p.label+'</h3>';
   panes.append(pane);bodies[p.id]=pane;
  }
- body.append(nav,panes);
+ const picker=document.createElement('select');
+ picker.className='sm-picker';picker.setAttribute('aria-label','Settings section');
+ picker.addEventListener('change',()=>show(picker.value,false));
+ body.append(nav,picker,panes);
  if(head)head.after(body);else frame.prepend(body);
 
  // Theme: a two-way switch for the existing header toggle, so the saved theme logic is reused.
@@ -67,11 +70,16 @@
 
  // Sidebar: on by default; per device. sidebar-autofold.js reads the same key.
  const side=document.createElement('div');side.className='sm-group sm-sidebar';
- side.innerHTML='<h3>Sidebar</h3><label><span><strong>Hide the sidebar outside Home</strong><small>Touch the left edge of the screen to bring it back</small></span><input type="checkbox" id="sidebarAutofold"></label>';
+ side.innerHTML='<h3>Sidebar</h3><label><span><strong>Automatically fold the sidebar</strong><small>Move to the left edge to preview it. Pin it to keep it open.</small></span><input type="checkbox" id="sidebarAutofold"></label>';
  const fold=side.querySelector('input');
  fold.checked=localStorage.getItem('review-sidebar-autofold')!=='off';
  fold.addEventListener('change',()=>{try{localStorage.setItem('review-sidebar-autofold',fold.checked?'on':'off')}catch{}dispatchEvent(new Event('sidebar-autofold-change'))});
  bodies.appearance.append(side);
+ if(window.REVIEW_STUDIO_FRESH_ACCOUNTS){
+  const info=document.createElement('div');info.className='sm-group sm-reporting';
+  info.innerHTML='<h3>Study activity</h3><p>All accounts automatically share study counts and active time with the site owner. The owner can see attempted and solved totals for each synced booklet. Individual answers and notes are excluded. <a href="/auth/privacy" target="_blank" rel="noopener">Privacy details</a></p>';
+  bodies.sync.append(info);
+ }
 
  // The "study during breaks" switch is about planning, not looks: give it its own group.
  const planning=document.createElement('div');planning.className='sm-group sm-planning';planning.innerHTML='<h3>Study planning</h3>';
@@ -100,6 +108,10 @@
     const empty=![...pane.children].some(el=>!el.matches('.sm-pane-title')&&!el.hidden);
     tabs[id].hidden=id==='admin'&&!canSeeAdmin()||empty&&id!=='appearance';
    }
+   const available=PANES.filter(p=>!tabs[p.id].hidden);
+   if(available.map(p=>p.id).join()!==Array.from(picker.options,o=>o.value).join()){
+    picker.replaceChildren(...available.map(p=>new Option(p.label,p.id)));picker.value=current;
+   }
    if(tabs[current]?.hidden)show('appearance',false);
   }finally{sorting=false}
  }
@@ -108,7 +120,7 @@
  try{const saved=localStorage.getItem(STORE);if(ids.has(saved))current=saved}catch{}
  function show(id,focus){
   if(!ids.has(id)||tabs[id].hidden)id='appearance';
-  current=id;
+  current=id;picker.value=id;
   for(const p of PANES){const on=p.id===id;tabs[p.id].setAttribute('aria-selected',String(on));tabs[p.id].tabIndex=on?0:-1;bodies[p.id].hidden=!on}
   try{localStorage.setItem(STORE,id)}catch{}
   panes.scrollTop=0;

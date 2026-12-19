@@ -18,8 +18,11 @@ const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const riyadh=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'});
 const dayOf=at=>{const t=typeof at==='number'?at:Date.parse(at);return Number.isFinite(t)?riyadh.format(new Date(t)):null};
 const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DAY).toISOString().slice(0,10);
-const short=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-const weekday=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'});
+// Each calendar renders hundreds of days. Share the formatters across cells.
+const shortDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const shortWeekday=new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'UTC'});
+const short=d=>shortDate.format(new Date(d+'T12:00:00Z'));
+const weekday=d=>shortWeekday.format(new Date(d+'T12:00:00Z'));
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const plural=(n,one,many=one+'s')=>n.toLocaleString('en-GB')+' '+(n===1?one:many);
 const minutesText=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
@@ -227,23 +230,23 @@ export function statsView(){
  // Spaced review cards.
  const due=cards.filter(c=>!(c.due>now)).length,learning=cards.filter(c=>!(c.streak>0)).length,young=cards.filter(c=>c.streak>0&&(c.ivl||0)<21).length,mature=cards.filter(c=>c.streak>0&&(c.ivl||0)>=21).length;
  const forecast=Array.from({length:14},(_,i)=>{const d=addDays(date,i),v=cards.filter(c=>{const cd=dayOf(c.due);return i===0?cd<=d:cd===d}).length;return {value:v,label:i===0?'Due today (including overdue)':weekday(d)+' '+short(d),tick:i===0?'Today':short(d)}});
- const empty=!answered&&!questions&&!reviews&&!minutes&&!cards.length;
+ const empty=!active.size&&!lessons.some(r=>r.passes)&&!answered&&!questions&&!reviews&&!minutes&&!cards.length;
  const courses=courseList();
 
- return '<div class="ss-root ss-workspace" data-active-panel="'+activePanel+'"><header class="ss-head"><div><h1>Statistics</h1></div>'
+ return '<div class="ss-root ss-workspace" data-empty="'+empty+'" data-active-panel="'+activePanel+'"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
   +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
   +'<div class="ss-compact-tabs" role="group" aria-label="Statistics sections">'+PANELS.map(([id,label])=>'<button type="button" data-ss-panel="'+id+'" aria-pressed="'+(activePanel===id)+'">'+label+'</button>').join('')+'</div>'
   +'<section class="ss-tiles">'
-  +tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
+  +(empty?'<div class="ss-card ss-welcome"><h2>Nothing recorded yet</h2><p>Answer a few questions to see accuracy, study time and your streak here.</p><button type="button" data-view="practice">Start practice</button></div>':tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
   +tile('Accuracy',acc===null?'–':acc+'%',answered?plural(correct,'correct answer')+' of '+answered.toLocaleString('en-GB'):'No answers yet',prevAcc===null||acc===null?'':delta(acc,prevAcc,' pts',label))
   +tile('Study time',minutesText(minutes),plural(reviews,'review pass','review passes')+' completed')
-  +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day'))
+  +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day')))
   +'</section>'
-  +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">'+(empty?'Nothing recorded yet.':'No questions answered in this period.')+'</p>')+'</section>'
+  +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">'+(empty?'Your daily totals will appear after your first session.':'No questions answered in this period.')+'</p>')+'</section>'
   +'<div class="ss-grid2"><section class="ss-card"><div class="ss-card-head"><h2>Accuracy by subject</h2><span>'+(n?'last '+e(label):'all time')+'</span></div>'+(subjectRows.length?bars(subjectRows):'<p class="ss-empty">Answer some questions to see where you are strongest.</p>')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Review passes</h2><span>'+plural(lessons.length,'lecture')+'</span></div>'
-  +(lessons.length?'<p class="ss-big">'+pct(passCounts[3],lessons.length)+'%<small>of lectures have all three passes</small></p>'+segments([{name:'All 3 passes',value:passCounts[3],tone:'3'},{name:'2 passes',value:passCounts[2],tone:'2'},{name:'1 pass',value:passCounts[1],tone:'1'},{name:'Not started',value:passCounts[0],tone:'0'}],lessons.length,'Lectures by review passes'):'<p class="ss-empty">No lectures in this course yet.</p>')+'</section>'
+  +(empty?'<p class="ss-empty">Finish a lecture review to track your passes.</p>':lessons.length?'<p class="ss-big">'+pct(passCounts[3],lessons.length)+'%<small>of lectures have all three passes</small></p>'+segments([{name:'All 3 passes',value:passCounts[3],tone:'3'},{name:'2 passes',value:passCounts[2],tone:'2'},{name:'1 pass',value:passCounts[1],tone:'1'},{name:'Not started',value:passCounts[0],tone:'0'}],lessons.length,'Lectures by review passes'):'<p class="ss-empty">No lectures in this course yet.</p>')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Spaced review</h2><span>'+plural(cards.length,'card')+'</span></div>'
   +(cards.length?'<div class="ss-donut-wrap">'+donut([{name:'Mature (3+ weeks)',value:mature,tone:'3'},{name:'Young',value:young,tone:'2'},{name:'Learning',value:learning,tone:'1'}],cards.length,[String(due),due===1?'due now':'due now'],'Spaced review cards')
    +'<ul class="ss-legend ss-legend-col"><li><i data-tone="3"></i>Mature (3+ weeks) <b>'+mature+'</b></li><li><i data-tone="2"></i>Young <b>'+young+'</b></li><li><i data-tone="1"></i>Learning <b>'+learning+'</b></li></ul></div>':'<p class="ss-empty">Questions join spaced review after you answer them in a lecture.</p>')+'</section>'

@@ -148,6 +148,7 @@ try{
    await page.locator('.assessment-library [data-original-start="ren-16-final"]').first().waitFor({state:'visible'});
    assert.equal(await page.getByText('Could not load Renal assessments.',{exact:false}).count(),0);
    const library=page.locator('.assessment-library');
+   if(await library.locator('[data-paper-filters]').isVisible())await library.locator('[data-paper-filters]').click();
    await library.locator('[data-assessment-kind="past"]').click();
    assert.equal(await library.locator('[data-assessment-kind="past"]').getAttribute('aria-pressed'),'true');
    await library.locator('#originalSearch').fill('nonexistent synthetic title');
@@ -800,6 +801,7 @@ try{
     await page.setViewportSize(viewport);
    };
    const homeDate=page.locator('.ss-home [data-ss-day][tabindex="0"]');
+   if(!await homeDate.isVisible()&&await page.locator('.home-scope summary').isVisible())await page.locator('.home-scope summary').click();
    await homeDate.waitFor({state:'visible',timeout:15000});
    assert.equal(await homeDate.count(),1);
    const date=await homeDate.getAttribute('data-ss-day');
