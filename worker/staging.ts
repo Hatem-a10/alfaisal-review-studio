@@ -145,7 +145,17 @@ const stagingWorker = {
     const student=canonical.startsWith('api/control-center/student/');
     let handlers;
     try{handlers=await controlHandlers(student,canonical.split('/')[student?3:2])}catch{return adminResponse({error:'Admin feature modules unavailable.'},503)}
-    const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers});
+    const loadBooklet=async(course:string)=>{
+     if(course==='CVP'){
+      const source=new Request(new URL('/cvp19-booklet.json',request.url),{headers:{'oai-authenticated-user-id':request.headers.get('oai-authenticated-user-id')||''}});
+      const served=await servePack(source);
+      const result=served.ok?served:await (config.ASSETS as Fetcher).fetch(source);
+      if(!result.ok)throw Error('Booklet unavailable');
+      return result.json();
+     }
+     return courseSlices(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined)).booklet(course);
+    };
+    const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers,loadBooklet});
     const download=/^api\/control-center\/student\/resources\/([a-f0-9-]{36})\/download$/i.exec(canonical);
     if(response?.ok&&download)ctx.waitUntil(countControlEvent(env.DB,'resource-open:'+download[1]).catch(()=>{}));
     return response;
@@ -248,9 +258,8 @@ const productionDatabase=productionDatabaseCheck(isProductionDatabase);
 
 // Parsed private files are kept per Worker instance by SHA, so slices for other lectures reuse one read.
 let sliceService:ReturnType<typeof createSliceService>|undefined;
-async function questionSlice(request:Request,storage:ReturnType<typeof courseStorage>){
- const noStore={'Cache-Control':'no-store'};
- const service=sliceService??=createSliceService({
+function courseSlices(storage:ReturnType<typeof courseStorage>){
+ return sliceService??=createSliceService({
   shaOf:(path:string)=>assetFor(path)?.sha,
   readJson:async(path:string)=>{
    const asset=assetFor(path);if(!asset)return null;
@@ -259,6 +268,10 @@ async function questionSlice(request:Request,storage:ReturnType<typeof courseSto
    return JSON.parse(await new Response(obj.body).text());
   },
  });
+}
+async function questionSlice(request:Request,storage:ReturnType<typeof courseStorage>){
+ const noStore={'Cache-Control':'no-store'};
+ const service=courseSlices(storage);
  const url=new URL(request.url),q={kind:url.searchParams.get('kind')||'',course:url.searchParams.get('course')||'',lecture:url.searchParams.get('lecture')||''};
  const print=service.fingerprint(q.kind==='instructor'?'instructor':'booklet',q.course);
  const etag=print?questionSliceEtag(q.kind,q.course,q.lecture,print):null;

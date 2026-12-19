@@ -4,9 +4,9 @@ import {courses as courseRegistry} from './course-registry.mjs';
 const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'Moderator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
- overview:'Overview', students:'Students', roles:'Roles & Permissions', academics:'Academic Management',coverage:'Course Coverage',
- resources:'Resource Library', questions:'Question Editor', reports:'Question Bank & Reports', announcements:'Announcements',
- analytics:'Analytics', trends:'Trends', storage:'Storage & Backups', audit:'Security & Audit Logs', site:'Site Controls',
+ overview:'Overview', students:'Students', roles:'Staff roles', academics:'Schedule & groups',coverage:'Course coverage',
+ resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
+ analytics:'Analytics', trends:'Trends', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
@@ -25,9 +25,13 @@ const sectionIcons={
  audit:'M12 3a9 9 0 1 0 9 9 M12 7v5l3 2 M17 3h4v4',
  site:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4',
 };
-// Navigation groups: Overview, then people, content, insights and site settings.
-const sectionGroups=[['','overview'],['People','students','roles'],['Content','academics','coverage','resources','questions','reports','announcements'],['Insights','analytics','trends','storage','audit'],['Site','site']];
-const sectionHints={students:'Find accounts and edit profiles',roles:'Assign staff roles and permissions',academics:'Groups, schedules and revisions',coverage:'Find missing lecture files, recordings and questions',resources:'Shared files and their integrity',questions:'Edit, add and reorder questions',reports:'Question reports and corrections',announcements:'Messages to classes and groups',analytics:'Study and operational totals',trends:'Active time, features and devices',storage:'Usage and backups',audit:'Sign-ins and security events',site:'Flags, maintenance and course dates'};
+const sectionGroups=[
+ ['People','students','roles','announcements'],
+ ['Courses','academics','coverage','resources'],
+ ['Questions & reports','questions','reports'],
+ ['Insights','analytics','trends'],
+ ['System','site','storage','audit'],
+];
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',sectionIcons[section]||sectionIcons.overview);svg.append(path);return svg;
@@ -240,8 +244,9 @@ export async function openAdminCenter(){
  const dialog=node('dialog',null,{class:'acc-dialog acc-center','aria-labelledby':'acc-title'});
  active=dialog;
  const header=node('header',null,{class:'acc-head'});
- const title=node('div');
- title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}));
+ const title=node('div',null,{class:'acc-title-line'});
+ const environment=node('span',null,{class:'acc-environment'});
+ title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}),environment);
  const close=button('',()=>dialog.close(),'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
@@ -251,7 +256,9 @@ export async function openAdminCenter(){
  const status=node('p',null,{role:'status',class:'acc-status'});
  const panel=node('div',null,{class:'acc-panel'});
  main.append(heading,status,panel);
- layout.append(navigation,main);
+ const picker=node('select',null,{class:'acc-picker','aria-label':'Admin section'});
+ picker.addEventListener('change',()=>load(picker.value));
+ layout.append(navigation,picker,main);
  dialog.append(header,layout);
  dialog.addEventListener('close',()=>{dialog.remove();if(active===dialog)active=null;});
  document.body.append(dialog);
@@ -326,6 +333,38 @@ export async function openAdminCenter(){
    field('englishStartTime','English start',{choices:[['17:00','5:00 PM'],['17:30','5:30 PM']],value:profile.englishStartTime}),
   ],'Save profile',values=>mutation('students/profile',{id:student.id,...values,englishFrequency:Number(values.englishFrequency)}));
  }
+ function bookletProgress(person){
+  const content=node('div',null,{class:'acc-booklets','aria-live':'polite'});
+  const box=fold('Booklet progress',content);
+  let loaded=false;
+  async function refresh(){
+   content.replaceChildren(node('p','Reading saved progress…'));
+   try{
+    const result=await request('students/booklets'+query({id:person.id}));
+    if(result.state!=='ready'){
+     content.replaceChildren(node('p',result.state==='private'?'Study counts are not shared for this account.':'No synced progress yet.'));
+     return;
+    }
+    content.replaceChildren();
+    for(const row of result.booklets){
+     const line=node('div');
+     line.append(node('strong',courseRegistry[row.course].label));
+     if(row.unavailable)line.append(node('span','Unavailable'));
+     else{
+      const percent=row.total?Math.round(100*row.solved/row.total):0;
+      line.append(node('span',row.solved+' / '+row.total+' solved ('+percent+'%)'),
+       node('progress',null,{value:row.solved,max:row.total||1,'aria-label':row.course+' solved'}),
+       node('small',row.attempted+' attempted · '+(row.attempted-row.solved)+' incorrect · '+(row.total-row.attempted)+' unattempted'));
+     }
+     content.append(line);
+    }
+    content.append(node('small','Solved includes correct and self-checked questions. Repeats count once. Last sync '+formatDate(result.updatedAt)+'.'));
+    if(result.booklets.some(row=>row.unavailable))content.append(button('Retry',refresh));
+   }catch(error){content.replaceChildren(node('p',error.message),button('Retry',refresh));}
+  }
+  box.addEventListener('toggle',()=>{if(box.open&&!loaded){loaded=true;refresh();}});
+  return box;
+ }
  async function studentDetails(person){
   const result=await request('students/details'+query({id:person.id}));
   const detail=node('dialog',null,{class:'acc-dialog acc-student-detail','aria-label':'Student details'});
@@ -341,6 +380,7 @@ export async function openAdminCenter(){
    ...(access.role==='owner'?[['Tracked active time',activityDuration(result.activity?.seconds)],
     ['Last study activity',activityDate(result.activity?.lastActiveAt||person.lastActive)],['Latest study device',deviceSummary(result.activity?.device)]]:[]),
    ...(studentNumberOverride?[['Student number override',studentNumberOverride]]:[])]),
+   ...(access.role==='owner'?[bookletProgress(person)]:[]),
    node('h3','Recent sign-ins'),
    table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
   const history=node('details',null,{class:'acc-profile-history'});
@@ -677,13 +717,13 @@ export async function openAdminCenter(){
  async function analytics(version){
   const data=await request('analytics');
   if(version!==viewVersion)return;
-  const s=data.summary;
-  panel.append(cards([['Registered',s.registered],['Active in 7 days',s.active7],['Active in 30 days',s.active30],['Onboarded',s.onboarded],['Accounts with study totals',s.sharing],['Shared completed reviews',s.completedReviews??'Suppressed'],['Shared practice answers',s.answeredQuestions??'Suppressed']]),
-   node('h4','Registrations'),table(['Day','Accounts'],data.registrations.map(x=>[x.day,x.count])),
-   node('h4','Academic reports'),table(['Category','Reports'],data.problems.map(x=>[x.category,x.count])),
-   node('h4','Shared resource downloads'),table(['Resource','Downloads in 30 days'],(data.popularity||[]).map(x=>[x.title,x.count])),
-   node('h4','Operational activity'),table(['Day','Event','Count'],data.activity.map(x=>[x.day,x.kind,x.count])));
-  const healthTitle=node('h4','System health · read-only');
+  panel.append(
+   fold('Registrations',table(['Day','Accounts'],data.registrations.map(x=>[x.day,x.count]))),
+   fold('Academic reports',table(['Category','Reports'],data.problems.map(x=>[x.category,x.count]))),
+   fold('Shared resource downloads',table(['Resource','Downloads in 30 days'],(data.popularity||[]).map(x=>[x.title,x.count]))),
+   fold('Operational activity',table(['Day','Event','Count'],data.activity.map(x=>[x.day,x.kind,x.count]))));
+  panel.firstElementChild.open=true;
+
   const healthStatus=node('p','On-demand probes; not a hosted restore or latency test.',{role:'status'});
   const healthDetails=node('div');
   const check=button('Run system health checks',async()=>{
@@ -698,7 +738,7 @@ export async function openAdminCenter(){
    }catch(error){if(version===viewVersion)healthStatus.textContent=error.message||'Could not check health.'}
    finally{check.disabled=false}
   });
-  panel.append(healthTitle,check,healthStatus,healthDetails);
+  panel.append(fold('System health',check,healthStatus,healthDetails));
  }
  function trendPanel(title,rows=[]){
   const section=node('section',null,{class:'acc-trend-section'});
@@ -802,13 +842,13 @@ export async function openAdminCenter(){
     const input=field('courseEnd:'+course,course+(ends.detected[course]?' (calendar: '+ends.detected[course]+')':' (no final on the calendar)'),{type:'date',value:data.flags.courseEnds?.[course]||''});
     box.append(input);
    }
-   form.append(box);
+   form.append(fold('Course end dates',box));
   }
   // Booklet hub rows hidden from students. The rest close up.
   const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
   tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
   for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
-  form.append(tiles);
+  form.append(fold('Booklet visibility',tiles));
   form.append(node('button','Save site controls',{type:'submit',class:'primary'}));
   form.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -826,7 +866,7 @@ export async function openAdminCenter(){
    finally{event.submitter.disabled=false;}
   });
   panel.append(cards([['Environment',data.environment],['Deployed version',[info.displayVersion,info.sourceCommit?.slice(0,7)].filter(Boolean).join(' · ')],['Database binding',data.database?'Available':'Unavailable'],['Storage binding',data.storage?'Available':'Unavailable'] ]),form,
-   node('h4','Recent source revisions'),table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.'));
+   fold('Recent source revisions',table(['Commit','Date'],(info.releases||[]).map(r=>[r.commit,formatDate(r.date)]),'Release history is unavailable for this build.')));
  }
  async function storage(version){
   const data=await request('storage/summary');
@@ -916,10 +956,15 @@ export async function openAdminCenter(){
   onlyGaps.addEventListener('change',paint);
   await refresh();
  }
+ function fold(label,...children){
+  const details=node('details',null,{class:'acc-fold'});
+  details.append(node('summary',label),...children);
+  return details;
+ }
  function studyPreferences(){
-  const section=node('section',null,{class:'acc-card'});
-  section.append(node('h4','My study tools'));
-  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas'],['adminMegaLessons','Mega lectures (Renal histology and embryology, only for you)']]){
+  const section=node('div',null,{class:'acc-preferences'});
+  section.append(node('h4','My study tools'),node('p','Only affects your account.'));
+  for(const [id,label] of [['adminLectureChanges','Lecture change log'],['adminWeakAreas','Weak areas'],['adminMegaLessons','Mega lectures (Renal histology and embryology)']]){
    const existing=document.getElementById(id);
    const choice=field(id,label,{type:'checkbox',value:existing?.checked===true});
    choice.querySelector('input').disabled=!existing;
@@ -934,17 +979,41 @@ export async function openAdminCenter(){
  async function overview(version){
   const data=await request('overview');
   if(version!==viewVersion)return;
-  const info=data.summary;
-  panel.append(cards([['Environment',data.environment],['Access',roleNames[data.role]],...(info?[['Registered accounts',info.registered],['Active in 7 days',info.active7],['Onboarded',info.onboarded]]:[])]));
+  environment.textContent=data.environment;
   if(data.flags.maintenance)panel.append(node('p',data.flags.maintenance,{class:'acc-empty'}));
-  const tiles=node('div',null,{class:'acc-tiles'});
-  for(const section of access.sections.filter(section=>section!=='overview')){
-   const tile=button('',()=>load(section),'acc-tile');
-   const text=node('span');text.append(node('strong',tabs[section]),node('small',sectionHints[section]||''));
-   tile.append(sectionIcon(section),text);tiles.append(tile);
+  const info=data.summary;
+  if(info){
+   const activity=node('div',null,{class:'acc-activity'});
+   const total=node('div',null,{class:'acc-total'});
+   total.append(sectionIcon('students'),node('strong',info.registered),node('span','Registered accounts'));
+   activity.append(total);
+   const rates=node('div',null,{class:'acc-rates'});
+   for(const [label,value] of [['Active in 7 days',info.active7],['Active in 30 days',info.active30],['Onboarded',info.onboarded]]){
+    const row=node('div');
+    row.append(node('span',label),node('strong',value),node('progress',null,{max:info.registered||1,value,'aria-label':label}));
+    rates.append(row);
+   }
+   activity.append(rates);
+   panel.append(activity);
   }
-  panel.append(tiles);
-  if(['owner','admin'].includes(access.role))panel.append(studyPreferences());
+  if(['owner','admin'].includes(access.role)){
+   const columns=node('div',null,{class:'acc-overview-columns'});
+   if(info){
+    const sharing=node('div',null,{class:'acc-sharing'});
+    sharing.append(node('h4','Shared study activity'),node('p','Totals from accounts that share study data.'));
+    for(const [label,value] of [['Sharing accounts',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
+     const row=node('div');
+     row.append(node('span',label),node('strong',value??'Suppressed'));
+     sharing.append(row);
+    }
+    columns.append(sharing);
+   }
+   columns.append(studyPreferences());
+   panel.append(columns);
+  }else{
+   panel.append(node('p','Choose a tool to get started.'));
+
+  }
  }
  async function within(work){
   status.textContent='Loading…';
@@ -956,18 +1025,37 @@ export async function openAdminCenter(){
   analytics,trends,storage,audit:v=>audit(0,v),site};
  async function load(section){
   clearTimeout(studentRefreshTimer);
-  selected=section;const version=++viewVersion;
+  if(selected!==section)main.scrollTop=0;
+  selected=section;picker.value=section;
+  const group=nav.get(section)?.closest('details');
+  if(group)group.open=true;
+  const version=++viewVersion;
   heading.textContent=tabs[section];panel.replaceChildren();status.textContent='Loading…';
   for(const [key,tab] of nav){if(key===section)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');}
   try{await views[section](version);if(version===viewVersion)status.textContent='';}
   catch(error){if(version===viewVersion){status.textContent=error.message;panel.append(button('Retry',()=>load(section)));}}
  }
- for(const [label,...members] of sectionGroups){
-  const allowed=members.filter(section=>access.sections.includes(section));if(!allowed.length)continue;
-  if(label)navigation.append(node('p',label,{class:'acc-nav-group'}));
-  for(const section of allowed){const element=button(tabs[section],()=>load(section));element.prepend(sectionIcon(section));nav.set(section,element);navigation.append(element);}
+ function addSection(section,parent,options){
+  const element=button(tabs[section],()=>{if(selected!==section)load(section);});
+  element.prepend(sectionIcon(section));
+  nav.set(section,element);
+  parent.append(element);
+  options.append(new Option(tabs[section],section));
  }
- for(const section of access.sections.filter(section=>!nav.has(section))){const element=button(tabs[section],()=>load(section));element.prepend(sectionIcon(section));nav.set(section,element);navigation.append(element);}
+ addSection('overview',navigation,picker);
+ for(const [label,...members] of sectionGroups){
+  const allowed=members.filter(section=>access.sections.includes(section));
+  if(!allowed.length)continue;
+  if(allowed.length===1){addSection(allowed[0],navigation,picker);continue;}
+  const group=node('details',null,{class:'acc-group',name:'admin-navigation'});
+  const summary=node('summary',label);
+  summary.prepend(sectionIcon(allowed[0]));
+  group.append(summary);
+  navigation.append(group);
+  const options=node('optgroup',null,{label});
+  picker.append(options);
+  for(const section of allowed)addSection(section,group,options);
+ }
  await load('overview');
 
  // Question Editor: opens the full-screen editor; this panel lists the latest changes.
@@ -988,16 +1076,19 @@ export async function openAdminCenter(){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));
   if(version!==viewVersion)return;
   panel.replaceChildren(searchBar([
-   field('q','Question ID or report details',{value:params.get('q')}),
+   field('q','Question ID or details',{value:params.get('q')}),
    field('status','Status',{choices:[['','All'],'open','investigating','resolved','rejected'],value:params.get('status')}),
-   field('category','Category (exact)',{value:params.get('category'),maxLength:60}),
-  ],p=>within(()=>reports(version,p,0))),
-  table(['Question','Category','Status','Reported','Actions'],(data.reports||[]).map(report=>{
+   field('category','Category',{value:params.get('category'),choices:[['','All'],...['incorrect-answer','incorrect-explanation','missing-source','ambiguous-wording','duplicate','broken-image','broken-link','other','technical'].map(key=>[key,key.replaceAll('-',' ')])]}),
+  ],p=>within(()=>reports(version,p,0))));
+  const list=node('div',null,{class:'acc-reports'});
+  panel.append(list);
+  if(!data.reports?.length)list.append(node('p','No reports match these filters.',{class:'acc-empty'}));
+  for(const report of data.reports||[]){
    const id=report.id;
-   const controls=[rowAction('Inspect',()=>showDetails('Question report',report),{reload:false})];
+   const controls=[];
    if(access.role!=='editor')controls.push(rowAction('Update status',()=>openForm('Moderate report',[
     field('status','Status',{choices:['open','investigating','resolved','rejected'],value:report.status}),
-    field('note','Review note',{type:'textarea',maxLength:1200}),
+    field('note','Review note',{type:'textarea',value:report.reviewNote,maxLength:1200}),
    ],'Save status',values=>mutation('reports/update',{reportId:id,...values}))));
    if(access.role!=='moderator'&&report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
     field('question','Proposed question wording',{type:'textarea',maxLength:2000}),
@@ -1013,9 +1104,34 @@ export async function openAdminCenter(){
     rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
     rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
    );
-   const menu=node('details');menu.append(node('summary','Review'),actions(...controls));
-   return [report.questionId||report.question_id,report.category||report.kind,report.status,formatDate(report.createdAt||report.created_at),menu];
-  }),'No question reports match these filters.'));
+   const item=node('article',null,{class:'acc-report'});
+   const head=node('div',null,{class:'acc-report-head'});
+   const category=(report.category||report.kind||'Other').replaceAll('-',' ');
+   head.append(node('h4',category[0].toUpperCase()+category.slice(1)),
+    node('span',report.status,{class:'acc-report-status'}));
+   const meta=node('div',null,{class:'acc-report-meta'});
+   if(access.role==='owner'){
+    const name=node('strong','From '+(report.reporter?.name||'Unknown sender'));
+    meta.append(name);
+   }
+   meta.append(node('time',formatDate(report.createdAt)),node('span',report.questionId));
+   item.append(head,meta,node('p',report.details));
+   if(report.reviewNote)item.append(node('p','Review note — '+report.reviewNote,{class:'acc-review-note'}));
+   const patch=report.revision?.patch;
+   if(patch){
+    const proposal=node('div',null,{class:'acc-review-note'});
+    proposal.append(node('strong','Correction · '+report.revisionStatus));
+    for(const [label,value] of [['Wording',patch.question],['Explanation',patch.explanation],['Answer',Number.isInteger(patch.answer)?String.fromCharCode(65+patch.answer):null],['Source',report.revision.source]]){
+     if(value)proposal.append(node('p',label+' · '+value));
+    }
+    item.append(proposal);
+   }
+   const record=fold('Report details',node('p','Report ID · '+id),node('p','Updated · '+formatDate(report.updatedAt)));
+   if(access.role==='owner'&&report.reporter?.id)record.append(node('p','Sender account · '+report.reporter.id));
+   item.append(record);
+   if(controls.length)item.append(actions(...controls));
+   list.append(item);
+  }
   const exportCsv=button('Export filtered reports CSV',async()=>{
    exportCsv.disabled=true;status.textContent='Collecting report triage rows…';
    try{

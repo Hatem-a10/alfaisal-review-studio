@@ -14,7 +14,7 @@ test('A5-043 ordinary Worker route initialization does not import Admin feature 
  }
  const pathBlock=worker.slice(worker.indexOf("if(canonical.startsWith('api/control-center/'))"),worker.indexOf("if(canonical==='auth/admin/accounts')"));
  assert.match(pathBlock,/await controlHandlers\(student,canonical\.split\('\/'\)\[student\?3:2\]\)/);
- assert.match(pathBlock,/await controlRoute\(\{request,env:config,user:auth\.user,row,owner,path:'\/'\+canonical,handlers\}\)/);
+ assert.match(pathBlock,/await controlRoute\(\{request,env:config,user:auth\.user,row,owner,path:'\/'\+canonical,handlers,loadBooklet\}\)/);
  assert.match(pathBlock,/catch\{return adminResponse\(\{error:'Admin feature modules unavailable\.'\},503\)\}/);
 });
 test('A5-043 lazy loading returns identical ordered Student and Admin handlers and stays deferred',async()=>{

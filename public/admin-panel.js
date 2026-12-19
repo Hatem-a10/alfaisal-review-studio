@@ -120,7 +120,7 @@
  }
  window.refreshAdminAuthorization=refreshAdminAuthorization;
  async function openControlCenter(){
-  try {const {openAdminCenter}=await import('/admin-control-center.mjs?v=21');await openAdminCenter();}
+  try {const {openAdminCenter}=await import('/admin-control-center.mjs?v=22');await openAdminCenter();}
   catch {const status=admin.querySelector('#adminUnlockStatus');unlockForm.hidden=false;status.textContent='The Control Center could not open. Reconnect and try again.';}
  }
  adminToggle.onclick=()=>{
