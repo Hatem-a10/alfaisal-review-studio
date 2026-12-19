@@ -60,3 +60,8 @@ html:root body:not(.xp-exam-active) :is(#content,#siteAdmin) :is(.ln-compact,.ho
 @media(min-width:701px){
  #content .home-calendar-hint,#content .home-scope:has(summary:only-child):not(:has(.home-calendar-hint:not(:empty))){display:none}
 }
+@media(max-width:680px){
+ html:root body:not(.xp-exam-active) #content .ln-compact>button[data-ln-up]{
+  color:var(--rs-ink)!important;background:var(--rs-surface)!important;border:1px solid var(--rs-line-strong)!important;
+ }
+}
