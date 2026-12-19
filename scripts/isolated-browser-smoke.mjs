@@ -400,6 +400,12 @@ try{
    await more.getByRole('button',{name:'Close more tools'}).click();
    await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},previousRole);
    await page.evaluate(()=>go('calendar'));
+   const nextExam=page.locator('.schedule-next [data-next-exam]');
+   if(await nextExam.isVisible()){
+    assert.equal(await nextExam.getAttribute('aria-expanded'),'false');
+    await nextExam.click();
+    await page.locator('.schedule-next .countdown-digits').waitFor({state:'visible'});
+   }
    await page.locator('#content [data-view="countdowns"]').first().click();
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
    await page.locator('.custom-event-editor summary').click();
