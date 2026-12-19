@@ -311,5 +311,52 @@ const OriginalQuestionFormat=(()=>{
    reviewedAnswer:options[answer],printedAnswer:null,sourceIssue:'Adapted for practice. See the original paper for the recalled wording and key.',
    reviewedExplanation:adapted?'':q.reviewedExplanation};
  }
- return {displayOption,isWritten,ordered,prepare,finalPractice};
+ // The private course pack supplies notes for the exact practice choices, including
+ // reconstructed finals. Never substitute a note by position in a different paper revision.
+ const figureNotes={
+  "original-mol-exam-2-1": [
+    "This acidic endpoint is dominated by protonated glycine.",
+    "The lower buffer region concerns carboxyl deprotonation near pH 2.",
+    "Near the isoelectric point the curve is steep and buffering is weak.",
+    "At pH 8 the nearest buffering region is the ammonium transition near pH 9.6.",
+    "At the alkaline endpoint too little protonated amine remains."
+  ],
+  "original-mol-exam-2-33": [
+    "C1 and C5 are terminal alcohol groups in this ketopentose.",
+    "C2 is the carbonyl but terminal C5 is achiral.",
+    "C1 does not assign configuration and C2 identifies the ketone.",
+    "C2 carries the ketone and the OH on the last chiral carbon C4 points left, giving L."
+  ],
+  "original-mol-exam-2-41": [
+    "The fused purine base alone omits the attached sugar.",
+    "A nucleotide would include phosphate, which is absent.",
+    "The fused purine is attached to ribose without phosphate.",
+    "The 2′ hydroxyl identifies ribose instead of deoxyribose.",
+    "A pyrimidine has a single ring rather than the two shown."
+  ],
+  "original-mol-academic-aid-mock-2026-23": [
+    "B is the already protonated amino group and E is a hydrogen on the central carbon. Neither identifies the carboxylate buffer.",
+    "The source explanation identifies C as the carboxylate. It can bind a proton to form COOH at low pH.",
+    "This is the printed answer, but A is an unspecified side chain and B is already protonated. The supplied explanation disagrees.",
+    "The amino group is mainly NH₃⁺ in acidic solution, so it cannot readily accept another proton.",
+    "The side chain is unspecified and cannot be assumed to contain an acidic buffering group."
+  ]
+};
+ const molNotes=new Map();
+ function registerMolNotes(notes){
+  for(const [id,note] of Object.entries(notes||{})){
+   if(!/^mol-\d+-final-/.test(id)||!Array.isArray(note?.options)||!Array.isArray(note.reasons)||
+      note.options.length!==note.reasons.length||!note.reasons.every(r=>typeof r==='string'&&r.trim()))continue;
+   molNotes.set(id,note);
+  }
+ }
+ function optionNotes(q){
+  const note=molNotes.get(q.id);
+  if(note&&q.options?.every((option,i)=>note.options[i]===option)){
+   return {...q,reasons:note.reasons.slice(0,q.options.length),rationaleCaveat:note.caveat||q.rationaleCaveat};
+  }
+  const reasons=figureNotes[q.id];
+  return !q.reasons?.some(Boolean)&&Array.isArray(reasons)&&reasons.length===q.options?.length?{...q,reasons}:q;
+ }
+ return {displayOption,isWritten,ordered,prepare,finalPractice,registerMolNotes,optionNotes};
 })();

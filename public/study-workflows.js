@@ -103,6 +103,9 @@ function quickRetry(x,gridButton,remaining=[]){
    next.onclick=()=>{dialog.onclose=null;dialog.close();dialog.remove();quickRetry(remaining[0],gridButton,remaining.slice(1))};
    dialog.append(next);
   }
+  if(/^(?:original-)?mol-/.test(q.id)&&q.reasons?.every(r=>r&&!r.startsWith('The source does not supply'))){
+   dialog.insertAdjacentHTML('beforeend',originalOptionRationales({...q,type:'mcq',letters:undefined}));
+  }
   dialog.querySelector('[role=status]').scrollIntoView({block:'nearest'});
  };
  dialog.onclose=()=>{dialog.remove();
