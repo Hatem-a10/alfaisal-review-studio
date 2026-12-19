@@ -73,10 +73,11 @@
    let html=oldOriginalWorkspace();
    if(visibleOriginalRun()&&!originalRun.finishedAt){
     const deadline=originalRun.xp?.deadline;
-    const timer=deadline?`<p class="xp-original-timer">Examplify timer is running · <strong id="xpOriginalCountdown">${etTime(Math.max(0,Math.ceil((deadline-Date.now())/1000)))}</strong> remaining.</p>`:'';
-    const launch=`${timer}<div class="xp-original-launch"><button type="button" data-xp-action="enter-original" class="primary">${originalRun.xp?.snapshotAnswers?'Resume Examplify mode':'Open in Examplify mode'}</button>
-     <label class="paper-timer">Timer (minutes) <input type="number" id="xpOriginalMinutes" min="0" max="360" value="0" step="1" aria-label="Optional exam timer in minutes"></label></div>`;
-    html=html.replace('<div class="paper-tools-slot" hidden></div>',launch);
+    const timer=deadline?`<strong id="xpOriginalCountdown" role="timer" aria-label="Time remaining">${etTime(Math.max(0,Math.ceil((deadline-Date.now())/1000)))}</strong>`:`<button type="button" class="paper-clock" popovertarget="paperTimerSetup" aria-label="Optional Examplify timer" title="Optional Examplify timer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+     <div popover id="paperTimerSetup"><label>Timer (minutes)<input id="xpOriginalMinutes" type="number" min="0" max="360" value="0" step="1"></label><button type="button" popovertarget="paperTimerSetup" popovertargetaction="hide">Done</button></div>`;
+    const action=originalRun.xp?.snapshotAnswers?'Resume':'Open in';
+    const launch=`<button type="button" data-xp-action="enter-original" class="primary" aria-label="${action} Examplify mode"><span>${action} </span>Examplify<span> mode</span></button>${timer}`;
+    html=html.replace('<!--paper-launch-->',launch);
    }
    return html;
  };

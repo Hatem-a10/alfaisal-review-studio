@@ -1119,3 +1119,54 @@ html:root body:not(.xp-exam-active) #content .ln-crumbs button{min-height:42px;p
 
 .doc-panel-btn[hidden]{display:none!important}
 @media(max-width:760px){.doc-panel.is-upper,.doc-panel.is-lower{width:100vw!important}}
+
+/* One header for the open paper. Equal side tracks keep the title on the viewport axis. */
+body:has(#content .paper-session-bar)>main>header {display:none!important}
+#content .paper-session-bar {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);
+ align-items:center;
+ gap:8px;
+ margin:0 0 8px;
+ padding:6px 10px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--light);
+}
+#content .paper-session-bar h1 {
+ margin:0;
+ font-size:clamp(16px,1.35vw,22px);
+ line-height:1.2;
+ overflow-wrap:anywhere;
+ text-align:center;
+ text-wrap:balance;
+}
+#content .paper-session-bar button {min-height:40px;padding:7px 12px;font-size:14px;line-height:1.2}
+#content .paper-session-bar #originalClose {justify-self:end}
+#content .paper-launch-slot {display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-variant-numeric:tabular-nums}
+@media(max-width:810px) {
+ #content .paper-session-bar {padding:4px;gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+ #content .paper-session-bar button {min-height:44px;max-width:100%;padding:5px 7px;font-size:13px}
+ #content .paper-session-bar h1 {font-size:15px}
+}
+@media(max-width:460px) {
+ #content .paper-session-bar button {padding:4px;font-size:12px}
+ #content .paper-session-bar h1 {font-size:14px}
+}
+#content .paper-session-bar .paper-clock {display:grid;place-items:center;width:38px;padding:0}
+#paperTimerSetup {background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;padding:16px}
+#paperTimerSetup:popover-open {display:flex;align-items:end;gap:12px}
+#paperTimerSetup::backdrop {background:rgb(0 0 0 / .36)}
+#paperTimerSetup input {display:block;width:130px;margin-top:6px}
+@media(max-width:1050px) {
+ #content .paper-launch-slot button span {display:none}
+}
+@media(max-width:510px) {
+ #content .paper-session-bar {grid-template-columns:109px minmax(0,1fr) 109px}
+ #content .paper-session-bar .paper-clock {width:30px}
+}
+@media(max-width:365px) {
+ #content .paper-session-bar {grid-template-columns:101px minmax(0,1fr) 101px}
+ #content .paper-session-bar h1 {font-size:13px}
+ #content .paper-launch-slot {gap:2px}
+}
