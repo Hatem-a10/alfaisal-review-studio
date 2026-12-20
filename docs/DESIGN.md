@@ -55,6 +55,10 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 - **Stylesheets.** `redesign.css` loads last and every rule in it is scoped `body:not(.xp-exam-active)`. Keep a feature's styles in its own stylesheet (for example `schedule-refresh.css`, `grade-calculator.css`).
 - **Width-aware layout.** Content beside an open panel uses container queries (`.ln-browser` is `container: ln`), not only viewport media queries, so text never squeezes into one-word columns.
 
+## Nested rounded corners
+
+A rounded box inside a padded rounded box uses inner radius = outer radius − padding − border (never below 0). When the padding is at least the outer radius, the inner box keeps its own radius. A parent with `overflow:hidden` already clips its child, so flush children need no radius.
+
 ## Before asking for review
 
 1. Look at the change in light, dark and phone in the Screenshot diff artifact.
