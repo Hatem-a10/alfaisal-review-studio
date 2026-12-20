@@ -107,7 +107,7 @@ html:root body:not(.xp-exam-active) #siteAdmin #studentGroupSettings>div:empty{d
 
 /* Theme: a two-part segmented switch. */
 html:root body:not(.xp-exam-active) #siteAdmin .sm-segment{display:inline-grid;grid-template-columns:1fr 1fr;align-self:flex-start;gap:2px;padding:3px;border-radius:10px;background:var(--rs-sunken);border:1px solid var(--rs-line)}
-html:root body:not(.xp-exam-active) #siteAdmin .sm-segment button{min-width:96px;min-height:34px;margin:0;padding:0 16px;border:0;border-radius:7px;background:transparent;color:var(--rs-ink-2);box-shadow:none;font-weight:600;font-size:.88rem}
+html:root body:not(.xp-exam-active) #siteAdmin .sm-segment button{min-width:96px;min-height:34px;margin:0;padding:0 16px;border:0;border-radius:6px!important;background:transparent;color:var(--rs-ink-2);box-shadow:none;font-weight:600;font-size:.88rem}
 html:root body:not(.xp-exam-active) #siteAdmin .sm-segment button[aria-checked=true]{background:var(--rs-surface);color:var(--rs-ink);box-shadow:0 2px 0 var(--rs-line-strong)}
 
 /* Accent: eight per row, whatever the number of accents. The card heading names it. */
