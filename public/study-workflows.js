@@ -73,7 +73,7 @@ function filteredWrong(){
   &&(!wrongDue||canPracticeWrong(x)&&wrongReviewState(x).due)
   &&(!term||[x.question.id,x.question.question,x.question.bookletDisplayStem,x.question.kind,...x.question.lectureIds].join(' ').toLowerCase().includes(term))
   &&(wrongFilter==='all'||(wrongFilter==='unanswered'?x.choice===null:x.choice!==null))
-  &&(wrongSource==='all'||wrongFacultyQuestion(x.question)));
+  &&(wrongSource==='all'||(wrongSource==='com'?x.question.id.startsWith('com19-'):wrongFacultyQuestion(x.question))));
  return rows.sort((a,b)=>wrongSort==='misses'?(b.misses||1)-(a.misses||1):wrongSort==='due'?Date.parse(wrongReviewState(a).dueAt)-Date.parse(wrongReviewState(b).dueAt):Date.parse(b.missedAt)-Date.parse(a.missedAt));
 }
 function wrongFocus(id){
@@ -164,7 +164,7 @@ wrongBankPanel=function(){
  <label><input type="checkbox" id="wrongDue" ${wrongDue?'checked':''}> Due only</label>
  <label>Course<select id="wrongCourse">${courses.map(v=>`<option value="${v}" ${wrongCourse===v?'selected':''}>${v==='all'?'All available courses':v==='REN'?'Renal':v}</option>`).join('')}</select></label>
  <label>Response<select id="wrongFilter">${[['all','All missed'],['wrong','Wrong answer'],['unanswered','Unanswered']].map(([v,t])=>`<option value="${v}" ${wrongFilter===v?'selected':''}>${t}</option>`).join('')}</select></label>
- <label>Source<select id="wrongSource"><option value="all">All sources</option><option value="faculty" ${wrongSource==='faculty'?'selected':''}>Doctor’s Collected Questions</option></select></label>
+ <label>Source<select id="wrongSource"><option value="all">All sources</option><option value="faculty" ${wrongSource==='faculty'?'selected':''}>Doctor’s Collected Questions</option>${window.COM_BOOKLET_ACTIVE?`<option value="com" ${wrongSource==='com'?'selected':''}>COM booklet (temporary)</option>`:''}</select></label>
  <label>Set size<select id="wrongSetSize">${wrongSetSizes.map(size=>`<option value="${size}" ${size===wrongSetSize?'selected':''}>${size==='all'?'All':size+' questions'}</option>`).join('')}</select></label>
  <p>Question exports are for reading. Download a full progress backup to restore history from Settings.</p>
  <button id="wrongBackup">Download full backup</button><button id="wrongRemoved">${wrongHidden?'Active questions':'Removed'} (${wrongHidden?active.length:removed.length})</button>
@@ -272,7 +272,7 @@ document.addEventListener('change',e=>{
   button.disabled=!count;button.textContent=(wrongHidden?'Restore':'Remove')+' selected ('+count+')';
   return;
  }
- if(id==='wrongSource')wrongSource=value==='faculty'?'faculty':'all';
+ if(id==='wrongSource')wrongSource=value==='faculty'||value==='com'?value:'all';
  else if(id==='wrongCourse')wrongCourse=value;
  else if(id==='wrongFilter')wrongFilter=value;
  else if(id==='wrongSort')wrongSort=value;
