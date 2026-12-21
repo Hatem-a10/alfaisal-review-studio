@@ -22,20 +22,50 @@ function field(label, type, name, extra = {}) {
  }
  return el('label', {className: 'ba-field'}, el('span', {}, label), box);
 }
-function mountReset(mount, token) {
- const status = el('p', {role: 'status', className: 'ba-status'}), form = el('form', {className: 'ba-form'}), submit = el('button', {type: 'submit', className: 'ba-primary'}, 'Save new password');
- form.append(field('New password', 'password', 'password', {autocomplete: 'new-password', minLength: 10, placeholder: 'At least 10 characters'}), submit);
- form.onsubmit = async e => {
-  e.preventDefault(); submit.disabled = true;
-  try { await post('/reset-password', {newPassword: form.elements.password.value, token}); status.className = 'ba-status'; status.textContent = 'Password changed. Redirecting to sign in…'; setTimeout(() => location.replace('/auth/sign-in'), 1200); }
-  catch (err) { status.className = 'ba-status ba-error'; status.textContent = err.message; submit.disabled = false; }
+function socialButtons(cfg, status) {
+ return (cfg.providers || []).map(p => {
+  const b = el('button', {type: 'button', className: 'ba-social'}, el('span', {className: 'ba-logo', innerHTML: LOGOS[p]}), NAMES[p]);
+  b.onclick = async () => { b.disabled = true; status.className = 'ba-status'; status.textContent = 'Opening ' + NAMES[p] + '…'; try { const d = await post('/sign-in/social', {provider: p, callbackURL: '/'}); location.assign(d.url); } catch (err) { status.className = 'ba-status ba-error'; status.textContent = err.message; b.disabled = false; } };
+  return b;
+ });
+}
+function mountCode(mount, mode, cfg) {
+ const status = el('p', {role: 'status', className: 'ba-status'}), form = el('form', {className: 'ba-form'});
+ let email = '';
+ const say = (text, bad) => { status.className = 'ba-status' + (bad ? ' ba-error' : ''); status.textContent = text; };
+ const askEmail = () => {
+  const submit = el('button', {type: 'submit', className: 'ba-primary'}, 'Email me a code');
+  form.replaceChildren(field('Email address', 'email', 'email', {autocomplete: 'email', placeholder: 'you@example.com'}), submit);
+  form.onsubmit = async e => {
+   e.preventDefault(); submit.disabled = true; say('Sending your code…');
+   email = form.elements.email.value.trim();
+   try { await post('/email-otp/send-verification-otp', {email, type: 'sign-in'}); askCode(); }
+   catch (err) { say(err.message, true); submit.disabled = false; }
+  };
+  form.querySelector('input').focus();
  };
- mount.replaceChildren(el('div', {className: 'ba-card'}, form, status));
- form.querySelector('input').focus();
+ const askCode = () => {
+  const code = field('6-digit code', 'text', 'otp', {autocomplete: 'one-time-code', placeholder: '123456'});
+  const input = code.querySelector('input'); input.inputMode = 'numeric'; input.maxLength = 6; input.pattern = '[0-9]{6}';
+  const submit = el('button', {type: 'submit', className: 'ba-primary'}, 'Continue');
+  const back = el('a', {href: '#', onclick: e => { e.preventDefault(); say(''); askEmail(); }}, 'Use a different email');
+  form.replaceChildren(code, submit, el('p', {className: 'ba-switch'}, back));
+  form.onsubmit = async e => {
+   e.preventDefault(); submit.disabled = true; say('Checking…');
+   try { await post('/sign-in/email-otp', {email, otp: input.value.trim(), name: email.split('@')[0]}); location.replace('/'); }
+   catch (err) { say(err.message, true); submit.disabled = false; }
+  };
+  say('We sent a 6-digit code to ' + email + '. It works for 10 minutes. Check spam if you do not see it.');
+  input.focus();
+ };
+ askEmail();
+ const social = socialButtons(cfg, status);
+ mount.replaceChildren(el('div', {className: 'ba-card'},
+  ...(social.length ? [el('div', {className: 'ba-socials'}, ...social), el('div', {className: 'ba-or'}, el('span', {}, 'or'))] : []),
+  form, status));
 }
 export function mountForms(mount, mode, cfg) {
- const token = new URLSearchParams(location.search).get('token');
- if (mode === 'sign-in' && token) return mountReset(mount, token);
+ if (cfg.mail) return mountCode(mount, mode, cfg);
  const signUp = mode === 'sign-up', status = el('p', {role: 'status', className: 'ba-status'});
  const form = el('form', {className: 'ba-form'});
  const submit = el('button', {type: 'submit', className: 'ba-primary'}, signUp ? 'Create account' : 'Sign in');
@@ -48,26 +78,15 @@ export function mountForms(mount, mode, cfg) {
   e.preventDefault(); submit.disabled = true; status.className = 'ba-status'; status.textContent = signUp ? 'Creating your account…' : 'Signing in…';
   const v = Object.fromEntries(new FormData(form));
   try {
-   if (signUp) {
-    const d = await post('/sign-up/email', {name: v.name, email: v.email, password: v.password, callbackURL: '/'});
-    if (!d.token) { status.className = 'ba-status'; status.textContent = 'Check your email: we sent a link to verify your address. Open it to finish creating your account.'; submit.disabled = false; return; }
-   } else await post('/sign-in/email', {email: v.email, password: v.password});
+   if (signUp) await post('/sign-up/email', {name: v.name, email: v.email, password: v.password});
+   else await post('/sign-in/email', {email: v.email, password: v.password});
    location.replace('/');
   } catch (err) { status.className = 'ba-status ba-error'; status.textContent = err.message; submit.disabled = false; }
  };
- const forgot = !signUp && cfg.mail ? el('p', {className: 'ba-switch'}, el('a', {href: '#', onclick: async e => {
-  e.preventDefault(); const email = form.elements.email.value;
-  if (!email) { status.className = 'ba-status ba-error'; status.textContent = 'Type your email address first, then choose Forgot password.'; return; }
-  try { await post('/request-password-reset', {email, redirectTo: '/auth/sign-in'}); status.className = 'ba-status'; status.textContent = 'If that email has an account, a reset link is on its way.'; } catch (err) { status.className = 'ba-status ba-error'; status.textContent = err.message; }
- }}, 'Forgot password?')) : null;
- const social = (cfg.providers || []).map(p => {
-  const b = el('button', {type: 'button', className: 'ba-social'}, el('span', {className: 'ba-logo', innerHTML: LOGOS[p]}), NAMES[p]);
-  b.onclick = async () => { b.disabled = true; status.className = 'ba-status'; status.textContent = 'Opening ' + NAMES[p] + '…'; try { const d = await post('/sign-in/social', {provider: p, callbackURL: '/'}); location.assign(d.url); } catch (err) { status.className = 'ba-status ba-error'; status.textContent = err.message; b.disabled = false; } };
-  return b;
- });
+ const social = socialButtons(cfg, status);
  const foot = signUp && cfg.registrationClosed ? [] : [el('p', {className: 'ba-switch'}, signUp ? 'Already have an account? ' : 'New here? ', el('a', {href: signUp ? '/auth/sign-in' : '/auth/sign-up'}, signUp ? 'Sign in' : 'Create an account'))];
  mount.replaceChildren(el('div', {className: 'ba-card'},
   ...(social.length ? [el('div', {className: 'ba-socials'}, ...social), el('div', {className: 'ba-or'}, el('span', {}, 'or'))] : []),
-  form, ...(forgot ? [forgot] : []), status, ...foot));
+  form, status, ...foot));
  form.querySelector('input')?.focus();
 }

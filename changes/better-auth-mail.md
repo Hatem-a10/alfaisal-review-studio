@@ -1,1 +1,1 @@
-- Added: email verification and password reset for email sign-ups (Resend, switches on when RESEND_API_KEY and MAIL_FROM are set); Google and Microsoft sign-ins link to verified accounts.
+- Changed: with a mail sender configured, students sign in with a 6-digit emailed code instead of a password (Google and Microsoft unchanged); the earlier verify-link and reset-password flow is replaced.
