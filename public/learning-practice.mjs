@@ -132,6 +132,7 @@ window.reviewLoadLectureBooklets=(course,retry)=>{
 };
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
+ if(window.reviewTermCatalog?.()[course])return window.reviewEnsureCourses([course]);
  const x={course},waits=[];
  if(!packs.has(course)&&!failed.has(course)){loadSource(x,'__booklet');waits.push(requests.get(course))}
  if(course==='REN'&&!failed.has('instructor')&&!instructorBank()){loadSource(x,'__instructor');waits.push(requests.get('instructor'))}
@@ -185,7 +186,7 @@ export function markup(x,l,s){
  }
  if(!b.submitted) b.draftSnapshot=true;
  const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true})||[]).length||b.concept==='__bitesized';
- const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
+ const choices=[...(shortCheck?['__core']:[]),'__all',...(window.reviewTermPack?.(x.course)?[]:PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);

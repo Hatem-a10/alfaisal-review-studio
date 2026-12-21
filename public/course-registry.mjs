@@ -1,8 +1,10 @@
 // Course metadata shared by workspace navigation and progress validation.
 // New course IDs stay distinct from the MOL 114 progress namespace.
+import {termLessons} from './term-lessons.mjs';
+export {termLessons};
 export const currentCourses = {
- GIT: {slug:'git', label:'GIT 113'},
- MOL125: {slug:'mol125', label:'MOL 125'},
+ GIT: {slug:'git',unscheduled:true,noOspe:true, label:'GIT 113'},
+ MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 125'},
 };
 
 export const courses = {
@@ -27,6 +29,8 @@ export const lectureCourses = new Map(Object.entries(courses).flatMap(([course, 
   Array.from({length:last}, (_, index) => prefix + (index + 1)));
  return codes.map(code => [course + '-' + code, config]);
 }));
+
+for(const item of termLessons)lectureCourses.set(item.id,currentCourses[item.course]);
 
 // Keep saved records from retired lesson pages eligible for sync.
 export const progressLectureCourses = new Map([

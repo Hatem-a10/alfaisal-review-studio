@@ -3,8 +3,8 @@
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
  const COURSE_KEY='learn-nest-course';
- const COURSE_NAMES={REN:'Renal',MOL:'MOL',CVP:'CVP'};
- const COURSE_TITLES={REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
+ const COURSE_NAMES={GIT:'GIT 113',MOL125:'MOL 125',REN:'Renal',MOL:'MOL',CVP:'CVP'};
+ const COURSE_TITLES={GIT:'GIT 113',MOL125:'MOL 125',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={
@@ -188,6 +188,7 @@
   // Admin-only mega lectures lead their subject as their own cards; the lectures stay beside them, never nested
   // under them (owner, 2026-12-08).
   for(const list of groups.values())list.sort((a,b)=>Number(!!b.megaParts)-Number(!!a.megaParts));
+  if(window.reviewTermPack?.(c))return [...groups].map(([name,list])=>({name,list}));
   const rank=s=>{const i=ORDER.indexOf(s);return i<0?ORDER.length-1:i};
   return [...groups].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,list])=>({name,list}));
  }
@@ -252,7 +253,7 @@
    attrs:'data-ln-lecture="'+tbl.id+'"',hue:meta('Team-based learning').hue,code:tbl.code,
    title:lectureTitle(tbl),sub:'11 objectives · 60 practice questions · Closes Dec 6 at 9:50 a.m. Riyadh time',
   }):'';
-  return (where==='home'?'':studioPageHeading('Learn',COURSE_TITLES[c]||c,pills(c)))+'<section class="ln-browser" data-ln-where="'+where+'">'+(where==='home'?'<div class="ln-band"><h2>Learn</h2>'+pills(c)+'</div>':'')
+  return (where==='home'?'':window.reviewTermPack?.(c)?studioPageHeading(COURSE_TITLES[c],'18th Batch · Early study','<button data-view="archive">Archived courses</button>'):studioPageHeading('Learn',COURSE_TITLES[c]||c,pills(c)))+'<section class="ln-browser" data-ln-where="'+where+'">'+(where==='home'?'<div class="ln-band"><h2>Learn</h2>'+pills(c)+'</div>':'')
    +'<div class="ln-subjects">'+upcoming+list.map(s=>withReview(subjectCard(c,s,map),'subject|'+c+'|'+s.name,s.name)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
  }
  // ---- Every level below the course uses the same band + card list ----
@@ -314,7 +315,7 @@
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
  const NEST_ORDER=['summary','questions','slides','videos'];
  const isTbl=x=>/^[A-Z]+-TBL\d+$/.test(x?.id||'');
- const nestOrder=x=>isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER;
+ const nestOrder=x=>window.reviewTermPack?.(x.course)?['summary','questions','slides']:isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER;
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).
  const PAST_TBL=new Set(['REN-TBL2']);
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
@@ -326,7 +327,7 @@
  const withEdit=(html,id,k,label)=>{if(!EDIT_KIND[k]||!canEditQuestions())return html;const h=/--ln-h:(\d+)/.exec(html);return '<div class="ln-card-wrap"'+(h?' style="--ln-h:'+h[1]+'"':'')+'>'+html+editButton(id,k,label)+'</div>'};
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
  const hasAnzhelika=x=>x?.course==='REN'&&/^REN-P[1-8]$/.test(x.id||'');
- const questionSets=x=>isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x));
+ const questionSets=x=>window.reviewTermPack?.(x.course)?['lectureq']:isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x));
  const fmtTime=s=>{s=Number(s)||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
  // Lecture recordings from the batch's YouTube channel (@batch19au), matched to lectures by title (owner, 2026-12-02).
  // MOL 21 is listed on YouTube without a title; it is matched by number (Pentose Phosphate Pathway).
@@ -449,7 +450,7 @@
    return {ready:all.every(v=>v.ready),slides:uniq(all.flatMap(v=>v.slides)),transcripts:uniq(all.flatMap(v=>v.transcripts))};
   }
   if(typeof libraryMaterials!=='function'||typeof libraryLookup!=='function'||typeof libraryDocuments!=='function')return {ready:true,slides:[],transcripts:[]};
-  if(typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
+  if(!window.reviewTermPack?.(x.course)&&typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
   if(x.course==='REN'&&typeof renalLibraryReady!=='undefined'&&!renalLibraryReady){
    if(typeof loadRenalLibrary==='function'&&!renalLibraryError){loadRenalLibrary();Promise.resolve(renalLibraryRequest).then(()=>{if(view==='learning'&&(mode==='lecture'||mode==='nest'))render()},()=>{})}
    if(!renalLibraryError)return {ready:false,slides:[],transcripts:[]};
@@ -676,7 +677,7 @@
  const labQuestions=m=>m.topics.reduce((n,t)=>n+(t.questions?.length||0),0);
  const labSource=m=>{const ids=[m.source,...(m.sources||[])].filter(Boolean);return ids.map(id=>(typeof LEARNING!=='undefined'?LEARNING.sources:[]).find(s=>s.id===id)).filter(Boolean)};
  function labFiles(m){
-  if(typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
+  if(!window.reviewTermPack?.(x.course)&&typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
   const snapshot=libraryLookup(m.course);
   const transcripts=libraryMaterials(m,null,libraryDocuments(snapshot)).transcript.map(entry=>entry.source);
   return [...new Map([...labSource(m),...transcripts].map(source=>[source.id,source])).values()]
@@ -950,6 +951,7 @@
   }
   if(b.dataset.lnUp){
    e.preventDefault();if(b.dataset.lnFor)chooseCourse(b.dataset.lnFor);
+   if(b.dataset.lnUp==='course'&&window.reviewTermPack?.(course)){mode='browse';subject=null;toLearn();return}
    if(b.dataset.lnUp==='subject'){subject=b.dataset.lnSubjectName;mode='browse';toLearn();return}
    // The course level lives on Home.
    mode='browse';subject=null;baseGo('dashboard');requestAnimationFrame(()=>document.querySelector('.ln-browser')?.scrollIntoView({block:'start'}));
@@ -991,6 +993,7 @@
     emptyTopics:topics.filter(topic=>!topic.questions.length).map(topic=>topic.title)};
   });
  }
+ window.reviewTermQuiz=id=>openLecture(id,()=>{mode='reader';readerNest='lectureq';learnTab='quiz';conceptBatch=null},'quiz');
  window.reviewBrowseCourse=id=>{
   chooseCourse(id);
   mode='browse';

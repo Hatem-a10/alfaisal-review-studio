@@ -60,7 +60,7 @@ async function readingData({enrich=false}={}){
   }));
   const archived=window.reviewHistoryItems().map(item=>({
    id:item.id,lecture:item.id,course:item.course,title:item.title,
-   context:'Archive · '+window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
+   context:(window.reviewCourseConfig(item.course).archived?'Archive · ':'')+window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
   }));
   return {lectures:[...current,...archived],objectives:[],questions:[],materials:[]};
  }
@@ -88,7 +88,7 @@ function jump(item){
   if(course==='CVP'&&!window.reviewArchiveEnabled())return;
   window.reviewOpenCourse(course,'learning');
   return window.reviewEnsureCourses([course]).then(()=>{
-   if(window.reviewArchiveScope()===course&&view==='learning')window.chooseLesson(item.lecture);
+   if((window.reviewArchiveScope()===course||window.reviewCourseScope===course)&&view==='learning')window.chooseLesson(item.lecture);
   }).catch(()=>toast('The course could not be opened.'));
  }
  if(!window.reviewViewingArchive?.()&&window.reviewArchivedStudyItem?.({...item,lectureId:item.lecture}))return;if(item.kind==='material'){go('library');const url=libraryDocumentURL(sourceById(item.id));if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click()}return}let id=item.lecture,topic=item.topic,index=-1;if(item.kind==='question'){for(const lesson of LEARNING.lessons){if(window.reviewLessonVisible?.(lesson.id)===false)continue;const groups=inlineGroups(lesson).groups;const found=groups.findIndex(group=>group.some(q=>q.id===item.id));if(found>=0){id=lesson.id;topic=found;index=groups[found].findIndex(q=>q.id===item.id);break}}}if(!lessonById(id)||window.reviewLessonVisible?.(id)===false)return;chooseLesson(id);if(Number.isInteger(topic)){guideTopic=cardIndex=topic;guideTopicLesson=id;learnTab='lesson';render()}requestAnimationFrame(()=>{const target=index>=0?document.getElementById('inline-question-'+index):document.querySelector('.guide-section,.complete-guide,.teaching-card,#inlineTopicQuestions');target?.scrollIntoView({block:'start',behavior:'instant'})})}

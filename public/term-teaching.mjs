@@ -1,0 +1,67 @@
+import {termLessons} from './term-lessons.mjs';
+
+// Replace one complete lesson at a time. A newer edition may change the source,
+// page numbers and teaching without renaming any existing student records.
+export function termTeachingPack(course,{lectures,resources},replacements=[]){
+ const items=termLessons.filter(x=>x.course===course);
+ const known=new Set(items.map(x=>x.id));
+ const revised=new Map(replacements.map(x=>[x.id,x]));
+ if(revised.size!==replacements.length||replacements.some(x=>!known.has(x.id)||x.batch!==19))throw Error('Invalid lecture replacement');
+ const byId=new Map(lectures.map(x=>[x.id,x]));
+ const sources=[],lessons=[],guides={},questions=[];
+ function sourceFor(key,name,kind,batch,lectureIds=[]){
+  const id=course.toLowerCase()+'-'+batch+'-'+key.toLowerCase();
+  const present=sources.find(s=>s.id===id);
+  if(present)return present;
+  const folder=course==='GIT'?'git113':'mol125';
+  const source={id,course,name:name+' · '+batch+'th Batch.pdf',kind,unit:kind==='Original lecture'?'slide':'page',
+   lectureIds,lectureRanges:[],pages:[],url:'/api/site-assets/materials/'+folder+'/'+batch+'/'+key.toLowerCase()+'.pdf'};
+  sources.push(source);
+  return source;
+ }
+ for(const item of items){
+  const {id}=item;
+  const {deck,start,overview,sections:titles,checks,batch=18,figures={},checkIds}=revised.get(id)||byId.get(id);
+  if(!deck||!Number.isInteger(start)||start<1||checks.length!==4||titles.length!==2||new Set(checks.map(row=>row[1])).size!==4)throw Error('Incomplete teaching for '+id);
+  if(batch===19&&(!checkIds||checkIds.length!==4||new Set(checkIds).size!==4||checkIds.some(key=>!key?.startsWith(id+'-'))))throw Error('Supply stable question IDs for '+id);
+  const deckSource=sourceFor(deck,item.title,'Original lecture',batch);
+  deckSource.lectureIds.push(id);
+  deckSource.lectureRanges.push({lectureId:id,start});
+  const cite=page=>({source:deckSource.id,page});
+  const sections=titles.map((title,i)=>{
+   const concept=id+'-topic-'+(i+1);
+   const block=checks.slice(i*2,i*2+2);
+   const references=[...new Set(block.map(row=>row[0]))].map(cite);
+   const concepts=block.map(([page,term,prompt,reason],offset)=>{
+    const n=i*2+offset;
+    const order=checks.map((_,j)=>(j+2*n+id.length)%checks.length);
+    questions.push({id:checkIds?.[n]||id+'-check-'+(n+1),lectureIds:[id],concept,objectiveTitle:title,
+     kind:batch+'th Batch · Study check',question:prompt,options:order.map(j=>checks[j][1]),
+     answer:order.indexOf(n),explanation:reason,reasons:order.map(j=>checks[j][3]),references:[cite(page)]});
+    return {title:term,text:reason,objective:title,references:[cite(page)]};
+   });
+   return {id:concept,concept,title,body:i===0?[overview]:[],concepts,references,
+    ...(figures[i]?{figure:{...figures[i],source:deckSource.id}}:{})};
+  });
+  const references=[cite(start)];
+  const scope=batch===18?'Early study · 18th Batch. The 19th Batch lecture may differ.':'Updated for the 19th Batch.';
+  guides[id]={overview:scope+' '+overview,objectives:titles,sections,summary:checks.map(row=>row[2]+' '+row[1]+'.'),
+   matching:[{id:id+'-match',title:item.title,pairs:checks.map(([,term,definition])=>({term,definition})),explanation:overview}],
+   fillBlanks:checks.map(([,term,prompt,explanation],i)=>({id:id+'-recall-'+(i+1),prompt,answers:[term],explanation}))};
+  lessons.push({id,scope:overview,references,batch,facts:sections.map(t=>({id:t.id,concept:t.title,prompt:t.title,
+   answer:t.concepts.map(c=>c.title).join(' / '),teach:t.concepts.map(c=>c.text).join(' '),references:t.references}))});
+ }
+ for(const source of sources)if(source.lectureIds.length>1){
+  source.name=source.lectureIds.map(id=>items.find(item=>item.id===id).code).join(' / ')+' · Combined slides · '+source.name.split(' · ').at(-1);
+ }
+ for(const [key,name,kind,ids,batch=18] of resources){
+  const active=ids.filter(id=>batch===19||!revised.has(id));
+  if(!ids.length||active.length)sourceFor(key,name,kind,batch,active);
+ }
+ return {items,sources,lessons,guides,questions};
+}
+export async function loadTermTeaching(course){
+ if(!termLessons.some(item=>item.course===course))throw Error('Unknown course');
+ const data=course==='GIT'?await import('./git-early.mjs'):await import('./mol125-early.mjs');
+ return termTeachingPack(course,data,data.replacements);
+}

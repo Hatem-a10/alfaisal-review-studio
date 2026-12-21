@@ -1,6 +1,6 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, esc, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
 import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
-import {courses,currentCourses,progressLectureCourses,validProgressDates} from './course-registry.mjs';
+import {courses,currentCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
 import {termHome,termPage,archiveIndex} from './term-catalog.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-window.mjs';
@@ -11,14 +11,31 @@ const orderedCourses=registryCourseEntries.slice().sort(([a],[b])=>Number(b==='R
 const activeCourseEntries=orderedCourses.filter(([,c])=>!c.archived);
 const archiveCourseEntries=registryCourseEntries.filter(([id])=>id==='CVP');
 const ospeCourseEntries=activeCourseEntries.filter(([,c])=>!c.noOspe);
-const lessonCourseEntries=registryCourseEntries.filter(([,c])=>!c.archived);
+const lessonCourseEntries=Object.entries(currentCourses);
 
 const scopedViews=new Set(['practice','library','labs','booklet','ospe']);
 const enabled=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true;
 const archiveEnabled=()=>enabled()&&window.reviewManagedFlags?.archiveCvp===true;
 const legacyGo=go,legacyRender=render;
 // Keep only the small catalog for history, progress and reporting at startup.
-if(enabled())DATA.items.push(...renalCatalog);
+if(enabled())DATA.items.push(...renalCatalog,...termLessons);
+const termPacks=new Map(),termRequests=new Map(),termErrors=new Set();
+function ensureTerm(course){
+ if(termPacks.has(course))return Promise.resolve();
+ if(!termRequests.has(course)){
+  const request=import('./term-teaching.mjs').then(m=>m.loadTermTeaching(course)).then(pack=>{
+   LEARNING.lessons.push(...pack.lessons);
+   LEARNING.sources.push(...pack.sources);
+   LEARNING.questions.push(...pack.questions);
+   Object.assign(TEACHING.guides,pack.guides);
+   termPacks.set(course,pack);
+   window.dispatchEvent(new CustomEvent('review-course-loaded',{detail:{course}}));
+  }).catch(error=>{termErrors.add(course);throw error}).finally(()=>termRequests.delete(course));
+  termRequests.set(course,request);
+ }
+ return termRequests.get(course);
+}
+window.reviewTermPack=course=>termPacks.get(course);
 let renalTeaching=null,renalPending=null,renalError=false;
 function loadRenal(){
  if(renalTeaching)return Promise.resolve();
@@ -40,8 +57,9 @@ function loadRenal(){
 }
 const ensurePacks=window.reviewEnsureCourses;
 const packLoaded=window.reviewCourseLoaded;
-window.reviewCourseLoaded=id=>enabled()&&id==='REN'?!!renalTeaching:packLoaded?.(id)??true;
+window.reviewCourseLoaded=id=>enabled()&&Object.hasOwn(currentCourses,id)?termPacks.has(id):enabled()&&id==='REN'?!!renalTeaching:packLoaded?.(id)??true;
 window.reviewEnsureCourses=async ids=>{
+ if(enabled())await Promise.all(Array.from(ids).filter(id=>Object.hasOwn(currentCourses,id)).map(ensureTerm));
  if(enabled()&&Array.from(ids).includes('REN'))await loadRenal();
  await ensurePacks?.(ids);
 };
@@ -95,8 +113,10 @@ function matchesWorkspace(item){
  if(!enabled())return true;
  if(isCvpStudyItem(item))return archiveScope()==='CVP';
  const ids=[item?.course,item?.id,item?.lectureId,item?.lessonId,...(Array.isArray(item?.lectureIds)?item.lectureIds:[])];
- const course=ids.map(id=>typeof id==='string'?id.split('-')[0]:null).find(id=>courses[id]?.archived);
- return !course||course===archiveScope();
+ const course=ids.map(id=>typeof id==='string'?id.split('-')[0]:null).find(id=>courses[id]?.archived||Object.hasOwn(currentCourses,id));
+ if(!course)return true;
+ if(courses[course]?.archived)return course===archiveScope();
+ return !archiveScope()&&(!context?.course||context.view==='index'||course===context.course);
 }
 window.reviewBookletCourse=()=>context?.view==='booklet'?context.course:enabled()?'REN':'CVP';
 window.reviewTimedLessonVisible=id=>id!==renalTbl2Id||renalTbl2Open();
@@ -105,7 +125,7 @@ window.reviewStudyItemVisible=item=>window.reviewTimedLessonVisible(item?.id)
  &&(!Array.isArray(item?.lectureIds)||item.lectureIds.every(window.reviewTimedLessonVisible))
  &&matchesWorkspace(item);
 window.reviewArchivedStudyItem=item=>enabled()&&(isCvpStudyItem(item)||Array.isArray(item?.questions)&&item.questions.some(isCvpStudyItem));
-const hasReviewDates=item=>item.course!=='REN'||dates(item).some(Boolean);
+const hasReviewDates=item=>!window.reviewCourseConfig(item.course)?.unscheduled||dates(item).some(Boolean);
 window.reviewActiveStudyItems=()=>DATA.items.filter(item=>hasReviewDates(item)&&(!enabled()||!courses[item.course]?.archived));
 let context=null,renalLessonId='REN-A1',lastMOLLesson='MOL-1';
 const practiceCourse=createPracticeCoursePreference(localStorage);
@@ -145,6 +165,10 @@ function show(route){
  if(route&&(!route.course||Object.hasOwn(currentCourses,route.course))){
   view=route.view;
   window.reviewCourseScope=route.course||null;
+  if(route.course&&view==='learning'){
+   lessonCourse=route.course;
+   if(!lessonId?.startsWith(route.course+'-'))lessonId=termLessons.find(x=>x.course===route.course).id;
+  }
   return;
  }
  if(route?.course==='REN'){
@@ -171,7 +195,7 @@ function open(course,route){
  const hash=course==='archive'&&route==='index'?'#archive':'#'+course+'/'+route;
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&next.view!=='index'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
- if(next.view==='learning'&&courses[next.course]?.archived)window.reviewBrowseCourse?.(next.course);
+ if(next.view==='learning')window.reviewBrowseCourse?.(next.course);
  if(location.hash!==hash)history.pushState(null,'',hash);
  show(next);
  render();
@@ -199,6 +223,7 @@ campusWeekEvents=function(...args){
 go=function(next){
  if(!enabled()){show(null);return legacyGo(next);}
  if(next==='archive')return open('archive','index');
+ if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
  if(!archiveScope()&&termViews.has(next)){
   show({view:next,course:null});
   return legacyGo(next);
@@ -216,6 +241,14 @@ const selectLesson=window.chooseLesson;
 window.chooseLesson=function(id,...args){
  if(!enabled())return selectLesson(id,...args);
  if(typeof id!=='string'||globalThis.reviewLessonVisible?.(id)===false||!DATA.items.some(item=>item.id===id))return;
+ const activeCourse=id.split('-')[0];
+ if(Object.hasOwn(currentCourses,activeCourse)){
+  if(!termPacks.has(activeCourse))return ensureTerm(activeCourse).then(()=>window.chooseLesson(id,...args));
+  const hash='#'+currentCourses[activeCourse].slug+'/learning';
+  if(location.hash!==hash)history.pushState(null,'',hash);
+  show(workspaceRoute(hash));
+  return selectLesson(id,...args);
+ }
  if(id.startsWith('REN-')&&!renalTeaching){
   return loadRenal().then(()=>window.chooseLesson(id,...args)).catch(()=>toast('Unable to open Renal. Please try again.'));
  }
@@ -244,7 +277,7 @@ function restore(){
  if(route?.course==='CVP'&&route.view!=='index'&&!archiveEnabled()){
   route=null;view='dashboard';if(window.reviewManagedFlags?.archiveCvp===false)history.replaceState(null,'','#dashboard');
  }
- if(route?.view==='learning'&&courses[route.course]?.archived)window.reviewBrowseCourse?.(route.course);
+ if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course);
  show(route);
  if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
 }
@@ -255,7 +288,17 @@ render=function(...args){
  const content=document.getElementById('content');
  if(enabled()&&!context&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
  document.body.classList.toggle('cvp-archive-view',archiveScope()==='CVP');
- const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope();
+ const active=enabled()&&context?.view===view&&Object.hasOwn(currentCourses,context.course)?context.course:null;
+ if(active&&!termPacks.has(active)){
+  if(!DATA.items.some(x=>x.course===active))DATA.items.push(...termLessons.filter(x=>x.course===active));
+  content.innerHTML=termErrors.has(active)?'<div role="alert">This course could not load. <button data-retry-term>Try again</button></div>':studioState('loading','Opening '+currentCourses[active].label+'…');
+  if(!termErrors.has(active)){
+   const refresh=()=>{if(context?.course===active&&context.view===view)render()};
+   ensureTerm(active).then(refresh,refresh);
+  }
+  return;
+ }
+ const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope()&&!(active&&view==='learning');
  if(catalog&&view==='library'){
   window.reviewCourseScope=context.course||'current';
   const result=legacyRender(...args);
@@ -306,7 +349,10 @@ let renderPending;
 function renderRenal(){renderPending=undefined;if(archiveScope()==='REN')render()}
 window.addEventListener('review-admin-role',()=>{if(syncMegaLectures()){render();return}if(view==='learning'||view==='practice'&&etPracticeTab==='original')render()});
 document.addEventListener('click',event=>{
+ const quiz=event.target.closest('[data-term-quiz]');
+ if(quiz){window.reviewTermQuiz(quiz.dataset.termQuiz);return}
  const button=event.target.closest('[data-workspace]');
+ if(event.target.closest('[data-retry-term]')){termErrors.delete(context?.course);render();return}
  if(event.target.closest('[data-retry-renal]')){renalError=false;render();return}
  if(button){
   const [slug,route]=button.dataset.workspace.split('/');

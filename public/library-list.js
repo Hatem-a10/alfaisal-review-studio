@@ -226,7 +226,10 @@ function libraryLectureLists() {
  const snapshot=libraryLookup(scope),sources=libraryDocuments(snapshot);
  const items=scope==='REN'?DATA.items.concat(renalDocumentSessions.filter(session=>!DATA.items.some(item=>item.id===session.id))):DATA.items;
  const candidates=libraryLectureCandidates(sources,items),covered=new Set();
+ const term=globalThis.reviewTermPack?.(scope);
  const disciplines=[
+  ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
+  ['MOL125-','Molecular Medicine','molecular'],
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],
   ['MOL-','Molecular Medicine','molecular'],['REN-A','Anatomy & Histology','anatomy'],['REN-P','Physiology','physiology'],['REN-TBL','Team-Based Learning','team-based-learning']
  ];
@@ -251,13 +254,14 @@ function libraryLectureLists() {
     <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${staff?links(documents.handouts,'Handouts',true):''}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];
-  return [{id:prefix.toLowerCase(),label,primary:['anatomy','physiology','molecular'].includes(discipline),body:`<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`}];
+  return [{id:prefix.toLowerCase(),label,primary:!!term||['anatomy','physiology','molecular'].includes(discipline),body:`<section class="document-discipline" data-discipline="${discipline}"><div class="document-discipline-heading"><h3>${esc(label)}</h3><span>${lectures.length} ${discipline==='team-based-learning'?(lectures.length===1?'session':'sessions'):'lectures'}</span></div><ol>${lectures.join('')}</ol></section>`}];
  });
 
  const links={batch:[],course:[],external:[]};
  const seen=new Set();
  for(const source of sources){
   if(covered.has(source.id))continue;
+  if(term&&(!term.sources.includes(source)||search.some(word=>!source.name.toLowerCase().includes(word))))continue;
   const url=libraryDocumentURL(source,1,snapshot.lookup),label=source.displayName||source.name;
   if(seen.has(url))continue;
   seen.add(url);
@@ -271,8 +275,8 @@ function libraryLectureLists() {
   links.external.push({url:reference.url,label:reference.title});
   seen.add(reference.url);
  }
- const otherSections=staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
- const shared=globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
+ const otherSections=term?[['batch','Additional resources']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
+ const shared=!term&&globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
  const sections=[
   ...lectureGroups,
   ...otherSections.filter(([id])=>links[id].length||id==='batch'&&shared).map(([id,label])=>({id,label,body:`<section class="document-library-section" id="documents-${id}"><h2>${label}</h2>${id==='batch'&&shared?'<button type="button" id="openManagedResources">Browse shared documents</button>':''}
