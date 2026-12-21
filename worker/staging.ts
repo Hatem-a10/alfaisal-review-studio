@@ -81,7 +81,7 @@ const stagingWorker = {
    try{const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
   }
   if(managed){
-   if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/better-auth-forms.js','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
+   if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
    if(['/staging/signin','/signin-with-chatgpt','/staging/signout','/signout-with-chatgpt'].includes(originalPath))return Response.redirect(new URL(originalPath.includes('signout')?'/auth/sign-out':'/auth/sign-in',incoming.url),303);
    if(incoming.method==='GET'){
     try{

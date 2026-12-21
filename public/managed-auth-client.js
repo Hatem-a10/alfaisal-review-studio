@@ -18,7 +18,7 @@
    try{if(ba){const r=await fetch('/api/auth/sign-out',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('sign-out');location.replace('/auth/sign-in')}else await window.Clerk.signOut({redirectUrl:'/auth/sign-in'})}catch{status.textContent='Sign-out did not finish. Reconnect and try again.';button.disabled=false}
   };mount.append(button,status);return;
  }
- if(mode&&ba){(await import('/better-auth-forms.js')).mountForms(mount,mode,cfg);return}
+ if(mode&&ba){(await import('/better-auth-forms.mjs')).mountForms(mount,mode,cfg);return}
  if(mode){mount.replaceChildren();const options={appearance:{elements:{headerTitle:{display:'none'},headerSubtitle:{display:'none'}}},routing:'hash',forceRedirectUrl:new URL('/',window.location.origin).href,signInUrl:'/auth/sign-in',...(cfg.registrationClosed?{}:{signUpUrl:'/auth/sign-up'})};if(mode==='sign-up')window.Clerk.mountSignUp(mount,options);else window.Clerk.mountSignIn(mount,options);return}
  installManagedApp();
  window.addEventListener('review-admin-role',installAccountTools);document.addEventListener('click',e=>{if(e.target.closest('#openSiteAdmin'))installAccountTools()});window.addEventListener('studio-ready',installAccountTools);
