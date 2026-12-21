@@ -10,41 +10,29 @@
  let data=null,root=null,run=null;
  const load=async()=>data||(data=await fetch('/com-booklet/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
  const slug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const wrongQ=q=>({id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,options:q.o,answer:q.a,acceptedAnswers:[q.a],reasons:q.o.map(()=>''),
+ const wrongQ=q=>({id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,options:q.o||[],answer:q.a||0,acceptedAnswers:[q.a||0],reasons:(q.o||[]).map(()=>''),
   explanation:q.note||'Answer from the 19th batch COM 116 booklet key.',image:q.img,imageAlt:q.img?'Figure for this question':undefined});
  const css=document.createElement('style');
- css.textContent=`.com-ov{position:fixed;inset:0;z-index:2147483000;overflow:auto;padding:16px;font:inherit}
-.com-in{max-width:760px;margin:0 auto;display:grid;gap:12px}
-.com-ov button{font:inherit;color:inherit;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);border-radius:12px;padding:10px 14px;text-align:left;cursor:pointer}
-.com-ov button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.com-ov .com-top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.com-ov .com-top button{text-align:center}
-.com-ov h2{margin:0;font-size:1.3em}.com-ov p{margin:0}.com-ov small{opacity:.7}
-.com-ov .com-cat{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.com-ov .com-bar{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden;margin-top:6px}
-.com-ov .com-bar i{display:block;height:100%;background:#2fb67c}
-.com-ov .com-q{font-size:1.1em;line-height:1.45}
-.com-ov img{max-width:100%;max-height:340px;border-radius:10px;background:#fff;justify-self:center}
-.com-ov .com-ok{border-color:#2fb67c!important;background:rgba(47,182,124,.18)!important}
-.com-ov .com-no{border-color:#e5484d!important;background:rgba(229,72,77,.16)!important}
-.com-ov .com-note{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,currentColor 8%,transparent)}
-.com-ov .com-nav{display:flex;gap:8px;justify-content:space-between}.com-ov .com-nav button{flex:1;text-align:center}
-.com-ov .com-row{display:flex;gap:8px;flex-wrap:wrap}.com-ov .com-row button{flex:1 1 140px;text-align:center}`;
+ css.textContent=`.com-ov{position:fixed;inset:0;z-index:2147483000;overflow:auto;padding:16px 16px 40px;font:inherit}
+.com-in{max-width:1100px;margin:0 auto}`;
  document.head.appendChild(css);
  function close(){root?.remove();root=null;run=null;document.body.style.overflow=''}
+ // The inner div reuses id=content only so the hub's #content-scoped styles apply; the real #content comes first in the page.
  function shell(html){
   if(!root){root=document.createElement('div');root.className='com-ov';root.setAttribute('role','dialog');root.setAttribute('aria-label','COM booklet');
    const cs=getComputedStyle(document.body);root.style.background=cs.backgroundColor==='rgba(0, 0, 0, 0)'?'#fff':cs.backgroundColor;root.style.color=cs.color;
    root.addEventListener('click',onClick);document.body.appendChild(root);document.body.style.overflow='hidden'}
-  root.innerHTML='<div class="com-in">'+html+'</div>';root.scrollTop=0;
+  root.innerHTML='<div class="com-in" id="content">'+html+'</div>';root.scrollTop=0;
  }
+ // Same markup as the Booklet hub rows, so the app's own styles apply.
+ const row=(cat,title,sub,hue,total,done,open)=>`<div class="ln-card-wrap" data-practice-tile="com" style="--ln-h:${hue}"><button type="button" class="ln-subject bk-card" data-com="start" data-cat="${esc(cat)}" ${open?'data-open="1"':''} style="--ln-h:${hue}"><span class="ln-icon">${ICON}</span><span class="ln-main"><strong>${esc(title)}</strong><span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></span><small><b>${done}</b> of ${total} completed${sub?' · '+esc(sub):''}</small></span></span></span><span class="ln-count"><b>${total}</b><small>questions</small></span><span class="ln-chev" aria-hidden="true">›</span></button><div class="ln-review-btn bk-side bk-side-spacer" aria-hidden="true"></div></div>`;
  function home(){
-  const qs=data.questions;
-  shell(`<div class="com-top"><h2>COM 116 booklet</h2><button data-com="close">Close</button></div>
-  <p><small>19th batch past questions, by topic. It opens in the normal Booklet viewer. Wrong answers go to Wrong answers, where Source → COM booklet shows only these. This page disappears at 10 AM tomorrow.</small></p>
-  <div class="com-row"><button data-com="start" data-cat="*">All topics · ${qs.length} questions</button><button data-com="start" data-cat="*" data-open="1">All topics, unanswered only</button></div>
-  ${data.cats.map(c=>{const l=qs.filter(q=>q.cat===c);if(!l.length)return '';const done=l.filter(q=>window.reviewBookletEntry?.({id:q.id})?.completed).length;
-   return `<button data-com="start" data-cat="${esc(c)}"><div class="com-cat"><strong>${esc(c)}</strong><small>${done}/${l.length}</small></div><div class="com-bar"><i style="width:${Math.round(done/l.length*100)}%"></i></div></button>`}).join('')}`);
+  const qs=data.questions,isDone=q=>!!window.reviewBookletEntry?.({id:q.id})?.completed;
+  const cats=data.cats.map((c,i)=>{const l=qs.filter(q=>q.cat===c);return l.length?row(c,c,'',(200+i*27)%360,l.length,l.filter(isDone).length):''}).join('');
+  shell(`<div class="practice-hub"><section class="ln-browser bk-browser"><div class="ln-band"><h1>COM 116 booklet</h1><button type="button" class="ln-review-btn" data-com="close" style="margin-left:auto">Close</button></div>
+  <div class="ln-subjects bk-rows">${row('*','All topics','',170,qs.length,qs.filter(isDone).length)}${row('*','All topics, unanswered only','',170,qs.filter(q=>!isDone(q)).length,0,true)}</div>
+  <h2 class="ln-block">By topic</h2><div class="ln-subjects bk-rows">${cats}</div>
+  <p style="padding:12px 16px;opacity:.7"><small>19th batch past questions. Wrong answers go to Wrong answers (Source → COM booklet). Disappears at 10 AM tomorrow.</small></p></section></div>`);
  }
  // Opens the normal Booklet viewer on a booklet run, like topic-picker's launchBooklet.
  function launch(cat,openOnly){
