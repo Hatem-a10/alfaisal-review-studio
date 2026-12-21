@@ -221,12 +221,12 @@ const renalDocumentSessions = [
 
 function libraryLectureLists() {
  const staff=canViewRawTranscripts();
- const search=staff||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const scope=globalThis.reviewCourseScope;
  const snapshot=libraryLookup(scope),sources=libraryDocuments(snapshot);
  const items=scope==='REN'?DATA.items.concat(renalDocumentSessions.filter(session=>!DATA.items.some(item=>item.id===session.id))):DATA.items;
  const candidates=libraryLectureCandidates(sources,items),covered=new Set();
  const term=globalThis.reviewTermPack?.(scope);
+ const search=(staff&&!term)||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const disciplines=[
   ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
   ['MOL125-','Molecular Medicine','molecular'],
@@ -249,8 +249,8 @@ function libraryLectureLists() {
    const documents=libraryMaterials(item,lessonById(item.id),candidates.get(item.id)||[]);
    if(!staff)documents.slides=documents.slides.filter(({source})=>!/\b(?:lab|supplementary|practical)\b/i.test(source.displayName||source.name));
    if(!documents.slides.length&&!documents.transcript.length&&!(staff&&documents.handouts.length))return '';
-   if(search.length&&!search.every(term=>[item.id,title(item),...documents.slides.slice(0,1).map(({source})=>source.name),...documents.transcript.slice(0,1).map(({source})=>source.name)].join(' ').toLowerCase().includes(term)))return '';
-   return `<li><span class="document-lecture-code">${esc(term?item.code:item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
+   if(search.length&&!search.every(term=>[item.id,item.code,title(item),...documents.slides.slice(0,1).map(({source})=>source.name),...documents.transcript.slice(0,1).map(({source})=>source.name)].join(' ').toLowerCase().includes(term)))return '';
+   return `<li><span class="document-lecture-code">${esc(term?(scope==='MOL125'?'MOL ':'')+item.code:item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
     <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${staff?links(documents.handouts,'Handouts',true):''}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];
@@ -260,6 +260,7 @@ function libraryLectureLists() {
  const links={batch:[],course:[],external:[]};
  const categories=['Finals','Midterms','TBLs','Booklet','Practice questions','Lab materials','Practical exams','Annotations','Guides','Summaries'];
  const termGroups=categories.map((name,i)=>['term-'+i,name==='Booklet'?'Booklets':name]);
+ const bookletId=termGroups[categories.indexOf('Booklet')][0];
  if(term)for(const [id] of termGroups)links[id]=[];
  const seen=new Set();
  for(const source of sources){
@@ -289,17 +290,22 @@ function libraryLectureLists() {
  const sections=[
   ...lectureGroups,
   ...otherSections.filter(([id])=>links[id].length||id==='batch'&&shared).map(([id,label])=>({id,label,body:`<section class="document-library-section" id="documents-${id}"><h2>${label}</h2>${id==='batch'&&shared?'<button type="button" id="openManagedResources">Browse shared documents</button>':''}
-    ${links[id].length?`<ul class="document-link-list">${links[id].map(row=>`<li><a class="material-action" href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.label)}</a></li>`).join('')}</ul>`:''}</section>`}))
+    ${links[id].length?`<ul class="document-link-list">${links[id].map(row=>`<li><a class="material-action" ${term?`data-doc="${esc(row.url)}" data-doc-title="${esc(row.label)}"`:''} href="${esc(row.url)}" target="_blank" rel="noopener noreferrer">${esc(row.label)}</a></li>`).join('')}</ul>`:''}</section>`}))
  ];
  const status=scope==='REN'&&!renalLibraryReady?renalLibraryError
   ? '<p role="status">Could not load additional Renal documents. <button data-retry-renal-library>Retry</button></p>'
   : '<p role="status">Loading course documents…</p>':'';
+ const booklet=term&&links[bookletId].length?'<button type="button" class="material-action" data-workspace="'+esc(window.reviewCourseConfig(scope).slug)+'/booklet">Practice booklet questions</button>':'';
  const current=sections.find(section=>section.id===globalThis.history?.state?.libraryCategory);
- if(current)return `<div class="library-category-page"><button type="button" data-library-category="">← Library</button>${status}${current.body}</div>`;
+ if(current)return `<div class="library-category-page"><button type="button" data-library-category="">← Library</button>${current.id===bookletId?booklet:''}${status}${current.body}</div>`;
  const primary=sections.filter(section=>section.primary),additional=sections.filter(section=>!section.primary);
  const jump=primary.length>1?`<label class="library-jump">Jump to <select data-library-jump><option value="">Subject</option>${primary.map(({id,label})=>`<option value="${esc(id)}">${esc(label)}</option>`).join('')}</select></label>`:'';
- return status+jump+(additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'')
-  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(!sections.length&&!status?'<p>No documents are available for this course yet.</p>':'');
+ const categoriesMenu=additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'';
+ const controls=term&&!search.length?`<div class="term-library-tools">${jump}
+  ${additional.length?`<label>Resources <select data-library-resource><option value="">Choose material</option>${additional.map(({id,label})=>`<option value="${id}">${esc(label)}</option>`).join('')}</select></label>`:''}
+  ${booklet}</div>`:jump+categoriesMenu;
+ return status+controls
+  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
 }
 
 globalThis.window?.addEventListener('review-admin-role',()=>{if(view==='library')render()});

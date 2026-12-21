@@ -136,17 +136,18 @@ function termChoice(){
  const active=window.reviewLearnCourse?.();
  return Object.hasOwn(currentCourses,active)?active:'GIT';
 }
-const defaultWorkspaceCourse=route=>['learning','practice','booklet'].includes(route)?termChoice():route==='library'?null:'REN';
+const defaultWorkspaceCourse=route=>termViews.has(route)?termChoice():'REN';
 function courseSelector(route){
  if(!enabled()||!context||!scopedViews.has(route))return '';
  if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
  if(route==='practice'&&document.querySelector('#etMockScope,#etScope'))return '';
- if(archiveScope()||!context.course||currentCourses[context.course])return '';
+ const library=route==='library'&&currentCourses[context.course];
+ if(!library&&(archiveScope()||!context.course||currentCourses[context.course]))return '';
  const active=context?.course||'REN';
  // The Booklet hub carries its own course switch in its band; the archive keeps its way back.
  if(route==='practice'&&document.querySelector('#content .paper-session-bar'))return '';
  if(route==='practice'&&document.querySelector('#content .practice-hub'))return active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'';
- const options=(active==='CVP'?archiveCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
+ const options=(active==='CVP'?archiveCourseEntries:library?lessonCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
   .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
  return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'+options.map(([key,label])=>
   '<option value="'+key+'" '+(key===active?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
@@ -160,6 +161,7 @@ function archiveLink(){
  return '<div class="archive-return"><button type="button" data-view="archive">← Archived courses</button><strong>'+esc(courses[course].label)+'</strong></div>';
 }
 function show(route){
+ if(route?.view==='library'&&!route.course)route={...route,course:termChoice()};
  if(route?.view==='library'&&context?.course!==route.course){libraryTab='documents';documentId=null;sourceSearch='';sourceLecture='all';}
  context=route;
 
@@ -168,7 +170,11 @@ function show(route){
  if(route?.view==='dashboard'&&route.course==='REN'){context=null;view='dashboard';return;}
  if(route?.view==='index'){view='dashboard';window.reviewCourseScope=null;return;}
  if(route&&(!route.course||Object.hasOwn(currentCourses,route.course))){
-  if(route.view==='booklet'){route.view='practice';etPracticeTab='booklet'}
+  if(route.view==='booklet'){
+   window.reviewBookletScope=route.course;
+   resetPracticeSetView('booklet');
+   route.view='practice';etPracticeTab='booklet';
+  }
   if(route.view==='practice'&&route.course&&(!etSet||etSet.practiceCourse!==route.course)&&
    (etPracticeTab==='mock'&&etExam?.course!==route.course||etPracticeTab==='original'))etPracticeTab='start';
   view=route.view;
@@ -236,14 +242,11 @@ go=function(next){
  if(!enabled()){show(null);return legacyGo(next);}
  if(next==='archive')return open('archive','index');
  if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
- if(!archiveScope()&&['learning','booklet','practice'].includes(next)){
+ if(!archiveScope()&&termViews.has(next)){
+  if(next==='booklet')window.reviewBookletFocus=null;
   if(next==='practice'&&view!=='practice'&&!(etPracticeTab==='mock'&&etExam&&!etExam.finishedAt&&currentCourses[etExam.course]))etPracticeTab='start';
   const active=currentCourses[context?.course]||currentCourses[termChoice()];
   return open(active.slug,next);
- }
- if(!archiveScope()&&termViews.has(next)){
-  show({view:next,course:null});
-  return legacyGo(next);
  }
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
  if(context?.course==='CVP'&&next==='anatomy'&&archiveScope())return open('archive',next);
@@ -317,15 +320,7 @@ render=function(...args){
   return;
  }
  const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope()&&!(active&&['learning','practice'].includes(view));
- if(catalog&&view==='library'){
-  window.reviewCourseScope=context.course||'current';
-  const result=legacyRender(...args);
-  if(!documentId&&!history.state?.libraryCategory){
-   const heading=content.querySelector('.document-library-heading');
-   heading?.insertAdjacentHTML('afterend',termPage('library',context.course,{embedded:true}));
-  }
-  return result;
- }
+ if(catalog&&view==='library')return legacyRender(...args);
  if(context?.view==='index'||catalog){
   applyTheme();
   paintProfile();

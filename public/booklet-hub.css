@@ -223,3 +223,13 @@ html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-s
  html:root body:not(.xp-exam-active) #content .practice-hub .ln-count:not(:empty) b{font-size:.86rem}
  html:root body:not(.xp-exam-active) #content .practice-hub .ln-band h1{font-size:1.25rem}
 }
+/* Current course booklets use the shared subject picker and question flow. */
+:root body:not(.xp-exam-active) #content .term-booklet-info{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px 0;
+ color:var(--rs-muted);font-size:.84rem;
+}
+:root body:not(.xp-exam-active) #content .term-booklet-info>span{margin-right:auto}
+:root body:not(.xp-exam-active) #content .term-booklet-info a{color:var(--rs-ink);text-decoration:underline}
+html:root body:not(.xp-exam-active) #content .tp-picker:has(.term-booklet-info) .tp-row .ln-icon-code{
+ color:var(--rs-ink)!important;text-shadow:none;
+}

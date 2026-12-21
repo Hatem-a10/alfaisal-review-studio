@@ -1,0 +1,1053 @@
+{
+ "version": 1,
+ "status": "draft",
+ "slides": {
+  "git-filiform-pappillae": {
+   "width": 124440,
+   "height": 54092,
+   "labels": [
+    {
+     "id": "filiform",
+     "name": "Filiform papilla",
+     "x": 43776,
+     "y": 2912,
+     "zoom": 9800,
+     "overview": true
+    },
+    {
+     "id": "squamous",
+     "name": "Stratified squamous epithelium",
+     "x": 35296,
+     "y": 3488,
+     "zoom": 5800
+    },
+    {
+     "id": "propria",
+     "name": "Lamina propria",
+     "x": 40352,
+     "y": 7904,
+     "zoom": 6500
+    },
+    {
+     "id": "skeletal",
+     "name": "Skeletal muscle",
+     "x": 68480,
+     "y": 27264,
+     "zoom": 12500
+    }
+   ]
+  },
+  "git-fungiform-pap": {
+   "width": 86558,
+   "height": 70348,
+   "labels": [
+    {
+     "id": "papilla",
+     "name": "Lingual papilla",
+     "x": 82240,
+     "y": 37472,
+     "zoom": 13000,
+     "overview": true
+    },
+    {
+     "id": "squamous",
+     "name": "Stratified squamous epithelium",
+     "x": 31040,
+     "y": 10880,
+     "zoom": 4900
+    },
+    {
+     "id": "propria",
+     "name": "Lamina propria",
+     "x": 77408,
+     "y": 30080,
+     "zoom": 5300
+    },
+    {
+     "id": "skeletal",
+     "name": "Skeletal muscle",
+     "x": 67456,
+     "y": 43904,
+     "zoom": 11500
+    },
+    {
+     "id": "vessel",
+     "name": "Blood vessel",
+     "x": 28800,
+     "y": 43392,
+     "zoom": 17000
+    }
+   ]
+  },
+  "git-circumwallate-pap": {
+   "width": 99195,
+   "height": 45432,
+   "labels": [
+    {
+     "id": "circumvallate",
+     "name": "Circumvallate papilla",
+     "x": 64384,
+     "y": 35264,
+     "zoom": 19500,
+     "overview": true
+    },
+    {
+     "id": "trench",
+     "name": "Papillary trench (moat)",
+     "x": 68864,
+     "y": 34176,
+     "zoom": 10700
+    },
+    {
+     "id": "taste",
+     "name": "Taste bud",
+     "x": 60816,
+     "y": 32456,
+     "zoom": 1250
+    },
+    {
+     "id": "mucous",
+     "name": "Mucous acini",
+     "x": 59360,
+     "y": 27200,
+     "zoom": 5800
+    },
+    {
+     "id": "serous",
+     "name": "Serous acini",
+     "x": 51200,
+     "y": 29472,
+     "zoom": 5100
+    },
+    {
+     "id": "skeletal",
+     "name": "Skeletal muscle",
+     "x": 88704,
+     "y": 17280,
+     "zoom": 13500
+    }
+   ]
+  },
+  "git-hhs-63-parotid-gland": {
+   "width": 77995,
+   "height": 51618,
+   "labels": [
+    {
+     "id": "lobule",
+     "name": "Glandular lobule",
+     "x": 44672,
+     "y": 16640,
+     "zoom": 25200,
+     "overview": true
+    },
+    {
+     "id": "serous",
+     "name": "Serous acini",
+     "x": 27360,
+     "y": 5992,
+     "zoom": 2100
+    },
+    {
+     "id": "fat",
+     "name": "Adipocyte (fat cell)",
+     "x": 28800,
+     "y": 7224,
+     "zoom": 1700
+    },
+    {
+     "id": "septum",
+     "name": "Connective tissue septum",
+     "x": 27152,
+     "y": 8960,
+     "zoom": 6700
+    },
+    {
+     "id": "duct",
+     "name": "Salivary duct",
+     "x": 29200,
+     "y": 10160,
+     "zoom": 4900
+    }
+   ]
+  },
+  "git-hhs-64-sumaxillary-gland": {
+   "width": 117186,
+   "height": 81382,
+   "labels": [
+    {
+     "id": "lobule",
+     "name": "Glandular lobule",
+     "x": 58496,
+     "y": 27776,
+     "zoom": 20100,
+     "overview": true
+    },
+    {
+     "id": "serous",
+     "name": "Serous acini",
+     "x": 38160,
+     "y": 17632,
+     "zoom": 2100
+    },
+    {
+     "id": "striated",
+     "name": "Striated duct",
+     "x": 38768,
+     "y": 17040,
+     "zoom": 1900
+    },
+    {
+     "id": "duct",
+     "name": "Salivary duct",
+     "x": 39680,
+     "y": 18832,
+     "zoom": 2500
+    },
+    {
+     "id": "artery",
+     "name": "Artery",
+     "x": 38520,
+     "y": 19192,
+     "zoom": 3900
+    },
+    {
+     "id": "septum",
+     "name": "Connective tissue septum",
+     "x": 37352,
+     "y": 19952,
+     "zoom": 6200
+    }
+   ]
+  },
+  "git-hhs-65-subligual-gland": {
+   "width": 95568,
+   "height": 66176,
+   "labels": [
+    {
+     "id": "mucous",
+     "name": "Mucous acini",
+     "x": 81320,
+     "y": 16392,
+     "zoom": 2550,
+     "overview": true
+    },
+    {
+     "id": "duct",
+     "name": "Salivary duct",
+     "x": 80880,
+     "y": 13992,
+     "zoom": 2600
+    },
+    {
+     "id": "squamous",
+     "name": "Stratified squamous epithelium",
+     "x": 74400,
+     "y": 13120,
+     "zoom": 6600
+    },
+    {
+     "id": "skeletal",
+     "name": "Skeletal muscle",
+     "x": 76192,
+     "y": 28288,
+     "zoom": 10200
+    }
+   ]
+  },
+  "git-hhs-52-esophagus": {
+   "width": 77189,
+   "height": 79066,
+   "labels": [
+    {
+     "id": "squamous",
+     "name": "Stratified squamous epithelium",
+     "x": 54368,
+     "y": 12336,
+     "zoom": 3200,
+     "overview": true
+    },
+    {
+     "id": "esoglands",
+     "name": "Esophageal glands",
+     "x": 61072,
+     "y": 14112,
+     "zoom": 7700
+    },
+    {
+     "id": "nodule",
+     "name": "Lymphoid nodule (lymphoid follicle)",
+     "x": 58480,
+     "y": 17776,
+     "zoom": 5100
+    },
+    {
+     "id": "submucosa",
+     "name": "Submucosa",
+     "x": 60496,
+     "y": 17312,
+     "zoom": 10400
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 15872,
+     "y": 39168,
+     "zoom": 20700
+    }
+   ]
+  },
+  "git-hhs-54-stomach-cardiac-region": {
+   "width": 110738,
+   "height": 70607,
+   "labels": [
+    {
+     "id": "junction",
+     "name": "Gastroesophageal junction",
+     "x": 30304,
+     "y": 27776,
+     "zoom": 15000,
+     "overview": true
+    },
+    {
+     "id": "squamous",
+     "name": "Stratified squamous epithelium",
+     "x": 23888,
+     "y": 29296,
+     "zoom": 4200
+    },
+    {
+     "id": "cardiac",
+     "name": "Cardiac glands",
+     "x": 33440,
+     "y": 28112,
+     "zoom": 4100
+    },
+    {
+     "id": "esoglands",
+     "name": "Esophageal glands",
+     "x": 25856,
+     "y": 32256,
+     "zoom": 5200
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 76032,
+     "y": 37248,
+     "zoom": 13300
+    }
+   ]
+  },
+  "git-hhs-55-stomach-fundus": {
+   "width": 95021,
+   "height": 42411,
+   "labels": [
+    {
+     "id": "ruga",
+     "name": "Gastric ruga",
+     "x": 56960,
+     "y": 7552,
+     "zoom": 24600,
+     "overview": true
+    },
+    {
+     "id": "pit",
+     "name": "Gastric pit (foveola)",
+     "x": 23152,
+     "y": 10864,
+     "zoom": 2900
+    },
+    {
+     "id": "fundic",
+     "name": "Fundic glands",
+     "x": 25616,
+     "y": 13920,
+     "zoom": 6600
+    },
+    {
+     "id": "parietal",
+     "name": "Parietal cell (oxyntic cell)",
+     "x": 22924,
+     "y": 12796,
+     "zoom": 1050
+    },
+    {
+     "id": "submucosa",
+     "name": "Submucosa",
+     "x": 28800,
+     "y": 16912,
+     "zoom": 8500
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 42496,
+     "y": 27392,
+     "zoom": 18000
+    }
+   ]
+  },
+  "git-hhs-56-stomach-pyloric-region": {
+   "width": 77793,
+   "height": 36973,
+   "labels": [
+    {
+     "id": "pyloric",
+     "name": "Pyloric glands",
+     "x": 33760,
+     "y": 13120,
+     "zoom": 5700,
+     "overview": true
+    },
+    {
+     "id": "nodule",
+     "name": "Lymphoid nodule (lymphoid follicle)",
+     "x": 32864,
+     "y": 10960,
+     "zoom": 6050
+    },
+    {
+     "id": "transition",
+     "name": "Gastroduodenal junction",
+     "x": 40064,
+     "y": 15024,
+     "zoom": 16100
+    },
+    {
+     "id": "villus",
+     "name": "Intestinal villus",
+     "x": 43744,
+     "y": 10960,
+     "zoom": 5800
+    },
+    {
+     "id": "brunner",
+     "name": "Brunner’s glands (duodenal glands)",
+     "x": 49536,
+     "y": 16896,
+     "zoom": 12600
+    },
+    {
+     "id": "sphincter",
+     "name": "Pyloric sphincter",
+     "x": 27136,
+     "y": 20480,
+     "zoom": 24600
+    }
+   ]
+  },
+  "git-hhs-57-duodenum": {
+   "width": 96432,
+   "height": 51877,
+   "labels": [
+    {
+     "id": "villus",
+     "name": "Intestinal villus",
+     "x": 9872,
+     "y": 12816,
+     "zoom": 6900,
+     "overview": true
+    },
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 14384,
+     "y": 17904,
+     "zoom": 3300
+    },
+    {
+     "id": "brunner",
+     "name": "Brunner’s glands (duodenal glands)",
+     "x": 8176,
+     "y": 17776,
+     "zoom": 6400
+    },
+    {
+     "id": "fold",
+     "name": "Circular fold (plica circularis)",
+     "x": 72576,
+     "y": 12800,
+     "zoom": 29400
+    },
+    {
+     "id": "circular",
+     "name": "Inner circular muscle",
+     "x": 62624,
+     "y": 44448,
+     "zoom": 17000
+    },
+    {
+     "id": "longitudinal",
+     "name": "Outer longitudinal muscle",
+     "x": 49536,
+     "y": 47488,
+     "zoom": 16500
+    }
+   ]
+  },
+  "git-hhs-58-jejunum": {
+   "width": 76383,
+   "height": 43921,
+   "labels": [
+    {
+     "id": "villus",
+     "name": "Intestinal villus",
+     "x": 39664,
+     "y": 14688,
+     "zoom": 4900,
+     "overview": true
+    },
+    {
+     "id": "goblet",
+     "name": "Goblet cell",
+     "x": 37472,
+     "y": 14224,
+     "zoom": 1220
+    },
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 42368,
+     "y": 16656,
+     "zoom": 3400
+    },
+    {
+     "id": "mm",
+     "name": "Muscularis mucosae",
+     "x": 37152,
+     "y": 17984,
+     "zoom": 4700
+    },
+    {
+     "id": "fold",
+     "name": "Circular fold (plica circularis)",
+     "x": 32768,
+     "y": 20608,
+     "zoom": 30900
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 53920,
+     "y": 37664,
+     "zoom": 13000
+    }
+   ]
+  },
+  "git-hhs-59-ileum": {
+   "width": 86659,
+   "height": 95164,
+   "labels": [
+    {
+     "id": "peyer",
+     "name": "Peyer’s patch",
+     "x": 30416,
+     "y": 44960,
+     "zoom": 19000,
+     "overview": true
+    },
+    {
+     "id": "germinal",
+     "name": "Germinal center",
+     "x": 34512,
+     "y": 42688,
+     "zoom": 5500
+    },
+    {
+     "id": "villus",
+     "name": "Intestinal villus",
+     "x": 57392,
+     "y": 31520,
+     "zoom": 5700
+    },
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 58848,
+     "y": 34144,
+     "zoom": 3300
+    },
+    {
+     "id": "fold",
+     "name": "Circular fold (plica circularis)",
+     "x": 59824,
+     "y": 33440,
+     "zoom": 24200
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 42112,
+     "y": 50176,
+     "zoom": 13000
+    }
+   ]
+  },
+  "git-hhs-60-vermiform-appendix": {
+   "width": 29535,
+   "height": 29420,
+   "labels": [
+    {
+     "id": "lumen",
+     "name": "Appendiceal lumen",
+     "x": 10752,
+     "y": 17280,
+     "zoom": 16500,
+     "overview": true
+    },
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 8992,
+     "y": 16480,
+     "zoom": 3700
+    },
+    {
+     "id": "nodule",
+     "name": "Lymphoid nodule (lymphoid follicle)",
+     "x": 7904,
+     "y": 9344,
+     "zoom": 9300
+    },
+    {
+     "id": "submucosa",
+     "name": "Submucosa",
+     "x": 16352,
+     "y": 18880,
+     "zoom": 9800
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 16768,
+     "y": 26112,
+     "zoom": 11300
+    }
+   ]
+  },
+  "git-hhs-61-colon": {
+   "width": 97338,
+   "height": 33247,
+   "labels": [
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 42072,
+     "y": 8904,
+     "zoom": 4000,
+     "overview": true
+    },
+    {
+     "id": "goblet",
+     "name": "Goblet cell",
+     "x": 40924,
+     "y": 8288,
+     "zoom": 940
+    },
+    {
+     "id": "mm",
+     "name": "Muscularis mucosae",
+     "x": 39984,
+     "y": 8856,
+     "zoom": 3400
+    },
+    {
+     "id": "submucosa",
+     "name": "Submucosa",
+     "x": 40728,
+     "y": 10368,
+     "zoom": 7000
+    },
+    {
+     "id": "circular",
+     "name": "Inner circular muscle",
+     "x": 40960,
+     "y": 17792,
+     "zoom": 13100
+    },
+    {
+     "id": "longitudinal",
+     "name": "Outer longitudinal muscle",
+     "x": 57984,
+     "y": 22656,
+     "zoom": 11800
+    }
+   ]
+  },
+  "git-hhs-62-rectum-ts": {
+   "width": 107313,
+   "height": 42209,
+   "labels": [
+    {
+     "id": "crypt",
+     "name": "Intestinal crypt (crypt of Lieberkühn)",
+     "x": 58400,
+     "y": 6784,
+     "zoom": 4800,
+     "overview": true
+    },
+    {
+     "id": "goblet",
+     "name": "Goblet cell",
+     "x": 54528,
+     "y": 6896,
+     "zoom": 1250
+    },
+    {
+     "id": "mm",
+     "name": "Muscularis mucosae",
+     "x": 57376,
+     "y": 9584,
+     "zoom": 4900
+    },
+    {
+     "id": "submucosa",
+     "name": "Submucosa",
+     "x": 62992,
+     "y": 11536,
+     "zoom": 8000
+    },
+    {
+     "id": "externa",
+     "name": "Muscularis externa",
+     "x": 75520,
+     "y": 22400,
+     "zoom": 14300
+    }
+   ]
+  },
+  "git-hhs-46-pancraes": {
+   "width": 81319,
+   "height": 54092,
+   "labels": [
+    {
+     "id": "islet",
+     "name": "Pancreatic islet (islet of Langerhans)",
+     "x": 61740,
+     "y": 39648,
+     "zoom": 4200,
+     "overview": true
+    },
+    {
+     "id": "pancreatic",
+     "name": "Pancreatic acini",
+     "x": 62420,
+     "y": 40480,
+     "zoom": 1850
+    },
+    {
+     "id": "pancreaticduct",
+     "name": "Pancreatic duct",
+     "x": 67280,
+     "y": 31936,
+     "zoom": 4500
+    },
+    {
+     "id": "lobule",
+     "name": "Glandular lobule",
+     "x": 38528,
+     "y": 36096,
+     "zoom": 16200
+    }
+   ]
+  },
+  "git-hhs-66-liver": {
+   "width": 79909,
+   "height": 79872,
+   "labels": [
+    {
+     "id": "portal",
+     "name": "Portal vein branch",
+     "x": 57312,
+     "y": 37024,
+     "zoom": 9900,
+     "overview": true
+    },
+    {
+     "id": "bileduct",
+     "name": "Bile duct",
+     "x": 59592,
+     "y": 37568,
+     "zoom": 2450
+    },
+    {
+     "id": "hepaticartery",
+     "name": "Hepatic artery branch",
+     "x": 61760,
+     "y": 38992,
+     "zoom": 3600
+    },
+    {
+     "id": "hepatic",
+     "name": "Hepatocytes",
+     "x": 55248,
+     "y": 38912,
+     "zoom": 3600
+    },
+    {
+     "id": "capsule",
+     "name": "Liver capsule (Glisson’s capsule)",
+     "x": 74544,
+     "y": 48960,
+     "zoom": 5400
+    }
+   ]
+  },
+  "git-hhs-67-gall-bladder": {
+   "width": 64696,
+   "height": 34657,
+   "labels": [
+    {
+     "id": "gallfold",
+     "name": "Mucosal fold",
+     "x": 29808,
+     "y": 14000,
+     "zoom": 11400,
+     "overview": true
+    },
+    {
+     "id": "columnar",
+     "name": "Simple columnar epithelium",
+     "x": 24080,
+     "y": 13072,
+     "zoom": 2600
+    },
+    {
+     "id": "propria",
+     "name": "Lamina propria",
+     "x": 26512,
+     "y": 13808,
+     "zoom": 3700
+    },
+    {
+     "id": "gallmuscle",
+     "name": "Smooth muscle",
+     "x": 29296,
+     "y": 18448,
+     "zoom": 6500
+    },
+    {
+     "id": "perimuscular",
+     "name": "Perimuscular connective tissue",
+     "x": 24672,
+     "y": 19184,
+     "zoom": 8600
+    }
+   ]
+  }
+ },
+ "insights": {
+  "filiform": [
+   "A narrow pointed projection with a keratinized tip.",
+   "These papillae grip food and lack taste buds."
+  ],
+  "papilla": [
+   "A projection of the tongue with a connective tissue core under the epithelium.",
+   "Compare the rounded profile here with pointed filiform projections on the adjacent surface."
+  ],
+  "squamous": [
+   "Several layers of cells form a dark band with flatter cells at the surface.",
+   "The layered lining resists abrasion as food passes."
+  ],
+  "propria": [
+   "Loose connective tissue immediately beneath the surface epithelium.",
+   "Follow it into the cores of folds and projections to see how it supports the lining."
+  ],
+  "skeletal": [
+   "Bundles of pink fibers run in different planes through the tongue.",
+   "Their different orientations let the tongue change shape as it moves food."
+  ],
+  "vessel": [
+   "A wall encloses a channel containing red cells.",
+   "Cells in the lumen help distinguish a vessel from a gland duct."
+  ],
+  "circumvallate": [
+   "A broad mound on the tongue surrounded by a deep trench.",
+   "Inspect the epithelium along its sides for taste buds."
+  ],
+  "trench": [
+   "The narrow cleft beside a circumvallate papilla.",
+   "Secretions from nearby serous glands flush this space."
+  ],
+  "taste": [
+   "A pale oval cluster of sensory and supporting cells within the side wall epithelium.",
+   "Dissolved substances reach the receptor cells through a taste pore."
+  ],
+  "mucous": [
+   "Pale secretory units with nuclei near the base of the cells.",
+   "Mucins help lubricate the oral cavity and food."
+  ],
+  "serous": [
+   "Compact groups of darker secretory cells around tiny lumina.",
+   "Their watery protein-rich secretion contrasts with the mucus of pale secretory units."
+  ],
+  "lobule": [
+   "A cluster of secretory units outlined by connective tissue.",
+   "Trace the boundary to locate the larger ducts and vessels."
+  ],
+  "fat": [
+   "A large clear space with a thin rim of cytoplasm.",
+   "Lipid is lost during routine preparation, leaving clear profiles scattered among parotid acini."
+  ],
+  "septum": [
+   "A pink fibrous partition between glandular lobules.",
+   "These partitions carry ducts and blood vessels."
+  ],
+  "duct": [
+   "A distinct ring of epithelial cells surrounding a clear lumen.",
+   "Ducts collect and convey saliva from the secretory units."
+  ],
+  "striated": [
+   "An intralobular duct with tall pink cells among the darker acini.",
+   "Its cells modify the electrolyte composition of saliva."
+  ],
+  "artery": [
+   "A blood vessel with a prominent muscular wall.",
+   "Compare its wall with the thinner walls of neighboring veins and the epithelial lining of ducts."
+  ],
+  "esoglands": [
+   "Pale clusters of mucous glands in the submucosa.",
+   "Their secretions lubricate the esophageal lining."
+  ],
+  "nodule": [
+   "A rounded accumulation of tightly packed lymphocytes.",
+   "Lymphoid tissue contributes to local immune surveillance."
+  ],
+  "submucosa": [
+   "Connective tissue between the mucosa and muscularis externa.",
+   "Look here for larger vessels and region-specific glands."
+  ],
+  "externa": [
+   "The substantial muscle coat outside the submucosa.",
+   "Its contractions move contents along the digestive tract."
+  ],
+  "junction": [
+   "The abrupt boundary between the layered esophageal lining and glandular stomach mucosa.",
+   "A change of epithelial type marks entry into the stomach."
+  ],
+  "cardiac": [
+   "Mucous glands in the gastric mucosa close to the esophagus.",
+   "Their secretion helps protect the junction."
+  ],
+  "ruga": [
+   "A large fold with a submucosal core covered by gastric mucosa.",
+   "Rugae flatten to accommodate a meal."
+  ],
+  "pit": [
+   "An indentation of the surface lining into gastric mucosa.",
+   "Gastric glands empty into the base of each pit."
+  ],
+  "fundic": [
+   "Long tubular glands occupying most of the mucosa below the short pits.",
+   "These glands contain cells that make acid and digestive enzyme precursors."
+  ],
+  "parietal": [
+   "A large intensely pink cell within a fundic gland.",
+   "Parietal cells produce gastric acid and intrinsic factor."
+  ],
+  "pyloric": [
+   "Pale coiled glands at the base of the deep gastric pits.",
+   "Mucus protects the lining near the outlet of the stomach."
+  ],
+  "transition": [
+   "The transition from gastric pits to intestinal villi.",
+   "Submucosal glands on the intestinal side help identify the duodenum."
+  ],
+  "villus": [
+   "A mucosal projection with an epithelial covering and a connective tissue core.",
+   "Villi increase the area available for absorption."
+  ],
+  "brunner": [
+   "Pale gland clusters below the duodenal mucosa.",
+   "Their alkaline secretion helps buffer gastric acid entering the small intestine."
+  ],
+  "sphincter": [
+   "Thickened circular muscle near the gastric outlet.",
+   "Contraction regulates emptying into the duodenum."
+  ],
+  "crypt": [
+   "A tubular gland extending down toward the muscularis mucosae.",
+   "The crypt contains cells that renew the intestinal lining."
+  ],
+  "fold": [
+   "A broad fold of mucosa and submucosa bearing many smaller villi.",
+   "A submucosal core distinguishes this fold from a single villus."
+  ],
+  "circular": [
+   "The inner layer of the muscularis externa.",
+   "Its contraction narrows the lumen."
+  ],
+  "longitudinal": [
+   "The outer layer of the muscularis externa.",
+   "Its contraction shortens a segment of bowel."
+  ],
+  "goblet": [
+   "A pale mucus-filled cell among the lining cells.",
+   "The secreted mucus lubricates and protects the mucosa."
+  ],
+  "mm": [
+   "A thin band of smooth muscle directly beneath the crypts.",
+   "It marks the deep boundary of the mucosa."
+  ],
+  "peyer": [
+   "A group of lymphoid follicles in the wall of the ileum.",
+   "Aggregated follicles help identify the ileum and support intestinal immune responses."
+  ],
+  "germinal": [
+   "The lighter central region of a secondary lymphoid follicle.",
+   "Activated B cells proliferate here."
+  ],
+  "lumen": [
+   "The irregular space enclosed by the mucosal surface.",
+   "The small lumen is surrounded by crypts and prominent lymphoid tissue."
+  ],
+  "islet": [
+   "A pale endocrine cell cluster among darker exocrine acini.",
+   "Islet cells release hormones directly into the blood."
+  ],
+  "pancreatic": [
+   "Closely packed clusters of exocrine cells.",
+   "They release digestive enzymes into the duct system."
+  ],
+  "pancreaticduct": [
+   "A duct lined by epithelium in connective tissue between lobules.",
+   "It carries pancreatic secretions toward the duodenum."
+  ],
+  "portal": [
+   "A large thin-walled vessel within a portal tract.",
+   "It brings nutrient-rich blood to the liver sinusoids."
+  ],
+  "bileduct": [
+   "A small channel surrounded by a ring of cuboidal epithelial cells within a portal tract.",
+   "It carries bile away from the liver lobules."
+  ],
+  "hepaticartery": [
+   "A smaller vessel with a muscular wall within the portal tract.",
+   "It supplies oxygenated blood to the liver."
+  ],
+  "hepatic": [
+   "Polygonal cells arranged in plates separated by sinusoids.",
+   "These cells process nutrients and produce bile."
+  ],
+  "capsule": [
+   "A thin connective tissue covering at the edge of the liver.",
+   "The capsule provides support and continues inward around the portal tracts."
+  ],
+  "gallfold": [
+   "A branching projection of the gallbladder lining.",
+   "These folds flatten as the gallbladder fills."
+  ],
+  "columnar": [
+   "One layer of tall cells lines the gallbladder folds.",
+   "These cells absorb water and electrolytes to concentrate bile."
+  ],
+  "gallmuscle": [
+   "Irregularly oriented bundles beneath the gallbladder mucosa.",
+   "Their contraction helps expel bile."
+  ],
+  "perimuscular": [
+   "Connective tissue outside the gallbladder muscle bundles.",
+   "This layer supports the outer wall and carries larger vessels."
+  ]
+ }
+}

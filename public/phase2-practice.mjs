@@ -113,7 +113,7 @@ function current(d){
 }
 let bookletProgressCourse=null;
 const bookletProgressLabels={self:'Self-checked without grade',correct:'Correct',wrong:'Mistake',pending:'Unanswered'};
-function progressMarkup(pack,entries){
+function progressMarkup(pack,entries,term=false){
  const misses=bookletWrongIds(),isMiss=q=>[q,...q.bookletVersions||[]].some(v=>[v,...v.bookletCopies||[]].some(item=>misses.has(item.id)));
  const groups=new Map();
  for(const question of pack.questions){
@@ -122,9 +122,9 @@ function progressMarkup(pack,entries){
   groups.get(heading).push(question);
  }
  return `<section class="panel booklet-progress-page">
-  <div class="section-head"><h1>Booklet progress by lecture</h1><button type="button" data-booklet-progress="close">Back to questions</button></div>
-  <p>Questions follow the lecture headings in the source booklet. Correct and self-checked items count toward completion. Select a number to practice. A dot marks a question in Wrong Answers. An earlier correct answer still counts toward completion after a later miss.</p>
-  <ul class="booklet-progress-legend" aria-label="Progress colours">${Object.entries(bookletProgressLabels).map(([state,label])=>`<li data-state="${state}">${state==='wrong'?'Mistakes':label}</li>`).join('')}</ul>
+  <div class="section-head">${term?'<h2>Progress by lecture</h2><button type="button" data-term-progress>Back to questions</button>':'<h1>Booklet progress by lecture</h1><button type="button" data-booklet-progress="close">Back to questions</button>'}</div>
+  <p>${term?'Select a lecture to see its questions.':'Questions follow the lecture headings in the source booklet. Correct and self-checked items count toward completion.'} Select a number to practice. A dot marks a question in Wrong Answers. An earlier correct answer still counts toward completion after a later miss.</p>
+  <ul class="booklet-progress-legend" aria-label="Progress colours">${Object.entries(bookletProgressLabels).filter(([key])=>!term||key!=='self').map(([state,label])=>`<li data-state="${state}">${state==='wrong'?'Mistakes':label}</li>`).join('')}</ul>
   ${Array.from(groups,([heading,questions])=>{
    const retry=questions.filter(q=>isMiss(q)||bookletGroupEntry(q,entries)?.correct===false);
    const counts={self:0,correct:0,wrong:0,pending:0};
@@ -135,8 +135,8 @@ function progressMarkup(pack,entries){
     const label=bookletProgressLabels[state]+(isMiss(question)?' · In Wrong Answers':'');
     return `<button type="button" data-grid-question="${escapeHTML(question.id)}" ${isMiss(question)||state==='wrong'?'data-needs-review':''} data-state="${state}" aria-label="Question ${index+1}: ${label}" title="Question ${index+1}: ${label}">${index+1}${isMiss(question)?' •':''}</button>`;
    });
-   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${counts.self} self-checked · ${counts.pending} unanswered`;
-   return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary>${retry.length?`<button data-retry-lecture="${escapeHTML(questions[0].id)}">Retry mistakes in this lecture (${retry.length})</button>`:''}<div class="booklet-progress-cells">${cells.join('')}</div></details>`;
+   const summary=`${counts.correct} correct · ${counts.wrong} mistakes · ${term?'':counts.self+' self-checked · '}${counts.pending} unanswered`;
+   return `<details class="booklet-progress-lecture"><summary><strong>${escapeHTML(heading)}</strong><span>${summary}</span><span class="booklet-progress-meter" aria-hidden="true">${Object.entries(counts).map(([state,count])=>`<span data-state="${state}" style="flex-grow:${count}"></span>`).join('')}</span></summary>${term?`<button type="button" data-term-chapter="${escapeHTML(questions[0].lectureIds[0])}">Practice lecture</button>`:''}${retry.length?`<button data-retry-lecture="${escapeHTML(questions[0].id)}">Retry mistakes in this lecture (${retry.length})</button>`:''}<div class="booklet-progress-cells">${cells.join('')}</div></details>`;
   }).join('')}</section>`;
 }
 let displayedBookletQuestion=null;
@@ -487,12 +487,13 @@ export function install(){if(installed)return;installed=true;
  window.reviewBookletFilter=filter=>{
   if(filter==='all')return ()=>true;
   const {booklet={},bookletAnnotations}=read();
+  if(filter==='answered')return q=>!!bookletEntry(q,booklet)?.completed;
   const wrongIds=bookletWrongIds();
   return q=>bookletFilterMatches(q,filter,booklet,bookletAnnotations,wrongIds);
  };
  installTermPractice();
  practice=function(){
-  if(window.reviewTermPack?.(window.reviewCourseScope))return termPractice(window.reviewCourseScope,{navigation:practiceNavigation,allowed:toolAvailable,previous:previousMarkup});
+  if(window.reviewTermPack?.(window.reviewCourseScope))return termPractice(window.reviewCourseScope,{navigation:practiceNavigation,allowed:toolAvailable,previous:previousMarkup,progress:questions=>progressMarkup({questions},read().booklet||{},true)});
   if(selected!=='main'&&!toolAvailable(selected))selected='main';
   if(etPracticeTab==='start'&&selected==='main')return practiceStart();
   const tool=selected==='main'?etPracticeTab:selected;

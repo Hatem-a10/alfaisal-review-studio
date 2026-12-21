@@ -4,7 +4,8 @@ const archivePath='/api/site-assets/materials/ren123/microscope/catalog-v4.json'
 const digestivePath='/api/site-assets/materials/git113/microscope/catalog-v1.json';
 const libraries=new Map();
 const labelsPath='/microscope-labels.json?v=2';
-let viewerRequest,labelsRequest,insightsRequest;
+let viewerRequest,insightsRequest;
+const labelRequests=new Map();
 
 // Hide duplicate catalog entries. The Purple Kidney no-label entry duplicates the labeled specimen,
 // and the Kidney 22 full scan is listed under the corresponding mammal-kidney specimen. Kidney 2 is a smaller
@@ -32,8 +33,12 @@ export function insightFor(map,label){
  const note=label&&map?.[label.id];
  return Array.isArray(note)&&note.length===2?note:null;
 }
-function labels(){
- return labelsRequest??=fetch(labelsPath).then(response=>response.ok?response.json():null).catch(()=>null).then(doc=>{if(!doc)labelsRequest=null;return doc});
+function labels(digestive){
+ const path=digestive?'/git-microscope-labels.json?v=1':labelsPath;
+ if(!labelRequests.has(path))labelRequests.set(path,fetch(path)
+  .then(response=>response.ok?response.json():null).catch(()=>null)
+  .then(doc=>{if(!doc)labelRequests.delete(path);return doc}));
+ return labelRequests.get(path);
 }
 
 // Scanner margins and opaque slide labels are pure black. This finds the black regions that reach
@@ -577,7 +582,7 @@ export function mount(host,{initialSlide}={}){
   for(const pin of pins){
    const {label,element}=pin,isSelected=selected===label.id;
    // In a quiz only the structure being asked about is shown.
-   element.hidden=quiz?!isSelected:!(showLabels||isSelected||editing)||(!isSelected&&visibleWidth>label.zoom*3.5);
+   element.hidden=quiz?!isSelected:!(showLabels||isSelected||editing)||(!isSelected&&!label.overview&&visibleWidth>label.zoom*3.5);
    element.classList.toggle('is-selected',isSelected);
    const named=!quiz||quiz.result;
    element.querySelector('.microscope-pin-name').textContent=named?label.name:'?';
@@ -762,8 +767,9 @@ export function mount(host,{initialSlide}={}){
     status.innerHTML='<span data-zoom-hint>Drag to move. Pinch or use + and − to zoom.</span>';
     for(const button of controls)button.disabled=false;
     updateZoomOut();
-    const doc=slideId&&!digestive?await labels():null;
+    const doc=slideId?await labels(digestive):null;
     if(revision!==generation||!viewer)return;
+    if(digestive)insightMap=doc?.insights||null;
     slideInfo={id:slideId,width:sourceOptions.width,height:sourceOptions.height,labels:slideLabels(doc,slideId,sourceOptions.width,sourceOptions.height)};
     for(const label of slideInfo.labels)addPin(create,label);
     viewer.addHandler('animation',refreshPins);viewer.addHandler('animation-finish',refreshPins);

@@ -104,7 +104,13 @@ async function capture(outDir){
     await tab.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
     await tab.evaluate(()=>document.fonts?.ready);await delay(1200);
     if(view==='learning'&&await tab.locator('.ln-pills button').count()<2)throw Error('Learn is missing the course switch for the current term.');
-    if(view.endsWith('/library')&&await tab.locator('.library-category-links').count()===0)throw Error('Library shows no categories for '+view);
+    if(['library','git/library','mol125/library'].includes(view)){
+     const resources=tab.locator('#content [data-library-resource]');
+     await resources.waitFor({state:'visible'});
+     if(!await resources.getByRole('option',{name:'Booklets',exact:true,includeHidden:true}).count())throw Error('Missing Booklets category for '+view);
+     await tab.locator('#content .document-lecture-code').first().waitFor({state:'visible'});
+     await tab.locator('#content .term-library-tools [data-workspace$="/booklet"]').waitFor({state:'visible'});
+    }
     if(view==='activity'){
      const workspace=tab.locator('#content .ss-workspace');
      await workspace.waitFor({state:'visible',timeout:20000});
