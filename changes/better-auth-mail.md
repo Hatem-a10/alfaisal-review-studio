@@ -1,0 +1,1 @@
+- Added: email verification and password reset for email sign-ups (Resend, switches on when RESEND_API_KEY and MAIL_FROM are set); Google and Microsoft sign-ins link to verified accounts.
