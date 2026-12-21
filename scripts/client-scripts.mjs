@@ -33,7 +33,7 @@ export function expandModulePreloads(dir,html){
  }
  return extra.length?html.replace('</head>',extra.map(h=>'<link rel="modulepreload" href="'+h+'">').join('')+'</head>'):html;
 }
-// The lesson graph is needed for managed Home. Keep shared registry and timed
+// Bundle the on-demand Renal graph. Keep shared registry and timed
 // lesson exports external so both callers see the same module instance.
 function prepareHomeModules(dir,html){
  const course=path.join(dir,'renal-lessons.mjs');

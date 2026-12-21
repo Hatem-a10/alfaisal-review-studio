@@ -7,8 +7,8 @@ const start=runtime.indexOf(' function needed(){');
 const end=runtime.indexOf(" let painted=",start);
 assert.ok(start>=0&&end>start);
 const source=runtime.slice(start,end);
-function needed({view='learning',lessonId='CVP-P1',scope=null,archived=true,permission=false,inArchive=false}={}){
- const window={reviewCvpArchived:()=>archived,reviewArchiveEnabled:()=>permission,reviewViewingArchive:()=>inArchive,reviewCourseScope:scope,reviewCourseConfig:()=>null};
+function needed({view='learning',lessonId='CVP-P1',scope=null,archived=true,permission=false,inArchive=false,archiveScope}={}){
+ const window={reviewArchiveScope:()=>archiveScope,reviewCvpArchived:()=>archived,reviewArchiveEnabled:()=>permission,reviewViewingArchive:()=>inArchive,reviewCourseScope:scope,reviewCourseConfig:()=>null};
  const context={window,view,lessonId,packs:{CVP:'cvp.js',MOL:'mol.js'},noContent:new Set(['dashboard']),everything:new Set(['weakness','wrong-bank','sources','search'])};
  context.owns=c=>typeof c==='string'&&Object.hasOwn(context.packs,c);
  return Array.from(runInNewContext(source+'\nneeded()',context));
@@ -31,4 +31,13 @@ test('legacy behavior and dashboard remain unchanged',()=>{
  assert.deepEqual(needed({archived:false}),['CVP','MOL']);
  assert.deepEqual(needed({view:'dashboard'}),[]);
  assert.deepEqual(needed({view:'practice',scope:'MOL'}),['MOL']);
+});
+test('the managed term and archive index do not pull archived packs even after a previous selection',()=>{
+ for(const view of ['dashboard','learning','practice','library','search','calendar','wrong-bank']){
+  assert.deepEqual(needed({view,archiveScope:null,scope:'MOL',permission:true}),[]);
+ }
+ assert.deepEqual(needed({archiveScope:'MOL'}),['MOL']);
+ assert.deepEqual(needed({archiveScope:'CVP',permission:true}),['CVP']);
+ // The workspace loads Renal through its own dynamic module.
+ assert.deepEqual(needed({archiveScope:'REN'}),[]);
 });

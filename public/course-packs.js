@@ -78,6 +78,10 @@ function __reviewMergeKeys(path,target,entries){
  function needed(){
   const current=typeof view==='string'?view:'dashboard';
   if(noContent.has(current))return [];
+  if(window.reviewArchiveScope){
+   const selected=window.reviewArchiveScope();
+   if(selected!==undefined)return owns(selected)?[selected]:[];
+  }
   const all=Object.keys(packs);
   // Archive visibility and archive permission are different: a hidden CVP course is
   // still archived when the owner has disabled access to the archive itself.

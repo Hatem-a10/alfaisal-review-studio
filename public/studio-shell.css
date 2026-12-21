@@ -1170,3 +1170,29 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
  #content .paper-session-bar h1 {font-size:13px}
  #content .paper-launch-slot {gap:2px}
 }
+
+/* Current term and on-demand course archive */
+#content .term-home .ln-band {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#content .term-home .ln-band button {background:var(--rs-canvas);color:var(--rs-ink);border:1px solid var(--rs-line)}
+#content .term-rows,#content .archive-list {display:grid;gap:12px;margin-block:14px}
+#content .term-home .term-rows {padding-inline:12px}
+#content .term-course,#content .archive-course {
+ display:flex;align-items:center;text-align:left;gap:12px;
+ padding:clamp(14px,2vw,24px);border:1px solid var(--rs-line);
+ border-radius:14px;background:var(--panel,var(--rs-canvas));color:var(--rs-ink);
+}
+#content .term-course strong,#content .archive-course h2 {margin:0;font-size:1.15rem}
+#content .term-course span,#content .archive-course small {color:var(--rs-muted);font-size:.91rem}
+#content .term-course b {margin-left:auto;font-size:1.5rem}
+#content .term-course:hover {border-color:var(--accent)}
+#content .archive-course {justify-content:space-between;flex-wrap:wrap}
+#content .archive-tools,#content .term-tabs {display:flex;flex-wrap:wrap;gap:8px}
+#content .archive-tools button,#content .term-tabs button {min-height:44px;padding:8px 14px}
+#content .term-tabs button[aria-pressed=true] {border-color:var(--accent);font-weight:700}
+#content .archive-return {display:flex;align-items:center;gap:10px;margin-bottom:8px}
+@media(max-width:620px){
+ #content .archive-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #content .archive-tools button {padding-inline:4px}
+ #content .term-course {display:grid;grid-template-columns:1fr auto;gap:3px}
+ #content .term-course b {grid-column:2;grid-row:1/3}
+}

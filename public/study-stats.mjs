@@ -35,10 +35,13 @@ function resolveCourse(){
  if(!courseChosen||course&&!list.includes(course)){const c=window.reviewLearnCourse?.();course=list.includes(c)?c:null}
 }
 function scopeItems(){
- const all=(window.reviewLearnItems?.()||DATA.items||[]).filter(x=>x&&x.id&&!x.placeholder);
+ const all=(window.reviewHistoryItems?.()||window.reviewLearnItems?.()||DATA.items||[]).filter(x=>x&&x.id&&!x.placeholder);
  return course?all.filter(x=>x.course===course):all;
 }
-function courseList(){return window.reviewLearnCourses?.()||[...new Set((DATA.items||[]).map(x=>x.course).filter(Boolean))]}
+function courseList(){
+ const history=window.reviewHistoryItems?.();
+ if(history)return [...new Set(history.map(item=>item.course))];
+ return window.reviewLearnCourses?.()||[...new Set((DATA.items||[]).map(x=>x.course).filter(Boolean))]}
 const subjectOf=x=>window.reviewSubjectOf?.(x)||String(x.group||'Lectures');
 
 // Booklet answers and mock attempts of the selected course only (questions are matched by lecture ids, else their own id).

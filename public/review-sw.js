@@ -67,6 +67,14 @@ async function courseOfflineAction(event,account,course,action){
   const manifest=await manifestResponse.json(),rows=manifest.courses?.[course];
   if(!Array.isArray(rows)||rows.length>300||rows.some(r=>!offlineCoursePath(course,r.path)||!Number.isSafeInteger(r.size)||r.size<=0||r.size>MAX_CACHE_BYTES||!/^[0-9a-f]{64}$/.test(r.sha))||rows.reduce((n,r)=>n+r.size,0)>100000000)throw Error('Invalid course download manifest.');
   const cache=await caches.open(name);let saved=0,bytes=0,failed=0;
+  const core=await caches.open(CORE);
+  const allowed=course==='REN'?/^\/renal-[a-z0-9-]+\.mjs$/:/^\/(?:mol-[a-z0-9-]+\.mjs|_studio\/course-MOL-[a-f0-9]{16}\.js)$/;
+  for(const path of manifest.modules?.[course]||[]){
+   if(!guard())throw Error('Account changed.');
+   if(typeof path!=='string'||!allowed.test(path))throw Error('Invalid course module.');
+   const response=await fetch(path,{credentials:'same-origin'});
+   if(!await store(core,path,response))throw Error('Course module unavailable.');
+  }
   for(const row of rows){
    if(!guard())throw Error('Account changed.');
    try{
