@@ -501,7 +501,7 @@
    +(v.some(r=>r.times.length)?'<div class="ln-time-links"><span>Moments the notes point to:</span>'+v.flatMap(r=>r.times.map(t=>'<a href="https://www.youtube.com/watch?v='+esc(r.id)+'&t='+t+'s" target="_blank" rel="noopener noreferrer" data-doc="https://www.youtube-nocookie.com/embed/'+esc(r.id)+'?start='+t+'&autoplay=1" data-doc-title="'+esc(name)+' · '+fmtTime(t)+'" data-doc-label="Video">▶ '+fmtTime(t)+'</a>')).join('')+'</div>':'');
  }
  const fileRow=(r,kindLabel)=>(kindLabel=r.kind||kindLabel,'<a class="ln-subject ln-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(r.file)+'" data-doc="'+esc(r.url)+'" data-doc-title="'+esc(r.label)+'" data-doc-label="'+esc(kindLabel)+'"'+(r.fallback?' data-doc-fallback="'+esc(r.fallback)+'"':'')+(r.fallbackNote?' data-doc-fallback-note="'+esc(r.fallbackNote)+'"':'')+'><span class="ln-icon">'+(kindLabel==='Transcript'?NESTS.summary.icon:NESTS.slides.icon)+'</span><span class="ln-main"><strong>'+esc(r.label)+'</strong><span class="ln-sub">'+(kindLabel==='PowerPoint'?'PowerPoint · the lecturer’s slides':esc(kindLabel)+' · '+esc(((/\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(r.url)||[])[1]||'file').toUpperCase()))+'</span></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></a>');
- const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.reduce((n,s)=>n+(s.walkthrough?2:1),0)||lessonById(x.id)?.facts?.length||0;
+ const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.reduce((n,s)=>n+(s.walkthrough?2:1),guideFor(x.id)?.units?.length||0)||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),sl=slidesFor(x);
   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Booklet and lecture questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
@@ -567,11 +567,15 @@
   return (x.parts||[x]).flatMap(item=>{
    const lesson=lessonById(item.id),guide=guideFor(item.id),sections=(studyPageModule.withObjectiveFigures||((id,list)=>list))(item.id,guide?.sections?.length?guide.sections:lesson?inlineTopicsFor(lesson):[]);
    if(!sections.length)return [];
-   if(sections.some(s=>s.walkthrough))return sections.flatMap((section,i)=>{
-    const common={item,guide,sections,indices:[i]};
-    return [{...common,title:section.walkthrough.heading,walk:section.walkthrough},
-     {...common,title:section.title,detail:'Review and apply'}];
-   });
+   if(sections.some(s=>s.walkthrough)){
+    const topics=(guide.units||[]).map(unit=>({item,guide,sections,indices:[],unit,title:unit.title}));
+    const review=sections.flatMap((section,i)=>{
+     const common={item,guide,sections,indices:[i]};
+     return [{...common,title:section.walkthrough.heading,walk:section.walkthrough,detail:'Worked example'},
+      {...common,title:section.title,detail:'Review and apply'}];
+    });
+    return [...topics,...review];
+   }
    return studyPageModule.lessonStudyPages(item.id,sections).map(page=>({...page,item,guide,sections,
     bite:studyPageModule.molBites?.[sections[page.indices[0]]?.id],
     detail:[x.parts?item.code:'',page.indices.length>1?page.indices.map(i=>sections[i].title).join(' · '):''].filter(Boolean).join(' · ')}));
@@ -585,6 +589,7 @@
    const scope=pages.map(({item,guide})=>{
     if(seen.has(item.id)||!guide)return '';
     seen.add(item.id);
+    if(guide.units?.length)return '';
     const links=studyPageModule.lessonObjectiveLinks[item.id]||{},mapped=studyPageModule.objectiveSections?.[item.id]||[];
     const objectives=(guide.objectives||[]).map((objective,o)=>{
      const covered=[links[objective],mapped[o]].flat().filter(Boolean);
@@ -596,10 +601,12 @@
      guideParagraphs(guide.overview)+(objectives?'<ul class="ln-study-objectives">'+objectives+'</ul>':'')+
      (guide.sourceNotes?.length?'<details><summary>Source notes</summary>'+guideList(guide.sourceNotes)+'</details>':'')+'</section>';
    }).join('');
-   const full=pages[0].walk?'<details class="term-reading" data-reading="'+esc(x.id)+'" data-sequence><summary>Study the full lecture <small>Slides and transcripts in short sections</small></summary><div data-term-reader></div></details>':'';
-   return '<h2 tabindex="-1">Lesson contents</h2>'+studyOutline(pages)+full+(scope?'<h2>Learning objectives</h2>'+scope:'')+studyNavigation(index,pages);
+   const full=pages[0].unit||pages[0].walk?'<details class="term-reading" data-reading="'+esc(x.id)+'" data-sequence><summary>Lecture sources <small>Browse the original wording by section</small></summary><div data-term-reader></div></details>':'';
+   const intro=pages[0].unit?guideParagraphs(pages[0].guide.overview):'';
+   return '<h2 tabindex="-1">Lesson contents</h2>'+intro+studyOutline(pages)+full+(scope?'<h2>Learning objectives</h2>'+scope:'')+studyNavigation(index,pages);
   }
   const page=pages[index],lastForPart=pages[index+1]?.item!==page.item;
+  if(page.unit)return studyNavigation(index,pages)+studyPageModule.unitMarkup(page.item,page.unit)+studyNavigation(index,pages);
   if(page.walk){
    const w=page.walk;
    const text=guideParagraphs(w.text.split(/(?<=\.) (?=[A-Z])/).reduce((a,line,i)=>{

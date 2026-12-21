@@ -52,6 +52,8 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
  const replacement={...first,deck:'revised',figures:{},batch:19,checkIds};
  const pack=termTeachingPack('MOL125',mol,[replacement]);
  assert.equal(pack.guides[first.id].application,undefined);
+ assert.equal(pack.guides[first.id].units,undefined);
+ assert.deepEqual(pack.guides[mol.lectures[1].id].units,orig.guides[mol.lectures[1].id].units);
  assert.deepEqual(pack.items,orig.items);
  assert.deepEqual(pack.questions.map(q=>q.id),orig.questions.map(q=>q.id));
  assert.deepEqual(pack.lessons.slice(1),orig.lessons.slice(1));
@@ -77,6 +79,7 @@ test('the term library exposes only selected materials and excludes still micros
    prompts.add(prompt);
    for(const section of guide.sections)if(section.figure)linked.add(section.figure.image);
    const folder=course==='GIT'?'git113':'mol125';
+   linked.add('/api/site-assets/materials/'+folder+'/18/figures-'+id.toLowerCase()+'.json');
    linked.add('/api/site-assets/materials/'+folder+'/18/read-'+id.toLowerCase()+'.json');
    linked.add('/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json');
   }
@@ -89,4 +92,74 @@ test('the term library exposes only selected materials and excludes still micros
   assert.match(asset.sha,/^[a-f0-9]{64}$/);
   assert.ok(asset.size>0);
  }
+});
+
+test('topic pages cover the assigned intervals in order, with independent recall and registered private ranges',async()=>{
+ const {unitMarkup}=await import('../public/term-unit-reader.mjs');
+ const questions=new Set();
+ for(const [course,expectedPages,expectedUnits] of [['GIT',827,160],['MOL125',811,152]]){
+  const pack=await loadTermTeaching(course);
+  let pages=0,count=0;
+  for(const lesson of pack.lessons){
+   const {units}=pack.guides[lesson.id];
+   const asset=assets.find(row=>row.path.endsWith('/figures-'+lesson.id.toLowerCase()+'.json'));
+   assert.ok(asset);
+   let first=lesson.references[0].page;
+   const transcripts=new Map();
+   const contrasts=units.filter(u=>u.comparison);
+   assert.ok(contrasts.length);
+   for(const u of contrasts){
+    assert.ok(u.comparison.rows.length>=3);
+    assert.ok(u.comparison.rows.every(([term,description])=>term&&description));
+    assert.match(unitMarkup(lesson,u),/<dl>/);
+   }
+   let previous=-1;
+   for(const unit of units){
+    assert.equal(unit.first,first);
+    assert.ok(unit.last>=first);
+    pages+=unit.last-first+1;
+    first=unit.last+1;
+    count++;
+    assert.ok(unit.title&&unit.body&&unit.question&&unit.answer);
+    assert.ok(!questions.has(unit.question),unit.question);
+    questions.add(unit.question);
+    const html=unitMarkup(lesson,unit);
+    assert.match(html,/Show reasoning/);
+    assert.doesNotMatch(html,/\.pdf|<iframe/);
+    for(const [key,start,end] of unit.transcripts||[]){
+     assert.equal(start,(transcripts.get(key)||0)+1);
+     assert.ok(end>=start);
+     transcripts.set(key,end);
+     assert.ok(pack.sources.some(s=>s.url.endsWith('/'+key+'.pdf')&&s.lectureIds.includes(lesson.id)));
+    }
+    function range([a,b]){
+     assert.ok(Number.isInteger(a)&&Number.isInteger(b)&&a>previous&&b>a&&b<asset.size);
+     previous=b;
+    }
+    for(const [slide,a,b] of unit.figures){
+     assert.ok(slide>=unit.first&&slide<=unit.last);
+     range([a,b]);
+    }
+    if(unit.notes)range(unit.notes);
+   }
+  }
+  assert.equal(pages,expectedPages);
+  assert.equal(count,expectedUnits);
+ }
+});
+
+test('inline figure loading requests a single byte range and handles whole-object and denied responses',async()=>{
+ const {readUnitPart,unitMarkup}=await import('../public/term-unit-reader.mjs');
+ for(const partial of [true,false]){
+  const result=await readUnitPart('GIT-A1',6,[12,35],async(url,opts)=>{
+   assert.equal(url,'/api/site-assets/materials/git113/18/figures-git-a1.json');
+   assert.equal(opts.headers.Range,'bytes=12-35');
+   return Response.json(partial?{width:16}:{6:{width:16}},{status:partial?206:200});
+  });
+  assert.equal(result.width,16);
+ }
+ await assert.rejects(readUnitPart('MOL125-2',3,[7,33],async()=>new Response('',{status:401})),/unavailable/);
+ const unsafe='<img src=x onerror=alert(1)>';
+ const html=unitMarkup({id:'GIT-A1'},{first:1,body:unsafe,title:unsafe,question:unsafe,answer:unsafe,figures:[]});
+ assert.doesNotMatch(html,/<img/);
 });

@@ -1,7 +1,7 @@
 import {escapeHTML as escape} from './html-escape.mjs';
 
 const pending=new Map();
-function loadReading(id){
+export function loadReading(id){
  if(!pending.has(id)){
   const folder=id.startsWith('GIT-')?'git113':'mol125';
   const url='/api/site-assets/materials/'+folder+'/18/read-'+id.toLowerCase()+'.json';

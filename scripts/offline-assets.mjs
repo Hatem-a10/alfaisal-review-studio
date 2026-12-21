@@ -7,7 +7,7 @@ export function writeOfflineAssets(root){const dir=path.join(root,'dist/client')
  const preloaded=new Set([...html.matchAll(/<link[^>]+href="([^"?]+)/g)].map(m=>m[1]));
  for(const file of assets){
   if(file!=='/'&&!existsSync(path.join(dir,file)))continue;
-  if(['/git-early.mjs','/mol125-early.mjs'].includes(file))continue;
+  if(['/git-early.mjs','/mol125-early.mjs','/git-study-units.mjs','/mol125-study-units.mjs'].includes(file))continue;
   const owner=file.match(/^\/(renal|mol|cvp(?:19)?)-[a-z0-9-]+\.mjs$/)?.[1];
   if(!owner||preloaded.has(file)){shell.push(file);continue;}
   const course=owner==='renal'?'REN':owner==='mol'?'MOL':'CVP';
