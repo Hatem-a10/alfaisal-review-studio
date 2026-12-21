@@ -499,6 +499,12 @@ try{
    assert.equal(await page.locator('[data-workspace="mol/learning"]').count(),1);
    await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
    await page.locator('[data-workspace="archive/learning"]').waitFor();
+   // A saved topic opens the reader directly, even when starting at the archive index.
+   await page.evaluate(async()=>{await window.reviewEnsureCourses(['MOL']);await window.chooseLesson('MOL-1','lesson')});
+   await page.locator('.archive-return [data-view="archive"]').waitFor();
+   assert.equal(new URL(page.url()).hash,'#mol/learning');
+   assert.equal(await page.evaluate(()=>lessonId),'MOL-1');
+   await page.locator('.archive-return [data-view="archive"]').click();
    await page.locator('[data-workspace="renal/learning"]').click();
    const primaryLearn=page.locator('#mainSidebar nav [data-view="learning"]:visible, .ui-mobile-nav [data-view="learning"]:visible');
    assert.equal(await primaryLearn.count(),0,'Learn belongs on Home on this viewport.');

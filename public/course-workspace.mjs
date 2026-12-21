@@ -234,7 +234,6 @@ window.chooseLesson=function(id,...args){
  if(!course)return selectLesson(id,...args);
  const preserve=course==='mol'&&lessonCourse==='all';
  const hash='#'+course+'/learning';
- if(next.view==='learning'&&courses[next.course]?.archived)window.reviewBrowseCourse?.(next.course);
  if(location.hash!==hash)history.pushState(null,'',hash);
  show(workspaceRoute(hash));
  if(preserve)lessonCourse='all';
