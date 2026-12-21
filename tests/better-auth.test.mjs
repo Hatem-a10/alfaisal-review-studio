@@ -31,7 +31,7 @@ test('emailed 6-digit codes replace passwords only when a sender is configured',
  const plain = createAuth(base, 'https://stage.example');
  assert.equal(plain.options.emailAndPassword.enabled, true); assert.equal(plain.options.plugins.length, 0);
  const sent = [];
- const withMail = createAuth({...base, RESEND_API_KEY: 'k', MAIL_FROM: 'Review Studio <no-reply@alfaisal.review>'}, 'https://stage.example', async (_env, m) => sent.push(m));
+ const withMail = createAuth({...base, RESEND_API_KEY: 'k', MAIL_FROM: 'Alfaisal Atlas <no-reply@alfaisal.review>'}, 'https://stage.example', async (_env, m) => sent.push(m));
  assert.equal(withMail.options.emailAndPassword.enabled, false);
  const otp = withMail.options.plugins.find(p => p.id === 'email-otp');
  assert.equal(otp.options.otpLength, 6);

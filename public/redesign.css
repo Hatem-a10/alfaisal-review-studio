@@ -1,4 +1,4 @@
-/* Review Studio visual system: "slide & stain".
+/* Alfaisal Atlas visual system: "slide & stain".
    Final design layer. Every rule is scoped to body:not(.xp-exam-active) so a running
    Examplify exam keeps its own presentation. No feature, layout logic or content changes. */
 

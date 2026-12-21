@@ -19,7 +19,7 @@ FJ4156, FJ4157, FJ4226, FJ4279; hemiazygos FJ3434; accessory hemiazygos FJ1981; 
 intercostal vein FJ1986; internal thoracic arteries FJ1937, FJ1972; left internal jugular vein
 FJ3485; left subclavian vein FJ3486.
 
-Review Studio placed the added surfaces in the existing model's coordinate frame (fitted on the
+Alfaisal Atlas placed the added surfaces in the existing model's coordinate frame (fitted on the
 shared trachea, esophagus, azygos vein, superior vena cava and aortic arch), simplified dense
 surfaces, trimmed long nerves and vessels to the mediastinal region, assigned illustrative colors
 and converted the result to GLB. The adapted meshes and preview images are shared under
@@ -27,7 +27,7 @@ CC BY-SA 2.1 Japan.
 
 Schematic structures
 BodyParts3D 4.3 has no right phrenic nerve and no thoracic duct surface. These two structures are
-original Review Studio tubes that follow the textbook course past the modeled landmarks. Their
+original Alfaisal Atlas tubes that follow the textbook course past the modeled landmarks. Their
 calibers and exact paths are illustrative.
 
 Limitations: the heart is shown as its outer walls, without the pericardium. Lung roots and the

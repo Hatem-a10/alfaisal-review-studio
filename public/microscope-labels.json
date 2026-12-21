@@ -1,7 +1,7 @@
 {
  "version": 2,
  "status": "draft",
- "note": "Draft labels placed by Review Studio on the native 40x scans (catalog v4). Coordinates are full-resolution image pixels. A label is reviewed only when it carries \"reviewed\": true.",
+ "note": "Draft labels placed by Alfaisal Atlas on the native 40x scans (catalog v4). Coordinates are full-resolution image pixels. A label is reviewed only when it carries \"reviewed\": true.",
  "slides": {
   "capillaries-of-kidney-40x-scan-2": {
    "width": 63625,

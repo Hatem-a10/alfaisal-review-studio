@@ -18,7 +18,7 @@ const PlanningToolsCore=(()=>{
   */
  function ics(events,now=new Date()){
   const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alfaisal Review Studio//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Review Studio','X-WR-TIMEZONE:Asia/Riyadh'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alfaisal Atlas//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Alfaisal Atlas','X-WR-TIMEZONE:Asia/Riyadh'];
   for(const e of events){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')||!e.title)continue;
    lines.push('BEGIN:VEVENT','UID:'+String(e.uid).replace(/[^\w.@:-]/g,'-')+'@alfaisal.review','DTSTAMP:'+stamp);
