@@ -415,6 +415,9 @@ body.lab3d-full-on{overflow:hidden}
 #atlasExplorer #atlasReading summary{cursor:pointer;color:inherit;font-weight:700}
 #atlasExplorer #atlasReading p{font-size:14px!important;line-height:1.62;color:var(--g-ink2);margin:10px 0 0;overflow-wrap:anywhere}
 #atlasExplorer .atlas-camera{position:absolute;z-index:2;right:12px;top:50%;transform:translateY(-50%);display:grid;padding:3px;border:1px solid var(--g-line);background:var(--g-bg);border-radius:12px}
+@media(max-width:600px){
+ #atlasExplorer:is([data-course="MOL125"],[data-course="GIT"]) .atlas-camera{top:10px;transform:none;grid-auto-flow:column}
+}
 #atlasExplorer .atlas-camera button{font-size:22px;line-height:1;width:38px;height:38px;color:var(--g-ink)}
 #atlasExplorer :is(.atlas-camera,#atlasStudy,#atlasShelf) button:enabled:hover,#atlasExplorer #atlasQuick:enabled:hover{background:rgb(255 255 255/.13);color:var(--g-ink)}
 #atlasExplorer #atlasActivity .atlas-choices{margin:8px 0}
@@ -457,3 +460,6 @@ body.lab3d-full-on{overflow:hidden}
  #atlasExplorer.lab3d #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  #atlasExplorer.lab3d #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
 }
+#lessonVisualViewer [data-lesson-field] small{display:block;color:var(--muted);line-height:1.35}
+.ln-study-recap .ln-application{margin:.55rem 0 1.2rem}
+.ln-study-recap .ln-application summary{cursor:pointer;font-weight:650;padding:.6rem 0}

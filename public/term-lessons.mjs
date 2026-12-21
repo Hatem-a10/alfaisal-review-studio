@@ -1,4 +1,6 @@
 // Stable progress keys are independent of the edition used for teaching.
+// Committee numbers are for display. The first early-study IDs stay fixed for saved work.
+const committeeCodes={"A1": "A15", "A2": "A16", "A3": "A5", "A4": "A1", "A5": "A3", "A6": "A4", "A7": "A6", "A8": "A8", "A9": "A11", "A10": "A14", "A11": "A20", "A12": "A19", "H1": "A2", "H2": "A7", "H3": "A9", "H4": "A17", "H5": "A21", "E1": "A10", "E2": "A23", "E3": "A12 / A13", "E4": "A22"};
 export const termLessons=[
  ["GIT", "A1", "Anterior abdominal wall I", "Anatomy"],
  ["GIT", "A2", "Inguinal canal and hernias", "Anatomy"],
@@ -58,4 +60,4 @@ export const termLessons=[
  ["MOL125", "23", "Branched-chain and sulfur amino acids", "Amino acids"],
  ["MOL125", "24", "Purine nucleotides", "Nucleotides"],
  ["MOL125", "25", "Pyrimidine nucleotides", "Nucleotides"]
-].map(([course,code,title,group])=>({course,code,title,group,id:course+'-'+code,dates:[]}));
+].map(([course,code,title,group])=>({course,code:course==='GIT'?committeeCodes[code]||code:code,title,group,id:course+'-'+code,dates:[]}));

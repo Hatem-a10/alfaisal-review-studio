@@ -1,4 +1,5 @@
 // 18th Batch teaching. Original files are private. Keep IDs stable across updates.
+export {gitFields as fields} from './git-micrographs.mjs';
 export const lectures=[
 {"id": "GIT-A1", "deck": "G184", "start": 1, "overview": "Trace the layers from skin to peritoneum. Flat muscle aponeuroses enclose rectus abdominis, but their arrangement changes below the arcuate line. A transverse section is easier to orient if you first find the midline seam and the paired rectus muscles.", "sections": ["Surface and fascia", "Muscles and sheath"], "checks": [[7, "Scarpa fascia", "Which membranous superficial layer continues into the superficial perineal fascia?", "Scarpa fascia is the deeper membranous layer of superficial fascia. Its attachments constrain fluid spread."], [7, "Camper fascia", "Which layer immediately deep to the skin contains most superficial abdominal fat?", "Camper fascia is the fatty layer superficial to the membranous Scarpa fascia."], [9, "Transversus abdominis", "Which flat muscle has predominantly horizontal fibers and lies deepest?", "Its transverse fibers compress the viscera and its aponeurosis contributes to the rectus sheath."], [15, "Arcuate line", "Below which landmark do all three flat muscle aponeuroses pass anterior to rectus abdominis?", "The arcuate line marks the inferior limit of the posterior aponeurotic sheath. Transversalis fascia remains behind rectus."]], "figures": {"0": {"page": 7, "image": "/api/site-assets/materials/git113/18/g184-7.jpg", "caption": "Surface and fascia · Slide 7", "width": 1350, "height": 1044}, "1": {"page": 9, "image": "/api/site-assets/materials/git113/18/g184-9.jpg", "caption": "Muscles and sheath · Slide 9", "width": 1350, "height": 1044}}},
 {"id": "GIT-A2", "deck": "G184", "start": 16, "overview": "Locate the inguinal ligament and the inferior epigastric vessels before classifying a groin swelling. The deep ring lies lateral to the vessels. A defect in the posterior wall medial to them follows a different path.", "sections": ["Canal boundaries", "Hernia pathways"], "checks": [[17, "Transversalis fascia", "Which layer contains the deep inguinal ring?", "The deep ring is an opening in transversalis fascia, forming the lateral entrance to the canal."], [17, "External oblique aponeurosis", "Which layer contains the superficial ring near the pubic tubercle?", "The superficial ring is a triangular gap in the external oblique aponeurosis at the medial exit."], [24, "Indirect inguinal hernia", "A sac enters the deep ring lateral to the inferior epigastric vessels. Which hernia follows this path?", "An indirect sac follows the inguinal canal and can descend into the scrotum."], [25, "Direct inguinal hernia", "A bulge passes through the posterior canal wall in Hesselbach’s triangle. Which hernia is this?", "A direct sac pushes forward medial to the inferior epigastric vessels without entering the deep ring."]], "figures": {"0": {"page": 17, "image": "/api/site-assets/materials/git113/18/g184-17.jpg", "caption": "Canal boundaries · Slide 17", "width": 1350, "height": 1044}, "1": {"page": 24, "image": "/api/site-assets/materials/git113/18/g184-24.jpg", "caption": "Hernia pathways · Slide 24", "width": 1350, "height": 1044}}},
@@ -34,4 +35,310 @@ export const lectures=[
 {"id": "GIT-P11", "deck": "G210", "start": 1, "overview": "Follow bile salts from liver to gut and back. Hepatocytes secrete them into canaliculi, the gallbladder concentrates bile between meals and ileal transport returns most bile salts to portal blood for reuse.", "sections": ["Composition and recycling", "Control of delivery"], "checks": [[7, "Bile salts", "Which amphipathic constituents support mixed micelle formation and fat absorption?", "Bile salts present hydrophilic and hydrophobic faces, keeping poorly soluble lipid products dispersed."], [24, "Terminal ileum", "Loss of which segment most directly interrupts active recovery of conjugated bile salts?", "The terminal ileum returns most secreted bile salts to portal blood. Extensive loss reduces the available pool."], [19, "Secretin", "Which hormone promotes bicarbonate-rich secretion from biliary ducts in response to duodenal acid?", "Secretin stimulates ductal fluid and bicarbonate output, adding an alkaline component to hepatic bile."], [27, "Cholecystokinin", "Which intestinal hormone links dietary fat to gallbladder contraction?", "CCK promotes gallbladder contraction and facilitates bile delivery to the duodenum during fat digestion."]], "figures": {"0": {"page": 7, "image": "/api/site-assets/materials/git113/18/g210-7.jpg", "caption": "Composition and recycling · Slide 7", "width": 1302, "height": 725}, "1": {"page": 19, "image": "/api/site-assets/materials/git113/18/g210-19.jpg", "caption": "Control of delivery · Slide 19", "width": 1345, "height": 734}}},
 {"id": "GIT-P12", "deck": "G211", "start": 1, "overview": "Follow heme breakdown from macrophage to intestine. Before conjugation bilirubin circulates bound to albumin. Addition of glucuronic acid makes it more water soluble, allowing biliary excretion. This change also explains which form can appear in urine.", "sections": ["Transport and processing", "Patterns of jaundice"], "checks": [[15, "Albumin", "Which plasma protein transports poorly water-soluble unconjugated bilirubin to the liver?", "Binding to albumin keeps bilirubin in plasma and limits glomerular filtration of the unconjugated fraction."], [15, "UDP-glucuronosyltransferase", "Which hepatic enzyme attaches glucuronic acid to bilirubin?", "UGT1A1 converts bilirubin to more water-soluble conjugates that can be transported into bile."], [17, "Prehepatic jaundice", "Which pattern follows accelerated heme turnover that exceeds otherwise normal conjugating capacity?", "Excess bilirubin production increases the unconjugated fraction before the liver can process it."], [17, "Obstructive jaundice", "Which pattern combines impaired delivery of pigment to the bowel with conjugated bilirubin in urine?", "Biliary obstruction returns soluble conjugates to blood and reduces intestinal pigment formation, explaining dark urine and pale stools."]], "figures": {"1": {"page": 17, "image": "/api/site-assets/materials/git113/18/g211-17.jpg", "caption": "Patterns of jaundice · Slide 17", "width": 1226, "height": 710}}}
 ];
-export const resources=[];
+export const resources=[
+ ["L000", "Week 1 · Lab guide", "Lab materials", []],
+ ["L001", "Week 2 · Lab guide", "Lab materials", []],
+ ["L002", "Week 3 · Lab guide", "Lab materials", []],
+ ["L003", "Week 4 · Lab guide", "Lab materials", []],
+ ["L004", "Week 1 · Dry Lab", "Lab materials", []],
+ ["L005", "Week 1 · Histology Lab", "Lab materials", ["GIT-H1"]],
+ ["L006", "Week 1 · Wet Lab", "Lab materials", []],
+ ["L007", "Week 2 · Dry Lab", "Lab materials", []],
+ ["L008", "Week 2 · Histology Lab", "Lab materials", ["GIT-H2"]],
+ ["L009", "Week 3 · Dry Lab (Radiology)", "Lab materials", []],
+ ["L010", "Week 3 · Dry Lab", "Lab materials", []],
+ ["L011", "Week 3 · Histology Lab", "Lab materials", ["GIT-H3", "GIT-H4"]],
+ ["L012", "Week 4 · Histology Lab", "Lab materials", ["GIT-H3", "GIT-H5"]],
+ ["L013", "Week 4 · Ultrasound Lab", "Lab materials", []],
+ ["L015", "GIT OSPE Booklet", "Practical exams", []],
+ ["L016", "Week 2 · Practice questions", "Practical exams", []],
+ ["L017", "Week 3 · Practice questions", "Practical exams", []],
+ ["L018", "Week 4 · Practice questions", "Practical exams", []],
+ ["L019", "Week 1 · Dry Lab · Transcript", "Lab materials", []],
+ ["L020", "Week 1 · Histology Lab · Transcript", "Lab materials", ["GIT-H1"]],
+ ["L021", "Week 1 · Wet Lab · Transcript", "Lab materials", []],
+ ["L022", "Week 2 · Dry Lab · Transcript", "Lab materials", []],
+ ["L023", "Week 2 · Histology Lab · Transcript", "Lab materials", ["GIT-H2"]],
+ ["L024", "Week 2 · Wet Lab · Transcript", "Lab materials", []],
+ ["X000", "17th - TBL 1 GIT", "TBLs", []],
+ ["X001", "17th - TBL 2 · Exam review", "TBLs", []],
+ ["X002", "17th - TBL 3 GIT", "TBLs", []],
+ ["X003", "17th - TBL 3 · Exam review", "TBLs", []],
+ ["X004", "17th Batch GIT Final", "Finals", []],
+ ["X005", "17th -TBL 1 · Exam review", "TBLs", []],
+ ["X006", "17th -TBL 2 GIT", "TBLs", []],
+ ["X007", "GIT Final 9th Batch", "Finals", []],
+ ["X008", "GIT Final 11th Batch", "Finals", []],
+ ["X009", "GIT Final 12th Batch", "Finals", []],
+ ["X010", "GIT Final 13th Batch", "Finals", []],
+ ["X011", "GIT Final 14th Batch", "Finals", []],
+ ["X012", "GIT Final 15th Batch", "Finals", []],
+ ["X013", "GIT OSPE 10th Batch", "Practical exams", []],
+ ["X014", "GIT past papers · Unreviewed collection", "Booklet", []],
+ ["X015", "GIT TBL 1 9th Batch", "TBLs", []],
+ ["X016", "GIT TBL 1 10th Batch", "TBLs", []],
+ ["X017", "GIT TBL 1 11th Batch", "TBLs", []],
+ ["X018", "GIT TBL 1 12th Batch", "TBLs", []],
+ ["X019", "GIT TBL 1 13th Batch", "TBLs", []],
+ ["X020", "GIT TBL 1 14th Batch", "TBLs", []],
+ ["X021", "GIT TBL 1 15th Batch", "TBLs", []],
+ ["X022", "GIT TBL 2 9th Batch", "TBLs", []],
+ ["X023", "GIT TBL 2 10th Batch", "TBLs", []],
+ ["X024", "GIT TBL 2 11th Batch", "TBLs", []],
+ ["X025", "GIT TBL 2 12th Batch", "TBLs", []],
+ ["X026", "GIT TBL 2 13th Batch", "TBLs", []],
+ ["X027", "GIT TBL 2 14th Batch", "TBLs", []],
+ ["X028", "GIT TBL 3 10th Batch", "TBLs", []],
+ ["X029", "GIT TBL 3 11th Batch", "TBLs", []],
+ ["X030", "GIT TBL 3 13th Batch", "TBLs", []],
+ ["X031", "A1 · Practice questions", "Practice questions", ["GIT-A4"]],
+ ["X032", "A2 · Practice questions", "Practice questions", ["GIT-H1"]],
+ ["X033", "A3 · Practice questions", "Practice questions", ["GIT-A5"]],
+ ["X034", "A4 · Practice questions", "Practice questions", ["GIT-A6"]],
+ ["X035", "A5 · Practice questions", "Practice questions", ["GIT-A3"]],
+ ["X036", "P1 / P2 · Practice questions", "Practice questions", ["GIT-P1", "GIT-P2"]],
+ ["X037", "P3 · Practice questions", "Practice questions", ["GIT-P3"]],
+ ["X038", "P4 · Practice questions", "Practice questions", ["GIT-P4"]],
+ ["X039", "A10 · Practice questions", "Practice questions", ["GIT-E1"]],
+ ["X040", "A11 · Practice questions", "Practice questions", ["GIT-A9"]],
+ ["X041", "A12 · Practice questions", "Practice questions", ["GIT-E3"]],
+ ["X042", "A6 · Practice questions", "Practice questions", ["GIT-A7"]],
+ ["X043", "A7 · Practice questions", "Practice questions", ["GIT-H2"]],
+ ["X044", "A8 · Practice questions", "Practice questions", ["GIT-A8"]],
+ ["X045", "A9 · Practice questions", "Practice questions", ["GIT-H3"]],
+ ["X046", "P5 · Practice questions", "Practice questions", ["GIT-P5"]],
+ ["X047", "P6 · Practice questions", "Practice questions", ["GIT-P6"]],
+ ["X048", "P7 · Practice questions", "Practice questions", ["GIT-P7"]],
+ ["X049", "A13 · Practice questions", "Practice questions", ["GIT-E3"]],
+ ["X050", "A14 · Practice questions", "Practice questions", ["GIT-A10"]],
+ ["X051", "A15 · Practice questions", "Practice questions", ["GIT-A1"]],
+ ["X052", "A16 · Practice questions", "Practice questions", ["GIT-A2"]],
+ ["X053", "A17 · Practice questions", "Practice questions", ["GIT-H4"]],
+ ["X054", "A19 · Practice questions", "Practice questions", ["GIT-A12"]],
+ ["X055", "P10 · Practice questions", "Practice questions", ["GIT-P10"]],
+ ["X056", "P8 · Practice questions", "Practice questions", ["GIT-P8"]],
+ ["X057", "P9 · Practice questions", "Practice questions", ["GIT-P9"]],
+ ["X058", "18th Batch GIT booklet", "Booklet", []],
+ ["X059", "GIT Final Exam 2026", "Finals", []],
+ ["X060", "GIT TBL 1 - 18th Batch", "TBLs", []],
+ ["X061", "GIT TBL 2 - 18th Batch", "TBLs", []],
+ ["S000", "A6 · Annotated slides · A", "Annotations", ["GIT-A7"]],
+ ["S001", "A8 · Annotated slides · A", "Annotations", ["GIT-A8"]],
+ ["S002", "P1 / P2 · Annotated slides · A", "Annotations", ["GIT-P1", "GIT-P2"]],
+ ["S003", "P3 · Annotated slides · A", "Annotations", ["GIT-P3"]],
+ ["S004", "P5 · Annotated slides", "Annotations", ["GIT-P5"]],
+ ["S005", "P5 / P6 · Annotated slides · A", "Annotations", ["GIT-P5", "GIT-P6"]],
+ ["S006", "P7 · Annotated slides · A", "Annotations", ["GIT-P7"]],
+ ["S007", "A6 / A8 · Annotated slides", "Annotations", ["GIT-A7", "GIT-A8"]],
+ ["S008", "A12 / A13 · Annotated slides", "Annotations", ["GIT-E3"]],
+ ["S009", "A6 · Annotated slides · B", "Annotations", ["GIT-A7"]],
+ ["S010", "P6 · Annotated slides", "Annotations", ["GIT-P6"]],
+ ["S011", "A11 · Annotated slides · A", "Annotations", ["GIT-A9"]],
+ ["S012", "A14 · Annotated slides · A", "Annotations", ["GIT-A10"]],
+ ["S013", "A20 · Annotated slides", "Annotations", ["GIT-A11"]],
+ ["S014", "A3 · Annotated slides", "Annotations", ["GIT-A5"]],
+ ["S015", "P1 / P2 · Annotated slides · B", "Annotations", ["GIT-P1", "GIT-P2"]],
+ ["S016", "P11 · Annotated slides · A", "Annotations", ["GIT-P11"]],
+ ["S017", "P3 · Annotated slides · B", "Annotations", ["GIT-P3"]],
+ ["S018", "P4 · Annotated slides", "Annotations", ["GIT-P4"]],
+ ["S019", "P5 / P6 · Annotated slides · B", "Annotations", ["GIT-P5", "GIT-P6"]],
+ ["S020", "P7 · Annotated slides · B", "Annotations", ["GIT-P7"]],
+ ["S021", "A12 · Annotated slides · Part 1", "Annotations", ["GIT-E3"]],
+ ["S022", "A12 · Annotated slides · Part 2", "Annotations", ["GIT-E3"]],
+ ["S023", "A10 · Annotated slides", "Annotations", ["GIT-E1"]],
+ ["S024", "A7 · Annotated slides", "Annotations", ["GIT-H2"]],
+ ["S034", "A4 · Annotated slides", "Annotations", ["GIT-A6"]],
+ ["S050", "A6 · Annotated slides · C", "Annotations", ["GIT-A7"]],
+ ["S056", "A8 · Annotated slides · B", "Annotations", ["GIT-A8"]],
+ ["S068", "A11 · Annotated slides · B", "Annotations", ["GIT-A9"]],
+ ["S069", "A14 · Annotated slides · B", "Annotations", ["GIT-A10"]],
+ ["S071", "A15 / A16 · Annotated slides · A", "Annotations", ["GIT-A1", "GIT-A2"]],
+ ["S072", "A15 / A16 · Annotated slides · B", "Annotations", ["GIT-A1", "GIT-A2"]],
+ ["S073", "A15 / A16 · Annotated slides · C", "Annotations", ["GIT-A1", "GIT-A2"]],
+ ["S074", "P10 · Annotated slides", "Annotations", ["GIT-P10"]],
+ ["S075", "P9 · Annotated slides · A", "Annotations", ["GIT-P9"]],
+ ["S076", "P9 · Annotated slides · B", "Annotations", ["GIT-P9"]],
+ ["S078", "P11 · Annotated slides · B", "Annotations", ["GIT-P11"]],
+ ["S080", "P12 · Annotated slides", "Annotations", ["GIT-P12"]],
+ ["S252", "Anatomy Pathologies compilation", "Summaries", []],
+ ["S253", "Angelika Questions & Clinical Cases", "Summaries", []],
+ ["S254", "GIT Neurovasculature & Lymphatics compilation", "Summaries", ["GIT-A12"]],
+ ["S255", "GIT Peptides & Hormones compilation", "Summaries", ["GIT-P2", "GIT-P5", "GIT-P7", "GIT-P11"]],
+ ["S256", "Histology Compilation", "Summaries", ["GIT-H1", "GIT-H2", "GIT-H3", "GIT-H4", "GIT-H5"]],
+ ["S257", "Medical Imaging Compilation", "Summaries", []],
+ ["S258", "Vertebral Landmarks compilation", "Summaries", []],
+ ["S259", "Histology Summary", "Summaries", ["GIT-H1", "GIT-H2", "GIT-H3", "GIT-H4", "GIT-H5"]],
+ ["S260", "Types of Peritoneum", "Summaries", ["GIT-A3", "GIT-E2"]],
+ ["S261", "GIT TBL 1 Guide", "Guides", []],
+ ["S262", "GIT TBL 2 Guide", "Guides", []],
+ ["S263", "A1 · Transcript", "Lecture transcript", ["GIT-A4"]],
+ ["S264", "A2 · Transcript", "Lecture transcript", ["GIT-H1"]],
+ ["S265", "A3 · Transcript · A", "Lecture transcript", ["GIT-A5"]],
+ ["S266", "A3 · Transcript · B", "Lecture transcript", ["GIT-A5"]],
+ ["S267", "A4 · Transcript", "Lecture transcript", ["GIT-A6"]],
+ ["S268", "A5 · Transcript", "Lecture transcript", ["GIT-A3"]],
+ ["S269", "P1 · Transcript", "Lecture transcript", ["GIT-P1"]],
+ ["S270", "P2 · Transcript", "Lecture transcript", ["GIT-P2"]],
+ ["S271", "P3 · Transcript", "Lecture transcript", ["GIT-P3"]],
+ ["S272", "P4 · Transcript", "Lecture transcript", ["GIT-P4"]],
+ ["S273", "A10 · Transcript", "Lecture transcript", ["GIT-E1"]],
+ ["S274", "A11 · Transcript", "Lecture transcript", ["GIT-A9"]],
+ ["S275", "A12 · Transcript", "Lecture transcript", ["GIT-E3"]],
+ ["S276", "A6 · Transcript", "Lecture transcript", ["GIT-A7"]],
+ ["S277", "A7 · Transcript", "Lecture transcript", ["GIT-H2"]],
+ ["S278", "A8 · Transcript", "Lecture transcript", ["GIT-A8"]],
+ ["S279", "A9 · Transcript", "Lecture transcript", ["GIT-H3"]],
+ ["S280", "P5 · Transcript", "Lecture transcript", ["GIT-P5"]],
+ ["S281", "P6 · Transcript", "Lecture transcript", ["GIT-P6"]],
+ ["S282", "P7 · Transcript", "Lecture transcript", ["GIT-P7"]],
+ ["S283", "A13 · Transcript", "Lecture transcript", ["GIT-E3"]],
+ ["S284", "A14 · Transcript", "Lecture transcript", ["GIT-A10"]],
+ ["S285", "A15 · Transcript", "Lecture transcript", ["GIT-A1"]],
+ ["S286", "A16 · Transcript", "Lecture transcript", ["GIT-A2"]],
+ ["S287", "A17 · Transcript", "Lecture transcript", ["GIT-H4"]],
+ ["S288", "A19 · Transcript", "Lecture transcript", ["GIT-A12"]],
+ ["S289", "P10 · Transcript", "Lecture transcript", ["GIT-P10"]],
+ ["S290", "P8 · Transcript", "Lecture transcript", ["GIT-P8"]],
+ ["S291", "P9 · Transcript", "Lecture transcript", ["GIT-P9"]],
+ ["S292", "P9 · Transcript · Part 2", "Lecture transcript", ["GIT-P9"]],
+ ["S293", "A20 · Transcript", "Lecture transcript", ["GIT-A11"]],
+ ["S294", "A21 · Transcript", "Lecture transcript", ["GIT-H5"]],
+ ["S295", "A22 · Transcript", "Lecture transcript", ["GIT-E4"]],
+ ["S296", "A23 · Transcript", "Lecture transcript", ["GIT-E2"]],
+ ["S297", "P11 · Transcript", "Lecture transcript", ["GIT-P11"]],
+ ["S298", "P12 · Transcript", "Lecture transcript", ["GIT-P12"]]
+];
+export const applications={
+ "GIT-A1": [
+  "At a low abdominal incision, what changes behind rectus abdominis as you cross the arcuate line?",
+  "Below the line the flat muscles contribute their aponeuroses anteriorly. The deep surface of rectus now faces transversalis fascia without the posterior aponeurotic sheath."
+ ],
+ "GIT-A2": [
+  "A hernia descends through the inguinal canal. Does that alone establish the type?",
+  "Locate its neck first. An indirect sac enters the deep ring lateral to the inferior epigastric vessels. A direct sac starts medial to them through the posterior wall."
+ ],
+ "GIT-A3": [
+  "Why might the pain of an inflamed abdominal organ become easier to locate over time?",
+  "Early stretch stimulates visceral afferents. Once the inflammation reaches the parietal lining, somatic afferents provide a much more precise location."
+ ],
+ "GIT-A4": [
+  "The front of the tongue feels numb, but protrusion is intact. Which functions have separated?",
+  "General sensation in the anterior two thirds travels through the lingual nerve. Protrusion depends on genioglossus and its hypoglossal motor supply."
+ ],
+ "GIT-A5": [
+  "How could raised portal pressure enlarge veins in the chest?",
+  "At the lower esophagus, left gastric tributaries communicate with veins draining into the azygos system. This offers a route from portal to systemic blood."
+ ],
+ "GIT-A6": [
+  "The short gastric vessels are divided near the spleen. Which region should you locate first?",
+  "Find the fundus above the level of the cardia. Its short gastric branches approach from the splenic side, while the left gastric artery follows the lesser curvature."
+ ],
+ "GIT-A7": [
+  "Why can an obstruction at the major duodenal papilla affect two secretions?",
+  "Find the descending second part of the duodenum. The main pancreatic duct and common bile duct usually reach the bowel through a shared outlet there."
+ ],
+ "GIT-A8": [
+  "A blind pouch arises from the distal small bowel opposite its mesenteric attachment. What clue matters most?",
+  "The antimesenteric position on the ileum fits a Meckel diverticulum. The mesenteric edge is where vessels reach the bowel."
+ ],
+ "GIT-A9": [
+  "How can a surgeon locate the appendix when its tip lies behind the cecum?",
+  "Follow the three taeniae coli to their convergence at its base. The tip can vary in position. The mesoappendix carries the vascular supply."
+ ],
+ "GIT-A10": [
+  "Why can a lesion below the pectinate line be painful and involve groin nodes?",
+  "The distal canal receives somatic sensation through inferior rectal nerves. Its lymph reaches the superficial inguinal nodes."
+ ],
+ "GIT-A11": [
+  "Which structure conducts bile away from the gallbladder and which carries its arterial supply?",
+  "The cystic duct carries bile and joins the common hepatic duct. The cystic artery supplies blood to the gallbladder. Trace the destination of each before identifying it."
+ ],
+ "GIT-A12": [
+  "Trace blood from the small intestine and spleen to their first shared vessel.",
+  "The superior mesenteric vein receives small bowel blood. The splenic vein joins it behind the pancreatic neck to form the portal vein."
+ ],
+ "GIT-E1": [
+  "An intestinal sample contains epithelium and smooth muscle. Do they share a germ-layer origin?",
+  "Most intestinal epithelium derives from endoderm. Surrounding smooth muscle develops from splanchnic mesoderm."
+ ],
+ "GIT-E2": [
+  "Why might a gut segment that started with a mesentery become relatively fixed?",
+  "When its mesentery fuses with the posterior body wall the segment loses its free suspension. This explains a secondary retroperitoneal position."
+ ],
+ "GIT-E3": [
+  "Two diagrams show stomach rotation and the midgut loop. Which landmark distinguishes them?",
+  "Use the changing vagal surfaces for the stomach. Use the superior mesenteric artery as the axis for the midgut. Specify the viewing direction before stating a rotation."
+ ],
+ "GIT-E4": [
+  "How does the destination of an abnormal tract help name a hindgut defect?",
+  "The rectum may communicate with the urethra or the vagina after disturbed partitioning. Identify both endpoints to distinguish a rectourethral from a rectovaginal fistula."
+ ],
+ "GIT-H1": [
+  "A large papilla has a surrounding trench and adjacent serous glands. What should you look for next?",
+  "Inspect the side walls for taste buds. Those clues fit a circumvallate papilla. Slender filiform papillae instead have a mechanical role."
+ ],
+ "GIT-H2": [
+  "A section changes abruptly from many flat surface layers to a single mucus-secreting layer with pits. Where are you?",
+  "Follow the lining across the esophagogastric junction. The esophagus resists abrasion, while gastric surface cells contribute to protection from the acidic lumen."
+ ],
+ "GIT-H3": [
+  "Two sections both have villi. What would you examine below the mucosa to separate them?",
+  "Submucosal Brunner glands indicate duodenum. Large aggregates of lymphoid tissue extending into the submucosa favor ileum."
+ ],
+ "GIT-H4": [
+  "A section has straight tubular glands and numerous pale goblet cells. Is a missing taenia enough to exclude colon?",
+  "A small field can miss a longitudinal muscle band. First examine the mucosal pattern and absence of villi, then check the plane and depth of the section."
+ ],
+ "GIT-H5": [
+  "Why do arrows for blood and bile point in opposite directions in a classic lobule?",
+  "Blood crosses sinusoids toward the central vein. Bile enters canaliculi between hepatocytes and moves toward ducts in the portal tracts."
+ ],
+ "GIT-P1": [
+  "A segment of bowel fails to relax in front of a moving bolus. Which local network coordinates this response?",
+  "The myenteric plexus coordinates smooth muscle along the gut. Missing enteric ganglia disrupt the local reflex and can leave a contracted segment."
+ ],
+ "GIT-P2": [
+  "Acidic chyme rich in fat enters the duodenum. Which two hormonal signals would you expect?",
+  "Acid promotes secretin release and bicarbonate delivery. Fat stimulates cholecystokinin, supporting enzyme delivery and gallbladder contraction."
+ ],
+ "GIT-P3": [
+  "Why does changing salivary flow affect the final electrolyte composition?",
+  "Acini first make a fluid secretion. Ducts then modify its ions. Faster movement leaves less time for this second step."
+ ],
+ "GIT-P4": [
+  "Food remains in the esophagus after a swallow. Can the esophagus clear it without another oral phase?",
+  "Distension can trigger secondary peristalsis. Effective clearance also requires relaxation at the lower sphincter, which is impaired in achalasia."
+ ],
+ "GIT-P5": [
+  "Why can blocking the proton pump suppress acid output even when histamine is present?",
+  "Histamine is an upstream signal. The apical proton pump performs the final transport step, so strong stimulation cannot bypass its inhibition."
+ ],
+ "GIT-P6": [
+  "Why can vigorous antral contractions coexist with slow gastric emptying?",
+  "When the pylorus narrows, contents are driven back for mixing. Duodenal feedback can further limit onward passage while grinding continues."
+ ],
+ "GIT-P7": [
+  "Pancreatic enzyme secretion is preserved but duodenal acid neutralization is poor. Which cell type is implicated?",
+  "Duct cells supply bicarbonate-rich fluid. Acinar cells produce digestive enzymes, so the two secretory outputs can be affected differently."
+ ],
+ "GIT-P8": [
+  "Rectal distension has relaxed the internal sphincter. What still permits postponing defecation?",
+  "The external sphincter is skeletal muscle under voluntary control. Its contraction can maintain continence despite reflex relaxation of the internal sphincter."
+ ],
+ "GIT-P9": [
+  "Why would impaired bile salt delivery affect fat absorption more than glucose uptake?",
+  "Mixed micelles bring lipid digestion products to the brush border. Glucose uses a separate sodium-coupled transport pathway."
+ ],
+ "GIT-P10": [
+  "Why can water absorption persist while intestinal chloride secretion increases?",
+  "Sodium and glucose can still enter together through a separate cotransporter. The associated solute absorption favors water uptake even during secretion."
+ ],
+ "GIT-P11": [
+  "Why can loss of terminal ileum reduce the supply of bile salts available for the next meal?",
+  "The terminal ileum normally recovers bile salts for return to the liver. Interrupting that return increases loss from the circulating pool."
+ ],
+ "GIT-P12": [
+  "Why does increased red cell breakdown mainly raise the bilirubin fraction transported on albumin?",
+  "Heme breakdown increases production of unconjugated bilirubin. It travels bound to albumin before hepatic conjugation makes it more water soluble."
+ ]
+};

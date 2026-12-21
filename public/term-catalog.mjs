@@ -25,7 +25,7 @@ function practiceList(course){
  const booklets=pack.sources.filter(source=>source.kind==='Booklet');
  const links=booklets.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>`).join('');
  const practice=groups.map(group=>`<section class="archive-course"><h2>${esc(group)}</h2>
-  <div class="archive-tools">${pack.items.filter(x=>x.group===group).map(x=>
+  <div class="archive-tools">${pack.items.filter(x=>x.group===group).sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true})).map(x=>
    `<button type="button" data-term-quiz="${x.id}">${esc(x.code+' · '+x.title)}</button>`).join('')}</div></section>`).join('');
  return `<div class="archive-list">${links?'<section class="archive-course"><h2>Booklets</h2><div class="archive-tools">'+links+'</div></section>':''}${practice}</div>`;
 }

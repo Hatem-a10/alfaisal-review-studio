@@ -2,7 +2,7 @@ import {termLessons} from './term-lessons.mjs';
 
 // Replace one complete lesson at a time. A newer edition may change the source,
 // page numbers and teaching without renaming any existing student records.
-export function termTeachingPack(course,{lectures,resources},replacements=[]){
+export function termTeachingPack(course,{lectures,resources,fields=[],applications={}},replacements=[]){
  const items=termLessons.filter(x=>x.course===course);
  const known=new Set(items.map(x=>x.id));
  const revised=new Map(replacements.map(x=>[x.id,x]));
@@ -14,7 +14,7 @@ export function termTeachingPack(course,{lectures,resources},replacements=[]){
   const present=sources.find(s=>s.id===id);
   if(present)return present;
   const folder=course==='GIT'?'git113':'mol125';
-  const source={id,course,name:name+' · '+batch+'th Batch.pdf',kind,unit:kind==='Original lecture'?'slide':'page',
+  const source={id,course,name:['Finals','Midterms','TBLs','Booklet','Practical exams'].includes(kind)?name+'.pdf':name+' · '+batch+'th Batch.pdf',kind,unit:kind==='Original lecture'?'slide':'page',
    lectureIds,lectureRanges:[],pages:[],url:'/api/site-assets/materials/'+folder+'/'+batch+'/'+key.toLowerCase()+'.pdf'};
   sources.push(source);
   return source;
@@ -45,7 +45,8 @@ export function termTeachingPack(course,{lectures,resources},replacements=[]){
   });
   const references=[cite(start)];
   const scope=batch===18?'Early study · 18th Batch. The 19th Batch lecture may differ.':'Updated for the 19th Batch.';
-  guides[id]={overview:scope+' '+overview,objectives:titles,sections,summary:checks.map(row=>row[2]+' '+row[1]+'.'),
+  const application=batch===18?applications[id]:revised.get(id)?.application;
+  guides[id]={application,overview:scope+' '+overview,objectives:titles,sections,summary:checks.map(row=>row[2]+' '+row[1]+'.'),
    matching:[{id:id+'-match',title:item.title,pairs:checks.map(([,term,definition])=>({term,definition})),explanation:overview}],
    fillBlanks:checks.map(([,term,prompt,explanation],i)=>({id:id+'-recall-'+(i+1),prompt,answers:[term],explanation}))};
   lessons.push({id,scope:overview,references,batch,facts:sections.map(t=>({id:t.id,concept:t.title,prompt:t.title,
@@ -58,7 +59,8 @@ export function termTeachingPack(course,{lectures,resources},replacements=[]){
   const active=ids.filter(id=>batch===19||!revised.has(id));
   if(!ids.length||active.length)sourceFor(key,name,kind,batch,active);
  }
- return {items,sources,lessons,guides,questions};
+ const micrographs=new Map(fields.filter(g=>!revised.has(g.slides[0].lectureId)).map(g=>[g.slides[0].lectureId,g.slides]));
+ return {items,sources,lessons,guides,questions,micrographs};
 }
 export async function loadTermTeaching(course){
  if(!termLessons.some(item=>item.course===course))throw Error('Unknown course');

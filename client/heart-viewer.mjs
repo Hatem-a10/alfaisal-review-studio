@@ -25,7 +25,9 @@ const TISSUE={
 const LUNG_SHADES=[0xe2a39d,0xc98a86,0xedb9b0,0xd49690,0xbf7f7b,0xe8aaa0];
 const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'thick-descending-limb':0xf0b070,'thin-ascending-limb':0x9ad0c2,'connecting-tubule':0xc77dba,'medullary-collecting-duct':0xb8912e,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a,
  'afferent-arteriole':0xd81f2e,'efferent-arteriole':0x9c2440,'juxtaglomerular-cells':0xff6fa0,'macula-densa':0x35c6e8,'extraglomerular-mesangial-cells':0xbfc7d5};
+const ELEMENT_COLORS={carbon:0x414853,hydrogen:0xf4f6fa,nitrogen:0x325be8,oxygen:0xe62b2b,phosphorus:0xff8822,sulfur:0xf4d12b,bonds:0x9da6b4};
 function tissueOf(id){
+ if(Object.hasOwn(ELEMENT_COLORS,id))return {c:ELEMENT_COLORS[id],r:.65};
  if(NEPHRON[id]!==undefined)return {c:NEPHRON[id],r:.7};
  if(id==='safe-needle-path')return null;
  const fma=/^FMA(\d+)$/.exec(id);
@@ -37,17 +39,17 @@ function tissueOf(id){
   [/thoracic-duct/,'lymph'],
   [/nerve|vagus|phrenic|branch$/,'nerve'],
   [/cartilage|epiglottis|corniculate|cuneiform/,'cartilage'],
-  [/ligament|membrane|conus-elasticus|raphe|fascia|pleura/,'ligament'],
+  [/linea-alba|mesentery|ligament|membrane|conus-elasticus|raphe|fascia|pleura/,'ligament'],
   [/sinus|ethmoid-cells|nasal-cavity/,'air'],
   [/nasopharynx/,'mucosa'],
-  [/(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|femur|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
-  [/muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
+  [/mandible|(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|femur|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
+  [/external-oblique|genioglossus|anal-sphincter|puborectalis|pubococcygeus|iliococcygeus|muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
   [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column|medullary-background/,'cortex'],
   [/medullary/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
-  [/gallbladder/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
+  [/gallbladder|hepatic-duct|cystic-duct|bile-duct/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
   [/liver/,'liver'],[/stomach/,'stomach'],[/spleen/,'spleen'],[/pancreas/,'pancreas'],
-  [/duodenum|colon/,'bowel'],[/esophagus/,'esophagus'],[/trachea|bronch/,'airway'],[/lung|lobe/,'lung'],
-  [/thyroid-gland/,'thyroid'],[/thymus/,'thymus'],[/pituitary/,'gland'],[/tongue/,'tongue'],
+  [/duodenum|colon|jejunum|ileum|appendix/,'bowel'],[/esophagus/,'esophagus'],[/trachea|bronch/,'airway'],[/lung|lobe/,'lung'],
+  [/thyroid-gland/,'thyroid'],[/thymus/,'thymus'],[/pituitary|sublingual-glands|submandibular-glands/,'gland'],[/tongue/,'tongue'],
  ].find(([re])=>re.test(id));
  return t?TISSUE[t[1]]:null;
 }

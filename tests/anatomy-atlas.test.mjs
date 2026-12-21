@@ -17,9 +17,9 @@ test('every gallery card has a thumbnail, lesson mapping and a deferred model',(
  app.reviewViewingArchive=undefined;
  for(const [id,model] of Object.entries(atlas.models)){
   const pattern=new RegExp('data-atlas-model="'+id+'"');
-  assert.match(atlas.isRenal(id)?renal:archive,pattern);
-  assert.doesNotMatch(atlas.isRenal(id)?archive:renal,pattern);
-  assert.match(model[3],/^[AP]\d+( [AP]\d+)*$/);
+  assert.match(atlas.modelCourse(id)!=='CVP'?renal:archive,pattern);
+  assert.doesNotMatch(atlas.modelCourse(id)!=='CVP'?archive:renal,pattern);
+  assert.match(model[3],atlas.isMolecule(id)?/^\d+( \d+)*$/:/^[APEH]\d+( [APEH]\d+)*$/);
   assert.equal(readModel(id+'.webp').toString('ascii',8,12),'WEBP');
   if(!['heart','complete','renal-complete'].includes(id))assert.ok(labels[model[5]||id]);
  }
@@ -107,7 +107,7 @@ test('hiding selected structures keeps independent hidden structures until resto
 test('complete model registers every specimen once and groups the combined structures',()=>{
  const layout=JSON.parse(readModel('complete.json'));
  // The intercostal space is a stand-alone schematic in its own frame, so it stays out of the composite.
- assert.deepEqual(Object.keys(layout).sort(),[...Object.keys(labels).filter(id=>!atlas.isRenal(id)&&id!=='intercostal-space'),'heart'].sort());
+ assert.deepEqual(Object.keys(layout).sort(),[...Object.keys(labels).filter(id=>atlas.modelCourse(id)==='CVP'&&id!=='intercostal-space'),'heart'].sort());
  const composite=[];
  for(const [key,placement] of Object.entries(layout)){
   assert.ok(placement.scale>0);
@@ -231,4 +231,20 @@ test('linked reading includes both authored text and concept-based histology les
  }
  const section=guides['REN-A6'].sections[0];
  assert.ok(atlas.readingText(section).includes(section.concepts[0].text));
+});
+
+test('early model shortcuts resolve to real lessons and cover every early study unit',async()=>{
+ const {termLessons}=await import('../public/term-lessons.mjs');
+ const ids=new Set(termLessons.map(x=>x.id));
+ const linked=new Set();
+ for(const [model,data] of Object.entries(atlas.models)){
+  const course=atlas.modelCourse(model);
+  if(!['GIT','MOL125'].includes(course))continue;
+  for(const code of data[3].split(' ')){
+   const id=course+'-'+code;
+   assert.ok(ids.has(id),id);
+   linked.add(id);
+  }
+ }
+ assert.deepEqual(linked,ids);
 });
