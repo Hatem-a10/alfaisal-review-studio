@@ -27,389 +27,223 @@ export const lectures=[
 {"id": "MOL125-25", "deck": "M016", "start": 1, "overview": "Compare ring assembly with purine synthesis. Pyrimidines form a ring before attaching it to activated ribose. Orotate can accumulate either from excess precursor entering this pathway or from failure to convert orotate into UMP.", "sections": ["Ring formation and UMP", "DNA precursors and differential diagnosis"], "checks": [[6, "CPS II", "Which cytosolic enzyme uses glutamine to supply carbamoyl phosphate for pyrimidine synthesis?", "CPS II belongs to the cytosolic pyrimidine pathway. Mitochondrial CPS I uses ammonia for the urea cycle."], [12, "UMP synthase", "Which deficiency can produce megaloblastic anemia and orotic aciduria without primary hyperammonemia?", "UMP synthase normally converts orotate to OMP and then UMP. Its loss limits pyrimidine production."], [16, "Thymidylate synthase", "Which enzyme adds a methyl group to dUMP to form dTMP?", "Thymidylate synthase uses methylene tetrahydrofolate, supporting production of thymidine nucleotides for DNA."], [13, "Ornithine transcarbamylase", "Orotic aciduria occurs with severe hyperammonemia. Which urea cycle enzyme is most likely impaired?", "Unconsumed mitochondrial carbamoyl phosphate can feed pyrimidine synthesis while ammonia disposal fails."]], "figures": {"0": {"page": 6, "image": "/api/site-assets/materials/mol125/18/m016-6.jpg", "caption": "Ring formation and UMP · Slide 6", "width": 1350, "height": 1013}, "1": {"page": 16, "image": "/api/site-assets/materials/mol125/18/m016-16.jpg", "caption": "DNA precursors and differential diagnosis · Slide 16", "width": 1350, "height": 1013}}}
 ];
 export const resources=[
- [
-  "M056",
-  "Lecture 21 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-21"
-  ]
- ],
- [
-  "M057",
-  "Lecture 22 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-22"
-  ]
- ],
- [
-  "M058",
-  "Lecture 23 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-23"
-  ]
- ],
- [
-  "M059",
-  "Lecture 24 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-24"
-  ]
- ],
- [
-  "M060",
-  "Lecture 3 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-3"
-  ]
- ],
- [
-  "M061",
-  "Lecture 4 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-4"
-  ]
- ],
- [
-  "M062",
-  "Lecture 10 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-10"
-  ]
- ],
- [
-  "M063",
-  "Lecture 11 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-11"
-  ]
- ],
- [
-  "M064",
-  "Lecture 12 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-12"
-  ]
- ],
- [
-  "M065",
-  "Lecture 14 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-14"
-  ]
- ],
- [
-  "M066",
-  "Lecture 15 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-15"
-  ]
- ],
- [
-  "M067",
-  "Lectures 16–17 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-16",
-   "MOL125-17"
-  ]
- ],
- [
-  "M068",
-  "Lecture 1 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-1"
-  ]
- ],
- [
-  "M069",
-  "Lecture 2 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-2"
-  ]
- ],
- [
-  "M070",
-  "Lecture 5 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-5"
-  ]
- ],
- [
-  "M071",
-  "Lecture 6 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-6"
-  ]
- ],
- [
-  "M072",
-  "Lecture 9 · Practice questions",
-  "Practice questions",
-  [
-   "MOL125-9"
-  ]
- ],
- [
-  "M078",
-  "18th Batch MOL Past Paper Booklet",
-  "Booklet",
-  []
- ],
- [
-  "M079",
-  "Mol Midterm Guide & Booklet",
-  "Booklet",
-  []
- ],
- [
-  "M153",
-  "Lecture 18 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-18"
-  ]
- ],
- [
-  "M154",
-  "Lecture 20 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-20"
-  ]
- ],
- [
-  "M155",
-  "Lecture 21 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-21"
-  ]
- ],
- [
-  "M156",
-  "Lecture 22 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-22"
-  ]
- ],
- [
-  "M157",
-  "Lecture 23 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-23"
-  ]
- ],
- [
-  "M158",
-  "Lecture 24 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-24"
-  ]
- ],
- [
-  "M159",
-  "Lecture 25 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-25"
-  ]
- ],
- [
-  "M160",
-  "Lecture 8 · Lecture transcript · Part 2",
-  "Lecture transcript",
-  [
-   "MOL125-8"
-  ]
- ],
- [
-  "M161",
-  "Lecture 1 · Lecture transcript A",
-  "Lecture transcript",
-  [
-   "MOL125-1"
-  ]
- ],
- [
-  "M162",
-  "Lecture 1 · Lecture transcript B",
-  "Lecture transcript",
-  [
-   "MOL125-1"
-  ]
- ],
- [
-  "M163",
-  "Lecture 10 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-10"
-  ]
- ],
- [
-  "M164",
-  "Lecture 11 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-11"
-  ]
- ],
- [
-  "M165",
-  "Lecture 12 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-12"
-  ]
- ],
- [
-  "M166",
-  "Lecture 13 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-13"
-  ]
- ],
- [
-  "M167",
-  "Lecture 14 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-14"
-  ]
- ],
- [
-  "M168",
-  "Lecture 15 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-15"
-  ]
- ],
- [
-  "M169",
-  "Lecture 16 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-16"
-  ]
- ],
- [
-  "M170",
-  "Lecture 17 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-17"
-  ]
- ],
- [
-  "M171",
-  "Lecture 19 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-19"
-  ]
- ],
- [
-  "M172",
-  "Lecture 2 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-2"
-  ]
- ],
- [
-  "M173",
-  "Lecture 3 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-3"
-  ]
- ],
- [
-  "M174",
-  "Lecture 4 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-4"
-  ]
- ],
- [
-  "M175",
-  "Lecture 5 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-5"
-  ]
- ],
- [
-  "M176",
-  "Lecture 6 · Lecture transcript · Continued",
-  "Lecture transcript",
-  [
-   "MOL125-6"
-  ]
- ],
- [
-  "M177",
-  "Lecture 6 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-6"
-  ]
- ],
- [
-  "M178",
-  "Lecture 7 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-7"
-  ]
- ],
- [
-  "M179",
-  "Lecture 8 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-8"
-  ]
- ],
- [
-  "M180",
-  "Lecture 9 · Lecture transcript",
-  "Lecture transcript",
-  [
-   "MOL125-9"
-  ]
- ],
- [
-  "M181",
-  "MOL Lab",
-  "Lab handout",
-  []
- ],
- [
-  "M182",
-  "MOL 125 checklist",
-  "Checklist",
-  []
- ]
+ ["M056", "Lecture 21 · Practice questions", "Practice questions", ["MOL125-21"]],
+ ["M057", "Lecture 22 · Practice questions", "Practice questions", ["MOL125-22"]],
+ ["M058", "Lecture 23 · Practice questions", "Practice questions", ["MOL125-23"]],
+ ["M059", "Lecture 24 · Practice questions", "Practice questions", ["MOL125-24"]],
+ ["M060", "Lecture 3 · Practice questions", "Practice questions", ["MOL125-3"]],
+ ["M061", "Lecture 4 · Practice questions", "Practice questions", ["MOL125-4"]],
+ ["M062", "Lecture 10 · Practice questions", "Practice questions", ["MOL125-10"]],
+ ["M063", "Lecture 11 · Practice questions", "Practice questions", ["MOL125-11"]],
+ ["M064", "Lecture 12 · Practice questions", "Practice questions", ["MOL125-12"]],
+ ["M065", "Lecture 14 · Practice questions", "Practice questions", ["MOL125-14"]],
+ ["M066", "Lecture 15 · Practice questions", "Practice questions", ["MOL125-15"]],
+ ["M067", "Lectures 16–17 · Practice questions", "Practice questions", ["MOL125-16", "MOL125-17"]],
+ ["M068", "Lecture 1 · Practice questions", "Practice questions", ["MOL125-1"]],
+ ["M069", "Lecture 2 · Practice questions", "Practice questions", ["MOL125-2"]],
+ ["M070", "Lecture 5 · Practice questions", "Practice questions", ["MOL125-5"]],
+ ["M071", "Lecture 6 · Practice questions", "Practice questions", ["MOL125-6"]],
+ ["M072", "Lecture 9 · Practice questions", "Practice questions", ["MOL125-9"]],
+ ["M078", "18th Batch MOL Past Paper Booklet", "Booklet", []],
+ ["M079", "Mol Midterm Guide & Booklet", "Booklet", []],
+ ["M153", "Lecture 18 · Lecture transcript", "Lecture transcript", ["MOL125-18"]],
+ ["M154", "Lecture 20 · Lecture transcript", "Lecture transcript", ["MOL125-20"]],
+ ["M155", "Lecture 21 · Lecture transcript", "Lecture transcript", ["MOL125-21"]],
+ ["M156", "Lecture 22 · Lecture transcript", "Lecture transcript", ["MOL125-22"]],
+ ["M157", "Lecture 23 · Lecture transcript", "Lecture transcript", ["MOL125-23"]],
+ ["M158", "Lecture 24 · Lecture transcript", "Lecture transcript", ["MOL125-24"]],
+ ["M159", "Lecture 25 · Lecture transcript", "Lecture transcript", ["MOL125-25"]],
+ ["M160", "Lecture 8 · Lecture transcript · Part 2", "Lecture transcript", ["MOL125-8"]],
+ ["M161", "Lecture 1 · Lecture transcript A", "Lecture transcript", ["MOL125-1"]],
+ ["M162", "Lecture 1 · Lecture transcript B", "Lecture transcript", ["MOL125-1"]],
+ ["M163", "Lecture 10 · Lecture transcript", "Lecture transcript", ["MOL125-10"]],
+ ["M164", "Lecture 11 · Lecture transcript", "Lecture transcript", ["MOL125-11"]],
+ ["M165", "Lecture 12 · Lecture transcript", "Lecture transcript", ["MOL125-12"]],
+ ["M166", "Lecture 13 · Lecture transcript", "Lecture transcript", ["MOL125-13"]],
+ ["M167", "Lecture 14 · Lecture transcript", "Lecture transcript", ["MOL125-14"]],
+ ["M168", "Lecture 15 · Lecture transcript", "Lecture transcript", ["MOL125-15"]],
+ ["M169", "Lecture 16 · Lecture transcript", "Lecture transcript", ["MOL125-16"]],
+ ["M170", "Lecture 17 · Lecture transcript", "Lecture transcript", ["MOL125-17"]],
+ ["M171", "Lecture 19 · Lecture transcript", "Lecture transcript", ["MOL125-19"]],
+ ["M172", "Lecture 2 · Lecture transcript", "Lecture transcript", ["MOL125-2"]],
+ ["M173", "Lecture 3 · Lecture transcript", "Lecture transcript", ["MOL125-3"]],
+ ["M174", "Lecture 4 · Lecture transcript", "Lecture transcript", ["MOL125-4"]],
+ ["M175", "Lecture 5 · Lecture transcript", "Lecture transcript", ["MOL125-5"]],
+ ["M176", "Lecture 6 · Lecture transcript · Continued", "Lecture transcript", ["MOL125-6"]],
+ ["M177", "Lecture 6 · Lecture transcript", "Lecture transcript", ["MOL125-6"]],
+ ["M178", "Lecture 7 · Lecture transcript", "Lecture transcript", ["MOL125-7"]],
+ ["M179", "Lecture 8 · Lecture transcript", "Lecture transcript", ["MOL125-8"]],
+ ["M180", "Lecture 9 · Lecture transcript", "Lecture transcript", ["MOL125-9"]],
+ ["M181", "MOL Lab", "Lab handout", []],
+ ["M182", "MOL 125 checklist", "Checklist", []],
+ ["M022", "16th Batch TBL-1", "TBLs", []],
+ ["M023", "16th Batch TBL-2", "TBLs", []],
+ ["M024", "16th Batch TBL-3", "TBLs", []],
+ ["M025", "Final 16th Batch", "Finals", []],
+ ["M026", "Final 14th Batch", "Finals", []],
+ ["M027", "final  8th Batch", "Finals", []],
+ ["M028", "final  9th Batch", "Finals", []],
+ ["M029", "final 10th Batch", "Finals", []],
+ ["M030", "final 11th Batch", "Finals", []],
+ ["M031", "final 12th Batch", "Finals", []],
+ ["M032", "final 13th Batch", "Finals", []],
+ ["M034", "MOL past papers · Earlier collection", "Booklet", []],
+ ["M035", "Midterm · Paper 1", "Midterms", []],
+ ["M036", "Midterm · Paper 2", "Midterms", []],
+ ["M037", "Midterm 16th Batch", "Midterms", []],
+ ["M038", "MID - 11th Batch", "Midterms", []],
+ ["M039", "MID - 12th Batch", "Midterms", []],
+ ["M040", "MID -9th Batch", "Midterms", []],
+ ["M041", "MT - 13th Batch", "TBLs", []],
+ ["M042", "Midterm - 14th Batch", "Midterms", []],
+ ["M043", "15th Batch TBL 2+3", "TBLs", []],
+ ["M044", "15th Batch TBL 1", "TBLs", []],
+ ["M048", "TBL 1 · A", "TBLs", []],
+ ["M049", "TBL 2 · A", "TBLs", []],
+ ["M050", "TBL 3 10th Batch", "TBLs", []],
+ ["M051", "TBL 3 9th Batch", "TBLs", []],
+ ["M052", "TBL 1 · B", "TBLs", []],
+ ["M053", "TBL 2 Questions 8th Batch.", "TBLs", []],
+ ["M054", "TBL 2 · B", "TBLs", []],
+ ["M055", "TBL 3", "TBLs", []],
+ ["M073", "Final 18th Batch", "Finals", []],
+ ["M074", "Midterm Batch 18", "Midterms", []],
+ ["M075", "TBL 1- 18th Batch", "TBLs", []],
+ ["M076", "TBL 2 - 18th Batch", "TBLs", []],
+ ["M077", "TBL 3 - 18th Batch", "TBLs", []],
+ ["M080", "Lecture 3 · Annotations · A", "Annotations", ["MOL125-3"]],
+ ["M081", "Lecture 4 · Annotations · A", "Annotations", ["MOL125-4"]],
+ ["M082", "Lecture 1 · Annotations · A", "Annotations", ["MOL125-1"]],
+ ["M083", "Lecture 1 · Annotations · B", "Annotations", ["MOL125-1"]],
+ ["M084", "Lecture 1 · Annotations · C", "Annotations", ["MOL125-1"]],
+ ["M085", "Lecture 2 · Annotations · A", "Annotations", ["MOL125-2"]],
+ ["M086", "Lecture 2 · Annotations · B", "Annotations", ["MOL125-2"]],
+ ["M087", "Lecture 2 · Annotations · C", "Annotations", ["MOL125-2"]],
+ ["M088", "Lecture 3 · Annotations · B", "Annotations", ["MOL125-3"]],
+ ["M089", "Lecture 3 · Annotations · C", "Annotations", ["MOL125-3"]],
+ ["M091", "Lecture 4 · Annotations · B", "Annotations", ["MOL125-4"]],
+ ["M093", "Lecture 4 · Annotations · C", "Annotations", ["MOL125-4"]],
+ ["M094", "Lecture 7 · Annotations", "Annotations", ["MOL125-7"]],
+ ["M095", "Lecture 9 · Annotations", "Annotations", ["MOL125-9"]],
+ ["M096", "Lecture 10 · Annotations", "Annotations", ["MOL125-10"]],
+ ["M097", "Lecture 11 · Annotations", "Annotations", ["MOL125-11"]],
+ ["M098", "Lecture 12 · Annotations", "Annotations", ["MOL125-12"]],
+ ["M099", "Lecture 13 · Annotations", "Annotations", ["MOL125-13"]],
+ ["M100", "Post Midterm Enzymes and Hormones", "Guides", []],
+ ["M101", "Post Midterm Guide", "Guides", []],
+ ["M102", "Pre Midterm Enzymes and Hormones", "Guides", []],
+ ["M103", "Pre Midterm Guide", "Guides", []],
+ ["M104", "Mol 1-4 Questions Explained", "Guides", ["MOL125-1", "MOL125-2", "MOL125-3", "MOL125-4"]],
+ ["M105", "Mol TBL 1 Guide", "Guides", []],
+ ["M106", "Mol TBL 3 Guide", "Guides", []],
+ ["M145", "Mol Receptor Compilation", "Summaries", ["MOL125-1", "MOL125-2", "MOL125-3"]],
+ ["M146", "Molecular Techniques Compilation", "Summaries", ["MOL125-4", "MOL125-5", "MOL125-6"]],
+ ["M147", "Cell Signaling Summary", "Summaries", ["MOL125-1", "MOL125-2", "MOL125-3"]],
+ ["M148", "GPCR Explained", "Summaries", ["MOL125-1"]],
+ ["M149", "Mol 1 Mind Map", "Summaries", ["MOL125-1"]],
+ ["M150", "Mol 2 Mind Map", "Summaries", ["MOL125-2"]],
+ ["M151", "Mol 3 Mind Map", "Summaries", ["MOL125-3"]],
+ ["M152", "Mol 4 Mind Map", "Summaries", ["MOL125-4"]]
 ];
+export const applications={
+ "MOL125-1": [
+  "Two receptors have opposite effects on cAMP in the same cell. How can both act through adenylyl cyclase?",
+  "Gs stimulates the enzyme and Gi inhibits it. The balance between the two signals determines how quickly the cell makes cAMP."
+ ],
+ "MOL125-2": [
+  "A receptor lacks its own kinase domain. Can it still trigger tyrosine phosphorylation?",
+  "Yes. An associated kinase such as JAK can phosphorylate target proteins after the receptor binds its ligand."
+ ],
+ "MOL125-3": [
+  "A receptor binds a steroid normally but cannot bind its DNA response element. Which response is most directly affected?",
+  "Direct regulation of transcription is impaired. Binding the hormone and recognizing DNA depend on separate receptor domains."
+ ],
+ "MOL125-4": [
+  "A chromosome image shows a fluorescent spot at a specific gene locus. What makes the spot informative?",
+  "A complementary probe binds its target sequence. FISH preserves the chromosomal position of that signal."
+ ],
+ "MOL125-5": [
+  "A gene is transcribed but its protein is rapidly degraded. What difference would you expect between two blots?",
+  "A Northern blot could show abundant RNA while a Western blot shows little protein. Each measures a different stage of gene expression."
+ ],
+ "MOL125-6": [
+  "Two people have different numbers of repeats at one DNA locus. Must their repeat units have different sequences?",
+  "No. The repeated sequence can stay the same while the number of copies changes the length of the region."
+ ],
+ "MOL125-7": [
+  "An enzyme speeds up both directions of a reversible reaction. Does the equilibrium position move?",
+  "The enzyme lowers the activation barrier in both directions. The reaction reaches the same equilibrium sooner."
+ ],
+ "MOL125-8": [
+  "An inhibitor raises the substrate concentration needed for half-maximal velocity but leaves the maximum unchanged. Why?",
+  "In simple competitive inhibition the substrate and inhibitor compete for the same site. At high substrate concentration the enzyme can still approach its original maximum rate."
+ ],
+ "MOL125-9": [
+  "Why is a rise in total creatine kinase alone hard to assign to the heart?",
+  "Skeletal muscle can also release creatine kinase. Cardiac troponin provides more specific evidence of myocardial injury."
+ ],
+ "MOL125-10": [
+  "After a meal, how can skeletal muscle take up more glucose and simultaneously store it?",
+  "Insulin recruits GLUT4 to the cell surface and promotes glycogen synthase activity. Glucose entry and glycogen formation both increase."
+ ],
+ "MOL125-11": [
+  "Why can the liver rely less on glycogen as a fast continues?",
+  "The liver has a finite glycogen supply. Gluconeogenesis contributes a larger share of circulating glucose as that supply falls."
+ ],
+ "MOL125-12": [
+  "Why does a brief rise in glucose have little immediate effect on HbA1c?",
+  "Glycation accumulates over the lifetime of circulating erythrocytes. HbA1c reflects exposure over weeks to months."
+ ],
+ "MOL125-13": [
+  "Why would a cell increase malonyl-CoA while making fatty acids?",
+  "It supplies two-carbon units for chain elongation and inhibits CPT I, limiting mitochondrial entry of long-chain fatty acyl groups."
+ ],
+ "MOL125-14": [
+  "How can the liver export ketone bodies without consuming them for fuel?",
+  "Hepatocytes lack thiophorase, the enzyme that transfers CoA to acetoacetate during ketone utilization in other tissues."
+ ],
+ "MOL125-15": [
+  "How can cholesterol contribute to both digestion and endocrine signaling?",
+  "The liver converts cholesterol into bile acids that aid lipid digestion. Steroid-producing cells convert it into pregnenolone for hormone synthesis."
+ ],
+ "MOL125-16": [
+  "Two particles carry triglycerides from different organs. Which step in delivery can they share?",
+  "Lipoprotein lipase hydrolyzes triglycerides in intestinal chylomicrons and liver-derived VLDL, releasing fatty acids for tissues."
+ ],
+ "MOL125-17": [
+  "What happens to LDL clearance if more hepatic LDL receptors are degraded instead of recycled?",
+  "Fewer receptors return to the surface. The liver removes less LDL from blood, so circulating LDL can rise."
+ ],
+ "MOL125-18": [
+  "Why is alanine useful for carrying nitrogen from muscle to liver?",
+  "Muscle can transfer an amino group to pyruvate to form alanine. In the liver the reverse reaction recovers pyruvate and transfers nitrogen to glutamate."
+ ],
+ "MOL125-19": [
+  "Which two routes supply the nitrogen atoms of urea?",
+  "One nitrogen enters as ammonia through carbamoyl phosphate. Aspartate supplies the second during argininosuccinate formation."
+ ],
+ "MOL125-20": [
+  "Why can leucine supply energy without producing a net gain of glucose?",
+  "Leucine is exclusively ketogenic. Its carbon skeleton gives acetyl-CoA and acetoacetate, which cannot provide net glucose in humans."
+ ],
+ "MOL125-21": [
+  "How can a shortage of tetrahydrobiopterin affect tyrosine production even when phenylalanine hydroxylase is present?",
+  "The enzyme needs tetrahydrobiopterin for hydroxylation. A shortage limits the conversion of phenylalanine into tyrosine."
+ ],
+ "MOL125-22": [
+  "A pathway removes the carboxyl group from histidine. What signaling molecule results?",
+  "Decarboxylation yields histamine. The imidazole ring remains part of the product."
+ ],
+ "MOL125-23": [
+  "Why can one enzyme defect disturb the breakdown of leucine, isoleucine and valine together?",
+  "After transamination, the three branched-chain amino acids share the branched-chain α-ketoacid dehydrogenase complex."
+ ],
+ "MOL125-24": [
+  "Why would losing HGPRT activity increase the amount of purine material available for degradation?",
+  "Hypoxanthine and guanine are recycled less efficiently into nucleotides. More of these bases can enter the pathway to uric acid."
+ ],
+ "MOL125-25": [
+  "Why is elevated orotic acid alone insufficient to identify a pyrimidine synthesis defect?",
+  "Impaired UMP synthase can allow orotate to accumulate. A urea cycle block at ornithine transcarbamylase can also divert excess carbamoyl phosphate toward orotate and impair ammonia disposal."
+ ]
+};

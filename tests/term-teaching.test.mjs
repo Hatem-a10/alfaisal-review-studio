@@ -48,6 +48,7 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
  const checkIds=orig.questions.slice(0,4).map(q=>q.id);
  const replacement={...first,deck:'revised',figures:{},batch:19,checkIds};
  const pack=termTeachingPack('MOL125',mol,[replacement]);
+ assert.equal(pack.guides[first.id].application,undefined);
  assert.deepEqual(pack.items,orig.items);
  assert.deepEqual(pack.questions.map(q=>q.id),orig.questions.map(q=>q.id));
  assert.deepEqual(pack.lessons.slice(1),orig.lessons.slice(1));
@@ -56,4 +57,38 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
  assert.throws(()=>termTeachingPack('MOL125',mol,[replacement,replacement]));
  assert.throws(()=>termTeachingPack('MOL125',mol,[{...replacement,id:'MOL-1'}]));
  assert.throws(()=>termTeachingPack('MOL125',mol,[{...replacement,checkIds:[]}]));
+});
+
+test('the term library exposes only selected materials and all microscope fields belong to a lesson',async()=>{
+ const linked=new Set(),prompts=new Set(),fields=new Set();
+ for(const course of ['GIT','MOL125']){
+  const pack=await loadTermTeaching(course);
+  for(const source of pack.sources){
+   assert.doesNotMatch(source.name+' '+source.kind,/\bnotes\b/i);
+   linked.add(source.url);
+  }
+  for(const [id,guide] of Object.entries(pack.guides)){
+   const [prompt,answer]=guide.application;
+   assert.match(prompt,/[?.]$/);
+   assert.ok(answer.trim()&&!prompts.has(prompt));
+   prompts.add(prompt);
+   for(const section of guide.sections)if(section.figure)linked.add(section.figure.image);
+   for(const slide of pack.micrographs.get(id)||[]){
+    assert.equal(slide.lectureId,id);
+    assert.equal(slide.course,course);
+    assert.ok(!fields.has(slide.id));
+    fields.add(slide.id);
+    linked.add(slide.url);
+    for(const {x,y} of slide.labels)assert.ok(x>=0&&x<slide.width&&y>=0&&y<slide.height);
+   }
+  }
+ }
+ assert.equal(fields.size,87);
+ assert.equal(prompts.size,58);
+ assert.equal(paths.size,assets.length);
+ assert.deepEqual([...linked].sort(),[...paths].sort());
+ for(const asset of assets){
+  assert.match(asset.sha,/^[a-f0-9]{64}$/);
+  assert.ok(asset.size>0);
+ }
 });

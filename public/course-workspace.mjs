@@ -35,6 +35,7 @@ function ensureTerm(course){
  }
  return termRequests.get(course);
 }
+window.reviewTermCode=id=>termLessons.find(x=>x.id===id)?.code;
 window.reviewTermPack=course=>termPacks.get(course);
 let renalTeaching=null,renalPending=null,renalError=false;
 function loadRenal(){

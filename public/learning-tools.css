@@ -457,3 +457,6 @@ body.lab3d-full-on{overflow:hidden}
  #atlasExplorer.lab3d #atlasActivity .atlas-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  #atlasExplorer.lab3d #atlasActivity .atlas-choices button{margin:0;overflow-wrap:anywhere}
 }
+#lessonVisualViewer [data-lesson-field] small{display:block;color:var(--muted);line-height:1.35}
+.ln-study-recap .ln-application{margin:.55rem 0 1.2rem}
+.ln-study-recap .ln-application summary{cursor:pointer;font-weight:650;padding:.6rem 0}

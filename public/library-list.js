@@ -235,7 +235,7 @@ function libraryLectureLists() {
  ];
  const groups=disciplines.filter(([prefix])=>scope?prefix.startsWith(scope+'-'):!prefix.startsWith('REN-')&&(!prefix.startsWith('CVP-')||!globalThis.reviewCvpArchived?.()));
  const lectureGroups=groups.flatMap(([prefix,label,discipline])=>{
-  const rows=items.filter(item=>item.id.startsWith(prefix)).sort((a,b)=>Number(a.id.slice(prefix.length))-Number(b.id.slice(prefix.length)));
+  const rows=items.filter(item=>item.id.startsWith(prefix)).sort((a,b)=>term?a.code.localeCompare(b.code,'en',{numeric:true}):Number(a.id.slice(prefix.length))-Number(b.id.slice(prefix.length)));
   const links=(list,label,showDocumentTitle=false)=>{
    if(!list.length)return '';
    const link=({source,page},caption)=>{
@@ -250,7 +250,7 @@ function libraryLectureLists() {
    if(!staff)documents.slides=documents.slides.filter(({source})=>!/\b(?:lab|supplementary|practical)\b/i.test(source.displayName||source.name));
    if(!documents.slides.length&&!documents.transcript.length&&!(staff&&documents.handouts.length))return '';
    if(search.length&&!search.every(term=>[item.id,title(item),...documents.slides.slice(0,1).map(({source})=>source.name),...documents.transcript.slice(0,1).map(({source})=>source.name)].join(' ').toLowerCase().includes(term)))return '';
-   return `<li><span class="document-lecture-code">${esc(item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
+   return `<li><span class="document-lecture-code">${esc(term?item.code:item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
     <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${staff?links(documents.handouts,'Handouts',true):''}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];
@@ -258,6 +258,9 @@ function libraryLectureLists() {
  });
 
  const links={batch:[],course:[],external:[]};
+ const categories=['Finals','Midterms','TBLs','Booklet','Practice questions','Lab materials','Practical exams','Annotations','Guides','Summaries'];
+ const termGroups=categories.map((name,i)=>['term-'+i,name==='Booklet'?'Booklets':name]);
+ if(term)for(const [id] of termGroups)links[id]=[];
  const seen=new Set();
  for(const source of sources){
   if(covered.has(source.id))continue;
@@ -266,7 +269,7 @@ function libraryLectureLists() {
   if(seen.has(url))continue;
   seen.add(url);
   const metadata=source.kind+' '+label;
-  const category=/\b(?:batch|booklet|recalled|past[ -](?:paper|exam|question)s?)\b/i.test(metadata)?'batch'
+  const category=term?(termGroups[categories.indexOf(source.kind)]?.[0]||'batch'):/\b(?:batch|booklet|recalled|past[ -](?:paper|exam|question)s?)\b/i.test(metadata)?'batch'
    :/^https:\/\//.test(url)||/\btextbook\b/i.test(metadata)?'external':'course';
   links[category].push({url,label});
  }
@@ -275,7 +278,11 @@ function libraryLectureLists() {
   links.external.push({url:reference.url,label:reference.title});
   seen.add(reference.url);
  }
- const otherSections=term?[['batch','Additional resources']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
+ if(term){
+  const latest=label=>Number(label.match(/\b(\d+)(?:th|st|nd|rd)\b/i)?.[1]||(/2026/.test(label)?18:0));
+  for(const [i,[id]] of termGroups.entries())links[id].sort((a,b)=>(i<4?latest(b.label)-latest(a.label):0)||a.label.localeCompare(b.label,'en',{numeric:true}));
+ }
+ const otherSections=term?[...termGroups,['batch','Other course materials']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
  const shared=!term&&globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
  const sections=[
   ...lectureGroups,

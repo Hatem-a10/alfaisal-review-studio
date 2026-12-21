@@ -1,0 +1,14 @@
+GIT 113 • Digestive anatomy
+BodyParts3D / Anatomography 4.3, © The Database Center for Life Science.
+https://doi.org/10.18908/lsdba.nbdc00837-000
+Source mirror https://github.com/olivercase/body_parts_3d_api
+Creative Commons Attribution-ShareAlike 2.1 Japan
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+
+Review Studio selected and grouped original surfaces in their shared frame,
+simplified the meshes, assigned illustrative colors and converted them to GLB.
+The derivative meshes and preview images are offered under the same license.
+The full list of source elements is in scripts/build-git-models.py.
+These are selected adult structures. Small branches, tissue layers and parts
+of the duct system are omitted. Developmental lectures use these for final
+anatomical orientation only.

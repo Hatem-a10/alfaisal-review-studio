@@ -108,9 +108,9 @@
  function next(){run.feedback=null;run.index++;if(run.index>=run.ids.length)finish(false);else prepareTarget()}
  function finish(expired){if(!run||run.finished)return;clearInterval(timer);run.finished=true;run.expired=expired;if(mode==='practical')for(const row of run.answers)if(row?.answer){const structure=structures.find(s=>s.id===row.structure);if(structure)bankHeart(structure,row.correct);}for(let i=0;i<run.ids.length;i++)run.answers[i]??={structure:run.ids[i],correct:false,answer:''};const correct=run.answers.filter(a=>a.correct).length;run.saved=mode==='label'||correct/run.ids.length>=.15;if(mode==='practical'&&run.saved)for(const a of run.answers)saveAttempt(structures.find(s=>s.id===a.structure),a.correct,'practical',a.answer);paintActivity();document.querySelector('#heartKnown').textContent=stats().known+' / '+structures.length;viewer?.setQuiz('',false)}
  function tick(){const e=document.querySelector('#heartCountdown');if(e&&run?.deadline){const t=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)finish(true)}}
- const loadAnatomyViewer=()=>import('/heart-viewer.mjs?v=24f63e065f738f99');
+ const loadAnatomyViewer=()=>import('/heart-viewer.mjs?v=52dfd78bb94f7d8a');
  window.reviewMountLessonModel=(host,{id,part,orientation})=>{
-  if(!AnatomyAtlas.isRenal(id)||AnatomyAtlas.isComposite(id))throw Error('Unknown lesson model');
+  if(AnatomyAtlas.modelCourse(id)==='CVP'||AnatomyAtlas.isComposite(id))throw Error('Unknown lesson model');
   host.innerHTML=AnatomyAtlas.page(id,{inLesson:true});
   return AnatomyAtlas.mount(id,loadAnatomyViewer,[],{host,part,orientation});
  };
@@ -137,7 +137,7 @@
   const filter=document.querySelector('[data-atlas-region]');
   if(id&&filter)returnModel={course:AnatomyAtlas.galleryCourse(),id,region:filter.value};
   resetAtlas();atlasModel=id;
-  if(id&&!AnatomyAtlas.isRenal(id)&&window.REVIEW_STUDIO_FRESH_ACCOUNTS&&!window.reviewViewingArchive?.()&&window.reviewArchiveEnabled?.()){
+  if(id&&AnatomyAtlas.modelCourse(id)==='CVP'&&window.REVIEW_STUDIO_FRESH_ACCOUNTS&&!window.reviewViewingArchive?.()&&window.reviewArchiveEnabled?.()){
    window.reviewOpenCourse('CVP','anatomy');
   }else if(view==='anatomy')renderAtlas();else go('anatomy');
   const select=document.querySelector('[data-atlas-region]');
