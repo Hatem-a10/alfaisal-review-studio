@@ -46,6 +46,8 @@
   const settings={filter:'all',bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true,bookletRandom:false};
   etSet={questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),recordLabel:'COM 116 booklet',title:'COM 116 · '+(cat==='*'?'All topics':cat),lectures:[],
    bookletCourse:window.reviewBookletScope||globalThis.reviewCourseScope||'CVP',bookletPool:questions,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
+  // GIT 113 / MOL 125 render their own booklet page unless the run is a term run (term-practice.mjs running()).
+  if(window.reviewTermPack?.(globalThis.reviewCourseScope)){etSet.termRun='booklet';etSet.practiceCourse=globalThis.reviewCourseScope}
   savePracticeDraft();etPracticeTab='booklet';render();scrollTo({top:0});
  }
  function onClick(e){
