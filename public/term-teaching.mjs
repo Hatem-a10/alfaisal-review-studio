@@ -2,7 +2,7 @@ import {termLessons} from './term-lessons.mjs';
 
 // Replace one complete lesson at a time. A newer edition may change the source,
 // page numbers and teaching without renaming any existing student records.
-export function termTeachingPack(course,{lectures,resources,applications={},walkthroughs={}},replacements=[]){
+export function termTeachingPack(course,{lectures,resources,applications={},walkthroughs={},studyUnits={}},replacements=[]){
  const items=termLessons.filter(x=>x.course===course);
  const known=new Set(items.map(x=>x.id));
  const revised=new Map(replacements.map(x=>[x.id,x]));
@@ -55,7 +55,7 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
   const references=[cite(start)];
   const scope=batch===18?'Early study · 18th Batch. The 19th Batch lecture may differ.':'Updated for the 19th Batch.';
   const application=batch===18?applications[id]:revised.get(id)?.application;
-  guides[id]={application,overview:scope+' '+overview,objectives:depth?depth.slice(0,2).map(d=>d[0]):titles,sections,summary:checks.map(row=>row[2]+' '+row[1]+'.'),
+  guides[id]={application,units:batch===18?studyUnits[id]:undefined,overview:scope+' '+overview,objectives:depth?depth.slice(0,2).map(d=>d[0]):titles,sections,summary:checks.map(row=>row[2]+' '+row[1]+'.'),
    matching:[{id:id+'-match',title:item.title,pairs:checks.map(([,term,definition])=>({term,definition})),explanation:overview}],
    fillBlanks:checks.map(([,term,prompt,explanation],i)=>({id:id+'-recall-'+(i+1),prompt,answers:[term],explanation}))};
   lessons.push({id,scope:overview,references,batch,facts:sections.map(t=>({id:t.id,concept:t.title,prompt:t.title,

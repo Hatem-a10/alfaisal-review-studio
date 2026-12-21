@@ -2438,5 +2438,295 @@
     "path": "materials/mol125/18/practice-mol125.json",
     "sha": "e4bda83e8c2b9fdab0ab42dbdca6ae87f94dc387448575f83c610c2d4771a4ae",
     "size": 191836
+  },
+  {
+    "path": "materials/git113/18/figures-git-a1.json",
+    "sha": "b1bca2e95bbe359c4e667922d97321aeca0d04b97bb7ac6a0ce1bcdd100740bf",
+    "size": 1765099
+  },
+  {
+    "path": "materials/git113/18/figures-git-a2.json",
+    "sha": "40708a03726ec531db8f7469f2eb22fbb208d04f5c5bb9e897b011478736dfc5",
+    "size": 2272540
+  },
+  {
+    "path": "materials/git113/18/figures-git-a3.json",
+    "sha": "aa65d878d2f94c11204188fc2ac17783ae6e9b686fc6f258d7a73139b1be3829",
+    "size": 2264278
+  },
+  {
+    "path": "materials/git113/18/figures-git-a4.json",
+    "sha": "11b018e63e5a7c30b4eb39fdc3a882483e280b65c7a0852cf3c358c72a5cab42",
+    "size": 8840379
+  },
+  {
+    "path": "materials/git113/18/figures-git-a5.json",
+    "sha": "06608219bfca34a3a70dd9397ecb58363b9d77a3131ca0a1792e0e30201d8a97",
+    "size": 3723029
+  },
+  {
+    "path": "materials/git113/18/figures-git-a6.json",
+    "sha": "cd5b8cd724a163ce2c71a89c6c2adb21ecf38e3fb6c6d47eee675d3587eba1bb",
+    "size": 3015033
+  },
+  {
+    "path": "materials/git113/18/figures-git-a7.json",
+    "sha": "bbe9bc5bc81e6b6c7b70c5034139a890a3ec329a54abe78bbd7541ddd67c66c4",
+    "size": 2988426
+  },
+  {
+    "path": "materials/git113/18/figures-git-a8.json",
+    "sha": "559e1d3fcdeb0e3491e0bf42b412acc1ee90c1aca88d9d84924e2083f09b5dd4",
+    "size": 2380004
+  },
+  {
+    "path": "materials/git113/18/figures-git-a9.json",
+    "sha": "cd04dfd59451bc91b6466877519d0a75f88d100feb97eb0751028a2efe7e9b9f",
+    "size": 4420308
+  },
+  {
+    "path": "materials/git113/18/figures-git-a10.json",
+    "sha": "3a166ceb670297ce3c9ccfedd852db5483c9c38e035f6b0c8fabb8d743579dae",
+    "size": 4185824
+  },
+  {
+    "path": "materials/git113/18/figures-git-a11.json",
+    "sha": "0d0600e3c2dbafbdcb5dd5a85ff0db992e295b66c598ec4606d01709b8b72ad3",
+    "size": 2664245
+  },
+  {
+    "path": "materials/git113/18/figures-git-a12.json",
+    "sha": "5e636f1550cea6555b3c54f6caffde09d2c8ff942a068ce65a27edfb8e394541",
+    "size": 1473901
+  },
+  {
+    "path": "materials/git113/18/figures-git-e1.json",
+    "sha": "c2180db1bda52b0e799120c415c836f8ee55818c283787a778ee23365dfe4ced",
+    "size": 7144686
+  },
+  {
+    "path": "materials/git113/18/figures-git-e2.json",
+    "sha": "ebb0f687e5d3cae279c4a699c1fdd31cf0761a60b15f57353d6f0303465816d4",
+    "size": 342473
+  },
+  {
+    "path": "materials/git113/18/figures-git-e3.json",
+    "sha": "212107737eae7eab86c4fdda975feaa293e33e758c0fa711d8e3ea87454b9976",
+    "size": 1102727
+  },
+  {
+    "path": "materials/git113/18/figures-git-e4.json",
+    "sha": "0f62f5e9d72bbd0d6b025f3b92d7a93cd4cca8a557546170295aeb16c7da60f7",
+    "size": 395435
+  },
+  {
+    "path": "materials/git113/18/figures-git-h1.json",
+    "sha": "3702ba2b746553cc64958b90ab6ceb73d26e959862486b789a1fc9d17dcf9f6d",
+    "size": 6124454
+  },
+  {
+    "path": "materials/git113/18/figures-git-h2.json",
+    "sha": "9bece9ffc8a9b21a4ad0e1511234ef56ee34315cab3c932125fd1e7f625bcdbe",
+    "size": 5071963
+  },
+  {
+    "path": "materials/git113/18/figures-git-h3.json",
+    "sha": "9924ee024c34492f51812e56c967dbefb3a02975938c76f2fa78f16e95fb0421",
+    "size": 5306630
+  },
+  {
+    "path": "materials/git113/18/figures-git-h4.json",
+    "sha": "e25a145cbacc8371b4ad42d11ed12f847107f43571400f789adb59a0b41a5f43",
+    "size": 3762943
+  },
+  {
+    "path": "materials/git113/18/figures-git-h5.json",
+    "sha": "c3d064ed470d292576e549f7d8a215c309de0b195d6f424bdb2862c435503650",
+    "size": 6718719
+  },
+  {
+    "path": "materials/git113/18/figures-git-p1.json",
+    "sha": "0024722bfed2b27f5f72913b4b2c0b44dbc682fb990a321d726f4c7653f45062",
+    "size": 1480000
+  },
+  {
+    "path": "materials/git113/18/figures-git-p2.json",
+    "sha": "e8f6e47b8ebedcc23edf88d8b5120de40ec6693800840b647adc7851597a2886",
+    "size": 877904
+  },
+  {
+    "path": "materials/git113/18/figures-git-p3.json",
+    "sha": "db53a54e444f20dbd6f013fc315505f1c2b8ac7f111f2d189702df74f9a924de",
+    "size": 1467519
+  },
+  {
+    "path": "materials/git113/18/figures-git-p4.json",
+    "sha": "516098bd3da090a6e4ce69e5c231f77d4480c80c2ce6dbbeda5b6b38cdc43fad",
+    "size": 1566750
+  },
+  {
+    "path": "materials/git113/18/figures-git-p5.json",
+    "sha": "3a640c1c40535dee76bf648f733b573089aeb7f925ea99be8c138b08609917c7",
+    "size": 1328478
+  },
+  {
+    "path": "materials/git113/18/figures-git-p6.json",
+    "sha": "a2ecc0f5d261f921e3eaf1216d6cd9f67374e82813b6b1d07f2e1b2622a6bcfd",
+    "size": 1190104
+  },
+  {
+    "path": "materials/git113/18/figures-git-p7.json",
+    "sha": "50dece89d6e0358859b738d495e1a109c910d50568b1c6de8f84f424efef6b35",
+    "size": 1052409
+  },
+  {
+    "path": "materials/git113/18/figures-git-p8.json",
+    "sha": "785aa48d6a0361074b76808edb7bd4db3adca35967988b7944944001492fdf1e",
+    "size": 1914289
+  },
+  {
+    "path": "materials/git113/18/figures-git-p9.json",
+    "sha": "47e27a7b9c85dc9df83c1ed5a46f673309cb96d2e831626c4e6bedb5a14960d6",
+    "size": 1779259
+  },
+  {
+    "path": "materials/git113/18/figures-git-p10.json",
+    "sha": "a9b32604c16eaa614fdcf6e83df7c45b7cb7e584b0d7b9e828ab17889660ce5f",
+    "size": 764943
+  },
+  {
+    "path": "materials/git113/18/figures-git-p11.json",
+    "sha": "9288cf6f8c14c1c8d0b112baff6935a126071398f95b4e7daf7acba1093692c0",
+    "size": 2859322
+  },
+  {
+    "path": "materials/git113/18/figures-git-p12.json",
+    "sha": "2636062736f370c28c7dd372438cbcfa32d73e13589014d09a4e5f5afd9611b0",
+    "size": 1424305
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-1.json",
+    "sha": "e946dd24f9603111acb3faa84373b23faf9fced4aad2506bceeff156fed49260",
+    "size": 1097218
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-2.json",
+    "sha": "2e7e00ebe5214b0a69e7c896e140fbbf080055c8ebfdc8432ce358689dcc5e79",
+    "size": 1026657
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-3.json",
+    "sha": "1edcdb6465c59c07750ab68f844a187d7d7019ff04a034df2a81ddbf42e7fbd4",
+    "size": 825018
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-4.json",
+    "sha": "bc9537df354cdd042bbf6a73be5d2e14bfef3c8afd44b0cb1944d98e18a7eb16",
+    "size": 198757
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-5.json",
+    "sha": "cb2e1b9729969ff4c2ddafd6a270d854215dd4f64a388d334efbcdd4263c7ea5",
+    "size": 525184
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-6.json",
+    "sha": "1444f4160ff11f78a5ffd29eacf3a400ef1316bca26ddbedb07d9be76330375d",
+    "size": 289535
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-7.json",
+    "sha": "f6b7b1d3c28eb8ce42ef9e5045a08495028538ef1b901304a94c53ab48a33b41",
+    "size": 1782702
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-8.json",
+    "sha": "7fc6147066573374b9e651082a65f31e77efa0b0fcf9fd8b9b4876c4f400c7a3",
+    "size": 2417412
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-9.json",
+    "sha": "d70753d946a6a0c477c359fc83f6a09b825bbcab0fc073efd9b98e44632c3941",
+    "size": 1694821
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-10.json",
+    "sha": "f3679986852525f1b827dcbebdbee378551b477b7f614651754ef9ea49a43ac4",
+    "size": 1560718
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-11.json",
+    "sha": "fe91cce2b88e356935b1ff6f275027ff8161ecb21de958132deff3e3391d06b2",
+    "size": 778109
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-12.json",
+    "sha": "89ee135f29b5e9e2aa2a4763584b058a12c173137338267d5c3bf6dc448d0a44",
+    "size": 2219595
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-13.json",
+    "sha": "e3895f7b59cba32e02f390dc19d01b22a2fec54964fad37bf405819127a6b480",
+    "size": 1780269
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-14.json",
+    "sha": "d9cba83245da1bb814445e49bd9c8f8e105c71870361211972c9ef006e9eba37",
+    "size": 1873019
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-15.json",
+    "sha": "d519f47b53192601fdc8984b4ae386077f032fea8ef1cc76a8bc94c2498c682e",
+    "size": 1808983
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-16.json",
+    "sha": "6f465cd7a4ec045544916b067be451079e57a384d98e11c30e42443d100b7e7d",
+    "size": 2396000
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-17.json",
+    "sha": "dc81f53c1af7468dc877da3e530b93995d178b8bea2d79c34f0fb790664c2aa3",
+    "size": 1842273
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-18.json",
+    "sha": "87722f3a90253e3d1b2575d4b59e85e72c979a09d0e11d390f65fe3ea4d0b49d",
+    "size": 2123602
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-19.json",
+    "sha": "a5c6d184d7e1a99465b52034775d0b3139ad5ad214bc83523e69568dea11e96b",
+    "size": 1888424
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-20.json",
+    "sha": "b540f2feea27e83bcc7bcb0fda282ea1ae5aff66b70a341c4fa32015aa410a17",
+    "size": 1962660
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-21.json",
+    "sha": "d8a8df58650adb4d5c2aa0f7f9c89d908e0c8c017dd538b3715deb48a62d1d95",
+    "size": 1906286
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-22.json",
+    "sha": "b09545a0a6249fb8c8918de21b779b26a0235827ca976ada7ad6477b78a1dcfd",
+    "size": 582218
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-23.json",
+    "sha": "3ef3ff745433640f376885b33012be7044ed63ce6a3c8ecba8f6e3b8ee4d9f1e",
+    "size": 533799
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-24.json",
+    "sha": "520f2c36737c919877e71890e890bc54c98a2bf39613b73b473c7574944a6983",
+    "size": 3154626
+  },
+  {
+    "path": "materials/mol125/18/figures-mol125-25.json",
+    "sha": "709ebdb7564d7a8ce6c3201b5a9c356748556227a25bfbcee247714a9061614d",
+    "size": 1569881
   }
 ]

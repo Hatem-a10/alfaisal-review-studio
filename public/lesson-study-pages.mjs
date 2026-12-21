@@ -1,3 +1,4 @@
+export {unitMarkup} from './term-unit-reader.mjs';
 export {lessonEvidence,connectReading} from './term-reading.mjs';
 export {molBites,renderMolBite} from './mol-bites.mjs';
 export {lessonStudyExample} from './lesson-study-examples.mjs';
