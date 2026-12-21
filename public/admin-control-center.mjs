@@ -564,6 +564,7 @@ export async function openAdminCenter(){
     options.push(
      rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
      rowAction('Restore progress',()=>restoreProgress(person)),
+     rowAction('Delete account',()=>put('students','delete',{id:person.id,confirm:'DELETE ACCOUNT'},'Delete this account permanently?','The sign-in, profile and synced study progress are erased and cannot be recovered. The person can sign up again with an empty account.')),
      rowAction('Revoke sessions',async()=>{
       const result=await put('students','revoke',{id:person.id},'Revoke sessions?','The student will need to sign in again.');
       return result&&{message:result.revoked+' sessions revoked.'+(result.partial?' Some sessions may remain.':'')};

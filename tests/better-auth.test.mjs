@@ -56,3 +56,10 @@ test('control center sign-ins section is wired for owners and the UI', async () 
   assert.match(ui, /signins,storage/);
   assert.doesNotMatch(ui, /Revoke Clerk/);
 });
+
+test('owner-only account delete requires the typed confirmation', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const server = await readFile(new URL('../lib/admin-control.mjs', import.meta.url), 'utf8');
+  assert.match(server, /\['suspend','revoke','delete'\]/);
+  assert.match(server, /action==='delete' && data\.confirm==='DELETE ACCOUNT'/);
+});
