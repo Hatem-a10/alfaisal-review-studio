@@ -3,7 +3,7 @@ import release from '../public/site-release.json';
 import {allowProductionWrite,isProductionDatabase,mayUseProduction,productionPolicy} from '../lib/production-access.mjs';
 import {authenticateStaging} from '../lib/staging-auth.mjs';
 import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
-import {authenticateBetterAuth,betterAuthAdmin,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
+import {authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
@@ -93,7 +93,7 @@ const stagingWorker = {
   }
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
-  const auth=managed?await (betterAuth?authenticateBetterAuth(incoming,config):authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
+  const auth=managed?(betterAuth?await authenticateBetterAuth(incoming,config):await authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
   const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(Boolean)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
@@ -163,7 +163,7 @@ const stagingWorker = {
      }
      return courseSlices(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined)).booklet(course);
     };
-    const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers,loadBooklet,...(betterAuth?{clerk:betterAuthAdmin(env.DB)}:{})});
+    const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers,loadBooklet});
     const download=/^api\/control-center\/student\/resources\/([a-f0-9-]{36})\/download$/i.exec(canonical);
     if(response?.ok&&download)ctx.waitUntil(countControlEvent(env.DB,'resource-open:'+download[1]).catch(()=>{}));
     return response;
