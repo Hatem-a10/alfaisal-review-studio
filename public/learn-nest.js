@@ -154,7 +154,8 @@
  const groupOf=x=>{if(!x||x.isGroup)return x;const g=GROUPS.find(g=>g.parts.includes(x.id));return (g&&(groupItem(g)||groupItem(g,true)))||x};
  const itemById=id=>(DATA.items||[]).find(x=>x.id===id)||PLACEHOLDERS.find(x=>x.id===id)||(()=>{const g=GROUPS.find(g=>g.id===id);return g?groupItem(g)||groupItem(g,true)||undefined:undefined})();
  function courses(){
-  const all=items(),present=new Set(all.map(x=>x.course));
+  // Scoped to one course, items() holds only that course, which would hide the course switch; list from the full catalog.
+  const all=items(),present=new Set((DATA.items||[]).map(x=>x.course));
   const listed=(globalThis.reviewLessonCourseOptions?.()||[]).map(o=>o[0]).filter(id=>present.has(id));
   // Renal leads, then the other courses in their usual order (owner, 2026-12-02).
   const order=[...new Set([...listed,...all.map(x=>x.course)])].filter(Boolean);
@@ -977,7 +978,13 @@
    scrollTo({top:0});
    return;
   }
-  if(b.dataset.lnCourse&&b.closest('.ln-pills')){e.preventDefault();chooseCourse(b.dataset.lnCourse);render();return}
+  if(b.dataset.lnCourse&&b.closest('.ln-pills')){
+   e.preventDefault();chooseCourse(b.dataset.lnCourse);
+   // On the Learn page the workspace scopes lessons to one course, so switching goes through its route.
+   if(window.reviewTermCatalog?.()[b.dataset.lnCourse]&&!b.closest('[data-ln-where=home]')&&window.reviewOpenCourse)window.reviewOpenCourse(b.dataset.lnCourse,'learning');
+   else render();
+   return;
+  }
   if(b.dataset.lnStudyPage!==undefined&&nest==='summary'){
    const id=mode==='pnest'?practical:mode==='nest'?lecture:null,index=Number(b.dataset.lnStudyPage);
    if(!id||!Number.isInteger(index))return;

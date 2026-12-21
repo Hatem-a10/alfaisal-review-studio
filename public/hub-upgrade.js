@@ -134,7 +134,7 @@
   const owner=localStorage.getItem(KEY+'-account');
   if(owner!==gradeOwner){gradeDrafts.clear();gradeOwner=owner}
   const rows=(opts().grades||[]).filter(r=>!r.deleted),courses=openGradeCourses();
-  if(!courses.length)return studioPageHeading('Grade Calculator')+'<section class="panel"><p>No current courses.</p></section>';
+  if(!courses.length)return studioPageHeading('Grade Calculator')+'<section class="panel"><p>No current courses.</p><p>The GIT 113 and MOL 125 grading breakdowns are not published here yet.</p></section>';
   if(!courses.includes(gradeTab))gradeTab=courses.find(c=>rows.some(r=>r.course===c))||courses[0];
   const course=gradeTab,code=course+' '+GRADE_CODES[course],saved=rows.filter(r=>r.course===course),list=syllabusGradeRows(course,saved);
   const result=HubDomain.grades(list),custom=saved.filter(row=>!list.some(part=>part.id===row.id));

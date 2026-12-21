@@ -1,0 +1,2 @@
+Fixed: Learn shows the GIT 113 / MOL 125 switch again, and the Library hides repeated question PDFs and the unreviewed collection. Internal: the screenshot check now runs as a managed account (the current-term UI) and fails if the Learn switch or Library categories go missing.
+Changed: the Grade Calculator says GIT 113 and MOL 125 grading breakdowns are not added yet, instead of a bare "No current courses".
