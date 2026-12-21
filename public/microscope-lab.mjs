@@ -1,4 +1,3 @@
-import {gitFields} from './git-micrographs.mjs';
 import {escapeHTML as escape} from './html-escape.mjs';
 
 const catalogPath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
@@ -227,9 +226,6 @@ async function readRange(url,offset,length,signal){
 }
 
 function sharedSlide(slide){
- if(slide.course==='GIT'&&/^\/api\/site-assets\/materials\/git113\/18\/(?:git-h[1-5]-[1-5]|git-lab-l[0-9]{3}-[0-9]+)\.jpg$/.test(slide.url)){
-  return Promise.resolve({type:'image',url:slide.url,width:slide.width,height:slide.height,buildPyramid:false});
- }
  const valid=url=>/^[/]api[/]site-assets[/]materials[/]ren123[/]microscope[/][a-z0-9-]+[.]rslide$/.test(url);
  if(valid(slide.url))return slideSource((offset,length,signal)=>readRange(slide.url,offset,length,signal),slide.size);
  let total=0;
@@ -367,7 +363,7 @@ export function microscopeCards(group){
   const title=first.specimen||first.name;
   const fallback=/^\/api\/site-assets\/materials\/ren123\/microscope\/[a-z0-9-]+-cover\.jpg$/.test(first.cover||'')?first.cover:'';
   // The cleaned cover is drawn from the scans once the card is near the screen; the original is a fallback.
-  const cover=first.course==='GIT'?'<img loading="lazy" decoding="async" data-ready="1" alt="" src="'+escape(first.url)+'">':'<img data-cover="'+escape(first.sourceSlide||first.id)+'"'+(fallback?' data-fallback="'+escape(fallback)+'"':'')+' src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Slide label and specimen" decoding="async">';
+  const cover='<img data-cover="'+escape(first.sourceSlide||first.id)+'"'+(fallback?' data-fallback="'+escape(fallback)+'"':'')+' src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" alt="Slide label and specimen" decoding="async">';
   const detail=first.name.replace(/ · Scan \d+$/,'');
   const copy=`${cover}<span class="microscope-card-copy"><strong>${escape(title)}</strong>
    ${detail&&detail!==title?`<small>${escape(detail)}</small>`:''}</span>`;
@@ -448,6 +444,7 @@ async function coverFor(scans,title,detail){
 }
 
 export function mount(host,{initialSlide}={}){
+ if(!initialSlide&&!globalThis.reviewArchiveScope?.())return mountDigestiveSlides(host);
  let viewer=null,generation=0;
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
@@ -483,7 +480,7 @@ export function mount(host,{initialSlide}={}){
    </section>
   </section>
   <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
-   <div data-slide-library role="group" aria-label="Course slides and lecture micrographs"><p>Opening the slide library…</p></div>
+   <div data-slide-library role="group" aria-label="Shared Renal slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
  const stage=host.querySelector('[data-slide-stage]'),status=host.querySelector('[data-slide-status]'),title=host.querySelector('[data-slide-title]'),list=host.querySelector('[data-slide-library]');
@@ -640,7 +637,7 @@ export function mount(host,{initialSlide}={}){
   if(!reveal&&label.reviewed!==false){
    const slide=sharedSlides.get(slideInfo.id);
    if(slide)window.reviewRecordRecallResult?.({
-    id:'microscope:'+slideInfo.id+':'+label.id,lectureIds:[slide.lectureId||(slide.course==='CVP'?'CVP-Microscope':'REN-Microscope')],
+    id:'microscope:'+slideInfo.id+':'+label.id,lectureIds:[slide.course==='CVP'?'CVP-Microscope':'REN-Microscope'],
     question:'Identify the highlighted structure on '+displayName(slide)+'.',explanation:label.name,
     kind:'Microscope Lab',reviewInSource:'microscope',
    },!!result);
@@ -713,8 +710,7 @@ export function mount(host,{initialSlide}={}){
     status.textContent='Drag to move. Pinch or use + and − to zoom.';
     for(const button of controls)button.disabled=false;
     updateZoomOut();
-    const field=sharedSlides.get(slideId);
-    const doc=field?.course==='GIT'?{slides:{[slideId]:field}}:slideId?await labels():null;
+    const doc=slideId?await labels():null;
     if(revision!==generation||!viewer)return;
     slideInfo={id:slideId,width:sourceOptions.width,height:sourceOptions.height,labels:slideLabels(doc,slideId,sourceOptions.width,sourceOptions.height)};
     for(const label of slideInfo.labels)addPin(create,label);
@@ -733,27 +729,19 @@ export function mount(host,{initialSlide}={}){
   }catch(error){if(revision===generation)status.textContent=error.message}
  }
  function loadLibrary(){
-  const fromLecture=initialSlide?.startsWith('git-');
-  const request=fromLecture?Promise.resolve([]):(libraryRequest??=catalog().catch(error=>{libraryRequest=null;throw error}));
-  request.catch(error=>{
-   if(initialSlide)throw error;
-   return null;
-  }).then(groups=>{
+  libraryRequest??=catalog().catch(error=>{libraryRequest=null;throw error});
+  libraryRequest.then(groups=>{
    if(controller.signal.aborted)return;
-   const retryScans=groups===null;
-   groups=libraryGroups([...(initialSlide&&!fromLecture?[]:gitFields),...(groups||[])]);
+   groups=libraryGroups(groups).map(group=>({...group,slides:group.slides.filter(slide=>
+    initialSlide?slide.id===initialSlide:(slide.course||'REN')===globalThis.reviewArchiveScope?.())})).filter(group=>group.slides.length);
    sharedSlides=new Map(groups.flatMap(group=>group.slides).map(slide=>[slide.id,slide]));
    if(initialSlide){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===initialSlide&&!isLabelScan(item));
     if(!slide)throw Error('This lesson slide is unavailable.');
-    open(displayName(slide)+(slide.course==='GIT'?' · '+slide.name:''),()=>sharedSlide(slide),slide.id);
+    open(displayName(slide),()=>sharedSlide(slide),slide.id);
     return;
    }
    list.innerHTML=groups.map(microscopeCards).join('');
-   if(retryScans){
-    const button=document.createElement('button');button.type='button';button.textContent='Retry loading whole-slide scans';
-    button.onclick=loadLibrary;list.append(button);
-   }
    const specimens=new Map();
    for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
    const draw=image=>{
@@ -779,7 +767,7 @@ export function mount(host,{initialSlide}={}){
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
     host.closeSlides?.();
     if(!event.auto&&matchMedia('(max-width:760px)').matches)stage.closest('.anatomy-workspace').scrollIntoView({block:'start'});
-    open(displayName(slide)+(slide.course==='GIT'?' · '+slide.name:''),()=>sharedSlide(slide),slide.id);
+    open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
   }).catch(error=>{
    if(controller.signal.aborted)return;
@@ -826,4 +814,26 @@ export function mount(host,{initialSlide}={}){
   else viewport.zoomBy(button.dataset.mag==='in'?1.6:.625).applyConstraints();
  };
  return ()=>{generation++;controller.abort();reset()};
+}
+
+// Open the licensed slide at its host. The microscope catalog never substitutes a still for a scan.
+const digestiveSlides=[
+ ['Oral cavity',[['Tongue','MHS-208-tongue',14]]],
+ ['Esophagus and stomach',[['Esophagus','MH-109-esophagus',14],['Cardioesophageal junction','MH-111a-cardioesophageal-junction',14],['Fundic stomach','MH-112-fundic-stomach',14]]],
+ ['Small intestine and pancreas',[['Duodenum','MHS-272-duodenum',14],['Jejunum','MHS-248-jejunum',14],['Pancreas','MH-132-pancreas',12]]],
+ ['Large intestine',[['Colon','MH-123-colon',14]]],
+ ['Liver and biliary tract',[['Liver','MH-126b-liver',15],['Gallbladder','MH-130a-gallbladder',15]]]
+];
+function mountDigestiveSlides(host){
+ const from=window.reviewScopeLesson;
+ window.reviewScopeLesson=null;
+ const sections=digestiveSlides.map(([name,slides],i)=>({id:'GIT-H'+(i+1),name,slides}));
+ sections.sort((a,b)=>Number(b.id===from)-Number(a.id===from));
+ host.innerHTML='<section class="ln-browser"><div class="ln-band"><div><h1>Microscope Lab</h1><p>GIT 113 · Whole slides open in Histology Guide</p></div>'+
+ (from?'<button type="button" class="ln-pill" data-reopen-specimen-lesson>← Back to lesson</button>':'')+'</div>'+
+ sections.map(({name,slides})=>'<h2 class="ln-block">'+escape(name)+'</h2><div class="ln-subjects">'+slides.map(([title,slug,n])=>
+  '<a class="ln-subject ln-link" style="--ln-h:330" href="https://histologyguide.com/slideview/'+slug+'/'+n+'-slide-1.html" target="_blank" rel="noopener noreferrer"><span class="ln-main"><strong>'+escape(title)+'</strong><small>'+slug.match(/^\w+-\d+[a-z]?/)[0]+'</small></span><span class="ln-chev">↗</span></a>').join('')+'</div>').join('')+'</section>';
+ const back=host.querySelector('[data-reopen-specimen-lesson]');
+ if(back)back.onclick=()=>window.reviewReopenLecture(from);
+ return ()=>{if(back)back.onclick=null};
 }

@@ -1,3 +1,4 @@
+import {termPractice,installTermPractice} from './term-practice.mjs';
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
@@ -236,7 +237,7 @@ function attemptRows(options){
    grade:{correct:receipt.correct,answered:receipt.scored??receipt.questions.filter(q=>q.key!==null&&Number.isInteger(q.selected)).length},
    run:{setId,startedAt,finishedAt:receipt.at,receipt,ids:receipt.questions.map(q=>q.id)}});
  }
- return rows;
+ return window.reviewTermPack?.(window.reviewCourseScope)?rows.filter(row=>row.run.course===window.reviewCourseScope):rows;
 }
 let attemptDetails=null,attemptReviewLoading=false;
 function attemptAnswerReview(row){
@@ -489,7 +490,9 @@ export function install(){if(installed)return;installed=true;
   const wrongIds=bookletWrongIds();
   return q=>bookletFilterMatches(q,filter,booklet,bookletAnnotations,wrongIds);
  };
+ installTermPractice();
  practice=function(){
+  if(window.reviewTermPack?.(window.reviewCourseScope))return termPractice(window.reviewCourseScope,{navigation:practiceNavigation,allowed:toolAvailable,previous:previousMarkup});
   if(selected!=='main'&&!toolAvailable(selected))selected='main';
   if(etPracticeTab==='start'&&selected==='main')return practiceStart();
   const tool=selected==='main'?etPracticeTab:selected;

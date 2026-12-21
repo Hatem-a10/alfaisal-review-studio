@@ -11,15 +11,18 @@ const atlas=runInNewContext(read('public/anatomy-atlas.js').toString()+'\nAnatom
 const labels=JSON.parse(readModel('structures.json'));
 
 test('every gallery card has a thumbnail, lesson mapping and a deferred model',()=>{
+ app.reviewArchiveScope=()=> 'REN';
  const renal=atlas.gallery();
+ app.reviewArchiveScope=undefined;
  app.reviewViewingArchive=()=>true;
  const archive=atlas.gallery();
  app.reviewViewingArchive=undefined;
+ const git=atlas.gallery();
+ assert.ok(!Object.keys(atlas.models).some(id=>id.startsWith('mol125-')));
  for(const [id,model] of Object.entries(atlas.models)){
   const pattern=new RegExp('data-atlas-model="'+id+'"');
-  assert.match(atlas.modelCourse(id)!=='CVP'?renal:archive,pattern);
-  assert.doesNotMatch(atlas.modelCourse(id)!=='CVP'?archive:renal,pattern);
-  assert.match(model[3],atlas.isMolecule(id)?/^\d+( \d+)*$/:/^[APEH]\d+( [APEH]\d+)*$/);
+  for(const [course,html] of Object.entries({GIT:git,REN:renal,CVP:archive}))assert.equal(pattern.test(html),course===atlas.modelCourse(id),id);
+  assert.match(model[3],/^[APEH]\d+( [APEH]\d+)*$/);
   assert.equal(readModel(id+'.webp').toString('ascii',8,12),'WEBP');
   if(!['heart','complete','renal-complete'].includes(id))assert.ok(labels[model[5]||id]);
  }
@@ -131,7 +134,9 @@ const bounds=(id,name)=>{
 };
 
 test('renal complete model combines the gross renal models in one frame, each structure once',()=>{
+ app.reviewArchiveScope=()=> 'REN';
  const renal=atlas.gallery();
+ app.reviewArchiveScope=undefined;
  assert.match(renal,/^[\s\S]*?<button class="atlas-card atlas-featured"[^>]*data-atlas-model="renal-complete"/);
  assert.equal((renal.match(/atlas-featured/g)||[]).length,1);
  const layout=JSON.parse(readModel('renal-complete.json'));
@@ -210,7 +215,9 @@ test('quick practice uses distinct visible labels and rotates targets without wr
  assert.equal(atlas.drillChoices(['d'],parts,'d',reverse).target,'d');
 });
 test('Atlas model switching respects the gallery course and embedded lessons',()=>{
+ app.reviewArchiveScope=()=> 'REN';
  const renal=atlas.page('renal-vessels');
+ app.reviewArchiveScope=undefined;
  assert.match(renal,/data-atlas-model="renal-nephron"/);
  assert.doesNotMatch(renal,/data-atlas-model="heart"/);
  assert.doesNotMatch(atlas.page('renal-vessels',{inLesson:true}),/data-atlas-model=/);
@@ -233,9 +240,9 @@ test('linked reading includes both authored text and concept-based histology les
  assert.ok(atlas.readingText(section).includes(section.concepts[0].text));
 });
 
-test('early model shortcuts resolve to real lessons and cover every early study unit',async()=>{
+test('early model shortcuts resolve to real lessons and cover GIT only',async()=>{
  const {termLessons}=await import('../public/term-lessons.mjs');
- const ids=new Set(termLessons.map(x=>x.id));
+ const ids=new Set(termLessons.filter(x=>x.course==='GIT').map(x=>x.id));
  const linked=new Set();
  for(const [model,data] of Object.entries(atlas.models)){
   const course=atlas.modelCourse(model);

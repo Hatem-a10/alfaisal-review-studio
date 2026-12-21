@@ -14,7 +14,8 @@ export function workspaceRoute(hash){
   return ['learning','practice','library','booklet'].includes(view)?{course,view}:null;
  }
  if(course==='CVP'&&view===undefined)return {course,view:'index'};
- if(view==='anatomy')return course==='CVP'?{course,view}:null;
+ if(view==='microscope')return course==='REN'?{course,view}:null;
+ if(view==='anatomy')return ['REN','CVP'].includes(course)?{course,view}:null;
  if(archiveViews.includes(view)&&!(view==='ospe'&&config.noOspe)||view==='dashboard'&&course==='REN')return {course,view};
  return null;
 }

@@ -34,165 +34,16 @@ const AnatomyAtlas=(()=>{
   'git-portal':['Liver and portal circulation','Hepatobiliary system','Hide the liver to trace portal inflow behind the pancreas. Compare the veins, hepatic artery and ducts.','A11 A12 H5 P2 P11 P12','#4f6779'],
   'git-pelvic-floor':['Rectum and pelvic floor','Pelvis','Look from below to distinguish the external anal sphincter and puborectalis.','A10 E4 P8','#765678'],
  };
- const molecules={
- "mol125-6076": [
-  "Cyclic AMP",
-  "Molecular structures",
-  "Compare the cyclic phosphate with the phosphate chain of ATP.",
-  "1 10",
-  "#3c7285"
- ],
- "mol125-5957": [
-  "ATP",
-  "Molecular structures",
-  "Find the adenine ring system, the ribose and the three phosphorus atoms.",
-  "1 2 7 8 13 19 24",
-  "#3c7285"
- ],
- "mol125-5754": [
-  "Cortisol",
-  "Molecular structures",
-  "Follow the fused steroid rings and locate the oxygen atoms.",
-  "3 11 15",
-  "#3c7285"
- ],
- "mol125-13730": [
-  "Deoxyadenosine",
-  "Molecular structures",
-  "Compare this DNA nucleoside with adenosine. Find the missing ribose oxygen.",
-  "4 5 6 24",
-  "#3c7285"
- ],
- "mol125-60961": [
-  "Adenosine",
-  "Molecular structures",
-  "Locate the ribose hydroxyls before comparing the sugar with deoxyadenosine.",
-  "4 5 6 24",
-  "#3c7285"
- ],
- "mol125-107689": [
-  "Lactic acid",
-  "Molecular structures",
-  "Find the hydroxyl group at carbon 2 and compare it with the carbonyl in pyruvate.",
-  "7 8 9 11",
-  "#3c7285"
- ],
- "mol125-1060": [
-  "Pyruvic acid",
-  "Molecular structures",
-  "Find the carbonyl next to the carboxyl group and compare it with lactate.",
-  "7 8 9 11 18",
-  "#3c7285"
- ],
- "mol125-5793": [
-  "Glucose",
-  "Molecular structures",
-  "Identify the ring oxygen and hydroxyl groups of the cyclic sugar.",
-  "10 11 12",
-  "#3c7285"
- ],
- "mol125-985": [
-  "Palmitic acid",
-  "Molecular structures",
-  "Trace the saturated carbon chain from the carboxyl end to the methyl end.",
-  "13 14 16",
-  "#3c7285"
- ],
- "mol125-96": [
-  "Acetoacetic acid",
-  "Molecular structures",
-  "Locate the ketone and carboxyl groups on this four-carbon skeleton.",
-  "12 14",
-  "#3c7285"
- ],
- "mol125-5997": [
-  "Cholesterol",
-  "Molecular structures",
-  "Find the single hydroxyl group and the hydrocarbon tail beside the fused rings.",
-  "3 15 16 17",
-  "#3c7285"
- ],
- "mol125-33032": [
-  "Glutamic acid",
-  "Molecular structures",
-  "Compare the side-chain carboxyl group with the alpha carboxyl group.",
-  "18 19 20",
-  "#3c7285"
- ],
- "mol125-1176": [
-  "Urea",
-  "Molecular structures",
-  "Identify both nitrogen atoms attached to the carbonyl carbon.",
-  "18 19",
-  "#3c7285"
- ],
- "mol125-6140": [
-  "Phenylalanine",
-  "Molecular structures",
-  "Compare the aromatic side chain with tyrosine.",
-  "20 21",
-  "#3c7285"
- ],
- "mol125-6057": [
-  "Tyrosine",
-  "Molecular structures",
-  "Identify the phenolic hydroxyl group absent from phenylalanine.",
-  "20 21 22",
-  "#3c7285"
- ],
- "mol125-681": [
-  "Dopamine",
-  "Molecular structures",
-  "Find the two neighboring hydroxyl groups and the terminal amine.",
-  "22",
-  "#3c7285"
- ],
- "mol125-6106": [
-  "Leucine",
-  "Molecular structures",
-  "Locate the fork in the hydrocarbon side chain.",
-  "23",
-  "#3c7285"
- ],
- "mol125-6137": [
-  "Methionine",
-  "Molecular structures",
-  "Trace the side chain to its sulfur and terminal methyl group.",
-  "23",
-  "#3c7285"
- ],
- "mol125-1175": [
-  "Uric acid",
-  "Molecular structures",
-  "Count the two fused rings of the purine skeleton.",
-  "24",
-  "#3c7285"
- ],
- "mol125-1174": [
-  "Uracil",
-  "Molecular structures",
-  "Find the two carbonyl groups and compare the ring with thymine.",
-  "25",
-  "#3c7285"
- ],
- "mol125-1135": [
-  "Thymine",
-  "Molecular structures",
-  "Identify the extra methyl group relative to uracil.",
-  "25",
-  "#3c7285"
- ]
-};
- const isMolecule=id=>Object.hasOwn(molecules,id);
  const isGit=id=>Object.hasOwn(gitModels,id);
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
  const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':3,'renal-nephron':4};
- const galleryCourse=()=>globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS&&!globalThis.reviewViewingArchive?.()?'REN':'CVP';
- Object.assign(models,renalModels,gitModels,molecules);
- const modelCourse=id=>isMolecule(id)?'MOL125':isGit(id)?'GIT':isRenal(id)?'REN':'CVP';
- // The archived gallery retains only the original CVP inventory.
- const galleryModels=()=>galleryCourse()==='REN'?[...Object.entries(gitModels),...Object.entries(molecules),...Object.entries(renalModels)]:Object.entries(models).filter(([id])=>modelCourse(id)==='CVP');
+ const galleryCourse=()=>globalThis.reviewArchiveScope?.()||(
+  globalThis.reviewViewingArchive?.()?'CVP':'GIT');
+ Object.assign(models,renalModels,gitModels);
+ const modelCourse=id=>isGit(id)?'GIT':isRenal(id)?'REN':'CVP';
+ const galleryModels=()=>Object.entries(models).filter(([id])=>modelCourse(id)===galleryCourse());
+
  const airwayParts=['FMA7394','FMA26661','FMA26662'];
  const layers={
   'git-wall':{'Wall':/oblique|alba/,'Groin':/ligament/,'Vessels':/artery/,'Pelvis':/bone/},
@@ -336,7 +187,6 @@ const AnatomyAtlas=(()=>{
   id==='renal-lower-tract'?name!=='Bony pelvis':id==='renal-relations'?name!=='Diaphragm':id!=='ribcage'||!name.endsWith('intercostals');
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
-  if(isMolecule(id))return ids.map(part=>[part[0].toUpperCase()+part.slice(1),[part]]);
   const fixed=fixedParts[id], always=fixed?ids.filter(part=>fixed.test(part)):[], free=ids.filter(part=>!always.includes(part));
   const groups=Object.entries(compositeLayers[id]||layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
   const used=new Set(groups.flatMap(([,parts])=>parts)), other=free.filter(part=>!used.has(part));
@@ -365,11 +215,11 @@ const AnatomyAtlas=(()=>{
  const codes=items=>items.split(' ').map(code=>'<span>'+code+'</span>').join('');
  function gallery(){
   const course=galleryCourse();
-  return intro((course==='REN'?'GIT 113 · MOL 125 · REN 123':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
+  return intro((course==='GIT'?'GIT 113':course==='REN'?'REN 123 · Archive':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
-    <span class="atlas-art"><span class="atlas-category">${isMolecule(id)?'MOL 125 · ':isGit(id)?'GIT 113 · ':isRenal(id)?'REN 123 · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT 113 · ':isRenal(id)?'REN 123 · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(isGit(id)?lessons.split(' ').map(code=>globalThis.reviewTermCode?.('GIT-'+code)||code).join(' '):lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
@@ -406,7 +256,6 @@ const AnatomyAtlas=(()=>{
  }
  function attribution(id){
   const [title,,,,,shared]=models[id];
-  if(isMolecule(id))return '<details class="muted lab3d-credits"><summary>'+title+'</summary><p>Computed 3D conformer. Colors indicate elements. The displayed protonation state can differ from the predominant form in cells.</p><a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+id.slice(7)+'" target="_blank" rel="noopener">NIH PubChem · CID '+id.slice(7)+' ↗</a></details>';
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Review Studio teaching schematic. Geometry and proportions are illustrative.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Review Studio schematics.':
@@ -450,7 +299,7 @@ const AnatomyAtlas=(()=>{
   return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-course="${course}" data-layers="closed" data-side="open">
      <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
       ${inLesson?'':back.replace('← All models','<span aria-hidden="true">←</span> Models')}
-      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='MOL125'?'MOL 125':course==='GIT'?'GIT 113':course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
+      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='GIT'?'GIT 113':course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
       <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
        <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
        <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>
@@ -503,12 +352,6 @@ const AnatomyAtlas=(()=>{
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
   const defaultView=orientation||(id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior');
   const activity=get('atlasActivity');
-  if(isMolecule(id)){
-   const names={anterior:'Front',posterior:'Back',left:'Left',right:'Right',superior:'Top'};
-   for(const option of get('atlasView').options)if(names[option.value])option.textContent=names[option.value];
-   const caption=get('atlasOpacity').parentNode.firstChild;
-   if(caption?.nodeType===3)caption.textContent='Opacity';
-  }
   let insightDoc=null;
   const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
   const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
@@ -543,7 +386,6 @@ const AnatomyAtlas=(()=>{
   function noteFor(part){
    const [source,key]=isComposite(id)?(part||'').split('/'):[id,part];
    if(source==='heart')return heartParts.find(row=>row.id===key)?.note||'';
-   if(isMolecule(id))return models[id][2];
    return source==='mediastinum'&&key==='esophagus'?'Trace the esophagus posterior to the trachea into the posterior mediastinum.':notes[key]||'';
   }
   const selection=()=>pinned.size?[...pinned]:current?[current]:[];
@@ -668,7 +510,7 @@ const AnatomyAtlas=(()=>{
   });
   function fitModel(){
    viewer?.setView(defaultView,true);
-   if((isMolecule(id)||isGit(id))&&get('atlasStage').clientWidth<480){
+   if((isGit(id))&&get('atlasStage').clientWidth<480){
     const canvas=get('atlasStage').querySelector('canvas');
     for(let i=0;i<2;i++)canvas?.dispatchEvent(new KeyboardEvent('keydown',{key:'-'}));
    }
@@ -892,7 +734,7 @@ const AnatomyAtlas=(()=>{
     });
     if(signal.aborted){instance?.dispose();return;}
     viewer=instance;enableStudy();
-    if(isMolecule(id)||isGit(id))fitModel();else viewer?.setView(defaultView);
+    if(isGit(id))fitModel();else viewer?.setView(defaultView);
     for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=!ready;
     current=part&&visibleIds().includes(part)?part:null;filter();update();
    }catch(e){error(e.message);}
@@ -961,5 +803,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isMolecule,isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();

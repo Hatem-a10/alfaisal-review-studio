@@ -63,6 +63,12 @@ test('additional mock summaries preserve legacy scores without duplicating visib
  assert.match(html,/Legacy score/);
  assert.match(html,/id="exportMockHistory"/);
  assert.doesNotMatch(html,/Visible full attempt/);
+ const current=runInNewContext(source.slice(start,end)+';etHistoryMarkup(new Set())',{
+  etHistory:['REN','MOL','MOL125','GIT'].map(id=>summary(id,id)),esc:String,stamp:String,
+  reviewCourseScope:'GIT',reviewTermPack:id=>id==='GIT'
+ });
+ assert.match(current,/GIT/);
+ assert.doesNotMatch(current,/REN|MOL/);
  const mock=source.slice(source.indexOf('function etMockPanel('),start);
  assert.match(mock,/Resume timed mock/);
  assert.doesNotMatch(mock,/etHistoryMarkup\(|exportMockHistory/);

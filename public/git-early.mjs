@@ -1,5 +1,4 @@
 // 18th Batch teaching. Original files are private. Keep IDs stable across updates.
-export {gitFields as fields} from './git-micrographs.mjs';
 export const lectures=[
 {"id": "GIT-A1", "deck": "G184", "start": 1, "overview": "Trace the layers from skin to peritoneum. Flat muscle aponeuroses enclose rectus abdominis, but their arrangement changes below the arcuate line. A transverse section is easier to orient if you first find the midline seam and the paired rectus muscles.", "sections": ["Surface and fascia", "Muscles and sheath"], "checks": [[7, "Scarpa fascia", "Which membranous superficial layer continues into the superficial perineal fascia?", "Scarpa fascia is the deeper membranous layer of superficial fascia. Its attachments constrain fluid spread."], [7, "Camper fascia", "Which layer immediately deep to the skin contains most superficial abdominal fat?", "Camper fascia is the fatty layer superficial to the membranous Scarpa fascia."], [9, "Transversus abdominis", "Which flat muscle has predominantly horizontal fibers and lies deepest?", "Its transverse fibers compress the viscera and its aponeurosis contributes to the rectus sheath."], [15, "Arcuate line", "Below which landmark do all three flat muscle aponeuroses pass anterior to rectus abdominis?", "The arcuate line marks the inferior limit of the posterior aponeurotic sheath. Transversalis fascia remains behind rectus."]], "figures": {"0": {"page": 7, "image": "/api/site-assets/materials/git113/18/g184-7.jpg", "caption": "Surface and fascia · Slide 7", "width": 1350, "height": 1044}, "1": {"page": 9, "image": "/api/site-assets/materials/git113/18/g184-9.jpg", "caption": "Muscles and sheath · Slide 9", "width": 1350, "height": 1044}}},
 {"id": "GIT-A2", "deck": "G184", "start": 16, "overview": "Locate the inguinal ligament and the inferior epigastric vessels before classifying a groin swelling. The deep ring lies lateral to the vessels. A defect in the posterior wall medial to them follows a different path.", "sections": ["Canal boundaries", "Hernia pathways"], "checks": [[17, "Transversalis fascia", "Which layer contains the deep inguinal ring?", "The deep ring is an opening in transversalis fascia, forming the lateral entrance to the canal."], [17, "External oblique aponeurosis", "Which layer contains the superficial ring near the pubic tubercle?", "The superficial ring is a triangular gap in the external oblique aponeurosis at the medial exit."], [24, "Indirect inguinal hernia", "A sac enters the deep ring lateral to the inferior epigastric vessels. Which hernia follows this path?", "An indirect sac follows the inguinal canal and can descend into the scrotum."], [25, "Direct inguinal hernia", "A bulge passes through the posterior canal wall in Hesselbach’s triangle. Which hernia is this?", "A direct sac pushes forward medial to the inferior epigastric vessels without entering the deep ring."]], "figures": {"0": {"page": 17, "image": "/api/site-assets/materials/git113/18/g184-17.jpg", "caption": "Canal boundaries · Slide 17", "width": 1350, "height": 1044}, "1": {"page": 24, "image": "/api/site-assets/materials/git113/18/g184-24.jpg", "caption": "Hernia pathways · Slide 24", "width": 1350, "height": 1044}}},
@@ -340,5 +339,832 @@ export const applications={
  "GIT-P12": [
   "Why does increased red cell breakdown mainly raise the bilirubin fraction transported on albumin?",
   "Heme breakdown increases production of unconjugated bilirubin. It travels bound to albumin before hepatic conjugation makes it more water soluble."
+ ]
+};
+export const walkthroughs={
+ "GIT-A1": [
+  [
+   "Map the wall from the outside",
+   "Use the umbilicus and a vertical midline to make four quadrants. Two midclavicular lines and the subcostal and transtubercular planes give nine regions. Below the umbilicus, follow the fatty layer into the thigh. The membranous layer fuses with deep fascia just below the inguinal ligament, redirecting fluid toward the perineum.",
+   12,
+   [
+    "s285",
+    8
+   ]
+  ],
+  [
+   "Rebuild the rectus sheath",
+   "Follow external oblique fibers down and medially, internal oblique mostly up and medially, and transversus horizontally. Above the arcuate line the internal oblique aponeurosis splits around rectus. Below it all three pass anteriorly. The inferior epigastric vessels enter the sheath from its deep surface.",
+   14,
+   [
+    "s285",
+    16
+   ]
+  ],
+  [
+   "Why can fluid track into the scrotum but stop at the upper thigh?",
+   "Continuity with perineal fascia permits spread into the scrotum. Fusion with fascia lata closes the route down the thigh."
+  ],
+  15
+ ],
+ "GIT-A2": [
+  [
+   "Walk through the inguinal canal",
+   "Start at the deep ring in transversalis fascia. Move medially above the inguinal ligament toward the superficial ring in external oblique. The arching internal oblique and transversus fibers form the roof. The ligament forms the floor. Transversalis fascia and the conjoint tendon reinforce the back wall.",
+   18,
+   [
+    "s286",
+    8
+   ]
+  ],
+  [
+   "Use vessels to classify a hernia",
+   "Find rectus medially, the inguinal ligament inferiorly and the inferior epigastric vessels laterally. These bound the direct hernia triangle. A persistent processus vaginalis can provide an indirect route through the deep ring alongside the cord. The ilioinguinal nerve enters the canal through muscle and exits at the superficial ring.",
+   21,
+   [
+    "s286",
+    13
+   ]
+  ],
+  [
+   "Would the ilioinguinal nerve be inside the deep ring with the spermatic cord?",
+   "It joins the canal after the deep ring. Following it backward leads into the abdominal wall."
+  ],
+  17
+ ],
+ "GIT-A3": [
+  [
+   "Follow a reflection of peritoneum",
+   "Parietal peritoneum lines the body wall and has localized somatic sensation. Visceral peritoneum follows the organ and responds especially to stretch. Where the lining reflects twice, its two layers can carry nerves, lymphatics and vessels as a mesentery, ligament or omentum.",
+   6,
+   [
+    "s268",
+    9
+   ]
+  ],
+  [
+   "Predict where fluid travels",
+   "The lesser sac lies behind the stomach. Its opening lies behind the free edge of the lesser omentum, in front of the inferior vena cava. The right paracolic gutter can connect pelvic and upper abdominal spaces. In a supine person fluid can settle between liver and right kidney.",
+   14,
+   [
+    "s268",
+    14
+   ]
+  ],
+  [
+   "Where would fluid collect in the pelvis of an upright woman?",
+   "The rectouterine pouch lies behind the uterus and in front of the rectum. It is the dependent pelvic recess."
+  ],
+  20
+ ],
+ "GIT-A4": [
+  [
+   "Orient the mouth and pharynx",
+   "The vestibule lies between cheeks or lips and teeth. The oral cavity proper lies inside the dental arches. The parotid duct opens opposite the upper second molar. In the floor, the lingual nerve loops beneath the submandibular duct. During swallowing the constrictors contract in sequence around the bolus.",
+   3,
+   [
+    "s263",
+    3
+   ]
+  ],
+  [
+   "Separate movement, touch and taste",
+   "Genioglossus protrudes the tongue. Intrinsic muscles reshape it. Hypoglossal fibers supply both groups except palatoglossus, supplied through the vagal pharyngeal plexus. For the anterior two thirds, distinguish lingual nerve touch from chorda tympani taste. Glossopharyngeal fibers carry both modalities posteriorly and taste from circumvallate papillae.",
+   22,
+   [
+    "s263",
+    21
+   ]
+  ],
+  [
+   "Why can a lesion of the lingual nerve affect salivation as well as taste?",
+   "After chorda tympani joins it, the nerve also carries preganglionic fibers toward the submandibular ganglion."
+  ],
+  43
+ ],
+ "GIT-A5": [
+  [
+   "Trace the esophagus through the thorax",
+   "Begin at the lower border of the cricoid cartilage at C6. The esophagus descends behind the trachea, passes the arch of the aorta and left main bronchus, and enters the diaphragm at T10. Each contact explains a normal narrowing. The short abdominal segment reaches the cardia around T11.",
+   null,
+   [
+    "s265",
+    18
+   ]
+  ],
+  [
+   "Connect wall layers to spread",
+   "Skeletal muscle predominates proximally, smooth muscle distally, with a mixed segment between. Most of the organ has adventitia. Longitudinal submucosal lymphatics allow disease to reach nodes beyond the immediately adjacent segment. Distal veins connect left gastric and azygos drainage.",
+   null,
+   [
+    "s266",
+    26
+   ]
+  ],
+  [
+   "What can compress the esophagus from directly in front near the lower mediastinum?",
+   "The left atrium lies anterior to it. Enlargement can indent the esophagus and impair swallowing."
+  ],
+  32
+ ],
+ "GIT-A6": [
+  [
+   "Locate the stomach bed",
+   "Follow the lesser curvature from cardia to pylorus and find the angular notch. The fundus projects above the cardia. Behind the posterior stomach wall lies the lesser sac, then the pancreas. The spleen, left kidney and suprarenal gland also contribute to the stomach bed.",
+   null,
+   [
+    "s267",
+    19
+   ]
+  ],
+  [
+   "Trace both arterial arcades",
+   "The left gastric usually arises from the celiac trunk. The right gastric usually comes from the hepatic circulation. They meet along the lesser curvature. Along the greater curvature the right gastro-omental comes from the gastroduodenal artery and the left from the splenic artery. Short gastric vessels ascend to the fundus.",
+   null,
+   [
+    "s267",
+    33
+   ]
+  ],
+  [
+   "Why can a penetrating posterior gastric ulcer cause back pain?",
+   "The pancreas is separated from the posterior gastric wall by the lesser sac and can become involved as the ulcer penetrates."
+  ],
+  25
+ ],
+ "GIT-A7": [
+  [
+   "Follow the pancreatic duct",
+   "The head lies in the duodenal C. The neck is anterior to the union of the splenic and superior mesenteric veins. The uncinate process passes behind the superior mesenteric vessels. The tail runs toward the splenic hilum in the splenorenal ligament and is vulnerable during splenic surgery.",
+   5,
+   [
+    "s276",
+    5
+   ]
+  ],
+  [
+   "Use the duodenal papilla as a boundary",
+   "The main pancreatic duct usually meets the bile duct at the hepatopancreatic ampulla. Both drain at the major papilla in the descending duodenum. The accessory duct may drain at the minor papilla. Superior and inferior pancreaticoduodenal arcades connect celiac and superior mesenteric territories.",
+   11,
+   [
+    "s276",
+    11
+   ]
+  ],
+  [
+   "Which part can be compressed between the superior mesenteric artery and aorta?",
+   "The horizontal third part of the duodenum passes behind the mesenteric vessels and in front of the aorta."
+  ],
+  21
+ ],
+ "GIT-A8": [
+  [
+   "Identify a bowel loop without its location",
+   "Compare several clues. Jejunum has a thicker wall, taller folds, fewer arterial arcades and longer straight vessels. Ileum has more mesenteric fat reaching the bowel, shorter straight vessels, more arcades and conspicuous aggregated lymphoid tissue. The transition is gradual.",
+   8,
+   [
+    "s278",
+    10
+   ]
+  ],
+  [
+   "Follow the mesenteric root",
+   "Its short oblique root runs from the duodenojejunal junction toward the right iliac fossa while the free edge accommodates long bowel loops. Distinguish a persistent vitelline duct connection to ileum from a urachal connection to bladder. A Meckel diverticulum lies on the antimesenteric side.",
+   3,
+   [
+    "s278",
+    10
+   ]
+  ],
+  [
+   "What explains painless bleeding from a congenital ileal pouch?",
+   "Ectopic gastric mucosa can secrete acid and ulcerate adjacent ileal mucosa."
+  ],
+  17
+ ],
+ "GIT-A9": [
+  [
+   "Find the appendix and the rectum",
+   "Haustra, fatty appendages and three longitudinal bands identify colon. Follow the bands to their convergence at the appendiceal base. The tip may be retrocecal or pelvic. At the rectum the bands spread into a continuous longitudinal layer and the sacculations disappear.",
+   2,
+   [
+    "s274",
+    6
+   ]
+  ],
+  [
+   "Draw the colonic vascular boundary",
+   "Ileocolic, right colic and middle colic branches come from the superior mesenteric artery. Left colic, sigmoid and superior rectal branches arise from the inferior mesenteric artery. The marginal artery connects these supplies. The splenic flexure is near their junction.",
+   24,
+   [
+    "s274",
+    32
+   ]
+  ],
+  [
+   "Why might a retrocecal appendix cause pain on extending the hip?",
+   "The inflamed appendix can irritate the adjacent psoas. Extension stretches this muscle."
+  ],
+  26
+ ],
+ "GIT-A10": [
+  [
+   "Maintain the anorectal angle",
+   "The internal sphincter is a thickened continuation of circular smooth muscle. The external sphincter is skeletal. Puborectalis forms a sling around the junction and maintains a bend that supports continence. Defecation requires relaxation of this sling and the external sphincter.",
+   2,
+   [
+    "s284",
+    8
+   ]
+  ],
+  [
+   "Cross the pectinate line",
+   "Above it, visceral afferents respond to distension, superior rectal drainage reaches the portal system and lymph can reach internal iliac nodes. Below it, inferior rectal nerves convey sharp pain, systemic veins drain the region and lymph reaches superficial inguinal nodes.",
+   7,
+   [
+    "s284",
+    11
+   ]
+  ],
+  [
+   "Why is thrombosis at the anal margin particularly painful?",
+   "The skin below the pectinate line has somatic sensation through branches of the pudendal nerve."
+  ],
+  21
+ ],
+ "GIT-A11": [
+  [
+   "Read the visceral liver surface",
+   "Separate the anatomical lobes using the falciform ligament. For functional inflow use the plane from the gallbladder fossa to the inferior vena cava. On the visceral surface, find the caudate lobe above the porta hepatis and the quadrate lobe below. The round ligament occupies the former umbilical vein pathway.",
+   null,
+   [
+    "s293",
+    6
+   ]
+  ],
+  [
+   "Trace a stone from the gallbladder",
+   "The cystic duct joins the common hepatic duct to form the common bile duct. The latter passes behind the proximal duodenum and along the pancreatic head. The cystic artery usually arises from the right hepatic artery and crosses the hepatocystic triangle.",
+   null,
+   [
+    "s293",
+    23
+   ]
+  ],
+  [
+   "Would obstruction of the cystic duct alone prevent liver bile reaching the duodenum?",
+   "The common hepatic and common bile ducts remain connected, so hepatic bile can still enter the intestine."
+  ],
+  24
+ ],
+ "GIT-A12": [
+  [
+   "Build the portal vein behind the pancreas",
+   "The splenic vein runs posterior to the pancreatic body. The inferior mesenteric vein usually joins it. Behind the neck it meets the superior mesenteric vein. At the hepatoduodenal ligament the portal vein lies posterior to the proper hepatic artery and bile duct.",
+   null,
+   [
+    "s288",
+    9
+   ]
+  ],
+  [
+   "Trace collateral pathways",
+   "In portal hypertension blood can reach systemic veins through the esophageal, paraumbilical, rectal and retroperitoneal networks. Follow each connection from its portal tributary into a named systemic channel. Hepatic veins normally drain processed blood into the inferior vena cava.",
+   null,
+   [
+    "s288",
+    9
+   ]
+  ],
+  [
+   "Which vessels are compressed when the free edge of the lesser omentum is clamped?",
+   "The portal vein and hepatic artery are compressed together. Bleeding from hepatic veins can persist because their outflow lies elsewhere."
+  ],
+  13
+ ],
+ "GIT-E1": [
+  [
+   "Turn a flat disc into a gut tube",
+   "Head, tail and lateral folding incorporate yolk sac endoderm into the embryo. Endoderm forms most gut epithelium and glandular parenchyma. Splanchnic mesoderm supplies smooth muscle and connective tissue. Neural crest cells populate the enteric plexuses. The midgut initially retains a connection to the yolk sac.",
+   3,
+   [
+    "s273",
+    6
+   ]
+  ],
+  [
+   "Use a vessel to predict derivatives",
+   "The foregut extends to the region of the major duodenal papilla and receives the celiac supply. Midgut extends to the proximal two thirds of the transverse colon and follows the superior mesenteric artery. Hindgut extends through the upper anal canal and follows the inferior mesenteric artery.",
+   10,
+   [
+    "s273",
+    20
+   ]
+  ],
+  [
+   "Why can bowel epithelium develop despite absent enteric ganglia?",
+   "Endoderm makes the lining. The ganglia require a separate neural crest contribution."
+  ],
+  74
+ ],
+ "GIT-E2": [
+  [
+   "Follow the lateral plate mesoderm",
+   "The intraembryonic coelom separates somatic mesoderm lining the body wall from splanchnic mesoderm investing the gut. Their mesothelial surfaces form parietal and visceral peritoneum. At reflections these layers are continuous, creating paths for the developing blood supply.",
+   4,
+   [
+    "s296",
+    4
+   ]
+  ],
+  [
+   "Understand secondary fixation",
+   "Dorsal mesentery initially suspends much of the gut. Ventral mesentery is restricted to the foregut region and contributes to the lesser omentum and falciform ligament. When a mesentery fuses to the posterior wall the organ loses much of its mobility, as in most of the duodenum.",
+   6,
+   [
+    "s296",
+    8
+   ]
+  ],
+  [
+   "Why is a secondarily retroperitoneal organ still covered anteriorly?",
+   "Its posterior mesentery fused with the wall. The exposed anterior surface retains a peritoneal covering."
+  ],
+  10
+ ],
+ "GIT-E3": [
+  [
+   "Turn the foregut and bring the buds together",
+   "During gastric rotation the left surface becomes anterior and the right becomes posterior. The dorsal mesogastrium shifts left, creating the lesser sac. The ventral pancreatic bud moves posteriorly with the bile duct and joins the dorsal bud. The ventral bud contributes the uncinate process and inferior head.",
+   13,
+   [
+    "s275",
+    36
+   ]
+  ],
+  [
+   "Follow the two limbs around the superior mesenteric artery",
+   "Viewed from the front, midgut rotation totals 270 degrees counterclockwise. The first 90 occur during physiological herniation. The remaining 180 accompany return. Small bowel reenters before the cecal bud, which descends from a subhepatic position toward the right iliac fossa.",
+   24,
+   [
+    "s283",
+    25
+   ]
+  ],
+  [
+   "A newborn has bowel protruding into the base of the umbilical cord under a sac. Which step failed?",
+   "Failure of normal return produces an omphalocele. An uncovered defect beside the umbilicus suggests gastroschisis."
+  ],
+  30
+ ],
+ "GIT-E4": [
+  [
+   "Divide the cloaca",
+   "The terminal hindgut and allantois initially communicate with a common endodermal chamber. The urorectal septum divides it into an anterior urogenital sinus and posterior anorectal canal. The point of union with the surface contributes to the perineal body.",
+   4,
+   [
+    "s295",
+    8
+   ]
+  ],
+  [
+   "Connect embryology to the adult canal",
+   "The upper canal arises from hindgut endoderm. The lower portion forms from an ectodermal depression, the proctodeum. Breakdown of the anal membrane establishes continuity. Abnormal separation can leave a fistula connecting rectum and urinary or genital tract.",
+   2,
+   [
+    "s295",
+    2
+   ]
+  ],
+  [
+   "What distinguishes persistent anal membrane from a rectourethral fistula?",
+   "The first obstructs the distal opening. The second creates an abnormal communication, so meconium may appear in urine."
+  ],
+  11
+ ],
+ "GIT-H1": [
+  [
+   "Read the tongue from the surface inward",
+   "Find skeletal muscle cut in several planes. On the dorsal surface, slender keratinized filiform papillae grip food and lack taste buds. Fungiform papillae have a broader top and a vascular core. A circumvallate papilla has a surrounding trench with taste buds on its sides. Serous glands flush this trench.",
+   43,
+   [
+    "s264",
+    47
+   ]
+  ],
+  [
+   "Identify a gland by its secretory units",
+   "Serous acini have round nuclei, dark basal cytoplasm and apical granules. Pale mucous cells have flattened basal nuclei. Parotid tissue is serous and often contains adipocytes. Submandibular tissue is mixed with serous predominance. Sublingual tissue is mostly mucous. Intercalated ducts precede striated ducts.",
+   25,
+   [
+    "s264",
+    28
+   ]
+  ],
+  [
+   "A pale gland has mixed units and few striated ducts. Which gland is most likely?",
+   "Sublingual gland. Confirm the flattened nuclei of mucous cells before using staining intensity alone."
+  ],
+  44
+ ],
+ "GIT-H2": [
+  [
+   "Orient the wall before naming the organ",
+   "Locate epithelium, lamina propria and muscularis mucosae together as mucosa. Submucosal glands and nonkeratinized stratified squamous lining suggest esophagus. At the gastric junction the epithelium changes abruptly into simple columnar mucus-secreting cells dipping into pits.",
+   33,
+   [
+    "s277",
+    37
+   ]
+  ],
+  [
+   "Follow a fundic gland to its base",
+   "Short pits open into long straight glands. Stem cells near the isthmus replace the surface. Large eosinophilic parietal cells produce acid and intrinsic factor. Basophilic chief cells cluster toward the base and produce pepsinogen. Deep pits with coiled mucous glands point toward pylorus.",
+   25,
+   [
+    "s277",
+    19
+   ]
+  ],
+  [
+   "Which two deficiencies follow extensive loss of parietal cells?",
+   "Acid output falls and loss of intrinsic factor impairs vitamin B12 absorption in the terminal ileum."
+  ],
+  38
+ ],
+ "GIT-H3": [
+  [
+   "Distinguish three levels of surface area",
+   "Plicae include a core of submucosa. Villi contain lamina propria with capillaries and a lacteal. Microvilli form the enterocyte brush border. Crypt bases contain Paneth cells with apical granules. Submucosal Brunner glands point to duodenum, while large aggregated lymphoid nodules favor ileum.",
+   13,
+   [
+    "s279",
+    18
+   ]
+  ],
+  [
+   "Separate exocrine and endocrine pancreas",
+   "Dark acinar tissue produces enzymes. A pale centroacinar cell marks the beginning of an intercalated duct inside an acinus. Pale islets instead contain cords of endocrine cells and capillaries. The absence of striated ducts helps distinguish pancreas from parotid.",
+   29,
+   [
+    "s279",
+    37
+   ]
+  ],
+  [
+   "Which structure carries absorbed long-chain lipid away from the villus?",
+   "Chylomicrons enter the central lacteal. Most water-soluble nutrients enter blood capillaries."
+  ],
+  37
+ ],
+ "GIT-H4": [
+  [
+   "Read a field with straight crypts",
+   "Normal colon lacks villi. Look for straight parallel glands extending to muscularis mucosae, abundant goblet cells and absorptive cells. An oblique section can make glands appear circular. A narrow irregular lumen surrounded by conspicuous lymphoid follicles suggests appendix.",
+   7,
+   [
+    "s287",
+    7
+   ]
+  ],
+  [
+   "Move from colon to anal canal",
+   "Outer longitudinal smooth muscle gathers into three bands in colon and spreads out in rectum. Myenteric ganglia lie between the two muscle layers. At the anal junction simple columnar epithelium gives way through a transitional region to stratified squamous epithelium, which keratinizes toward skin.",
+   23,
+   [
+    "s287",
+    23
+   ]
+  ],
+  [
+   "Why should a field of circular gland profiles be checked at lower magnification?",
+   "The plane of section can cut straight crypts transversely. The surface and surrounding layers distinguish sectioning from a different gland type."
+  ],
+  31
+ ],
+ "GIT-H5": [
+  [
+   "Find the center and the edge",
+   "Identify a central vein by the radiating plates around it. Portal tracts contain a large thin-walled venule, smaller muscular artery and cuboidal duct. Sinusoids receive mixed inflow. Kupffer cells lie along the sinusoidal lumen and stellate cells occupy the space of Disse.",
+   10,
+   [
+    "s294",
+    10
+   ]
+  ],
+  [
+   "Trace two opposing streams",
+   "Blood passes from portal tracts toward central veins. Bile enters canaliculi between hepatocytes, then canals of Hering and portal bile ducts. Periportal cells encounter oxygen first. Centrilobular cells are downstream. Gallbladder mucosa forms folds and has no distinct muscularis mucosae or submucosa.",
+   39,
+   [
+    "s294",
+    26
+   ]
+  ],
+  [
+   "Which hepatocytes are especially vulnerable when oxygen delivery falls?",
+   "Zone 3 cells around central veins receive blood last and have the lowest oxygen supply."
+  ],
+  45
+ ],
+ "GIT-P1": [
+  [
+   "Build the local reflex",
+   "Wall distension activates enteric sensory neurons. Interneurons coordinate contraction behind a bolus and relaxation ahead. Acetylcholine and substance P promote contraction. Nitric oxide and VIP help relax downstream smooth muscle. The myenteric plexus coordinates movement while submucosal circuits adjust secretion and perfusion.",
+   9,
+   [
+    "s269",
+    18
+   ]
+  ],
+  [
+   "Choose the integration site",
+   "An intramural reflex stays within the gut. A longer circuit may travel through a prevertebral ganglion or return through the brainstem. Parasympathetic signaling usually facilitates enteric activity and sympathetic signaling suppresses it. Distal aganglionosis removes local inhibitory pathways, so the affected segment remains narrow.",
+   9,
+   [
+    "s269",
+    24
+   ]
+  ],
+  [
+   "Why does the bowel enlarge upstream of an aganglionic segment?",
+   "Failure of downstream relaxation creates a functional obstruction. Gas and contents accumulate in the innervated bowel above it."
+  ],
+  16
+ ],
+ "GIT-P2": [
+  [
+   "Pair the stimulus with the response",
+   "Peptides and antral distension promote gastrin release. Gastrin promotes histamine release from enterochromaffin-like cells and acid secretion. When acid reaches the duodenum, S cells release secretin. Bicarbonate-rich pancreatic fluid then raises luminal pH, reducing the stimulus for secretin.",
+   26,
+   [
+    "s270",
+    17
+   ]
+  ],
+  [
+   "Distinguish endocrine, paracrine and neural signals",
+   "Fat and peptides stimulate I cells to release CCK, coupling gallbladder contraction to pancreatic enzyme secretion and slower gastric emptying. Somatostatin acts locally to inhibit gastrin. VIP comes from neurons and promotes secretion and relaxation. Motilin peaks during fasting motor cycles.",
+   17,
+   [
+    "s270",
+    22
+   ]
+  ],
+  [
+   "Why can abundant pancreatic enzymes still perform poorly if duct secretion fails?",
+   "Without enough bicarbonate the duodenum remains acidic. Pancreatic enzymes lose the favorable environment needed to digest the meal."
+  ],
+  14
+ ],
+ "GIT-P3": [
+  [
+   "Modify primary saliva in a duct",
+   "Acinar cells generate a near-isotonic primary fluid. Ducts reclaim sodium and chloride while adding potassium and bicarbonate. Low ductal water permeability lets solute removal exceed water removal, so final saliva is hypotonic. Fast flow shortens contact time and raises sodium and chloride concentrations.",
+   7,
+   [
+    "s271",
+    8
+   ]
+  ],
+  [
+   "Connect a sensory cue to secretion",
+   "Taste and chewing activate reflex pathways. A learned food cue can activate them before food enters the mouth. Facial parasympathetic fibers supply submandibular and sublingual glands, glossopharyngeal fibers the parotid. Parasympathetic activity produces copious fluid with increased blood flow. Sympathetic activity favors protein secretion.",
+   6,
+   [
+    "s271",
+    7
+   ]
+  ],
+  [
+   "Does sympathetic stimulation switch off saliva completely?",
+   "Both autonomic divisions can stimulate secretion. Differences in volume and protein content change how dry the mouth feels."
+  ],
+  20
+ ],
+ "GIT-P4": [
+  [
+   "Sequence a safe swallow",
+   "The tongue moves the bolus posteriorly during the voluntary oral stage. Pharyngeal receptors trigger a coordinated reflex. The palate rises, the larynx elevates, the airway closes and the upper sphincter relaxes. Sequential contraction then propels the bolus into the esophagus.",
+   7,
+   [
+    "s272",
+    8
+   ]
+  ],
+  [
+   "Read a pressure tracing",
+   "Primary peristalsis follows swallowing. Distension by residual food can trigger secondary peristalsis without a new swallow. A normal lower sphincter relaxes before the wave reaches it. In achalasia loss of inhibitory neurons causes impaired relaxation and absent normal peristalsis.",
+   9,
+   [
+    "s272",
+    17
+   ]
+  ],
+  [
+   "Why can achalasia impair passage of both liquid and solid food from the beginning?",
+   "The motor program and outlet relaxation fail together, so even liquid cannot move through normally."
+  ],
+  17
+ ],
+ "GIT-P5": [
+  [
+   "Follow the ions in a parietal cell",
+   "Carbonic anhydrase generates hydrogen ions and bicarbonate. The apical proton pump exchanges hydrogen for potassium. Chloride enters the lumen through channels. Basolateral exchange moves bicarbonate into the blood after meals, producing an alkaline tide. Mucus and trapped bicarbonate protect the surface.",
+   10,
+   [
+    "s280",
+    17
+   ]
+  ],
+  [
+   "Integrate the three phases",
+   "Vagal signals begin before the meal. Distension and peptides drive the gastric phase. Acetylcholine and gastrin raise calcium, while histamine acting at H2 raises cAMP. The pathways potentiate one another. Low antral pH promotes somatostatin and reduces gastrin. Duodenal fat and acid slow gastric activity.",
+   6,
+   [
+    "s280",
+    10
+   ]
+  ],
+  [
+   "Why can blocking histamine reduce acid output even when gastrin is present?",
+   "Gastrin acts partly through histamine release. Removing the cAMP pathway also reduces its potentiation of calcium-dependent stimulation."
+  ],
+  20
+ ],
+ "GIT-P6": [
+  [
+   "Distinguish a slow wave from a contraction",
+   "Interstitial cells of Cajal establish electrical slow waves. In the stomach these occur about three times per minute. Depolarization reaching threshold increases calcium entry and contraction. A vagovagal reflex relaxes proximal stomach during swallowing, accommodating a meal with little pressure rise.",
+   22,
+   [
+    "s281",
+    13
+   ]
+  ],
+  [
+   "Predict what passes the pylorus",
+   "Antral contractions propel contents toward a narrowing pylorus. Larger particles move back in a jet that mixes and grinds them. Duodenal acid, fat, excessive osmolarity and distension limit further delivery through neural and hormonal feedback.",
+   30,
+   [
+    "s281",
+    23
+   ]
+  ],
+  [
+   "Why does a fatty meal often empty more slowly than an equal volume of water?",
+   "Duodenal lipid triggers feedback including CCK release. This reduces gastric propulsion and increases resistance to delivery."
+  ],
+  11
+ ],
+ "GIT-P7": [
+  [
+   "Assign the secretory jobs",
+   "Acinar cells release digestive enzymes. Duct cells add bicarbonate and water. Secretin increases ductal cAMP and promotes bicarbonate secretion through chloride recycling and exchange. As flow increases bicarbonate rises and chloride falls. CCK and vagal acetylcholine favor acinar secretion.",
+   5,
+   [
+    "s282",
+    7
+   ]
+  ],
+  [
+   "Keep proteases inactive until the intestine",
+   "Enteropeptidase at the duodenal brush border converts trypsinogen to trypsin. Trypsin then activates additional trypsinogen and other zymogens. Storage in granules and pancreatic trypsin inhibitor help protect the gland. Amylase and lipase are secreted in active form.",
+   13,
+   [
+    "s282",
+    12
+   ]
+  ],
+  [
+   "Which step explains why failure to activate one protease affects several others?",
+   "Trypsin initiates a cascade. Reduced trypsin formation limits activation of several downstream proteolytic enzymes."
+  ],
+  17
+ ],
+ "GIT-P8": [
+  [
+   "Distinguish mixing from propulsion",
+   "Haustral contractions repeatedly expose contents to absorptive mucosa. Bacteria ferment residual carbohydrate into short-chain fatty acids that support colonocytes. Mass movements propagate over longer distances and often follow a meal through the gastrocolic response.",
+   5,
+   [
+    "s290",
+    23
+   ]
+  ],
+  [
+   "Coordinate rectum and outlet",
+   "Rectal stretch triggers internal sphincter relaxation through the enteric reflex. Sacral parasympathetic pathways strengthen rectal contraction. Pudendal motor activity maintains external closure until defecation is appropriate. Relaxing puborectalis straightens the anorectal angle.",
+   21,
+   [
+    "s290",
+    35
+   ]
+  ],
+  [
+   "Why can a meal produce an immediate urge to defecate?",
+   "A reflex propels material already in the colon. The new meal has not traversed the entire gut."
+  ],
+  26
+ ],
+ "GIT-P9": [
+  [
+   "Move sugars and peptides across an enterocyte",
+   "Brush-border enzymes finish digestion at the cell surface. SGLT1 couples glucose and galactose entry to sodium. GLUT5 handles fructose. GLUT2 carries sugars out basolaterally. The sodium pump maintains the driving gradient. Small peptides can use proton-coupled uptake before intracellular hydrolysis.",
+   11,
+   [
+    "s291",
+    21
+   ]
+  ],
+  [
+   "Follow long-chain fat to lymph",
+   "Bile salts disperse lipid and form mixed micelles with lipolysis products. Fatty acids and monoacylglycerol enter cells, are re-esterified and packaged with ApoB-48 into chylomicrons. These reach lacteals. Most bile salts stay in the lumen until the terminal ileum.",
+   16,
+   [
+    "s291",
+    29
+   ]
+  ],
+  [
+   "Why can lactase deficiency produce both watery stool and gas?",
+   "Unabsorbed lactose retains luminal water. Colonic bacteria ferment it and release gas."
+  ],
+  29
+ ],
+ "GIT-P10": [
+  [
+   "Balance absorption and crypt secretion",
+   "Water follows osmotic gradients generated by solute transport. Villus cells absorb sodium with nutrients. Crypt cells secrete chloride through CFTR and sodium and water follow. Persistently elevated cAMP can drive a large secretory loss while sodium–glucose uptake remains functional.",
+   14,
+   [
+    "s289",
+    9
+   ]
+  ],
+  [
+   "Compare mineral transport routes",
+   "Nonheme iron must be reduced to the ferrous form for entry through DMT1. Enterocytes store iron in ferritin or export it through ferroportin. Hepcidin reduces export. Calcitriol promotes intestinal calcium absorption. In distal colon aldosterone favors sodium recovery and potassium secretion.",
+   10,
+   [
+    "s289",
+    13
+   ]
+  ],
+  [
+   "Why can high hepcidin reduce iron delivery even when enterocytes contain iron?",
+   "Loss of surface ferroportin traps iron in enterocytes and limits transfer into plasma."
+  ],
+  14
+ ],
+ "GIT-P11": [
+  [
+   "Build a mixed micelle",
+   "Hepatocytes convert cholesterol into bile acids and conjugate them with glycine or taurine. Their hydrophilic and hydrophobic faces allow lipid products to remain dispersed. Bile salts and phospholipids also help keep cholesterol in solution. Canalicular export drives water movement into bile.",
+   7,
+   [
+    "s297",
+    8
+   ]
+  ],
+  [
+   "Separate production from emptying",
+   "Hepatocytes continuously secrete bile. Duct cells add bicarbonate in response to secretin. Between meals the gallbladder absorbs salt and water, concentrating bile. CCK promotes emptying. Reabsorbed ileal bile salts return via the portal vein for reuse.",
+   9,
+   [
+    "s297",
+    12
+   ]
+  ],
+  [
+   "How can terminal ileal disease affect absorption of fat-soluble vitamins?",
+   "Excessive bile salt losses shrink the circulating pool. Fewer micelles deliver fat-soluble substances to the absorptive surface."
+  ],
+  31
+ ],
+ "GIT-P12": [
+  [
+   "Follow heme to the intestine",
+   "Macrophages convert heme into biliverdin and then unconjugated bilirubin. Albumin transports this poorly water-soluble pigment to liver. Hepatocytes add glucuronic acid, secrete conjugated bilirubin into bile and deliver it to the intestine. Bacteria form urobilinogen. Downstream products color feces and urine.",
+   15,
+   [
+    "s298",
+    13
+   ]
+  ],
+  [
+   "Localize the interruption",
+   "Hemolysis increases the unconjugated load. Albumin-bound bilirubin cannot pass the glomerular filter. A complete bile duct obstruction instead causes conjugated pigment to reflux into blood and appear in urine. Reduced pigment reaching the bowel produces pale stools. Hepatocellular disease can give a mixed pattern.",
+   17,
+   [
+    "s298",
+    15
+   ]
+  ],
+  [
+   "Why would complete obstruction reduce urinary urobilinogen despite dark urine?",
+   "Little bilirubin reaches intestinal bacteria to form urobilinogen. The dark urinary pigment is water-soluble conjugated bilirubin."
+  ],
+  18
  ]
 };

@@ -2,7 +2,7 @@
 import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
 import {courses,currentCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
-import {termHome,termPage,archiveIndex} from './term-catalog.mjs';
+import {termPage,archiveIndex} from './term-catalog.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-window.mjs';
 
 // A5-133: immutable course registry order is stable; compute it once, not on every selector render.
@@ -108,7 +108,7 @@ window.reviewArchiveScope=archiveScope;
 window.reviewHistoryItems=()=>enabled()?DATA.items.filter(item=>
  (item.course!=='CVP'||archiveEnabled())&&window.reviewTimedLessonVisible(item.id)&&!item.megaParts
 ):undefined;
-window.reviewTermHome=()=>enabled()?termHome():'';
+
 window.reviewTermCatalog=()=>currentCourses;
 function matchesWorkspace(item){
  if(!enabled())return true;
@@ -132,7 +132,11 @@ let context=null,renalLessonId='REN-A1',lastMOLLesson='MOL-1';
 const practiceCourse=createPracticeCoursePreference(localStorage);
 const preferredPracticeCourse=()=>practiceCourse.resolve(context,archiveEnabled());
 const termViews=new Set(['learning','practice','booklet','library']);
-const defaultWorkspaceCourse=route=>termViews.has(route)?null:'REN';
+function termChoice(){
+ const active=window.reviewLearnCourse?.();
+ return Object.hasOwn(currentCourses,active)?active:'GIT';
+}
+const defaultWorkspaceCourse=route=>['learning','practice','booklet'].includes(route)?termChoice():route==='library'?null:'REN';
 function courseSelector(route){
  if(!enabled()||!context||!scopedViews.has(route))return '';
  if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
@@ -164,6 +168,9 @@ function show(route){
  if(route?.view==='dashboard'&&route.course==='REN'){context=null;view='dashboard';return;}
  if(route?.view==='index'){view='dashboard';window.reviewCourseScope=null;return;}
  if(route&&(!route.course||Object.hasOwn(currentCourses,route.course))){
+  if(route.view==='booklet'){route.view='practice';etPracticeTab='booklet'}
+  if(route.view==='practice'&&route.course&&(!etSet||etSet.practiceCourse!==route.course)&&
+   (etPracticeTab==='mock'&&etExam?.course!==route.course||etPracticeTab==='original'))etPracticeTab='start';
   view=route.view;
   window.reviewCourseScope=route.course||null;
   if(route.course&&view==='learning'){
@@ -192,15 +199,16 @@ function show(route){
 
  }
 }
-function open(course,route){
+function open(course,route,subject=null){
  const hash=course==='archive'&&route==='index'?'#archive':'#'+course+'/'+route;
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&next.view!=='index'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
- if(next.view==='learning')window.reviewBrowseCourse?.(next.course);
+ if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
  if(location.hash!==hash)history.pushState(null,'',hash);
  show(next);
  render();
 }
+window.reviewOpenSubject=(course,subject)=>open(currentCourses[course].slug,'learning',subject);
 window.reviewOpenCourse=(course,route)=>{
  const config=window.reviewCourseConfig(course);
  if(config)open(config.slug,route);
@@ -208,7 +216,10 @@ window.reviewOpenCourse=(course,route)=>{
 // The explicit Practice home shortcut should open the hub, not resume a different course's exam.
 window.reviewOpenPracticeWorkspace=()=>{
  if(!enabled())return false;
- if(!archiveScope()){show(null);legacyGo('practice');return true;}
+ if(!archiveScope()){
+  if(etSet?.termRun){parkPracticeSet();etSet=null;savePracticeDraft()}
+  open((currentCourses[context?.course]||currentCourses[termChoice()]).slug,'practice');return true;
+ }
  if(context.view!=='practice'&&context.view!=='booklet'){open(courses[archiveScope()].slug,'practice');return true;}
  open(courses[preferredPracticeCourse()].slug,'practice');
  return true;
@@ -225,6 +236,11 @@ go=function(next){
  if(!enabled()){show(null);return legacyGo(next);}
  if(next==='archive')return open('archive','index');
  if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
+ if(!archiveScope()&&['learning','booklet','practice'].includes(next)){
+  if(next==='practice'&&view!=='practice'&&!(etPracticeTab==='mock'&&etExam&&!etExam.finishedAt&&currentCourses[etExam.course]))etPracticeTab='start';
+  const active=currentCourses[context?.course]||currentCourses[termChoice()];
+  return open(active.slug,next);
+ }
  if(!archiveScope()&&termViews.has(next)){
   show({view:next,course:null});
   return legacyGo(next);
@@ -285,6 +301,7 @@ function restore(){
 render=function(...args){
  if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return legacyRender(...args);
  if(!enabled())show(null);
+ if(enabled()&&!DATA.items.some(x=>x.course==='GIT'))DATA.items.push(...termLessons.filter(x=>!DATA.items.some(y=>y.id===x.id)));
  syncMegaLectures();
  const content=document.getElementById('content');
  if(enabled()&&!context&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
@@ -299,7 +316,7 @@ render=function(...args){
   }
   return;
  }
- const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope()&&!(active&&view==='learning');
+ const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope()&&!(active&&['learning','practice'].includes(view));
  if(catalog&&view==='library'){
   window.reviewCourseScope=context.course||'current';
   const result=legacyRender(...args);
@@ -357,7 +374,8 @@ document.addEventListener('click',event=>{
  if(event.target.closest('[data-retry-renal]')){renalError=false;render();return}
  if(button){
   const [slug,route]=button.dataset.workspace.split('/');
-  if(route==='practice'&&button.closest('.archive-list')){etPracticeTab='start';window.reviewResetPracticePage?.()}
+  if(route==='practice'&&button.closest('.archive-list,.home-spotlight,.term-tabs')){etPracticeTab='start';window.reviewResetPracticePage?.()}
+  if(route==='booklet')window.reviewBookletFocus=button.dataset.bookletFocus;
   open(slug,route);
  }
 });

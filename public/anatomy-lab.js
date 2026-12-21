@@ -120,6 +120,7 @@
  let atlasModel=null, stopAtlas=null;
  function resetAtlas(){stopAtlas?.();stopAtlas=null;cleanup();pinned.clear();hiddenParts.clear();isolating=false}
  function renderAtlas(){
+  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse()){resetAtlas();atlasModel=null}
   const content=document.querySelector('#content');
   content.innerHTML=atlasModel==='heart'?AnatomyAtlas.back+page():atlasModel?AnatomyAtlas.page(atlasModel):AnatomyAtlas.gallery();
   // Model switches rebuild #content outside the normal route render.
@@ -134,12 +135,11 @@
  }
  document.addEventListener('change',event=>{if(event.target.matches?.('[data-atlas-region]'))filterModels(event.target);});
  function openAtlas(id){
+  if(id&&AnatomyAtlas.modelCourse(id)!==AnatomyAtlas.galleryCourse())return;
   const filter=document.querySelector('[data-atlas-region]');
   if(id&&filter)returnModel={course:AnatomyAtlas.galleryCourse(),id,region:filter.value};
   resetAtlas();atlasModel=id;
-  if(id&&AnatomyAtlas.modelCourse(id)==='CVP'&&window.REVIEW_STUDIO_FRESH_ACCOUNTS&&!window.reviewViewingArchive?.()&&window.reviewArchiveEnabled?.()){
-   window.reviewOpenCourse('CVP','anatomy');
-  }else if(view==='anatomy')renderAtlas();else go('anatomy');
+  if(view==='anatomy')renderAtlas();else go('anatomy');
   const select=document.querySelector('[data-atlas-region]');
   if(!id&&select&&returnModel?.course===AnatomyAtlas.galleryCourse()){
    select.value=returnModel.region;filterModels(select);
@@ -152,7 +152,7 @@
   window.scrollTo(0,0);
  }
  const previousRender=render;render=function(){if(view==='anatomy'){const gallery=document.querySelector('.atlas-gallery');
-  if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse():!document.querySelector('#atlasExplorer,#heartStage'))renderAtlas();return}return previousRender()};
+  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse())renderAtlas();else if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse():!document.querySelector('#atlasExplorer,#heartStage'))renderAtlas();return}return previousRender()};
  const previousGo=go;go=function(v){if(view==='anatomy'&&v!=='anatomy'){resetAtlas();atlasModel=null;}if(v==='anatomy'){view=v;if(location.hash!=='#anatomy')history.pushState(null,'','#anatomy');render();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='anatomy'));return}return previousGo(v)};
  window.addEventListener('popstate',()=>{if(location.hash==='#anatomy'){view='anatomy';resetAtlas();atlasModel=null;render()}else {resetAtlas();atlasModel=null;}});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
