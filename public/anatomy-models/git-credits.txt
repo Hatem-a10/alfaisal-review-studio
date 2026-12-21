@@ -5,7 +5,7 @@ Source mirror https://github.com/olivercase/body_parts_3d_api
 Creative Commons Attribution-ShareAlike 2.1 Japan
 https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
 
-Review Studio selected and grouped original surfaces in their shared frame,
+Alfaisal Atlas selected and grouped original surfaces in their shared frame,
 simplified the meshes, assigned illustrative colors and converted them to GLB.
 The derivative meshes and preview images are offered under the same license.
 The full list of source elements is in scripts/build-git-models.py.

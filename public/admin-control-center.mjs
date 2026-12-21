@@ -562,7 +562,7 @@ export async function openAdminCenter(){
    const options=access.role==='owner'||person.role==='student'?[rowAction('Storage totals',()=>showStudentStorage(person),{reload:false})]:[];
    if(access.role==='owner'&&canManageStudent(person)){
     options.push(
-     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
+     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Alfaisal Atlas.')),
      rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Delete account',()=>put('students','delete',{id:person.id,confirm:'DELETE ACCOUNT'},'Delete this account permanently?','The sign-in, profile and synced study progress are erased and cannot be recovered. The person can sign up again with an empty account.')),
      rowAction('Revoke sessions',async()=>{
@@ -1033,7 +1033,7 @@ export async function openAdminCenter(){
    onlyGaps.disabled=true;
    try{
     const readCoverage=window.reviewLearnNest?.coverage;
-    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Review Studio and try again.');
+    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Alfaisal Atlas and try again.');
     const {reviewedAnswerCoverage}=await import('./admin-course-coverage.mjs');
     const [inventory,answers]=await Promise.all([readCoverage(id),reviewedAnswerCoverage(id)]);
     if(!current())return;
