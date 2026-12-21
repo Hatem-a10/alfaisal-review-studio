@@ -3,6 +3,7 @@ import release from '../public/site-release.json';
 import {allowProductionWrite,isProductionDatabase,mayUseProduction,productionPolicy} from '../lib/production-access.mjs';
 import {authenticateStaging} from '../lib/staging-auth.mjs';
 import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
+import {authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
@@ -57,9 +58,10 @@ const stagingWorker = {
   const production = environment === 'production';
   if (!production && environment !== 'staging') return new Response('Cloudflare configuration required',{status:503});
   const config = env as typeof env & Record<string,unknown>;
-  const managed = config.REVIEW_STUDIO_AUTH_PROVIDER === 'clerk';
+  const betterAuth = config.REVIEW_STUDIO_AUTH_PROVIDER === 'better-auth';
+  const managed = betterAuth || config.REVIEW_STUDIO_AUTH_PROVIDER === 'clerk';
   const policy=production?productionPolicy(config):null;
-  if (production && (!policy || !managed || managedAuthConfig(config)?.origin !== new URL(incoming.url).origin)) {
+  if (production && (!policy || !managed || (betterAuth?betterAuthConfig(config):managedAuthConfig(config))?.origin !== new URL(incoming.url).origin)) {
    return new Response('Managed authentication configuration unavailable',{status:503,headers:{'Cache-Control':'no-store'}});
   }
   // Cloudflare supplies this in deployed requests. Only loopback development gets a local value.
@@ -72,8 +74,14 @@ const stagingWorker = {
   try{authPath=decodeURIComponent(originalPath).replace(/\/+$/,'');}
   catch{return adminResponse({error:'Invalid path.'},400);}
   if(policy?.restricted&&authPath==='/auth/sign-up')return adminResponse({error:'Registration is closed.'},404);
+  // Better Auth's own endpoints (sign-in, sign-up, sign-out, OAuth callbacks); same-origin only, and sign-up respects the reviewer allowlist.
+  if(betterAuth&&authPath.startsWith('/api/auth/')){
+   if(policy?.restricted&&authPath.startsWith('/api/auth/sign-up'))return adminResponse({error:'Registration is closed.'},404);
+   const origin=betterAuthConfig(config)?.origin;if(!origin||origin!==new URL(incoming.url).origin||(!['GET','HEAD'].includes(incoming.method)&&incoming.headers.get('origin')!==origin))return adminResponse({error:'Forbidden.'},403);
+   try{const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
+  }
   if(managed){
-   if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
+   if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
    if(['/staging/signin','/signin-with-chatgpt','/staging/signout','/signout-with-chatgpt'].includes(originalPath))return Response.redirect(new URL(originalPath.includes('signout')?'/auth/sign-out':'/auth/sign-in',incoming.url),303);
    if(incoming.method==='GET'){
     try{
@@ -85,7 +93,7 @@ const stagingWorker = {
   }
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
-  const auth=managed?await authenticateManaged(incoming,config,{},{light:staticRequest}):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
+  const auth=managed?(betterAuth?await authenticateBetterAuth(incoming,config):await authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
   const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(Boolean)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
@@ -231,7 +239,7 @@ const stagingWorker = {
    return adminResponse({environment,authentication:'clerk',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
   }
   if(production && !auth.user)return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
-  if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?'clerk':'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
+  if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?(betterAuth?'better-auth':'clerk'):'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
   if((request.method==='GET'||request.method==='HEAD')&&PUBLISHER_PACKS.some(a=>a.path===path)){const served=await servePack(request);if(served.status!==503)return served;const pack=PUBLISHER_PACKS.find(a=>a.path===path);if(!pack?.private||request.headers.has('oai-authenticated-user-id')){const fallback=await env.ASSETS.fetch(request);return pack?.private?fallback:withStaticCache('/'+path,fallback)}return served;}
   if(PRIVATE_MEDIA.some(a=>a.path===path)&&!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});
   const media=await readPrivateMedia(request,env.BUCKET);if(media)return media;
