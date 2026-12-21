@@ -169,3 +169,16 @@ test('the sidebar starts unpinned and peeks back from the left edge',()=>{
  assert.match(js,/review-sidebar-autofold'\)!=='off'/);
  assert.match(read('settings-menu.js'),/id="sidebarAutofold"/);
 });
+test('Home opens for a student who has completed reviews in the current term',()=>{
+ // Saved passes are an object keyed 0-2, never an array.
+ const state={'GIT-1':{done:{0:'2026-12-20T10:00:00.000Z',1:null}},'GIT-2':{done:{0:null}}};
+ const helpers=read('app.js').match(/const rec=x=>.*?(?=, dates=)/)[0]+','+read('app.js').match(/done=\(x,p\)=>.*?completed=x=>.*?\.length/)[0]+';';
+ const body=home.slice(home.indexOf(' dashboard=function(){'),home.indexOf('  <nav class="home-shortcuts"'))+'`};';
+ const text=()=>'',html=runInNewContext('let dashboard;'+helpers+body+'dashboard()',{
+  state,day:'2026-12-21',Study:{},DATA:{events:[],items:['GIT-1','GIT-2','GIT-3'].map(id=>({id,course:'GIT'}))},
+  window:{reviewArchiveScope:()=>null,reviewTermCatalog:()=>({GIT:{label:'GIT 113',slug:'git'}}),reviewLearnCourse:()=>'GIT',reviewAssessmentGradientStyle:text},
+  datedReviewBuckets:()=>({due:[],overdue:[]}),nextAssessment:()=>null,assessmentStyle:()=>({}),
+  homeCourses:()=>[],homeSummary:text,homeDaySchedule:text,esc:String,fullDate:String,
+ });
+ assert.match(html,/3 lectures · 1 reviewed/);
+});
