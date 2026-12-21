@@ -54,7 +54,7 @@ export function bookletChapters(pack,pool){
  items.sort((a,b)=>a.code.localeCompare(b.code,'en',{numeric:true}));
  return {items,questions};
 }
-function coursePills(course,route){
+export function coursePills(course,route){
  return '<div class="ln-pills" role="group" aria-label="Course">'+Object.entries(currentCourses).map(([id,x])=>
   '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" data-term-switch="'+id+'" data-term-route="'+route+'">'+x.label+'</button>').join('')+'</div>';
 }
@@ -121,10 +121,9 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
   return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' · Extra Questions</h2><label>Questions <input type="number" name="count" value="20" min="1" max="'+pack.questions.length+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
  }
- const pills=coursePills(course,'practice');
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
  const bank=banks.get(course);
- return hub({course,pills,label,stats:bank?{total:bank.pool.length,done:completed(bank.pool)}:null,
+ return hub({course,label,stats:bank?{total:bank.pool.length,done:completed(bank.pool)}:null,
   saved:id=>savedTool(course,id)});
 }
 export function installTermPractice(){

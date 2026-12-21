@@ -1,4 +1,4 @@
-import {termPractice,installTermPractice} from './term-practice.mjs';
+import {termPractice,installTermPractice,coursePills} from './term-practice.mjs';
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
@@ -322,6 +322,7 @@ export function practiceNavigation(title,content,actions=''){
 const hubCourse=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true?(window.reviewCourseScope||'REN'):'CVP';
 const hubCourseNames={REN:'Renal',MOL:'MOL',CVP:'CVP'};
 function hubPills(active){
+ if(termCourse(active))return coursePills(active,'practice');
  if(window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true||active==='CVP')return '';
  // Same courses, in the same order, as the switch on Home's Learn band.
  const list=(window.reviewLearnCourses?.()||(window.reviewLessonCourseOptions?.()||[]).map(([id])=>id)).filter(id=>id!=='all'&&id!=='CVP');
@@ -399,7 +400,7 @@ export function practiceStart(term){
  const shown=new Set(cards.map(([id])=>id));
  const orphanMock=savedMock&&!shown.has('mock'),orphanPaper=savedPaper&&!shown.has('original');
  return `<div class="practice-hub">
-  <section class="ln-browser bk-browser" data-ln-where="practice"><div class="ln-band"><h1>Practice</h1>${term?term.pills:hubPills(course)}</div>
+  <section class="ln-browser bk-browser" data-ln-where="practice"><div class="ln-band"><h1>Practice</h1>${hubPills(course)}</div>
   ${orphanMock||orphanPaper?`<div class="practice-resume">
    ${orphanMock?`<button type="button" class="primary" data-et-tab="mock" data-practice-resume>${etExam.finishedAt?'Review latest mock':'Resume timed mock'}</button>`:''}
    ${orphanPaper?'<button type="button" class="primary" data-et-tab="original" data-practice-resume>Resume previous paper</button>':''}
