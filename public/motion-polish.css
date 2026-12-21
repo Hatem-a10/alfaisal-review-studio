@@ -13,3 +13,6 @@ body:not(.xp-exam-active) :is(button,[role=button]):not(:disabled):active{transf
 @media (pointer:coarse){
 dialog :is([aria-label*=lose i],[data-close],.close,[class*=close]):is(button,[role=button]){min-width:44px;min-height:44px}
 }
+/* Dark mode wipe: the theme switch reveals as a circle from the toggle (learning.js drives the clip-path). */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
