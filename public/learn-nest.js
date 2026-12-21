@@ -514,7 +514,7 @@
   const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
   const specimen=/^GIT-H[1-5]$/.test(x.id);
   const models=termModels(x);
-  const labCard=(kind,title,sub)=>card({attrs:'data-lesson-lab="'+kind+'" aria-haspopup="dialog"',hue:m.hue,icon:visualIcons[kind],title,sub});
+  const labCard=(kind,title,sub)=>card({attrs:'data-lesson-lab="'+kind+'"'+(kind==='model'?' aria-haspopup="dialog"':''),hue:m.hue,icon:visualIcons[kind],title,sub});
   const visualCards=(specimen?labCard('slide','Microscope Lab','Open whole-slide specimens'):'')+
    (models.length?labCard('model','3D Anatomy Lab',models.map(t=>AnatomyAtlas.models[t.id][0]).join(' · ')):'')+[...(model?[model]:[]),...visuals.filter(part=>lessonVisual(part.id).kind==='slide')].map(part=>{
    const target=lessonVisual(part.id);

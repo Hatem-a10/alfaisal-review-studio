@@ -386,6 +386,20 @@ body.lab3d-full-on{overflow:hidden}
 }
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card{background:var(--rs-raised);border-color:var(--rs-line)}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-cover img{height:clamp(130px,17vw,245px);aspect-ratio:auto;object-fit:cover;object-position:right center}
+#microscopeWorkspace.scope3d[data-picker=on] img[data-cover^="git-"]{object-fit:contain;object-position:center;padding:8px;box-sizing:border-box}
+#microscopeWorkspace.scope3d[data-picker=off] [data-reopen-specimen-lesson]{background:var(--g-bg);border:1px solid var(--g-line);font-size:13px;min-height:36px;padding:0 12px;white-space:nowrap}
+@media(max-width:600px){
+ #microscopeWorkspace.scope3d[data-picker=on] .section-head:has([data-reopen-specimen-lesson]) .scope-title{flex-basis:auto}
+ #microscopeWorkspace.scope3d[data-picker=on] [data-reopen-specimen-lesson]{font-size:13px;padding:0 10px;min-height:36px}
+ #microscopeWorkspace.git-scope.scope-full .section-head{align-content:flex-start;gap:6px}
+ #microscopeWorkspace.git-scope.scope-full [data-reopen-specimen-lesson]{display:none}
+ #microscopeWorkspace.git-scope.scope-full [data-slide-status]{inset:auto 12px 60px;max-width:none}
+ #microscopeWorkspace.git-scope.scope-full [data-slide-status]:has([data-zoom-hint]){display:none}
+}
+@media(max-width:480px){
+ #microscopeWorkspace.git-scope.scope-full .scope-title{flex-basis:100%}
+ #microscopeWorkspace.git-scope.scope-full .microscope-stage{top:98px}
+}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-card-copy{padding:.8rem 1rem;font-size:1rem}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-scan-options{padding-inline:1rem}
 #microscopeWorkspace.scope3d[data-picker=on] .microscope-library button{color:var(--rs-ink);border-color:var(--rs-line)}

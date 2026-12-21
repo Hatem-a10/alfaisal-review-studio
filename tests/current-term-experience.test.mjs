@@ -1,22 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mount} from '../public/microscope-lab.mjs';
+import {courseSlides,microscopeCards,sharedSlide} from '../public/microscope-lab.mjs';
 import {workspaceRoute} from '../public/course-workspace-core.mjs';
 import {termPractice} from '../public/term-practice.mjs';
 import {loadTermTeaching} from '../public/term-teaching.mjs';
 
-test('current Microscope Lab offers only whole-slide viewers and returns to the incoming lecture',()=>{
- const button={},host={querySelector:()=>button};
- let returned;
- globalThis.window={reviewScopeLesson:'GIT-H4',reviewReopenLecture:id=>returned=id};
- const cleanup=mount(host);
- assert.equal(new Set(host.innerHTML.match(/https:\/\/histologyguide.com\/slideview\/[^"]+/g)).size,10);
- assert.doesNotMatch(host.innerHTML,/<img|\.jpg|\.webp|\.png|renal|CVP/i);
- assert.ok(host.innerHTML.indexOf('Large intestine')<host.innerHTML.indexOf('Oral cavity'));
- button.onclick();
- assert.equal(returned,'GIT-H4');
- cleanup();
- assert.equal(button.onclick,null);
+test('GIT microscope opens native scans, prioritizes the incoming lecture and isolates archives',async()=>{
+ const slide=(course,id)=>({id,course,name:id,parts:[{url:'/api/site-assets/materials/git113/microscope/git-'+id+'.rslide',size:200}],size:200});
+ const groups=[
+  {title:'Oral cavity',lectureId:'GIT-H1',slides:[slide('GIT','tongue')]},
+  {title:'Large intestine',lectureId:'GIT-H4',slides:[slide('GIT','colon')]},
+  {title:'Kidney',slides:[slide(undefined,'kidney')]},
+  {title:'CVP',slides:[slide('CVP','heart')]}
+ ];
+ const sorted=courseSlides(groups,'GIT','GIT-H4');
+ assert.deepEqual(sorted.map(g=>g.title),['Large intestine','Oral cavity']);
+ assert.deepEqual(courseSlides(groups,'GIT').map(g=>g.title),['Oral cavity','Large intestine']);
+ assert.deepEqual(courseSlides(groups,'REN').map(g=>g.title),['Kidney']);
+ assert.deepEqual(courseSlides(groups,'CVP').map(g=>g.title),['CVP']);
+ const cards=sorted.map(microscopeCards).join('');
+ assert.match(cards,/data-slide="colon"/);
+ assert.doesNotMatch(cards,/href=|https:|\.jpg|\.webp|\.png|renal|CVP/i);
+ const invalid=url=>sharedSlide({course:'GIT',size:200,parts:[{url,size:200}]});
+ for(const url of ['https://example.org/scan.rslide','/api/site-assets/materials/ren123/microscope/scan.rslide','/api/site-assets/materials/git113/microscope/git-colon.jpg']){
+  await assert.rejects(invalid(url),/Invalid shared slide/);
+ }
+ await assert.rejects(sharedSlide({...slide('GIT','colon'),size:199}),/Incomplete shared slide/);
  assert.equal(workspaceRoute('#archive/microscope'),null);
  assert.equal(workspaceRoute('#mol/anatomy'),null);
  assert.equal(workspaceRoute('#mol125/anatomy'),null);
