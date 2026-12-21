@@ -1,0 +1,1 @@
+- Changed: the account privacy page no longer mentions Clerk; it describes email, Google and Microsoft sign-in.
