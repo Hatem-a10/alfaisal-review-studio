@@ -46,6 +46,12 @@ async function writeObject(account,bucket,key,body,credentials,contentType){
  if(!response.ok)throw new Error(`Could not write ${key} (${response.status}): ${(await response.text()).slice(0,200)}`);
 }
 
+/** Runs work on every item, a few at a time. The first failure stops new items and is rethrown. */
+export async function eachLimit(items,limit,work){
+ const queue=[...items];
+ await Promise.all(Array.from({length:limit},async()=>{while(queue.length)try{await work(queue.shift())}catch(error){queue.length=0;throw error}}));
+}
+
 /** Plans the copy: which files can come from the source bucket and which are missing there too. */
 export function planSync(expected,production,source){
  const missing=expected.filter(a=>production.get('site-assets/data/'+a.sha)!==a.size);
@@ -72,7 +78,8 @@ async function main(){
   process.exitCode=1;return;
  }
  let copied=0;
- for(const a of plan.copyable){
+ // Four at a time: a new course can add hundreds of files, and Cloudflare allows 1,200 API calls per 5 minutes.
+ await eachLimit(plan.copyable,4,async a=>{
   const key='site-assets/data/'+a.sha,data=await readObject(account,from,key,token);
   if(!data||data.length!==a.size||sha256(data)!==a.sha)throw new Error('Staging copy failed its checksum: '+a.path);
   await writeObject(account,bucket,key,data,credentials);
@@ -80,7 +87,7 @@ async function main(){
   if(!back||back.length!==a.size||sha256(back)!==a.sha)throw new Error('Production copy failed verification: '+a.path);
   await writeObject(account,bucket,'site-assets/verified/'+a.sha,new TextEncoder().encode(JSON.stringify({size:a.size,sha:a.sha,verifiedAt:new Date().toISOString(),via:'release-sync'})),credentials,'application/json');
   copied++;console.log('COPIED '+a.path);
- }
+ });
  console.log(`Copied and verified ${copied} file${copied===1?'':'s'}.`);
  if(plan.unavailable.length){console.error(`${plan.unavailable.length} file(s) are not in ${from} either. Add them on staging first.`);process.exitCode=1}
 }

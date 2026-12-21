@@ -57,7 +57,8 @@ jobs:
     concurrency:
       group: production-release-job
       cancel-in-progress: false
-    timeout-minutes: 30
+    # Copying a new course's private files can take most of this; a rerun skips files already copied.
+    timeout-minutes: 90
     env:
       SHA: ${{ inputs.commit_sha }}
       ACCESS_MODE: ${{ inputs.access_mode }}
