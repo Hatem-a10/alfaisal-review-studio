@@ -29,9 +29,9 @@ const AnatomyAtlas=(()=>{
  const gitModels={
   'git-wall':['Abdominal wall and groin','Abdominal wall','Trace the inguinal ligaments and inferior epigastric arteries against the external obliques and pelvis.','A1 A2','#995a56'],
   'git-oral':['Oral cavity and pharynx','Head and neck','Hide the mandible to find the tongue, salivary glands and pharyngeal constrictors.','A4 H1 P3 P4','#846088'],
-  'git-foregut':['Esophagus, stomach and pancreas','Upper GI tract','Follow the stomach into the duodenal loop and identify the pancreas behind it.','A5 A6 A7 H2 P4 P5 P6 P7','#944450'],
-  'git-bowel':['Intestines and mesentery','Abdominal viscera','Isolate the jejunum and ileum, then follow the colon around the small intestine.','A3 A8 A9 E1 E2 E3 H3 H4 P8 P9 P10','#927250'],
-  'git-portal':['Liver and portal circulation','Hepatobiliary system','Hide the liver to trace portal inflow behind the pancreas. Compare the veins, hepatic artery and ducts.','A11 A12 H5 P11 P12','#4f6779'],
+  'git-foregut':['Esophagus, stomach and pancreas','Upper GI tract','Follow the stomach into the duodenal loop and identify the pancreas behind it.','A5 A6 A7 H2 P2 P4 P5 P6 P7','#944450'],
+  'git-bowel':['Intestines and mesentery','Abdominal viscera','Isolate the jejunum and ileum, then follow the colon to the rectum. Use this view to locate the distal bowel in aganglionosis. The nerve plexuses are microscopic.','A3 A8 A9 E1 E2 E3 H3 H4 P1 P8 P9 P10','#927250'],
+  'git-portal':['Liver and portal circulation','Hepatobiliary system','Hide the liver to trace portal inflow behind the pancreas. Compare the veins, hepatic artery and ducts.','A11 A12 H5 P2 P11 P12','#4f6779'],
   'git-pelvic-floor':['Rectum and pelvic floor','Pelvis','Look from below to distinguish the external anal sphincter and puborectalis.','A10 E4 P8','#765678'],
  };
  const molecules={

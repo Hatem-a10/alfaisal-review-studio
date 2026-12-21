@@ -233,7 +233,7 @@ test('linked reading includes both authored text and concept-based histology les
  assert.ok(atlas.readingText(section).includes(section.concepts[0].text));
 });
 
-test('early model shortcuts resolve to real lessons and cover every MOL 125 unit',async()=>{
+test('early model shortcuts resolve to real lessons and cover every early study unit',async()=>{
  const {termLessons}=await import('../public/term-lessons.mjs');
  const ids=new Set(termLessons.map(x=>x.id));
  const linked=new Set();
@@ -246,5 +246,5 @@ test('early model shortcuts resolve to real lessons and cover every MOL 125 unit
    linked.add(id);
   }
  }
- for(const id of ids)if(id.startsWith('MOL125-'))assert.ok(linked.has(id),id);
+ assert.deepEqual(linked,ids);
 });

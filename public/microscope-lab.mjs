@@ -374,7 +374,7 @@ export function microscopeCards(group){
   return `<article class="microscope-card">${primary
    ?`<button class="microscope-card-cover" type="button" data-slide="${escape(primary.id)}" aria-pressed="false">${copy}</button>`
    :`<div class="microscope-card-cover">${copy}<small class="microscope-card-copy">No tissue scan available</small></div>`}
-   ${otherScans.length?`<div class="microscope-scan-options" aria-label="More scans of ${escape(title)}">${otherScans.map(slide=>`<button type="button" data-slide="${escape(slide.id)}" aria-pressed="false">${escape(slide.name.match(/Scan \d+$/i)?.[0]||slide.name)}</button>`).join('')}</div>`:''}</article>`;
+   ${otherScans.length?`<div class="microscope-scan-options" role="group" aria-label="More scans of ${escape(title)}">${otherScans.map(slide=>`<button type="button" data-slide="${escape(slide.id)}" aria-pressed="false">${escape(slide.name.match(/Scan \d+$/i)?.[0]||slide.name)}</button>`).join('')}</div>`:''}</article>`;
  }).join('')+'</div>';
 }
 
@@ -467,7 +467,7 @@ export function mount(host,{initialSlide}={}){
      <button type="button" data-mag="in" aria-label="Zoom in" disabled>+</button>
     </div>
    </div>${initialSlide?'':'<span class="scope-toggles"><button type="button" data-scope-slides aria-controls="scopeLibrary" aria-expanded="false">Slides</button><button type="button" data-scope-side aria-expanded="true" hidden>Structures</button><button type="button" data-scope-full aria-pressed="false">Full screen</button></span>'}</div>
-   <div class="microscope-stage" data-slide-stage aria-label="Slide image"></div>
+   <div class="microscope-stage" data-slide-stage role="group" aria-label="Slide image"></div>
    <p role="status" data-slide-status>Select a slide to begin.</p>
    <section class="microscope-structures" data-structures hidden aria-label="Labelled structures">
     <h3>Structures on this slide</h3>
