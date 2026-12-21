@@ -16,3 +16,11 @@ p{color:var(--muted);margin:8px 0 16px}
 .auth-privacy{font-size:.875rem;line-height:1.6}
 .auth-shell>button{font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px}
 :where(a,button,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* Better Auth sign-in form */
+#managedAuthMount form{display:grid;gap:14px;margin:16px 0}
+#managedAuthMount label{display:grid;gap:6px;font-weight:600}
+#managedAuthMount input{font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+#managedAuthMount button{font:inherit;padding:10px 16px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer;width:100%}
+#managedAuthMount form button[type=submit]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+#managedAuthMount button:disabled{opacity:.6;cursor:wait}
+#managedAuthMount .auth-social{margin-bottom:10px}
