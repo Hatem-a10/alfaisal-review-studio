@@ -1,5 +1,5 @@
 import {escapeHTML as escape} from './html-escape.mjs';
-import {currentCourses} from './course-registry.mjs';
+import {currentCourses,allCourses} from './course-registry.mjs';
 
 const banks=new Map(),requests=new Map(),failed=new Set();
 function load(course){
@@ -55,8 +55,14 @@ export function bookletChapters(pack,pool){
  return {items,questions};
 }
 export function coursePills(course,route){
- return '<div class="ln-pills" role="group" aria-label="Course">'+Object.entries(currentCourses).map(([id,x])=>
-  '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" data-term-switch="'+id+'" data-term-route="'+route+'">'+x.label+'</button>').join('')+'</div>';
+ // The same courses, in the same order, as the switch on Home's Learn band.
+ const list=window.reviewShownCourses?.(course)||Object.keys(currentCourses);
+ if(list.length<2)return '';
+ return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(id=>{
+  // Previous courses have their own booklet and question screens, so moving to or from one opens its Practice hub.
+  const target=currentCourses[course]&&currentCourses[id]?'data-term-switch="'+id+'" data-term-route="'+route+'"':'data-workspace="'+allCourses[id].slug+'/practice"';
+  return '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" '+target+'>'+allCourses[id].label+'</button>';
+ }).join('')+'</div>';
 }
 function extraPicker(course,pack){
  const saved=savedTool(course,'sets');

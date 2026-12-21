@@ -4,8 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {workspaceRoute,renalSessions,isCvpStudyItem} from '../public/course-workspace-core.mjs';
 test('workspace parser rejects malformed non-string and empty trailing route components',()=>{
- for(const route of [null,{},['#archive'],'#archive/','#renal/','#mol/learning/'])assert.equal(workspaceRoute(route),null);
- assert.deepEqual(workspaceRoute('#archive'),{course:'CVP',view:'index'});
+ for(const route of [null,{},['#archive'],'#archive','#archive/','#renal/','#mol/learning/'])assert.equal(workspaceRoute(route),null);
 });
 test('archived associations remain detectable when a legacy reference collection is malformed',()=>{
  assert.equal(isCvpStudyItem({lectureIds:'CVP-P1'}),true);

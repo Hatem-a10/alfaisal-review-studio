@@ -60,7 +60,7 @@ async function readingData({enrich=false}={}){
   }));
   const archived=window.reviewHistoryItems().filter(item=>!window.reviewCourseConfig(item.course)?.archived).map(item=>({
    id:item.id,lecture:item.id,course:item.course,title:item.title,
-   context:(window.reviewCourseConfig(item.course).archived?'Archive · ':'')+window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
+   context:window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
   }));
   return {lectures:[...current,...archived],objectives:[],questions:[],materials:[]};
  }

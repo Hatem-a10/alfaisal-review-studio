@@ -3,6 +3,8 @@ import {courses,currentCourses} from './course-registry.mjs';
 export const archiveViews=['learning','booklet','practice','labs','ospe','library'];
 export const renalViews=['dashboard',...archiveViews];
 const bySlug=new Map(Object.entries({...courses,...currentCourses}).map(([id,course])=>[course.slug,[id,course]]));
+// CVP links saved before its address changed keep opening.
+bySlug.set('archive',['CVP',courses.CVP]);
 
 export function workspaceRoute(hash){
  if(typeof hash!=='string'||!hash.trim())return null;
@@ -13,7 +15,6 @@ export function workspaceRoute(hash){
  if(Object.hasOwn(currentCourses,course)){
   return ['learning','practice','library','booklet'].includes(view)?{course,view}:null;
  }
- if(course==='CVP'&&view===undefined)return {course,view:'index'};
  if(view==='microscope')return course==='REN'?{course,view}:null;
  if(view==='anatomy')return ['REN','CVP'].includes(course)?{course,view}:null;
  if(archiveViews.includes(view)&&!(view==='ospe'&&config.noOspe)||view==='dashboard'&&course==='REN')return {course,view};

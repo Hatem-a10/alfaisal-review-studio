@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {renalCatalog} from '../public/renal-catalog.mjs';
-import {courses,currentCourses,termLessons,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
+import {courses,currentCourses,allCourses,termLessons,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
 import {archiveViews,workspaceRoute,createPracticeCoursePreference} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
@@ -31,7 +31,7 @@ test('managed workspaces delegate screen rendering to the common renderer',async
  const nodes={querySelector(){return null},insertAdjacentHTML(){},querySelectorAll(){return[]}};
  const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){},dispatchEvent(){}};
  const ctx={
-  window,currentCourses,termLessons,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
+  window,currentCourses,allCourses,termLessons,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
   document:{documentElement:{dataset:{}},body:{classList:{toggle(){}}},getElementById(id){return id==='content'?nodes:null},
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},

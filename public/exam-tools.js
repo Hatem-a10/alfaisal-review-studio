@@ -81,7 +81,7 @@ function etProfilePhotoDialog(){import('/profile-photo-crop.mjs?v=1').then(m=>m.
 function paintProfile(){const mark=$('#profilePhotoMark');if(!mark)return;const photo=cleanSettings(settings).profilePhoto;mark.innerHTML=photo?`<img src="${esc(photo)}" alt="Profile photo">`:'?'}
 function etCourses(){
  const scope=globalThis.reviewCourseScope;
- if(globalThis.reviewTermPack?.(scope))return [[scope,globalThis.reviewCourseConfig(scope).label]];
+ if(globalThis.reviewTermPack?.(scope)||scope&&globalThis.reviewArchiveScope?.()===scope)return [[scope,globalThis.reviewCourseConfig(scope).label]];
  return scope==='CVP'?[['CVP','CVP 112']]:globalThis.reviewCvpArchived?.()?
   [['REN','REN 123'],['MOL','MOL 114']]:[['CVP','CVP 112'],['MOL','MOL 114']];
 }

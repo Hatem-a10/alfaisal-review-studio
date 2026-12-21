@@ -12,7 +12,7 @@
  const mobileRoutes=['dashboard','learning','practice','calendar'];
  // The old Booklet tab now lives inside the practice hub (owner, 2026-12-09); the rail keeps the Practice name and icon.
  const desktopRoutes=[['learning','Learn','book'],['practice','Practice','practice'],['calendar','Schedule','calendar']];
- const nestedTools=new Set(['archive','countdowns','studyhub','labs','ospe','library']);
+ const nestedTools=new Set(['countdowns','studyhub','labs','ospe','library']);
  const profile=sidebar.querySelector('.brand');
  const routeButton=(root,id)=>root.querySelector('button[data-view="'+id+'"]');
  const toolFrom=b=>({id:b.dataset.view,label:b.textContent.trim(),icon:b.querySelector('svg')?.outerHTML||navGlyph('extras')});
@@ -57,9 +57,8 @@
   return result;
  };
  window.mountOtherTools=function(){
-  const current=window.reviewViewingArchive?.()?'archive':view;
   const staff=canOpenMore();
-  const visible=(staff||labRoutes.has(view))&&ids.has(view)&&view!=='activity'&&view!=='lab-selector'&&current!=='archive';
+  const visible=(staff||labRoutes.has(view))&&ids.has(view)&&view!=='activity'&&view!=='lab-selector';
   const content=document.querySelector('#content');if(!content)return;
   let tabs=content.querySelector('#otherToolsTabs');
   if(!visible&&tabs){tabs.remove();tabs=null}
@@ -71,7 +70,7 @@
    const inLab=labRoutes.has(view),attribute=inLab?'data-view="lab-selector"':'data-open-more';
    if(!tabs.querySelector('['+attribute+']'))tabs.innerHTML='<button type="button" '+attribute+'>← '+(inLab?'Labs':'More tools')+'</button>';
   }
-  if(profile){if(view==='dashboard'&&current!=='archive')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
+  if(profile){if(view==='dashboard')profile.setAttribute('aria-current','page');else profile.removeAttribute('aria-current');}
   const mobileNav=document.querySelector('.ui-mobile-nav');
   const primaryView=['labs','ospe'].includes(view)?'learning':view==='booklet'?'practice':view;
   function markCurrent(rail,selected){
@@ -82,9 +81,9 @@
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
    }
   }
-  const desktopCurrent=current==='archive'?library:(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
+  const desktopCurrent=(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
   const mobileTarget=labRoutes.has(view)?'lab-selector':primaryView;
-  const mobileCurrent=routeButton(mobileNav||document,current==='archive'?'library':mobileTarget);
+  const mobileCurrent=routeButton(mobileNav||document,mobileTarget);
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));
  };

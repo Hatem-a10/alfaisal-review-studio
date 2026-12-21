@@ -2,34 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {courses,currentCourses} from '../public/course-registry.mjs';
 
-const source=readFileSync(new URL('../public/course-workspace.mjs',import.meta.url),'utf8');
 const calendar=readFileSync(new URL('../public/schedule-ui.js',import.meta.url),'utf8');
-const legacyOrder=Object.entries(courses);
-const legacySelector=(active,route)=>Object.entries(courses)
- .filter(([id,course])=>active==='CVP'?id==='CVP':!course.archived&&!(route==='ospe'&&course.noOspe))
- .sort(([a],[b])=>Number(b==='REN')-Number(a==='REN'))
- .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
-const oldLesson=(enabled,archived)=>[['all','All available courses'],...(enabled&&!archived?Object.entries(currentCourses):Object.entries(courses).filter(([id])=>!enabled||id==='CVP')).map(([id,c])=>[id,c.label])];
 
-test('A5-133 selector course order and labels match the current and legacy course registries',()=>{
- const begin=source.indexOf('const registryCourseEntries='),end=source.indexOf('const scopedViews=',begin);
- assert.ok(begin>0&&end>begin);
- const context=vm.createContext({courses,currentCourses});vm.runInContext(source.slice(begin,end)+'\nthis.snapshot={registryCourseEntries,activeCourseEntries,archiveCourseEntries,ospeCourseEntries,lessonCourseEntries}',context);
- const data=context.snapshot;
- for(const active of ['CVP','MOL','REN'])for(const route of ['practice','booklet','ospe','library']){
-  const rows=active==='CVP'?data.archiveCourseEntries:route==='ospe'?data.ospeCourseEntries:data.activeCourseEntries;
-  const actual=Array.from(rows,([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
-  assert.deepEqual(actual,legacySelector(active,route));
- }
- for(const enabled of [true,false])for(const archived of [true,false]){
-  const rows=!enabled?data.registryCourseEntries:archived?data.archiveCourseEntries:data.lessonCourseEntries;
-  assert.deepEqual([['all','All available courses'],...Array.from(rows,([id,c])=>[id,c.label])],oldLesson(enabled,archived));
- }
- assert.match(source,/window\.reviewLessonCourseOptions=.*registryCourseEntries/);
- assert.match(source,/const options=\(active==='CVP'\?archiveCourseEntries/);
-});
 test('A5-123 schedule week computation sorts only once per unchanged calendar identity',()=>{
  const start=calendar.indexOf('let campusWeekSnapshot=null;'),end=calendar.indexOf('function campusCurrentWeeks(',start);
  assert.ok(start>0&&end>start);

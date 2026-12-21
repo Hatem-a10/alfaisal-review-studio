@@ -490,31 +490,39 @@ try{
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
    await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};go('dashboard')});
+   const learnPills=()=>page.locator('#content .ln-pill[data-ln-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.lnCourse));
    await page.locator('#content .ln-pill[data-ln-course="GIT"]').waitFor();
    await page.locator('#content .ln-pill[data-ln-course="MOL125"]').click();
    await page.locator('#content [data-ln-subject="Enzymes"]').waitFor();
-   assert.equal(await page.locator('#content [data-view=archive]').count(),0);
-   await page.evaluate(()=>go('library'));
-   await page.getByRole('button',{name:'Archived courses',exact:true}).click();
-   await page.getByRole('heading',{name:'Archived courses',exact:true}).waitFor();
-   assert.equal(await page.locator('[data-workspace="archive/learning"]').count(),0);
-   assert.equal(await page.locator('[data-workspace="mol/learning"]').count(),1);
+   assert.deepEqual(await learnPills(),['GIT','MOL125']);
+   // Edit lists every course in teaching order; a ticked previous course joins the Learn switch in that order.
+   const editCourses=page.locator('#content [data-ln-courses-edit]'),courseTick=course=>page.locator('#content [data-tp-learn-course="'+course+'"]');
+   await editCourses.click();
+   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['MOL','REN','GIT','MOL125']);
    await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
-   await page.locator('[data-workspace="archive/learning"]').waitFor();
-   // A saved topic opens the reader directly, even when starting at the archive index.
+   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['MOL','CVP','REN','GIT','MOL125']);
+   for(const course of ['REN','MOL'])await courseTick(course).check({force:true});
+   await courseTick('MOL125').uncheck({force:true});
+   await page.locator('#content [data-ln-courses-done]').click();
+   assert.deepEqual(await learnPills(),['MOL','REN','GIT']);
+   await editCourses.click();await courseTick('MOL125').check({force:true});await page.locator('#content [data-ln-courses-done]').click();
+   assert.deepEqual(await learnPills(),['MOL','REN','GIT','MOL125']);
+   // The removed archive address opens Home.
+   await page.evaluate(()=>{location.hash='archive'});
+   await page.waitForFunction(()=>view==='dashboard'&&!location.hash.includes('archive'));
+   // A saved topic opens the reader directly in its own course.
    await page.evaluate(async()=>{await window.reviewEnsureCourses(['MOL']);await window.chooseLesson('MOL-1','lesson')});
-   await page.locator('.archive-return [data-view="archive"]').waitFor();
-   assert.equal(new URL(page.url()).hash,'#mol/learning');
-   assert.equal(await page.evaluate(()=>lessonId),'MOL-1');
-   await page.locator('.archive-return [data-view="archive"]').click();
-   await page.locator('[data-workspace="renal/learning"]').click();
+   await page.waitForFunction(()=>location.hash==='#mol/learning'&&lessonId==='MOL-1');
+   await page.evaluate(()=>go('dashboard'));
+   await page.locator('#content .ln-pill[data-ln-course="REN"]').click();
    const primaryLearn=page.locator('#mainSidebar nav [data-view="learning"]:visible, .ui-mobile-nav [data-view="learning"]:visible');
    assert.equal(await primaryLearn.count(),0,'Learn belongs on Home on this viewport.');
-   const renal=page.locator('.ln-pills [data-ln-course="REN"]');
-   if(await renal.isVisible())await renal.click();
    await page.locator('#content [data-ln-ospe="REN"]').click();
    await page.locator('#content [data-ln-stations="REN"]').waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-view="microscope"]').count(),0);
+   // Labs follow the course chosen in Learn.
+   await page.evaluate(()=>go('dashboard'));
+   await page.locator('#content .ln-pill[data-ln-course="GIT"]').click();
    if(engine===chromium){
     await page.mouse.move(2,300);
     await page.locator('#labSelectorNav').click();
@@ -579,9 +587,7 @@ try{
    assert.equal(await labSelector.isVisible(),false);
    await page.locator('.atlas-gallery [data-atlas-model="git-oral"]').waitFor();
    assert.equal(await page.locator('.atlas-gallery [data-atlas-model]:not([data-atlas-model^="git-"])').count(),0);
-   await page.evaluate(()=>go('library'));
-   await page.locator('#content [data-view=archive]').first().click();
-   await page.locator('[data-workspace="renal/anatomy"]').click();
+   await page.evaluate(()=>{location.hash='renal/anatomy'});
    // Use the live panel even on runners without GPU support. Never grade the quick drill.
    const model=page.locator('#atlasExplorer');
    const addedGuide=await page.evaluate(async()=>{
@@ -630,7 +636,7 @@ try{
    await page.evaluate(({flags,fresh})=>{
     window.REVIEW_STUDIO_FRESH_ACCOUNTS=fresh;window.reviewManagedFlags=flags;go('dashboard');
    },savedArchiveConfig);
-   console.log('PASS',label,'Simplified study navigation and archive visibility.');
+   console.log('PASS',label,'Simplified study navigation and the Learn course checklist.');
    if(process.argv.includes('--study-navigation')){assert.deepEqual(errors,[]);continue;}
 
    // A documented Renal weekday for this synthetic M1-A profile, independent of the runner's date.
@@ -774,9 +780,7 @@ try{
    });
    async function openVisualLesson(lecture,subject,title,target=lecture){
     await page.evaluate(()=>go('dashboard'));
-    await page.evaluate(()=>go('library'));
-    await page.locator('#content [data-view=archive]').first().click();
-    await page.locator('[data-workspace="renal/learning"]').click();
+    await page.evaluate(()=>{location.hash='renal/learning'});
     await page.locator('#content [data-ln-subject="'+subject+'"]').click();
     await page.locator('#content [data-ln-lecture="'+lecture+'"]').click();
     await page.locator('#content [data-ln-nest="questions"] + button.ln-subject[data-lesson-visual]').waitFor();

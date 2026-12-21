@@ -133,6 +133,8 @@
    +'<span class="ln-main"><strong>'+esc(title)+'</strong><span class="ln-sub">'+esc(sub)+'</span></span>'
    +(count==null?'':'<span class="ln-count"><b>'+count+'</b><small>'+esc(countLabel)+'</small></span>')+tick+'</label>';
  }
+ // Learn's course checklist uses the same rows.
+ window.reviewTickRow=row;
  function courseSwitch(mode){
   if(picks[mode].term)return picks[mode].term.pills;
   const list=etCourses();if(list.length<2)return '';
@@ -268,9 +270,9 @@
  }
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
+  const term=picks[mode].term;
+  if(!term&&!list.some(([c])=>c===course)){setScope(mode,list[0]?.[0]||'CVP');picks[mode]=fresh()}
   const p=picks[mode];
-  const term=p.term;
-  if(!term&&!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
   if(mode==='booklet'&&!notice&&!term){
    // Every lecture's Booklet set comes from the course's whole booklet, loaded once.
    // Lecture question sets live in learning-practice.mjs, which Learn loads on demand; same URL, same module.
