@@ -1120,131 +1120,6 @@
     "size": 846406
   },
   {
-    "path": "materials/git113/18/git-h1-1.jpg",
-    "sha": "34aa18a1dd4e021c5d4be05a4151f2166812dc732a788654dd0718e9de6aabac",
-    "size": 120100
-  },
-  {
-    "path": "materials/git113/18/git-h1-2.jpg",
-    "sha": "2257938bf07dd213a2f87705f2883cad7705b98a8d5f1c756753cea8b250b421",
-    "size": 121789
-  },
-  {
-    "path": "materials/git113/18/git-h1-3.jpg",
-    "sha": "f8a039160ec2ed5417547791ec94263da67d0f6bf8e3805f6a24c4b69bec11ed",
-    "size": 161925
-  },
-  {
-    "path": "materials/git113/18/git-h1-4.jpg",
-    "sha": "aef711ee336f077f5175980538b950eaacd07d134313498c841b7cf54ef813e1",
-    "size": 110027
-  },
-  {
-    "path": "materials/git113/18/git-h1-5.jpg",
-    "sha": "e3a59377065cbaf88b7087c04df5122ed00eb3071782d30ebf674f5fba5bc30b",
-    "size": 222236
-  },
-  {
-    "path": "materials/git113/18/git-h2-1.jpg",
-    "sha": "f3692abf0c37f91057b110267f360e4f039d8c382df1bf8d3c6f39a0f0aa9ccd",
-    "size": 206631
-  },
-  {
-    "path": "materials/git113/18/git-h2-2.jpg",
-    "sha": "9bc069de0c1c42c70f5ccb890da878a1289e9edb06cec9069d591f56f83d5051",
-    "size": 95589
-  },
-  {
-    "path": "materials/git113/18/git-h2-3.jpg",
-    "sha": "3313fb1123bd94e1e4d2607b37dc98d98ce6f2f0d4c350fef8a7fd7c566c19c3",
-    "size": 189257
-  },
-  {
-    "path": "materials/git113/18/git-h2-4.jpg",
-    "sha": "52577098f9b4d0da45fb837e6edeb1d77e02ef38379d044c8d8bea35d798c23d",
-    "size": 206592
-  },
-  {
-    "path": "materials/git113/18/git-h2-5.jpg",
-    "sha": "793c929b1196cdc087630186aab13339dd7042604d1d0d9fd94e2424920b56da",
-    "size": 107739
-  },
-  {
-    "path": "materials/git113/18/git-h3-1.jpg",
-    "sha": "c4258f9deabf4ca022d31e5338e89f6e99fd6b0774fdfee3ea10ec7e88870a77",
-    "size": 359991
-  },
-  {
-    "path": "materials/git113/18/git-h3-2.jpg",
-    "sha": "f90b254773d713eed7e1c33aab0ef79b8cd8891a2f6795d97ae8e9085ddadcf8",
-    "size": 168888
-  },
-  {
-    "path": "materials/git113/18/git-h3-3.jpg",
-    "sha": "5b1824290a3b62b4ecfe19fd4c81a3cb58c2fc2623ce70dd28022001f132e4e3",
-    "size": 188472
-  },
-  {
-    "path": "materials/git113/18/git-h3-4.jpg",
-    "sha": "e77ab6e50e3cb176659255c82a4535b02ab650dcb61715513c6bba9f12e39985",
-    "size": 293974
-  },
-  {
-    "path": "materials/git113/18/git-h3-5.jpg",
-    "sha": "5c624c48e6aa5d8d1d93b3013b61d5c174019a56d41b180ea90e29cabaf76a64",
-    "size": 249952
-  },
-  {
-    "path": "materials/git113/18/git-h4-1.jpg",
-    "sha": "21ac8f1d2959c795cee021465645ff8a1e5a4c8242d3cb5e13a1335c2e923023",
-    "size": 207686
-  },
-  {
-    "path": "materials/git113/18/git-h4-2.jpg",
-    "sha": "a67c8d8cb550b19e049832ee6f4b86a9d0b89f2619fb9f14e22fc44420773e06",
-    "size": 64442
-  },
-  {
-    "path": "materials/git113/18/git-h4-3.jpg",
-    "sha": "85b55b2606a6e60b06abe30f6f0c45a4a6b6bbe08626179d85584bb1290f8538",
-    "size": 179869
-  },
-  {
-    "path": "materials/git113/18/git-h4-4.jpg",
-    "sha": "830aef984b6210714f74a8c15d28347554defa2697f6aaa846ef3148e0552aca",
-    "size": 199301
-  },
-  {
-    "path": "materials/git113/18/git-h4-5.jpg",
-    "sha": "287556fcf08db197ecf9cf15e3e8e561a663d8d3dace6b0f5d5e517840f4462f",
-    "size": 144203
-  },
-  {
-    "path": "materials/git113/18/git-h5-1.jpg",
-    "sha": "a54b63e10981ab98b66d5c799f0740bb64be7aaaa90fdec6092b3045209eb084",
-    "size": 315708
-  },
-  {
-    "path": "materials/git113/18/git-h5-2.jpg",
-    "sha": "866b772b48d9061b49687ef3d483f027c178fc698fe62093258c1515816496e8",
-    "size": 263326
-  },
-  {
-    "path": "materials/git113/18/git-h5-3.jpg",
-    "sha": "194792c381e89febb9415f504d05056359e2e2b13566120dde8319576b620031",
-    "size": 232672
-  },
-  {
-    "path": "materials/git113/18/git-h5-4.jpg",
-    "sha": "0497ce009c266666a8c4ca589c171e1f91d2eb16a1e63952952cdc4e065a6e3c",
-    "size": 175854
-  },
-  {
-    "path": "materials/git113/18/git-h5-5.jpg",
-    "sha": "60f37c462c8c92a06188456f0336cd0b5b3e4f4e20da3e007f5521cc178c9605",
-    "size": 282586
-  },
-  {
     "path": "materials/git113/18/l000.pdf",
     "sha": "5db24712a96a9c639670b776ace25c39f8bf2de3a3f733eeb1352a0d3cfd53c1",
     "size": 63343199
@@ -1673,316 +1548,6 @@
     "path": "materials/git113/18/x061.pdf",
     "sha": "9a47c1f330290698c065286a19f3a40a24eec663894089e1471a9318129ad5ea",
     "size": 160023
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-1.jpg",
-    "sha": "047fb1e613e44ca291721047e5289f0e54189f0e1118606f45cea895af841484",
-    "size": 278526
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-2.jpg",
-    "sha": "c00ced930b7ddab1d53a6562385f37f5465503fdccc383d5a9c4a2b50198472a",
-    "size": 257100
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-4.jpg",
-    "sha": "188fd2c49e10f9e24c86ee693731134bcb2bf2f4a9f42faf0ee82c23dbdf6d3f",
-    "size": 449562
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-5.jpg",
-    "sha": "10500ab616b4a3adea25fa93fa15acadd4e6f58bcf6d680dce7009539d266b76",
-    "size": 386229
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-7.jpg",
-    "sha": "1b35a8496a1bac290167e71aaa63eccb79a238f273be76aa4284eada66263cc0",
-    "size": 471073
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-8.jpg",
-    "sha": "08c26a07b4ff6d9950fca299c63bc390d033e2b96ed620f0ac0bba8b88cf2697",
-    "size": 401986
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-10.jpg",
-    "sha": "b4fcc09abd5aebe9f4dad491e3919652b3474d513b3c09e2e876de97aec7a70b",
-    "size": 346192
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-11.jpg",
-    "sha": "164dfacbf18dfe70ae6a2ec169fe05f3d0f4e0487dff51a2a32bdc02e49f99af",
-    "size": 405839
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-12.jpg",
-    "sha": "6541c68cd5529dac1b7225b2f93cfb020ff851bff0a9a7e4290965b05bb6656a",
-    "size": 322414
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-13.jpg",
-    "sha": "05c7d889f41d4a1f3e4cd7f09ba984fa6c0623c6d3a3db215f0ae707e37f8d25",
-    "size": 266606
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-14.jpg",
-    "sha": "fc64caf03d146a345caebfe45a40dd59eacd75257e82f4a38ba629f2df7bf42e",
-    "size": 451876
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-16.jpg",
-    "sha": "5e166b674ac1f3935f8e5e9936509d930f923009f89ea6eda3d6542af02012c3",
-    "size": 539803
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-19.jpg",
-    "sha": "79fade8ea16724fb030f048fe0a1b400a6e2e48f8a1680d729424a447501e377",
-    "size": 200942
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-20.jpg",
-    "sha": "897b558a370dc74ed47cceb54f0c00c7c307ed95edfb1a8c65fe20164fb1b609",
-    "size": 395206
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-21.jpg",
-    "sha": "c06cf3ba0a4a13c0d58bb90214fd196b3195cbd914349c95c6d128e13d30ca4c",
-    "size": 253845
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-25.jpg",
-    "sha": "bb418e01bdfcdbe842ac81ea826f80c2271b035029d428fc17fc00b15d3d3cf7",
-    "size": 386336
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-26.jpg",
-    "sha": "aebfed03451a21fc1c7408e9557b4dbf203ef69c2d012d1efbf597d9dcb86b08",
-    "size": 468842
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-27.jpg",
-    "sha": "fd4f50c08cea76fb50709cca91d2219a6bed814dc0c88d60e81bda2719c8c85a",
-    "size": 461401
-  },
-  {
-    "path": "materials/git113/18/git-lab-l005-29.jpg",
-    "sha": "671042754952176e14022b75add79d38da1939cb9578afda2f99192d6af1ed60",
-    "size": 623171
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-2.jpg",
-    "sha": "01a3e449b8172092bc442137c8c1483de79ba9d601208b81a95db98b6426dcef",
-    "size": 231631
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-3.jpg",
-    "sha": "e0904644ac250d29cdef7f07decd0a0782a8f1a04b7d90f29b92f92f6424886b",
-    "size": 477802
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-7.jpg",
-    "sha": "7e0d9feb902bb56ae6e1816912083b93e3f04568fc99cd92ed6f7aa95614e7f7",
-    "size": 553598
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-8.jpg",
-    "sha": "e0f06a8a9c25d72a357c69934164a65f4bd4e3f22ed969a205fc66452834890c",
-    "size": 389310
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-9.jpg",
-    "sha": "1c23c24bd0082c241e0aeb19425e860fc8979350c8906793389c745eb1c7e3c3",
-    "size": 416141
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-11.jpg",
-    "sha": "aae7177fa9d0bcc6f3bf3a6404987fe1d5b980339f3c942a800646f2197593d6",
-    "size": 276748
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-12.jpg",
-    "sha": "285e26359aab225bfa9f93123911227ebd042c301acb92851ba96ad94599c382",
-    "size": 386544
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-13.jpg",
-    "sha": "2ce300ecea7962277caa0e69c6b01488d7142a2d4df7a2734af024afec0d295c",
-    "size": 143302
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-16.jpg",
-    "sha": "b2de7021e9533eda6d213dde6d18cf10366119c13617819b6983b2d7565d53b0",
-    "size": 378527
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-17.jpg",
-    "sha": "e8911f289b26caf4de14548d23f3353ea10c6ca2eb86e6ea680a6e95774d57cd",
-    "size": 83873
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-22.jpg",
-    "sha": "98708de35fc5d7245f84a41cef713aae58b3f128dff9bb8f93053eb00524da98",
-    "size": 403319
-  },
-  {
-    "path": "materials/git113/18/git-lab-l008-23.jpg",
-    "sha": "a3c09586c3eacf60fa1707b4278b28a381a87d7fc965c28cc7bcc4a63fb2f0ce",
-    "size": 459031
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-3.jpg",
-    "sha": "d6f0ec871e9e5ccbf63a631130e782a7d53c39208b8b7146a3d75104decd9748",
-    "size": 500517
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-4.jpg",
-    "sha": "cdbd12f322f72b165ac6eef89e3262bdbd274109d6b56317b2fda26c1accf5a2",
-    "size": 518218
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-7.jpg",
-    "sha": "ef46d366f654bfcf3f0c2d2b265c77a07c774ab51a85b86bbf32b056e09a9b8b",
-    "size": 538845
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-8.jpg",
-    "sha": "2f45d77cc943820caeb12094c9a0fd71f4e7ac953359b2084e5e3f7c6ba7dd81",
-    "size": 377723
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-10.jpg",
-    "sha": "ce7e589e42107e671ad57f056dca34561a7b27c69eb0302b3b7a8f3f8b4cfd05",
-    "size": 414472
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-11.jpg",
-    "sha": "0ab676858ddf12ff0f4c9387245e21dc7382603fcdb3802407d33312106930b1",
-    "size": 406137
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-12.jpg",
-    "sha": "abf74ea6d4b4cb82486b071afa2b5ec878b69eec646afd490c9589085bf186bd",
-    "size": 447930
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-15.jpg",
-    "sha": "ac10d01ab5264aea75f91f594d9f634bfd806091187af742384f4dce979570fe",
-    "size": 326919
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-17.jpg",
-    "sha": "e75cdca1a63ff27f3c426cb468ab8752d0d41b28c980b2494253f91ced885130",
-    "size": 295482
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-19.jpg",
-    "sha": "fe27dc0cc0ef638bbf9e9fb873ebc81fc696961f0eca84b6c0010d7146e728e6",
-    "size": 741460
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-23.jpg",
-    "sha": "0d83d06bfe7226a6a78ed6882139c3d13f90ce0b155c558cf788a46fb4fe13f7",
-    "size": 457447
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-25.jpg",
-    "sha": "4d68e829071b9dfc87bb0d6eaa0de5433c8e179b97674aed82cb0cce4a45e235",
-    "size": 474528
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-26.jpg",
-    "sha": "28414939db0c055126417add5a10677cca363fc68247708c1c959ac8ac29f488",
-    "size": 521835
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-29.jpg",
-    "sha": "2cc67ee432197ed33a5e1417816ad00e43dfb1d99f0755d9b542a8e5df09c5d7",
-    "size": 414627
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-30.jpg",
-    "sha": "696c4ee14817a8196b6bd800cdd74017acb22cd0f25dcff32133ffb04374922e",
-    "size": 483188
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-31.jpg",
-    "sha": "0cc422f04029705069abdbe72fda53bd3a8652511ce6c9535a96c08ac6aedce4",
-    "size": 320709
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-34.jpg",
-    "sha": "5311cba89a46ebeb3e3141ec74cd8c8ae4af7f0086fa5ce5d90e8c7aab7cde2b",
-    "size": 332899
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-37.jpg",
-    "sha": "81852f1c1d59619a70a046ca9b4a2ee34641c45a936731826949dee12781d028",
-    "size": 519665
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-38.jpg",
-    "sha": "6d9b84fbdd2bf3135a84c46dc16faf60b5d8ab2113720e1c991f234c16ccca27",
-    "size": 615436
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-43.jpg",
-    "sha": "4c176139939b4f8d894ebbb911d2295d85f9f01697dda0783490646c974d0000",
-    "size": 648126
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-45.jpg",
-    "sha": "f401c953b289176b28e6748a939502ef258b900fc5e84044ed104ead31a200a1",
-    "size": 439867
-  },
-  {
-    "path": "materials/git113/18/git-lab-l011-47.jpg",
-    "sha": "bfdf6fa9b3f84bbea57cc1d434ab6d3a86fae7a8bd864b5d165f512defd8cf55",
-    "size": 328904
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-2.jpg",
-    "sha": "c6fa6c44531bc116410bd278ed32e5fd985d15289ed07626962d1485cec44f75",
-    "size": 889876
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-7.jpg",
-    "sha": "f62ad1af3cdda080c15c649616a4bb9fc59dc8a102d1530f67b5687eea83c3ea",
-    "size": 714063
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-8.jpg",
-    "sha": "e68dda46266a3a3b89876bd2a01bea8f0ba25b93b2ba57b5ea7ae8ac7343d5b0",
-    "size": 347049
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-9.jpg",
-    "sha": "d932051990e13b69a75410386c15fca0b763ef6fc9ff2717c7f5f74e8a959eca",
-    "size": 207837
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-13.jpg",
-    "sha": "627d5acce0f2b3ad75ae50706d948e45345ec9b59e8de1ae29c739bb4aa0b718",
-    "size": 570942
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-14.jpg",
-    "sha": "789639a3e77f3495bb4e25160dc818996ac7f595ee0213e9eee13ae318b592c1",
-    "size": 793211
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-18.jpg",
-    "sha": "75ccb681a8ae399eaca2fd215f578a7ecaf8979dacde571e6e4fe170b1da9712",
-    "size": 253386
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-19.jpg",
-    "sha": "ec9a77c8a5c7ee428309be888fc2c435e790e95910a01c294068df8aed18d3e5",
-    "size": 215846
-  },
-  {
-    "path": "materials/git113/18/git-lab-l012-20.jpg",
-    "sha": "f25e8333e2ae1fafcbba736e67293d393eacdf5aebccb4f32399ba770137a787",
-    "size": 379642
   },
   {
     "path": "materials/mol125/18/m080.pdf",
@@ -2573,5 +2138,305 @@
     "path": "materials/git113/18/s298.pdf",
     "sha": "6b597ef866ab73c7f168f0853f770899da9bcd59bde8da5788f04925b19d7cec",
     "size": 4731379
+  },
+  {
+    "path": "materials/git113/18/read-git-a1.json",
+    "sha": "ed0c35335f003b52b153be338a0e645afe803cf84c06ed318f397e37e3111d80",
+    "size": 22544
+  },
+  {
+    "path": "materials/git113/18/read-git-a2.json",
+    "sha": "dc4ff25ebb261e16e768ec936ef3673b6dc2f27f6434d649db3237fc845bedee",
+    "size": 38188
+  },
+  {
+    "path": "materials/git113/18/read-git-a3.json",
+    "sha": "ae5ad9dee783aecb0e12f34f1500af9e08ce80820a97e8ac94d725ffa9254203",
+    "size": 30733
+  },
+  {
+    "path": "materials/git113/18/read-git-a4.json",
+    "sha": "b656aed30fd2fe5246258ad040835dda1b0c4d3e3b2e05944359690de80ed97d",
+    "size": 23659
+  },
+  {
+    "path": "materials/git113/18/read-git-a5.json",
+    "sha": "7391e3e6ccabfb277677b503e35f6f72520ab80b4fe9984b18df958882bfc162",
+    "size": 26992
+  },
+  {
+    "path": "materials/git113/18/read-git-a6.json",
+    "sha": "e9a71c0e8875c447754da7d9874334577a5351753738b1e39ee2326ab4946228",
+    "size": 30920
+  },
+  {
+    "path": "materials/git113/18/read-git-a7.json",
+    "sha": "4e7f1c7aeaa352cbf4d6f07a8b401cfb74b3d22454b8a7a2bc1768d1a21603af",
+    "size": 25159
+  },
+  {
+    "path": "materials/git113/18/read-git-a8.json",
+    "sha": "31e99692cf593bb4789d8e7c3506ba3cbc57c19a3ca72194bcb919a7410abbec",
+    "size": 31017
+  },
+  {
+    "path": "materials/git113/18/read-git-a9.json",
+    "sha": "6952e83fd1dbec821522e1a3a11ccbed77e2b50b48eefe38e99c254501deca95",
+    "size": 39708
+  },
+  {
+    "path": "materials/git113/18/read-git-a10.json",
+    "sha": "9f5dd3f36a2cd5f8fa3cee6a0df91f82441615953e276b9ca8013d72819082c7",
+    "size": 38759
+  },
+  {
+    "path": "materials/git113/18/read-git-a11.json",
+    "sha": "5ff39e7c4673e5c6525ef2cc5522d6f1d5c22add1aa6f706249242e40f34d0ef",
+    "size": 10152
+  },
+  {
+    "path": "materials/git113/18/read-git-a12.json",
+    "sha": "bce312aaff158772c355a423627909fa6c87b87cd4e1740224baaf734041a455",
+    "size": 10406
+  },
+  {
+    "path": "materials/git113/18/read-git-e1.json",
+    "sha": "706f3e5e48d1d55c4840aa7378c402d5324c882250b4ebf0757f961ef93346fd",
+    "size": 16653
+  },
+  {
+    "path": "materials/git113/18/read-git-e2.json",
+    "sha": "951ad1774a31cd3a7d877aa4ace1065ef5107c0ad1254037ba3a1e24de9b8467",
+    "size": 17882
+  },
+  {
+    "path": "materials/git113/18/read-git-e3.json",
+    "sha": "e7d59f6bc3a999da9ce65124b3a3b66763d8e0be5e7aae508747a53817e8203f",
+    "size": 31043
+  },
+  {
+    "path": "materials/git113/18/read-git-e4.json",
+    "sha": "cad3e57151e2fc66dd805d2edd36b6dcb4fa1822df7d52d6be6f7fcb44a034ce",
+    "size": 9658
+  },
+  {
+    "path": "materials/git113/18/read-git-h1.json",
+    "sha": "42be3e48824dfc1975f54fe4b9124c85750811e0ca8e484c3d1660b299ef80cd",
+    "size": 41318
+  },
+  {
+    "path": "materials/git113/18/read-git-h2.json",
+    "sha": "434bfeb9103c88446b554e8ec6a4cbe0d77ee36c84ca4512e743dea4d79405c2",
+    "size": 44162
+  },
+  {
+    "path": "materials/git113/18/read-git-h3.json",
+    "sha": "29c4dda2769687b1570bb84716a23ac52705d35129e367e41699803c32296a9d",
+    "size": 38564
+  },
+  {
+    "path": "materials/git113/18/read-git-h4.json",
+    "sha": "d550b1de646ac69a1e36a5bcdec68c8a5a9e9e6e11999d967b96b474154cfc90",
+    "size": 27249
+  },
+  {
+    "path": "materials/git113/18/read-git-h5.json",
+    "sha": "94522e25173dee15eaa9b3040c0697e8bec84f6c80e8fae3ad59084f01da4211",
+    "size": 42161
+  },
+  {
+    "path": "materials/git113/18/read-git-p1.json",
+    "sha": "1efcf5e2ae5a28e71ea090d0cc4fb2378d75d44be22d5e7cc3b6be0487f2ca32",
+    "size": 48556
+  },
+  {
+    "path": "materials/git113/18/read-git-p2.json",
+    "sha": "7a36607c875ab15c898724749d5481e135f196e8eb1ab139156e75581dd77fb2",
+    "size": 28893
+  },
+  {
+    "path": "materials/git113/18/read-git-p3.json",
+    "sha": "1313776f1c8c9df060af7c5abd0b79fc28a1800eb4e17aec63434ac7ef139a33",
+    "size": 48361
+  },
+  {
+    "path": "materials/git113/18/read-git-p4.json",
+    "sha": "7d81fce17f3af6bf2fa24ade8b2261bf75e87650b21d6b1c689868b52e7ac0a6",
+    "size": 36932
+  },
+  {
+    "path": "materials/git113/18/read-git-p5.json",
+    "sha": "6b6f9eacafaac9e193a40b42424e8c51dfc97f8798c30825479d9d5d588d6f9b",
+    "size": 50126
+  },
+  {
+    "path": "materials/git113/18/read-git-p6.json",
+    "sha": "0813bef92bde10eadf521b32ed4d463f30adc9f9719a22512c9648737cffc361",
+    "size": 42026
+  },
+  {
+    "path": "materials/git113/18/read-git-p7.json",
+    "sha": "60d170367a5eb5116304431997866d5aaaebc7b6d6ee4f46fb29f260e5567c43",
+    "size": 37440
+  },
+  {
+    "path": "materials/git113/18/read-git-p8.json",
+    "sha": "62001e606641725d59fa0491f89a5cb846b60356f339bdb2dba155e8668e7ba3",
+    "size": 51717
+  },
+  {
+    "path": "materials/git113/18/read-git-p9.json",
+    "sha": "ed2d5bcec96a277f387d49acbac51a02ae2c2baa0b88cca95adb597738e52346",
+    "size": 66985
+  },
+  {
+    "path": "materials/git113/18/read-git-p10.json",
+    "sha": "faaed928ab75a7014c7b3226cc08b2ca9491595a86bb53ec24fb15d26826bdac",
+    "size": 24054
+  },
+  {
+    "path": "materials/git113/18/read-git-p11.json",
+    "sha": "c08a9848941bdeb62bc0439bb14d9bdc5a62755ad60e8cd18847dc43ab3a62d8",
+    "size": 69857
+  },
+  {
+    "path": "materials/git113/18/read-git-p12.json",
+    "sha": "f0d6422f709a8e995178650d17a21557d219c6dfa1833849979863fcfb2a4d1f",
+    "size": 29928
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-1.json",
+    "sha": "2186e79b19cbeb1fb9638049649ab3aad96bfbf65d6074dadba88f94926ff867",
+    "size": 49231
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-2.json",
+    "sha": "df1fb4bb4da42e9ba498ecb9c589422670dd73717321b62af6cc76e98c327fb2",
+    "size": 19656
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-3.json",
+    "sha": "fdae99574fb0114d958d7c5794249f402a2f63a1eba1cc22c85ed5ebacbd1cda",
+    "size": 18470
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-4.json",
+    "sha": "6849ce3be9a44164cec91b6e590306eb501bb2438f9814c88df25de80c81cef4",
+    "size": 32981
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-5.json",
+    "sha": "64518b508fdd51cc467d8f0898de8f90faae991cfb342a02e38a6fb0d5fc27dd",
+    "size": 31747
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-6.json",
+    "sha": "b365882bf315b772eb666c4af5505280018dee87c1d2d6b8d277fb7aef265233",
+    "size": 71511
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-7.json",
+    "sha": "a091e75c65802c86f2e1e9fa0549867b92276587ab698b8ab30305a486adf54f",
+    "size": 42446
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-8.json",
+    "sha": "7839b5216b905d4c5cfeb7a0d1ed400f3f7684f8e049dd2d6e55e7a1d9ed9300",
+    "size": 46741
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-9.json",
+    "sha": "ea6a12a91b7e7a0e211c605e0ca4dd4cc29b28f03d8cc02de4f9622668a9fbde",
+    "size": 39282
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-10.json",
+    "sha": "5d58a40fb677769aa286749dbb545178c76890c1908de7caae7059cf46cb3702",
+    "size": 46134
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-11.json",
+    "sha": "8c1b10c29d37e31592aaf037cab6c8aa1f4d3413bc23f333359a87f8c1c6a117",
+    "size": 43406
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-12.json",
+    "sha": "ce6eef1875cd2d102c3249e609e4161a1069e90c0523d14a1479135bd9f0e43f",
+    "size": 55365
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-13.json",
+    "sha": "3d5b0a32080dd4539404747a7d0387f5bb5f92ae65c910f8da1d0272a13d7ad1",
+    "size": 59046
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-14.json",
+    "sha": "14f1432bef2089b48d24e9592c09f58b319313878e3c32c887d14f7b20b4db3f",
+    "size": 42553
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-15.json",
+    "sha": "377d08078e55011d70e7c188f889264d7dd6deed0510e79609930532539a6314",
+    "size": 44497
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-16.json",
+    "sha": "f89cd8246395f5c93111fc3cb14bb172afe3e32c7d3cd9f03c1b2ac21ffe5e9a",
+    "size": 32292
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-17.json",
+    "sha": "f22b83bf71912767e88650d2b41758f2256a1f9b9688fd43401001ed757b2fd9",
+    "size": 30750
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-18.json",
+    "sha": "29c7447267dde0b2758d3b15a1b267987fb64d32e8986fe44158442343550b39",
+    "size": 29696
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-19.json",
+    "sha": "476c430ebf28a19d747c46b5f2ed930d14e978583a286d7f18f0d31973dfde4b",
+    "size": 52274
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-20.json",
+    "sha": "a9b06452e2ebe0b2afb8ab5d9aacc5ca48a976e3da9103b3db8c02c0e2da08cd",
+    "size": 28620
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-21.json",
+    "sha": "e6e171375cd5bd0081cf1bdc3015255c86e0f2cadbe14f032afe9c1801c4dd57",
+    "size": 34879
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-22.json",
+    "sha": "f1239d792078e345f336b8999f53539eda51403d724bee6d20f20606e5682814",
+    "size": 32378
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-23.json",
+    "sha": "8a82a25ef57c5b96ff5f4839c8030241faaa3e05d4ed5fb450d49d5ec5189cd3",
+    "size": 29098
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-24.json",
+    "sha": "843a76cd15ed34806749e1b37252f97a9c3280683b6513c4d5015fa89d670565",
+    "size": 39225
+  },
+  {
+    "path": "materials/mol125/18/read-mol125-25.json",
+    "sha": "2a5abd704aa61aac0e7356d8a2186c13106482cde46731ea53539eefdbd92874",
+    "size": 19915
+  },
+  {
+    "path": "materials/git113/18/practice-git.json",
+    "sha": "925c53186836c48a76029758ca7b6d0184003f705cc9f440e5678a2f7d731d89",
+    "size": 149843
+  },
+  {
+    "path": "materials/mol125/18/practice-mol125.json",
+    "sha": "e4bda83e8c2b9fdab0ab42dbdca6ae87f94dc387448575f83c610c2d4771a4ae",
+    "size": 191836
   }
 ]

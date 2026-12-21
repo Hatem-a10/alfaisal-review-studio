@@ -21,9 +21,12 @@ for(const [course,total] of [['GIT',33],['MOL125',25]]){
    const guide=pack.guides[lesson.id];
    assert.equal(guide.sections.length,2);
    for(const section of guide.sections){
+    assert.ok(section.walkthrough.text.length>180);
+    assert.ok(section.walkthrough.check.length===2);
+    assert.ok(section.walkthrough.reading.transcript[1]>0);
     for(const ref of section.references){
      assert.ok(pack.sources.some(s=>s.id===ref.source&&s.lectureIds.includes(lesson.id)));
-     assert.ok(ref.page>=lesson.references[0].page);
+     if(ref.source===lesson.references[0].source)assert.ok(ref.page>=lesson.references[0].page);
     }
     if(section.figure){
      assert.ok(paths.has(section.figure.image));
@@ -59,8 +62,8 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
  assert.throws(()=>termTeachingPack('MOL125',mol,[{...replacement,checkIds:[]}]));
 });
 
-test('the term library exposes only selected materials and all microscope fields belong to a lesson',async()=>{
- const linked=new Set(),prompts=new Set(),fields=new Set();
+test('the term library exposes only selected materials and excludes still microscope fields',async()=>{
+ const linked=new Set(),prompts=new Set();
  for(const course of ['GIT','MOL125']){
   const pack=await loadTermTeaching(course);
   for(const source of pack.sources){
@@ -73,17 +76,12 @@ test('the term library exposes only selected materials and all microscope fields
    assert.ok(answer.trim()&&!prompts.has(prompt));
    prompts.add(prompt);
    for(const section of guide.sections)if(section.figure)linked.add(section.figure.image);
-   for(const slide of pack.micrographs.get(id)||[]){
-    assert.equal(slide.lectureId,id);
-    assert.equal(slide.course,course);
-    assert.ok(!fields.has(slide.id));
-    fields.add(slide.id);
-    linked.add(slide.url);
-    for(const {x,y} of slide.labels)assert.ok(x>=0&&x<slide.width&&y>=0&&y<slide.height);
-   }
+   const folder=course==='GIT'?'git113':'mol125';
+   linked.add('/api/site-assets/materials/'+folder+'/18/read-'+id.toLowerCase()+'.json');
+   linked.add('/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json');
   }
  }
- assert.equal(fields.size,87);
+ assert.ok(![...paths].some(path=>/\/git-(?:lab|h\d)/.test(path)));
  assert.equal(prompts.size,58);
  assert.equal(paths.size,assets.length);
  assert.deepEqual([...linked].sort(),[...paths].sort());

@@ -48,7 +48,7 @@ function library(){
  if(globalThis.reviewCourseScope==='REN'&&!renalLibraryError)loadRenalLibrary();
  return `<div class="document-library">
   <div class="document-library-heading"><h1>Library</h1>${!documentId&&window.reviewArchiveScope?.()===null?'<button type="button" data-view="archive">Archived courses</button>':''}${window.reviewCourseSelector?.('library')||''}</div>
-  ${documentId?`<section class="panel">${documentPanel()}</section>`:documentPanel()}
+  ${window.reviewCourseScope==='current'?'':documentId?`<section class="panel">${documentPanel()}</section>`:documentPanel()}
  </div>`;
 }
 document.addEventListener('change',event=>{

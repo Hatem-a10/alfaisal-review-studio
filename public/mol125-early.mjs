@@ -247,3 +247,630 @@ export const applications={
   "Impaired UMP synthase can allow orotate to accumulate. A urea cycle block at ornithine transcarbamylase can also divert excess carbamoyl phosphate toward orotate and impair ammonia disposal."
  ]
 };
+export const walkthroughs={
+ "MOL125-1": [
+  [
+   "Choose a receptor by following the signal",
+   "An endocrine messenger travels through blood, a paracrine messenger acts nearby and an autocrine messenger acts on its source. Contact-dependent signaling requires adjoining cells. At a seven-pass receptor, ligand binding favors GDP release from Gα. GTP-bound Gα and the βγ complex can now regulate effectors. Hydrolysis returns Gα to its resting state.",
+   9,
+   [
+    "m161",
+    3
+   ]
+  ],
+  [
+   "Compare second messengers",
+   "Gs promotes cAMP formation from ATP and Gi restrains it. cAMP releases the catalytic subunits of protein kinase A. Gq activates phospholipase C, which splits PIP₂. IP₃ diffuses to the ER and releases calcium. DAG remains in the membrane and cooperates with calcium to activate conventional PKC. Guanylyl cyclase instead makes cGMP.",
+   16,
+   [
+    "m162",
+    19
+   ]
+  ],
+  [
+   "Why can the response persist after a ligand disappears if phosphodiesterase is inhibited?",
+   "GTP hydrolysis stops further stimulation, but the preexisting cyclic nucleotide is cleared more slowly. The downstream kinase can remain active."
+  ],
+  28
+ ],
+ "MOL125-2": [
+  [
+   "Locate the kinase before following the pathway",
+   "Receptor tyrosine kinases use intrinsic catalytic domains. Ligand-induced association or rearrangement allows phosphorylation of tyrosines, creating docking sites for proteins with SH2 domains. Cytokine receptors instead recruit JAKs. Activated STAT proteins dimerize and move to the nucleus to change transcription.",
+   11,
+   [
+    "m172",
+    17
+   ]
+  ],
+  [
+   "Follow two branches from one receptor",
+   "An adaptor such as Grb2 recruits SOS, which promotes exchange of GDP for GTP on Ras. Ras activates a Raf, MEK and ERK cascade that affects gene expression. PI3K produces a membrane lipid docking signal for Akt signaling. In muscle and adipose tissue this promotes GLUT4 movement to the surface.",
+   21,
+   [
+    "m172",
+    14
+   ]
+  ],
+  [
+   "A Ras protein cannot hydrolyze GTP efficiently. Why might growth signaling outlast receptor activation?",
+   "Ras remains in its active GTP-bound state longer and continues stimulating the MAP kinase cascade."
+  ],
+  23
+ ],
+ "MOL125-3": [
+  [
+   "Relate receptor structure to function",
+   "Lipophilic steroid hormones circulate largely bound to carriers. Free hormone can cross the membrane. The receptor has a variable amino-terminal regulatory region, a conserved zinc-finger DNA-binding domain, a hinge and a carboxyl-terminal ligand-binding region. Ligand binding alters receptor conformation and interactions with regulatory proteins.",
+   15,
+   [
+    "m173",
+    20
+   ]
+  ],
+  [
+   "Compare response times",
+   "A receptor complex can bind a hormone response element and recruit coactivators or corepressors. Altered transcription followed by protein synthesis takes time. Membrane-initiated steroid responses can change existing signaling proteins within minutes. The same hormone may therefore produce a rapid response and a later sustained effect.",
+   11,
+   [
+    "m173",
+    11
+   ]
+  ],
+  [
+   "Why might two tissues respond differently to the same circulating steroid?",
+   "Receptor abundance, local hormone metabolism, accessible DNA regions and regulatory proteins vary across cell types."
+  ],
+  22
+ ],
+ "MOL125-4": [
+  [
+   "Distinguish a recognition site from a probe target",
+   "Restriction endonucleases recognize particular DNA motifs. A sequence change can remove a recognition site and change the lengths of fragments associated with an allele. A nucleic acid probe recognizes a complementary sequence through base pairing. The two forms of specificity answer different questions.",
+   8,
+   [
+    "m174",
+    10
+   ]
+  ],
+  [
+   "Read length and location separately",
+   "A gel pattern conveys relative fragment size. Smaller linear fragments generally migrate farther through the matrix. A band at the expected size does not by itself identify its sequence. Fluorescent in situ hybridization retains the spatial relationship between a complementary target and a chromosome or nucleus.",
+   19,
+   [
+    "m174",
+    8
+   ]
+  ],
+  [
+   "What can a chromosomal fluorescent signal tell you that a fragment length alone cannot?",
+   "It associates a target with a physical chromosomal position. Signals can also reveal some changes in copy number or location."
+  ],
+  32
+ ],
+ "MOL125-5": [
+  [
+   "Choose the molecular layer",
+   "Southern analysis addresses DNA and Northern analysis RNA. A probe identifies material containing a complementary sequence. Band position provides size information and intensity can reflect relative amount under comparable conditions. Detecting a gene alone cannot establish that it is transcribed in a given tissue.",
+   44,
+   [
+    "m175",
+    12
+   ]
+  ],
+  [
+   "Distinguish amount from molecular size",
+   "A Western blot combines protein separation with antibody recognition. It can distinguish immunoreactive products of different apparent masses. An ELISA reports an antibody-dependent signal for an analyte but ordinarily does not resolve protein size. A change in signal can reflect a changed antibody recognition site.",
+   54,
+   [
+    "m175",
+    23
+   ]
+  ],
+  [
+   "A shorter protein retains the recognized epitope. Which result would help distinguish it from the normal product?",
+   "A lower apparent mass on the Western blot can distinguish the products. A positive immunoassay alone cannot establish their size."
+  ],
+  41
+ ],
+ "MOL125-6": [
+  [
+   "Match the type of variation to the result",
+   "A repeat-length polymorphism changes the number of repeated units. A single-base substitution can change sequence without changing length. A threshold cycle indicates when fluorescence crosses a defined level. Among comparable measurements a lower cycle generally indicates more starting target. The value alone cannot identify a sequence variant.",
+   74,
+   [
+    "m176",
+    4
+   ]
+  ],
+  [
+   "Contrast sequence and hybridization readouts",
+   "A Sanger trace represents ordered bases. Overlapping peaks at one position can reflect two alleles. A microarray instead summarizes signals at predefined probes across many targets. Its interpretation is limited by what those probes represent. An absent signal and an absent gene are different claims.",
+   120,
+   [
+    "m177",
+    19
+   ]
+  ],
+  [
+   "Would a normal repeat length rule out a substitution elsewhere in the same gene?",
+   "Length and base identity are different properties. A substitution can preserve the measured length."
+  ],
+  49
+ ],
+ "MOL125-7": [
+  [
+   "Follow an energy diagram",
+   "Compare the energy of reactants and products first. Their difference determines the reaction free-energy change. The peak above the starting level is the activation barrier. By stabilizing the transition state, an enzyme accelerates approach to equilibrium. Binding can reshape the active site so catalytic residues align with the substrate.",
+   5,
+   [
+    "m178",
+    6
+   ]
+  ],
+  [
+   "Identify the active enzyme",
+   "An apoenzyme is the protein portion. Association with a required cofactor produces a functional holoenzyme. Metal ions and organic coenzymes serve different chemical roles. A tightly associated cofactor is a prosthetic group. Zymogens instead require activation, often by cleavage. Isoenzymes catalyze the same reaction in different molecular forms.",
+   2,
+   [
+    "m178",
+    2
+   ]
+  ],
+  [
+   "Can doubling the enzyme concentration change the equilibrium ratio of products to reactants?",
+   "It increases available catalytic sites and shortens the time to equilibrium. The equilibrium ratio remains determined by reaction energetics."
+  ],
+  29
+ ],
+ "MOL125-8": [
+  [
+   "Calculate velocity from substrate concentration",
+   "For simple Michaelis–Menten behavior, v = Vmax × [S] / (Km + [S]). At [S] = Km the velocity is half maximal. If Vmax is 120 μmol/min and Km is 3 mmol/L, a substrate concentration of 9 mmol/L gives 120 × 9 / 12 = 90 μmol/min. At saturation extra substrate has little effect.",
+   6,
+   [
+    "m179",
+    6
+   ]
+  ],
+  [
+   "Diagnose the inhibition pattern",
+   "Competitive inhibition raises apparent Km with unchanged Vmax. Pure noncompetitive inhibition lowers Vmax with unchanged Km. Uncompetitive inhibition lowers both by the same factor. On a reciprocal plot the vertical intercept is 1/Vmax and the horizontal intercept is −1/Km. Cooperative enzymes may give a sigmoid curve.",
+   7,
+   [
+    "m160",
+    16
+   ]
+  ],
+  [
+   "An enzyme preparation loses half its active sites without changing the remaining sites. What happens to the curve?",
+   "Vmax halves because there are fewer catalytic sites. The remaining sites reach half of the new maximum at the same Km."
+  ],
+  29
+ ],
+ "MOL125-9": [
+  [
+   "Ask where a marker comes from",
+   "Intracellular enzymes can rise in plasma after cell injury. The timing depends on release, distribution and clearance. CK isoenzymes differ in tissue distribution. Total CK may rise after muscle injury. Cardiac troponins are structural regulatory proteins used as injury markers. A rising or falling pattern adds information to a single measurement.",
+   20,
+   [
+    "m180",
+    7
+   ]
+  ],
+  [
+   "Compare patterns across tissues",
+   "ALT and AST leakage favors hepatocellular injury, although AST also occurs in muscle. A disproportionate rise in alkaline phosphatase can accompany impaired bile flow or increased bone turnover. GGT supports a hepatobiliary source when elevated with alkaline phosphatase. LDH occurs in many tissues, limiting specificity.",
+   32,
+   [
+    "m180",
+    13
+   ]
+  ],
+  [
+   "Why can a high alkaline phosphatase result be difficult to interpret in a growing child?",
+   "Osteoblast activity contributes a bone isoenzyme. Age and the accompanying liver markers matter when assigning a tissue source."
+  ],
+  39
+ ],
+ "MOL125-10": [
+  [
+   "Convert glucose sensing into insulin release",
+   "In a pancreatic β cell, glucose metabolism raises the ATP to ADP ratio. ATP-sensitive potassium channels close, the membrane depolarizes and voltage-gated calcium entry triggers secretion. Proinsulin processing yields insulin and C-peptide. Incretins enhance glucose-dependent secretion after an oral meal.",
+   12,
+   [
+    "m163",
+    21
+   ]
+  ],
+  [
+   "Predict the response by tissue",
+   "Insulin promotes GLUT4 recruitment in muscle and adipose tissue, glycogen formation and fat storage. Hepatocytes regulate glucose metabolism through enzymes rather than GLUT4. Falling insulin and increasing glucagon favor hepatic glucose release. Epinephrine also mobilizes muscle glycogen for local use.",
+   19,
+   [
+    "m163",
+    53
+   ]
+  ],
+  [
+   "Why can muscle glycogen fuel contraction without directly restoring blood glucose?",
+   "Skeletal muscle lacks glucose-6-phosphatase. Its glucose-6-phosphate can enter glycolysis but cannot be released directly as free glucose."
+  ],
+  40
+ ],
+ "MOL125-11": [
+  [
+   "Trace carbon between meals",
+   "After feeding, liver and muscle store glycogen and adipose tissue stores triglyceride. During the postabsorptive period hepatic glycogen supports blood glucose. As stores decline, lactate, glycerol and glucogenic amino acids supply gluconeogenesis. Fatty acid oxidation provides much of the energy for that hepatic work.",
+   28,
+   [
+    "m164",
+    21
+   ]
+  ],
+  [
+   "Explain the prolonged fast",
+   "Adipose lipolysis provides fatty acids and glycerol. Hepatic acetyl-CoA rises while oxaloacetate is directed toward glucose production. Ketone output increases and the brain gradually uses more ketones, reducing demand for amino acids from muscle. Erythrocytes still require glucose because they lack mitochondria.",
+   27,
+   [
+    "m164",
+    23
+   ]
+  ],
+  [
+   "Which part of a stored triglyceride can contribute directly to net glucose synthesis in an ordinary fast?",
+   "Glycerol enters gluconeogenesis through a triose phosphate. Even-chain fatty acid acetyl-CoA cannot yield net glucose."
+  ],
+  29
+ ],
+ "MOL125-12": [
+  [
+   "Separate insulin deficiency from resistance",
+   "Loss of β cells produces severe insulin deficiency in type 1 diabetes. In type 2 diabetes reduced tissue response can initially be offset by increased insulin secretion. Progressive β-cell dysfunction then exposes relative deficiency. Pregnancy can also increase insulin resistance. All three settings can produce hyperglycemia by different routes.",
+   39,
+   [
+    "m165",
+    44
+   ]
+  ],
+  [
+   "Link biochemical changes to symptoms",
+   "Inadequate insulin action permits hepatic glucose production while reducing uptake in insulin-responsive tissues. Glucose exceeding tubular reabsorptive capacity draws water into urine. Fluid loss drives thirst. Severe insulin deficiency increases lipolysis, hepatic fatty acid oxidation and ketone production. Accumulating ketoacids consume bicarbonate.",
+   25,
+   [
+    "m165",
+    32
+   ]
+  ],
+  [
+   "Why can body weight fall despite high blood glucose?",
+   "Glucose is lost in urine while fat and protein are mobilized. High circulating glucose can coexist with a catabolic state."
+  ],
+  42
+ ],
+ "MOL125-13": [
+  [
+   "Deliver acetyl units to the cytosol",
+   "Acetyl-CoA cannot freely cross the inner mitochondrial membrane. Citrate carries acetyl units out. ATP citrate lyase regenerates cytosolic acetyl-CoA. Acetyl-CoA carboxylase uses ATP, bicarbonate and biotin to make malonyl-CoA. Citrate favors this step and long-chain acyl-CoA feeds back against it.",
+   14,
+   [
+    "m166",
+    16
+   ]
+  ],
+  [
+   "Count carbons and reducing equivalents",
+   "Fatty acid synthase begins with a two-carbon primer and adds two carbons per malonyl unit. The carboxyl group added earlier is released during condensation. Reduction, dehydration and reduction require two NADPH per cycle. The pentose phosphate pathway and malic enzyme supply reducing power.",
+   9,
+   [
+    "m166",
+    31
+   ]
+  ],
+  [
+   "How many elongation cycles and NADPH molecules are required for a 16-carbon palmitate chain?",
+   "A two-carbon primer plus seven two-carbon additions gives 16 carbons. Seven cycles consume 14 NADPH."
+  ],
+  26
+ ],
+ "MOL125-14": [
+  [
+   "Move long-chain acyl groups into mitochondria",
+   "Activation converts a fatty acid to acyl-CoA at an energy cost equivalent to two ATP. CPT I transfers the acyl group to carnitine. A translocase moves acylcarnitine across the inner membrane and CPT II regenerates acyl-CoA in the matrix. Malonyl-CoA restrains CPT I in the fed state.",
+   5,
+   [
+    "m167",
+    13
+   ]
+  ],
+  [
+   "Follow the fate of acetyl-CoA",
+   "Each cycle of oxidation, hydration, oxidation and thiolysis shortens the chain by two carbons. Palmitoyl-CoA gives eight acetyl-CoA in seven cycles. Fasting liver can convert excess acetyl-CoA into acetoacetate and β-hydroxybutyrate. Defective medium-chain oxidation can impair both glucose maintenance and ketogenesis.",
+   5,
+   [
+    "m167",
+    32
+   ]
+  ],
+  [
+   "Why is low ketone production unexpected during fasting hypoglycemia?",
+   "Fasting normally mobilizes fat and promotes ketogenesis. Low ketones suggest that fatty acids are unavailable or cannot be oxidized efficiently."
+  ],
+  21
+ ],
+ "MOL125-15": [
+  [
+   "Build and regulate cholesterol",
+   "Cytosolic acetyl units form HMG-CoA. HMG-CoA reductase consumes NADPH to make mevalonate. Activated isoprene units ultimately form squalene, which cyclizes before conversion to cholesterol. When intracellular cholesterol is sufficient, synthesis and receptor-mediated uptake fall. Distinguish this pool from mitochondrial HMG-CoA in ketogenesis.",
+   11,
+   [
+    "m168",
+    15
+   ]
+  ],
+  [
+   "Track cholesterol into specialized products",
+   "Cholesterol supplies membranes, bile acids and steroid hormones. Side-chain cleavage in mitochondria forms pregnenolone. Tissue-specific enzymes determine which steroids follow. A block can lower downstream products while increasing precursor availability for an alternative branch, explaining apparently opposing hormonal changes.",
+   5,
+   [
+    "m168",
+    36
+   ]
+  ],
+  [
+   "Why can one steroid pathway defect reduce cortisol production and increase androgen production?",
+   "Reduced cortisol weakens feedback, increasing stimulation of the pathway. Accumulated precursors may enter an intact androgen-producing branch."
+  ],
+  35
+ ],
+ "MOL125-16": [
+  [
+   "Assemble a transport particle",
+   "Hydrophobic triglycerides and cholesteryl esters occupy the core. Phospholipids, free cholesterol and apoproteins form the surface. Enterocytes package dietary lipid with ApoB-48 into chylomicrons. Liver packages endogenous triglyceride with ApoB-100 into VLDL. HDL contributes exchangeable apoproteins.",
+   9,
+   [
+    "m169",
+    29
+   ]
+  ],
+  [
+   "Follow the residue after triglyceride removal",
+   "ApoC-II activates capillary lipoprotein lipase. Released fatty acids enter muscle or adipose tissue. ApoE helps hepatic recognition of remnants. Progressive triglyceride loss turns VLDL into IDL and eventually cholesterol-rich LDL. ApoA-I promotes LCAT activity on HDL.",
+   16,
+   [
+    "m169",
+    38
+   ]
+  ],
+  [
+   "A remnant retains ApoE but has lost much of its triglyceride. What has changed?",
+   "Lipoprotein lipase delivered fatty acids to tissues. Remaining surface ligands help the liver clear the smaller particle."
+  ],
+  34
+ ],
+ "MOL125-17": [
+  [
+   "Explain feedback after LDL uptake",
+   "LDL carrying ApoB-100 binds its receptor and enters an endosome. Receptors normally recycle while lysosomes release cholesterol. Cellular cholesterol suppresses SREBP-dependent synthesis and receptor expression. ACAT promotes intracellular esterification. PCSK9 diverts receptors toward degradation, limiting their return to the surface.",
+   39,
+   [
+    "m170",
+    4
+   ]
+  ],
+  [
+   "Differentiate two extremes of lipid transport",
+   "Loss of lipoprotein lipase function or its ApoC-II activation leaves triglyceride-rich chylomicrons in plasma. Defective assembly of ApoB particles instead prevents normal intestinal and hepatic export. Macrophage scavenger uptake of modified LDL can continue despite cholesterol accumulation, producing foam cells.",
+   35,
+   [
+    "m170",
+    2
+   ]
+  ],
+  [
+   "How do ACAT and LCAT differ if both make cholesteryl esters?",
+   "ACAT esterifies cholesterol inside cells using acyl-CoA. LCAT acts in plasma, especially on HDL, using phosphatidylcholine."
+  ],
+  29
+ ],
+ "MOL125-18": [
+  [
+   "Collect amino groups without releasing ammonia",
+   "Turnover of proteins supplies free amino acids. Aminotransferases use pyridoxal phosphate to move amino groups onto α-ketoglutarate, forming glutamate. ALT couples alanine to pyruvate. AST couples aspartate to oxaloacetate. The carbon skeleton and nitrogen can then follow separate routes.",
+   21,
+   [
+    "m153",
+    19
+   ]
+  ],
+  [
+   "Choose a safe nitrogen carrier",
+   "Glutamine synthetase uses ATP to add free ammonia to glutamate. Glutamine travels to liver or kidney, where glutaminase can release ammonia. Muscle also exports alanine. In hepatic mitochondria glutamate dehydrogenase releases ammonia and regenerates α-ketoglutarate.",
+   25,
+   [
+    "m153",
+    26
+   ]
+  ],
+  [
+   "Which reaction can provide the second nitrogen of urea without first releasing free ammonia?",
+   "AST transfers nitrogen from glutamate to oxaloacetate. The resulting aspartate donates that nitrogen during argininosuccinate formation."
+  ],
+  28
+ ],
+ "MOL125-19": [
+  [
+   "Start urea synthesis in mitochondria",
+   "CPS I requires N-acetylglutamate and consumes two ATP to incorporate ammonia into carbamoyl phosphate. Ornithine transcarbamylase transfers the carbamoyl group to ornithine. Citrulline leaves the matrix for the cytosol. Ornithine will return when the cycle is complete.",
+   16,
+   [
+    "m171",
+    10
+   ]
+  ],
+  [
+   "Close the cycle and balance energy",
+   "Citrulline accepts aspartate to form argininosuccinate, consuming ATP to AMP. Cleavage produces fumarate and arginine. Arginase releases urea and regenerates ornithine. Fumarate can return through malate to oxaloacetate, linking the cycle to aspartate formation.",
+   19,
+   [
+    "m171",
+    30
+   ]
+  ],
+  [
+   "Why are three ATP molecules equivalent to four high-energy phosphate bonds here?",
+   "CPS I uses two ATP to ADP. The synthetase step converts one ATP to AMP and pyrophosphate, accounting for two further bond equivalents."
+  ],
+  27
+ ],
+ "MOL125-20": [
+  [
+   "Sort carbon skeletons by destination",
+   "Pyruvate and cycle intermediates can support net gluconeogenesis. Acetyl-CoA and acetoacetate are ketogenic destinations. Leucine and lysine are exclusively ketogenic. Phenylalanine and tyrosine produce fumarate and acetoacetate, so both classifications apply. The destination of carbon is independent of how nitrogen was removed.",
+   43,
+   [
+    "m154",
+    43
+   ]
+  ],
+  [
+   "Connect amino acids to the folate pool",
+   "Serine can transfer a one-carbon unit to tetrahydrofolate while becoming glycine. Histidine degradation generates FIGLU, which needs tetrahydrofolate to accept its formimino group. Limited folate therefore interferes with histidine disposal. Glycine can also contribute to heme and purine synthesis.",
+   35,
+   [
+    "m154",
+    34
+   ]
+  ],
+  [
+   "Why might FIGLU accumulate despite normal histidine intake?",
+   "The carbon-transfer step requires an available folate acceptor. Limited tetrahydrofolate slows the conversion even when the substrate supply is unchanged."
+  ],
+  43
+ ],
+ "MOL125-21": [
+  [
+   "Separate a substrate excess from a product shortage",
+   "Phenylalanine hydroxylase requires tetrahydrobiopterin to produce tyrosine. Loss of activity raises phenylalanine and makes dietary tyrosine more important. A cofactor defect can additionally compromise other hydroxylation reactions involved in neurotransmitter synthesis. Downstream homogentisate accumulation instead points to alkaptonuria.",
+   44,
+   [
+    "m155",
+    7
+   ]
+  ],
+  [
+   "Follow the catecholamine sequence",
+   "Tyrosine hydroxylase produces L-DOPA. A pyridoxal phosphate-dependent decarboxylase makes dopamine. Hydroxylation gives norepinephrine and methylation gives epinephrine. A separate pathway uses tyrosinase to begin melanin synthesis. Reduced pigment can arise at different points along these routes.",
+   2,
+   [
+    "m155",
+    26
+   ]
+  ],
+  [
+   "Why can impaired tetrahydrobiopterin availability affect more pathways than isolated phenylalanine hydroxylase loss?",
+   "The cofactor is shared by phenylalanine, tyrosine and tryptophan hydroxylases, connecting amino acid metabolism to several neurotransmitter pathways."
+  ],
+  44
+ ],
+ "MOL125-22": [
+  [
+   "Recognize the chemistry behind amines",
+   "Tryptophan undergoes hydroxylation and then decarboxylation to form serotonin. Serotonin can undergo acetylation and methylation to yield melatonin. Histidine decarboxylation yields histamine. The decarboxylation reactions use pyridoxal phosphate. Tryptophan also contributes to niacin formation.",
+   13,
+   [
+    "m156",
+    14
+   ]
+  ],
+  [
+   "Compare structural and energy products",
+   "Glycine combines with succinyl-CoA at the start of heme synthesis. Glycine and arginine contribute to guanidinoacetate, which receives a methyl group from S-adenosylmethionine to form creatine. Creatine kinase reversibly transfers phosphate between ATP and creatine. Spontaneous cyclization produces creatinine.",
+   18,
+   [
+    "m156",
+    19
+   ]
+  ],
+  [
+   "What sustains ATP during the first moments of intense muscle work?",
+   "Phosphocreatine transfers its phosphate to ADP through creatine kinase. The limited store provides a rapid buffer."
+  ],
+  24
+ ],
+ "MOL125-23": [
+  [
+   "Locate two different metabolic blocks",
+   "Leucine, isoleucine and valine undergo transamination before their ketoacids share oxidative decarboxylation. Failure of this complex produces maple syrup urine disease. Methionine instead supplies S-adenosylmethionine. Homocysteine can be remethylated or enter the vitamin B6-dependent transsulfuration route through cystathionine.",
+   26,
+   [
+    "m157",
+    25
+   ]
+  ],
+  [
+   "Trace odd-carbon products to the cycle",
+   "Valine, isoleucine, methionine and threonine can contribute propionyl-CoA. Biotin-dependent carboxylation forms methylmalonyl-CoA. After rearrangement of stereochemistry, a vitamin B12-dependent mutase produces succinyl-CoA. Distinguish accumulation of propionate derivatives from methylmalonate accumulation.",
+   43,
+   [
+    "m157",
+    14
+   ]
+  ],
+  [
+   "Which shared vitamin problem could raise both methylmalonate and homocysteine?",
+   "Vitamin B12 supports methylmalonyl-CoA mutase and methionine synthase. Deficiency affects both reactions."
+  ],
+  27
+ ],
+ "MOL125-24": [
+  [
+   "Assemble a purine on ribose",
+   "Ribose-5-phosphate supplies PRPP. Glutamine donates nitrogen at the committed step. Glycine, aspartate, glutamine, carbon dioxide and folate-derived one-carbon units contribute ring atoms. IMP branches to AMP and GMP. The AMP branch uses GTP and the GMP branch uses ATP, helping balance output.",
+   17,
+   [
+    "m158",
+    10
+   ]
+  ],
+  [
+   "Follow salvage and oxidation",
+   "HGPRT combines hypoxanthine or guanine with PRPP to regenerate IMP or GMP. Loss of salvage leaves more substrate for degradation, more PRPP available for synthesis and less feedback inhibition. Xanthine oxidase converts hypoxanthine to xanthine and xanthine to uric acid.",
+   45,
+   [
+    "m158",
+    49
+   ]
+  ],
+  [
+   "Why can defective salvage increase purine production as well as breakdown?",
+   "Reduced nucleotide recovery weakens feedback on de novo synthesis. Unused PRPP simultaneously promotes new synthesis."
+  ],
+  49
+ ],
+ "MOL125-25": [
+  [
+   "Build a pyrimidine before attaching ribose",
+   "Cytosolic CPS II uses glutamine to make carbamoyl phosphate. Aspartate contributes to the ring that eventually becomes orotate. UMP synthase attaches the ring to PRPP and converts OMP into UMP. Contrast mitochondrial CPS I, which uses free ammonia and supplies the urea cycle.",
+   13,
+   [
+    "m159",
+    21
+   ]
+  ],
+  [
+   "Supply thymidylate for DNA",
+   "Ribonucleotide reductase supplies deoxyribonucleotides. Thymidylate synthase transfers a one-carbon unit from methylene tetrahydrofolate to dUMP to make dTMP. Dihydrofolate reductase regenerates reduced folate. Direct inhibition of thymidylate synthase and loss of its folate supply can both limit DNA synthesis.",
+   16,
+   [
+    "m159",
+    23
+   ]
+  ],
+  [
+   "Why can UMP synthesis failure cause a blood cell abnormality without hyperammonemia?",
+   "A pyrimidine shortage limits DNA synthesis in rapidly dividing marrow cells. The urea cycle remains functional, unlike a primary ornithine transcarbamylase defect."
+  ],
+  21
+ ]
+};

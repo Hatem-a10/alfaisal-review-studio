@@ -490,9 +490,11 @@ try{
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
    await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};go('dashboard')});
-   await page.locator('#content [data-workspace="git/learning"]').waitFor();
-   await page.locator('#content [data-workspace="mol125/learning"]').click();
-   await page.getByRole('heading',{name:'MOL 125',exact:true}).waitFor();
+   await page.locator('#content .ln-pill[data-ln-course="GIT"]').waitFor();
+   await page.locator('#content .ln-pill[data-ln-course="MOL125"]').click();
+   await page.locator('#content [data-ln-subject="Enzymes"]').waitFor();
+   assert.equal(await page.locator('#content [data-view=archive]').count(),0);
+   await page.evaluate(()=>go('library'));
    await page.getByRole('button',{name:'Archived courses',exact:true}).click();
    await page.getByRole('heading',{name:'Archived courses',exact:true}).waitFor();
    assert.equal(await page.locator('[data-workspace="archive/learning"]').count(),0);
@@ -575,6 +577,11 @@ try{
    }else await anatomyChoice.tap();
    await page.locator('#otherToolsTabs [data-view="lab-selector"]').waitFor();
    assert.equal(await labSelector.isVisible(),false);
+   await page.locator('.atlas-gallery [data-atlas-model="git-oral"]').waitFor();
+   assert.equal(await page.locator('.atlas-gallery [data-atlas-model]:not([data-atlas-model^="git-"])').count(),0);
+   await page.evaluate(()=>go('library'));
+   await page.locator('#content [data-view=archive]').first().click();
+   await page.locator('[data-workspace="renal/anatomy"]').click();
    // Use the live panel even on runners without GPU support. Never grade the quick drill.
    const model=page.locator('#atlasExplorer');
    const addedGuide=await page.evaluate(async()=>{
@@ -767,6 +774,7 @@ try{
    });
    async function openVisualLesson(lecture,subject,title,target=lecture){
     await page.evaluate(()=>go('dashboard'));
+    await page.evaluate(()=>go('library'));
     await page.locator('#content [data-view=archive]').first().click();
     await page.locator('[data-workspace="renal/learning"]').click();
     await page.locator('#content [data-ln-subject="'+subject+'"]').click();

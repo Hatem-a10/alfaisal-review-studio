@@ -40,7 +40,7 @@ function scopeItems(){
 }
 function courseList(){
  const history=window.reviewHistoryItems?.();
- if(history)return [...new Set(history.map(item=>item.course))];
+ if(history)return [...new Set(history.filter(item=>!window.reviewCourseConfig?.(item.course)?.archived||window.reviewArchiveScope?.()===item.course).map(item=>item.course))];
  return window.reviewLearnCourses?.()||[...new Set((DATA.items||[]).map(x=>x.course).filter(Boolean))]}
 const subjectOf=x=>window.reviewSubjectOf?.(x)||String(x.group||'Lectures');
 

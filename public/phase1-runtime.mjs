@@ -58,7 +58,7 @@ async function readingData({enrich=false}={}){
   const current=Object.entries(window.reviewTermCatalog()).map(([id,config])=>({
    id,course:id,title:config.label,context:'Current course',courseLink:true
   }));
-  const archived=window.reviewHistoryItems().map(item=>({
+  const archived=window.reviewHistoryItems().filter(item=>!window.reviewCourseConfig(item.course)?.archived).map(item=>({
    id:item.id,lecture:item.id,course:item.course,title:item.title,
    context:(window.reviewCourseConfig(item.course).archived?'Archive · ':'')+window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
   }));
