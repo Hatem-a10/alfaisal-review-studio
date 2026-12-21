@@ -141,13 +141,13 @@ function courseSelector(route){
  if(!enabled()||!context||!scopedViews.has(route))return '';
  if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
  if(route==='practice'&&document.querySelector('#etMockScope,#etScope'))return '';
- const library=route==='library'&&currentCourses[context.course];
- if(!library&&(archiveScope()||!context.course||currentCourses[context.course]))return '';
+ const termSelector=currentCourses[context.course]&&(route==='library'||route==='practice'&&etPracticeTab==='original');
+ if(!termSelector&&(archiveScope()||!context.course||currentCourses[context.course]))return '';
  const active=context?.course||'REN';
  // The Booklet hub carries its own course switch in its band; the archive keeps its way back.
  if(route==='practice'&&document.querySelector('#content .paper-session-bar'))return '';
  if(route==='practice'&&document.querySelector('#content .practice-hub'))return active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'';
- const options=(active==='CVP'?archiveCourseEntries:library?lessonCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
+ const options=(active==='CVP'?archiveCourseEntries:termSelector?lessonCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
   .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
  return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'+options.map(([key,label])=>
   '<option value="'+key+'" '+(key===active?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
@@ -160,7 +160,7 @@ function archiveLink(){
  const course=archiveScope();
  return '<div class="archive-return"><button type="button" data-view="archive">← Archived courses</button><strong>'+esc(courses[course].label)+'</strong></div>';
 }
-function show(route){
+function show(route,keepPapers=false){
  if(route?.view==='library'&&!route.course)route={...route,course:termChoice()};
  if(route?.view==='library'&&context?.course!==route.course){libraryTab='documents';documentId=null;sourceSearch='';sourceLecture='all';}
  context=route;
@@ -176,7 +176,7 @@ function show(route){
    route.view='practice';etPracticeTab='booklet';
   }
   if(route.view==='practice'&&route.course&&(!etSet||etSet.practiceCourse!==route.course)&&
-   (etPracticeTab==='mock'&&etExam?.course!==route.course||etPracticeTab==='original'))etPracticeTab='start';
+   (etPracticeTab==='mock'&&etExam?.course!==route.course||etPracticeTab==='original'&&!keepPapers))etPracticeTab='start';
   view=route.view;
   window.reviewCourseScope=route.course||null;
   if(route.course&&view==='learning'){
@@ -205,13 +205,13 @@ function show(route){
 
  }
 }
-function open(course,route,subject=null){
+function open(course,route,subject=null,keepPapers=false){
  const hash=course==='archive'&&route==='index'?'#archive':'#'+course+'/'+route;
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&next.view!=='index'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
  if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
  if(location.hash!==hash)history.pushState(null,'',hash);
- show(next);
+ show(next,keepPapers);
  render();
 }
 window.reviewOpenSubject=(course,subject)=>open(currentCourses[course].slug,'learning',subject);
@@ -352,6 +352,9 @@ render=function(...args){
  }
  const value=legacyRender(...args);
  for(const selector of content.querySelectorAll(':scope > .workspace-course-select'))selector.remove();
+ if(view==='practice'&&currentCourses[context?.course]&&content.querySelector('.assessment-library')){
+  content.insertAdjacentHTML('afterbegin',courseSelector('practice'));
+ }
  if(archiveScope()&&!document.getElementById('xpExam')&&!content.querySelector('.paper-session-bar,.qf-paged,.archive-return')){
   content.insertAdjacentHTML('afterbegin',archiveLink());
  }
@@ -381,7 +384,11 @@ document.addEventListener('change',event=>{
  }
  if(target.matches?.('[data-workspace-course]')){
   const course=window.reviewCourseConfig(target.value)?.slug;
-  if(course)open(course,target.dataset.workspaceCourse);
+  if(course){
+   const papers=target.dataset.workspaceCourse==='practice'&&etPracticeTab==='original'&&currentCourses[target.value];
+   if(papers)resetOriginalView();
+   open(course,target.dataset.workspaceCourse,null,!!papers);
+  }
  }
  if(!enabled()||target.id!=='lessonCourse'||context?.course==='CVP')return;
  event.stopImmediatePropagation();

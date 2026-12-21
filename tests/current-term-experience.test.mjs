@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';import {slideLabels,insightFor,courseSlides,microscopeCards,sharedSlide} from '../public/microscope-lab.mjs';
 import {workspaceRoute} from '../public/course-workspace-core.mjs';
+import {practiceStart} from '../public/phase2-practice.mjs';
+import {catalogCourse,visibleCatalogSets,assessmentGroups} from '../public/original-catalog.mjs';
 import {termPractice,bookletChapters} from '../public/term-practice.mjs';
 import {loadTermTeaching} from '../public/term-teaching.mjs';
 
@@ -33,11 +35,11 @@ test('GIT microscope opens native scans, prioritizes the incoming lecture and is
 });
 
 test('Practice uses active courses, respects tool settings and links every lesson to questions',async()=>{
- Object.assign(globalThis,{etSet:null,etExam:null,resumablePracticeSet:()=>null,navGlyph:()=>'',wrongEntriesInView:()=>[]});
+ Object.assign(globalThis,{etSet:null,etExam:null,originalRun:null,resumablePracticeSet:()=>null,navGlyph:()=>'',wrongEntriesInView:()=>[]});
  for(const course of ['GIT','MOL125']){
   const pack=await loadTermTeaching(course);
-  globalThis.window={reviewTermPack:()=>pack,reviewLearnNest:{meta:()=>({hue:230})}};
-  const page=()=>termPractice(course,{navigation:(_,body)=>body,allowed:k=>k!=='previous'});
+  globalThis.window={reviewManagedFlags:{hiddenPracticeTiles:['previous']},reviewTermExtraPicker:config=>config,reviewTermPack:()=>pack,reviewLearnNest:{meta:()=>({hue:230})}};
+  const page=()=>termPractice(course,{hub:practiceStart,navigation:(_,body)=>body,allowed:k=>k!=='previous'});
   globalThis.etPracticeTab='start';
   const hub=page();
   assert.match(hub,/GIT 113/);
@@ -46,7 +48,12 @@ test('Practice uses active courses, respects tool settings and links every lesso
   for(const tool of ['booklet','sets','mock','wrong','original'])assert.ok(hub.includes('data-term-tool="'+tool+'"'));
   globalThis.etPracticeTab='sets';
   const lessons=page();
-  for(const item of pack.items)assert.ok(lessons.includes('data-term-set="'+item.id+'"'),item.id);
+  assert.match(hub,/Extra Questions/);
+  assert.doesNotMatch(hub,/practice papers|PDFs|Lecture questions/);
+  for(const item of pack.items)assert.ok(lessons.questions.get(item.id)?.length,item.id);
+  globalThis.etPracticeTab='original';
+  globalThis.originalWorkspace=()=>'<section class="assessment-library"></section>';
+  assert.equal(page(),originalWorkspace());
  }
 });
 
@@ -86,4 +93,16 @@ test('joint booklet chapters retain their lecture links, sort numerically and co
  assert.deepEqual(questions.get(items.find(x=>x.members.includes('GIT-P2')).id),[joint]);
  assert.equal([...questions.values()].flat().length,3);
  assert.throws(()=>bookletChapters(pack,[{id:'bad',lectureIds:['REN-P2']}]),/Unknown booklet lecture/);
+});
+
+test('current assessment libraries only list identified, interactive past papers in the selected course',()=>{
+ const exam={id:'git113-x059',course:'GIT',title:'GIT 113 · 18th Batch Final Exam',category:'exam',batch:18,ids:['first'],pastAssessment:true};
+ const tbl={...exam,id:'mol125-m075',course:'MOL125',title:'MOL 125 · 18th Batch TBL 1',category:'tbl'};
+ const sets=[exam,tbl,...[{title:'Practice questions'},{title:'Midterm.pdf'},{ids:[]},{adapted:true},{category:'topic'},{pastAssessment:undefined},{sourceLedger:'notes.pdf'}].map(fields=>({...exam,...fields}))];
+ assert.deepEqual(visibleCatalogSets(sets,'all','GIT'),[exam]);
+ assert.deepEqual(visibleCatalogSets(sets,'tbl','MOL125'),[tbl]);
+ assert.deepEqual(visibleCatalogSets(sets,'all','MOL'),[]);
+ assert.equal(catalogCourse({id:exam.id}),'GIT');
+ assert.equal(catalogCourse({id:tbl.id}),'MOL125');
+ assert.deepEqual(assessmentGroups([exam,tbl]).map(g=>g.title),['Final Exam','TBL 1']);
 });

@@ -83,6 +83,8 @@
  }
  const bookletQuestions=x=>picks.booklet.lectureQuestions?.get(x.id)||[];
  function rowsFor(mode){
+  const term=picks[mode].term;
+  if(mode==='sets'&&term)return term.items.map(item=>({item,count:term.questions.get(item.id).length}));
   if(mode!=='booklet'){
    const eligible=mixEligible('sets');
    return mixRows(mode,etScope==='REN'?eligible.filter(q=>!q.facultyGroup):eligible);
@@ -90,6 +92,7 @@
   return bookletItems().map(item=>({item,count:bookletQuestions(item).length})).filter(r=>r.count);
  }
  function countByLecture(mode){
+  if(mode==='sets'&&picks.sets.term)return new Map(rowsFor(mode).map(({item,count})=>[item.id,count]));
   const counts=new Map();
   if(mode==='booklet'){
    const settings=bookletNow(),keep=window.reviewBookletFilter?.(settings.filter);
@@ -107,7 +110,7 @@
   const map=new Map();
   for(const row of rowsFor(mode)){const s=subjectName(row.item);if(!map.has(s))map.set(s,[]);map.get(s).push(row)}
   const groups=[...map].sort((a,b)=>rank(a[0])-rank(b[0])).map(([name,rows])=>({name,rows,questions:rows.reduce((n,r)=>n+r.count,0)}));
-  const professors=mode==='sets'?professorRows():[];
+  const professors=mode==='sets'&&!picks.sets.term?professorRows():[];
   if(professors.length)groups.unshift({name:facultyTitle,professors,rows:professors.flatMap(p=>p.rows),questions:professors.reduce((n,p)=>n+p.questions.length,0)});
   return groups;
  }
@@ -119,6 +122,7 @@
   if(!p.subjects.size)p.step='subjects';
   const ids=new Set(lectureIds(mode,all));
   for(const id of [...p.lectures])if(!ids.has(id))p.lectures.delete(id);
+  if(mode==='sets'&&p.term)return;
   if(lessonMix[mode]){lessonMix[mode].enabled=true;lessonMix[mode].ids=[...p.lectures].filter(id=>!isProfessor(id))}
   if(mode==='sets')lessonMix.sets.faculty=etScope==='REN'?new Set([...p.lectures].filter(isProfessor)):null;
  }
@@ -130,7 +134,7 @@
    +(count==null?'':'<span class="ln-count"><b>'+count+'</b><small>'+esc(countLabel)+'</small></span>')+tick+'</label>';
  }
  function courseSwitch(mode){
-  if(mode==='booklet'&&termBooklet())return termBooklet().pills;
+  if(picks[mode].term)return picks[mode].term.pills;
   const list=etCourses();if(list.length<2)return '';
   const name=c=>({REN:'Renal',MOL:'MOL',CVP:'CVP'}[c]||c);
   return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(([c])=>'<button type="button" data-tp-course="'+c+'" class="'+(c===scope(mode)?'selected':'')+'" aria-pressed="'+(c===scope(mode))+'">'+name(c)+'</button>').join('')+'</div>';
@@ -265,7 +269,7 @@
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
   const p=picks[mode];
-  const term=mode==='booklet'&&termBooklet();
+  const term=p.term;
   if(!term&&!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
   if(mode==='booklet'&&!notice&&!term){
    // Every lecture's Booklet set comes from the course's whole booklet, loaded once.
@@ -276,7 +280,7 @@
    else if(load?.status==='ready')prepareBooklet(p);
    else if(load?.status==='error')notice='<div class="tp-notice"><p role="alert">Booklet questions could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
   }
-  if(mode==='sets'){
+  if(mode==='sets'&&!term){
    const state=extraSourceStatus(scope(mode));
    if(state.status==='loading')notice='<div class="tp-notice"><p role="status">Loading extra questions…</p></div>';
    if(state.status==='error')notice='<div class="tp-notice"><p role="alert">Extra question sources could not load.</p><button type="button" data-tp-retry>Retry</button></div>';
@@ -289,7 +293,7 @@
   sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
   const subjects=p.step==='subjects',counts=subjects?null:countByLecture(mode);
   const hasProfessors=chosen.some(g=>g.name===facultyTitle);
-  const progress=term?'<button type="button" class="tp-progress" data-term-progress>Progress by lecture</button>':mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
+  const progress=mode==='booklet'&&term?'<button type="button" class="tp-progress" data-term-progress>Progress by lecture</button>':mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const heading=subjects?'Choose subjects':!hasProfessors?'Choose lectures':chosen.length===1?'Choose banks':'Choose lectures and banks';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+heading+'</h2><p>'
    +(subjects?'Tick the categories you want questions from.':hasProfessors?'Choose the sources to mix into one set.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
@@ -307,14 +311,15 @@
    const ticked=chosen.every(g=>g.rows.every(r=>p.lectures.has(r.item.id)));
    bulk='<button type="button" data-tp-all="'+(ticked?'clear':'all')+'">'+(ticked?'Clear all':hasProfessors?'Select all':'Select all lectures')+'</button>';
    back='<button type="button" data-tp-back>← Subjects</button>';
-   body=(mode==='booklet'?bookletFilters():extraTypeFilters())
+   body=(mode==='booklet'?bookletFilters():term?'':extraTypeFilters())
     +chosen.map(g=>{const m=metadata(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
     +(g.professors?g.professors.map(prof=>professorMarkup(prof,p,m,counts)):g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:term?x.title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)}))).join('')+'</div></div>'}).join('');
-   const status='<span class="tp-status">'+(term?plural(p.lectures.size,'chapter','chapters'):hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
+   const status='<span class="tp-status">'+(mode==='booklet'&&term?plural(p.lectures.size,'chapter','chapters'):hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
-    if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
+    if(mode==='sets'&&!term)body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
     else if(!qs&&p.lectures.size)body+='<p class="tp-empty">No questions match these filters.</p>';
+    if(mode==='sets'&&term&&qs>20)bulk+='<button type="button" data-tp-mixed>Mixed practice · 20</button>';
     foot=revealSwitch()+status
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
@@ -370,6 +375,10 @@
   render();scrollTo({top:0});
  }
  function startQuestions(mode){
+  if(mode==='sets'&&picks.sets.term){
+   const {lectures,term}=picks.sets;
+   return unique([...lectures].flatMap(id=>term.questions.get(id)||[]));
+  }
   if(mode==='sets'){sync('sets');return etSetQuestions().filter(extraTypeMatches)}
   return matching(unique(bookletItems().filter(x=>picks.booklet.lectures.has(x.id)).flatMap(bookletQuestions)),bookletNow());
  }
@@ -377,6 +386,11 @@
  const runPanel=()=>etSetMarkup();
  // Current courses share the same picker and question runner. Keep joint
  // chapters together so even a link from the second lecture uses the same pool.
+ window.reviewTermExtraPicker=term=>{
+  if(picks.sets.term?.course!==term.course)picks.sets=fresh();
+  picks.sets.term=term;
+  return picker('sets');
+ };
  window.reviewTermPicker=term=>{
   if(bookletScope!==term.course||!termBooklet()?.items||term.focus!==termBooklet().focus){
    bookletScope=term.course;
@@ -404,6 +418,7 @@
  };
  const panelBeforePicker=etConceptPanel;
  etConceptPanel=function(){
+  if(picks.sets.term)picks.sets=fresh();
   if(etSet?.picked&&!etSet.bookletRun)return etSet.questions.every(q=>globalThis.wrongFacultyAccess?.(q)!==false)?runPanel():picker('sets');
   return etSet?panelBeforePicker():picker('sets');
  };
@@ -476,11 +491,12 @@
   else if(d.tpAll){p.lectures=new Set(d.tpAll==='all'?lectureIds(mode):[]);render()}
   else if(d.tpReveal){if(window.reviewQuestionFlow)window.reviewQuestionFlow.reveal=d.tpReveal;render()}
   else if(d.tpRetry!==undefined){if(mode==='booklet')window.reviewLoadLectureBooklets?.(scope(mode),true);else extraSourceStatus(scope(mode),true);render()}
-  else if(d.tpStart!==undefined){
+  else if(d.tpStart!==undefined||d.tpMixed!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
    if(mode==='booklet'){const chosen=bookletItems().filter(x=>p.lectures.has(x.id));
     launchBooklet(unique(chosen.flatMap(bookletQuestions)),termBooklet()?chosen.flatMap(x=>x.members):[...p.lectures],
      termBooklet()?termBooklet().label+' booklet':'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
+   if(p.term){p.term.launch(qs,d.tpMixed!==undefined?20:qs.length);return}
    const sources=[...p.lectures],lectures=sources.filter(id=>!isProfessor(id));
    const facultyLectures=qs.filter(q=>q.facultyGroup).flatMap(q=>q.lectureIds);
    const label=sources.some(isProfessor)?plural(sources.length,'source','sources'):plural(lectures.length,'lecture','lectures');
