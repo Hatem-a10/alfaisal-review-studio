@@ -1,6 +1,14 @@
 # Microscope Lab
 
-More → Microscope Lab uses OpenSeadragon to browse the professor-provided REN 123 slides. It requests the visible tiles at the current magnification. The originals stay in their original folders. Shared conversions use the same authenticated, range-enabled R2 storage as other site materials. The viewer library is loaded when a slide is first opened.
+Labs → Microscope Lab opens GIT 113. The five histology lesson shortcuts put the relevant group first and include a return to the lesson. The archived renal catalog stays in Library. OpenSeadragon loads on first use and reads the tiles needed at the current magnification from authenticated, range-enabled storage.
+
+## GIT 113
+
+The private `materials/git113/microscope/catalog-v1.json` contains 19 whole-slide specimens. The groups for GIT-H1 through GIT-H5 cover the oral cavity and salivary glands (6), esophagus and stomach (4), small intestine and pancreas (4), large intestine (3), and liver and biliary tract (2). The lab guide also lists a glass slide of foliate papillae. The shared folders have no corresponding digital scan.
+
+Keep the Olympus VSI and corresponding ETS files together. Validate the full tissue series with Bio-Formats. The converted scans use a 512-pixel grid with zero overlap, retaining the native JPEG tissue tiles. Each catalog group has a `lectureId`. Each slide has a stable `git-` ID, `course` set to `GIT`, the lecture ID, accession, specimen name, byte size and ordered parts. For `overview`, record the absolute byte offset and length of the single tile at level 9, including the four-byte prefix and index length in the offset. The picker reads this tile directly from the scan. Keep source files and the private catalog out of Git and register only paths, byte counts and hashes.
+
+## Renal archive
 
 The Renal catalog uses the professor’s [Kidney and Lower Urinary Tract folders](https://drive.google.com/drive/folders/1xIYZylMv6aaEjZEw_WGc4qfew6tUyKdu?usp=sharing). Each specimen card uses its original embedded overview image. The displayed title and accession follow the photographed label when legible. One card can open several tissue scans. Scan 1 stays in the cover area. If there is no tissue scan beyond the label, the card shows a cover without a viewer action. Capillaries of Kidney Scan 2 is delivered in ordered range-readable parts. The viewer opens at fit zoom and uses that as its minimum zoom. Cover images and the catalog use the same private asset bindings as scan tiles.
 

@@ -241,3 +241,43 @@ test('every shipped label name accepts its own name and the quiz asks each label
  assert.deepEqual(order.map(l=>l.id).sort(),labels.map(l=>l.id));
  assert.equal(labels[0].id,'l1');
 });
+
+test('native Olympus tiles keep their original zero-overlap grid and read across parts',async t=>{
+ const {sharedSlide}=await import('../public/microscope-lab.mjs');
+ const {size,read}=fixture({overlap:0});
+ const parts=[7,size-7].map((length,i)=>({url:'/api/site-assets/materials/git113/microscope/git-colon-'+i+'.rslide',size:length}));
+ const requests=[];
+ t.mock.method(globalThis,'fetch',async(url,{headers})=>{
+  const index=parts.findIndex(p=>p.url===url);
+  assert.ok(index>=0);
+  const [,a,b]=headers.Range.match(/^bytes=(\d+)-(\d+)$/).map(Number);
+  assert.ok(a>=0&&b<parts[index].size);
+  requests.push([index,a,b]);
+  return new Response(await read((index?7:0)+a,b-a+1),{status:206});
+ });
+ const source=await sharedSlide({course:'GIT',parts,size});
+ assert.equal(source.tileOverlap,0);
+ assert.equal(source.width,1024);
+ assert.deepEqual(requests,[[0,0,3],[0,4,6],[1,0,size-15]]);
+ const bad=fixture({overlap:2});
+ await assert.rejects(slideSource(bad.read,bad.size),/Invalid slide layout/);
+});
+
+test('GIT microscope inventory contains only its catalog and contiguous whole-slide parts',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const prefix='materials/git113/microscope/';
+ const assets=JSON.parse(await readFile(new URL('../lib/microscope-assets.json',import.meta.url)));
+ const scans=new Map();
+ let catalogs=0;
+ for(const {path,size} of assets.filter(row=>row.path.startsWith(prefix))){
+  if(path===prefix+'catalog-v1.json'){catalogs++;continue}
+  const match=/^(git-[a-z0-9-]+)-(\d{3})\.rslide$/.exec(path.slice(prefix.length));
+  assert.ok(match,path);
+  assert.ok(size>0&&size<=64*1024*1024,path);
+  if(!scans.has(match[1]))scans.set(match[1],[]);
+  scans.get(match[1]).push(Number(match[2]));
+ }
+ assert.equal(catalogs,1);
+ assert.equal(scans.size,19);
+ for(const [id,parts] of scans)assert.deepEqual(parts.sort((a,b)=>a-b),Array.from({length:parts.length},(_,i)=>i+1),id);
+});

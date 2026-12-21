@@ -533,5 +533,1220 @@
     "path": "materials/ren123/microscope/urinary-vesicle-2-40x-scan-2.rslide",
     "size": 13812304,
     "sha": "96788a95804b1c409bf9955cbe99760a97bd06899f2b1c2909f8836f3fd2e35d"
+  },
+  {
+    "path": "materials/git113/microscope/catalog-v1.json",
+    "size": 28805,
+    "sha": "4bae58c1bd75810d4ff55e7377a4321f7e2c70679f712a79a7ce49aa19040dc7"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-001.rslide",
+    "size": 67108864,
+    "sha": "d5917e8dc2b80d05f2b0d90bcbf4a1b98543e6e1db129018e70b0a0d90c44dd4"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-002.rslide",
+    "size": 67108864,
+    "sha": "905c0cb5870a0325e0b34424bdd63543aa546f84b97292e8353ef24a4c4e3ef1"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-003.rslide",
+    "size": 67108864,
+    "sha": "78705b5c6848574a391a9ff21af158a2eb64b350355fcc29b666193dc8c1c50d"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-004.rslide",
+    "size": 67108864,
+    "sha": "84eef41bc6b812961a3e75d8633b9f429c7c98d6b6377351dbf5ec2b92222763"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-005.rslide",
+    "size": 67108864,
+    "sha": "b589c3336c32cdd06afd19e81db21b3d22cac20c9665e0306cacb7ee39a3dcc0"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-006.rslide",
+    "size": 67108864,
+    "sha": "68157fcdd91a71b96e095075f77397ee9d6c2fa61d0ad40bb05ca12926864e1f"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-007.rslide",
+    "size": 67108864,
+    "sha": "442cfa598b0d57eb878d2ef71f3411365858b459de13f3b8d7f8a3f3506b572f"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-008.rslide",
+    "size": 67108864,
+    "sha": "8bb6a0284b2bc63ecad4df83491e8200ec9fc5aa96689ed58ef31d9d20b612cb"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-009.rslide",
+    "size": 67108864,
+    "sha": "04634cbe12574d0eb9d9d8d8fe34793402688410e81847070f5d39c71b990ec7"
+  },
+  {
+    "path": "materials/git113/microscope/git-circumwallate-pap-010.rslide",
+    "size": 61590324,
+    "sha": "4f6e925bf2ca5c4992b0535de10fa9eeebbc8e37a8d1f6cce9d7ee37901ba963"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-001.rslide",
+    "size": 67108864,
+    "sha": "f05cdd7c243ac468f0c90077e4d994f28a1516904d27912fa67503d8da40c1a8"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-002.rslide",
+    "size": 67108864,
+    "sha": "d53effbf056a326f4399a5710728a08c74d7b1f0c24a9677a85ea6a890b16239"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-003.rslide",
+    "size": 67108864,
+    "sha": "062cfb27c0aed77b9c153ac03abf5a06ab40c13173d6d8c02218fa9ad7b5b7a0"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-004.rslide",
+    "size": 67108864,
+    "sha": "ffb6ab6fc0bf8ef55286f2c9469e9d343fcc3831dc54b736b4edc4bbcfbff979"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-005.rslide",
+    "size": 67108864,
+    "sha": "9ef92d2b8fbadc663154eae680f8f072c21f662678256dbf047f0637e376402e"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-006.rslide",
+    "size": 67108864,
+    "sha": "3e137d79e07afe0d929f57787057d798e0921e6950c60d23b9977e38ff5fe19d"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-007.rslide",
+    "size": 67108864,
+    "sha": "c0ef7b3a8d179bc6a1a589ed58bed1f1b0f0f74f2b4eccadb2c167bfa828dc9e"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-008.rslide",
+    "size": 67108864,
+    "sha": "9fcc580b801dc72dd3001de4fe6538a3ea9a8f79c5f89fe717a7d6a110a975f0"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-009.rslide",
+    "size": 67108864,
+    "sha": "2f57e68734297a3f20c6f03c274a3eb902bd36f3aec3b5701e7afeae05488245"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-010.rslide",
+    "size": 67108864,
+    "sha": "781897dfbfef10d766d7a5bba782ba0e44158f24bfeeac190c319059c74a6469"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-011.rslide",
+    "size": 67108864,
+    "sha": "7623d3e368c4fd512ab4e2160226af3ca6c23f26b985b31096139b202c46f5fd"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-012.rslide",
+    "size": 67108864,
+    "sha": "1a1c4d6f57b5dfa2d6ceb062406e0c917be7dfcf086321d6b44228e8df02fd96"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-013.rslide",
+    "size": 67108864,
+    "sha": "6d4adbc17e3559fc943ae8bf24426ed49781bf1fe7e1a071b3f6e730f8c68467"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-014.rslide",
+    "size": 67108864,
+    "sha": "6c902cf395fb9ac1f17b27e5a23aaee2a3015ce52fae958781511e99a7fc2386"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-015.rslide",
+    "size": 67108864,
+    "sha": "9451b620be40012e29e33e017d52731e9c0d06184ee6582fdeff54932f919a3a"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-016.rslide",
+    "size": 67108864,
+    "sha": "13997acd7eac431a37cb8c504ade37bc10020c96016a5c3108b005488d8ab8d4"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-017.rslide",
+    "size": 67108864,
+    "sha": "730874e2e2473e3e7a8a8d4875c8c35640e8d40baa4b55c834dc9ffeb3d8580a"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-018.rslide",
+    "size": 67108864,
+    "sha": "4af4c49e361b9bf80a04a9e4c924f7716ef622771235d64a8d77ca1c13a292b9"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-019.rslide",
+    "size": 67108864,
+    "sha": "25a8a811ec90b84d3d7414b77bee7fd80695713f6ffe3027f259654e1de1645d"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-020.rslide",
+    "size": 67108864,
+    "sha": "f3e0db068ecaf666213d647ae389012b2ba4cf5aa7d6eed381cf02d4052c8dc4"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-021.rslide",
+    "size": 67108864,
+    "sha": "2b19e0e81192d5a64b884a4fe93876599531b989f220a8d55ba92b01ce8eab77"
+  },
+  {
+    "path": "materials/git113/microscope/git-filiform-pappillae-022.rslide",
+    "size": 28032484,
+    "sha": "ef5e95cea72854b04fd820147d9883b1a3426160014b2a09d77fdf894737f730"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-001.rslide",
+    "size": 67108864,
+    "sha": "9c651e5b1fd5f66e6f4a1b88d1cb1240f0246d5b993c6a3e6e76e3d1506a61cc"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-002.rslide",
+    "size": 67108864,
+    "sha": "a445763cd9fb58a038c96f82959f9f43a8b7d671e94699e648fb320057d484ec"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-003.rslide",
+    "size": 67108864,
+    "sha": "ae11e0ebbc8168546028d8709b33d017ae88b80472ad151a55fed07853e63f81"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-004.rslide",
+    "size": 67108864,
+    "sha": "7056c49390b46f649d390de9c00ede67dd6ca0654a63c494ce846c3dc610e4ef"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-005.rslide",
+    "size": 67108864,
+    "sha": "b679307b3ffa04a054b5a54762a702aa0f89e9b318ab0df29e1c94e6bcdd61bb"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-006.rslide",
+    "size": 67108864,
+    "sha": "3e24b3849de1294d8cfc0d081a14a854cba9d5486db2e855053c38df035001cb"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-007.rslide",
+    "size": 67108864,
+    "sha": "a2f63e392229318dae1429366ed2b882fbbe6cf6f715b7b9d236789771da0d68"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-008.rslide",
+    "size": 67108864,
+    "sha": "44d307ac80109973eebfc9ecfd831a77fd078650dcff4406a11c221ab5b35957"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-009.rslide",
+    "size": 67108864,
+    "sha": "f8af870b5abc6c03c3af209a8c4d2678c3dd3e90c6e84da562e0b70c94d1dc82"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-010.rslide",
+    "size": 67108864,
+    "sha": "01f5c97cae657db4c0a9e0afbb473acc67c56c81dc5e8970412aa425a42b844b"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-011.rslide",
+    "size": 67108864,
+    "sha": "91ec4419b088d9837636c89b2c479c481784451d05c0410599aa2621d037212e"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-012.rslide",
+    "size": 67108864,
+    "sha": "a43042f7c256df03d35839203724c4be578e234bc31725fcc23345a6e1c81504"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-013.rslide",
+    "size": 67108864,
+    "sha": "728a1ac141c206e8c1a821c9bddfb613102629f928deea3bf91b99a0f0dedbab"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-014.rslide",
+    "size": 67108864,
+    "sha": "79aea2bafbaa30f34a6d74a09915c8b84af70c09b8fc9771a5844b238d3dda63"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-015.rslide",
+    "size": 67108864,
+    "sha": "9cf5e1896f9de6ada61269020bcb98386969d97252317652c2ad941556907e0a"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-016.rslide",
+    "size": 67108864,
+    "sha": "2e435ddeefe0e3d0b3cf606d980f59eedba4aca01925c95011ed4628880a754c"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-017.rslide",
+    "size": 67108864,
+    "sha": "969b62973c51a425d5f1182e8fc17a132b0b3516ef98e89197afc47828bd18a4"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-018.rslide",
+    "size": 67108864,
+    "sha": "3abba018534068060a16b1d382913a15c2c7e2c54736ab16d5f82603bbde6157"
+  },
+  {
+    "path": "materials/git113/microscope/git-fungiform-pap-019.rslide",
+    "size": 5036708,
+    "sha": "dac578ae66dab9fe0f90033dc3d4fa8413723b017226d3b16ea93a36d929d9d4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-001.rslide",
+    "size": 67108864,
+    "sha": "93a55eb4c038c7150d1176fccf05ad897dc1f6e3b8fbefae017564d6c6f2b780"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-002.rslide",
+    "size": 67108864,
+    "sha": "c0303df592010904a13406621eb524b1ef903115d83ca4bbf680e87a3fc1bf80"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-003.rslide",
+    "size": 67108864,
+    "sha": "2455470cd1151a77ecf2eba7295b78e55d47b07eeefabffe8b965ca774fa64c2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-004.rslide",
+    "size": 67108864,
+    "sha": "1cac1b9ffe41fe8af9d1d971c682a90849cb3b9a9b6232520054f1cb759ca918"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-005.rslide",
+    "size": 67108864,
+    "sha": "d0039e8f4f4c4297616fd566475c25b341357caaf74c4d34ea36424bb98569b3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-006.rslide",
+    "size": 67108864,
+    "sha": "9f566200cfac8cdc05a5df829a517e99a0951c50f39c47c7d2ea6fc6e4d3a9c1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-007.rslide",
+    "size": 67108864,
+    "sha": "2dd5c25a8c0827e74e6068d2244d4a2aaded70aeab62c1b00320eb12bcdce03b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-008.rslide",
+    "size": 67108864,
+    "sha": "b04f08a474cced072603bd59ad167d2a437782ecd2ae3192955b54f9b3434420"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-009.rslide",
+    "size": 67108864,
+    "sha": "89ff0796fe3e005c5e232dda5adec8f6a3dd03652ec51aa1099cb0bdd6576aee"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-010.rslide",
+    "size": 67108864,
+    "sha": "bf0dd4ca90c8a9d95c69f001a7d68778d69fbc902e6232dd79e6ce7a6d9088c5"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-011.rslide",
+    "size": 67108864,
+    "sha": "67628aa6b7c58d332e62c76a6bafa40b24c737fdfba8e32d90ad5688c303c8ef"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-012.rslide",
+    "size": 67108864,
+    "sha": "38efcdfeff803a663a4b8de20277ed4bc5651de6000e1bb03ab18959b7721749"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-013.rslide",
+    "size": 67108864,
+    "sha": "30a897bc365e764f789d7a318369dd8675f5db7ac5e75fd1e95d173dd805234e"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-014.rslide",
+    "size": 67108864,
+    "sha": "dc646ba3b1a6422b2a3597d0ed3e8ec455469e1b1f4524d9fde79a6c615d0ac5"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-46-pancraes-015.rslide",
+    "size": 15062146,
+    "sha": "2e430582eb0ee83c742c044bfd21bde83d7868a0b4d53c96b427c4b27a0babe3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-001.rslide",
+    "size": 67108864,
+    "sha": "06905250acc0fd50ee4aaab5a6629e6bae9a3bf05d36440b7b716ee7ede227e3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-002.rslide",
+    "size": 67108864,
+    "sha": "d50b53b96768e846bc35443e8def68d7a359bd7bdef23756a99e601d66337f1c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-003.rslide",
+    "size": 67108864,
+    "sha": "2a97a84989dcc38df5b8ad24eb6740713765f4aacb3d638661c1f4e976a575f2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-004.rslide",
+    "size": 67108864,
+    "sha": "572b29f256c64bf8f31182c1cb47f602196fc35437b2732e75bebe13d30affeb"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-005.rslide",
+    "size": 67108864,
+    "sha": "d26a55027a14c6ac3ba9112730c67b787bc72b8c2a25956431dcdf68b6909faf"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-006.rslide",
+    "size": 67108864,
+    "sha": "f4dd9794172b32c950a4800502fb54d982b2125c8ed8e680d8af2f95496de690"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-007.rslide",
+    "size": 67108864,
+    "sha": "33ddc87dab785bf9e02cd8d949cc6d898d07ccb0c8679667e229de23ae1390ff"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-008.rslide",
+    "size": 67108864,
+    "sha": "0c292fef2150a4eceecc51d2bea7b8f1f8afcd5dc940f72a10fcf6838944e80e"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-009.rslide",
+    "size": 67108864,
+    "sha": "8806ef5c997b81f2129c443cf5d3d3b3c7f82ae5c77d933a3cf7dc6e734daed3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-010.rslide",
+    "size": 67108864,
+    "sha": "6d79ab9f3c3d1cb8d0d9fef8f7d5520834b1b295e53b38c6e72506b8ad9b271e"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-52-esophagus-011.rslide",
+    "size": 41428944,
+    "sha": "836d0cc163938f10be9661b1162f58d9edf5694ca330cd91311c231b0af4027d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-001.rslide",
+    "size": 67108864,
+    "sha": "b16828c754869c407d3068b2509302f08e02d9d44476e6dcd9e8e86d044e4b69"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-002.rslide",
+    "size": 67108864,
+    "sha": "a0729d601d401debe3130f97527e72c9d96fde3ad735abd27fe427265bddee9d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-003.rslide",
+    "size": 67108864,
+    "sha": "4d91f924f24c8a006d1477d31bbd98ead8476214615bbf896ba9a6e06b041d57"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-004.rslide",
+    "size": 67108864,
+    "sha": "20d5ef82fbcba2cf40aafd42bc28fc395882a1e04c83d0a55d38253cc4dddbd2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-005.rslide",
+    "size": 67108864,
+    "sha": "9e411ce5f49f3d7b546000e38b5b72e94361c58a087a1e11b998a238d23507be"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-006.rslide",
+    "size": 67108864,
+    "sha": "a6dba95158e00b1c523907fd47d9bf7b974714ff850614ebe07ec30a57e5543c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-007.rslide",
+    "size": 67108864,
+    "sha": "83d81b4720037e13ab862a95117257303854f0e9ce188d3bbc9eb26598de1a92"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-008.rslide",
+    "size": 67108864,
+    "sha": "2423066cd29723705a2ffe499c7c487ac6695dd275e0d63922d1e0e66b729609"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-54-stomach-cardiac-region-009.rslide",
+    "size": 39452370,
+    "sha": "5ec5af8656cc4a053cd804e66b3f26293a0ddec22b6a00693bac59e17baba514"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-001.rslide",
+    "size": 67108864,
+    "sha": "6ce755ac6a8ae0138f4b7cf0a9675989383c0a6f63d11f5a0603635290c5d300"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-002.rslide",
+    "size": 67108864,
+    "sha": "b0769bf964501134b7fb47f68f07d684079633474305242657a86bbd7f90ede1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-003.rslide",
+    "size": 67108864,
+    "sha": "9dd97f1a2624cea7eb6fa936419bce8d7aa9402b779399e3eafdc526a374488d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-004.rslide",
+    "size": 67108864,
+    "sha": "df38884bcccf8eed95024077f009812f656905a02f0a6a91cda888362d558ba6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-005.rslide",
+    "size": 67108864,
+    "sha": "bdabc86675992fa59decb2cfc1cc86293d44ed319894003804f8d5eb6e2358cb"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-006.rslide",
+    "size": 67108864,
+    "sha": "72223092851a2c365cb83a72d33a39e85d272fdd1449172af9efdf94a536c873"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-007.rslide",
+    "size": 67108864,
+    "sha": "8217f10f9f40e7f36fe886a69a6c5787c6c40eb0f426f6cd7a54f008beb856e1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-008.rslide",
+    "size": 67108864,
+    "sha": "6a21d45f566a26895928bfb08481d996c3db9701a4c577610d2b462bf2a6cdfe"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-009.rslide",
+    "size": 67108864,
+    "sha": "b24d051448ee91589f98d3b07775feb6b9f36bd46b4713e4881a82a502873bad"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-010.rslide",
+    "size": 67108864,
+    "sha": "1fc07a4616377241f7f163c9dcb0429b35e803db00196093123872bce549c7aa"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-011.rslide",
+    "size": 67108864,
+    "sha": "802966e8b52f9a0e08ca020ddf88dc58e9019972c12d36297929be453a8fe854"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-012.rslide",
+    "size": 67108864,
+    "sha": "0f132d572f818b5988b98dfe159ef3839dabc4b11da5f2ad31e8269aabe7a7a8"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-013.rslide",
+    "size": 67108864,
+    "sha": "a879267ed8fb8e1d54ba8443f86dd80f5f250be679c7fa0eae6ab0670248a24d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-55-stomach-fundus-014.rslide",
+    "size": 1199515,
+    "sha": "5eabf7ad9c7f43bfcd840855b908ffc00d70d1dc901ef0675fa009e97cc46c23"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-001.rslide",
+    "size": 67108864,
+    "sha": "46eb612f66d5a5449bee3aa1ee33fa7120cfe63de60394c9db478e856d5f3def"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-002.rslide",
+    "size": 67108864,
+    "sha": "bf2792a2998c576ecb55e025be661d5e7b44a5b3e1b72ddda2c4ffa4e5e753eb"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-003.rslide",
+    "size": 67108864,
+    "sha": "f230a824c4658b399610a928d3013fd745121d47cc7b8f671344e096a5677651"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-004.rslide",
+    "size": 67108864,
+    "sha": "59e88798ff0b634486ed48d4f081a69adf192b2cffccbb56271f0e23ad6f8382"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-005.rslide",
+    "size": 67108864,
+    "sha": "0c323de19869b4be3d5c2e5c35eadf24f183a5ed993d414f8117ed3f0c561bd6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-006.rslide",
+    "size": 67108864,
+    "sha": "6086fba95725d81c3c9ff0c068e3f45bcdb293670cba93eecb8dc9a163ba2432"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-007.rslide",
+    "size": 67108864,
+    "sha": "0a89929fcd4d349412ec5ae8aa8bb3ead77f672e5591d1d3ed8b27cb1a0391e2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-008.rslide",
+    "size": 67108864,
+    "sha": "520312e21759e91116fe7352f3f313c4ff401e03b4687264389c77111f6b2f9b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-009.rslide",
+    "size": 67108864,
+    "sha": "b8a4b00dd83d1b2bb2722baf1a543ec49e267e79dc53854030f9461d9964f79f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-56-stomach-pyloric-region-010.rslide",
+    "size": 53832800,
+    "sha": "f28663401dc947d8fc5aaac859d5aa1df0c1f30b2ed6a8c0b1ef730823e62cf6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-001.rslide",
+    "size": 67108864,
+    "sha": "ff01fd42c3e62f43efe7bd8e9a8e3d7abefa76f4f73a04645e9a0437bbc6aefe"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-002.rslide",
+    "size": 67108864,
+    "sha": "638902ed57ba070f27a6a4ed04fa743f648283ce465b8391384a797f401cec43"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-003.rslide",
+    "size": 67108864,
+    "sha": "b3cff641dd8a61b6fcde7c2c563a5cccccf40b8f253d53456c49f804d398f9b7"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-004.rslide",
+    "size": 67108864,
+    "sha": "790513f965a0521ae7553298651618202bd837db5f4348717b0e07607ca50f68"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-005.rslide",
+    "size": 67108864,
+    "sha": "afb174dadc9e6828bfa3627dde036c8d32d9ce1ac3cb20dfb0a7fd55cabfd25f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-006.rslide",
+    "size": 67108864,
+    "sha": "72ee82e5f0da3af75fe01da23ab62524a652a6e563f01762819c2cb75b494d7e"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-007.rslide",
+    "size": 67108864,
+    "sha": "e5da5d185d98fde964a4220685a492e3311474d0a3aa4b96c872b821153c57a2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-008.rslide",
+    "size": 67108864,
+    "sha": "11255e5a9a7c1b8d91cd3888b2856196632d14e0b818710185ee1c8ad9b2b4c7"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-009.rslide",
+    "size": 67108864,
+    "sha": "a93dc99b11962c159d6905e7b01381cf21e802f9ecf02d518ec0beb760a6eb6f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-010.rslide",
+    "size": 67108864,
+    "sha": "bc8643b82eddaba1595ff8c8fac5bf07ccd645d3489ded651aa59fa021facb5b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-011.rslide",
+    "size": 67108864,
+    "sha": "f2a493fde1b745468aaf0239a48f5a488f45cf655117a13545f973298b8f88cd"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-012.rslide",
+    "size": 67108864,
+    "sha": "10b902e76054a91e0d6c86baad69cccccdff028cd1d3358edc7f4b32b179d174"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-57-duodenum-013.rslide",
+    "size": 26199670,
+    "sha": "7d0e854dabe286e2b4cb868cc20a6f1e755976814d2c7e76c82eed7f649360c3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-001.rslide",
+    "size": 67108864,
+    "sha": "dd01c5ab5540661abef2a3faa00492f4a1091cc12ce654bbecdfd980e595057a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-002.rslide",
+    "size": 67108864,
+    "sha": "d57225cf291f4977bef07bb6c1e8be8fa22a5aaabb1def34f6b60da134c4e308"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-003.rslide",
+    "size": 67108864,
+    "sha": "22494066ad3d076c49e279278198baef5104a55e88610b56417b2608ed85fd0f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-004.rslide",
+    "size": 67108864,
+    "sha": "a153a09156ecd8fa04fb571fbe9289d1ecde7d898d986d8ae60176645bfe9b6d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-005.rslide",
+    "size": 67108864,
+    "sha": "0f189a5cc18575be43142352c031c3b1c89d58fd8a362ba13d42099a27da82a1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-006.rslide",
+    "size": 67108864,
+    "sha": "69f516048aacd20255b8a972e64959883041d0ce45176dbdcf89085ee1095de4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-007.rslide",
+    "size": 67108864,
+    "sha": "1698a893d675852ad5170304307cdd0c9f9d2c51abf833b2af653fdf080bc55c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-008.rslide",
+    "size": 67108864,
+    "sha": "49ff7993e83363edb051fc4f697e5062beedc6048524f38f7275fb7e4069f91f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-009.rslide",
+    "size": 67108864,
+    "sha": "6152222d1e7d5b6533b59747cd206292fb4641c149bde17829ca39f51914fd10"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-58-jejunum-010.rslide",
+    "size": 23535927,
+    "sha": "20f1bc19a65073325d67824e79326ef93f2e3b91872ddc0c4a98a2c9e9bbe564"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-001.rslide",
+    "size": 67108864,
+    "sha": "0aecef75b4fa0608967c67783c8ea85c6963d9e63ddd8e4d2eb23b7b4a39a2ca"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-002.rslide",
+    "size": 67108864,
+    "sha": "83b8c12f86a1020276683efb82f4be0e9079938e37424d8dd82851c7acea330f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-003.rslide",
+    "size": 67108864,
+    "sha": "3f5d91031ca87a6827684672f45d8ac3edde2ca10fbea4f74a7647aae18f17a0"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-004.rslide",
+    "size": 67108864,
+    "sha": "ba177dc269d8e8dce4c1d9f6f4533990a4d9df0d628938f39c39a85fc5dd46d0"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-005.rslide",
+    "size": 67108864,
+    "sha": "5193259267f2f02895c13ef69465eee19c9b91046ac48ff922ea85b6bc6d9cdb"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-006.rslide",
+    "size": 67108864,
+    "sha": "c2beec341a708070d0574684b96971dd1871a673f1d5dc2b9aa1feb07bc46cb4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-007.rslide",
+    "size": 67108864,
+    "sha": "4282b192071d60b06432ef00f8f8f98e458dd2aad9e2c38a55a9e9f074b1e8ff"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-008.rslide",
+    "size": 67108864,
+    "sha": "7c928d7a26e61dce9274b0573e5a82c80f3392282dc7eb3f454b8f37ada0fa30"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-59-ileum-009.rslide",
+    "size": 18556681,
+    "sha": "76d8953ee308272b0ca1cd5e8de463f367851c85ae36ebb7e97011abe91c53fe"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-60-vermiform-appendix-001.rslide",
+    "size": 67108864,
+    "sha": "32a2730380cce8b1da2da6a7b3a046b7d51e733e7c46152930c79178f4bc80b1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-60-vermiform-appendix-002.rslide",
+    "size": 67108864,
+    "sha": "1eecb360547eab7969493118bd53a2aa8495ea3c87b57dc9d832f61b4afbab2f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-60-vermiform-appendix-003.rslide",
+    "size": 67108864,
+    "sha": "79b396635e0f76ff14aa9f6f3a3ddb8638879ef9b15035c826feb45d99392883"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-60-vermiform-appendix-004.rslide",
+    "size": 5933580,
+    "sha": "425a16212231d47e21eea061481264e35c54a53b9ca9ff8df35b14ba960f0cdc"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-001.rslide",
+    "size": 67108864,
+    "sha": "0df2c43cdb3e34b9e18fbc314fecc41e5e5c3a347e7fa7be2afe4ed89684ad9f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-002.rslide",
+    "size": 67108864,
+    "sha": "d20f3c5a8d7cf18790fa3294327329c13198ce47453450f2774c9f29f04ab967"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-003.rslide",
+    "size": 67108864,
+    "sha": "9959e4ad87093f0fa770a9f39bd2ef5c9425c3d089183984a5a0afea34551889"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-004.rslide",
+    "size": 67108864,
+    "sha": "a61a3685109dc975b21035c874a3b4500b9c5f4435f8d65c39e17e8007f5580f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-005.rslide",
+    "size": 67108864,
+    "sha": "06af6d9cfa15db0a6521a273ad7e5e6a5bb8d45f6b39a3e227d098ec24b913c4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-006.rslide",
+    "size": 67108864,
+    "sha": "02a9b577e0a62508d063a3ec5299dc3e77a1424bd8bd398d5d7fd9111a3f1e37"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-61-colon-007.rslide",
+    "size": 61134021,
+    "sha": "793e9114d08a3b8a2c5b55fe51bea9307677c496fb136f7d84ca825c74f1eda5"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-001.rslide",
+    "size": 67108864,
+    "sha": "c751a376e90144310c376dbe86503ea3be7eaadfb1d4e356365836c91f43d5f3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-002.rslide",
+    "size": 67108864,
+    "sha": "3ba8dd3ae5029b3a00c8348fcea309ccb05da6efcbb6aa626a801ade0cba8e2f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-003.rslide",
+    "size": 67108864,
+    "sha": "5322a634a876978f8590f2d41a35d376cb74f8b156ac7b603c584e986567b69e"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-004.rslide",
+    "size": 67108864,
+    "sha": "68e1a863efc426ecd193bfb6ca9a227c4aeaffd36e50599b87a46f0b958c31a7"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-005.rslide",
+    "size": 67108864,
+    "sha": "c69d4a0590a1e98d1db882039a56ea7cd5a10a58eb5fd6a8668bf91a36efeee6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-006.rslide",
+    "size": 67108864,
+    "sha": "50f40131952373fd6b69ee12b575a1124566e4234140082d081b079aea1c5519"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-007.rslide",
+    "size": 67108864,
+    "sha": "ea759c706ebe3e28dad0839ee55c10d92bf9533b36dc540a0257274f823736d1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-008.rslide",
+    "size": 67108864,
+    "sha": "ce12153b2d9eb8745ee03f08520747fd8d702bf424a25bf2f232a33f59bcc2d8"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-009.rslide",
+    "size": 67108864,
+    "sha": "01b1b8023d08286bf8310e69ef5cc2864bf8fece2302af5bcd6b725548dd802f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-62-rectum-ts-010.rslide",
+    "size": 52353724,
+    "sha": "0d58287d37b9010ab4ba6d7c1fd57005dfc0e27aaf8e1c9c93032b1fbc485152"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-001.rslide",
+    "size": 67108864,
+    "sha": "bed396b0cfdd518d364d62916e3de6a0041d2063bad34ace1f1e3df774f2c827"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-002.rslide",
+    "size": 67108864,
+    "sha": "ec296459c681da0fd0d8a0bb7856a857aecda5f49102d9aff54bda9e946a1627"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-003.rslide",
+    "size": 67108864,
+    "sha": "2c6ef26023669bedebfcca9741bf5586a46f0cd099a062cf324ecf07f011da28"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-004.rslide",
+    "size": 67108864,
+    "sha": "152d5b4f48a75aa42ddff95c29179174229f4eb997acaa8a3cb900ffdb608607"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-005.rslide",
+    "size": 67108864,
+    "sha": "b1a59aa1d920c65cb4239c4e5cc2701f2a53d0226f2b9aad51b9796c29689ae4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-006.rslide",
+    "size": 67108864,
+    "sha": "36434ac0b4d88cde7bf7e4cc4bba79cc9d783db826ff746b5d39015c710c8784"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-007.rslide",
+    "size": 67108864,
+    "sha": "a73ad2c2a68bbb3f01ca48113a3d82666706069a156c6f6ec3a6812ebf3dffa4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-008.rslide",
+    "size": 67108864,
+    "sha": "bb0b7476d47f6e49c3d64da8ac4f6149f646a04e6b44228ce510b1a81b425c57"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-009.rslide",
+    "size": 67108864,
+    "sha": "01c58e95816157cedd675f55ceed3627e5669c5244e0ff757d8c61bd856a821a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-010.rslide",
+    "size": 67108864,
+    "sha": "64ec1f03cf81e1fb1b2304afcb097d5eb1baa17d237bfe6250ac1cae456c2d47"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-011.rslide",
+    "size": 67108864,
+    "sha": "477a4ad553f96c285850858780a1d7ddafe187141e15406f69086e9e9d583d82"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-012.rslide",
+    "size": 67108864,
+    "sha": "fa06f65efbf0ac341805d6177b9d2826829cf631e567592d518ada7d03e02ea5"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-013.rslide",
+    "size": 67108864,
+    "sha": "95a89a5896115994e37267494c8681ae03772ae3e4de271a3e629822656098d4"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-63-parotid-gland-014.rslide",
+    "size": 45925605,
+    "sha": "98ca15bea4c3b596a6da434759b1c005ed46e79cfac98d41de258abc4f7b825f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-001.rslide",
+    "size": 67108864,
+    "sha": "f291cd9ed722def0f9dc031d3bc913c723cfe8ce529e06c34d89236526889fbd"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-002.rslide",
+    "size": 67108864,
+    "sha": "dc2660944a33f4c5c9f9566e5e251dcbbc20dcb107dab3afa9c83a42340be39c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-003.rslide",
+    "size": 67108864,
+    "sha": "15f0d28bd170dfe1264adec94ec05e1541c2e6820b993618747f67eec07cdbb6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-004.rslide",
+    "size": 67108864,
+    "sha": "95dfd75ee1abd3160efe6c7b5a40b2f7e6b64e844ac2a3626f7b06a48e095607"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-005.rslide",
+    "size": 67108864,
+    "sha": "8f05eaa713bd5b2985f8b924431f21c123fcb486a7e496ef38fa8d5899951bba"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-006.rslide",
+    "size": 67108864,
+    "sha": "21e27160d0d22f7e813efaf137a292693d0f2a81c364fc42d1c46cda97336d56"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-007.rslide",
+    "size": 67108864,
+    "sha": "047a31f9b016e28c7f5b0e89cba5745770d198028d5996e93a70f817bdea9377"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-008.rslide",
+    "size": 67108864,
+    "sha": "6ce071a1f0f167648dab8399ee81d6080c0b7cb323347354a14e93326036dd1c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-009.rslide",
+    "size": 67108864,
+    "sha": "d0a50d41ee94082f6a9fd8034cb3b1691a72dbe3c9ca92668edb00db748e06d1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-010.rslide",
+    "size": 67108864,
+    "sha": "db8a62ddae325fe565634682d534f1435ee1cfab179cf632274332a0be0bc3b8"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-011.rslide",
+    "size": 67108864,
+    "sha": "3aab4e635088c6df2ce9aa9c7f087fa17c402f849defdcbe1699cc6d6521a854"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-012.rslide",
+    "size": 67108864,
+    "sha": "df94fe24e59e7f1d7066efa6e54595c92982fe05b4a627b236fa5f5ce81b6487"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-64-sumaxillary-gland-013.rslide",
+    "size": 5265084,
+    "sha": "f175cbaf436e97d2c216f28b80537409b63b30da2bf7de346f56de1e83eeac9a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-001.rslide",
+    "size": 67108864,
+    "sha": "c1ac2e7cfcbb0dfec185bb7f946459b17716193c3639f0ac0778e680125a9aa3"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-002.rslide",
+    "size": 67108864,
+    "sha": "cddd1eb7e567aef4bade4a78fb555b9c1ff8a3573f794693caf2556a0cb4722c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-003.rslide",
+    "size": 67108864,
+    "sha": "4819b20b01a70555094b09265a113a88a587a6d829d8cf1cebb255794b330c68"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-004.rslide",
+    "size": 67108864,
+    "sha": "472636e52009c2e541f57936c7c78d1db48938f583825e1267bd15c1ad8f0bb8"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-005.rslide",
+    "size": 67108864,
+    "sha": "bc5de4bc193d5bdab169fb2c90a936f938ecbb76856ca64638daad2252228374"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-006.rslide",
+    "size": 67108864,
+    "sha": "1e4198ec81e325e3b6b8c0cbd6359f1dc72fbbaa15ac7482425fb7b6c6f90596"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-007.rslide",
+    "size": 67108864,
+    "sha": "51c49ac3b61f6f9866c5728885a17fe040ff5077ff1f3132ce7c07938930bd0b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-008.rslide",
+    "size": 67108864,
+    "sha": "218000c0724a0557e8c432b4f463ac6b3cdcd09fd4ef8a2d29c0adddbf514cf1"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-009.rslide",
+    "size": 67108864,
+    "sha": "d814f933cb22156312edbbedf0ad96f06021df045cd3c82a48e82bc008310c94"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-010.rslide",
+    "size": 67108864,
+    "sha": "135d8c51ada1518de3c529c83bd53ae686943fae7a2f1202f96821b04f4c56ad"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-011.rslide",
+    "size": 67108864,
+    "sha": "59967254f44e8c9e4aa5618df1a1be6e9522e326c85bb65728f04609d21ad82b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-65-subligual-gland-012.rslide",
+    "size": 16413047,
+    "sha": "b8e633a9d6955b5428f7bdade8e50bcb12eec5404c7b7bb1d3ba69d4e342efcc"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-001.rslide",
+    "size": 67108864,
+    "sha": "6be848c8b6cc1d7497e951b7315450b7fd7bbbab42ea124175fbf19ae940fe89"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-002.rslide",
+    "size": 67108864,
+    "sha": "b66d87e505a3983e1549274951e9482d2d1afa6e023be18b9af723cdd51460a0"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-003.rslide",
+    "size": 67108864,
+    "sha": "307db2d8daf5a2aa86c6f2f195c2cad92a8b21be671d5410c98549d96068c68a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-004.rslide",
+    "size": 67108864,
+    "sha": "cb48f9a1464b5cb44c9dc8a33e0d603b961d6f4dc7a43d5478481af84937a95d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-005.rslide",
+    "size": 67108864,
+    "sha": "44b9913aa19c4b41aab8b4bb582b4455813b53a8476a1c292a6e7760f919b833"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-006.rslide",
+    "size": 67108864,
+    "sha": "23bdab87815e3cc719ac66d25e974d95318c9be4e1d7f100c07b4a26bbd25a20"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-007.rslide",
+    "size": 67108864,
+    "sha": "ee6c78049555bf4bce6bf33d3280cd966ee253e9da4b2c40c987810c6aab03d2"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-008.rslide",
+    "size": 67108864,
+    "sha": "962d25136aa8bb12e1b4b92a97b757afcbbcda3b163a92dcf89e20d73a0c70ad"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-009.rslide",
+    "size": 67108864,
+    "sha": "a70fa20f5d62f3dbe4b3dd7a3fe383acb427bf63ee6d6fdf5684e9cd9688978d"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-010.rslide",
+    "size": 67108864,
+    "sha": "1584e86632fc729de99add05d22842576d3f21ca068467ff3c7d31104dca4888"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-011.rslide",
+    "size": 67108864,
+    "sha": "7d87b0ccbceb78bcd473261e3fd19b8338ec46167104458f505b5e83b4883a39"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-012.rslide",
+    "size": 67108864,
+    "sha": "aa139facc1978c815a5324b4a517de16d14ea933f473c28c45c6d3cbdc6bdffc"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-013.rslide",
+    "size": 67108864,
+    "sha": "c7c1eea3fcc363bf07d1bbde50f3b970c78b66ee20de4b0cf507cf3e7c80a311"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-014.rslide",
+    "size": 67108864,
+    "sha": "88c67b3fa5eb1f4c40048d45116392fa6c76d2875d627fd225fc71b8077b26c9"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-015.rslide",
+    "size": 67108864,
+    "sha": "a923e1daaf518ced9b5e746dcee84801c8918a1b04695e41cb4c70a2ad335c73"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-016.rslide",
+    "size": 67108864,
+    "sha": "1d42263c4bbc8f685b3439910b0b9c496e7dc8bd9d7630355da1b85c324b9200"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-017.rslide",
+    "size": 67108864,
+    "sha": "38703b2ec624e148798596e3840d5833fcc62650612d6f7559dba167a52c0a72"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-018.rslide",
+    "size": 67108864,
+    "sha": "fb6505f4598451e3c0b135156475e24ebe8d7f9ded7882f80acfd4c3fd95b769"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-019.rslide",
+    "size": 67108864,
+    "sha": "45f1cf234928e395eb87dd303c04a00d1f168cfd4a5a19f6a3dc7ab646c15332"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-020.rslide",
+    "size": 67108864,
+    "sha": "aaa2ac64ac5883d1cdde0aab7e7452924ac36d276da54b17a605dcb330e9313b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-021.rslide",
+    "size": 67108864,
+    "sha": "ac5418002a859a9bf63dfe76387768f00e36e846c674a54adc479f932a8ac01b"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-022.rslide",
+    "size": 67108864,
+    "sha": "f9f86b5dcc50ed9da9820656a613585f1747f2d5800cd3741563a568c8af69a5"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-023.rslide",
+    "size": 67108864,
+    "sha": "edc504f1eaa72b1d072f6af855919f827f8b39fc741aced10da4d84e97b65b1f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-024.rslide",
+    "size": 67108864,
+    "sha": "59c322edd69810272a70bbdf8843cb280cb745a512827682bd440cbbc627c093"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-025.rslide",
+    "size": 67108864,
+    "sha": "29f3386029b8bca20c4e50952d9807d7083d3e50c1a4eb0e09db4fd27dbbef14"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-026.rslide",
+    "size": 67108864,
+    "sha": "32a7a72372c0a14cddb6ecb43fd1625971b3a29c9edca1668f67aec2fcf32c98"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-027.rslide",
+    "size": 67108864,
+    "sha": "be40129e0be2e5d1477871dafd209e9d867b8597b1c266d0b93f3b2acfa94900"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-028.rslide",
+    "size": 67108864,
+    "sha": "7c3abf08b7b658517e0cc1ea38459f46cdc3452e380c4cdc50f1f96efc3b107a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-029.rslide",
+    "size": 67108864,
+    "sha": "f170d2f8701dec1e90c21ba36f5873dbb43884ca7f79ca42350cb7891d6be77f"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-030.rslide",
+    "size": 67108864,
+    "sha": "baa8617e61560cc1b38251f07ed088bd7767fbf742efee4e2e8c72feb85f0213"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-031.rslide",
+    "size": 67108864,
+    "sha": "c4837b411250818e0032b6f5bd037373801f04b24949f102372be4436bf46a9a"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-032.rslide",
+    "size": 67108864,
+    "sha": "6dcde90a77022caca9484d5154fda5c25028fe9c322cdbd4bb81f1284e9bae0c"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-033.rslide",
+    "size": 67108864,
+    "sha": "31b05e46b73686ada4f1b2b8bbde6268385ee8848eb29aee4ccc4fa81650cbcb"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-034.rslide",
+    "size": 67108864,
+    "sha": "f17f6765122106ba660736eeaa711889fe2b5e88fa64ab8e1bb7a9bda731ddd6"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-035.rslide",
+    "size": 67108864,
+    "sha": "b81444d3ba5a836425b89a0d8ed136bf6d2a298d088267b8a93840073f02ea97"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-66-liver-036.rslide",
+    "size": 21366451,
+    "sha": "8489f3e58e37d80d1c88a94c30199d49db689c3aafd1ebd91ab121be24ab0c79"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-67-gall-bladder-001.rslide",
+    "size": 67108864,
+    "sha": "11a9b602aed285a8d611d6bda3e77b40d00ccdec3e4a1118c9f60d0088eeaef7"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-67-gall-bladder-002.rslide",
+    "size": 67108864,
+    "sha": "a33f0dfed919b871ed67d3f8612127a668091c9f2546c38936ec2a238a127a70"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-67-gall-bladder-003.rslide",
+    "size": 67108864,
+    "sha": "f0ead2b6fc87630109c598360a0c0be215f0d63f2f6f33c832ef16625e470326"
+  },
+  {
+    "path": "materials/git113/microscope/git-hhs-67-gall-bladder-004.rslide",
+    "size": 42579193,
+    "sha": "f487f43df957ec14ad97cd969057a0fb299a8bd17749a6ead8a9f2fbde888300"
   }
 ]
