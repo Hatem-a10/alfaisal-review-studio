@@ -5,18 +5,20 @@
  }
  const deadline=async(operation,ms=15000)=>{let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Account service timed out.')),ms)})])}finally{clearTimeout(timer)}};
  const response=await deadline(()=>fetch('/auth/config',{cache:'no-store',credentials:'same-origin'}));if(!response.ok)throw Error('Account service is unavailable.');const cfg=await response.json();
+ const ba=cfg.provider==='better-auth';
  const load=(src,key)=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.crossOrigin='anonymous';script.src=src;if(key)script.dataset.clerkPublishableKey=key;script.onload=resolve;script.onerror=()=>reject(Error('Secure sign-in could not load. Reconnect and retry.'));document.head.append(script)});
- await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
- await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));
+ if(!ba){await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/ui@1/dist/ui.browser.js'));await deadline(()=>load(cfg.frontendAPI+'/npm/@clerk/clerk-js@6.44.0/dist/clerk.browser.js',cfg.publishableKey));
+ await deadline(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}));}
  const mode=document.body.dataset.authPage,mount=document.getElementById('managedAuthMount');
  if(mode==='sign-out'){
   mount.replaceChildren();const button=document.createElement('button'),status=document.createElement('p');button.type='button';button.textContent='Sign out on this device';status.setAttribute('role','status');button.onclick=async()=>{
    if(button.disabled)return;button.disabled=true;status.textContent='Signing out…';
    try{for(const key of Object.keys(sessionStorage))if(key.startsWith('review-tools:')&&key.includes(':draft:'))sessionStorage.removeItem(key)}catch{}
    try{localStorage.setItem('review-studio-managed-signed-out','1')}catch{}
-   try{await window.Clerk.signOut({redirectUrl:'/auth/sign-in'})}catch{status.textContent='Sign-out did not finish. Reconnect and try again.';button.disabled=false}
+   try{if(ba){const r=await fetch('/api/auth/sign-out',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('sign-out');location.replace('/auth/sign-in')}else await window.Clerk.signOut({redirectUrl:'/auth/sign-in'})}catch{status.textContent='Sign-out did not finish. Reconnect and try again.';button.disabled=false}
   };mount.append(button,status);return;
  }
+ if(mode&&ba){(await import('/better-auth-forms.js')).mountForms(mount,mode,cfg);return}
  if(mode){mount.replaceChildren();const options={appearance:{elements:{headerTitle:{display:'none'},headerSubtitle:{display:'none'}}},routing:'hash',forceRedirectUrl:new URL('/',window.location.origin).href,signInUrl:'/auth/sign-in',...(cfg.registrationClosed?{}:{signUpUrl:'/auth/sign-up'})};if(mode==='sign-up')window.Clerk.mountSignUp(mount,options);else window.Clerk.mountSignIn(mount,options);return}
  installManagedApp();
  window.addEventListener('review-admin-role',installAccountTools);document.addEventListener('click',e=>{if(e.target.closest('#openSiteAdmin'))installAccountTools()});window.addEventListener('studio-ready',installAccountTools);
@@ -177,7 +179,7 @@
    const status=document.createElement('p');status.setAttribute('role','status');
    const signout=document.createElement('a');signout.href='/auth/sign-out';signout.textContent='Sign out';
    panel.append(title,signout,status);frame.append(panel);
-   if(window.Clerk.user&&typeof window.Clerk.openUserProfile==='function'){
+   if(window.Clerk?.user&&typeof window.Clerk.openUserProfile==='function'){
     const methods=document.createElement('button');
     methods.type='button';
     methods.textContent='Manage sign-in methods';

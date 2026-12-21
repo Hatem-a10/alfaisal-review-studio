@@ -9,7 +9,7 @@ const req = (init = {}) => new Request('https://stage.example/', init);
 
 test('sets identity from a live session, strips forged headers, flags the owner', async () => {
  const r = await authenticateBetterAuth(req({headers: {'x-review-studio-owner': '1', 'oai-authenticated-user-id': 'evil'}}), env, fake(live()));
- assert.match(r.user.id, /^ba:[0-9a-f]{64}:owner1$/);
+ assert.match(r.user.id, /^bauth:[0-9a-f]{64}:owner1$/);
  assert.equal(r.request.headers.get('oai-authenticated-user-id'), r.user.id);
  assert.equal(r.request.headers.get('x-review-studio-owner'), '1');
  assert.equal(r.user.recentReauth, true);
