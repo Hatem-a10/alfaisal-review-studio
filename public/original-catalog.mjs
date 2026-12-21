@@ -1,5 +1,5 @@
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
-import {courses} from './course-registry.mjs';
+import {courses,currentCourses} from './course-registry.mjs';
 let selectedBatch,selectedKind,selectedCourse,search;
 export function resetCatalog(){
  selectedBatch='all';selectedKind='all';selectedCourse='CVP';search='';
@@ -18,8 +18,16 @@ export function catalogKind(set){
  return 'other';
 }
 export function isBookletSet(set){return /^cvp19-(?!tbl)/.test(set.id||'')||/corrected\s+booklet/i.test(set.title||'')||set.source==='cvp19-corrected'}
-export function catalogCourse(set){return Object.hasOwn(courses,set.course)?set.course:/^ren(?:al)?[-_]/i.test(set.id||'')?'REN':/\bMOL\b|^mol[-_]/i.test((set.id||'')+' '+(set.title||''))?'MOL':'CVP'}
-export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>!isBookletSet(set)&&(!isAdaptedAjrSet(set.id)||canStudyAdaptedAjr())&&catalogCourse(set)===course&&(course!=='REN'||!set.facultyGroup||set.facultyGroup==='olena-vlad')&&!(course==='REN'&&catalogKind(set)==='tbl'&&assessmentFamily(set,'tbl').number===3)&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
+export function catalogCourse(set){
+ if(Object.hasOwn(currentCourses,set.course)||Object.hasOwn(courses,set.course))return set.course;
+ // History can be restored before the private course bank is loaded.
+ if(/^git113-x\d{3}$/.test(set.id))return 'GIT';
+ if(/^mol125-m\d{3}$/.test(set.id))return 'MOL125';
+ return /^ren(?:al)?[-_]/i.test(set.id||'')?'REN':/\bMOL\b|^mol[-_]/i.test((set.id||'')+' '+(set.title||''))?'MOL':'CVP'}
+export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>
+ (!Object.hasOwn(currentCourses,course)||set.course===course&&set.pastAssessment===true&&
+  ['exam','tbl','ospe','saq'].includes(set.category)&&set.ids?.length&&!set.adapted&&!set.sourceLedger&&!/practice|mock|\.pdf/i.test(set.title))&&
+ !isBookletSet(set)&&(!isAdaptedAjrSet(set.id)||canStudyAdaptedAjr())&&catalogCourse(set)===course&&(course!=='REN'||!set.facultyGroup||set.facultyGroup==='olena-vlad')&&!(course==='REN'&&catalogKind(set)==='tbl'&&assessmentFamily(set,'tbl').number===3)&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
 export function catalogGroups(set){return /corrected\s+booklet/i.test(set.title||'')||/^cvp19-(?!tbl)/.test(set.id||'')?['topics','19']:[batchFor(set)]}
 export function batchFor(set) {
  if(set.facultyGroup==='olena-vlad')return 'faculty';
@@ -66,7 +74,8 @@ function paperCard(set) {
  const action=progress.state==='finished'?'View results':progress.state==='active'?'Resume practice':set.adapted?'Open mock':'Practice';
  const examplify=run?.xp?.presentation==='examplify'?'Resume Examplify':'Examplify';
  const identity=kind==='other'?displayTitle:batch;
- const subtitle=kind==='other'?batch:displayTitle;
+ const subtitle=(kind==='other'?batch:displayTitle)+(set.selfCheckCount?
+  (set.selfCheckCount===questionCount?' · Self-check only':' · '+set.selfCheckCount+' for self-check'):'');
  const canRename=globalThis.reviewAdmin===true;
  return `<article class="assessment-paper-card${canRename?' assessment-paper-editable':''}" data-paper-kind="${kind}" data-paper-state="${progress.state}">
   ${canRename?`<button type="button" class="rename-set-button" data-rename-set="${esc(set.id)}" aria-label="Rename ${esc(title)}" title="Rename assessment">${navGlyph('edit')}</button>`:''}
@@ -90,6 +99,7 @@ function paperCard(set) {
 function assessmentFamily(set,kind){
  const label=set.title||'';
  if(kind==='tbl'){
+  if(/TBL 2 & 3/i.test(label))return {title:'TBL 2 & 3',number:2.5};
   const number=Number(label.match(/\bTBL[\s-]*(\d+)/i)?.[1]||set.id?.match(/(?:^|-)tbl-(\d+)$/i)?.[1]);
   return number?{title:'TBL '+number,number}:{title:'Other TBL material'};
  }
@@ -155,7 +165,7 @@ export function catalog() {
  return `<section class="original-library assessment-library">
   <div class="assessment-library-controls">
    <div class="ln-band assessment-library-band">
-    <div><h2>Assessment library</h2><p>Choose a paper by type or batch.</p></div>
+    <div><h2>Assessment library</h2><p>${Object.hasOwn(currentCourses,selectedCourse)?'Past exam and TBL recalls may be partial. Only keyed questions are scored.':'Choose a paper by type or batch.'}</p></div>
     <div class="assessment-library-total"><b>${sets.length}</b><span>available papers</span></div>
    </div>
    <div class="assessment-filter-body">

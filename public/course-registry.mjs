@@ -3,8 +3,8 @@
 import {termLessons} from './term-lessons.mjs';
 export {termLessons};
 export const currentCourses = {
- GIT: {slug:'git',unscheduled:true,noOspe:true, label:'GIT 113'},
- MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 125'},
+ GIT: {slug:'git',unscheduled:true,noOspe:true, label:'GIT 113',assessmentPath:'materials/git113/18/interactive-assessments.json'},
+ MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 125',assessmentPath:'materials/mol125/18/interactive-assessments.json'},
 };
 
 export const courses = {

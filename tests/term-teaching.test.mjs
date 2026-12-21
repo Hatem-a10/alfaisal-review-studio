@@ -66,6 +66,7 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
 
 test('the term library exposes only selected materials and excludes still microscope fields',async()=>{
  const linked=new Set(),prompts=new Set();
+ for(const course of Object.values(currentCourses))linked.add('/api/site-assets/'+course.assessmentPath);
  for(const course of ['GIT','MOL125']){
   const pack=await loadTermTeaching(course);
   for(const source of pack.sources){

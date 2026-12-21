@@ -347,3 +347,18 @@ test('a second lecture link selects its joint chapter and keeps the current cour
  assert.ok(ctx.etSet.questions.some(x=>x.id==='first'));
  assert.match(ctx.reviewTermPicker({...term,focus:'GIT-H4'}),/no interactive questions/);
 });
+
+test('current Extra Questions uses only selected lectures, with separate archived picks',()=>{
+ const {ctx,click,tick}=harness();
+ const items=['GIT-A1','GIT-A2','GIT-P1'].map((id,i)=>({id,members:[id],group:i===2?'Physiology':'Anatomy',title:id,code:id}));
+ let launched;
+ const picker=()=>ctx.reviewTermExtraPicker({course:'GIT',items,pills:'GIT 113',info:'',resume:'Resume',
+  questions:new Map(items.map(({id})=>[id,[q(id,[id])]])),launch:qs=>{launched=qs}});
+ assert.match(picker(),/GIT 113/);
+ tick('tpSubject','Physiology',false);click({tpNext:''});
+ assert.doesNotMatch(picker(),/GIT-P1|data-term-progress|data-tp-extra-type/);
+ tick('tpLecture','GIT-A1',false);click({tpReveal:'end'});click({tpStart:''});
+ assert.deepEqual(Array.from(launched,x=>x.id),['GIT-A2']);
+ assert.equal(ctx.reviewQuestionFlow.reveal,'end');
+ assert.doesNotMatch(ctx.etConceptPanel(),/GIT/);
+});

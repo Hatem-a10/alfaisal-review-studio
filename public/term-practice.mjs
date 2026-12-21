@@ -25,13 +25,8 @@ function load(course){
  requests.set(course,request);
 }
 
-const row=(action,title,caption,count,hue,glyph,unit='questions',metric='')=>
- '<button type="button" class="ln-subject bk-card" '+action+' style="--ln-h:'+hue+'"><span class="ln-icon">'+navGlyph(glyph).replace(' class="nav-icon"','')+
- '</span><span class="ln-main"><strong>'+escape(title)+'</strong>'+(metric||'<span class="ln-sub">'+escape(caption)+'</span>')+'</span><span class="ln-count">'+
- (count==null?'':'<b>'+count+'</b><small>'+unit+'</small>')+'</span><span class="ln-chev" aria-hidden="true">›</span></button>';
 const rows=html=>'<div class="ln-subjects bk-rows">'+html+'</div>';
 const groupTitle=title=>'<h2 class="ln-block">'+escape(title)+'</h2>';
-const kinds=['Finals','Midterms','TBLs','Practical exams','Practice questions'];
 function files(pack,keys){
  return keys.map(kind=>{
   const docs=pack.sources.filter(s=>s.kind===kind&&(kind!=='Booklet'||!/unreviewed/i.test(s.displayName||s.name))).sort((a,b)=>b.name.localeCompare(a.name,'en',{numeric:true}));
@@ -63,15 +58,20 @@ function coursePills(course,route){
  return '<div class="ln-pills" role="group" aria-label="Course">'+Object.entries(currentCourses).map(([id,x])=>
   '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" data-term-switch="'+id+'" data-term-route="'+route+'">'+x.label+'</button>').join('')+'</div>';
 }
-function lecturePicker(pack){
- const groups=bookletChapters(pack,pack.questions);
- const subjects=[...new Set(groups.items.map(x=>x.group))];
- return '<section class="ln-browser">'+rows(row('data-term-set="mixed"','Mixed practice','Random questions from this course',Math.min(20,pack.questions.length),268,'layers'))+
-  subjects.map(name=>groupTitle(name)+rows(groups.items.filter(x=>x.group===name).map(x=>row('data-term-set="'+escape(x.id)+'"',x.code+' · '+x.title,name,groups.questions.get(x.id).length,window.reviewLearnNest.meta(name).hue,'book')).join(''))).join('')+'</section>';
+function extraPicker(course,pack){
+ const saved=savedTool(course,'sets');
+ return window.reviewTermExtraPicker({course,...bookletChapters(pack,pack.questions),pills:coursePills(course,'sets'),
+  resume:saved?resumePracticeSetButton(saved.key):'',info:'',launch(questions,limit){
+   if(resumablePracticeSet('sets')&&!confirm('Replace your saved question set? Graded answers will stay saved.'))return;
+   if(etSet)parkPracticeSet();
+   parkedPracticeSets.delete('sets');
+   etSet={questions:ExamEngine.shuffle([...questions]).slice(0,limit),answers:{},finished:false,practiceCourse:course,termRun:'sets',
+    title:currentCourses[course].label+' · Extra Questions',recordLabel:'Concept question set'};
+   savePracticeDraft();render();scrollTo({top:0});
+  }});
 }
 const answered=()=>window.reviewBookletFilter?.('answered')||(()=>false);
 const completed=(pool,check=answered())=>pool.filter(check).length;
-const meter=(done,total)=>'<span class="ln-metrics"><span class="ln-metric"><span class="ln-bar"><i style="width:'+Math.round(done*100/total)+'%"></i></span><small><b>'+done+'</b> of '+total+' answered</small></span></span>';
 function savedTool(course,id){
  for(const key of id==='booklet'?['booklet','sets']:[id]){
   const set=resumablePracticeSet(key);
@@ -104,7 +104,7 @@ function picker(course,pack,progress){
 function running(course){
  return etSet?.termRun&&etSet.practiceCourse===course&&etSet.termRun===etPracticeTab;
 }
-export function termPractice(course,{navigation,allowed,previous,progress}){
+export function termPractice(course,{navigation,allowed,previous,progress,hub}){
  const pack=window.reviewTermPack(course);
  const active=etPracticeTab;
  const label=currentCourses[course].label;
@@ -113,31 +113,19 @@ export function termPractice(course,{navigation,allowed,previous,progress}){
  const screen=(title,markup)=>navigation(title,markup);
  if(running(course))return etSetMarkup();
  if(active==='wrong'&&allowed('wrong'))return screen('Wrong answers',wrongBankPanel());
- if(active==='previous'&&allowed('previous'))return screen('Your attempts',previous());
- if(active==='original'&&allowed('original'))return screen('Previous exams & TBLs','<section class="ln-browser">'+files(pack,kinds)+'</section>');
+ if(active==='previous'&&allowed('previous'))return screen('Your Attempts',previous());
+ if(active==='original'&&allowed('original'))return screen('Previous exams & TBLs',originalWorkspace());
  if(active==='booklet'&&allowed(active))return screen('Booklet questions',picker(course,pack,progress));
- if(active==='sets'&&allowed(active))return screen('Lecture questions',lecturePicker(pack));
+ if(active==='sets'&&allowed(active))return screen('Extra Questions',extraPicker(course,pack));
  if(active==='mock'&&allowed('mock')){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
-  return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' · Lecture questions</h2><label>Questions <input type="number" name="count" value="20" min="1" max="'+pack.questions.length+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
+  return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' · Extra Questions</h2><label>Questions <input type="number" name="count" value="20" min="1" max="'+pack.questions.length+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
  }
  const pills=coursePills(course,'practice');
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
  const bank=banks.get(course);
- const tool=(id,title,desc,count,tint,icon,unit,metric)=>{
-  if(!allowed(id))return '';
-  const saved=['sets','booklet'].includes(id)?savedTool(course,id):null;
-  const side=saved?'<button type="button" class="ln-review-btn bk-side" data-resume-practice-set="'+saved.key+'">Resume<small>Question '+((saved.set.qfAt||0)+1)+' of '+saved.set.questions.length+'</small></button>':
-   id==='booklet'?'<button type="button" class="ln-review-btn bk-side" data-term-progress>Progress<small>By lecture</small></button>':'<div class="ln-review-btn bk-side bk-side-spacer" aria-hidden="true"></div>';
-  return '<div class="ln-card-wrap" data-practice-tile="'+id+'" style="--ln-h:'+tint+'">'+row('data-term-tool="'+id+'"',title,desc,count,tint,icon,unit,metric)+side+'</div>';
- };
- const main=tool('booklet',label+' booklet','By subject or lecture',bank?.pool.length,268,'booklet','questions',bank?meter(completed(bank.pool),bank.pool.length):'')+
-  tool('sets','Lecture questions','Practice with explanations',pack.questions.length,212,'layers')+
-  tool('wrong','Wrong answers','Review and retry missed questions',wrongEntriesInView().length,330,'wrongs','to retry');
- const assessments=tool('mock',mock&&!mock.finishedAt?'Resume timed mock':'Timed mock','Choose a question count and time limit',null,22,'timer')+
-  tool('original','Previous exams & TBLs','Finals, team-based learning and practice papers',pack.sources.filter(s=>kinds.includes(s.kind)).length,42,'exam','PDFs')+
-  tool('previous','Your attempts','Review completed mocks',null,250,'trophy');
- return '<div class="practice-hub"><section class="ln-browser bk-browser" data-ln-where="practice"><div class="ln-band"><h1>Practice</h1>'+pills+'</div>'+rows(main)+(assessments?groupTitle('Assessments')+rows(assessments):'')+'</section></div>';
+ return hub({course,pills,label,stats:bank?{total:bank.pool.length,done:completed(bank.pool)}:null,
+  saved:id=>savedTool(course,id)});
 }
 export function installTermPractice(){
  document.addEventListener('click',event=>{
@@ -145,7 +133,9 @@ export function installTermPractice(){
   if(!b||view!=='practice'||!currentCourses[course])return;
   if(b.dataset.termSwitch){
    if(course===b.dataset.termSwitch)return;
-   progressCourse=null;window.reviewBookletFocus=null;etPracticeTab='start';window.reviewOpenCourse(b.dataset.termSwitch,b.dataset.termRoute);return;
+   progressCourse=null;window.reviewBookletFocus=null;
+   etPracticeTab=b.dataset.termRoute==='sets'?'sets':'start';
+   window.reviewOpenCourse(b.dataset.termSwitch,etPracticeTab==='sets'?'practice':b.dataset.termRoute);return;
   }
   if(progressCourse===course&&(b.dataset.gridQuestion||b.dataset.retryLecture)){
    const ids=b.dataset.gridQuestion?[b.dataset.gridQuestion]:Array.from(b.closest('details').querySelectorAll('[data-needs-review]'),el=>el.dataset.gridQuestion);
@@ -171,21 +161,11 @@ export function installTermPractice(){
    window.reviewBookletFocus=null;
    if(b.dataset.termTool==='booklet'){window.reviewOpenCourse(course,'booklet');return}
    etPracticeTab=b.dataset.termTool;
+   if(etPracticeTab==='original')resetOriginalView();
+   if(etPracticeTab==='sets')resetPracticeSetView('sets');
    if(etPracticeTab==='mock')etMockLanding=!!etExam?.finishedAt;
    render();return;
   }
-  const key=b.dataset.termSet;
-  if(!key||etPracticeTab!=='sets')return;
-  const pool=window.reviewTermPack(course).questions;
-  const questions=key==='mixed'?ExamEngine.shuffle([...pool]).slice(0,20):pool.filter(q=>q.lectureIds.join(',')===key);
-  if(!questions.length)return;
-  const pending=resumablePracticeSet('sets');
-  if(pending&&!confirm('Replace your saved question set? Graded answers will stay saved.'))return;
-  if(etSet)parkPracticeSet();
-  parkedPracticeSets.delete('sets');
-  etSet={questions,answers:{},finished:false,practiceCourse:course,termRun:etPracticeTab,
-   title:currentCourses[course].label+' lecture questions',recordLabel:'Concept question set'};
-  savePracticeDraft();render();scrollTo({top:0});
  });
  document.addEventListener('submit',event=>{
   if(!event.target.matches('[data-term-mock]'))return;

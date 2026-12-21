@@ -9,6 +9,7 @@ function saveOriginalRun(){if(originalRun)originalRun.updatedAt=new Date().toISO
 // Validate saved IDs before the private assessment pack is fetched.
 function deferredOriginalQuestion(setId,id){
  if(typeof setId!=='string'||typeof id!=='string')return false;
+ if(/^(?:git113-x|mol125-m)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  if(setId==='ren-19-anzhelika-practice')return /^ren-19-anzhelika-\d+-[a-f0-9]{16}$/.test(id);
  if(/^ren-(?:14|16|17|18)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs)-[1-9]\d*$/.test(id.slice(setId.length+1));
  const renalFinal=setId.match(/^(ren-(?:12|14|16|17)-final)(?:-(saq|ospe))?$/);
@@ -158,6 +159,15 @@ function loadCourseAssessments(course){
   return response.json();
  }).then(async data=>{
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
+  if(course==='GIT'||course==='MOL125'){
+   const byId=new Map(data.questions.map(q=>[q.id,q]));
+   for(const set of data.sets){
+    if(set.course!==course||!set.pastAssessment||!set.ids?.length||
+     set.ids.some(id=>!deferredOriginalQuestion(set.id,id)||byId.get(id)?.source!==set.id))throw Error('Invalid past paper');
+    set.selfCheckCount=set.ids.filter(id=>!Number.isInteger(byId.get(id).answer)).length;
+   }
+   for(const q of data.questions)q.course=course;
+  }
   if(course==='MOL'&&data.molChoiceNotes)OriginalQuestionFormat.registerMolNotes(data.molChoiceNotes);
   if(course==='REN'){
    renalPaperReview??=await import('/renal-paper-review.mjs');
@@ -200,7 +210,7 @@ function availableOriginalRun(){
  const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun?.setId);
  if(!originalRun||!set||originalSetHidden(set))return false;
  const scope=globalThis.reviewCourseScope;
- if(set.course==='REN'||scope==='REN')return scope===set.course;
+ if(['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
  if(scope==='CVP')return globalThis.reviewArchivedStudyItem?.(set)===true;
  return !globalThis.reviewArchivedStudyItem?.(set);
 }
@@ -242,7 +252,7 @@ function instructorViewer(set,run,questions,grade){
    <h1>${esc(examSetTitle(set))}</h1>
    <button id="originalClose">${done?'Back to sets':'Save & return'}</button>
   </div>
-  ${done?`<p role="status">${grade.correct} / ${grade.answered} correct · ${grade.keyed-grade.answered} unanswered${run.excludedLowScore?' · Excluded from lecture performance':''}</p>`:''}
+  ${done?`<p role="status">${grade.keyed?grade.correct+' / '+grade.answered+' correct · '+(grade.keyed-grade.answered)+' unanswered':''}${grade.ungraded?(grade.keyed?' · ':'')+grade.ungraded+' for self-check':''}${run.excludedLowScore?' · Excluded from lecture performance':''}</p>`:''}
   <div class="paper-tools-slot" hidden></div>
   <section class="panel qf-paged paper-player"><div class="qf-top">${toolbar||''}</div>${questionMarkup}
    <div class="qf-foot">${shared?.keys||''}<div class="original-submit">${tools}
@@ -321,10 +331,33 @@ document.addEventListener('submit',event=>{
  const field=event.target.querySelector('#instructorQuestion');
  if(field.value&&field.validity.valid)instructorGo(Number(field.value)-1);
 });
+// A saved Examplify session shares responses with Practice. The selected button
+// determines the view even if the previous device used the other presentation.
+function openOriginalPaper(set,examplify){
+ originalBrowseOnly=false;
+ originalRun=originalRuns[set.id]||newOriginalRun(set);
+ if(!examplify&&!originalRun.finishedAt&&originalRun.xp?.presentation==='examplify'){
+  const xp=originalRun.xp;
+  originalRun.classicPosition=instructorPosition=xp.current||0;
+  if(Number.isFinite(xp.pausedAt))ExamEngine.setPaused(xp,false);
+  xp.presentation='classic';
+ }
+ if(instructorSet(set)){
+  originalRun.ids=extendInstructorRun(originalRun,set);
+  instructorPosition=Math.max(0,originalRun.ids.findIndex(id=>!Object.hasOwn(originalRun.answers,id)));
+  originalReviewFilter='all';
+ }
+ saveOriginalRun();render();
+ if(examplify)document.querySelector('[data-xp-action="enter-original"]')?.click();
+}
 function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
  if(course&&!assessmentLoads.has(course))loadCourseAssessments(course);
  const status=assessmentLoads.get(course);
+ if((course==='GIT'||course==='MOL125')&&status!=='ready'){
+  if(status==='loading')return '<p role="status">Loading assessments…</p>';
+  return '<p role="status">Assessments are unavailable. <button data-retry-assessments="'+course+'">Try again</button></p>';
+ }
  if(course==='REN'&&status==='loading')return '<p role="status">Loading Renal assessments…</p>';
  if(course==='REN'&&status==='error')return '<p role="status">Could not load Renal assessments. Retrying automatically… <button data-retry-assessments="REN">Retry now</button></p>';
  if(course==='REN'&&status==='missing')return '<p role="status">Renal assessments are not available right now. Please try again later. <button data-retry-assessments="REN">Try again</button></p>';
@@ -351,7 +384,7 @@ function originalWorkspace(){
 etPracticeWorkspace=function(){return `<div class="et-practice-tabs"><button data-et-tab="mock" class="${etPracticeTab==='mock'?'selected':''}">Timed mock exam ${etExam&&!etExam.finishedAt?'· running':''}</button><button data-et-tab="sets" class="${etPracticeTab==='sets'?'selected':''}">Concept question sets</button><button data-et-tab="original" class="${etPracticeTab==='original'?'selected':''}">Previous exams & TBLs · original</button></div>${etPracticeTab==='original'?originalWorkspace():etPracticeTab==='mock'?etMockPanel():etPracticeTab==='sets'?etConceptPanel():''}`};
 const practiceBeforeOriginals=practice;practice=function(){return etPracticeTab==='original'?intro('Original papers · your uploads','Previous exams & TBLs','Practice the supplied wording and figures, then compare the printed keys with clearly labeled review notes.')+etPracticeWorkspace():practiceBeforeOriginals()};
 const renderBeforeOriginals=render;render=function(){renderBeforeOriginals();const extras=document.querySelector('#navExtras');if(extras&&['library','lectures','weakness','methods','sources'].includes(view))extras.open=true;document.querySelectorAll('nav button[data-view="practice"]').forEach(b=>b.classList.toggle('active',view==='practice'&&(b.hasAttribute('data-original-mode')?etPracticeTab==='original':etPracticeTab!=='original')))};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.strikeQ){e.preventDefault();handleChoiceElimination(b);return}if(b.hasAttribute('data-original-mode')){etPracticeTab='original';go('practice')}else if(b.dataset.view==='practice'){etPracticeTab=etPracticeEntryTab();go('practice')}if(b.dataset.originalJump!==undefined){document.querySelector('#original-question-'+Number(b.dataset.originalJump))?.scrollIntoView({block:'start',behavior:'instant'});return}if(b.dataset.retryAssessments){const course=b.dataset.retryAssessments;assessmentLoads.delete(course);loadCourseAssessments(course);render();return}if(b.id==='retryMolAssessments'){loadMolAssessments();render();return;}if(b.dataset.originalStart){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===b.dataset.originalStart);if(set&&!originalSetHidden(set)&&(!globalThis.reviewArchivedStudyItem?.(set)||globalThis.reviewCourseScope==='CVP')){originalBrowseOnly=false;originalRun=originalRuns[set.id]||newOriginalRun(set);if(instructorSet(set)){originalRun.ids=extendInstructorRun(originalRun,set);instructorPosition=Math.max(0,originalRun.ids.findIndex(id=>!Object.hasOwn(originalRun.answers,id)));originalReviewFilter='all'}saveOriginalRun();render();if(b.hasAttribute('data-launch-paper'))document.querySelector('[data-xp-action="enter-original"]')?.click()}}if(b.id==='originalClose'){instructorJumpDraft=null;originalBrowseOnly=true;render()}if(b.hasAttribute('data-reload-original')){location.reload();return}if(b.id==='originalSubmit'&&originalRun){if(originalGrade(originalRun).total!==originalRun.ids.length){toast('Load all original questions before submitting.');return}originalRun.finishedAt=new Date().toISOString();instructorPosition=0;instructorJumpDraft=null;saveOriginalRun();render();toast(instructorSet(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId))?'Practice answers revealed':'Answers revealed · assessment results are separate from lesson progress')}if(b.id==='originalRetry'&&originalRun){instructorPosition=0;instructorJumpDraft=null;if(originalRun.finishedAt)window.reviewRecordOriginalAttempt?.(originalRun);originalRun=newOriginalRun(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId)||originalRun);saveOriginalRun();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.strikeQ){e.preventDefault();handleChoiceElimination(b);return}if(b.hasAttribute('data-original-mode')){etPracticeTab='original';go('practice')}else if(b.dataset.view==='practice'){etPracticeTab=etPracticeEntryTab();go('practice')}if(b.dataset.originalJump!==undefined){document.querySelector('#original-question-'+Number(b.dataset.originalJump))?.scrollIntoView({block:'start',behavior:'instant'});return}if(b.dataset.retryAssessments){const course=b.dataset.retryAssessments;assessmentLoads.delete(course);loadCourseAssessments(course);render();return}if(b.id==='retryMolAssessments'){loadMolAssessments();render();return;}if(b.dataset.originalStart){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===b.dataset.originalStart);if(set&&!originalSetHidden(set)&&(!globalThis.reviewArchivedStudyItem?.(set)||globalThis.reviewCourseScope==='CVP')){openOriginalPaper(set,b.hasAttribute('data-launch-paper'))}}if(b.id==='originalClose'){instructorJumpDraft=null;originalBrowseOnly=true;render()}if(b.hasAttribute('data-reload-original')){location.reload();return}if(b.id==='originalSubmit'&&originalRun){if(originalGrade(originalRun).total!==originalRun.ids.length){toast('Load all original questions before submitting.');return}originalRun.finishedAt=new Date().toISOString();instructorPosition=0;instructorJumpDraft=null;saveOriginalRun();render();toast(instructorSet(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId))?'Practice answers revealed':'Answers revealed · assessment results are separate from lesson progress')}if(b.id==='originalRetry'&&originalRun){instructorPosition=0;instructorJumpDraft=null;if(originalRun.finishedAt)window.reviewRecordOriginalAttempt?.(originalRun);originalRun=newOriginalRun(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId)||originalRun);saveOriginalRun();render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.originalAnswer&&originalRun&&!originalRun.finishedAt){originalTrackAnswer(originalRun,t.dataset.originalAnswer,+t.value);saveOriginalRun();const count=document.querySelector('#originalAnswered');if(count)count.textContent=originalAnswerCount(originalRun)+' / '+originalRun.ids.length+' responses saved on this device.'}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.originalWritten&&originalRun&&!originalRun.finishedAt){originalTrackAnswer(originalRun,t.dataset.originalWritten,t.value.slice(0,5000));saveOriginalRun()}});
 // Classic practice confirms a chosen option immediately in After each mode, just like Booklet.
