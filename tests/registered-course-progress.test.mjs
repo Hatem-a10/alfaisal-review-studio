@@ -6,14 +6,14 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {renalCatalog} from '../public/renal-catalog.mjs';
-import {courses,currentCourses,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
+import {courses,currentCourses,termLessons,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
 import {archiveViews,workspaceRoute,createPracticeCoursePreference} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const classic=runInNewContext(read('public/data.js')+'\n;DATA');
-const items=[...classic.items,...renalTeachingPack().items];
+const items=[...classic.items,...renalTeachingPack().items,...termLessons];
 
 test('every displayed lecture is registered for sync and every course resolves to shared views',()=>{
  assert.deepEqual([...new Set(items.map(item=>item.id))].sort(),[...lectureCourses.keys()].sort());
@@ -31,7 +31,7 @@ test('managed workspaces delegate screen rendering to the common renderer',async
  const nodes={querySelector(){return null},insertAdjacentHTML(){},querySelectorAll(){return[]}};
  const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){},dispatchEvent(){}};
  const ctx={
-  window,currentCourses,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
+  window,currentCourses,termLessons,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
   document:{documentElement:{dataset:{}},body:{classList:{toggle(){}}},getElementById(id){return id==='content'?nodes:null},
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},
@@ -46,13 +46,13 @@ test('managed workspaces delegate screen rendering to the common renderer',async
  assert.equal(window.reviewCourseLoaded('REN'),false);
  assert.equal(window.reviewArchiveScope(),null);
  assert.equal(window.reviewActiveStudyItems().length,0);
- assert.equal(window.reviewHistoryItems().length,renalCatalog.length-1);
+ assert.equal(window.reviewHistoryItems().length,renalCatalog.length+termLessons.length-1);
  assert.equal(window.reviewStudyItemVisible({id:'MOL-1'}),false);
  assert.deepEqual(workspaceRoute('#mol125/learning'),{course:'MOL125',view:'learning'});
  assert.deepEqual(workspaceRoute('#git/practice'),{course:'GIT',view:'practice'});
  await Promise.all([window.reviewEnsureCourses(['REN']),window.reviewEnsureCourses(['REN'])]);
  assert.equal(ctx.LEARNING.lessons.length,renalTeachingPack().lessons.length);
- assert.equal(ctx.DATA.items.length,renalCatalog.length);
+ assert.equal(ctx.DATA.items.length,renalCatalog.length+termLessons.length);
  for(const [course,config] of Object.entries(courses)){
   for(const view of archiveViews.filter(view=>view!=='ospe'||!config.noOspe)){
    ctx.openCourse(config.slug,view);
@@ -90,6 +90,8 @@ test('progress PUT and PATCH preserve archived history and accept Renal records 
  assert.equal((await call(PUT,{revision:0,snapshot:state})).status,200);
  const next=structuredClone(state);
  next.records['REN-P2']={done:{1:at},learning:{results:{question:{c:'clearance',ok:true,at}}}};
+ next.records['GIT-A1']={dates:[],done:{0:at}};
+ next.records['MOL125-1']={dates:[],notes:'Separate from MOL 114'};
  const patch=ProgressDelta.diff(state,next);
  assert.equal((await call(PATCH,{revision:1,patch})).status,200);
  assert.equal((await call(PATCH,{revision:1,patch})).status,409);

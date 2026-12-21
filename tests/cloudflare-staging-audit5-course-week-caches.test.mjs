@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {courses} from '../public/course-registry.mjs';
+import {courses,currentCourses} from '../public/course-registry.mjs';
 
 const source=readFileSync(new URL('../public/course-workspace.mjs',import.meta.url),'utf8');
 const calendar=readFileSync(new URL('../public/schedule-ui.js',import.meta.url),'utf8');
@@ -11,12 +11,12 @@ const legacySelector=(active,route)=>Object.entries(courses)
  .filter(([id,course])=>active==='CVP'?id==='CVP':!course.archived&&!(route==='ospe'&&course.noOspe))
  .sort(([a],[b])=>Number(b==='REN')-Number(a==='REN'))
  .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
-const oldLesson=(enabled,archived)=>[['all','All available courses'],...Object.entries(courses).filter(([id,c])=>!enabled||archived?(!enabled||id==='CVP'):!c.archived).map(([id,c])=>[id,c.label])];
+const oldLesson=(enabled,archived)=>[['all','All available courses'],...(enabled&&!archived?Object.entries(currentCourses):Object.entries(courses).filter(([id])=>!enabled||id==='CVP')).map(([id,c])=>[id,c.label])];
 
-test('A5-133 selector course order and labels match frozen unoptimized source',()=>{
+test('A5-133 selector course order and labels match the current and legacy course registries',()=>{
  const begin=source.indexOf('const registryCourseEntries='),end=source.indexOf('const scopedViews=',begin);
  assert.ok(begin>0&&end>begin);
- const context=vm.createContext({courses});vm.runInContext(source.slice(begin,end)+'\nthis.snapshot={registryCourseEntries,activeCourseEntries,archiveCourseEntries,ospeCourseEntries,lessonCourseEntries}',context);
+ const context=vm.createContext({courses,currentCourses});vm.runInContext(source.slice(begin,end)+'\nthis.snapshot={registryCourseEntries,activeCourseEntries,archiveCourseEntries,ospeCourseEntries,lessonCourseEntries}',context);
  const data=context.snapshot;
  for(const active of ['CVP','MOL','REN'])for(const route of ['practice','booklet','ospe','library']){
   const rows=active==='CVP'?data.archiveCourseEntries:route==='ospe'?data.ospeCourseEntries:data.activeCourseEntries;

@@ -73,7 +73,11 @@ test('English classes stop after the English final; closed courses leave the gra
 });
 test('lecture nests: Bite-sized lecture, Questions, Presentation, Videos; TBLs have no Presentation',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
- assert.match(nest,/const nestOrder=x=>isTbl\(x\)\?NEST_ORDER\.filter\(k=>k!=='slides'\):NEST_ORDER;/);
+ const code=nest.slice(nest.indexOf('const NEST_ORDER='),nest.indexOf(';',nest.indexOf('const nestOrder='))+1);
+ const order=runInNewContext(code+';nestOrder',{window:{reviewTermPack:c=>c==='GIT'||c==='MOL125'}});
+ assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['summary','questions','slides','videos']);
+ assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['summary','questions','videos']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides']);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);

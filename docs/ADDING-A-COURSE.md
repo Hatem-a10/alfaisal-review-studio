@@ -31,3 +31,9 @@ Before merging a course update:
 - Exercise progress saves and incremental sync with both legacy and new course records in the same account. Confirm unknown IDs are still rejected, separate accounts remain isolated, and unscheduled lessons retain their progress.
 - Check archived course state and all protected asset URLs. Verify the published assessments retain printed wording and keys, and mark uncertain keys as self-check only.
 - Include the staging evidence in the pull request. The **Course integration and sync** check verifies route delegation, registered lecture coverage, and progress persistence. Keep its fixtures in step with the actual assembled curriculum as courses are added.
+
+### Updating GIT 113 and MOL 125
+
+The early-study catalog uses stable GIT and MOL125 lecture IDs. Register reviewed 19th Batch assets in the private manifest under the relevant course and batch folder. Keep PDFs, source notes and previews outside Git. Export a `replacements` array from the corresponding early-study module with a complete entry for each updated lecture. Include its existing ID, batch 19, deck, start page, overview, both sections, checks and checkIds. Supply new figure references only after reviewing the new slides. Keep existing question IDs for unchanged checks and use new IDs under the lecture prefix for changed checks. Never reuse an old key for a different answer or different choice order. Add replacement resources with batch 19 in the fifth field. Review shared booklets and course-wide resources separately. Update the course badge when the transition starts.
+
+Run the term-teaching and registered-course-progress tests and check the relevant lecture, slides, practice, saved answers and archive on staging. Verify every new page reference against the private deck before publishing.

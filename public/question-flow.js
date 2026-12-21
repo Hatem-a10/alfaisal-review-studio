@@ -221,6 +221,7 @@
   list.forEach((el,i)=>el.classList.toggle('qf-current',b.renderOneQuestion||i===n));
   const top=root.querySelector(':scope>.qf-top');
   const count=top?.querySelector('[data-qf-count]'),label=String(n+1);if(count&&count.textContent!==label)count.textContent=label;
+  count?.closest('[data-open-grid]')?.setAttribute('aria-label',label+' / '+b.questions.length+' ▦ Choose question');
   const jump=top?.querySelector('[data-qf-jump] input');
   if(jump&&document.activeElement!==jump)jump.value=label;
   top?.querySelectorAll('.qf-seg').forEach(d=>Number(d.dataset.qfGo)===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
