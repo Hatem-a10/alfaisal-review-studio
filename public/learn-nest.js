@@ -3,7 +3,7 @@
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
  const COURSE_KEY='learn-nest-course';
- const COURSE_NAMES={GIT:'GIT 113',MOL125:'MOL 125',REN:'Renal',MOL:'MOL',CVP:'CVP'};
+ const COURSE_NAMES={GIT:'GIT 113',MOL125:'MOL 125',REN:'REN 123',MOL:'MOL 114',CVP:'CVP 112'};
  const COURSE_TITLES={GIT:'GIT 113',MOL125:'MOL 125',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
@@ -30,6 +30,14 @@
   Nucleotides:{hue:220,icon:svg('<path d="m4 12 5-4 5 4-2 6H6zM14 12l3-3M17 9V4h5v5zM4 12V8"/><circle cx="4" cy="5" r="2"/>')},
   Lectures:{hue:250,icon:svg('<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-4a3 3 0 0 0-3 3M13 18a4 4 0 0 1 4-1h3V4"/>')}
  };
+ // The course checklist's rows; a course without its own look uses the lecture icon.
+ const COURSE_META={
+  MOL:{hue:268,icon:SUBJECTS['DNA, RNA & genes'].icon},
+  CVP:{hue:350,icon:svg('<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/>')},
+  REN:{hue:22,icon:svg('<path d="M14 4c4 0 6 3.6 6 8s-2 8-6 8c-2.6 0-3.6-1.7-3-3.6.5-1.6 1.6-2.6 1.6-4.4S11.5 9.2 11 7.6C10.4 5.7 11.4 4 14 4zM12.6 12H8a3 3 0 0 0-3 3v5"/>')},
+  GIT:{hue:42,icon:svg('<path d="M9 3v4c0 2-3 3-3 7a6 6 0 0 0 6 6c5 0 7-4 7-8 0-3-2-4.5-4-4.5S12 9 12 7V3M6 15c-2 0-3 1.5-3 5"/>')},
+  MOL125:{hue:168,icon:SUBJECTS['Cell signaling'].icon},
+ };
  const ORDER=Object.keys(SUBJECTS);
  // Owner's choice (2026-12-01): no TBL card for now.
  const HIDDEN=new Set(['Team-based learning']);
@@ -41,7 +49,9 @@
  function ospeCard(c){return '<button type="button" class="ln-subject ln-ospe" data-ln-ospe="'+esc(c)+'" style="--ln-h:286"><span class="ln-icon">'+OSPE_ICON+'</span><span class="ln-main"><strong>Practicals</strong></span><span class="ln-count" aria-hidden="true"></span><span class="ln-chev" aria-hidden="true">›</span></button>'}
  let reviewScope=null;
  let mode='browse',course=null,subject=null,lecture=null,nest=null,readerNest=null,practical=null,labNest=null,stationsFor=null,browseIntent=false,scopedForOspe=false;
- const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&globalThis.reviewStudyItemVisible?.(x)!==false;
+ // Learn lists every course the student can pick, whichever one is open; the rest of the site follows the open course.
+ const visible=x=>globalThis.reviewLessonVisible?.(x.id)!==false&&(window.reviewCourseChoices?.().includes(x.course)
+  ?window.reviewTimedLessonVisible?.(x.id)!==false:globalThis.reviewStudyItemVisible?.(x)!==false);
  const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
  const lessonVisual=id=>window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
  function termModels(item){
@@ -154,12 +164,10 @@
  const groupOf=x=>{if(!x||x.isGroup)return x;const g=GROUPS.find(g=>g.parts.includes(x.id));return (g&&(groupItem(g)||groupItem(g,true)))||x};
  const itemById=id=>(DATA.items||[]).find(x=>x.id===id)||PLACEHOLDERS.find(x=>x.id===id)||(()=>{const g=GROUPS.find(g=>g.id===id);return g?groupItem(g)||groupItem(g,true)||undefined:undefined})();
  function courses(){
-  // Scoped to one course, items() holds only that course, which would hide the course switch; list from the full catalog.
-  const all=items(),present=new Set((DATA.items||[]).map(x=>x.course));
+  // Oldest course first (owner, 2026-12-22); course-registry.mjs holds the order.
+  const present=new Set((DATA.items||[]).map(x=>x.course));
   const listed=(globalThis.reviewLessonCourseOptions?.()||[]).map(o=>o[0]).filter(id=>present.has(id));
-  // Renal leads, then the other courses in their usual order (owner, 2026-12-02).
-  const order=[...new Set([...listed,...all.map(x=>x.course)])].filter(Boolean);
-  return order.sort((a,b)=>(b==='REN')-(a==='REN'));
+  return listed.length?listed:[...new Set(items().map(x=>x.course))].filter(Boolean);
  }
  function currentCourse(){
   const list=courses();
@@ -167,7 +175,8 @@
   let saved=null;try{saved=localStorage.getItem(COURSE_KEY)}catch{}
   if(list.includes(saved))return course=saved;
   let next=null;try{next=nextAssessment(DATA.events,day)?.course}catch{}
-  return course=list.includes(next)?next:list[0]||null;
+  // Not remembered: the saved choice may only become available once the account's settings arrive.
+  return list.includes(next)?next:list.find(id=>window.reviewTermCatalog?.()[id])||list[0]||null;
  }
  function chooseCourse(c){course=c;subject=null;try{localStorage.setItem(COURSE_KEY,c)}catch{}}
  // MOL has no anatomy-style subjects, so its lectures are grouped by topic from their titles.
@@ -261,17 +270,46 @@
  window.reviewSubjectOrder=ORDER;
  window.reviewLearnItems=()=>items();window.reviewLearnCourses=()=>courses();window.reviewLearnCourse=()=>currentCourse();
  window.reviewLearnMode=()=>mode;
+ // Mastery is worked out from the lessons, so Home would read 0 for a student with progress until the course loads.
+ const masteryAsked=new Set();
+ function loadMastery(c){
+  if(masteryAsked.has(c)||window.reviewCourseLoaded?.(c)!==false||!mayWarm()||!Object.entries(state).some(([id,record])=>id.startsWith(c+'-')&&record?.learning))return;
+  masteryAsked.add(c);
+  idle(()=>window.reviewEnsureCourses([c]).then(()=>{if(view==='dashboard'&&!editing)render()},()=>{}));
+ }
+ // Edit on Home's Learn band swaps the subjects for a checklist of courses; each tick saves at once.
+ let editing=false;
+ function coursePicker(){
+  const shown=window.reviewShownCourses(),lectures=c=>subjects(c).reduce((n,s)=>n+s.list.length,0);
+  return '<section class="ln-browser tp-picker" data-ln-where="home" data-ln-courses><div class="ln-band"><div class="ln-band-text"><h2>Choose courses</h2><p>Tick the courses you want in Learn.</p></div></div>'
+   +'<div class="ln-subjects" role="group" aria-label="Courses">'+window.reviewCourseChoices().map(c=>{
+    const m=COURSE_META[c]||meta(),config=window.reviewCourseConfig(c),count=lectures(c);
+    return window.reviewTickRow({kind:'learn-course',id:c,hue:m.hue,icon:m.icon,title:config.label,sub:config.title,count,countLabel:count===1?'lecture':'lectures',on:shown.includes(c)});
+   }).join('')+'</div><div class="tp-foot"><div class="tp-left"></div><div class="tp-resume"></div><div class="tp-right"><span class="tp-status" role="status">'+plural(shown.length,'course','courses')+' selected</span>'
+   +'<button type="button" class="primary" data-ln-courses-done>Done</button></div></div></section>';
+ }
+ document.addEventListener('change',e=>{
+  const box=e.target;if(!box.matches?.('[data-tp-learn-course]'))return;
+  window.reviewShowCourse(box.dataset.tpLearnCourse,box.checked);
+  // Updated in place, so the ticked row keeps its focus.
+  const list=box.closest('[data-ln-courses]'),n=list.querySelectorAll('[data-tp-learn-course]:checked').length;
+  box.closest('.tp-row').classList.toggle('tp-on',box.checked);
+  list.querySelector('.tp-status').textContent=n?plural(n,'course','courses')+' selected':'Tick at least one course';
+  list.querySelector('[data-ln-courses-done]').disabled=!n;
+ });
  // The course-level list of subjects, shared by Home and the Learn tab.
  function browser(where){
+  if(where==='home'&&editing)return coursePicker();
   const c=currentCourse();
   if(!c)return (where==='home'?'':studioPageHeading('Learn'))+studioState('empty','No lectures are available yet.');
+  if(where==='home')loadMastery(c);
   const map=lookup(),list=subjects(c);
   const tbl=c==='REN'&&items().find(item=>item.id==='REN-TBL2');
   const upcoming=tbl?card({
    attrs:'data-ln-lecture="'+tbl.id+'"',hue:meta('Team-based learning').hue,code:tbl.code,
    title:lectureTitle(tbl),sub:'11 objectives · 60 practice questions · Closes Dec 6 at 9:50 a.m. Riyadh time',
   }):'';
-  return (where==='home'?'':studioPageHeading('Learn',COURSE_TITLES[c]||c,pills(c)))+'<section class="ln-browser" data-ln-where="'+where+'">'+(where==='home'?'<div class="ln-band"><h2>Learn</h2>'+pills(c)+'</div>':'')
+  return (where==='home'?'':studioPageHeading('Learn',COURSE_TITLES[c]||c,pills(c)))+'<section class="ln-browser" data-ln-where="'+where+'">'+(where==='home'?'<div class="ln-band"><h2>Learn</h2>'+pills(c)+(window.reviewCourseChoices?.().length?'<button type="button" class="tp-progress" data-ln-courses-edit aria-label="Edit courses in Learn">Edit</button>':'')+'</div>':'')
    +'<div class="ln-subjects">'+upcoming+list.map(s=>withReview(subjectCard(c,s,map),'subject|'+c+'|'+s.name,s.name)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
  }
  // ---- Every level below the course uses the same band + card list ----
@@ -878,6 +916,7 @@
  const myRender=function(){
   install();
   // Course workspaces can route a Learn click without going through go(); honour the click here too.
+  if(view!=='dashboard')editing=false;
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}
   if(scopedForOspe&&view!=='ospe'){scopedForOspe=false;window.reviewCourseScope=null}
   if(view!=='learning'||mode!=='reader')readerNest=null;
@@ -953,6 +992,10 @@
    return;
   }
   const toLearn=()=>{if(view!=='learning')baseGo('learning');else render();scrollTo({top:0})};
+  if(b.hasAttribute('data-ln-courses-edit')||b.hasAttribute('data-ln-courses-done')){
+   editing=b.hasAttribute('data-ln-courses-edit');render();
+   document.querySelector(editing?'#content [data-tp-learn-course]':'#content [data-ln-courses-edit]')?.focus({preventScroll:editing});if(editing)document.querySelector('#content [data-ln-courses]')?.scrollIntoView();return;
+  }
   if(b.hasAttribute('data-ln-home')){e.preventDefault();mode='browse';subject=null;baseGo('dashboard');scrollTo({top:0});return}
   if(b.dataset.lnReview&&b.dataset.state==='empty'){
    const entry=b.closest('.ln-card-wrap')?.querySelector('button[data-ln-subject],button[data-ln-lecture]');
@@ -980,7 +1023,7 @@
   }
   if(b.matches('.ln-subject[data-ln-subject]')){
    e.preventDefault();chooseCourse(b.dataset.lnCourse);subject=b.dataset.lnSubject;mode='browse';
-   if(window.reviewTermCatalog?.()[course])window.reviewOpenSubject(course,subject);
+   if(window.reviewCourseChoices?.().includes(course))window.reviewOpenSubject(course,subject);
    else if(view==='learning')render();else baseGo('learning');
    scrollTo({top:0});
    return;
@@ -988,7 +1031,7 @@
   if(b.dataset.lnCourse&&b.closest('.ln-pills')){
    e.preventDefault();chooseCourse(b.dataset.lnCourse);
    // On the Learn page the workspace scopes lessons to one course, so switching goes through its route.
-   if(window.reviewTermCatalog?.()[b.dataset.lnCourse]&&!b.closest('[data-ln-where=home]')&&window.reviewOpenCourse)window.reviewOpenCourse(b.dataset.lnCourse,'learning');
+   if(window.reviewCourseChoices?.().includes(b.dataset.lnCourse)&&!b.closest('[data-ln-where=home]'))window.reviewOpenCourse(b.dataset.lnCourse,'learning');
    else render();
    return;
   }

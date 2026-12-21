@@ -1,21 +1,30 @@
-/* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, esc, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
+/* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, storeOptions, saveOptions, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
 import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
-import {courses,currentCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
+import {courses,currentCourses,allCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
-import {termPage,archiveIndex} from './term-catalog.mjs';
+import {termPage} from './term-catalog.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-window.mjs';
 
 // A5-133: immutable course registry order is stable; compute it once, not on every selector render.
 const registryCourseEntries=Object.entries(courses);
-const orderedCourses=registryCourseEntries.slice().sort(([a],[b])=>Number(b==='REN')-Number(a==='REN'));
-const activeCourseEntries=orderedCourses.filter(([,c])=>!c.archived);
-const archiveCourseEntries=registryCourseEntries.filter(([id])=>id==='CVP');
-const ospeCourseEntries=activeCourseEntries.filter(([,c])=>!c.noOspe);
-const lessonCourseEntries=Object.entries(currentCourses);
+const allCourseEntries=Object.entries(allCourses);
 
 const scopedViews=new Set(['practice','library','labs','booklet','ospe']);
 const enabled=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true;
 const archiveEnabled=()=>enabled()&&window.reviewManagedFlags?.archiveCvp===true;
+// The courses a student can tick for Learn. CVP follows its owner setting.
+const courseChoices=()=>allCourseEntries.map(([id])=>id).filter(id=>id!=='CVP'||archiveEnabled());
+// Current courses show until unticked and previous ones once ticked. Only the student's own changes are saved,
+// so a course added later still appears by itself. "also" keeps an open course listed while it is unticked.
+function shownCourses(also=null){
+ const picked=typeof storeOptions==='function'&&storeOptions()?.learnCourses||{};
+ const shown=courseChoices().filter(id=>picked[id]??!courses[id]?.archived);
+ const list=shown.length?shown:Object.keys(currentCourses);
+ return courseChoices().filter(id=>list.includes(id)||id===also);
+}
+window.reviewCourseChoices=()=>enabled()?courseChoices():[];
+window.reviewShownCourses=shownCourses;
+window.reviewShowCourse=(id,on)=>{const options=storeOptions();saveOptions({...options,learnCourses:{...options.learnCourses,[id]:on}})};
 const legacyGo=go,legacyRender=render;
 // Keep only the small catalog for history, progress and reporting at startup.
 if(enabled())DATA.items.push(...renalCatalog,...termLessons);
@@ -90,17 +99,17 @@ function syncMegaLectures(){
 window.reviewSyncMegaLectures=()=>{if(syncMegaLectures())render()};
 window.addEventListener('mega-lessons-preference',window.reviewSyncMegaLectures);
 window.reviewCourseConfig=id=>typeof id!=='string'?undefined:Object.hasOwn(courses,id)?courses[id]:Object.hasOwn(currentCourses,id)?currentCourses[id]:undefined;
-window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(!enabled()?registryCourseEntries:archiveScope()?registryCourseEntries.filter(([id])=>id===archiveScope()):lessonCourseEntries).map(([id,c])=>[id,c.label])];
+window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(enabled()?shownCourses(archiveScope()).map(id=>[id,allCourses[id]]):registryCourseEntries).map(([id,c])=>[id,c.label])];
 window.reviewProgressLectureCourse=id=>progressLectureCourses.get(id);
 window.reviewAllowsUnscheduledDates=id=>progressLectureCourses.get(id)?.unscheduled===true;
 window.reviewValidProgressDates=(dates,id)=>validProgressDates(dates,window.reviewAllowsUnscheduledDates(id));
 window.reviewCvpArchived=enabled;
 window.reviewArchiveEnabled=archiveEnabled;
 // CVP-specific hooks also guard its private banks. The general archive has its own scope.
-window.reviewViewingArchive=()=>context?.course==='CVP'&&context.view!=='index';
+window.reviewViewingArchive=()=>context?.course==='CVP';
 function archiveScope(){
  if(!enabled())return undefined;
- if(!context||context.view==='index'||!courses[context.course]?.archived)return null;
+ if(!courses[context?.course]?.archived)return null;
  return context.course==='CVP'&&!archiveEnabled()?null:context.course;
 }
 window.reviewArchiveScope=archiveScope;
@@ -117,7 +126,7 @@ function matchesWorkspace(item){
  const course=ids.map(id=>typeof id==='string'?id.split('-')[0]:null).find(id=>courses[id]?.archived||Object.hasOwn(currentCourses,id));
  if(!course)return true;
  if(courses[course]?.archived)return course===archiveScope();
- return !archiveScope()&&(!context?.course||context.view==='index'||course===context.course);
+ return !archiveScope()&&(!context?.course||course===context.course);
 }
 window.reviewBookletCourse=()=>context?.view==='booklet'?context.course:enabled()?'REN':'CVP';
 window.reviewTimedLessonVisible=id=>id!==renalTbl2Id||renalTbl2Open();
@@ -132,43 +141,33 @@ let context=null,renalLessonId='REN-A1',lastMOLLesson='MOL-1';
 const practiceCourse=createPracticeCoursePreference(localStorage);
 const preferredPracticeCourse=()=>practiceCourse.resolve(context,archiveEnabled());
 const termViews=new Set(['learning','practice','booklet','library']);
-function termChoice(){
+// Practice, Library and the labs open on the course chosen in Learn.
+function learnChoice(){
  const active=window.reviewLearnCourse?.();
- return Object.hasOwn(currentCourses,active)?active:'GIT';
+ return courseChoices().includes(active)?active:'GIT';
 }
-const defaultWorkspaceCourse=route=>termViews.has(route)?termChoice():'REN';
+const defaultWorkspaceCourse=route=>termViews.has(route)?learnChoice():'REN';
+// Library and the current courses' past papers switch course from their heading; everything else uses Learn's switch.
 function courseSelector(route){
- if(!enabled()||!context||!scopedViews.has(route))return '';
- if(route==='practice'&&window.Phase2Practice&&!['start','original'].includes(etPracticeTab))return '';
- if(route==='practice'&&document.querySelector('#etMockScope,#etScope'))return '';
- const termSelector=currentCourses[context.course]&&(route==='library'||route==='practice'&&etPracticeTab==='original');
- if(!termSelector&&(archiveScope()||!context.course||currentCourses[context.course]))return '';
- const active=context?.course||'REN';
- // The Booklet hub carries its own course switch in its band; the archive keeps its way back.
- if(route==='practice'&&document.querySelector('#content .paper-session-bar'))return '';
- if(route==='practice'&&document.querySelector('#content .practice-hub'))return active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'';
- const options=(active==='CVP'?archiveCourseEntries:termSelector?lessonCourseEntries:route==='ospe'?ospeCourseEntries:activeCourseEntries)
-  .map(([id,course])=>[id,course.label+(course.archived?' · Archive':'')]);
- return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'+options.map(([key,label])=>
-  '<option value="'+key+'" '+(key===active?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
-  (active==='CVP'?'<div class="course-workspace-links course-workspace-back">'+archiveLink()+'</div>':'');
+ const active=enabled()&&context?.course;
+ if(!active)return '';
+ const papers=route==='practice'&&etPracticeTab==='original'&&currentCourses[active];
+ if(route!=='library'&&!papers||papers&&document.querySelector('#etMockScope,#etScope,#content .paper-session-bar,#content .practice-hub'))return '';
+ return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'
+  +shownCourses(active).filter(id=>!papers||currentCourses[id]).map(id=>
+   '<option value="'+id+'" '+(id===active?'selected':'')+'>'+allCourses[id].label+'</option>').join('')+'</select></label>';
 }
 
 window.reviewCourseSelector=courseSelector;
 
-function archiveLink(){
- const course=archiveScope();
- return '<div class="archive-return"><button type="button" data-view="archive">← Archived courses</button><strong>'+esc(courses[course].label)+'</strong></div>';
-}
 function show(route,keepPapers=false){
- if(route?.view==='library'&&!route.course)route={...route,course:termChoice()};
+ if(route?.view==='library'&&!route.course)route={...route,course:learnChoice()};
  if(route?.view==='library'&&context?.course!==route.course){libraryTab='documents';documentId=null;sourceSearch='';sourceLecture='all';}
  context=route;
 
  if(enabled())practiceCourse.remember(route);
  window.reviewCourseScope=route?.course==='CVP'||(route?.course==='MOL'&&route.view!=='learning')||(route?.course==='REN'&&scopedViews.has(route.view))?route.course:null;
  if(route?.view==='dashboard'&&route.course==='REN'){context=null;view='dashboard';return;}
- if(route?.view==='index'){view='dashboard';window.reviewCourseScope=null;return;}
  if(route&&(!route.course||Object.hasOwn(currentCourses,route.course))){
   if(route.view==='booklet'){
    window.reviewBookletScope=route.course;
@@ -206,15 +205,15 @@ function show(route,keepPapers=false){
  }
 }
 function open(course,route,subject=null,keepPapers=false){
- const hash=course==='archive'&&route==='index'?'#archive':'#'+course+'/'+route;
+ const hash='#'+course+'/'+route;
  const next=workspaceRoute(hash);
- if(!next||next.course==='CVP'&&next.view!=='index'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
+ if(!next||next.course==='CVP'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
  if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
  if(location.hash!==hash)history.pushState(null,'',hash);
  show(next,keepPapers);
  render();
 }
-window.reviewOpenSubject=(course,subject)=>open(currentCourses[course].slug,'learning',subject);
+window.reviewOpenSubject=(course,subject)=>open(allCourses[course].slug,'learning',subject);
 window.reviewOpenCourse=(course,route)=>{
  const config=window.reviewCourseConfig(course);
  if(config)open(config.slug,route);
@@ -224,7 +223,7 @@ window.reviewOpenPracticeWorkspace=()=>{
  if(!enabled())return false;
  if(!archiveScope()){
   if(etSet?.termRun){parkPracticeSet();etSet=null;savePracticeDraft()}
-  open((currentCourses[context?.course]||currentCourses[termChoice()]).slug,'practice');return true;
+  open((currentCourses[context?.course]||allCourses[learnChoice()]).slug,'practice');return true;
  }
  if(context.view!=='practice'&&context.view!=='booklet'){open(courses[archiveScope()].slug,'practice');return true;}
  open(courses[preferredPracticeCourse()].slug,'practice');
@@ -240,16 +239,19 @@ campusWeekEvents=function(...args){
 
 go=function(next){
  if(!enabled()){show(null);return legacyGo(next);}
- if(next==='archive')return open('archive','index');
  if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
  if(!archiveScope()&&termViews.has(next)){
   if(next==='booklet')window.reviewBookletFocus=null;
-  if(next==='practice'&&view!=='practice'&&!(etPracticeTab==='mock'&&etExam&&!etExam.finishedAt&&currentCourses[etExam.course]))etPracticeTab='start';
-  const active=currentCourses[context?.course]||currentCourses[termChoice()];
-  return open(active.slug,next);
+  const course=currentCourses[context?.course]?context.course:learnChoice();
+  if(next==='practice'&&view!=='practice'&&!(etPracticeTab==='mock'&&etExam&&!etExam.finishedAt&&currentCourses[etExam.course]&&currentCourses[course])){etPracticeTab='start';window.reviewResetPracticePage?.()}
+  return open(allCourses[course].slug,next);
  }
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
- if(context?.course==='CVP'&&next==='anatomy'&&archiveScope())return open('archive',next);
+ // The labs belong to the previous course being studied, when it has them.
+ if(next==='anatomy'||next==='microscope'){
+  const course=context?.course||learnChoice(),slug=allCourses[course].slug;
+  if(courses[course]&&workspaceRoute('#'+slug+'/'+next))return open(slug,next);
+ }
 
  if(next==='learning'&&view==='learning'&&context&&typeof lessonId==='string'&&lessonId.startsWith(context.course+'-'))return render();
  if(next==='learning'&&archiveScope())return open(courses[archiveScope()].slug,next);
@@ -283,7 +285,7 @@ window.chooseLesson=function(id,...args){
  }
  if(id.startsWith('CVP-')&&(!archiveEnabled()||context?.course!=='CVP'))return;
  if(id.startsWith('MOL-'))lastMOLLesson=id;
- const course=id.startsWith('CVP-')?'archive':id.startsWith('MOL-')?'mol':null;
+ const course=id.startsWith('CVP-')?'cvp':id.startsWith('MOL-')?'mol':null;
  if(!course)return selectLesson(id,...args);
  const preserve=course==='mol'&&lessonCourse==='all';
  const hash='#'+course+'/learning';
@@ -294,9 +296,10 @@ window.chooseLesson=function(id,...args){
 };
 function restore(){
  let route=enabled()?workspaceRoute(location.hash):null;
- if(route?.course==='CVP'&&route.view!=='index'&&!archiveEnabled()){
+ if(route?.course==='CVP'&&!archiveEnabled()){
   route=null;view='dashboard';if(window.reviewManagedFlags?.archiveCvp===false)history.replaceState(null,'','#dashboard');
  }
+ if(enabled()&&location.hash==='#archive'){view='dashboard';history.replaceState(null,'','#dashboard')}
  if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course);
  show(route);
  if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
@@ -321,17 +324,17 @@ render=function(...args){
  }
  const catalog=enabled()&&context&&view===context.view&&termViews.has(view)&&!archiveScope()&&!(active&&['learning','practice'].includes(view));
  if(catalog&&view==='library')return legacyRender(...args);
- if(context?.view==='index'||catalog){
+ if(catalog){
   applyTheme();
   paintProfile();
   document.body.classList.remove('schedule-expanded','qf-on','ln-reading','ln-nest-reader','ln-booklet','ln-lab-nest');
   document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-  content.innerHTML=catalog?termPage(context.view,context.course):archiveIndex(archiveEnabled(),state);
+  content.innerHTML=termPage(context.view,context.course);
   window.mountOtherTools?.();
   return;
  }
  if(archiveScope()==='REN'&&!renalTeaching&&['learning','practice','library','booklet','labs'].includes(view)){
-  content.innerHTML=archiveLink()+(renalError?'<div class="panel" role="alert">Renal could not load. <button data-retry-renal>Try again</button></div>':studioState('loading','Opening REN 123…'));
+  content.innerHTML=(renalError?'<div class="panel" role="alert">Renal could not load. <button data-retry-renal>Try again</button></div>':studioState('loading','Opening REN 123…'));
   if(!renalError&&!renderPending){
    renderPending=loadRenal();
    renderPending.then(renderRenal,renderRenal);
@@ -355,9 +358,6 @@ render=function(...args){
  if(view==='practice'&&currentCourses[context?.course]&&content.querySelector('.assessment-library')){
   content.insertAdjacentHTML('afterbegin',courseSelector('practice'));
  }
- if(archiveScope()&&!document.getElementById('xpExam')&&!content.querySelector('.paper-session-bar,.qf-paged,.archive-return')){
-  content.insertAdjacentHTML('afterbegin',archiveLink());
- }
  window.mountOtherTools?.();
  return value;
 };
@@ -372,7 +372,7 @@ document.addEventListener('click',event=>{
  if(event.target.closest('[data-retry-renal]')){renalError=false;render();return}
  if(button){
   const [slug,route]=button.dataset.workspace.split('/');
-  if(route==='practice'&&button.closest('.archive-list,.home-spotlight,.term-tabs')){etPracticeTab='start';window.reviewResetPracticePage?.()}
+  if(route==='practice'&&button.closest('.ln-pills,.home-spotlight,.term-tabs')){etPracticeTab='start';window.reviewResetPracticePage?.()}
   if(route==='booklet')window.reviewBookletFocus=button.dataset.bookletFocus;
   open(slug,route);
  }

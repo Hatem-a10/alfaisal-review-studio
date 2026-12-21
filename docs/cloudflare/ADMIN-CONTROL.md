@@ -78,8 +78,8 @@ Active time is estimated in five-second intervals while a tab is visible, focuse
 
 **Trends** is available to the owner. It shows active accounts, time by feature, device family, operating system, browser, reported device models, and iOS and iPadOS version information over 7 or 30 days, grouped by Riyadh date. The owner’s own usage is excluded. Device and feature labels come from allowlisted categories and browser-reported fields. Exact Apple models and OS versions appear when provided, and estimates are labelled. The activity endpoint stores normalized labels and short-lived duplicate checks in the existing account JSON. Daily totals older than 30 days age out of Trends, and are dropped from an account’s JSON on its next activity report.
 
-### Course archive and active workspace
+### Previous courses and active workspace
 
-**Site Controls → Archive CVP 112 and show REN 123 as the current course** is enabled by default during the Renal transition. It moves CVP study surfaces to **Archive** while retaining their original lesson, question, and material IDs. CVP has no active review due dates in archive mode. Turning the setting off restores the previous course navigation and scheduling. Existing review timestamps, booklet attempts, files, and grades are retained.
+**Site Controls → Offer CVP 112 in Learn's course checklist** is enabled by default. CVP then sits in the checklist behind **Edit** on Home's Learn band with its original lesson, question, and material IDs, and has no active review due dates. Turning the setting off restores the previous course navigation and scheduling. Existing review timestamps, booklet attempts, files, and grades are retained.
 
 REN 123 currently uses the verified autumn timetable, academic group rules, and official final and OSPE events already registered in the app. The first ten Renal sources are listed in [the source intake](../content-audits/renal-source-intake.md).

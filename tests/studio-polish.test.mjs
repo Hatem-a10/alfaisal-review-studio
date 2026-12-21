@@ -5,7 +5,7 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/const mobileRoutes=\['dashboard','learning','practice','calendar'\]/);
  assert.match(source,/const desktopRoutes=\[\['learning','Learn','book'\],\['practice','Practice','practice'\],\['calendar','Schedule','calendar'\]\]/);
  assert.doesNotMatch(source,/\{id:'countdowns',label:'Countdowns'/);
- assert.match(source,/new Set\(\['archive','countdowns','studyhub','labs','ospe','library'\]\)/);
+ assert.match(source,/new Set\(\['countdowns','studyhub','labs','ospe','library'\]\)/);
  assert.match(source,/library.id='sidebarLibrary'/);
  assert.match(source,/other.hidden=more.hidden=!canOpenMore\(\)/);
  assert.match(source,/\['owner','admin'\]\.includes\(window.reviewAdminRole\)/);

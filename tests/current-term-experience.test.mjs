@@ -38,7 +38,7 @@ test('Practice uses active courses, respects tool settings and links every lesso
  Object.assign(globalThis,{etSet:null,etExam:null,originalRun:null,resumablePracticeSet:()=>null,navGlyph:()=>'',wrongEntriesInView:()=>[]});
  for(const course of ['GIT','MOL125']){
   const pack=await loadTermTeaching(course);
-  globalThis.window={reviewManagedFlags:{hiddenPracticeTiles:['previous']},reviewTermExtraPicker:config=>config,reviewTermPack:()=>pack,reviewLearnNest:{meta:()=>({hue:230})}};
+  globalThis.window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{hiddenPracticeTiles:['previous']},reviewTermExtraPicker:config=>config,reviewTermPack:()=>pack,reviewLearnNest:{meta:()=>({hue:230})}};
   const page=()=>termPractice(course,{hub:practiceStart,navigation:(_,body)=>body,allowed:k=>k!=='previous'});
   globalThis.etPracticeTab='start';
   const hub=page();

@@ -320,18 +320,7 @@ export function practiceNavigation(title,content,actions=''){
 }
 // The course the hub shows. Fresh accounts are always inside a course workspace; older accounts only have CVP.
 const hubCourse=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true?(window.reviewCourseScope||'REN'):'CVP';
-const hubCourseNames={REN:'Renal',MOL:'MOL',CVP:'CVP'};
-function hubPills(active){
- if(termCourse(active))return coursePills(active,'practice');
- if(window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true||active==='CVP')return '';
- // Same courses, in the same order, as the switch on Home's Learn band.
- const list=(window.reviewLearnCourses?.()||(window.reviewLessonCourseOptions?.()||[]).map(([id])=>id)).filter(id=>id!=='all'&&id!=='CVP');
- if(list.length<2)return '';
- return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(c=>{
-  const slug=window.reviewCourseConfig?.(c)?.slug;if(!slug)return '';
-  return '<button type="button" class="ln-pill'+(c===active?' selected':'')+'" aria-pressed="'+(c===active)+'" data-workspace="'+escapeHTML(slug)+'/practice" title="'+escapeHTML(window.reviewCourseConfig(c).label||c)+'">'+escapeHTML(hubCourseNames[c]||c)+'</button>';
- }).join('')+'</div>';
-}
+const hubPills=course=>window.REVIEW_STUDIO_FRESH_ACCOUNTS===true?coursePills(course,'practice'):'';
 // Opening the booklet itself: inside the course workspace when there is one, so #renal/booklet, #mol/booklet and #booklet links keep working.
 function bookletOpenAttrs(course){
  const slug=window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewCourseConfig?.(course)?.slug;

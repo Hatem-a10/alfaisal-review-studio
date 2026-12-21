@@ -1,0 +1,1 @@
+Changed: Archived courses is gone. Edit on Home's Learn band opens a course checklist, and every ticked course sits beside the others in the order it was taught, with its lessons, practice, materials, labs and saved progress.

@@ -1,6 +1,6 @@
 # Microscope Lab
 
-Labs → Microscope Lab opens GIT 113. The five histology lesson shortcuts put the relevant group first and include a return to the lesson. The archived renal catalog stays in Library. OpenSeadragon loads on first use and reads the tiles needed at the current magnification from authenticated, range-enabled storage.
+Labs → Microscope Lab opens GIT 113. The five histology lesson shortcuts put the relevant group first and include a return to the lesson. The Renal catalog opens when REN 123 is the course chosen in Learn. OpenSeadragon loads on first use and reads the tiles needed at the current magnification from authenticated, range-enabled storage.
 
 ## GIT 113
 

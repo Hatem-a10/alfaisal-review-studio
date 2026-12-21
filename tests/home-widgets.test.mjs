@@ -42,8 +42,7 @@ test('My Study Plan uses saved review dates directly and keeps classes on Home',
 test('Home drops its date header',()=>{
  assert.match(nest,/kids\.filter\(n=>n\.matches\('\.home-top'\)\)\.forEach\(n=>n\.remove\(\)\)/);
 });
-test('Learn lists Renal first and splits MOL into topics',()=>{
- assert.match(nest,/order\.sort\(\(a,b\)=>\(b==='REN'\)-\(a==='REN'\)\)/);
+test('Learn follows the course order and splits MOL into topics',()=>{
  const src=nest.match(/function molTopic\(x\)\{[\s\S]*?\n \}/)[0];
  const molTopic=new Function(src+';return molTopic')();
  const t=title=>molTopic({title});
@@ -176,7 +175,7 @@ test('Home opens for a student who has completed reviews in the current term',()
  const body=home.slice(home.indexOf(' dashboard=function(){'),home.indexOf('  <nav class="home-shortcuts"'))+'`};';
  const text=()=>'',html=runInNewContext('let dashboard;'+helpers+body+'dashboard()',{
   state,day:'2026-12-21',Study:{},DATA:{events:[],items:['GIT-1','GIT-2','GIT-3'].map(id=>({id,course:'GIT'}))},
-  window:{reviewArchiveScope:()=>null,reviewTermCatalog:()=>({GIT:{label:'GIT 113',slug:'git'}}),reviewLearnCourse:()=>'GIT',reviewAssessmentGradientStyle:text},
+  window:{reviewArchiveScope:()=>null,reviewCourseConfig:()=>({label:'GIT 113',slug:'git',title:'Gastrointestinal system'}),reviewLearnCourse:()=>'GIT',reviewAssessmentGradientStyle:text},
   datedReviewBuckets:()=>({due:[],overdue:[]}),nextAssessment:()=>null,assessmentStyle:()=>({}),
   homeCourses:()=>[],homeSummary:text,homeDaySchedule:text,esc:String,fullDate:String,
  });
