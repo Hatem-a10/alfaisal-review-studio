@@ -46,3 +46,13 @@ test('sendMail posts to Resend and reports a refusal', async () => {
  assert.deepEqual(JSON.parse(seen.init.body).to, ['a@b.co']);
  await assert.rejects(sendMail({RESEND_API_KEY: 'k', MAIL_FROM: 'f'}, {to: 'a', subject: 's', text: 't'}, async () => ({ok: false, status: 403})), /403/);
 });
+
+test('control center sign-ins section is wired for owners and the UI', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const server = await readFile(new URL('../lib/admin-control.mjs', import.meta.url), 'utf8');
+  const ui = await readFile(new URL('../public/admin-control-center.mjs', import.meta.url), 'utf8');
+  assert.match(server, /'trends','signins'/);
+  assert.match(server, /section==='signins'/);
+  assert.match(ui, /signins,storage/);
+  assert.doesNotMatch(ui, /Revoke Clerk/);
+});

@@ -6,7 +6,7 @@ const apiRoot = '/api/control-center/';
 const tabs = {
  overview:'Overview', students:'Students', roles:'Staff roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
- analytics:'Analytics', trends:'Trends', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
+ analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
@@ -19,6 +19,7 @@ const sectionIcons={
  questions:'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
  reports:'M4 4h16v12H8l-4 4z M12 7v4 M12 13.5h.01',
  announcements:'M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z M16 8a5 5 0 0 1 0 8 M19 5a9 9 0 0 1 0 14',
+ signins:'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4 M10 17l5-5-5-5 M15 12H3',
  trends:'M3 20h18 M4 16l5-6 4 3 7-8 M15 5h5v5',
  analytics:'M3 20h18 M6 16v-5 M11 16V7 M16 16v-8 M21 16V4',
  storage:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
@@ -29,7 +30,7 @@ const sectionGroups=[
  ['People','students','roles','announcements'],
  ['Courses','academics','coverage','resources'],
  ['Questions & reports','questions','reports'],
- ['Insights','analytics','trends'],
+ ['Insights','analytics','trends','signins'],
  ['System','site','storage','audit'],
 ];
 function sectionIcon(section){
@@ -453,7 +454,7 @@ export async function openAdminCenter(){
      ])||[];
      body.replaceChildren(
       node('h3','Recent sign-ins'),
-      table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Clerk session history is unavailable.'));
+      table(['Signed in','Device','Browser','Last active'],sessionRows,result.sessions?'No recent sessions.':'Session history is unavailable.'));
      const history=node('details',null,{class:'acc-profile-history'});
      history.append(node('summary','Profile history'+(result.revisions?.length?' · '+result.revisions.length:'')));
      const labels={name:'Display name',providerName:'Sign-in name',email:'Verified email',studentNumber:'Student number',studentGroup:'Class',studentSection:'Section',labGroup:'Lab group',englishEnabled:'English schedule',englishFrequency:'English days per week',englishStartTime:'English start',profilePhoto:'Profile picture'};
@@ -564,7 +565,7 @@ export async function openAdminCenter(){
      rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Review Studio.')),
      rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Revoke sessions',async()=>{
-      const result=await put('students','revoke',{id:person.id},'Revoke Clerk sessions?','The student will need to sign in again.');
+      const result=await put('students','revoke',{id:person.id},'Revoke sessions?','The student will need to sign in again.');
       return result&&{message:result.revoked+' sessions revoked.'+(result.partial?' Some sessions may remain.':'')};
      }),
     );
@@ -800,7 +801,7 @@ export async function openAdminCenter(){
    try{
     const result=await request('analytics/health');
     if(version!==viewVersion)return;
-    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Clerk',result.clerkSession]]));
+    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.clerkSession]]));
     healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind,x.count]),'No reported error events in the last 7 days.'));
     healthDetails.append(node('p','CPU: '+result.cpu+' · '+result.limits,{class:'acc-empty'}));
     healthStatus.textContent=result.database==='reachable'&&result.storage==='reachable'?'Connectivity probes succeeded. This does not prove full service health.':'At least one read-only probe failed or was unavailable.';
@@ -826,6 +827,15 @@ export async function openAdminCenter(){
   }
   section.append(list);
   return section;
+ }
+ async function signins(version){
+  const data=await request('signins');
+  if(version!==viewVersion)return;
+  if(!data.available){panel.append(node('p','Sign-in statistics are available once the site uses Better Auth.'));return;}
+  const t=data.totals,names={google:'Google',microsoft:'Microsoft',credential:'Password','email-otp':'Emailed code'};
+  panel.append(cards([['Accounts',t.users],['New in 7 days',t.week||0],['New in 30 days',t.month||0],['Signed in now',t.sessions],['Email not verified',t.unverified||0]]),
+   table(['Sign-in method','Accounts'],data.methods.map(x=>[names[x.label]||x.label,x.count])),
+   table(['Name','Email','Joined','Last seen','Methods'],data.recent.map(x=>[x.name,x.email,formatDate(x.created_at),formatDate(x.last_seen),(x.methods||'').split(',').map(m=>names[m]||m).join(', ')])));
  }
  async function trends(version){
   if(access.role!=='owner')return;
@@ -864,7 +874,7 @@ export async function openAdminCenter(){
   const base=Object.fromEntries(params);
   const data=await request('audit'+query({...base,page}));
   if(version!==viewVersion)return;
-  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^clerk:[a-f0-9]{64}:/,'')]));
+  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^(clerk|bauth):[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
    field('role','Role',{choices:[['','All roles'],'owner','admin','editor','moderator'],value:params.get('role')}),
@@ -1103,7 +1113,7 @@ export async function openAdminCenter(){
  }
  const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
   academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
-  analytics,trends,storage,audit:v=>audit(0,v),site};
+  analytics,trends,signins,storage,audit:v=>audit(0,v),site};
  async function load(section){
   clearTimeout(studentRefreshTimer);
   refreshList=null;
