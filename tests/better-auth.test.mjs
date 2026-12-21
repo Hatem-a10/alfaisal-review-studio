@@ -26,16 +26,17 @@ test('signed out, expired, cross-site write and bad config all fail closed', asy
  assert.equal((await authenticateBetterAuth(req(), {...env, BETTER_AUTH_SECRET: 'short'}, fake(live()))).response.status, 503);
 });
 
-test('email verification and reset turn on only when a sender is configured', async () => {
+test('emailed 6-digit codes replace passwords only when a sender is configured', async () => {
  const base = {...env, DB: {}};
- assert.equal(createAuth(base, 'https://stage.example').options.emailAndPassword.requireEmailVerification, false);
+ const plain = createAuth(base, 'https://stage.example');
+ assert.equal(plain.options.emailAndPassword.enabled, true); assert.equal(plain.options.plugins.length, 0);
  const sent = [];
  const withMail = createAuth({...base, RESEND_API_KEY: 'k', MAIL_FROM: 'Review Studio <no-reply@alfaisal.review>'}, 'https://stage.example', async (_env, m) => sent.push(m));
- assert.equal(withMail.options.emailAndPassword.requireEmailVerification, true);
- await withMail.options.emailVerification.sendVerificationEmail({user: {email: 'a@b.co'}, url: 'https://stage.example/verify?t=1'});
- await withMail.options.emailAndPassword.sendResetPassword({user: {email: 'a@b.co'}, url: 'https://stage.example/reset?t=1'});
- assert.deepEqual(sent.map(m => m.to), ['a@b.co', 'a@b.co']);
- assert.match(sent[0].text, /verify\?t=1/);
+ assert.equal(withMail.options.emailAndPassword.enabled, false);
+ const otp = withMail.options.plugins.find(p => p.id === 'email-otp');
+ assert.equal(otp.options.otpLength, 6);
+ await otp.options.sendVerificationOTP({email: 'a@b.co', otp: '123456', type: 'sign-in'});
+ assert.equal(sent[0].to, 'a@b.co'); assert.match(sent[0].text, /123456/);
 });
 test('sendMail posts to Resend and reports a refusal', async () => {
  assert.equal(mailConfigured({RESEND_API_KEY: 'k'}), false);
