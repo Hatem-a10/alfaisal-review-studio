@@ -21,7 +21,7 @@ export async function checkStaging(expected,{fetcher=fetch}={}){
  const get=async(path,headers={})=>fetcher(stagingOrigin+path,{method:'GET',redirect:'manual',cache:'no-store',headers:{'Cache-Control':'no-cache',...headers},signal:AbortSignal.timeout(15000)});
  const json=async(path)=>{const r=await get(path);if(r.status!==200)throw Error(path+' returned '+r.status);return r.json();};
  const health=await json('/staging/health');
- if(health.environment!=='staging'||health.authentication!=='clerk'||health.database!==true||health.storage!==true)throw Error('Staging environment or bindings not verified.');
+ if(health.environment!=='staging'||!['clerk','better-auth'].includes(health.authentication)||health.database!==true||health.storage!==true)throw Error('Staging environment or bindings not verified.');
  const info=await json('/site-build-info.json?verify='+expected.sourceCommit);
  if(info.environment!=='staging'||info.sourceCommit!==expected.sourceCommit||info.displayVersion!==expected.displayVersion)throw Error('Hosted staging build does not match expected source/version.');
  const session=await json('/auth/session');
