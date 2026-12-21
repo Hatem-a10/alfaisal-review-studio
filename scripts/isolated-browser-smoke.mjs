@@ -489,21 +489,23 @@ try{
    await categories.waitFor({state:'hidden'});
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
    // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
-   await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};render()});
-   assert.equal(await page.locator('#content [data-view="archive"]').count(),0);
-   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
+   await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};go('dashboard')});
+   await page.locator('#content [data-workspace="git/learning"]').waitFor();
+   await page.locator('#content [data-workspace="mol125/learning"]').click();
+   await page.getByRole('heading',{name:'MOL 125',exact:true}).waitFor();
    await page.getByRole('button',{name:'Archived courses',exact:true}).click();
-   await page.getByRole('heading',{name:'Archived courses',exact:true}).waitFor({state:'visible'});
-   await page.getByRole('button',{name:'← Library',exact:true}).click();
-   await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
-   const fixtureId=await page.evaluate(async()=>{
-    if(DATA.items.some(item=>item.course==='REN'))return null;
-    const {renalTeachingPack}=await import('/renal-lessons.mjs');
-    const item=renalTeachingPack().items.find(row=>row.id==='REN-A1');
-    DATA.items.push(item);
-    return item.id;
-   });
-   await page.evaluate(()=>go('dashboard'));
+   await page.getByRole('heading',{name:'Archived courses',exact:true}).waitFor();
+   assert.equal(await page.locator('[data-workspace="archive/learning"]').count(),0);
+   assert.equal(await page.locator('[data-workspace="mol/learning"]').count(),1);
+   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
+   await page.locator('[data-workspace="archive/learning"]').waitFor();
+   // A saved topic opens the reader directly, even when starting at the archive index.
+   await page.evaluate(async()=>{await window.reviewEnsureCourses(['MOL']);await window.chooseLesson('MOL-1','lesson')});
+   await page.locator('.archive-return [data-view="archive"]').waitFor();
+   assert.equal(new URL(page.url()).hash,'#mol/learning');
+   assert.equal(await page.evaluate(()=>lessonId),'MOL-1');
+   await page.locator('.archive-return [data-view="archive"]').click();
+   await page.locator('[data-workspace="renal/learning"]').click();
    const primaryLearn=page.locator('#mainSidebar nav [data-view="learning"]:visible, .ui-mobile-nav [data-view="learning"]:visible');
    assert.equal(await primaryLearn.count(),0,'Learn belongs on Home on this viewport.');
    const renal=page.locator('.ln-pills [data-ln-course="REN"]');
@@ -618,10 +620,9 @@ try{
    if(engine===webkit)await microscopeChoice.tap();
    else await microscopeChoice.click();
    await page.getByRole('heading',{name:'Microscope Lab',exact:true}).waitFor({state:'visible'});
-   await page.evaluate(({flags,fresh,fixtureId})=>{
-    if(fixtureId)DATA.items.splice(DATA.items.findIndex(item=>item.id===fixtureId),1);
+   await page.evaluate(({flags,fresh})=>{
     window.REVIEW_STUDIO_FRESH_ACCOUNTS=fresh;window.reviewManagedFlags=flags;go('dashboard');
-   },{...savedArchiveConfig,fixtureId});
+   },savedArchiveConfig);
    console.log('PASS',label,'Simplified study navigation and archive visibility.');
    if(process.argv.includes('--study-navigation')){assert.deepEqual(errors,[]);continue;}
 
@@ -766,7 +767,8 @@ try{
    });
    async function openVisualLesson(lecture,subject,title,target=lecture){
     await page.evaluate(()=>go('dashboard'));
-    await page.locator('#content .ln-pills [data-ln-course="REN"]').click();
+    await page.locator('#content [data-view=archive]').first().click();
+    await page.locator('[data-workspace="renal/learning"]').click();
     await page.locator('#content [data-ln-subject="'+subject+'"]').click();
     await page.locator('#content [data-ln-lecture="'+lecture+'"]').click();
     await page.locator('#content [data-ln-nest="questions"] + button.ln-subject[data-lesson-visual]').waitFor();

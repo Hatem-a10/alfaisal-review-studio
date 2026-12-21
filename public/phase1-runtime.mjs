@@ -52,9 +52,21 @@ function themes(){
  applyTheme();
 }
 async function readingData({enrich=false}={}){
- const archived=item=>window.reviewArchivedStudyItem?.(item)===true||window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewViewingArchive?.()!==true&&item?.course==='CVP';
- // Course content loads on demand; search and reading need every active (non-archived) course.
- if(enrich)await window.reviewEnsureCourses?.(Object.keys(globalThis.REVIEW_COURSE_PACKS||{}).filter(course=>!archived({course})));
+ const selected=window.reviewArchiveScope?.();
+ if(selected===null){
+  // Course names and lecture titles are already present. Fetch study material on selection.
+  const current=Object.entries(window.reviewTermCatalog()).map(([id,config])=>({
+   id,course:id,title:config.label,context:'Current course',courseLink:true
+  }));
+  const archived=window.reviewHistoryItems().map(item=>({
+   id:item.id,lecture:item.id,course:item.course,title:item.title,
+   context:'Archive · '+window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
+  }));
+  return {lectures:[...current,...archived],objectives:[],questions:[],materials:[]};
+ }
+ const archived=item=>selected!==undefined ? !window.reviewStudyItemVisible(item) : window.reviewArchivedStudyItem?.(item)===true||window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewViewingArchive?.()!==true&&item?.course==='CVP';
+ // Inside the archive, keep full-text search scoped to the selected course.
+ if(enrich)await window.reviewEnsureCourses?.(selected?[selected]:Object.keys(globalThis.REVIEW_COURSE_PACKS||{}).filter(course=>!archived({course})));
  if(enrich)await Promise.allSettled([window.ensureObjectivePack?.(),...(!archived({course:'CVP'})?[window.loadCvp19?.(),window.Cvp19?.ensure()]:[])]);
  const archivedRefs=new Set(LEARNING.lessons.filter(archived).flatMap(l=>[
   ...(l.references||[]),...(l.facts||[]).flatMap(f=>f.references||[]),
@@ -69,7 +81,17 @@ async function readingData({enrich=false}={}){
   materials:LEARNING.sources.concat(uploads).filter(s=>!archived(s)&&!archivedRefs.has(s.id)&&libraryDocumentURL(s)).map(s=>({id:s.id,title:s.displayName||s.name,context:'Material library',course:s.course||String(s.lectureId||s.lectureIds?.[0]||'').split('-')[0]})),
  };
 }
-function jump(item){if(window.reviewArchivedStudyItem?.({...item,lectureId:item.lecture}))return;if(item.kind==='material'){go('library');const url=libraryDocumentURL(sourceById(item.id));if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click()}return}let id=item.lecture,topic=item.topic,index=-1;if(item.kind==='question'){for(const lesson of LEARNING.lessons){if(window.reviewLessonVisible?.(lesson.id)===false)continue;const groups=inlineGroups(lesson).groups;const found=groups.findIndex(group=>group.some(q=>q.id===item.id));if(found>=0){id=lesson.id;topic=found;index=groups[found].findIndex(q=>q.id===item.id);break}}}if(!lessonById(id)||window.reviewLessonVisible?.(id)===false)return;chooseLesson(id);if(Number.isInteger(topic)){guideTopic=cardIndex=topic;guideTopicLesson=id;learnTab='lesson';render()}requestAnimationFrame(()=>{const target=index>=0?document.getElementById('inline-question-'+index):document.querySelector('.guide-section,.complete-guide,.teaching-card,#inlineTopicQuestions');target?.scrollIntoView({block:'start',behavior:'instant'})})}
+function jump(item){
+ if(item.courseLink)return window.reviewOpenCourse(item.course,'learning');
+ if(item.archiveLink){
+  const course=item.course;
+  if(course==='CVP'&&!window.reviewArchiveEnabled())return;
+  window.reviewOpenCourse(course,'learning');
+  return window.reviewEnsureCourses([course]).then(()=>{
+   if(window.reviewArchiveScope()===course&&view==='learning')window.chooseLesson(item.lecture);
+  }).catch(()=>toast('The course could not be opened.'));
+ }
+ if(!window.reviewViewingArchive?.()&&window.reviewArchivedStudyItem?.({...item,lectureId:item.lecture}))return;if(item.kind==='material'){go('library');const url=libraryDocumentURL(sourceById(item.id));if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click()}return}let id=item.lecture,topic=item.topic,index=-1;if(item.kind==='question'){for(const lesson of LEARNING.lessons){if(window.reviewLessonVisible?.(lesson.id)===false)continue;const groups=inlineGroups(lesson).groups;const found=groups.findIndex(group=>group.some(q=>q.id===item.id));if(found>=0){id=lesson.id;topic=found;index=groups[found].findIndex(q=>q.id===item.id);break}}}if(!lessonById(id)||window.reviewLessonVisible?.(id)===false)return;chooseLesson(id);if(Number.isInteger(topic)){guideTopic=cardIndex=topic;guideTopicLesson=id;learnTab='lesson';render()}requestAnimationFrame(()=>{const target=index>=0?document.getElementById('inline-question-'+index):document.querySelector('.guide-section,.complete-guide,.teaching-card,#inlineTopicQuestions');target?.scrollIntoView({block:'start',behavior:'instant'})})}
 function enhance(){declutter(document);mountAcademicAdmin();if(view==='grades'&&document.querySelector('[data-grade-solver-host]')){solver??=solverRetries?import('./grade-solver.mjs?retry='+solverRetries):import('./grade-solver.mjs');const pending=solver;pending.then(m=>{if(view==='grades')m.mountGradeSolver(document.querySelector('[data-grade-solver-host]'),()=>window.reviewSyllabusGradeRows())}).catch(()=>{if(solver===pending){solver=null;solverRetries++}globalThis.reviewAutoRetry?.schedule('grade-solver',()=>{if(view==='grades')enhance()})})}}
 themes();const old=render;render=function(...args){const result=old.apply(this,args);enhance();return result};
 installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('#xpExam')});

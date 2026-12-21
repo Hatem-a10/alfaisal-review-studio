@@ -1,5 +1,5 @@
 // Reuse the approved REN booklet OSPE figure bank; no new figure or key is invented.
-import {loadRenalOspe} from './renal-ospe.mjs';
+
 const topicPattern=/\b(?:renal corpuscles?|glomerul\w*|bowman\w*|podocytes?|proximal (?:convoluted )?tubules?|distal (?:convoluted )?tubules?|collecting ducts?|papillary ducts?|nephrons?|medullary rays?|renal cortex|renal medulla|loop of henle|thin limb|pct|dct)\b/i;
 export function relatedHistologyStations(pack){
  const rows=Array.isArray(pack?.stations)?pack.stations:[],seen=new Set();
@@ -43,7 +43,7 @@ function draw(host){
  prev.disabled=index===0;next.disabled=index===stations.length-1;const nav=el('div','','lesson-actions');nav.append(prev,next);body.append(nav);
 }
 function start(host){
- if(!pending){loadError=false;pending=loadRenalOspe().then(pack=>{stations=relatedHistologyStations(pack);index=0;revealed=false}).catch(()=>{loadError=true}).finally(()=>{pending=null;document.querySelectorAll('[data-ren-histology-practice]').forEach(draw)})}
+ if(!pending){loadError=false;pending=import('./renal-ospe.mjs').then(module=>module.loadRenalOspe()).then(pack=>{stations=relatedHistologyStations(pack);index=0;revealed=false}).catch(()=>{loadError=true}).finally(()=>{pending=null;document.querySelectorAll('[data-ren-histology-practice]').forEach(draw)})}
  draw(host);
 }
 export function mountRenalHistologyPractice(container){

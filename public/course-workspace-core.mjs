@@ -1,8 +1,8 @@
-import {courses} from './course-registry.mjs';
+import {courses,currentCourses} from './course-registry.mjs';
 
 export const archiveViews=['learning','booklet','practice','labs','ospe','library'];
 export const renalViews=['dashboard',...archiveViews];
-const bySlug=new Map(Object.entries(courses).map(([id,course])=>[course.slug,[id,course]]));
+const bySlug=new Map(Object.entries({...courses,...currentCourses}).map(([id,course])=>[course.slug,[id,course]]));
 
 export function workspaceRoute(hash){
  if(typeof hash!=='string'||!hash.trim())return null;
@@ -10,8 +10,11 @@ export function workspaceRoute(hash){
  const entry=bySlug.get(slug);
  if(rest.length||!entry)return null;
  const [course,config]=entry;
- if(config.archived&&view===undefined)return {course,view:'index'};
- if(view==='anatomy')return config.archived?{course,view}:null;
+ if(Object.hasOwn(currentCourses,course)){
+  return ['learning','practice','library','booklet'].includes(view)?{course,view}:null;
+ }
+ if(course==='CVP'&&view===undefined)return {course,view:'index'};
+ if(view==='anatomy')return course==='CVP'?{course,view}:null;
  if(archiveViews.includes(view)&&!(view==='ospe'&&config.noOspe)||view==='dashboard'&&course==='REN')return {course,view};
  return null;
 }

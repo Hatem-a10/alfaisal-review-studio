@@ -242,6 +242,8 @@
  window.reviewLearnMode=()=>mode;
  // The course-level list of subjects, shared by Home and the Learn tab.
  function browser(where){
+  const home=where==='home'&&window.reviewTermHome?.();
+  if(home)return home;
   const c=currentCourse();
   if(!c)return (where==='home'?'':studioPageHeading('Learn'))+studioState('empty','No lectures are available yet.');
   const map=lookup(),list=subjects(c);
@@ -989,6 +991,11 @@
     emptyTopics:topics.filter(topic=>!topic.questions.length).map(topic=>topic.title)};
   });
  }
+ window.reviewBrowseCourse=id=>{
+  chooseCourse(id);
+  mode='browse';
+  lecture=nest=readerNest=practical=null;
+ };
  window.reviewLearnNest={courses,subjects,subjectOf,meta,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
  window.addEventListener('review-learn-bars',()=>{if(view==='dashboard'||view==='learning')render()});

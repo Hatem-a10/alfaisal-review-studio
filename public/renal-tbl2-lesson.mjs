@@ -1,7 +1,5 @@
-export const renalTbl2Id = 'REN-TBL2';
-// Renal Schedule.pdf, p. 3: December 6, 08:00–09:50, all groups.
-export const renalTbl2EndsAt = Date.parse('2026-12-06T09:50:00+03:00');
-export const renalTbl2Open = (now = Date.now()) => now < renalTbl2EndsAt;
+import {renalTbl2Id} from './renal-tbl2-window.mjs';
+export {renalTbl2Id,renalTbl2Open,renalTbl2EndsAt} from './renal-tbl2-window.mjs';
 
 const refs = (source, ...pages) => pages.map(page => ({source:'ren123-'+source,page}));
 const histology = (...pages) => refs('kidney-histology-2',...pages);

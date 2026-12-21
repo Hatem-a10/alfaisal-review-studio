@@ -5,7 +5,8 @@ import {registerHooks} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {courses,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
+import {renalCatalog} from '../public/renal-catalog.mjs';
+import {courses,currentCourses,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
 import {archiveViews,workspaceRoute,createPracticeCoursePreference} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
@@ -24,12 +25,13 @@ test('every displayed lecture is registered for sync and every course resolves t
  }
 });
 
-test('managed workspaces delegate screen rendering to the common renderer',()=>{
+test('managed workspaces delegate screen rendering to the common renderer',async()=>{
+ assert.deepEqual(renalCatalog,renalTeachingPack().items);
  const calls=[];
- const nodes={insertAdjacentHTML(){},querySelectorAll(){return[]}};
- const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){}};
+ const nodes={querySelector(){return null},insertAdjacentHTML(){},querySelectorAll(){return[]}};
+ const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){},dispatchEvent(){}};
  const ctx={
-  window,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
+  window,currentCourses,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
   document:{documentElement:{dataset:{}},body:{classList:{toggle(){}}},getElementById(id){return id==='content'?nodes:null},
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},
@@ -41,6 +43,16 @@ test('managed workspaces delegate screen rendering to the common renderer',()=>{
  };
  const source=read('public/course-workspace.mjs').replace(/^import .*;$/gm,'');
  runInNewContext(source+'\n;globalThis.openCourse=open;',ctx);
+ assert.equal(window.reviewCourseLoaded('REN'),false);
+ assert.equal(window.reviewArchiveScope(),null);
+ assert.equal(window.reviewActiveStudyItems().length,0);
+ assert.equal(window.reviewHistoryItems().length,renalCatalog.length-1);
+ assert.equal(window.reviewStudyItemVisible({id:'MOL-1'}),false);
+ assert.deepEqual(workspaceRoute('#mol125/learning'),{course:'MOL125',view:'learning'});
+ assert.deepEqual(workspaceRoute('#git/practice'),{course:'GIT',view:'practice'});
+ await Promise.all([window.reviewEnsureCourses(['REN']),window.reviewEnsureCourses(['REN'])]);
+ assert.equal(ctx.LEARNING.lessons.length,renalTeachingPack().lessons.length);
+ assert.equal(ctx.DATA.items.length,renalCatalog.length);
  for(const [course,config] of Object.entries(courses)){
   for(const view of archiveViews.filter(view=>view!=='ospe'||!config.noOspe)){
    ctx.openCourse(config.slug,view);

@@ -55,7 +55,12 @@ function resumeCard(){
  if(booklet&&!entries.some(e=>e?.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
  const lesson=saved.studyNextLesson;
  if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
- const slots=entries.filter(e=>e&&!(e.course==='CVP'&&window.reviewCvpArchived?.()));
+ const inArchive=!!content()?.querySelector('.archive-list');
+ const slots=entries.filter(entry=>{
+  if(!entry||hiddenCourse(entry.course))return false;
+  if(window.reviewArchiveScope?.()===null)return Boolean(courses[entry.course]?.archived)===inArchive;
+  return !(entry.course==='CVP'&&window.reviewCvpArchived?.());
+ });
  if(!slots.length){content()?.querySelector('#studyNextResume')?.remove();return;}
  html('studyNextResume','<h2>Continue studying</h2><div class="study-next-resume">'+slots.map(e=>{
   const position=e.detail|| (e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):Number.isInteger(e.position)?'Question '+(e.position+1)+(e.total?' of '+e.total:''):e.answered+' of '+e.total+' answered');
@@ -224,7 +229,7 @@ function paint(){
    html('scheduleChooseLab','<p>Add your lab group to see your assigned labs. <button type="button" data-study-lab-settings>Open Site Settings</button></p>');
  }
  if(view==='planner')planPanel();
- if(view==='practice')reviewPanel();
+ if(view==='practice'&&window.reviewArchiveScope?.()!==null)reviewPanel();
  if(view==='learning'&&itemById(lessonId)&&document.querySelector('.guide-section,.complete-guide,.teaching-card')){
   const position=guideTopicLesson===lessonId?Number(guideTopic)||0:Number(cardIndex)||0;
   const key=lessonId+':'+position;if(paintedLesson===key)return;paintedLesson=key;
