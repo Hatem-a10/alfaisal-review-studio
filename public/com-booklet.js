@@ -6,10 +6,8 @@
  const EXPIRES=Date.UTC(2026,11,22,7,0,0); // 10:00 UTC+3
  if(Date.now()>=EXPIRES)return;
  window.COM_BOOKLET_ACTIVE=true;
- const KEY='com19-progress',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data=null,root=null,run=null;
- const progress=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}};
- const save=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
  const load=async()=>data||(data=await fetch('/com-booklet/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
  const slug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const wrongQ=q=>({id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,options:q.o,answer:q.a,acceptedAnswers:[q.a],reasons:q.o.map(()=>''),
@@ -41,47 +39,31 @@
   root.innerHTML='<div class="com-in">'+html+'</div>';root.scrollTop=0;
  }
  function home(){
-  const p=progress(),qs=data.questions;
+  const qs=data.questions;
   shell(`<div class="com-top"><h2>COM 116 booklet</h2><button data-com="close">Close</button></div>
-  <p><small>19th batch past questions, by topic. Your answers go to Wrong answers, where Source → COM booklet shows only these. This page disappears at 10 AM tomorrow.</small></p>
+  <p><small>19th batch past questions, by topic. It opens in the normal Booklet viewer. Wrong answers go to Wrong answers, where Source → COM booklet shows only these. This page disappears at 10 AM tomorrow.</small></p>
   <div class="com-row"><button data-com="start" data-cat="*">All topics · ${qs.length} questions</button><button data-com="start" data-cat="*" data-open="1">All topics, unanswered only</button></div>
-  ${data.cats.map(c=>{const l=qs.filter(q=>q.cat===c);if(!l.length)return '';const done=l.filter(q=>p[q.id]).length;
+  ${data.cats.map(c=>{const l=qs.filter(q=>q.cat===c);if(!l.length)return '';const done=l.filter(q=>window.reviewBookletEntry?.({id:q.id})?.completed).length;
    return `<button data-com="start" data-cat="${esc(c)}"><div class="com-cat"><strong>${esc(c)}</strong><small>${done}/${l.length}</small></div><div class="com-bar"><i style="width:${Math.round(done/l.length*100)}%"></i></div></button>`}).join('')}`);
  }
- function start(cat,openOnly,shuffle){
-  const p=progress();let list=data.questions.filter(q=>cat==='*'||q.cat===cat);
-  if(openOnly)list=list.filter(q=>!p[q.id]);
-  if(!list.length){shell('<div class="com-top"><button data-com="home">Back</button></div><p>Nothing left here. You have answered every question.</p>');return}
-  run={list,i:0,cat,shuffle};show();
- }
- function show(){
-  const q=run.list[run.i],p=progress(),done=p[q.id];
-  const chosen=done?.c,saq=q.saq!==undefined,revealed=saq?run.saqShown===q.id:Number.isInteger(chosen);
-  const body=saq?(revealed?`<div class="com-note"><b>Model answer:</b> ${esc(q.saq)}</div><div class="com-row"><button data-com="recall" data-ok="1">I got it right</button><button data-com="recall" data-ok="0">I need to review it</button></div>`:'<button data-com="reveal">Show model answer</button>')
-   :q.o.map((o,i)=>`<button data-com="pick" data-i="${i}" class="${revealed?(i===q.a?'com-ok':i===chosen?'com-no':''):''}" ${revealed?'disabled':''}>${'ABCDE'[i]}) ${esc(o)}</button>`).join('')
-   +(revealed?`<div class="com-note">${chosen===q.a?'Correct.':'The key answer is <b>'+'ABCDE'[q.a]+'</b>.'}${q.note?'<br>'+esc(q.note):''}</div>`:'');
-  shell(`<div class="com-top"><button data-com="home">Topics</button><small>${esc(q.cat)} · ${run.i+1} of ${run.list.length}</small><button data-com="close">Close</button></div>
-  <p class="com-q">${esc(q.q)}</p>${q.img?`<img src="${esc(q.img)}" alt="Figure for this question">`:''}${body}
-  <div class="com-nav"><button data-com="prev" ${run.i?'':'disabled'}>← Back</button><button data-com="next" ${run.i<run.list.length-1?'':'disabled'}>Next →</button></div>`);
+ // Opens the normal Booklet viewer on a booklet run, like topic-picker's launchBooklet.
+ function launch(cat,openOnly){
+  const questions=data.questions.filter(q=>(cat==='*'||q.cat===cat)&&!(openOnly&&window.reviewBookletEntry?.({id:q.id})?.completed)).map(q=>{
+   const w=wrongQ(q);
+   return q.saq!==undefined?window.reviewSelfCheckQuestion({...w,options:[],answer:0,explanation:'Model answer: '+q.saq},w.lectureIds,w.kind):w;
+  });
+  if(!questions.length){alert('Nothing left here. You have answered every question.');return}
+  close();
+  parkedPracticeSets.delete('booklet');
+  const settings={filter:'all',bookletIncludeMCQ:true,bookletIncludeSAQ:true,bookletIncludeOSPE:true,bookletRandom:false};
+  etSet={questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),recordLabel:'COM 116 booklet',title:'COM 116 · '+(cat==='*'?'All topics':cat),lectures:[],
+   bookletCourse:window.reviewBookletScope||globalThis.reviewCourseScope||'CVP',bookletPool:questions,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
+  savePracticeDraft();etPracticeTab='booklet';render();scrollTo({top:0});
  }
  function onClick(e){
-  const b=e.target.closest('button[data-com]');if(!b||b.disabled)return;
-  const a=b.dataset.com;
-  if(a==='close')close();else if(a==='home')home();
-  else if(a==='start')start(b.dataset.cat,!!b.dataset.open);
-  else if(a==='prev'&&run.i>0){run.i--;show()}
-  else if(a==='next'&&run.i<run.list.length-1){run.i++;show()}
-  else if(a==='reveal'){run.saqShown=run.list[run.i].id;show()}
-  else if(a==='pick'){
-   const q=run.list[run.i],c=Number(b.dataset.i),p=progress();if(p[q.id])return;
-   p[q.id]={c};save(p);
-   try{window.reviewRecordWrongResults?.([wrongQ(q)],[c])}catch(err){console.warn('COM booklet',err)}
-   show();
-  }else if(a==='recall'){
-   const q=run.list[run.i],p=progress(),ok=b.dataset.ok==='1';p[q.id]={c:ok?0:1};save(p);
-   try{window.reviewRecordRecallResult?.({id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,options:[],explanation:q.saq},ok)}catch(err){console.warn('COM booklet',err)}
-   if(run.i<run.list.length-1){run.i++;show()}else home();
-  }
+  const b=e.target.closest('button[data-com]');if(!b)return;
+  if(b.dataset.com==='close')close();
+  else if(b.dataset.com==='start')launch(b.dataset.cat,!!b.dataset.open);
  }
  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z M6 3v18 M4 7h4 M4 12h4 M4 17h4 M11 8h5 M11 12h5"/></svg>';
  function inject(){
