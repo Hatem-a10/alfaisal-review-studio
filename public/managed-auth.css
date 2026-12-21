@@ -16,11 +16,29 @@ p{color:var(--muted);margin:8px 0 16px}
 .auth-privacy{font-size:.875rem;line-height:1.6}
 .auth-shell>button{font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer;min-height:44px}
 :where(a,button,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-/* Better Auth sign-in form */
-#managedAuthMount form{display:grid;gap:14px;margin:16px 0}
-#managedAuthMount label{display:grid;gap:6px;font-weight:600}
-#managedAuthMount input{font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
-#managedAuthMount button{font:inherit;padding:10px 16px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer;width:100%}
-#managedAuthMount form button[type=submit]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
-#managedAuthMount button:disabled{opacity:.6;cursor:wait}
-#managedAuthMount .auth-social{margin-bottom:10px}
+/* Better Auth sign-in card */
+body[data-auth-page]{background:radial-gradient(1200px 500px at 50% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent),var(--bg)}
+.ba-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,30px);box-shadow:0 18px 50px -24px rgba(0,0,0,.65);display:grid;gap:18px}
+.ba-socials{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ba-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.875rem}
+.ba-or::before,.ba-or::after{content:'';height:1px;flex:1;background:var(--line)}
+.ba-form{display:grid;gap:16px}
+.ba-field{display:grid;gap:7px;font-weight:600;font-size:.9rem}
+.ba-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--bg) 55%,var(--panel));transition:border-color .15s,box-shadow .15s}
+.ba-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+.ba-input input{flex:1;min-width:0;font:inherit;font-weight:400;padding:12px 14px;min-height:46px;background:transparent;color:var(--text);border:0;outline:0}
+.ba-input input::placeholder{color:var(--muted);opacity:.7}
+.ba-eye{font:inherit;font-size:.82rem;font-weight:600;background:none;border:0;color:var(--accent);padding:0 14px;min-height:44px;cursor:pointer}
+.ba-social,.ba-primary{font:inherit;font-weight:650;min-height:46px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,filter .15s,border-color .15s}
+.ba-social{background:transparent;color:var(--text);border:1px solid var(--line);padding:0 12px}
+.ba-social:hover{border-color:var(--accent)}
+.ba-logo{display:inline-flex}
+.ba-primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7c5cff));color:var(--bg);border:0;padding:0 16px}
+.ba-primary:hover{filter:brightness(1.08)}
+.ba-social:active,.ba-primary:active{transform:translateY(1px)}
+.ba-card button:disabled{opacity:.55;cursor:wait}
+.ba-status{margin:0;min-height:1.4em;font-size:.9rem;border:0!important;padding:0!important}
+.ba-error{color:#ff8a8a}
+@media(prefers-color-scheme:light){.ba-error{color:#b3261e}}
+.ba-switch{margin:0;text-align:center;font-size:.92rem}
+@media(max-width:380px){.ba-socials{grid-template-columns:1fr}}
