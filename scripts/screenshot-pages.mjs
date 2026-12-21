@@ -17,7 +17,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
 
-export const PAGES=['dashboard','learning','practice','calendar','grades','library','activity','assessments'];
+export const PAGES=process.env.SHOT_VIEWS?process.env.SHOT_VIEWS.split(','):['dashboard','learning','mol125/learning','practice','calendar','grades','library','git/library','activity','assessments'];
 export const MODES=[
  {name:'desktop-light',viewport:{width:1440,height:960},theme:'light'},
  {name:'desktop-dark',viewport:{width:1440,height:960},theme:'amoled'},
@@ -28,6 +28,7 @@ export const MODES=[
  {name:'ipad-portrait-dark',viewport:{width:820,height:1180},theme:'amoled',touch:true},
 ];
 // A documented Renal weekday, so schedules and countdowns don't change with the runner's clock.
+const MANAGED='window.REVIEW_STUDIO_FRESH_ACCOUNTS=true';
 const FIXED_TIME=new Date('2026-11-30T10:15:00+03:00');
 // A page counts as changed when more than this share of its pixels differ.
 export const CHANGED_RATIO=0.002;
@@ -58,6 +59,8 @@ async function capture(outDir){
   browser=await chromium.launch({headless:true});
   // One signed-in session with a finished profile, reused by every mode.
   const setup=await browser.newContext({ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.43'}});
+  // Real staging and production serve managed accounts, which turn on the current-term (GIT 113, MOL 125) UI.
+  await setup.addInitScript(MANAGED);
   await setup.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   let ready=false;
   for(let i=0;i<90&&!ready;i++){try{const h=await setup.request.get(origin+'/staging/health',{timeout:2000});ready=h.ok()&&(await h.json()).authentication==='synthetic-signed-session'}catch{}if(!ready)await delay(1000)}
@@ -79,10 +82,11 @@ async function capture(outDir){
   }
   await delay(1500);
   const state=await setup.storageState();await setup.close();
-  for(const mode of MODES){
+  for(const mode of MODES.filter(m=>!process.env.SHOT_MODES||process.env.SHOT_MODES.split(',').includes(m.name))){
    const context=await browser.newContext({viewport:mode.viewport,isMobile:!!mode.mobile,hasTouch:!!(mode.mobile||mode.touch),deviceScaleFactor:1,
     reducedMotion:'reduce',ignoreHTTPSErrors:true,serviceWorkers:'block',storageState:state,extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.43'}});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   await context.addInitScript(MANAGED);
    const tab=await context.newPage();await tab.clock.setFixedTime(FIXED_TIME);
    await tab.goto(origin+'/#dashboard');await tab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
    await tab.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},mode.theme);
@@ -99,6 +103,8 @@ async function capture(outDir){
     }else await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
     await tab.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
     await tab.evaluate(()=>document.fonts?.ready);await delay(1200);
+    if(view==='learning'&&await tab.locator('.ln-pills button').count()<2)throw Error('Learn is missing the course switch for the current term.');
+    if(view.endsWith('/library')&&await tab.locator('.library-category-links').count()===0)throw Error('Library shows no categories for '+view);
     if(view==='activity'){
      const workspace=tab.locator('#content .ss-workspace');
      await workspace.waitFor({state:'visible',timeout:20000});
@@ -119,7 +125,7 @@ async function capture(outDir){
       for(const selector of ['.ss-tiles','.ss-trend','.ss-grid2','.ss-calendar','.ss-lectures'])await workspace.locator(selector).waitFor({state:'visible'});
      }
     }
-    const file=mode.name+'--'+view+'.png';
+    const file=mode.name+'--'+view.replace(/[^\w]+/g,'_')+'.png';
     await tab.screenshot({path:join(outDir,file),animations:'disabled',caret:'hide',
      mask:[tab.locator('.wk-now, [data-live-clock], .study-timer-display')]});
     shots.push(file);

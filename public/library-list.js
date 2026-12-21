@@ -265,6 +265,8 @@ function libraryLectureLists() {
  for(const source of sources){
   if(covered.has(source.id))continue;
   if(term&&(!term.sources.includes(source)||search.some(word=>!source.name.toLowerCase().includes(word))))continue;
+  // Per-lecture question PDFs repeat the Practice tab, and unreviewed collections are not study material.
+  if(term&&(source.kind==='Practice questions'||/unreviewed/i.test(source.displayName||source.name)))continue;
   const url=libraryDocumentURL(source,1,snapshot.lookup),label=source.displayName||source.name;
   if(seen.has(url))continue;
   seen.add(url);
@@ -282,7 +284,7 @@ function libraryLectureLists() {
   const latest=label=>Number(label.match(/\b(\d+)(?:th|st|nd|rd)\b/i)?.[1]||(/2026/.test(label)?18:0));
   for(const [i,[id]] of termGroups.entries())links[id].sort((a,b)=>(i<4?latest(b.label)-latest(a.label):0)||a.label.localeCompare(b.label,'en',{numeric:true}));
  }
- const otherSections=term?[...termGroups,['batch','Other course materials']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
+ const otherSections=term?[...termGroups.filter(([,name])=>name!=='Practice questions'),['batch','Other course materials']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
  const shared=!term&&globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
  const sections=[
   ...lectureGroups,
