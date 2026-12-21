@@ -447,7 +447,7 @@ const AnatomyAtlas=(()=>{
   const course=modelCourse(id);
   // Model-first layout (owner, 2026-12-06: "the model real estate should be kept MAXIMIZED"): the stage fills the whole
   // page and everything else floats over it. Layers and Structures fold away; Full screen hides the app around it.
-  return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-layers="closed" data-side="open">
+  return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-course="${course}" data-layers="closed" data-side="open">
      <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
       ${inLesson?'':back.replace('← All models','<span aria-hidden="true">←</span> Models')}
       <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='MOL125'?'MOL 125':course==='GIT'?'GIT 113':course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
