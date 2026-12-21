@@ -32,7 +32,9 @@
   const written=(window.reviewLessonPracticeQuestions?.(x,'__booklet',{includeAll:true})||[]).filter(q=>!isMcq(q));
   return mcq.concat(written.map(selfCheck));
  }
+ const termBooklet=()=>picks.booklet.term;
  function bookletItems(){
+  if(termBooklet())return termBooklet().items;
   const items=DATA.items.filter(x=>x.course===bookletScope&&!/-Booklet$/.test(x.id)&&lectureVisible(x));
   if(bookletScope!=='REN'||typeof renalDocumentSessions==='undefined')return items;
   const known=new Set(DATA.items.map(x=>x.id));
@@ -128,6 +130,7 @@
    +(count==null?'':'<span class="ln-count"><b>'+count+'</b><small>'+esc(countLabel)+'</small></span>')+tick+'</label>';
  }
  function courseSwitch(mode){
+  if(mode==='booklet'&&termBooklet())return termBooklet().pills;
   const list=etCourses();if(list.length<2)return '';
   const name=c=>({REN:'Renal',MOL:'MOL',CVP:'CVP'}[c]||c);
   return '<div class="ln-pills" role="group" aria-label="Course">'+list.map(([c])=>'<button type="button" data-tp-course="'+c+'" class="'+(c===scope(mode)?'selected':'')+'" aria-pressed="'+(c===scope(mode))+'">'+name(c)+'</button>').join('')+'</div>';
@@ -147,15 +150,25 @@
  function matching(pool,settings,keep=window.reviewBookletFilter?.(settings.filter)||(()=>true)){
   return pool.filter(q=>settings[typeKey(q)]&&keep(q));
  }
- function launchBooklet(pool,lectures,title){
+ window.reviewTermMixed=(course,pool)=>{
+  bookletScope=course;
+  if(!termBooklet()||termBooklet().course!==course)picks.booklet={...fresh(),term:{course}};
+  const unseen=window.reviewBookletFilter('unanswered');
+  const sample=ExamEngine.shuffle(pool.filter(unseen)).slice(0,20);
+  if(sample.length<20)sample.push(...ExamEngine.shuffle(pool.filter(q=>!unseen(q))).slice(0,20-sample.length));
+  launchBooklet(sample,[...new Set(sample.flatMap(q=>q.lectureIds))],window.reviewCourseConfig(course).label+' · Mixed practice','all');
+ };
+ function launchBooklet(pool,lectures,title,filter){
   pool=unique(pool);
-  const settings=bookletNow(),questions=matching(pool,settings);
+  const settings=bookletNow();if(filter)settings.filter=filter;
+  const questions=matching(pool,settings);
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
   // A new run replaces the unfinished one, and its answers live only in that run.
   const prior=typeof resumablePracticeSet==='function'?resumablePracticeSet('booklet'):null,done=prior?Object.keys(prior.answers||{}).length:0;
   if(done&&!confirm('Start a new Booklet set? Your unfinished set ('+done+' of '+prior.questions.length+' answered) will be replaced. Choose Cancel and use Resume to keep it.'))return;
   parkedPracticeSets.delete('booklet');
   etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),
+   ...(termBooklet()?{termRun:'booklet',practiceCourse:bookletScope}:{}),
    recordLabel:'Lecture booklet questions',title,lectures,bookletCourse:bookletScope,bookletPool:pool,bookletSettings:settings,bookletDrafts:new Map(),bookletWritten:new Map()};
   savePracticeDraft();
   render();scrollTo({top:0});
@@ -187,7 +200,8 @@
   run.qfLast=lastSlot<0?null:lastSlot;
   run.bookletSettings=settings;
   window.reviewQuestionFlow.reveal=timing;
-  window.reviewSaveBookletSettings?.(run.bookletCourse,settings);
+  if(run.termRun){if(termBooklet()&&bookletScope===run.bookletCourse)picks.booklet.random=settings.bookletRandom}
+  else window.reviewSaveBookletSettings?.(run.bookletCourse,settings);
   return true;
  }
  function openBookletFilters(run,trigger){
@@ -224,7 +238,7 @@
  // Start a new set with MCQs. A resumed set keeps the types stored with that set.
  function bookletNow(){
   const settings={...picks.booklet.types,filter:picks.booklet.filter??defaultStatus,
-   bookletRandom:!!window.reviewBookletSettings?.(bookletScope)?.bookletRandom};
+   bookletRandom:termBooklet()?!!picks.booklet.random:!!window.reviewBookletSettings?.(bookletScope)?.bookletRandom};
   if(bookletScope==='MOL')settings.bookletIncludeOSPE=false;
   return settings;
  }
@@ -237,7 +251,7 @@
  }
  function bookletFilters(){
   const st=bookletNow(),box=(key,label)=>filterCheckbox('data-tp-bk',st,key,label);
-  return '<div class="tp-filters tp-bk-filters">'+questionTypeFilters(bookletScope,box)
+  return '<div class="tp-filters tp-bk-filters">'+(termBooklet()?'':questionTypeFilters(bookletScope,box))
    +'<label>Show<select data-tp-bk="filter">'+selectOptions(statuses,st.filter)+'</select></label>'+box('bookletRandom','Random order')+'</div>';
  }
  function extraTypeMatches(q){
@@ -250,9 +264,10 @@
  }
  function picker(mode,notice=''){
   const course=scope(mode),list=etCourses();
-  if(!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
   const p=picks[mode];
-  if(mode==='booklet'&&!notice){
+  const term=mode==='booklet'&&termBooklet();
+  if(!term&&!list.some(([c])=>c===course))setScope(mode,list[0]?.[0]||'CVP');
+  if(mode==='booklet'&&!notice&&!term){
    // Every lecture's Booklet set comes from the course's whole booklet, loaded once.
    // Lecture question sets live in learning-practice.mjs, which Learn loads on demand; same URL, same module.
    if(!window.reviewLoadLectureBooklets)import('/learning-practice.mjs').then(()=>{if(modeHere()==='booklet')render()},()=>{});
@@ -274,7 +289,7 @@
   sync(mode,all);const chosen=all.filter(g=>p.subjects.has(g.name));
   const subjects=p.step==='subjects',counts=subjects?null:countByLecture(mode);
   const hasProfessors=chosen.some(g=>g.name===facultyTitle);
-  const progress=mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
+  const progress=term?'<button type="button" class="tp-progress" data-term-progress>Progress by lecture</button>':mode==='booklet'?'<button type="button" class="tp-progress" '+openAttrs(bookletScope)+' data-bk-progress="'+esc(bookletScope)+'">Progress by lecture</button>':'';
   const heading=subjects?'Choose subjects':!hasProfessors?'Choose lectures':chosen.length===1?'Choose banks':'Choose lectures and banks';
   const band='<div class="ln-band"><div class="ln-band-text"><h2>'+heading+'</h2><p>'
    +(subjects?'Tick the categories you want questions from.':hasProfessors?'Choose the sources to mix into one set.':'Tick the lectures to mix into one set.')+'</p></div>'+(subjects?courseSwitch(mode):'')+progress+'</div>';
@@ -282,8 +297,10 @@
   if(subjects){
    const allTicked=all.length&&all.every(g=>p.subjects.has(g.name));
    bulk=all.length?'<button type="button" data-tp-all-subjects="'+(allTicked?'clear':'all')+'">'+(allTicked?'Clear all':'Select all subjects')+'</button>':'';
-   body=(all.length?'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=metadata(g.name),noun=g.name===facultyTitle?'professor':'lecture';return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
-    sub:plural(g.questions,'question','questions'),count:(g.professors||g.rows).length,countLabel:(g.professors||g.rows).length===1?noun:noun+'s',on:p.subjects.has(g.name)})}).join('')+'</div>'
+   body=(all.length?'<div class="ln-subjects" role="group" aria-label="Subjects">'+all.map(g=>{const m=metadata(g.name),noun=g.name===facultyTitle?'professor':'lecture';
+    const count=term?g.rows.reduce((n,r)=>n+r.item.members.length,0):(g.professors||g.rows).length;
+    return row({kind:'subject',id:g.name,hue:m.hue,icon:m.icon,title:g.name,
+    sub:plural(g.questions,'question','questions'),count,countLabel:count===1?noun:noun+'s',on:p.subjects.has(g.name)})}).join('')+'</div>'
     :notice?'':'<p class="tp-empty">No practice questions are available for this course yet.</p>');
    foot=revealSwitch()+'<span class="tp-status">'+plural(p.subjects.size,'subject','subjects')+' selected</span><button type="button" class="primary" data-tp-next'+(p.subjects.size?'':' disabled')+'>Next'+arrow+'</button>';
   }else{
@@ -292,8 +309,8 @@
    back='<button type="button" data-tp-back>← Subjects</button>';
    body=(mode==='booklet'?bookletFilters():extraTypeFilters())
     +chosen.map(g=>{const m=metadata(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
-    +(g.professors?g.professors.map(prof=>professorMarkup(prof,p,m,counts)):g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)}))).join('')+'</div></div>'}).join('');
-   const status='<span class="tp-status">'+(hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
+    +(g.professors?g.professors.map(prof=>professorMarkup(prof,p,m,counts)):g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:term?x.title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)}))).join('')+'</div></div>'}).join('');
+   const status='<span class="tp-status">'+(term?plural(p.lectures.size,'chapter','chapters'):hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets')body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
@@ -302,7 +319,8 @@
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
   }
-  const resume=typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
+  if(term)body=term.info+body;
+  const resume=term?term.resume:typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
   foot='<div class="tp-left">'+bulk+back+'</div><div class="tp-resume">'+resume+'</div><div class="tp-right">'+foot+'</div>';
   return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
  }
@@ -357,7 +375,30 @@
  }
  // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
  const runPanel=()=>etSetMarkup();
+ // Current courses share the same picker and question runner. Keep joint
+ // chapters together so even a link from the second lecture uses the same pool.
+ window.reviewTermPicker=term=>{
+  if(bookletScope!==term.course||!termBooklet()?.items||term.focus!==termBooklet().focus){
+   bookletScope=term.course;
+   const p=picks.booklet=fresh();
+   p.lectureQuestions=term.questions;
+   if(term.focus){
+    const chapter=term.items.find(x=>x.members.includes(term.focus));
+    if(chapter){
+     p.step='lectures';p.initialized=true;p.filter='all';
+     p.subjects.add(subjectName(chapter));p.lectures.add(chapter.id);
+     window.requestAnimationFrame?.(()=>{
+      if(picks.booklet===p)document.querySelector('#content [data-tp-lecture]:checked')?.closest('label')?.scrollIntoView({block:'nearest'});
+     });
+    }else p.missing=true;
+   }
+  }
+  picks.booklet.term=term;
+  if(picks.booklet.missing)term.info='<p class="tp-empty" role="status">This lecture has no interactive questions in this edition. Choose another subject or open the booklet PDF.</p>'+term.info;
+  return picker('booklet');
+ };
  window.reviewBookletPractice=()=>{
+  if(termBooklet()){picks.booklet=fresh();bookletScope=null}
   if(!bookletScope)bookletScope=window.reviewBookletScope||globalThis.reviewCourseScope||'CVP';
   return etSet?.bookletRun?runPanel():picker('booklet');
  };
@@ -394,6 +435,7 @@
    if(key==='filter')picks.booklet.filter=e.target.value;
    else{
     if(Object.hasOwn(defaultTypes,key))picks.booklet.types[key]=e.target.checked;
+    else if(termBooklet()&&key==='bookletRandom')picks.booklet.random=e.target.checked;
     else window.reviewSaveBookletSettings?.(bookletScope,{[key]:e.target.checked});
    }
    render();document.querySelector('#content [data-tp-bk="'+key+'"]')?.focus?.({preventScroll:true});return;
@@ -436,7 +478,9 @@
   else if(d.tpRetry!==undefined){if(mode==='booklet')window.reviewLoadLectureBooklets?.(scope(mode),true);else extraSourceStatus(scope(mode),true);render()}
   else if(d.tpStart!==undefined){
    const qs=startQuestions(mode);if(!qs.length)return;
-   if(mode==='booklet'){launchBooklet(unique(bookletItems().filter(x=>p.lectures.has(x.id)).flatMap(bookletQuestions)),[...p.lectures],'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
+   if(mode==='booklet'){const chosen=bookletItems().filter(x=>p.lectures.has(x.id));
+    launchBooklet(unique(chosen.flatMap(bookletQuestions)),termBooklet()?chosen.flatMap(x=>x.members):[...p.lectures],
+     termBooklet()?termBooklet().label+' booklet':'Booklet · '+plural(p.lectures.size,'lecture','lectures'));return}
    const sources=[...p.lectures],lectures=sources.filter(id=>!isProfessor(id));
    const facultyLectures=qs.filter(q=>q.facultyGroup).flatMap(q=>q.lectureIds);
    const label=sources.some(isProfessor)?plural(sources.length,'source','sources'):plural(lectures.length,'lecture','lectures');

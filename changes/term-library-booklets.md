@@ -1,0 +1,1 @@
+Fixed: GIT 113 and MOL 125 open directly in the searchable Library and use the subject and lecture booklet picker with progress, resume and PDF links. All 19 GIT microscope slides have draft labels and quizzes.
