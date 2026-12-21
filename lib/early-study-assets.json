@@ -2471,23 +2471,23 @@
   },
   {
     "path": "materials/git113/18/figures-git-a7.json",
-    "sha": "569a19dc0535a4863d8c4cbd9e1c6ad2cb791a9c74994f9705dc8b14747af575",
-    "size": 2478504
+    "sha": "bbe9bc5bc81e6b6c7b70c5034139a890a3ec329a54abe78bbd7541ddd67c66c4",
+    "size": 2988426
   },
   {
     "path": "materials/git113/18/figures-git-a8.json",
-    "sha": "85397d1ec0a82b020e4f8007930e0a824acdb6842e1cdbb2c64979762dcbe4dd",
-    "size": 2090623
+    "sha": "559e1d3fcdeb0e3491e0bf42b412acc1ee90c1aca88d9d84924e2083f09b5dd4",
+    "size": 2380004
   },
   {
     "path": "materials/git113/18/figures-git-a9.json",
-    "sha": "48ec196e70543d73bfb5bc5f8ba7252ba28b4360fc8ca19a7d9ba9572a57ec9e",
-    "size": 3691149
+    "sha": "cd04dfd59451bc91b6466877519d0a75f88d100feb97eb0751028a2efe7e9b9f",
+    "size": 4420308
   },
   {
     "path": "materials/git113/18/figures-git-a10.json",
-    "sha": "3d5aadf3e8b2b562a40b2f05c7aaa7720cf2d4b4f36849a61e39fb12265c8dee",
-    "size": 3663087
+    "sha": "3a166ceb670297ce3c9ccfedd852db5483c9c38e035f6b0c8fabb8d743579dae",
+    "size": 4185824
   },
   {
     "path": "materials/git113/18/figures-git-a11.json",
@@ -2501,8 +2501,8 @@
   },
   {
     "path": "materials/git113/18/figures-git-e1.json",
-    "sha": "c848969837674e973c4b641fee73e3e0006b5707497837f957b8e1d2e71d952a",
-    "size": 7047198
+    "sha": "c2180db1bda52b0e799120c415c836f8ee55818c283787a778ee23365dfe4ced",
+    "size": 7144686
   },
   {
     "path": "materials/git113/18/figures-git-e2.json",
@@ -2511,8 +2511,8 @@
   },
   {
     "path": "materials/git113/18/figures-git-e3.json",
-    "sha": "79ca7ffed5867cca90ad42e858813dc91b81047da8b917ccab4467cf7dbcd765",
-    "size": 1100718
+    "sha": "212107737eae7eab86c4fdda975feaa293e33e758c0fa711d8e3ea87454b9976",
+    "size": 1102727
   },
   {
     "path": "materials/git113/18/figures-git-e4.json",
@@ -2521,88 +2521,88 @@
   },
   {
     "path": "materials/git113/18/figures-git-h1.json",
-    "sha": "1c692eb2239813f200ed415f6deb56f881364e34a22333b5daaf3a5534bc6e7f",
-    "size": 5263127
+    "sha": "3702ba2b746553cc64958b90ab6ceb73d26e959862486b789a1fc9d17dcf9f6d",
+    "size": 6124454
   },
   {
     "path": "materials/git113/18/figures-git-h2.json",
-    "sha": "a5d323838e225bb4575488189e2f7f9ba3cd3f4371f1609e94753fe2445a49ae",
-    "size": 4043656
+    "sha": "9bece9ffc8a9b21a4ad0e1511234ef56ee34315cab3c932125fd1e7f625bcdbe",
+    "size": 5071963
   },
   {
     "path": "materials/git113/18/figures-git-h3.json",
-    "sha": "4f98581889697146a342b1ff5e7fd115fc563218df3568f559f4e28701c133e0",
-    "size": 4058116
+    "sha": "9924ee024c34492f51812e56c967dbefb3a02975938c76f2fa78f16e95fb0421",
+    "size": 5306630
   },
   {
     "path": "materials/git113/18/figures-git-h4.json",
-    "sha": "2142d596e834592e29543a33ce6a116a7d9465b527dc6eec39401c558c1364c7",
-    "size": 3249109
+    "sha": "e25a145cbacc8371b4ad42d11ed12f847107f43571400f789adb59a0b41a5f43",
+    "size": 3762943
   },
   {
     "path": "materials/git113/18/figures-git-h5.json",
-    "sha": "19f02e9e0ea28ebee8526531f33b34e2ed466ab5768a54df5ca1c4eb3fe52fc9",
-    "size": 5137980
+    "sha": "c3d064ed470d292576e549f7d8a215c309de0b195d6f424bdb2862c435503650",
+    "size": 6718719
   },
   {
     "path": "materials/git113/18/figures-git-p1.json",
-    "sha": "5e228a5286ee653be92ee103974c82a11bccfa2a172a89c30c62ae843cf1f6dc",
-    "size": 1173713
+    "sha": "0024722bfed2b27f5f72913b4b2c0b44dbc682fb990a321d726f4c7653f45062",
+    "size": 1480000
   },
   {
     "path": "materials/git113/18/figures-git-p2.json",
-    "sha": "ef381592f8769a6d1f2e0ff4e372f4b72a75f9f96e8185f51e671dc51f290fb0",
-    "size": 895211
+    "sha": "e8f6e47b8ebedcc23edf88d8b5120de40ec6693800840b647adc7851597a2886",
+    "size": 877904
   },
   {
     "path": "materials/git113/18/figures-git-p3.json",
-    "sha": "825d27955617e7e30e4c550e022415c598a8038134a7397befe22fbe0027ac59",
-    "size": 1461189
+    "sha": "db53a54e444f20dbd6f013fc315505f1c2b8ac7f111f2d189702df74f9a924de",
+    "size": 1467519
   },
   {
     "path": "materials/git113/18/figures-git-p4.json",
-    "sha": "973c85270c5d1e718d98027546bbcc3396562fba8a038b91e7d7fee22d2d7007",
-    "size": 1179944
+    "sha": "516098bd3da090a6e4ce69e5c231f77d4480c80c2ce6dbbeda5b6b38cdc43fad",
+    "size": 1566750
   },
   {
     "path": "materials/git113/18/figures-git-p5.json",
-    "sha": "c6afe8b3f956f27864027ea2b284b47719cc89f443530ac35215d236fe1da284",
-    "size": 1249367
+    "sha": "3a640c1c40535dee76bf648f733b573089aeb7f925ea99be8c138b08609917c7",
+    "size": 1328478
   },
   {
     "path": "materials/git113/18/figures-git-p6.json",
-    "sha": "caf7a08f7a57a1149cdb98238b7a63104b1637b81c94d797602790c63b17e102",
-    "size": 1018141
+    "sha": "a2ecc0f5d261f921e3eaf1216d6cd9f67374e82813b6b1d07f2e1b2622a6bcfd",
+    "size": 1190104
   },
   {
     "path": "materials/git113/18/figures-git-p7.json",
-    "sha": "d67173d397c71da2fbb42680ca648ba8e185329e51abdb20a07f51ffa5891c65",
-    "size": 937999
+    "sha": "50dece89d6e0358859b738d495e1a109c910d50568b1c6de8f84f424efef6b35",
+    "size": 1052409
   },
   {
     "path": "materials/git113/18/figures-git-p8.json",
-    "sha": "c733ff16e8a0a355ba1999d698352972039ae4148cb3e53731c5c6628380d100",
-    "size": 1605112
+    "sha": "785aa48d6a0361074b76808edb7bd4db3adca35967988b7944944001492fdf1e",
+    "size": 1914289
   },
   {
     "path": "materials/git113/18/figures-git-p9.json",
-    "sha": "0f3b9289d6c463b6caa6fbb3d1acdf2f0c94ada6b802aaad7d866ed26ef77ebc",
-    "size": 1707852
+    "sha": "47e27a7b9c85dc9df83c1ed5a46f673309cb96d2e831626c4e6bedb5a14960d6",
+    "size": 1779259
   },
   {
     "path": "materials/git113/18/figures-git-p10.json",
-    "sha": "762a30c42d7b9a94fb8ea3c420dc1a6187ec400bf8c50b9296fbd61b3aa9b881",
-    "size": 695922
+    "sha": "a9b32604c16eaa614fdcf6e83df7c45b7cb7e584b0d7b9e828ab17889660ce5f",
+    "size": 764943
   },
   {
     "path": "materials/git113/18/figures-git-p11.json",
-    "sha": "d43e7969167d62d434516a2de8d6b30ab66b513a1d7040c34b0adc2600b50f7f",
-    "size": 1933697
+    "sha": "9288cf6f8c14c1c8d0b112baff6935a126071398f95b4e7daf7acba1093692c0",
+    "size": 2859322
   },
   {
     "path": "materials/git113/18/figures-git-p12.json",
-    "sha": "9ab2c653d01ff05b3ef77d6ae440c3420a46173cb67a50ea2a3a3194041ff10a",
-    "size": 1309524
+    "sha": "2636062736f370c28c7dd372438cbcfa32d73e13589014d09a4e5f5afd9611b0",
+    "size": 1424305
   },
   {
     "path": "materials/mol125/18/figures-mol125-1.json",
@@ -2616,8 +2616,8 @@
   },
   {
     "path": "materials/mol125/18/figures-mol125-3.json",
-    "sha": "aec1e357586ecfca3b3881a2aba7c5ef0c4714bea739f81ba747dc3f570a1946",
-    "size": 785474
+    "sha": "1edcdb6465c59c07750ab68f844a187d7d7019ff04a034df2a81ddbf42e7fbd4",
+    "size": 825018
   },
   {
     "path": "materials/mol125/18/figures-mol125-4.json",
@@ -2636,18 +2636,18 @@
   },
   {
     "path": "materials/mol125/18/figures-mol125-7.json",
-    "sha": "0a4a56f4c1259dac3b1df7aa946630d97d3515471235cacfde499f864b5874dc",
-    "size": 1519454
+    "sha": "f6b7b1d3c28eb8ce42ef9e5045a08495028538ef1b901304a94c53ab48a33b41",
+    "size": 1782702
   },
   {
     "path": "materials/mol125/18/figures-mol125-8.json",
-    "sha": "e10181ad85f81576b02fc13af268836442f77c601121c04a31e35ef613de739b",
-    "size": 1956019
+    "sha": "7fc6147066573374b9e651082a65f31e77efa0b0fcf9fd8b9b4876c4f400c7a3",
+    "size": 2417412
   },
   {
     "path": "materials/mol125/18/figures-mol125-9.json",
-    "sha": "e57eaa39387a22a547d88e59a918cd741c7ee4d0da64facc9190db210e87be78",
-    "size": 1541614
+    "sha": "d70753d946a6a0c477c359fc83f6a09b825bbcab0fc073efd9b98e44632c3941",
+    "size": 1694821
   },
   {
     "path": "materials/mol125/18/figures-mol125-10.json",
@@ -2666,38 +2666,38 @@
   },
   {
     "path": "materials/mol125/18/figures-mol125-13.json",
-    "sha": "d208769ebf020b0445058a33741f14b302a6429cd15691f5b818148790e6e9e4",
-    "size": 1398552
+    "sha": "e3895f7b59cba32e02f390dc19d01b22a2fec54964fad37bf405819127a6b480",
+    "size": 1780269
   },
   {
     "path": "materials/mol125/18/figures-mol125-14.json",
-    "sha": "d318a82aef85e408ac4f78cea7d9a38c2e1af0b27723bc0cf737d0330e190393",
-    "size": 1158215
+    "sha": "d9cba83245da1bb814445e49bd9c8f8e105c71870361211972c9ef006e9eba37",
+    "size": 1873019
   },
   {
     "path": "materials/mol125/18/figures-mol125-15.json",
-    "sha": "3cb7c5e9690235a3f7bc5c20d7f2433ab678898fb00902a9910adb8ab5469632",
-    "size": 1338233
+    "sha": "d519f47b53192601fdc8984b4ae386077f032fea8ef1cc76a8bc94c2498c682e",
+    "size": 1808983
   },
   {
     "path": "materials/mol125/18/figures-mol125-16.json",
-    "sha": "a1344449e545a702dfc7f15f13a29fb8da870beb3f017dd16fe47ee0317ecf61",
-    "size": 1942186
+    "sha": "6f465cd7a4ec045544916b067be451079e57a384d98e11c30e42443d100b7e7d",
+    "size": 2396000
   },
   {
     "path": "materials/mol125/18/figures-mol125-17.json",
-    "sha": "625dcfc35bb26fd1f660ac2355b830c426633bbb53496edd3c8172c37e9770e1",
-    "size": 1654601
+    "sha": "dc81f53c1af7468dc877da3e530b93995d178b8bea2d79c34f0fb790664c2aa3",
+    "size": 1842273
   },
   {
     "path": "materials/mol125/18/figures-mol125-18.json",
-    "sha": "749e5eb8a23d4acd754fd6f9250f02b4d06f83d6bb06b00bb88e9e888bd5f89b",
-    "size": 1328935
+    "sha": "87722f3a90253e3d1b2575d4b59e85e72c979a09d0e11d390f65fe3ea4d0b49d",
+    "size": 2123602
   },
   {
     "path": "materials/mol125/18/figures-mol125-19.json",
-    "sha": "073a6a68926ced463619918c6fc3727cf67948c7cc7a9c346da2a4a9b123963a",
-    "size": 1556090
+    "sha": "a5c6d184d7e1a99465b52034775d0b3139ad5ad214bc83523e69568dea11e96b",
+    "size": 1888424
   },
   {
     "path": "materials/mol125/18/figures-mol125-20.json",
@@ -2721,12 +2721,12 @@
   },
   {
     "path": "materials/mol125/18/figures-mol125-24.json",
-    "sha": "f3f8b5ccc59d4ea8e9ed58ed22d1e783631af541426c780a91a118089822e8dc",
-    "size": 3155696
+    "sha": "520f2c36737c919877e71890e890bc54c98a2bf39613b73b473c7574944a6983",
+    "size": 3154626
   },
   {
     "path": "materials/mol125/18/figures-mol125-25.json",
-    "sha": "89028889108dd5d39e30821ae04ff90f3bea7e9ccc706a4c9c2455dc4e41d91c",
-    "size": 1381329
+    "sha": "709ebdb7564d7a8ce6c3201b5a9c356748556227a25bfbcee247714a9061614d",
+    "size": 1569881
   }
 ]

@@ -18,6 +18,14 @@ function gallery(root,id,unit){
  const prev=root.querySelector('[data-prev]');
  const next=root.querySelector('[data-next]');
  const dialog=root.querySelector('dialog');
+ const zoom=dialog.querySelector('[data-unit-zoom]');
+ const viewer=dialog.querySelector('div');
+ function setZoom(enlarged){
+  viewer.classList.toggle('unit-zoomed',enlarged);
+  zoom.textContent=enlarged?'Fit figure':'Zoom in';
+  viewer.scrollTo(0,0);
+ }
+ zoom.onclick=()=>setZoom(!viewer.classList.contains('unit-zoomed'));
  let position=0,version=0;
  async function show(index){
   const active=++version;
@@ -40,8 +48,9 @@ function gallery(root,id,unit){
    button.append(image);
    button.setAttribute('aria-label','Enlarge '+image.alt);
    button.onclick=()=>{
-    dialog.querySelector('div').replaceChildren(image.cloneNode());
+    viewer.replaceChildren(image.cloneNode());
     dialog.showModal();
+    setZoom(false);
    };
    frame.replaceChildren(button);
   }catch{
@@ -55,7 +64,7 @@ function gallery(root,id,unit){
   next.onclick=()=>show(position+1);
  }
  dialog.querySelector('button').onclick=()=>dialog.close();
- dialog.onclose=()=>dialog.querySelector('div').replaceChildren();
+ dialog.onclose=()=>viewer.replaceChildren();
  show(0);
 }
 
@@ -117,7 +126,7 @@ export function unitMarkup(item,unit){
   (count>1?'<button type="button" data-prev aria-label="Previous figure">←</button>':'')+
   '<span aria-live="polite"></span>'+
   (count>1?'<button type="button" data-next aria-label="Next figure">→</button>':'')+
-  '</figcaption><dialog aria-label="Enlarged figure"><button type="button">Close</button><div></div></dialog></figure>':'';
+  '</figcaption><dialog aria-label="Enlarged figure"><header><button type="button">Close</button><button type="button" data-unit-zoom>Zoom in</button></header><div tabindex="0" role="region" aria-label="Lecture illustration"></div></dialog></figure>':'';
  const detail=unit.transcripts?'<details class="term-reading unit-detail"><summary>Lecture detail <small>Slides '+unit.first+(unit.first===unit.last?'':'–'+unit.last)+'</small></summary><div></div></details>':'';
  // The shared lesson renderer replaces the active page synchronously.
  if(typeof document!=='undefined')queueMicrotask(()=>{

@@ -489,9 +489,10 @@ body.lab3d-full-on{overflow:hidden}
 .ln-unit figcaption button{min-width:44px;min-height:44px}
 .ln-unit dialog{width:95vw;max-width:96vw;max-height:95dvh;box-sizing:border-box;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:1rem;padding:.75rem}
 .ln-unit dialog::backdrop{background:rgb(0 0 0 / 78%)}
-.ln-unit dialog button{display:block;margin:0 0 .55rem auto}
+.ln-unit dialog header{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.55rem}
 .ln-unit dialog div{max-height:76dvh;overflow:auto;background:white}
-.ln-unit dialog img{display:block;width:auto;max-width:none;margin:auto}
+.ln-unit dialog img{display:block;width:100%;max-height:76dvh;object-fit:contain;margin:auto}
+.ln-unit dialog .unit-zoomed img{width:200%;min-width:64rem;max-width:none;max-height:none}
 .ln-unit .reading-part h4{margin:0 0 .5rem}
 .ln-unit .ln-study-recap,.ln-unit .unit-compare{line-height:1.65}
 .ln-unit .unit-compare{margin:1.25rem 0}
