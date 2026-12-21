@@ -1,0 +1,15 @@
+/* Small motion and reach rules from the UI/UX tips: pulse to confirm, dialogs that expand in, dimmed stage, bigger targets, instant feedback (< 400 ms). */
+@media (prefers-reduced-motion:no-preference){
+@keyframes mp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,#28a76d 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes mp-pop{from{opacity:0;transform:translateY(8px) scale(.97);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes mp-fade{from{opacity:0}to{opacity:1}}
+body:not(.xp-exam-active) .answer-option.correct{animation:mp-pulse .5s ease-out 1}
+dialog[open]{animation:mp-pop .22s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:mp-fade .22s ease-out}
+body:not(.xp-exam-active) :is(button,[role=button],summary){transition:transform .12s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+body:not(.xp-exam-active) :is(button,[role=button]):not(:disabled):active{transform:scale(.97)}
+}
+/* Fitts: touch screens get a 44 px hit area on small icon and close buttons. */
+@media (pointer:coarse){
+dialog :is([aria-label*=lose i],[data-close],.close,[class*=close]):is(button,[role=button]){min-width:44px;min-height:44px}
+}
