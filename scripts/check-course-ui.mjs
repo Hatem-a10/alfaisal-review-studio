@@ -77,7 +77,7 @@ export async function checkCourseUI(page,label){
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   // Backing out to the course lands on Home's Learn section; the browser's Back returns to the subject.
   const subject=await page.evaluate(()=>window.reviewLearnNest.subject);
-  await click('.ln-crumbs [data-ln-up="subject"]');
+  await click('[data-ln-up="subject"]:visible');
   await click('.ln-crumbs [data-ln-up="course"]');
   await visible('[data-ln-where="home"] .ln-pill.selected[data-ln-course="'+course+'"]');
   await page.goBack();
