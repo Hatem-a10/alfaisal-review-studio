@@ -427,9 +427,14 @@ const AnatomyAtlas=(()=>{
    const side=get('atlasInsightSide');
    side.hidden=!insight;
    side.innerHTML=insight?insightHTML('',insight):'';
-   if(isolated&&shown.length)viewer?.isolate(shown);
-   else viewer?.showAll();
-   viewer?.select(current,get('atlasHighlight').checked?[...new Set([...chosen,current])]:[]);
+   const opacity=Number(get('atlasOpacity').value);
+   const lit=get('atlasHighlight').checked?[...shown.filter(part=>part!==current),current].filter(part=>part&&!hiddenParts.has(part)):[];
+   if(!isolated&&lit.length)viewer?.spotlight(lit,.2+.2*opacity);
+   else{
+    viewer?.setOpacity(opacity);
+    if(isolated&&shown.length)viewer?.isolate(shown);else viewer?.showAll();
+    viewer?.select(current,lit);
+   }
   }
   function pick(id){
    if(!ready||!Object.hasOwn(labels,id))return;
@@ -523,6 +528,10 @@ const AnatomyAtlas=(()=>{
    get('atlasQuick').disabled=!ready||!visibleIds().length;
    for(const button of camera.children)button.disabled=!ready;
   }
+  function showPart(part,inModel){
+   if(inModel){viewer.spotlight(part);fitModel();}
+   else{viewer.setOpacity(1);viewer.isolate(part);viewer.setView(defaultView,true);viewer.select(part);}
+  }
   // Quick identification has no timer, attempt record, or mastery side effects.
   let drill=null;
   function identify(){
@@ -530,11 +539,10 @@ const AnatomyAtlas=(()=>{
    drill=drillChoices(ids,labels,drill?.target,ExamEngine.shuffle);
    if(!drill)return;
    viewer.setParts(ids);
-   viewer.isolate(drill.target);
-   viewer.setView(defaultView,true);
-   viewer.select(drill.target);
+   drill.context=true;
+   showPart(drill.target,drill.context);
    activity.innerHTML='<h3>Name the highlighted structure</h3><p>Quick practice · ungraded</p>'+
-    '<button type="button" data-compare>Show in context</button>'+
+    '<button type="button" data-compare>Isolate structure</button>'+
     '<div class="atlas-choices">'+drill.choices.map((key,i)=>'<button type="button" data-guess="'+i+'">'+
      '<b>'+String.fromCharCode(65+i)+'</b> '+esc(drillName(labels[key]))+'</button>').join('')+'</div>'+
     '<div id="atlasFeedback"></div><button type="button" data-return>Back to structures</button>';
@@ -553,8 +561,7 @@ const AnatomyAtlas=(()=>{
     setMode('explore');get('atlasQuick').focus({preventScroll:true});
    }else if(button.hasAttribute('data-compare')){
     drill.context=!drill.context;
-    if(drill.context)viewer.showAll();else viewer.isolate(drill.target);
-    viewer.setView(defaultView,true);viewer.select(drill.target);
+    showPart(drill.target,drill.context);
     button.textContent=drill.context?'Isolate structure':'Show in context';
    }else if(button.hasAttribute('data-guess')&&!drill.answered){
     drill.answered=true;
@@ -578,11 +585,7 @@ const AnatomyAtlas=(()=>{
    for(const button of quizView.children)button.setAttribute('aria-pressed',String((button.dataset.quizView==='whole')===wholeModel));
   }
   paintQuizView();
-  function showTarget(){
-   const target=run.ids[run.index];
-   if(wholeModel){viewer.spotlight(target);fitModel();}
-   else{viewer.setOpacity(1);viewer.isolate(target);viewer.setView(defaultView,true);viewer.select(target);}
-  }
+  const showTarget=()=>showPart(run.ids[run.index],wholeModel);
   quizView.addEventListener('click',e=>{
    const view=e.target.dataset.quizView;
    if(!view||(view==='whole')===wholeModel)return;
@@ -591,7 +594,7 @@ const AnatomyAtlas=(()=>{
    if(run&&!run.finished)showTarget();
   });
   // The viewer's [ and ] keys move the highlight, which would point at the wrong answer here.
-  get('atlasStage').addEventListener('keydown',e=>{if((mode==='label'||run?.finished)&&(e.key==='['||e.key===']'))e.stopPropagation();},true);
+  get('atlasStage').addEventListener('keydown',e=>{if((mode==='label'||mode==='identify'||run?.finished)&&(e.key==='['||e.key===']'))e.stopPropagation();},true);
   function setMode(value){
    const leavingDrill=mode==='identify';
    clearInterval(timer);run=null;mode=value;
@@ -766,7 +769,13 @@ const AnatomyAtlas=(()=>{
     current=part&&visibleIds().includes(part)?part:null;filter();update();
    }catch(e){error(e.message);}
   }
-  list.addEventListener('click',e=>{const part=e.target.closest('[data-part]')?.dataset.part;if(part)pick(part);});
+  list.addEventListener('click',e=>{
+   const part=e.target.closest('[data-part]')?.dataset.part;
+   if(!part)return;
+   // Choosing from the list highlights in the whole model, even after Isolate (owner, 2026-12-22).
+   if(isolated&&mode==='explore'){isolated=false;if(selection().includes(part)){current=part;update();return;}}
+   pick(part);
+  });
   function filter(){
    const q=get('atlasSearch').value.trim().toLowerCase(), visible=new Set(visibleIds());
    for(const b of list.children)b.hidden=!visible.has(b.dataset.part)||!b.textContent.toLowerCase().includes(q);
@@ -802,7 +811,7 @@ const AnatomyAtlas=(()=>{
    const {atlasAction:action,atlasReview:review}=button.dataset;
    if(review){
     // Highlight it inside the whole model and keep the results open (owner, 2026-12-22).
-    viewer.spotlight(review);fitModel();label.textContent=labels[review];label.hidden=false;
+    showPart(review,true);label.textContent=labels[review];label.hidden=false;
     get('atlasStage').scrollIntoView({block:'center'});return;
    }
    if(action==='start')start();
@@ -818,10 +827,10 @@ const AnatomyAtlas=(()=>{
    update();
   });
   get('atlasClear').addEventListener('click',()=>{pinned.clear();isolated=false;current=null;update();});
-  get('atlasOpacity').addEventListener('input',e=>viewer?.setOpacity(Number(e.target.value)));
+  get('atlasOpacity').addEventListener('input',update);
   get('atlasReset').addEventListener('click',()=>{
    pinned.clear();hiddenParts.clear();isolated=false;get('atlasOpacity').value=1;
-   viewer?.setOpacity(1);update();viewer?.setView(defaultView);
+   update();viewer?.setView(defaultView);
   });
   get('atlasHighlight').addEventListener('change',update);
   get('atlasView').addEventListener('change',e=>viewer?.setView(e.target.value));
