@@ -28,23 +28,6 @@ export const lectures=[
 {"id": "MOL125-25", "deck": "M016", "start": 1, "overview": "Compare ring assembly with purine synthesis. Pyrimidines form a ring before attaching it to activated ribose. Orotate can accumulate either from excess precursor entering this pathway or from failure to convert orotate into UMP.", "sections": ["Ring formation and UMP", "DNA precursors and differential diagnosis"], "checks": [[6, "CPS II", "Which cytosolic enzyme uses glutamine to supply carbamoyl phosphate for pyrimidine synthesis?", "CPS II belongs to the cytosolic pyrimidine pathway. Mitochondrial CPS I uses ammonia for the urea cycle."], [12, "UMP synthase", "Which deficiency can produce megaloblastic anemia and orotic aciduria without primary hyperammonemia?", "UMP synthase normally converts orotate to OMP and then UMP. Its loss limits pyrimidine production."], [16, "Thymidylate synthase", "Which enzyme adds a methyl group to dUMP to form dTMP?", "Thymidylate synthase uses methylene tetrahydrofolate, supporting production of thymidine nucleotides for DNA."], [13, "Ornithine transcarbamylase", "Orotic aciduria occurs with severe hyperammonemia. Which urea cycle enzyme is most likely impaired?", "Unconsumed mitochondrial carbamoyl phosphate can feed pyrimidine synthesis while ammonia disposal fails."]], "figures": {"0": {"page": 6, "image": "/api/site-assets/materials/mol125/18/m016-6.jpg", "caption": "Ring formation and UMP · Slide 6", "width": 1350, "height": 1013}, "1": {"page": 16, "image": "/api/site-assets/materials/mol125/18/m016-16.jpg", "caption": "DNA precursors and differential diagnosis · Slide 16", "width": 1350, "height": 1013}}}
 ];
 export const resources=[
- ["M056", "Lecture 21 · Practice questions", "Practice questions", ["MOL125-21"]],
- ["M057", "Lecture 22 · Practice questions", "Practice questions", ["MOL125-22"]],
- ["M058", "Lecture 23 · Practice questions", "Practice questions", ["MOL125-23"]],
- ["M059", "Lecture 24 · Practice questions", "Practice questions", ["MOL125-24"]],
- ["M060", "Lecture 3 · Practice questions", "Practice questions", ["MOL125-3"]],
- ["M061", "Lecture 4 · Practice questions", "Practice questions", ["MOL125-4"]],
- ["M062", "Lecture 10 · Practice questions", "Practice questions", ["MOL125-10"]],
- ["M063", "Lecture 11 · Practice questions", "Practice questions", ["MOL125-11"]],
- ["M064", "Lecture 12 · Practice questions", "Practice questions", ["MOL125-12"]],
- ["M065", "Lecture 14 · Practice questions", "Practice questions", ["MOL125-14"]],
- ["M066", "Lecture 15 · Practice questions", "Practice questions", ["MOL125-15"]],
- ["M067", "Lectures 16–17 · Practice questions", "Practice questions", ["MOL125-16", "MOL125-17"]],
- ["M068", "Lecture 1 · Practice questions", "Practice questions", ["MOL125-1"]],
- ["M069", "Lecture 2 · Practice questions", "Practice questions", ["MOL125-2"]],
- ["M070", "Lecture 5 · Practice questions", "Practice questions", ["MOL125-5"]],
- ["M071", "Lecture 6 · Practice questions", "Practice questions", ["MOL125-6"]],
- ["M072", "Lecture 9 · Practice questions", "Practice questions", ["MOL125-9"]],
  ["M078", "18th Batch MOL Past Paper Booklet", "Booklet", []],
  ["M079", "Mol Midterm Guide & Booklet", "Booklet", []],
  ["M153", "Lecture 18 · Lecture transcript", "Lecture transcript", ["MOL125-18"]],

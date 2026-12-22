@@ -411,7 +411,10 @@ try{
    await restoreBookletFixture.dispose();
 
    const previousHistory=await page.evaluate(()=>{
+    // A progress sync reloads the saved history, which would drop this in-memory fixture.
     const prior=etHistory;
+    window.savedHydrate=hydrateAnswerLists;
+    hydrateAnswerLists=()=>{};
     etHistory=[{id:'summary-fixture',scope:'Older synthetic mock',finishedAt:'2026-11-30T09:00:00Z',correct:3,total:4}];
     return prior;
    });
@@ -421,7 +424,7 @@ try{
    await page.getByRole('heading',{name:'Your Attempts',exact:true}).waitFor({state:'visible'});
    await page.getByText('Additional mock summaries', {exact:false}).click();
    await page.getByText('Older synthetic mock',{exact:false}).waitFor({state:'visible'});
-   await page.evaluate(history=>{etHistory=history},previousHistory);
+   await page.evaluate(history=>{hydrateAnswerLists=window.savedHydrate;etHistory=history},previousHistory);
    assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
    const previousRole=await page.evaluate(()=>{
     const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
@@ -724,7 +727,13 @@ try{
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
-   // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
+   // Bite-sized lectures are hidden until the owner turns them on, and lesson links open the lecture's page (2026-12-22).
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('button[data-ln-nest="summary"]').count(),0);
+   await page.evaluate(()=>window.chooseLesson('MOL-1','lesson'));
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('#content .guide-section').count(),0);
+   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,biteSizedLectures:true};render()});
    await page.locator('button[data-ln-nest="summary"]').click();
    const lessonLocation=page.url();
    await page.locator('[data-studio-retry=lesson-pages]').click();

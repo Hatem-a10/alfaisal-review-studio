@@ -404,7 +404,9 @@
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
  const NEST_ORDER=['summary','questions','slides','videos'];
  const isTbl=x=>/^[A-Z]+-TBL\d+$/.test(x?.id||'');
- const nestOrder=x=>window.reviewTermPack?.(x.course)?['summary','questions','slides']:isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER;
+ // Bite-sized lectures stay hidden from everyone until the biteSizedLectures site setting is on (owner, 2026-12-22).
+ const biteSized=()=>window.reviewManagedFlags?.biteSizedLectures===true;
+ const nestOrder=x=>(window.reviewTermPack?.(x.course)?['summary','questions','slides']:isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER).filter(k=>k!=='summary'||biteSized());
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).
  const PAST_TBL=new Set(['REN-TBL2']);
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
@@ -952,6 +954,11 @@
   if(view!=='dashboard')editing=false;
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}
   if(scopedForOspe&&view!=='ospe'){scopedForOspe=false;window.reviewCourseScope=null}
+  // Resume, search and review links still open lessons; with Bite-sized lectures off they land on the lecture's page.
+  if(view==='learning'&&!biteSized()&&(mode==='nest'&&nest==='summary'||mode==='reader'&&learnTab==='lesson')){
+   if(mode==='reader')lecture=lessonId;
+   mode='lecture';nest=null;
+  }
   if(view!=='learning'||mode!=='reader')readerNest=null;
   const cls=document.body.classList;
   cls.toggle('ln-reading',view==='learning'&&mode==='reader');
