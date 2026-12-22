@@ -209,7 +209,8 @@ function open(course,route,subject=null,keepPapers=false){
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
  if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
- if(location.hash!==hash)history.pushState(null,'',hash);
+ // Back and refresh return to the open subject instead of the bare course page.
+ if(location.hash!==hash)history.pushState({subject},'',hash);
  show(next,keepPapers);
  render();
 }
@@ -299,7 +300,7 @@ function restore(){
   route=null;view='dashboard';if(window.reviewManagedFlags?.archiveCvp===false)history.replaceState(null,'','#dashboard');
  }
  if(enabled()&&location.hash==='#archive'){view='dashboard';history.replaceState(null,'','#dashboard')}
- if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course);
+ if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course,history.state?.subject);
  show(route);
  if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
 }

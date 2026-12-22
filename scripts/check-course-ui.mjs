@@ -75,6 +75,14 @@ export async function checkCourseUI(page,label){
   if(pack.sources.some(s=>s.kind==='Lecture transcript'))await visible('.material-actions [data-doc-label="Transcription"]');
   await fits();
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
+  // Backing out to the course lands on Home's Learn section; the browser's Back returns to the subject.
+  const subject=await page.evaluate(()=>window.reviewLearnNest.subject);
+  await click('.ln-crumbs [data-ln-up="subject"]');
+  await click('.ln-crumbs [data-ln-up="course"]');
+  await visible('[data-ln-where="home"] .ln-pill.selected[data-ln-course="'+course+'"]');
+  await page.goBack();
+  await content.locator('.ln-crumbs [aria-current=page]').getByText(subject,{exact:true}).waitFor({state:'visible'});
+  await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   await visible('[data-ln-nest="questions"]');
   await click('[data-ln-nest="questions"]');
   await fits();
