@@ -8,7 +8,7 @@ const today='2026-11-24',task=(course,date,done=false)=>({x:{course,id:course+'-
 function harness(rows){const start=source.indexOf('function reviewCalendarDay('),end=source.indexOf('function datedReviewItem(',start),a=source.indexOf('function compareDatedReviews('),b=source.indexOf('function dayTaskPanels(',a);return runInNewContext(source.slice(start,end)+source.slice(a,b)+'\n({datedReviewBuckets,courseDayTasks})',{day:today,tasks:()=>rows,window:{},esc:String,datedReviewItem:t=>'<article>'+t.x.id+'</article>'})}
 test('Renal scheduled tasks appear alongside MOL and unknown future course groups',()=>{
  const rows=[task('REN',today),task('MOL',today),task('NEW',today)],h=harness(rows),html=h.courseDayTasks(rows,'empty');
- assert.match(html,/REN 123/);assert.match(html,/REN-1/);assert.match(html,/MOL 114/);assert.match(html,/NEW-1/);assert.equal(rows[0].x.course,'REN');
+ assert.match(html,/>REN</);assert.match(html,/REN-1/);assert.match(html,/>MOL</);assert.match(html,/NEW-1/);assert.equal(rows[0].x.course,'REN');
 });
 test('unscheduled and invalid dates are not overdue or due',()=>{
  const rows=[task('REN',''),task('REN',null),task('REN','2026-02-30'),task('REN','2026-11-23'),task('REN',today),task('MOL',today,true)];

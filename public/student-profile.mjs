@@ -39,7 +39,7 @@ function mountReviewProgress(progress,items,records,count,onChange){
  progress.append(courseNav);
  for(const course of courses){
   const panel=document.createElement('section'),button=document.createElement('button'),heading=document.createElement('h4'),subtotal=document.createElement('small');
-  const label=({REN:'Renal · REN 123',MOL:'Molecular Medicine · MOL 114',CVP:'CVP 112'})[course]||course;
+  const label=({REN:'Renal · REN',MOL:'Molecular Medicine · MOL',CVP:'CVP'})[course]||course;
   heading.textContent=label;heading.className='sr-only';
   button.type='button';button.append(label,subtotal);button.setAttribute('aria-controls','setup-review-'+course);
   panel.id='setup-review-'+course;panel.className='student-course-reviews';panel.append(heading);

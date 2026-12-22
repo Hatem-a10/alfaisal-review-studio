@@ -535,7 +535,7 @@ export function mount(host,{initialSlide}={}){
    </section>
   </section>
   <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
-   <div data-slide-library role="group" aria-label="${digestive?'GIT 113':'Archived'} microscope slides"><p>Opening the slide library…</p></div>
+   <div data-slide-library role="group" aria-label="${digestive?'GIT':'REN'} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
  if(from)host.querySelector('[data-reopen-specimen-lesson]').addEventListener('click',()=>window.reviewReopenLecture(from),{signal:controller.signal});

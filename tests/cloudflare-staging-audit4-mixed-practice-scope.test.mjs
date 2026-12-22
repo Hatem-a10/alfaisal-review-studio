@@ -20,7 +20,7 @@ test('mixed set rows and questions are restricted to selected course and valid v
  assert.doesNotMatch(api.mixControls('sets'),/Renal|Archived/);
  ctx.etScope='REN';
  assert.deepEqual(Array.from(api.mixPool('sets'),x=>x.id),['r']);
- assert.match(api.mixControls('sets'),/REN 123/);
+ assert.match(api.mixControls('sets'),/\bREN\b/);
 });
 test('mock selector uses verified candidates and includes original-only questions',()=>{
  const {api}=harness();api.lessonMix.mock={enabled:true,ids:['MOL-1','REN-A1']};

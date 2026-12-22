@@ -75,7 +75,7 @@ function campusEventTitle(event){
  if(event.shared||event.kind==='shared')return {title:title.replace(/\s*\(?\bDr\.?\s+[^()]+\)?/i,'').trim(),detail:'Shared evening lab'};
  if(event.course==='REN'){
   const renalClass=['anatomy','physiology'].includes(event.kind)||event.kind==='assessment'&&/^TBL\s+\d+\b/i.test(title);
-  return {title:renalClass&&!/^REN(?:AL)?\b/i.test(title)?'REN 123 · '+title:title,detail};
+  return {title:renalClass&&!/^REN(?:AL)?\b/i.test(title)?'REN · '+title:title,detail};
  }
  if(/^[AP]\d+$/.test(title)){
   const item=DATA.items.find(x=>x.id==='CVP-'+title);

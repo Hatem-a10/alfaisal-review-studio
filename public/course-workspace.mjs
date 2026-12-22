@@ -334,7 +334,7 @@ render=function(...args){
   return;
  }
  if(archiveScope()==='REN'&&!renalTeaching&&['learning','practice','library','booklet','labs'].includes(view)){
-  content.innerHTML=(renalError?'<div class="panel" role="alert">Renal could not load. <button data-retry-renal>Try again</button></div>':studioState('loading','Opening REN 123…'));
+  content.innerHTML=(renalError?'<div class="panel" role="alert">Renal could not load. <button data-retry-renal>Try again</button></div>':studioState('loading','Opening REN…'));
   if(!renalError&&!renderPending){
    renderPending=loadRenal();
    renderPending.then(renderRenal,renderRenal);
