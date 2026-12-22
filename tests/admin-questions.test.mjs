@@ -54,6 +54,8 @@ test('added questions, hiding and set order',async()=>{
  const created=await (await call(f,'owner','create',post({lectureId:'REN-A1',kind:'bitesized',fields}))).json();
  assert.match(created.edit.id,/^admin-REN-A1-/);assert.equal(created.edit.created,true);
  assert.equal((await call(f,'owner','revert',post({id:created.edit.id,lectureId:'REN-A1',kind:'bitesized',toRev:0,expectedRev:1}))).status,400);
+ // MOL 2 lecture IDs carry the course number.
+ assert.equal((await call(f,'owner','create',post({lectureId:'MOL125-3',kind:'booklet',fields}))).status,200);
  const hidden=await (await call(f,'owner','hide',post({id:'REN-A1:booklet-7',lectureId:'REN-A1',kind:'booklet',preview:'Old stem',expectedRev:0}))).json();
  assert.equal(hidden.edit.hidden,true);assert.equal(hidden.edit.preview,'Old stem');
  const order=await call(f,'owner','order',post({lectureId:'REN-A1',kind:'bitesized',ids:[created.edit.id,'b'],expectedRev:0}));

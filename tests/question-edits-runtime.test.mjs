@@ -76,3 +76,14 @@ test('an edited booklet SAQ keeps its own type',async()=>{
  const {bank,api}=await boot(data);api.sync();
  assert.equal(bank[3].question,'Edited SAQ');assert.equal(bank[3].type,'saq');assert.equal(bank[3].printedAnswer,'X');
 });
+
+test('a course booklet gains added questions, loses deleted ones and gets them back when restored',async()=>{
+ const added={id:'admin-GIT-A1-1',lectureId:'GIT-A1',kind:'booklet',rev:1,created:true,fields};
+ const other={...added,id:'admin-MOL125-1-1',lectureId:'MOL125-1'};
+ const {api}=await boot({edits:[added,other,{id:'GIT-print-2',lectureId:'GIT-A1',kind:'booklet',rev:1,hidden:true}],orders:[]});
+ const booklet=[q('GIT-print-1','GIT-A1'),q('GIT-print-2','GIT-A1')],ids=()=>api.applyBooklet(booklet,'GIT').map(x=>x.id);
+ assert.deepEqual(ids(),['GIT-print-1','admin-GIT-A1-1']);
+ assert.equal(api.applyBooklet(booklet,'GIT')[1].type,'mcq');
+ api.accept({edits:[{...added,rev:2,hidden:true},{id:'GIT-print-2',lectureId:'GIT-A1',kind:'booklet',rev:2}],orders:[]});
+ assert.deepEqual(ids(),['GIT-print-1','GIT-print-2']);
+});

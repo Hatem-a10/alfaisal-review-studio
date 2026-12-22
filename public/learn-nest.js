@@ -411,8 +411,6 @@
  // player, so the email stays on it.
  window.reviewBitePlayer=(src,title,viewer)=>'<div class="bv-player"><video src="'+esc(src)+'" controls controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" playsinline preload="metadata" aria-label="'+esc(title)+'"></video><span class="bv-mark" aria-hidden="true">'+esc(viewer)+'</span>'
   +(document.fullscreenEnabled?'<button type="button" class="bv-full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>':'')+'</div>';
- addEventListener('contextmenu',e=>{if(e.target.closest?.('.bv-player'))e.preventDefault()});
- addEventListener('click',e=>{const player=e.target.closest?.('.bv-full')?.parentElement;if(player)(document.fullscreenElement?document.exitFullscreen():player.requestFullscreen()).catch(()=>{})});
  function biteVideos(x){
   if(typeof fetch==='function'&&Date.now()-biteLoaded>600000){
    biteLoaded=Date.now();
@@ -430,6 +428,8 @@
  // Bite-sized lectures stay hidden from everyone until the biteSizedLectures site setting is on (owner, 2026-12-22).
  const biteSized=()=>window.reviewManagedFlags?.biteSizedLectures===true;
  const nestOrder=x=>(window.reviewTermPack?.(x.course)?['summary','questions','slides']:isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER).filter(k=>k!=='summary'||biteSized()).concat(window.reviewTermPack?.(x.course)&&biteVideos(x).length?['bvideos']:[]);
+ addEventListener('contextmenu',e=>{if(e.target.closest?.('.bv-player'))e.preventDefault()});
+ addEventListener('click',e=>{const player=e.target.closest?.('.bv-full')?.parentElement;if(player)(document.fullscreenElement?document.exitFullscreen():player.requestFullscreen()).catch(()=>{})});
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).
  const PAST_TBL=new Set(['REN-TBL2']);
  const PRACTICAL_ORDER=['summary','booklet','videos','slides'];
@@ -807,7 +807,7 @@
   }
   if(kind==='questions'){
    const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:'Past-paper and faculty questions for this lecture',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
-   const booklet=window.reviewTermPack?.(x.course)?card({attrs:'data-ln-nest="booklet" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS.booklet.icon,title:NESTS.booklet.title,sub:sub.booklet}):'';
+   const booklet=window.reviewTermPack?.(x.course)?setCard(x,'booklet',sub):'';
    return head+open+'<div class="ln-subjects">'+booklet+questionSets(x).map(k=>setCard(x,k,sub)).join('')+'</div></section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');

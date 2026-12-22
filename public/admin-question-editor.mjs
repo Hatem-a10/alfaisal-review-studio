@@ -1,14 +1,15 @@
 /* global DATA, ExamEngine, LEARNING, lessonById, practiceTopics, loadCourseAssessments */
 // Question editor for owners and Admins (Control Center → Question Editor, the Edit tiles on a lecture's
 // Questions page, and the Edit chip on a question). Browse course → lecture → set, search, edit the stem,
-// choices, correct answer and explanations, add, hide and reorder questions, preview, save and undo.
+// choices, correct answer and explanations, add, delete, restore and reorder questions, preview, save and undo.
+// Deleting takes a question away from students but keeps it here to restore, so saved answers never lose theirs.
 // The server (lib/admin-questions.mjs) checks the role on every request; question-edits.js applies the edits.
 import {controlRequest} from './admin-control-center.mjs';
 
 const SETS={lectureq:'Lecture questions',booklet:'Booklet',anzhelika:'Anzhelika’s',pasttbl:'Past TBL 2',bitesized:'Bite-sized'};
 const CONCEPT={booklet:'__booklet',anzhelika:'__instructor',pasttbl:'__pasttbl',bitesized:'__bitesized'};
-const COURSE_ORDER=['REN','MOL','CVP'];
-const COURSE_NAMES={REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular (archive)'};
+const COURSE_ORDER=['GIT','MOL125','REN','MOL','CVP'];
+const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular (archive)'};
 const letter=i=>String.fromCharCode(65+i);
 const qe=()=>window.reviewQuestionEdits;
 const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
@@ -59,14 +60,15 @@ export async function openQuestionEditor(target={}){
  if(active?.open){active.qeFocus?.(target);return active}
  if(!qe())throw Error('The question editor is unavailable on this page.');
  ensureStyle();
- const state={qtype:'',course:null,lecture:null,kind:'lectureq',topic:'',search:'',courseSearch:false,lectureFilter:'',list:[],topics:[],selected:null,draft:null,dirty:false,records:new Map(),orders:new Map(),loading:false,preview:false,showHidden:true};
+ const state={qtype:'',course:null,lecture:null,kind:'lectureq',topic:'',search:'',courseSearch:false,lectureFilter:'',list:[],topics:[],selected:null,draft:null,dirty:false,records:new Map(),orders:new Map(),loading:false,preview:false,showDeleted:false};
  const dialog=h('dialog',{class:'qe-dialog','aria-labelledby':'qe-title'});
  active=dialog;
  const status=h('p',{class:'qe-status',role:'status','aria-live':'polite'});
  const crumbs=h('p',{class:'qe-crumbs'});
  const closeButton=h('button',{type:'button',class:'qe-close','aria-label':'Close question editor',onclick:()=>attemptClose()},icon(ICONS.close));
  const panelsButton=h('button',{type:'button',class:'qe-head-toggle',title:'Hide or show the lecture and question lists (Alt 1, Alt 2)',onclick:()=>{const open=!layout.side||!layout.list;layout.side=open;layout.list=open;applyLayout()}},icon(ICONS.panel));
- const header=h('div',{class:'qe-head'},h('div',{class:'qe-head-title'},panelsButton,h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs)),status,closeButton);
+ const addButton=h('button',{type:'button',class:'qe-add',onclick:()=>guard(newQuestion)},icon(ICONS.plus),'Add question');
+ const header=h('div',{class:'qe-head'},h('div',{class:'qe-head-title'},panelsButton,h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs)),status,h('div',{class:'qe-head-actions'},addButton,closeButton));
  const courseBar=h('div',{class:'qe-courses',role:'tablist','aria-label':'Course'});
  const lectureFilter=h('input',{type:'search',placeholder:'Find a lecture',class:'qe-input','aria-label':'Find a lecture',oninput:e=>{state.lectureFilter=e.target.value.toLowerCase();paintLectures()}});
  const lectureList=h('div',{class:'qe-lectures',role:'navigation','aria-label':'Lectures'});
@@ -80,8 +82,9 @@ export async function openQuestionEditor(target={}){
  const searchInput=h('input',{type:'search',class:'qe-input',placeholder:'Search stems, choices, explanations','aria-label':'Search questions',oninput:e=>{state.search=e.target.value.trim().toLowerCase();paintList()}});
  const courseSearch=h('input',{type:'checkbox',onchange:e=>{state.courseSearch=e.target.checked;paintList()}});
  const typeSelect=h('select',{class:'qe-input','aria-label':'Question type',onchange:e=>{state.qtype=e.target.value;paintList()}},h('option',{value:''},'MCQs and SAQs'),h('option',{value:'mcq'},'MCQs only'),h('option',{value:'saq'},'SAQs only'));
- const addButton=h('button',{type:'button',class:'qe-add',onclick:()=>guard(newQuestion)},icon(ICONS.plus),'New question');
- const listHead=h('div',{class:'qe-list-head'},setTabs,h('div',{class:'qe-tools'},topicSelect,typeSelect,addButton),h('div',{class:'qe-search'},icon(ICONS.search),searchInput),h('label',{class:'qe-check'},courseSearch,'Search all lecture questions in this course'));
+ const showDeleted=h('input',{type:'checkbox',onchange:e=>{state.showDeleted=e.target.checked;paintList()}});
+ const deletedCount=h('span'),deletedToggle=h('label',{class:'qe-check',hidden:true},showDeleted,deletedCount);
+ const listHead=h('div',{class:'qe-list-head'},setTabs,h('div',{class:'qe-tools'},topicSelect,typeSelect),h('div',{class:'qe-search'},icon(ICONS.search),searchInput),h('label',{class:'qe-check'},courseSearch,'Search all lecture questions in this course'),deletedToggle);
  const list=h('ol',{class:'qe-list','aria-label':'Questions'});
  const listCount=h('p',{class:'qe-count'});
  const column=h('div',{class:'qe-column',role:'region','aria-label':'Question list'},h('div',{class:'qe-panel-head qe-panel-head-list'},h('span',{class:'qe-label',text:'Questions'}),fold('list','question list')),listHead,listCount,list);
@@ -179,7 +182,7 @@ export async function openQuestionEditor(target={}){
    }
   }catch(error){if(state.token===token){list.replaceChildren(h('li',{class:'qe-empty',text:'These questions could not load: '+error.message}));}return}
   if(state.token!==token)return;
-  // Hidden questions are not in the student sets; list them from the saved edits.
+  // Deleted questions are not in the student sets; list them from the saved edits.
   const have=new Set(state.list.map(item=>item.q.id));
   for(const e of state.records.values()){
    if(e.lectureId!==x.id||e.kind!==kind||have.has(e.id)||!e.hidden&&!e.created)continue;
@@ -203,7 +206,7 @@ export async function openQuestionEditor(target={}){
    const course=state.course+'-',seen=new Set();
    return (typeof LEARNING!=='undefined'?LEARNING.questions:[]).filter(q=>q?.lectureIds?.[0]?.startsWith(course)&&!ExamEngine.siteWritten(q)&&!seen.has(q.id)&&seen.add(q.id)&&textOf(q).includes(state.search)).slice(0,200).map(q=>({q,topic:'',foreign:q.lectureIds[0]!==state.lecture,lecture:q.lectureIds[0]}));
   }
-  return state.list.filter(item=>(!state.topic||item.topic===state.topic)&&(!state.search||textOf(item.q).includes(state.search))&&(!state.qtype||(state.qtype==='saq')===isSaq(item.q)));
+  return state.list.filter(item=>(state.showDeleted||!isHidden(item.q.id))&&(!state.topic||item.topic===state.topic)&&(!state.search||textOf(item.q).includes(state.search))&&(!state.qtype||(state.qtype==='saq')===isSaq(item.q)));
  }
  const canReorder=()=>!state.search&&!state.qtype&&!state.courseSearch&&(state.kind!=='lectureq'||!!state.topic);
  function badges(q){
@@ -212,11 +215,12 @@ export async function openQuestionEditor(target={}){
   if(q.media?.length||e?.fields?.media?.length)out.push(h('span',{class:'qe-tag qe-tag-img',text:'Images'}));
   if(e?.created)out.push(h('span',{class:'qe-tag qe-tag-new',text:'New'}));
   else if(e?.fields)out.push(h('span',{class:'qe-tag qe-tag-edit',text:'Edited'}));
-  if(e?.hidden)out.push(h('span',{class:'qe-tag qe-tag-hidden',text:'Hidden'}));
+  if(e?.hidden)out.push(h('span',{class:'qe-tag qe-tag-hidden',text:'Deleted'}));
   return out;
  }
  function paintList(){
-  const items=visible(),reorder=canReorder();
+  const items=visible(),reorder=canReorder(),deleted=state.list.filter(item=>isHidden(item.q.id)).length;
+  deletedToggle.hidden=!deleted;deletedCount.textContent='Show deleted ('+deleted+')';
   listCount.textContent=items.length+(state.qtype==='saq'?(items.length===1?' SAQ':' SAQs'):state.qtype==='mcq'?(items.length===1?' MCQ':' MCQs'):items.length===1?' question':' questions')+(state.kind==='lectureq'&&!state.topic&&!state.search?' · pick a topic to reorder':'');
   list.replaceChildren(...items.map((item,index)=>{
    const q=item.q,on=state.selected===q.id;
@@ -230,7 +234,7 @@ export async function openQuestionEditor(target={}){
      h('button',{type:'button','aria-label':'Move down',disabled:index===items.length-1,onclick:()=>move(q.id,1)},icon(ICONS.down))):null);
    return row;
   }));
-  if(!items.length)list.append(h('li',{class:'qe-empty',text:state.search?'No questions match your search.':state.qtype?'No '+(state.qtype==='saq'?'SAQs':'MCQs')+' in this set.':['booklet','anzhelika','pasttbl'].includes(state.kind)?'No '+SETS[state.kind]+' questions are linked to this lecture, or they could not load. You can still add one with New question.':'This set has no questions yet. Use New question to add one.'}));
+  if(!items.length)list.append(h('li',{class:'qe-empty',text:state.search?'No questions match your search.':state.qtype?'No '+(state.qtype==='saq'?'SAQs':'MCQs')+' in this set.':['booklet','anzhelika','pasttbl'].includes(state.kind)?'No '+SETS[state.kind]+' questions are linked to this lecture, or they could not load. You can still add one with Add question.':'This set has no questions yet. Use Add question to add one.'}));
  }
  function select(id){
   const item=state.list.find(entry=>entry.q.id===id);if(!item)return;
@@ -325,13 +329,13 @@ export async function openQuestionEditor(target={}){
   if(!d){pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:state.lecture?'Choose a question to edit, or add a new one.':'Choose a lecture to start.'}),h('p',{class:'qe-keys',text:'Ctrl/⌘ S saves · Alt ↑/↓ moves between questions · Alt 1, 2, 3, 4 fold the lectures, the question list, the preview and the form'})));return}
   if(d.stub){
    const e=recordOf(state.selected);
-   pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:'This question is hidden from students.'}),h('p',{class:'qe-stub',text:e?.preview||''}),h('button',{type:'button',class:'primary',onclick:()=>hide(false)},'Show it again')));return;
+   pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:'This question was deleted, so students don’t see it.'}),h('p',{class:'qe-stub',text:e?.preview||''}),h('button',{type:'button',class:'primary',onclick:()=>hide(false)},'Restore question')));return;
   }
   const e=state.selected==='__new__'?null:recordOf(state.selected);
   const meta=h('div',{class:'qe-meta'},
    h('span',{class:'qe-id',text:state.selected==='__new__'?'New question':state.selected}),
    e?h('span',{text:(e.created?'Added':'Edited')+' by '+(e.updatedBy||'Admin')+' · '+fmt(e.updatedAt)+' · version '+e.rev}):h('span',{text:state.selected==='__new__'?'Not saved yet':'Original question'}),
-   e?.hidden?h('span',{class:'qe-tag qe-tag-hidden',text:'Hidden from students'}):null,
+   e?.hidden?h('span',{class:'qe-tag qe-tag-hidden',text:'Deleted'}):null,
    h('span',{class:'qe-dirty',hidden:!state.dirty,text:'Unsaved changes'}));
   const stem=h('textarea',{class:'qe-input qe-stem-input',rows:4,'aria-label':'Question stem',oninput:ev=>{d.question=ev.target.value;markDirty()}});stem.value=d.question;
   const choices=h('ol',{class:'qe-choices'});
@@ -375,13 +379,13 @@ export async function openQuestionEditor(target={}){
    h('button',{type:'button',class:'qe-preview-toggle','aria-pressed':String(!layout.edit),title:'Alt 4',onclick:()=>toggleLayout('edit')},icon(ICONS.panel),layout.edit?'Show edit':'Hide edit'),
    h('button',{type:'button',class:'qe-preview-toggle','aria-pressed':String(!layout.preview),title:'Alt 3',onclick:()=>toggleLayout('preview')},icon(ICONS.eye),layout.preview?'Show live preview':'Hide live preview'));
   const history=e?.history?.length>1||e&&!e.created?h('details',{class:'qe-history'},h('summary',{text:'Version history'}),
-   h('ol',{},...(e.history||[]).map(v=>h('li',{},h('span',{text:'v'+v.rev+' · '+v.action+' · '+(v.by||'')+' · '+fmt(v.at)}),v.rev===e.rev?h('em',{text:'current'}):h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(v.rev)},'Restore'))),
+   h('ol',{},...(e.history||[]).map(v=>h('li',{},h('span',{text:'v'+v.rev+' · '+(v.action==='hide'?'delete':v.action)+' · '+(v.by||'')+' · '+fmt(v.at)}),v.rev===e.rev?h('em',{text:'current'}):h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(v.rev)},'Restore'))),
     !e.created?h('li',{},h('span',{text:'Original question'}),h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(0)},'Restore original')):null)):null;
   const actions=h('div',{class:'qe-actions'},
    h('button',{type:'button',class:'primary',onclick:save},state.selected==='__new__'?'Add question':'Save changes'),
    h('button',{type:'button',class:'qe-ghost',onclick:discard},'Discard changes'),
    e&&e.rev>=1&&(e.history||[]).length?h('button',{type:'button',class:'qe-ghost',onclick:undoLast,title:'Go back to the version before the last save'},icon(ICONS.undo),'Undo last save'):null,
-   state.selected!=='__new__'?h('button',{type:'button',class:'qe-ghost qe-danger',onclick:()=>hide(!e?.hidden)},e?.hidden?'Show to students':'Hide from students'):null);
+   state.selected!=='__new__'?h('button',{type:'button',class:'qe-ghost qe-danger',onclick:()=>hide(!e?.hidden)},icon(e?.hidden?ICONS.undo:ICONS.trash),e?.hidden?'Restore question':'Delete question'):null);
   const content=layout.edit?h('div',{class:'qe-solo qe-solo-preview'},previewHost):layout.preview?h('div',{class:'qe-solo'},editor):h('div',{class:'qe-split'},editor,h('div',{class:'qe-side-preview'},h('p',{class:'qe-label',text:'Live preview'}),previewHost));
   pane.replaceChildren(...[h('div',{class:'qe-toolbar'},meta,toggle),content,history&&h('div',{class:'qe-solo'},history),actions].filter(Boolean));
  }
@@ -437,9 +441,12 @@ export async function openQuestionEditor(target={}){
  }
  async function hide(hidden){
   const id=state.selected,e=recordOf(id),item=state.list.find(entry=>entry.q.id===id);if(!id||id==='__new__')return;
+  if(hidden&&!window.confirm('Delete this question? Students will stop seeing it. You can restore it later from Show deleted.'))return;
+  // After a delete, move on to the next question in the list.
+  const rows=visible(),at=rows.findIndex(entry=>entry.q.id===id),next=(rows[at+1]||rows[at-1])?.q.id||'';
   try{
    const result=await controlRequest(hidden?'questions/hide':'questions/restore',{...placement({topic:e?.topic||item?.topic||undefined}),id,expectedRev:e?.rev||0,preview:(item?.q.question||'').slice(0,200)});
-   state.dirty=false;await apply(result,hidden?'Hidden from students. Use Show to students to bring it back.':'The question is visible to students again.',id);
+   state.dirty=false;await apply(result,hidden?'Question deleted. Tick Show deleted to restore it.':item?.q.stub?'Question restored. Reload the page to edit it.':'Question restored. Students can see it again.',hidden?next:id);
   }catch(error){say(error.message,'error')}
  }
  let orderTimer=null;

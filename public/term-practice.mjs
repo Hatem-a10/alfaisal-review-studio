@@ -9,7 +9,7 @@ function load(course){
  const request=fetch(path).then(response=>{
   if(!response.ok)throw Error('Booklet unavailable');
   return response.json();
- }).then(({questions,source})=>{
+ }).then(async({questions,source})=>{
   const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,reasons:q.options.map(()=>''),
    explanation:'Printed key · '+String.fromCharCode(65+q.answer)+' · '+q.options[q.answer]+'. See the original booklet, page '+q.page+'.',
    sourceUrl:'/api/site-assets/materials/'+folder+'/18/'+source+'.pdf#page='+q.page}));
@@ -17,7 +17,8 @@ function load(course){
   const pack=window.reviewTermPack(course);
   const pdf=pack.sources.find(s=>s.kind==='Booklet'&&s.url.endsWith('/'+source+'.pdf'));
   if(!pdf)throw Error('Missing source');
-  banks.set(course,{...bookletChapters(pack,loaded),pool:loaded,pdf});
+  await window.reviewQuestionEdits?.ready;
+  banks.set(course,{...bookletChapters(pack,loaded),loaded,pool:loaded,pdf});
  }).catch(()=>failed.add(course)).finally(()=>{
   requests.delete(course);
   if(view==='practice'&&window.reviewCourseScope===course&&['start','booklet','mock'].includes(etPracticeTab)&&!running(course))render();
@@ -25,12 +26,21 @@ function load(course){
  requests.set(course,request);
  return request;
 }
-// A lecture's Booklet set in Learn reads the same questions.
+// The booklet with the owners' added, edited and deleted questions (question-edits.js), rebuilt when those change.
+function bankFor(course){
+ const bank=banks.get(course),edits=window.reviewQuestionEdits;
+ if(bank&&edits&&bank.version!==edits.version){
+  const pool=edits.applyBooklet(bank.loaded,course);
+  Object.assign(bank,bookletChapters(window.reviewTermPack(course),pool),{pool,version:edits.version});
+ }
+ return bank;
+}
+// A lecture's Booklet set in Learn reads the same questions and applies the edits itself.
 export async function loadTermBooklet(course){
  failed.delete(course);
  await load(course);
  if(!banks.has(course))throw Error('Booklet unavailable');
- return {questions:banks.get(course).pool};
+ return {questions:banks.get(course).loaded};
 }
 
 const rows=html=>'<div class="ln-subjects bk-rows">'+html+'</div>';
@@ -102,7 +112,7 @@ function opening(course,pack){
  return studioState('loading','Opening booklet…');
 }
 function picker(course,pack,progress){
- const bank=banks.get(course);
+ const bank=bankFor(course);
  if(!bank)return opening(course,pack);
  const {items,questions,pdf,pool}=bank;
  const label=currentCourses[course].label,done=completed(pool);
@@ -151,12 +161,12 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
  if(active==='sets'&&allowed(active))return screen('Extra Questions',extraPicker(course,pack));
  if(active==='mock'&&allowed('mock')){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
-  const pool=banks.get(course)?.pool;
+  const pool=bankFor(course)?.pool;
   if(!pool)return screen('Timed mock',opening(course,pack));
   return screen('Timed mock',mockSetup(label,pool));
  }
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
- const bank=banks.get(course);
+ const bank=bankFor(course);
  return hub({course,label,stats:bank?{total:bank.pool.length,done:completed(bank.pool)}:null,
   saved:id=>savedTool(course,id)});
 }
@@ -172,7 +182,7 @@ export function installTermPractice(){
   }
   if(progressCourse===course&&(b.dataset.gridQuestion||b.dataset.retryLecture)){
    const ids=b.dataset.gridQuestion?[b.dataset.gridQuestion]:Array.from(b.closest('details').querySelectorAll('[data-needs-review]'),el=>el.dataset.gridQuestion);
-   const byId=new Map(banks.get(course).pool.map(q=>[q.id,q]));
+   const byId=new Map(bankFor(course).pool.map(q=>[q.id,q]));
    const queue=ids.filter(id=>byId.has(id)).map(id=>({question:byId.get(id)}));
    if(queue.length)quickRetry(queue[0],b,queue.slice(1));
    return;
@@ -184,7 +194,7 @@ export function installTermPractice(){
   }
   if(b.hasAttribute('data-term-mixed')){
    progressCourse=null;
-   window.reviewTermMixed(course,banks.get(course).pool);
+   window.reviewTermMixed(course,bankFor(course).pool);
    return;
   }
   if(b.hasAttribute('data-term-retry')){failed.delete(course);render();return}
@@ -198,13 +208,13 @@ export function installTermPractice(){
    render();return;
   }
  });
- window.reviewTermBookletPool=course=>banks.get(course)?.pool||[];
+ window.reviewTermBookletPool=course=>bankFor(course)?.pool||[];
  document.addEventListener('input',event=>{
   const form=event.target.closest?.('[data-term-mock]');if(!form)return;
   const {count,minutes}=form.elements,course=window.reviewCourseScope;
   if(event.target===minutes)form.dataset.ownTime='';
   if(event.target.name==='subject'){
-   const n=mockPool(form,banks.get(course).pool).length,max=Math.min(200,n);
+   const n=mockPool(form,bankFor(course).pool).length,max=Math.min(200,n);
    form.querySelector('[data-term-available]').textContent=n+' available';
    count.max=max;if(Number(count.value)>max)count.value=max;
    form.querySelector('.ms-start').disabled=!n;
@@ -216,7 +226,7 @@ export function installTermPractice(){
   if(!event.target.matches('[data-term-mock]'))return;
   event.preventDefault();
   const course=window.reviewCourseScope,data=new FormData(event.target);
-  const pool=mockPool(event.target,banks.get(course).pool);
+  const pool=mockPool(event.target,bankFor(course).pool);
   try{window.Phase2Exam.start(pool,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
   catch(error){toast(error.message)}
  });
