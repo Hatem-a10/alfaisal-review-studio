@@ -53,15 +53,15 @@ test('resource and storage permissions fail closed by server role', async () => 
   const { env } = mockEnv();
   const req = new Request('https://staging.example/api/admin/resources');
   assert.equal((await resourceAdmin({ request: req, env, user: 'student-1', role: 'student', section: 'resources', action: 'list' })).status, 403);
-  assert.equal((await resourceAdmin({ request: req, env, user: 'editor-1', role: 'editor', section: 'storage', action: 'summary' })).status, 403);
-  assert.equal((await resourceAdmin({ request: req, env, user: 'editor-1', role: 'editor', section: 'resources', action: 'list' })).status, 200);
+  assert.equal((await resourceAdmin({ request: req, env, user: 'creator-1', role: 'creator', section: 'storage', action: 'summary' })).status, 403);
+  assert.equal((await resourceAdmin({ request: req, env, user: 'owner-1', role: 'owner', section: 'resources', action: 'list' })).status, 200);
 });
 
 test('uploads require real file signatures, supported types, and an approved course', async () => {
   const { env } = mockEnv();
-  const invalidSignature = await resourceAdmin({ request: await uploadRequest({ contents: 'not a PDF' }), env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload', mutate: async () => {} });
+  const invalidSignature = await resourceAdmin({ request: await uploadRequest({ contents: 'not a PDF' }), env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload', mutate: async () => {} });
   assert.equal(invalidSignature.status, 400);
-  const invalidCategory = await resourceAdmin({ request: await uploadRequest({ fields: { course: 'PRIVATE' } }), env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload', mutate: async () => {} });
+  const invalidCategory = await resourceAdmin({ request: await uploadRequest({ fields: { course: 'PRIVATE' } }), env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload', mutate: async () => {} });
   assert.equal(invalidCategory.status, 400);
   assert.equal(env.BUCKET.put ? 0 : 1, 0, 'bucket binding exists');
 });
@@ -70,7 +70,7 @@ test('valid PDF upload creates an immutable shared object and sends catalog writ
   const { env, log } = mockEnv();
   let call;
   const response = await resourceAdmin({
-    request: await uploadRequest(), env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload',
+    request: await uploadRequest(), env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload',
     mutate: async (statements, action, target) => { call = { statements, action, target }; },
   });
   assert.equal(response.status, 201);
@@ -88,7 +88,7 @@ test('valid PDF upload creates an immutable shared object and sends catalog writ
 
 test('MIME type comes from file signature and Unicode filenames retain UTF-8 disposition', async () => {
   const { env, log } = mockEnv();
-  const response = await resourceAdmin({ request: await uploadRequest({ name: 'محاضرة.pdf', type: 'text/plain' }), env, user: 'editor', role: 'editor', section: 'resources', action: 'upload', mutate: async () => {} });
+  const response = await resourceAdmin({ request: await uploadRequest({ name: 'محاضرة.pdf', type: 'text/plain' }), env, user: 'owner', role: 'owner', section: 'resources', action: 'upload', mutate: async () => {} });
   assert.equal(response.status, 201);
   const body = await response.json();
   assert.equal(body.resource.mime, 'application/pdf');
@@ -109,7 +109,7 @@ test('a catalog race leaves a visible orphan candidate and never deletes the R2 
     if (sql.includes('FROM admin_shared_resources WHERE sha256')) statement.first = async () => ++lookups === 1 ? null : { id: 'racing-item', title: 'Other upload', status: 'active' };
     return statement;
   };
-  const response = await resourceAdmin({ request: await uploadRequest(), env, user: 'editor', role: 'editor', section: 'resources', action: 'upload', mutate: async () => { throw new Error('unique index conflict'); } });
+  const response = await resourceAdmin({ request: await uploadRequest(), env, user: 'owner', role: 'owner', section: 'resources', action: 'upload', mutate: async () => { throw new Error('unique index conflict'); } });
   assert.equal(response.status, 409);
   assert.equal((await response.json()).orphanCandidate, true);
   assert.equal(log.puts.length, 1);
@@ -118,13 +118,13 @@ test('a catalog race leaves a visible orphan candidate and never deletes the R2 
 
 test('multipart upload accepts missing Content-Length but enforces its own stream cap', async () => {
   const { env, log } = mockEnv();
-  const response = await resourceAdmin({ request: await uploadRequest({ includeLength: false }), env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload', mutate: async () => {} });
+  const response = await resourceAdmin({ request: await uploadRequest({ includeLength: false }), env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload', mutate: async () => {} });
   assert.equal(response.status, 201);
   assert.equal(log.puts.length, 1);
   const chunks = Array.from({ length: 14 }, () => new Uint8Array(2 * 1024 * 1024));
   const oversizedBody = new ReadableStream({ start(controller) { chunks.forEach((chunk) => controller.enqueue(chunk)); controller.close(); } });
   const oversized = new Request('https://staging.example/api/control-center/admin/resources', { method: 'POST', body: oversizedBody, duplex: 'half', headers: { 'content-type': 'multipart/form-data; boundary=unused', origin: 'https://staging.example' } });
-  const rejected = await resourceAdmin({ request: oversized, env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload', mutate: async () => {} });
+  const rejected = await resourceAdmin({ request: oversized, env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload', mutate: async () => {} });
   assert.equal(rejected.status, 413);
 });
 
@@ -146,7 +146,7 @@ test('replacement accepts multipart resource ID and requires one; unchanged byte
 
 test('duplicate active content is rejected before creating another shared object', async () => {
   const { env, log } = mockEnv({ duplicate: { id: 'existing-id', title: 'Existing', status: 'active' } });
-  const response = await resourceAdmin({ request: await uploadRequest(), env, user: 'editor-1', role: 'editor', section: 'resources', action: 'upload', mutate: async () => assert.fail('must not mutate') });
+  const response = await resourceAdmin({ request: await uploadRequest(), env, user: 'owner-1', role: 'owner', section: 'resources', action: 'upload', mutate: async () => assert.fail('must not mutate') });
   assert.equal(response.status, 409);
   assert.equal(log.puts.length, 0);
 });
@@ -204,7 +204,7 @@ test('archive and integrity operations retain R2 objects and return broken-link 
     if (sql.includes('SELECT id,title,r2_key AS r2Key')) statement.all = async () => ({ results: [{ id: item.id, title: item.title, status: 'archived', r2Key: item.r2Key }] });
     return statement;
   };
-  const integrity = await resourceAdmin({ request: new Request('https://staging.example/api/admin/resources'), env, user: 'editor', role: 'editor', section: 'resources', action: 'integrity' });
+  const integrity = await resourceAdmin({ request: new Request('https://staging.example/api/admin/resources'), env, user: 'owner', role: 'owner', section: 'resources', action: 'integrity' });
   const check = await integrity.json();
   assert.equal(check.broken, 1);
   assert.equal(check.links[0].integrity, 'missing');

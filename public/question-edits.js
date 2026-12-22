@@ -1,5 +1,5 @@
 /* Admin question edits, applied for every student.
-   Owners and Admins edit questions in the question editor (admin-question-editor.mjs). The edits are an
+   Owners edit questions in the question editor (admin-question-editor.mjs). The edits are an
    overlay served by /api/control-center/student/question-edits; this script applies them in place to the
    lesson bank, booklet packs and lecture question sets. Question IDs and choice positions never change,
    so saved answers and attempts keep pointing at the same choice. Mock exams already taken keep their
@@ -131,8 +131,7 @@
  if(version)settle();else setTimeout(()=>settle(),2500);
  const first=refresh().catch(()=>{}).finally(()=>settle());
 
- const editorRoles=new Set(['owner','admin']);
- const canEdit=()=>editorRoles.has(window.reviewAdminRole);
+ const canEdit=()=>window.reviewAdminRole==='owner';
  async function openEditor(target={}){
   const editor=await import('/admin-question-editor.mjs?v=1');
   return editor.openQuestionEditor(target);

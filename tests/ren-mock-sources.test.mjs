@@ -32,7 +32,7 @@ test('adapted AJR questions stay out of student catalogues, mocks and offline do
  const pack={sets:[{id:'ren-ajr-review-original',ids:[original.id]},{id:'ren-ajr-review-adapted',ids:[adapted.id]}],questions:[original,adapted]};
  assert.deepEqual(studentRenalAssessments(pack).questions,[original]);
  assert.deepEqual(renMockExtras(pack,active).map(q=>q.id),[original.id]);
- globalThis.reviewAdminRole='admin';
+ globalThis.reviewAdminRole='owner';
  try{
   assert.deepEqual(renMockExtras(pack,active).map(q=>q.id),[original.id,adapted.id]);
   globalThis.reviewStudentView=true;

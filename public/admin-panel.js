@@ -36,7 +36,7 @@
  const changeLogToggle=addStudyToggle('adminLectureChanges','Lecture change log');
  const weakToggle=addStudyToggle('adminWeakAreas','Weak areas');
  const megaToggle=addStudyToggle('adminMegaLessons','Mega lectures');
- const canUseAdminStudyTools=()=>unlocked||managedRole==='admin';
+ const canUseAdminStudyTools=()=>unlocked;
  function applyPreference(input,key,event){
   input.addEventListener('change',()=>{
    if(!canUseAdminStudyTools())return;
@@ -54,7 +54,7 @@
   megaToggle.checked=options.adminMegaLessons===true;
   // Student view (crown in the top bar) is view-only: it hides admin and owner UI on this
   // device but never changes the account's role or what the server allows.
-  const crownEligible=managedRole==='owner'||managedRole==='admin'||!managed&&unlocked;
+  const crownEligible=managedRole==='owner'||!managed&&unlocked;
   const studentView=crownEligible&&readStudentView();
   window.reviewStaffRole=managedRole;
   window.reviewStudentView=studentView;
@@ -105,7 +105,7 @@
    const value=await r.json();
    if(managed){
     managedRole=value.role;
-    const staff=['owner','admin','editor','moderator'].includes(managedRole);
+    const staff=managedRole==='owner';
     admin.hidden=!staff;admin.style.display=staff?'':'none';
     if(!staff)unlockForm.hidden=true;
     unlocked=managedRole==='owner'&&value.unlocked===true;
@@ -125,7 +125,7 @@
   catch {const status=admin.querySelector('#adminUnlockStatus');unlockForm.hidden=false;status.textContent='The Control Center could not open. Reconnect and try again.';}
  }
  adminToggle.onclick=()=>{
-  if(managed && (unlocked||['admin','editor','moderator'].includes(managedRole))) {openControlCenter();return;}
+  if(managed && unlocked) {openControlCenter();return;}
   if(unlocked)expandAdmin();
   else{unlockForm.hidden=!unlockForm.hidden;if(!unlockForm.hidden)admin.querySelector('input').focus()}
  };

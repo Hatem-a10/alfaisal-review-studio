@@ -20,29 +20,29 @@ const user={id:'clerk:x:user_1'},row={profile_json:JSON.stringify({name:'Jude'})
 const fields={question:'Which segment reabsorbs most sodium?',options:['Proximal tubule','Loop of Henle','Collecting duct','Distal tubule'],answer:0,explanation:'About two thirds is reabsorbed proximally.',reasons:['Yes','No','No','No']};
 const call=(f,role,action,req)=>questionAdmin({...req,env:f.env,user,row,role,section:'questions',action,mutate:f.mutate});
 
-test('only owners and Admins can read or change question edits',async()=>{
+test('only owners can read or change question edits',async()=>{
  const f=fixture();
- for(const role of ['student','editor','moderator']){
+ for(const role of ['student','creator']){
   assert.equal((await call(f,role,'list',get())).status,403);
   assert.equal((await call(f,role,'save',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',fields,expectedRev:0}))).status,403);
  }
  assert.equal(f.raw.prepare('SELECT count(*) n FROM control_settings').get().n,0);
- assert.equal((await call(f,'admin','list',get())).status,200);
+ assert.equal((await call(f,'owner','list',get())).status,200);
  assert.equal(await questionAdmin({section:'reports'}),null);
 });
 
 test('saving, conflicts, history, undo and reset keep a revision trail',async()=>{
  const f=fixture();
- const first=await call(f,'admin','save',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',topic:'REN-P1:organization',fields,expectedRev:0}));
+ const first=await call(f,'owner','save',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',topic:'REN-P1:organization',fields,expectedRev:0}));
  assert.equal(first.status,200);
  const saved=(await first.json()).edit;assert.equal(saved.rev,1);assert.equal(saved.updatedBy,'Jude');
  // A stale editor cannot overwrite a newer version.
  assert.equal((await call(f,'owner','save',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',fields,expectedRev:0}))).status,409);
  const second=await (await call(f,'owner','save',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',fields:{...fields,answer:1},expectedRev:1}))).json();
  assert.equal(second.edit.rev,2);assert.equal(second.edit.fields.answer,1);assert.equal(second.edit.history.length,2);
- const undo=await (await call(f,'admin','revert',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',toRev:1,expectedRev:2}))).json();
+ const undo=await (await call(f,'owner','revert',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',toRev:1,expectedRev:2}))).json();
  assert.equal(undo.edit.rev,3);assert.equal(undo.edit.fields.answer,0);
- const reset=await (await call(f,'admin','revert',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',toRev:0,expectedRev:3}))).json();
+ const reset=await (await call(f,'owner','revert',post({id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',toRev:0,expectedRev:3}))).json();
  assert.equal(reset.edit.fields,null);
  const student=await (await questionStudent({request:new Request('https://studio.test/api/control-center/student/question-edits'),env:f.env,user,path:'/api/control-center/student/question-edits'})).json();
  assert.equal(student.edits.length,1);assert.equal(student.edits[0].fields,undefined);assert.equal(student.edits[0].history,undefined,'students never receive the edit history');
@@ -51,16 +51,16 @@ test('saving, conflicts, history, undo and reset keep a revision trail',async()=
 
 test('added questions, hiding and set order',async()=>{
  const f=fixture();
- const created=await (await call(f,'admin','create',post({lectureId:'REN-A1',kind:'bitesized',fields}))).json();
+ const created=await (await call(f,'owner','create',post({lectureId:'REN-A1',kind:'bitesized',fields}))).json();
  assert.match(created.edit.id,/^admin-REN-A1-/);assert.equal(created.edit.created,true);
- assert.equal((await call(f,'admin','revert',post({id:created.edit.id,lectureId:'REN-A1',kind:'bitesized',toRev:0,expectedRev:1}))).status,400);
+ assert.equal((await call(f,'owner','revert',post({id:created.edit.id,lectureId:'REN-A1',kind:'bitesized',toRev:0,expectedRev:1}))).status,400);
  // MOL 2 lecture IDs carry the course number.
  assert.equal((await call(f,'owner','create',post({lectureId:'MOL125-3',kind:'booklet',fields}))).status,200);
- const hidden=await (await call(f,'admin','hide',post({id:'REN-A1:booklet-7',lectureId:'REN-A1',kind:'booklet',preview:'Old stem',expectedRev:0}))).json();
+ const hidden=await (await call(f,'owner','hide',post({id:'REN-A1:booklet-7',lectureId:'REN-A1',kind:'booklet',preview:'Old stem',expectedRev:0}))).json();
  assert.equal(hidden.edit.hidden,true);assert.equal(hidden.edit.preview,'Old stem');
- const order=await call(f,'admin','order',post({lectureId:'REN-A1',kind:'bitesized',ids:[created.edit.id,'b'],expectedRev:0}));
+ const order=await call(f,'owner','order',post({lectureId:'REN-A1',kind:'bitesized',ids:[created.edit.id,'b'],expectedRev:0}));
  assert.equal(order.status,200);
- assert.equal((await call(f,'admin','order',post({lectureId:'REN-A1',kind:'bitesized',ids:['b'],expectedRev:0}))).status,409);
+ assert.equal((await call(f,'owner','order',post({lectureId:'REN-A1',kind:'bitesized',ids:['b'],expectedRev:0}))).status,409);
  const student=await (await questionStudent({request:new Request('https://studio.test/x'),env:f.env,user,path:'/api/control-center/student/question-edits'})).json();
  assert.equal(student.orders[0].ids[0],created.edit.id);
  assert.equal(student.edits.find(e=>e.id==='REN-A1:booklet-7').hidden,true);
@@ -94,12 +94,12 @@ test('question images are checked, stored once by content and served only to sig
  const env={DB:f.db,BUCKET};
  const png=new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]);
  const upload=bytes=>{const form=new FormData();form.append('file',new Blob([bytes],{type:'image/png'}),'x.png');
-  return questionAdmin({request:new Request('https://studio.test/api/control-center/questions/image',{method:'POST',body:form}),env,user,row,role:'admin',section:'questions',action:'image',data:null,mutate:f.mutate})};
+  return questionAdmin({request:new Request('https://studio.test/api/control-center/questions/image',{method:'POST',body:form}),env,user,row,role:'owner',section:'questions',action:'image',data:null,mutate:f.mutate})};
  assert.equal((await upload(new Uint8Array([1,2,3,4,5,6,7,8,9]))).status,400);
  const first=await (await upload(png)).json(),again=await (await upload(png)).json();
  assert.match(first.src,/^\/api\/control-center\/student\/question-image\/[0-9a-f]{64}\.png$/);assert.equal(again.src,first.src);assert.equal(store.size,1);
  assert.deepEqual(f.audits.at(-1)[0],'question.image');
- assert.equal((await questionAdmin({request:new Request('https://studio.test/x',{method:'POST'}),env,user,row,role:'editor',section:'questions',action:'image',mutate:f.mutate})).status,403);
+ assert.equal((await questionAdmin({request:new Request('https://studio.test/x',{method:'POST'}),env,user,row,role:'creator',section:'questions',action:'image',mutate:f.mutate})).status,403);
  const read=u=>questionStudent({request:new Request('https://studio.test'+first.src),env,user:u,path:first.src});
  assert.equal((await read(null)).status,401);
  const served=await read(user);assert.equal(served.status,200);assert.equal(served.headers.get('content-type'),'image/png');

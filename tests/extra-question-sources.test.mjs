@@ -44,7 +44,7 @@ test('faculty groups preserve the MCQ and self-check pathways and restrict AJR a
  assert.equal(second.selfCheck,true);
  assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);
  try{
-  globalThis.reviewAdminRole='admin';
+  globalThis.reviewAdminRole='owner';
   assert.equal(renalExtraQuestions(exams).find(row=>row.id==='adapted').facultyBankId,'ren-ajr-review-adapted');
   globalThis.reviewStudentView=true;
   assert.deepEqual(renalExtraQuestions(exams).map(row=>row.id),['olena','aniko']);

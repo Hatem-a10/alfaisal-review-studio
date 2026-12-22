@@ -7,20 +7,18 @@ The control center runs on independent Cloudflare deployments. Use synthetic acc
 | Role | Access |
 | --- | --- |
 | Owner | All sections, student account operations, grants, revision approval, site controls |
-| Admin | Course coverage, academic revisions, shared resources, reports and corrections, announcements, analytics, storage, and routine student profile management |
-| Content Editor | Shared resources, report review, correction proposals |
-| Moderator | Report triage, announcements |
+| Creator | No Control Center. Posts Bite-sized videos in Creator Studio, and edits or deletes their own posts until they are approved |
 | Student | Own study account, approved resources and notices, own reports |
 
 Clerk verifies the session and subject. The deployment's immutable owner subject determines ownership. `REVIEW_STUDIO_CO_OWNER_IDS` (Worker secret, comma-separated account IDs) adds co-owners with the same access; each still unlocks with the Admin phrase, and no owner can edit, suspend or delete another. D1 assigns and revokes staff roles. The Admin phrase unlocks owner settings and provides a ten-minute, current-session challenge for owner writes. The challenge supports recent second-factor enforcement through `REVIEW_STUDIO_OWNER_REQUIRE_MFA=1` after the owner enrolls with Clerk. Site controls use same-origin POSTs. Changing the owner subject, the phrase verifier or MFA policy requires normal secret management outside the browser.
 
 The older account-directory endpoint is retired in managed deployments. Account views show identity, assignment, dates, onboarding, status and storage totals. They do not return private document listings, snapshots, individual answers or Anki content. Suspension blocks server access, including previously signed-in sessions. Session revocation uses Clerk's session API. Restoring access is independent from restoring a revoked session. An onboarding reset asks the student to revisit their profile and leaves academic results and existing files intact.
 
-Only the owner grants staff roles and manages site controls, security and account access. Admins can edit student profile information and request onboarding again. Staff accounts, account suspension and session revocation, and student sign-in and profile history remain owner-controlled. Select **Admin** in **Roles & Permissions** to grant the role. Its star appears where the owner profile shows a crown.
+Only owners use the Control Center. They grant and remove the Creator role under **Creators & roles** or **Students → Actions → Change role** (stored in D1 `control_settings` as `staff-admin:<account id>` = `creator`). The Admin, Content Editor and Moderator roles were removed in December 2026: rows saved under those roles are ignored and give no access.
 
 **Course Coverage** opens on REN 123. It compares shared slides, transcripts, recordings, usable topic questions and reviewed booklet MCQs by lecture. Use **Show gaps only** to narrow the list and open the corresponding lesson section. The view shows catalog coverage. Use **Storage & Backups** to check the stored files.
 
-Lecture change log and Weak areas are off by default. Owners and Admins can enable either under **Overview → My study tools**.
+Lecture change log and Weak areas are off by default. Owners can enable either under **Overview → My study tools**.
 
 ## Academic publishing and moderation
 
@@ -34,7 +32,7 @@ Announcements can be drafted, previewed, scheduled, updated and archived. Delive
 
 ### Question Editor
 
-Owners and Admins edit questions directly in the site. Open **Content → Question Editor** in the Control Center, the **Edit** tile beside a set on a lecture's Questions page (Booklet, Lecture questions, Anzhelika's, Past TBL, Bite-sized), or the **Edit** chip on a question in practice. Content Editors, Moderators and students see none of these, and the server rejects their requests.
+Owners edit questions directly in the site. Open **Content → Question Editor** in the Control Center, the **Edit** tile beside a set on a lecture's Questions page (Booklet, Lecture questions, Anzhelika's, Past TBL, Bite-sized), or the **Edit** chip on a question in practice. Creators and students see none of these, and the server rejects their requests.
 
 - Browse course → lecture → set, filter lecture questions by topic, and search the set or every lecture question in the course.
 - Edit the stem, choices, correct answer, extra accepted answers, per-choice explanations and the explanation, with a live preview. Ctrl/⌘ S saves; Alt ↑/↓ moves between questions.
@@ -44,6 +42,19 @@ Owners and Admins edit questions directly in the site. Open **Content → Questi
 - Every save keeps a version. **Undo last save**, **Version history → Restore** and **Restore original** go back; the last 25 versions are kept.
 
 Edits are an overlay in D1 `control_settings` (`qedit:<question id>` and `qorder:<set>` keys, no schema change) on top of the static question data, and survive deploys. Question IDs and choice positions never change: original choices can be reworded but not removed, so saved answers keep pointing at the same choice. Taken mock exams keep their own copy of each question. Signed-in students read the compact overlay from `/api/control-center/student/question-edits` (no history); `public/question-edits.js` applies it to the lesson bank, the MOL/REN and GIT/MOL 2 booklets and the lecture sets. Writes are rate-limited and audited (`question.edit`, `question.create`, `question.hide`, `question.restore`, `question.revert`, `question.order`); owner writes need the Admin phrase like other owner writes. The CVP archive booklet and OSPE stations are not covered.
+
+## Creator Studio
+
+A sidebar tab under Library that only owners and creators can see (`public/creator-studio.mjs`; `lib/bite-videos.mjs` checks the role on every request and answers 404 to everyone else).
+
+- Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen or camera. The post waits for an owner.
+- Owners approve, deny, take down, delete and post their own videos. Owner decisions need the Admin phrase. An approval names the exact version the owner opened, so a video swapped in meanwhile is refused.
+- Either side can add written or voice messages (up to 10 MB). Students never see them, or who made the video.
+- Approved videos appear on their lecture in Learn as **Bite-sized videos**.
+
+Videos are for watching on the site only. The player has no download, picture-in-picture, casting or right-click menu, and shows the viewer's email over the picture. The server refuses a request that does not come from a video player on this site and tells browsers not to store the file. This deters copying; it cannot stop a determined person or a screen recorder (that needs paid DRM). Safari's own full screen hides the email.
+
+Posts are JSON in D1 `control_settings` (`bvideo:<post id>`), with no schema change. Files are private R2 objects under `bite-videos/<post id>/`. Uploads go up in 8 MB parts, because Cloudflare limits one request to 100 MB. All videos together can use 50 GB (`STORAGE_LIMIT`), counting uploads in progress. The next upload clears uploads abandoned for a day. Deleting an account erases its unapproved posts and keeps approved videos without the name.
 
 ## Analytics and operational data
 

@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pbkdf2Sync} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import {controlRoute} from '../lib/admin-control.mjs';
+import {biteVideoRoute,PART_BYTES,STORAGE_LIMIT} from '../lib/bite-videos.mjs';
+
+const origin='https://staging.example',phrase='test phrase used only locally',prefix='clerk:'+'a'.repeat(64)+':';
+const person=name=>({id:prefix+name,sessionId:name+'-session'});
+const owner=person('user_owner'),creator=person('user_creator'),other=person('user_other'),student=person('user_student');
+const mp4=(size,fill=1)=>{const b=new Uint8Array(size).fill(fill);b.set([0,0,0,24,102,116,121,112]);return b};
+
+function bucket(){
+ const files=new Map(),uploads=new Map();let n=0;
+ const object=(b,range)=>({size:b.length,body:new Response(range?b.slice(range.offset,range.offset+range.length):b).body});
+ return {files,uploads,
+  createMultipartUpload:async key=>{const uploadId='u'+ ++n;uploads.set(uploadId,{key,parts:new Map()});return {uploadId,abort:async()=>{uploads.delete(uploadId)}}},
+  resumeMultipartUpload:(key,uploadId)=>({
+   uploadPart:async(partNumber,body)=>{const etag='e'+ ++n;uploads.get(uploadId).parts.set(partNumber,{etag,bytes:new Uint8Array(body)});return {partNumber,etag}},
+   complete:async parts=>{const all=parts.map(p=>{const part=uploads.get(uploadId).parts.get(p.partNumber);assert.equal(part.etag,p.etag);return part.bytes});
+    const b=Buffer.concat(all);files.set(key,b);uploads.delete(uploadId);return {size:b.length}},
+   abort:async()=>{uploads.delete(uploadId)}}),
+  head:async key=>files.has(key)?{size:files.get(key).length}:null,
+  get:async(key,o)=>files.has(key)?object(files.get(key),o?.range):null,
+  put:async(key,value)=>{files.set(key,Buffer.from(value))},
+  list:async({prefix:start})=>({objects:[...files.keys()].filter(k=>k.startsWith(start)).map(key=>({key}))}),
+  delete:async keys=>{for(const k of [keys].flat())files.delete(k)}};
+}
+async function harness(t){
+ const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());
+ for(const file of ['staging/managed-accounts.sql','staging/schema.sql','staging/admin-control.sql','staging/profile-history.sql'])sqlite.exec(readFileSync(file,'utf8'));
+ const stmt=(sql,params=[])=>({sql,bind:(...args)=>stmt(sql,args),first:async()=>sqlite.prepare(sql).get(...params)??null,
+  all:async()=>({results:sqlite.prepare(sql).all(...params)}),run:async()=>({meta:sqlite.prepare(sql).run(...params)})});
+ const DB={prepare:stmt,batch:async list=>{const out=[];sqlite.exec('BEGIN');for(const s of list)out.push(await (/^SELECT\b/i.test(s.sql.trim())?s.all():s.run()));sqlite.exec('COMMIT');return out}};
+ const salt=Buffer.alloc(16,1),BUCKET=bucket();
+ const env={DB,BUCKET,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_CLERK_OWNER_SUB:'user_owner',
+  REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+pbkdf2Sync(phrase,salt,100000,32,'sha256').toString('hex')};
+ for(const p of [owner,creator,other,student])sqlite.prepare('INSERT INTO review_accounts(id,email,created_at,last_seen_at,profile_json) VALUES (?,?,?,?,?)').run(p.id,p.id.slice(-8)+'@example.test','2026-12-01','2026-12-01',JSON.stringify({name:p.id.split('_')[1]}));
+ sqlite.prepare('UPDATE review_accounts SET admin_panel_unlocked=1 WHERE id=?').run(owner.id);
+ const call=(path,actor,body,headers={})=>{
+  const raw=body instanceof Uint8Array||body instanceof FormData;
+  const request=new Request(origin+'/api/control-center/'+path,{method:body===undefined?'GET':'POST',body:body===undefined?undefined:raw?body:JSON.stringify(body),
+   headers:{...(body===undefined?{}:{origin}),...(body===undefined||raw?{}:{'Content-Type':'application/json'}),...(body instanceof Uint8Array?{'content-length':String(body.length)}:{}),...(body instanceof FormData?{'content-length':'5000'}:{}),...headers}});
+  return controlRoute({request,env,user:actor,row:sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(actor.id),owner:actor===owner,handlers:[biteVideoRoute]});
+ };
+ const v=(path,actor,body,headers)=>call('student/bite-videos'+(path&&'/'+path),actor,body,headers);
+ assert.equal((await call('challenge',owner,{phrase})).status,200);
+ for(const p of [creator,other])assert.equal((await call('roles/set',owner,{id:p.id,role:'creator'})).status,200);
+ const post=async(actor,bytes=mp4(100),fields={})=>{
+  const start=await v('start',actor,{lectureId:'REN-A1',title:'Kidney position',caption:'',size:bytes.length,...fields});
+  if(start.status!==200)return start;
+  const {id,token}=await start.json(),parts=[];
+  for(let n=1;(n-1)*PART_BYTES<bytes.length;n++)parts.push(await (await v('part/'+id+'/'+token+'/'+n,actor,bytes.slice((n-1)*PART_BYTES,n*PART_BYTES))).json());
+  return Object.assign(await v('finish/'+id,actor,{token,parts}),{id,token});
+ };
+ const posts=async actor=>(await (await v('posts',actor)).json()).posts;
+ const message=(fields)=>{const f=new FormData();for(const [k,x] of Object.entries(fields))f.set(k,x);return f};
+ return {v,post,posts,message,call,env,sqlite,BUCKET};
+}
+
+test('students see only approved videos, and nothing else about the studio exists for them',async t=>{
+ const h=await harness(t),{id,token}=await h.post(creator);
+ for(const [path,body] of [['posts'],['start',{}],['approve/'+id,{rev:1}],['delete/'+id,{}],['seen',{}]])assert.equal((await h.v(path,student,body)).status,404,path);
+ assert.equal((await h.v('file/'+id+'?v='+token,student)).status,404);
+ assert.equal((await h.v('file/'+id+'?v='+token,other)).status,404,'creators cannot open each other’s unapproved videos');
+ assert.deepEqual((await (await h.v('',student)).json()).videos,[]);
+ const [post]=await h.posts(owner);
+ assert.equal(post.status,'pending');assert.equal(post.by,'creator');
+ assert.equal((await h.v('approve/'+id,creator,{rev:post.rev})).status,403,'creators cannot approve');
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev-1})).status,409,'only the version the owner saw');
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ const {videos}=await (await h.v('',student)).json();
+ assert.deepEqual(videos.map(v=>[v.id,v.lectureId,v.title]),[[id,'REN-A1','Kidney position']]);
+ assert.doesNotMatch(JSON.stringify(videos),/creator/);
+ const part=await h.v('file/'+id+'?v='+token,student,undefined,{range:'bytes=0-9'});
+ assert.equal(part.status,206);assert.equal(part.headers.get('content-range'),'bytes 0-9/100');assert.equal((await part.arrayBuffer()).byteLength,10);
+ assert.equal((await h.v('file/'+id,student,undefined,{range:'bytes=500-'})).status,416);
+ assert.equal(part.headers.get('cache-control'),'private, no-store');
+ const play={range:'bytes=0-','sec-fetch-site':'same-origin'};
+ assert.equal((await h.v('file/'+id,student,undefined,{...play,'sec-fetch-dest':'video'})).status,206);
+ for(const headers of [{},{...play,'sec-fetch-dest':'document'},{...play,'sec-fetch-dest':'empty'},{...play,'sec-fetch-site':'cross-site','sec-fetch-dest':'video'}])
+  assert.equal((await h.v('file/'+id,student,undefined,headers)).status,403,'saving or opening the address: '+JSON.stringify(headers));
+});
+
+test('large files arrive in parts, and only real videos of the promised size are kept',async t=>{
+ const h=await harness(t),big=mp4(PART_BYTES+5);
+ const sent=await h.post(creator,big);assert.equal(sent.status,200);
+ assert.equal([...h.BUCKET.files.values()][0].length,big.length);
+ assert.equal((await h.post(creator,new Uint8Array(50).fill(65))).status,415);
+ assert.equal(h.BUCKET.files.size,1);
+ const {id,token}=await (await h.v('start',creator,{lectureId:'REN-A1',title:'x',size:40})).json();
+ assert.equal((await h.v('part/'+id+'/'+token+'/1',creator,mp4(39))).status,400);
+ assert.equal((await h.v('part/'+id+'/'+token+'/1',other,mp4(40))).status,409);
+ assert.equal((await h.v('finish/'+id,creator,{token,parts:[]})).status,400);
+});
+
+test('all videos together stay under the storage limit, counting uploads in progress',async t=>{
+ const h=await harness(t);
+ h.sqlite.prepare('INSERT INTO control_settings(key,value) VALUES (?,?)').run('bvideo:filler',JSON.stringify({id:'filler',rev:1,status:'approved',approvedAt:'2026-12-01',bytes:STORAGE_LIMIT-150,comments:[],video:{key:'x',token:'x',bytes:1}}));
+ assert.equal((await h.v('start',creator,{lectureId:'REN-A1',title:'x',size:100})).status,200);
+ assert.equal((await h.v('start',creator,{lectureId:'REN-A1',title:'x',size:100})).status,507);
+ assert.equal(h.BUCKET.uploads.size,1);
+});
+
+test('feedback, changes and deletion follow the owner and creator rules',async t=>{
+ const h=await harness(t),{id}=await h.post(creator);
+ let [post]=await h.posts(owner);
+ assert.equal((await h.v('comment/'+id,creator,h.message({deny:'1',rev:post.rev}))).status,403);
+ assert.equal((await h.v('comment/'+id,other,h.message({text:'hello'}))).status,404);
+ const voice=new Blob([mp4(60)]);
+ assert.equal((await h.v('comment/'+id,owner,h.message({text:'Zoom in on the hilum',voice,deny:'1',rev:post.rev}))).status,200);
+ [post]=await h.posts(creator);
+ assert.equal(post.status,'denied');assert.equal(post.comments[0].text,'Zoom in on the hilum');
+ const recording=post.comments[0].voice.split('bite-videos/')[1];
+ assert.equal((await h.v(recording,creator)).headers.get('content-type'),'audio/mp4');
+ assert.equal((await h.v(recording,other)).status,404);
+ assert.equal((await (await h.v('posts',creator)).json()).waiting,1);
+ await h.v('seen',creator,{});
+ assert.equal((await (await h.v('posts',creator)).json()).waiting,0);
+ assert.equal((await h.v('edit/'+id,other,{lectureId:'REN-A1',title:'Mine'})).status,403);
+ assert.equal((await h.v('edit/'+id,creator,{lectureId:'REN-A2',title:'Better title'})).status,200);
+ [post]=await h.posts(owner);assert.equal(post.status,'pending');assert.equal(post.lectureId,'REN-A2');
+ const before=[...h.BUCKET.files.keys()].filter(k=>!k.includes('voice'));
+ assert.equal((await h.post(creator,mp4(80,2),{id})).status,200);
+ const after=[...h.BUCKET.files.keys()].filter(k=>!k.includes('voice'));
+ assert.equal(after.length,1);assert.notDeepEqual(after,before,'the replaced file is erased');
+ [post]=await h.posts(owner);
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ assert.equal((await h.v('edit/'+id,creator,{lectureId:'REN-A1',title:'Late'})).status,409);
+ assert.equal((await h.v('start',creator,{id,lectureId:'REN-A1',title:'Late',size:10})).status,409);
+ assert.equal((await h.v('delete/'+id,creator,{})).status,403,'approved videos stay');
+ assert.equal((await h.v('delete/'+id,owner,{})).status,200);
+ assert.equal(h.BUCKET.files.size,0);
+ const own=await h.post(creator);
+ assert.equal((await h.v('delete/'+own.id,other,{})).status,404);
+ assert.equal((await h.v('delete/'+own.id,creator,{})).status,200);
+ assert.equal(h.BUCKET.files.size,0);
+});
+
+test('owner decisions need the Admin phrase, and a removed creator loses access at once',async t=>{
+ const h=await harness(t),{id}=await h.post(creator),[post]=await h.posts(owner);
+ h.sqlite.exec('DELETE FROM control_stepup');
+ for(const [path,body] of [['approve/'+id,{rev:post.rev}],['delete/'+id,{}],['comment/'+id,h.message({deny:'1',rev:post.rev})]]){
+  const answer=await h.v(path,owner,body);
+  assert.equal(answer.status,428,path);assert.equal((await answer.json()).challenge,true);
+ }
+ assert.equal((await h.posts(owner))[0].status,'pending');
+ await h.call('challenge',owner,{phrase});
+ assert.equal((await h.call('roles/set',owner,{id:creator.id,role:'student'})).status,200);
+ assert.equal((await h.v('posts',creator)).status,404);
+ assert.equal((await h.v('file/'+id,creator)).status,404);
+});

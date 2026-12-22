@@ -78,7 +78,7 @@ window.reviewEnsureCourses=async ids=>{
 // leave again when turned off.
 let megaPack=null,megaLoading=null,megaShown=false;
 const megaWanted=()=>!!renalTeaching&&window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&(window.reviewManagedFlags?.megaLectures===true
- ||(window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))&&typeof storeOptions==='function'&&storeOptions()?.adminMegaLessons===true);
+ ||(window.reviewAdmin===true||window.reviewAdminRole==='owner')&&typeof storeOptions==='function'&&storeOptions()?.adminMegaLessons===true);
 function syncMegaLectures(){
  const want=megaWanted();
  if(want===megaShown)return false;

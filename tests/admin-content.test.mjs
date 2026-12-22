@@ -32,36 +32,37 @@ test('technical reports use the dedicated category and never accept fake questio
  assert.equal((await contentStudent({request:request('/api/control-center/student/technical-report','POST',{questionId:'CVP-Q1',kind:'technical',details:'App issue'}),env,user,row,path:'/api/control-center/student/technical-report'})).status,400);
  assert.equal((await contentStudent({request:request('/api/control-center/student/technical-report','POST',{questionId:'site-technical',kind:'technical',details:'Settings page failed to save'}),env,user,row,path:'/api/control-center/student/technical-report'})).status,201);
  const report=raw.prepare('SELECT id,category,kind,question_id FROM review_question_reports').get();assert.deepEqual({...report},{id:report.id,category:'technical',kind:'technical',question_id:'site-technical'});
- const forbidden=await callAdmin({request:request('/api/control-center/reports/propose','POST',{}),env,user:{id:'editor-1'},row:{},role:'editor'},'reports','propose',{reportId:report.id,source:'App logs',patch:{explanation:'This is not a question.'}});assert.equal(forbidden.status,400);
+ const forbidden=await callAdmin({request:request('/api/control-center/reports/propose','POST',{}),env,user:{id:'owner-1'},row:{},role:'owner'},'reports','propose',{reportId:report.id,source:'App logs',patch:{explanation:'This is not a question.'}});assert.equal(forbidden.status,400);
 });
 
-test('editors can triage and propose, but only owner can approve; approval does not change live scoring',async()=>{
+test('only an owner can triage, propose and approve; approval does not change live scoring',async()=>{
  const {db,raw}=await fixture(),env={DB:db},student={id:'student-1'};
  await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'CVP-Q7',kind:'incorrect-explanation',details:'Explanation reverses the pressure gradient.'}),env,user:student,row:{},path:'/api/control-center/student/reports'});
  const reportId=raw.prepare('SELECT id FROM review_question_reports').get().id;
- const context={request:request('/api/control-center/reports/update','POST',{}),env,user:{id:'editor-1'},row:{},role:'editor'};
- assert.equal((await callAdmin(context,'reports','update',{reportId,status:'resolved'})).status,403);
+ const context={request:request('/api/control-center/reports/update','POST',{}),env,user:{id:'owner-1'},row:{},role:'owner'};
+ assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','list',{})).status,403);
+ assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','propose',{reportId,source:'x',patch:{explanation:'y'}})).status,403);
  assert.equal((await callAdmin(context,'reports','update',{reportId,status:'investigating'})).status,200);
  assert.equal((await callAdmin(context,'reports','propose',{reportId,source:'Lecture P6, slide 14',patch:{explanation:'Pressure moves down its gradient.'}})).status,200);
- assert.equal((await callAdmin({...context,user:{id:'moderator-1'},role:'moderator'},'reports','approve',{reportId})).status,403);
+ assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','approve',{reportId})).status,403);
  const approved=await callAdmin({...context,user:{id:'owner-1'},role:'owner'},'reports','approve',{reportId});assert.equal(approved.status,200);assert.equal((await approved.json()).liveScoringChanged,false);
  assert.equal((await callAdmin({...context,user:{id:'owner-1'},role:'owner'},'reports','approve',{reportId})).status,409);
  const errata=await contentStudent({request:request('/api/control-center/student/errata'),env,user:student,row:{},path:'/api/control-center/student/errata'});assert.deepEqual((await errata.json()).errata[0].patch,{explanation:'Pressure moves down its gradient.'});
  const auditCount=raw.prepare('SELECT count(*) AS n FROM audit').get().n;assert.ok(auditCount>=3);
 });
 
-test('report listings omit student identity for editors and paginate without private records',async()=>{
+test('report listings paginate, filter and name the reporter to the owner',async()=>{
  const {db}=await fixture(),env={DB:db};
  for(let i=0;i<3;i++)await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'Q'+i,kind:'other',details:'Review'}),env,user:{id:'student-1'},row:{},path:'/api/control-center/student/reports'});
- const context={request:request('/api/control-center/reports/list'),env,user:{id:'editor'},row:{},role:'editor'};
- const result=await callAdmin(context,'reports','list',{limit:2});const value=await result.json();assert.equal(value.reports.length,2);assert.equal(value.openCount,3);assert.equal(value.hasMore,true);assert.equal(value.total,3);assert.equal(Object.hasOwn(value.reports[0],'reporter'),false);
+ const context={request:request('/api/control-center/reports/list'),env,user:{id:'owner'},row:{},role:'owner'};
+ const result=await callAdmin(context,'reports','list',{limit:2});const value=await result.json();assert.equal(value.reports.length,2);assert.equal(value.openCount,3);assert.equal(value.hasMore,true);assert.equal(value.total,3);
  const filtered=await contentAdmin({...context,request:request('/api/control-center/reports/list?q=Q2&status=open&page=0&limit=10'),section:'reports',action:'list',...writer(env)});const filteredValue=await filtered.json();assert.equal(filteredValue.total,1);assert.equal(filteredValue.reports[0].questionId,'Q2');
  const owner=await callAdmin({...context,user:{id:'owner'},role:'owner'},'reports','list',{limit:2});assert.equal((await owner.json()).reports[0].reporter.name,'Private Name');
 });
 
 test('announcements validate targets, schedule visibility, and never cross class/group boundaries',async()=>{
  const {db,raw}=await fixture(),env={DB:db};
- const context={request:request('/api/control-center/announcements/publish','POST',{}),env,user:{id:'mod'},row:{},role:'moderator'};
+ const context={request:request('/api/control-center/announcements/publish','POST',{}),env,user:{id:'owner'},row:{},role:'owner'};
  assert.equal((await callAdmin(context,'announcements','publish',{title:'Missing target',body:'Details',audience:'class'})).status,400);
  const id='announcement-1',future=new Date(Date.now()+3600000).toISOString(),later=new Date(Date.now()+86400000).toISOString();
  assert.equal((await callAdmin(context,'announcements','publish',{id,title:'M1 update',body:'Room changed.',audience:'class',targetClass:'M1',startsAt:future,expiresAt:later})).status,200);
@@ -90,7 +91,7 @@ test('proposal validation rejects nonexistent selected options and duplicates af
  const {db}=await fixture(),env={DB:db},user={id:'student-1'};
  const created=await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'REN-Q1',kind:'other',details:'Synthetic review'}),env,user,path:'/api/control-center/student/reports'});const {id:reportId}=await created.json();
  for(const patch of [{options:['a','b','c','d'],answer:4},{options:['a','A','c','d']},{question:'\u0001'}]){
-  const r=await callAdmin({request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'editor'},role:'editor'},'reports','propose',{reportId,source:'Synthetic source',patch});
+  const r=await callAdmin({request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'owner'},role:'owner'},'reports','propose',{reportId,source:'Synthetic source',patch});
   assert.equal(r.status,400);
  }
 });
@@ -99,10 +100,10 @@ test('review-only endpoints reject POST and malformed profile JSON does not cras
  for(const name of ['announcements','errata']){const path='/api/control-center/student/'+name;assert.equal((await contentStudent({request:request(path,'POST',{}),env,user,path})).status,405)}
  const path='/api/control-center/student/announcements';assert.equal((await contentStudent({request:request(path),env,user,row:{profile_json:'null'},path})).status,200);
 });
-test('an editor replacement between approval read and write cannot be approved by the stale owner request',async()=>{
+test('a proposal replaced between approval read and write cannot be approved by the stale owner request',async()=>{
  const {db,raw}=await fixture(),env={DB:db},user={id:'student-1'};
  const created=await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'REN-Q1',kind:'other',details:'Synthetic review'}),env,user,path:'/api/control-center/student/reports'});const {id:reportId}=await created.json();
- const context={request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'editor'},role:'editor'};
+ const context={request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'owner'},role:'owner'};
  assert.equal((await callAdmin(context,'reports','propose',{reportId,source:'Synthetic source',patch:{question:'First proposal'}})).status,200);
  const r=await contentAdmin({request:request('/api/control-center/admin/reports/approve','POST',{}),env,user:{id:'owner'},role:'owner',section:'reports',action:'approve',data:{reportId},mutate:async statements=>{
   raw.prepare('UPDATE review_question_reports SET patch_json=? WHERE id=?').run(JSON.stringify({question:'Different proposal'}),reportId);
@@ -111,18 +112,17 @@ test('an editor replacement between approval read and write cannot be approved b
  assert.equal(r.status,409);assert.equal(raw.prepare('SELECT count(*) AS n FROM review_question_revisions').get().n,0);
 });
 
-test('admin triage list filters by exact category without exposing reporter identity to editors',async()=>{
+test('the report list filters by exact category',async()=>{
  const {db,raw}=await fixture(),env={DB:db},user={id:'student-1'};
  for(const [kind,questionId] of [['other','REN-Q1'],['incorrect-answer','REN-Q2'],['technical','site-technical']]){
   const path=kind==='technical'?'technical-report':'reports';
   assert.equal((await contentStudent({request:request('/api/control-center/student/'+path,'POST',{questionId,kind,details:'Synthetic review'}),env,user,path:'/api/control-center/student/'+path})).status,201);
  }
  const path='/api/control-center/reports/list?category=technical&limit=50';
- const response=await contentAdmin({request:request(path),env,user:{id:'editor'},row:{},role:'editor',section:'reports',action:'list',...writer(env)});
+ const response=await contentAdmin({request:request(path),env,user:{id:'owner'},row:{},role:'owner',section:'reports',action:'list',...writer(env)});
  const body=await response.json();assert.equal(body.total,1);assert.equal(body.reports[0].questionId,'site-technical');
- assert.equal(Object.hasOwn(body.reports[0],'reporter'),false);
  assert.equal((await (await contentAdmin({request:request('/api/control-center/reports/list?category=incorrect-answer'),env,user:{id:'owner'},row:{},role:'owner',section:'reports',action:'list',...writer(env)})).json()).total,1);
- assert.equal((await (await contentAdmin({request:request('/api/control-center/reports/list?category=other%27%20OR%201%3D1'),env,user:{id:'editor'},row:{},role:'editor',section:'reports',action:'list',...writer(env)})).json()).total,0);
+ assert.equal((await (await contentAdmin({request:request('/api/control-center/reports/list?category=other%27%20OR%201%3D1'),env,user:{id:'owner'},row:{},role:'owner',section:'reports',action:'list',...writer(env)})).json()).total,0);
 });
 
 test('announcement reach counts current effective assignments without returning student identities',async()=>{

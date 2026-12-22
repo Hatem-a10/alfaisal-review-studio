@@ -1,10 +1,10 @@
 import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
 import {allCourses,currentCourses} from './course-registry.mjs';
-const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'Moderator',student:'Student'};
+const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
- overview:'Overview', students:'Students', roles:'Staff roles', academics:'Schedule & groups',coverage:'Course coverage',
+ overview:'Overview', students:'Students', roles:'Creators & roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
  analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
@@ -878,7 +878,7 @@ export async function openAdminCenter(){
   const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^(clerk|bauth):[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
-   field('role','Role',{choices:[['','All roles'],'owner','admin','editor','moderator'],value:params.get('role')}),
+   field('role','Role',{choices:[['','All roles'],'owner','creator','admin','editor','moderator'],value:params.get('role')}),
    field('action','Action prefix',{value:params.get('action'),maxLength:80}),
    field('from','From (UTC)',{type:'date',value:params.get('from')}),
    field('to','To (UTC)',{type:'date',value:params.get('to')}),
@@ -931,7 +931,7 @@ export async function openAdminCenter(){
   }
   // Booklet hub rows hidden from students. The rest close up.
   const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
-  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
+  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners still see them, marked, until they switch to student view.',{class:'acc-empty'}));
   for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
   form.append(fold('Booklet visibility',tiles));
   let initial=formValues(form);
@@ -1088,24 +1088,19 @@ export async function openAdminCenter(){
    activity.append(rates);
    panel.append(activity);
   }
-  if(['owner','admin'].includes(access.role)){
-   const columns=node('div',null,{class:'acc-overview-columns'});
-   if(info){
-    const sharing=node('div',null,{class:'acc-sharing'});
-    sharing.append(node('h4','Shared study activity'),node('p','Study counts are reported automatically for all students.'));
-    for(const [label,value] of [['Accounts reporting',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
-     const row=node('div');
-     row.append(node('span',label),node('strong',value??'Suppressed'));
-     sharing.append(row);
-    }
-    columns.append(sharing);
+  const columns=node('div',null,{class:'acc-overview-columns'});
+  if(info){
+   const sharing=node('div',null,{class:'acc-sharing'});
+   sharing.append(node('h4','Shared study activity'),node('p','Study counts are reported automatically for all students.'));
+   for(const [label,value] of [['Accounts reporting',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
+    const row=node('div');
+    row.append(node('span',label),node('strong',value??'Suppressed'));
+    sharing.append(row);
    }
-   columns.append(studyPreferences());
-   panel.append(columns);
-  }else{
-   panel.append(node('p','Choose a tool to get started.'));
-
+   columns.append(sharing);
   }
+  columns.append(studyPreferences());
+  panel.append(columns);
  }
  async function within(work){
   status.textContent='Loading…';
@@ -1207,11 +1202,11 @@ export async function openAdminCenter(){
     }));
     controls.push(preview);
    }
-   if(access.role!=='editor')controls.push(rowAction('Update status',()=>openForm('Moderate report',[
+   controls.push(rowAction('Update status',()=>openForm('Moderate report',[
     field('status','Status',{choices:['open','investigating','resolved','rejected'],value:report.status}),
     field('note','Review note',{type:'textarea',value:report.reviewNote,maxLength:1200}),
    ],'Save status',values=>mutation('reports/update',{reportId:id,...values}))));
-   if(access.role!=='moderator'&&report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
+   if(report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
     field('question','Proposed question wording',{type:'textarea',maxLength:2000}),
     field('explanation','Corrected explanation',{type:'textarea',maxLength:3000}),
     field('answer','Proposed answer option (requires reviewed release)',{choices:[['','Keep answer'],['0','A'],['1','B'],['2','C'],['3','D'],['4','E']]}),
@@ -1221,7 +1216,7 @@ export async function openAdminCenter(){
     if(values.answer!=='')patch.answer=Number(values.answer);
     return mutation('reports/propose',{reportId:id,patch,source:values.source});
    })));
-   if(['owner','admin'].includes(access.role)&&report.revisionStatus==='proposed')controls.push(
+   if(report.revisionStatus==='proposed')controls.push(
     rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
     rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
    );

@@ -427,7 +427,7 @@ try{
    await page.evaluate(history=>{hydrateAnswerLists=window.savedHydrate;etHistory=history},previousHistory);
    assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
    const previousRole=await page.evaluate(()=>{
-    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    const previous=window.reviewAdminRole;window.reviewAdminRole='owner';
     window.dispatchEvent(new Event('review-admin-role'));return previous;
    });
    await openMore();
@@ -469,7 +469,7 @@ try{
     await page.waitForFunction(()=>location.hash==='#dashboard');
    }
    assert.equal(await page.getByRole('heading',{name:'My Study Plan',exact:true}).count(),0);
-   const planRole=await page.evaluate(()=>{const prior=window.reviewAdminRole;window.reviewAdminRole='admin';window.dispatchEvent(new Event('review-admin-role'));go('calendar');return prior});
+   const planRole=await page.evaluate(()=>{const prior=window.reviewAdminRole;window.reviewAdminRole='owner';window.dispatchEvent(new Event('review-admin-role'));go('calendar');return prior});
    await page.getByRole('button',{name:'Open My Study Plan',exact:true}).click();
    await page.getByRole('heading',{name:'My Study Plan',exact:true}).waitFor({state:'visible'});
    const plan=page.locator('#content .plan-checklist');
@@ -486,7 +486,7 @@ try{
    assert.equal(await categories.count(),0,'Students see the main lecture documents only');
    assert.equal(await page.locator('.material-alternates,.coverage-panel').count(),0);
    const libraryRole=await page.evaluate(()=>{
-    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    const previous=window.reviewAdminRole;window.reviewAdminRole='owner';
     window.dispatchEvent(new Event('review-admin-role'));return previous;
    });
    await categories.locator('button').first().click();
