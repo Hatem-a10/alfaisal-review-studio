@@ -38,7 +38,7 @@ Before merging a course update:
 
 GitHub requires the `staging` job for pull requests to `cloudflare-staging`. Its **Required course UI and features** step runs against the compiled staging app on an isolated local Worker. It discovers every subject in `currentCourses` and checks the selector and lesson registry for omissions. Add new subjects there even when their default visibility changes. The three original courses use a separate legacy format.
 
-The check exercises Learn, Library, the Practice hub, booklet progress and resume, Extra Questions, Wrong answers, timed mock setup, attempt history and interactive assessments. Desktop Chromium and phone WebKit use synthetic students. The phone run also checks tablet width. The browser receives synthetic booklet and assessment JSON, including decoys that must never appear. Verify real private content and compare visual details with Renal separately on staging.
+The check exercises Learn, Library, the Practice hub, booklet progress and resume, Extra Questions (when the subject has any), Wrong answers, timed mock setup, attempt history and interactive assessments. Desktop Chromium and phone WebKit use synthetic students. The phone run also checks tablet width. The browser receives synthetic booklet and assessment JSON, including decoys that must never appear. Verify real private content and compare visual details with Renal separately on staging.
 
 Run locally with the repository Node version, installed dependencies and Playwright Chromium and WebKit available. Set `REVIEW_BROWSER_MODULE` to the absolute path of the installed Playwright package if installed outside this checkout.
 

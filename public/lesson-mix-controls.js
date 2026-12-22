@@ -1,6 +1,6 @@
 'use strict';
 const lessonMix={mock:{enabled:false,ids:[]},sets:{enabled:false,ids:[]}};
-function mixBank(){const bank=etBank().concat(typeof LEARNING==='undefined'?[]:LEARNING.questions||[],typeof TOPIC_CHECKS==='undefined'?[]:Object.values(TOPIC_CHECKS).flat());return [...new Map(bank.filter(q=>q&&!q.duplicateOf&&globalThis.reviewStudyItemVisible?.(q)!==false&&ExamEngine.usable(q)).map(q=>[q.id,q])).values()]}
+function mixBank(){const bank=etBank().concat(typeof LEARNING==='undefined'?[]:LEARNING.questions||[],typeof TOPIC_CHECKS==='undefined'?[]:Object.values(TOPIC_CHECKS).flat());return [...new Map(bank.filter(q=>q&&!q.duplicateOf&&globalThis.reviewStudyItemVisible?.(q)!==false&&ExamEngine.usable(q)&&!ExamEngine.siteWritten(q)).map(q=>[q.id,q])).values()]}
 function mixScope(mode){return mode==='mock'?etMockScope:etScope}
 const extraSourceLoads=new Map(),extraSourcePools=new Map();
 function extraSourceStatus(course,retry=false){

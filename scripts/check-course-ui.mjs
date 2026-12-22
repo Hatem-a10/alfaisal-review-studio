@@ -77,6 +77,8 @@ export async function checkCourseUI(page,label){
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   await visible('[data-ln-nest="questions"]');
   await click('[data-ln-nest="questions"]');
+  // Questions written for the site are out of practice, so Bite-sized questions waits here for its first set.
+  await visible('[data-ln-nest="bquestions"].ln-empty-nest');
   await fits();
   // The lecture's booklet opens as a question set inside Learn, and its answers count in Practice's booklet.
   await click('[data-ln-nest="booklet"]');
@@ -91,7 +93,10 @@ export async function checkCourseUI(page,label){
   await visible('.practice-hub [data-practice-tile=booklet] .ln-bar');
   await visible('.practice-hub .ln-band');
   if(Object.keys(currentCourses).length>1)await visible('.ln-pill.selected[data-term-switch="'+course+'"]');
-  for(const tool of ['booklet','sets','wrong','mock','original','previous']){
+  // Extra Questions appears once a subject has questions beyond its booklet that were not written for the site.
+  const extras=await page.evaluate(c=>window.reviewTermPack(c).questions.some(q=>!ExamEngine.siteWritten(q)),course);
+  await count('.practice-hub [data-practice-tile=sets]',extras?1:0);
+  for(const tool of ['booklet','wrong','mock','original','previous']){
    await visible('.practice-hub [data-practice-tile='+tool+'] .bk-card');
   }
   await fits();
@@ -122,28 +127,30 @@ export async function checkCourseUI(page,label){
   await click('#etParkSet');
   await click('[data-practice-home]');
 
-  await click('[data-term-tool=sets]');
-  await visible('.tp-picker .tp-row.tp-on .ln-icon');
-  await click('[data-tp-all-subjects=clear]');
-  assert.ok(await content.locator('[data-tp-next]').isDisabled(),'Empty selection should disable Next');
-  await click('[data-tp-all-subjects=all]');
-  await count('[data-tp-subject]',new Set(pack.items.map(x=>x.group)).size);
-  await visible('[data-tp-reveal=now]');
-  await click('[data-tp-reveal=end]');
-  await visible('[data-tp-reveal=end][aria-checked=true]');
-  await fits();
-  await click('[data-tp-next]');
-  await visible('[data-tp-start]');
-  await count('[data-tp-lecture]',pack.items.length);
-  await click('[data-tp-all]');
-  await click('.tp-row');
-  await count('[data-tp-lecture]:checked',1);
-  await click('[data-tp-start]');
-  await visible('#etParkSet');
-  assert.equal(await page.evaluate(()=>etSet.practiceCourse),course);
-  await click('#etParkSet');
-  await click('[data-practice-home]');
-  await visible('[data-practice-tile=sets] [data-resume-practice-set]');
+  if(extras){
+   await click('[data-term-tool=sets]');
+   await visible('.tp-picker .tp-row.tp-on .ln-icon');
+   await click('[data-tp-all-subjects=clear]');
+   assert.ok(await content.locator('[data-tp-next]').isDisabled(),'Empty selection should disable Next');
+   await click('[data-tp-all-subjects=all]');
+   await count('[data-tp-subject]',new Set(pack.items.map(x=>x.group)).size);
+   await visible('[data-tp-reveal=now]');
+   await click('[data-tp-reveal=end]');
+   await visible('[data-tp-reveal=end][aria-checked=true]');
+   await fits();
+   await click('[data-tp-next]');
+   await visible('[data-tp-start]');
+   await count('[data-tp-lecture]',pack.items.length);
+   await click('[data-tp-all]');
+   await click('.tp-row');
+   await count('[data-tp-lecture]:checked',1);
+   await click('[data-tp-start]');
+   await visible('#etParkSet');
+   assert.equal(await page.evaluate(()=>etSet.practiceCourse),course);
+   await click('#etParkSet');
+   await click('[data-practice-home]');
+   await visible('[data-practice-tile=sets] [data-resume-practice-set]');
+  }
 
   await click('[data-term-tool=original]');
   await visible('.assessment-paper-card');
