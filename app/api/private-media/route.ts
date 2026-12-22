@@ -16,7 +16,7 @@ export async function GET(request:Request){
  const stored=new Map<string,R2Object>();
  let cursor:string|undefined;
  do{
-  const options={prefix:mediaPrefix,include:['customMetadata'],...(cursor?{cursor}:{})};
+  const options:R2ListOptions={prefix:mediaPrefix,include:['customMetadata'],...(cursor?{cursor}:{})};
   const page=await bucket.list(options);
   for(const object of page.objects)stored.set(object.key,object);
   cursor=page.truncated?page.cursor:undefined;

@@ -30,6 +30,13 @@ test('production release workflow never touches data, schema, secrets or routes'
   assert.deepEqual(deploys, ['run: npx --no-install wrangler deploy --dry-run --config "$CONFIG"']);
 });
 
+test('a healthy release applies the reviewed cron schedule and nothing else, after the rollback step', () => {
+  const step = workflow.indexOf('/workers/scripts/$WORKER/schedules');
+  assert.ok(step > workflow.indexOf('wrangler rollback'));
+  assert.match(workflow, /Apply the cron schedule from the reviewed config\n        if: \$\{\{ success\(\) && inputs\.deploy \}\}/);
+  assert.equal(workflow.match(/api\.cloudflare\.com/g).length, 1);
+});
+
 test('production release keeps the live access mode explicit and rolls back on failed verification', () => {
   assert.match(workflow, /options: \[open, restricted\]/);
   assert.match(workflow, /default: open/);

@@ -11,7 +11,8 @@
 # to release the current cloudflare-staging head; verify-reviewed-release.mjs still requires it to
 # have passed staging CI.
 #
-# Never runs migrations, never touches D1/R2 data, secrets, routes or DNS.
+# Never runs migrations, never touches D1/R2 data, secrets, routes or DNS. After a healthy release it sets
+# the Worker's cron schedule from the reviewed config, because deploying a version leaves the old one in place.
 # Requires the "production" GitHub environment with:
 #   secret CLOUDFLARE_API_TOKEN  (Workers Scripts:Edit, Account Settings:Read, D1:Read, R2:Read)
 #   vars   CLOUDFLARE_ACCOUNT_ID, PRODUCTION_D1_ID
@@ -210,6 +211,18 @@ jobs:
           echo "Rolling back to ${{ steps.previous.outputs.version }}"
           npx --no-install wrangler rollback "${{ steps.previous.outputs.version }}" --name "$WORKER" \
             --message "Automatic rollback: release ${SHA:0:7} failed (run ${GITHUB_RUN_ID})" --yes
+
+      # After the rollback step on purpose: a schedule problem fails the run but leaves the healthy release live.
+      # The schedules endpoint changes only the cron, unlike a full trigger deploy.
+      - name: Apply the cron schedule from the reviewed config
+        if: ${{ success() && inputs.deploy }}
+        run: |
+          BODY=$(node -e 'const c=require(process.argv[1]).triggers?.crons;if(!c?.length)throw Error("No cron schedule in the production config");console.log(JSON.stringify(c.map(cron=>({cron}))))' "$PWD/$CONFIG")
+          curl -sS --fail-with-body --retry 3 --max-time 30 -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$WORKER/schedules" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data "$BODY" > "$RUNNER_TEMP/schedules.json" \
+            || { cat "$RUNNER_TEMP/schedules.json"; echo "The release is live, but its cleanup schedule was not applied"; exit 1; }
+          node -e 'const [,file,want]=process.argv,r=require(file),got=(r.result?.schedules||[]).map(s=>s.cron).sort().join();const ok=r.success&&got===JSON.parse(want).map(s=>s.cron).sort().join();console.log("Live schedule: "+got);process.exit(ok?0:1)' "$RUNNER_TEMP/schedules.json" "$BODY"
 
       - name: Release receipt
         if: always()

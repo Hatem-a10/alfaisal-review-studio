@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {authenticateBetterAuth, createAuth} from '../lib/better-auth.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {allowSignInRequest, authenticateBetterAuth, clearOldSignInCounts, createAuth} from '../lib/better-auth.mjs';
 import {sendMail, mailConfigured} from '../lib/mail.mjs';
 
 const env = {REVIEW_STUDIO_DEPLOYMENT: 'staging', REVIEW_STUDIO_STAGING_ORIGIN: 'https://stage.example', BETTER_AUTH_SECRET: 'x'.repeat(32), REVIEW_STUDIO_OWNER_USER_ID: 'owner1'};
@@ -24,6 +26,30 @@ test('signed out, expired, cross-site write and bad config all fail closed', asy
  assert.equal((await authenticateBetterAuth(req(), env, fake(expired))).user, undefined);
  assert.equal((await authenticateBetterAuth(req({method: 'POST', headers: {origin: 'https://evil.example'}}), env, fake(live()))).response.status, 403);
  assert.equal((await authenticateBetterAuth(req(), {...env, BETTER_AUTH_SECRET: 'short'}, fake(live()))).response.status, 503);
+});
+
+test('only app files may trust the signed session copy; everything else reads the database', async () => {
+ const queries = [], deps = {createAuth: () => ({api: {getSession: async ({query}) => { queries.push(query.disableCookieCache); return {headers: new Headers(), response: live()}; }}})};
+ await authenticateBetterAuth(req(), env, deps); await authenticateBetterAuth(req(), env, deps, {light: true});
+ assert.deepEqual(queries, [true, false]);
+});
+test('sign-in codes and guesses are limited per email and per network', async t => {
+ const sqlite = new DatabaseSync(':memory:'); t.after(() => sqlite.close());
+ sqlite.exec(readFileSync(new URL('../staging/admin-control.sql', import.meta.url), 'utf8'));
+ const db = {prepare: sql => ({bind: (...args) => ({first: async () => sqlite.prepare(sql).get(...args) ?? null, run: async () => sqlite.prepare(sql).run(...args)})})};
+ const ask = async (path, body, ip = '1.1.1.1', type = 'application/json') => (await allowSignInRequest(new Request('https://stage.example/api/auth' + path, {method: 'POST', headers: {'Content-Type': type, 'CF-Connecting-IP': ip}, body: JSON.stringify(body)}), db))?.status;
+ const send = '/email-otp/send-verification-otp', verify = '/sign-in/email-otp';
+ for (let i = 0; i < 5; i++) assert.equal(await ask(send, {email: 'A@b.co'}, '2.2.2.' + i), undefined);
+ assert.equal(await ask(send, {email: 'a@B.co'}, '9.9.9.9'), 429);
+ for (let i = 0; i < 20; i++) assert.equal(await ask(verify, {email: 'a@b.co', otp: '000000'}), undefined);
+ assert.equal(await ask(verify, {email: 'a@b.co', otp: '000000'}), 429);
+ for (let i = 0; i < 60; i++) assert.equal(await ask(send, {email: i + '@b.co'}, '3.3.3.3'), undefined);
+ assert.equal(await ask(send, {email: 'new@b.co'}, '3.3.3.3'), 429);
+ assert.equal(await ask(send, {email: 'c@b.co'}, '4.4.4.4', 'application/x-www-form-urlencoded'), 415);
+ assert.equal(await ask('/sign-out', {}), undefined);
+ assert.doesNotMatch(JSON.stringify(sqlite.prepare('SELECT * FROM control_rate').all()), /b\.co|1\.1\.1\.1/);
+ await clearOldSignInCounts(db, Date.now() + 600001);
+ assert.equal(sqlite.prepare('SELECT count(*) AS n FROM control_rate').get().n, 0);
 });
 
 test('emailed 6-digit codes replace passwords only when a sender is configured', async () => {

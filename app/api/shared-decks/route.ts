@@ -9,7 +9,7 @@ const prefix='shared-anki/v1/';
 export async function GET(request:Request){
  if(!request.headers.get('oai-authenticated-user-id'))return json({error:'Sign in required.'},401);
  if(!env.BUCKET)return json({error:'Shared decks unavailable.'},503);
- try { const decks=[]; let cursor:string|undefined; do { const options={prefix,include:['customMetadata'],cursor}; const page=await env.BUCKET.list(options); for(const obj of page.objects){const m=obj.customMetadata;if(m && /^[a-f0-9]{64}$/.test(obj.key.slice(prefix.length)))decks.push({id:obj.key.slice(prefix.length),name:m.name,bytes:obj.size,cardCount:Number(m.cards),cardCountVerified:false,createdAt:m.createdAt});} cursor=page.truncated?page.cursor:undefined; } while(cursor); decks.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)); return json({decks}); }catch{return json({error:'Shared decks unavailable.'},503)}
+ try { const decks=[]; let cursor:string|undefined; do { const options:R2ListOptions={prefix,include:['customMetadata'],cursor}; const page=await env.BUCKET.list(options); for(const obj of page.objects){const m=obj.customMetadata;if(m && /^[a-f0-9]{64}$/.test(obj.key.slice(prefix.length)))decks.push({id:obj.key.slice(prefix.length),name:m.name,bytes:obj.size,cardCount:Number(m.cards),cardCountVerified:false,createdAt:m.createdAt});} cursor=page.truncated?page.cursor:undefined; } while(cursor); decks.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)); return json({decks}); }catch{return json({error:'Shared decks unavailable.'},503)}
 }
 export async function POST(request:Request){
  const user=request.headers.get('oai-authenticated-user-id'); if(!user)return json({error:'Sign in required.'},401);
