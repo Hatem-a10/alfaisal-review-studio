@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import {basename,dirname} from 'node:path/posix';
+import {currentCourses,courses,courseOrder,termLessons} from '../public/course-registry.mjs';
+import {loadTermTeaching} from '../public/term-teaching.mjs';
+
+// Only the original three courses use the older pack format. New registrations
+// must reach the same browser checks, even if initially hidden from the menu.
+export function subjectIds(current=currentCourses,legacy=courses,order=courseOrder,lessons=termLessons){
+ const ids=Object.keys(current);
+ assert.ok(ids.length,'No subjects to check');
+ assert.deepEqual(Object.keys(legacy).sort(),['CVP','MOL','REN'],'Register new subjects in currentCourses');
+ assert.deepEqual([...order].sort(),[...Object.keys(legacy),...ids].sort(),'Course selector and registry disagree');
+ assert.deepEqual([...new Set(lessons.map(l=>l.course))].sort(),[...ids].sort(),'Lesson and subject lists disagree');
+ assert.equal(new Set(lessons.map(l=>l.id)).size,lessons.length,'Duplicate lecture ID');
+ return ids;
+}
+
+// Exercise the app's private JSON loaders without copying real papers or answer keys.
+function resources(course,pack){
+ const path='/api/site-assets/'+currentCourses[course].assessmentPath;
+ const folder=dirname(path);
+ const booklet=pack.sources.find(s=>s.kind==='Booklet');
+ assert.ok(booklet,course+' needs a booklet source');
+ assert.ok(booklet.url.startsWith(folder+'/'),course+' booklet and assessment folders disagree');
+ const question={number:'1',type:'mcq',page:1,endPage:1,question:'Which number comes first?',letters:['A','B','C','D'],options:['One','Two','Three','Four'],answer:0,printedAnswer:'A',figures:[]};
+ const book={source:basename(booklet.url,'.pdf'),questions:[1,2].map(n=>({...question,id:course+'-print-'+n,number:String(n),lectureIds:[pack.items[0].id]}))};
+ const sample=pack.sources.find(s=>s.kind==='Finals'||s.kind==='TBLs');
+ assert.ok(sample,course+' needs an official assessment source');
+ const prefix=basename(dirname(folder))+'-'+basename(sample.url,'.pdf').replace(/\d+$/,'');
+ const sets=['Final Exam','TBL 1','Practice questions','Mock exam','Final.pdf'].map((title,i)=>{
+  const id=prefix+(990+i),batch=i===1?17:18;
+  return {id,course,title:currentCourses[course].label+' · '+batch+'th Batch '+title,category:i===1?'tbl':'exam',batch,pastAssessment:true,ids:[id+'-p1-item1']};
+ });
+ const papers={version:1,sets,questions:sets.map(s=>({...question,id:s.ids[0],source:s.id})),sources:sets.map(({id,title})=>({id,title}))};
+ return {files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
+}
+
+export async function checkCourseUI(page,label){
+ page.setDefaultTimeout(10000);
+ page.on('dialog',d=>d.accept());
+ const content=page.locator('#content');
+ const visible=selector=>content.locator(selector).first().waitFor({state:'visible'});
+ const click=selector=>content.locator(selector).first().click();
+ const count=async(selector,n)=>assert.equal(await content.locator(selector).count(),n,selector);
+ const viewport=page.viewportSize();
+ const fits=async()=>{
+  const check=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+page.viewportSize().width);
+  await check();
+  if(viewport.width<600){
+   await page.setViewportSize({width:820,height:1180});
+   await check();
+   await page.setViewportSize(viewport);
+  }
+ };
+ if(page.viewportSize().width<600)await page.evaluate(()=>document.documentElement.dataset.theme='light');
+ const files=new Map();
+ await page.route(url=>files.has(url.pathname),route=>route.fulfill({json:files.get(new URL(route.request().url()).pathname)}));
+ for(const course of subjectIds()){
+  console.log('Checking',label,course);
+  const pack=await loadTermTeaching(course);
+  const {files:fixtures,exam,tbl}=resources(course,pack);
+  for(const [path,data] of fixtures){
+   assert.ok(!files.has(path),'Shared assessment or booklet URL '+path);
+   files.set(path,data);
+  }
+  const open=async view=>page.evaluate(({course,view})=>window.reviewOpenCourse(course,view),{course,view});
+  // This synthetic student has every practice tool enabled.
+  await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,hiddenPracticeTiles:[]}});
+  await open('library');
+  await visible('.document-lecture-code');
+  await count('.document-lecture-code',pack.items.length);
+  await visible('[data-library-resource]');
+  await visible('#materialSearch');
+  await visible('.material-actions [data-doc-label="Slides"]');
+  if(pack.sources.some(s=>s.kind==='Lecture transcript'))await visible('.material-actions [data-doc-label="Transcription"]');
+  await fits();
+  await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
+  await visible('[data-ln-nest="questions"]');
+  await click('[data-ln-nest="questions"]');
+  await visible('[data-booklet-focus]');
+  await fits();
+
+  await open('practice');
+  await visible('.practice-hub [data-practice-tile=booklet] .ln-bar');
+  await visible('.practice-hub .ln-band');
+  if(Object.keys(currentCourses).length>1)await visible('.ln-pill.selected[data-term-switch="'+course+'"]');
+  for(const tool of ['booklet','sets','wrong','mock','original','previous']){
+   await visible('.practice-hub [data-practice-tile='+tool+'] .bk-card');
+  }
+  await fits();
+  for(const [tool,screen] of [['wrong','.wrong-bank-list'],['mock','[data-term-mock] input[name=minutes]'],['previous','.attempt-history #attemptFind']]){
+   await click('[data-term-tool='+tool+']');
+   await visible(screen);
+   await click('[data-practice-home]');
+  }
+  await click('[data-term-tool=booklet]');
+  await visible('.tp-picker[data-tp-mode=booklet]');
+  await click('[data-tp-next]');
+  await visible('[data-term-progress]');
+  await click('[data-tp-start]');
+  await visible('#etParkSet');
+  await page.keyboard.press('a');
+  await page.waitForFunction(()=>Number.isInteger(etSet?.answers[0]));
+  await click('#etParkSet');
+  await click('[data-practice-home]');
+  await click('[data-practice-tile=booklet] [data-resume-practice-set]');
+  await visible('#etParkSet');
+  assert.ok(await page.evaluate(c=>etSet.bookletRun&&etSet.questions[0].id.startsWith(c+'-print-')&&Number.isInteger(etSet.answers[0]),course),'Booklet answer lost on resume');
+  await click('#etParkSet');
+  await click('[data-practice-home]');
+
+  await click('[data-term-tool=sets]');
+  await visible('.tp-picker .tp-row.tp-on .ln-icon');
+  await click('[data-tp-all-subjects=clear]');
+  assert.ok(await content.locator('[data-tp-next]').isDisabled(),'Empty selection should disable Next');
+  await click('[data-tp-all-subjects=all]');
+  await count('[data-tp-subject]',new Set(pack.items.map(x=>x.group)).size);
+  await visible('[data-tp-reveal=now]');
+  await click('[data-tp-reveal=end]');
+  await visible('[data-tp-reveal=end][aria-checked=true]');
+  await fits();
+  await click('[data-tp-next]');
+  await visible('[data-tp-start]');
+  await count('[data-tp-lecture]',pack.items.length);
+  await click('[data-tp-all]');
+  await click('.tp-row');
+  await count('[data-tp-lecture]:checked',1);
+  await click('[data-tp-start]');
+  await visible('#etParkSet');
+  assert.equal(await page.evaluate(()=>etSet.practiceCourse),course);
+  await click('#etParkSet');
+  await click('[data-practice-home]');
+  await visible('[data-practice-tile=sets] [data-resume-practice-set]');
+
+  await click('[data-term-tool=original]');
+  await visible('.assessment-paper-card');
+  await visible('.ln-band.assessment-library-band:visible, .assessment-library [data-paper-filters]:visible');
+  await count('.assessment-paper-card',2);
+  await count('[data-launch-paper]',2);
+  await count('a[href*=".pdf" i], [data-doc]',0);
+  assert.equal(await content.locator('[data-workspace-course=practice]').inputValue(),course);
+  await fits();
+  const filters=content.locator('[data-paper-filters]');
+  if(await filters.isVisible())await filters.click();
+  await click('[data-assessment-kind=tbl]');
+  await count('.assessment-paper-card',1);
+  await count('[data-original-start="'+tbl+'"][data-launch-paper]',1);
+  await click('[data-assessment-clear]');
+  await content.locator('#originalBatchFilter').selectOption('18');
+  await count('.assessment-paper-card',1);
+  await content.locator('#originalSearch').fill('absent');
+  await count('.assessment-paper-card',0);
+  await click('[data-assessment-clear]');
+  const start='[data-original-start="'+exam+'"]';
+  await click(start+':not([data-launch-paper])');
+  await click('.answer-option');
+  await click('#originalClose');
+  await visible('.assessment-paper-card[data-paper-state=active]');
+  await click(start+':not([data-launch-paper])');
+  await count('[data-original-answer]:checked',1);
+  await click('#originalClose');
+  await click('[data-original-start="'+tbl+'"][data-launch-paper]');
+  await page.locator('#xpExam').waitFor({state:'visible'});
+  await fits();
+  await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
+  console.log('PASS',label,course,'Learn, Library, Practice, saved answers, official papers and Examplify');
+ }
+}

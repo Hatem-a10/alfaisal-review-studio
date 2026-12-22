@@ -34,6 +34,14 @@ jobs:
         run: npm run check:staging > staging-deploy-tests.log 2>&1 || { tail -80 staging-deploy-tests.log; exit 1; }
       - name: Independent staging build
         run: npm run build:staging
+      - name: Install pinned browsers for course checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/course-browser" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/course-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Required course UI and features
+        env:
+          REVIEW_BROWSER_MODULE: ${{ runner.temp }}/course-browser/node_modules/playwright
+        run: node scripts/isolated-browser-smoke.mjs --course-ui
       - name: Build isolated production candidate
         run: npm run build:production-candidate
       - name: Verify the compiled production access gate

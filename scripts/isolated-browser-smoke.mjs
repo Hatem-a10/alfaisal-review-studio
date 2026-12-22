@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {pbkdf2Sync,randomBytes,randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
+const courseUI=process.argv.includes('--course-ui');
 const require=createRequire(import.meta.url);
 const {chromium,webkit}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
 // WCAG 2 A/AA scan with axe-core (baseline: 0 violations). Set REVIEW_AXE_SOURCE to axe.min.js; skipped when absent locally.
@@ -39,9 +40,9 @@ try{
    const anonymous=await context.request.get(origin+'/api/progress',{headers:{'oai-authenticated-user-id':'forged'}});assert.equal(anonymous.status(),401);
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
    let timetableRequests=0;
-   await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
+   if(!courseUI)await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
    let lessonPageRequests=0;
-   await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
+   if(!courseUI)await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
    await page.goto(origin+'/');await page.waitForURL('**/staging/signin**');
    await page.getByLabel('Email').fill(accounts[engine===chromium?0:1].email);await page.getByLabel('Password').fill(password);
    await page.getByRole('button',{name:/sign in/i}).click();
@@ -67,6 +68,13 @@ try{
    await welcome.locator('[data-next]').click();
    if(await welcome.isVisible())await welcome.locator('[data-next]').click();
    await welcome.waitFor({state:'hidden',timeout:30000});
+   if(courseUI){
+    const {checkCourseUI}=await import('./check-course-ui.mjs');
+    await checkCourseUI(page,label);
+    assert.deepEqual(errors,[],'Uncaught course UI errors');
+    await context.close();
+    continue;
+   }
    // Use the same real routes on both viewport sizes; no production account or records.
    // The desktop sidebar starts unpinned; touching the left edge slides it back.
    const openMore=async()=>{await page.mouse.move(2,300);await page.locator('#otherToolsNav:visible, #mobileMoreTools:visible').click()};
