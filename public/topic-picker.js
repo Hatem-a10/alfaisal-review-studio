@@ -393,7 +393,7 @@
   return picker('sets');
  };
  window.reviewTermPicker=term=>{
-  if(bookletScope!==term.course||!termBooklet()?.items){
+  if(bookletScope!==term.course||termBooklet()?.questions!==term.questions){
    bookletScope=term.course;
    picks.booklet={...fresh(),lectureQuestions:term.questions};
   }
