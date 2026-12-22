@@ -1099,7 +1099,6 @@
   }
   if(b.dataset.lnUp){
    e.preventDefault();if(b.dataset.lnFor)chooseCourse(b.dataset.lnFor);
-   if(b.dataset.lnUp==='course'&&window.reviewTermPack?.(course)){mode='browse';subject=null;toLearn();return}
    if(b.dataset.lnUp==='subject'){subject=b.dataset.lnSubjectName;mode='browse';toLearn();return}
    // The course level lives on Home.
    mode='browse';subject=null;baseGo('dashboard');requestAnimationFrame(()=>document.querySelector('.ln-browser')?.scrollIntoView({block:'start'}));
