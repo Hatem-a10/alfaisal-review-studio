@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../app/api/progress/route.ts',import.meta.url),'utf8');
-const begin=source.indexOf('async function writeSnapshot('),end=source.indexOf('\n\ntype LearningEntry',begin);
+const begin=source.indexOf('async function keepDailyCopy('),end=source.indexOf('\n\ntype LearningEntry',begin);
 assert.ok(begin>0&&end>begin);
 const body=source.slice(begin,end);
 function harness(previous=null,valid=true){
  const records={first:0,run:0,validated:0};
- const db={prepare:()=>({bind:()=>({first:async()=>{records.first++;return previous?{snapshot:JSON.stringify(previous)}:null},run:async()=>{records.run++;return {meta:{changes:1}}}})})};
+ // The once-a-day copy check returns no row after the first save of the day, so it is not a snapshot read.
+ const db={prepare:sql=>({bind:()=>({first:async()=>{if(sql.includes('updated_at <'))return null;records.first++;return previous?{snapshot:JSON.stringify(previous)}:null},run:async()=>{records.run++;return {meta:{changes:1}}}})})};
  const env={DB:db,BUCKET:{put:async()=>{throw Error('unexpected large snapshot')}}};
  const args=['env','json','validSnapshot','readSnapshot','TextEncoder','Date','crypto'];
  const compiled=ts.transpileModule(body+'\nreturn writeSnapshot;',{compilerOptions:{module:ts.ModuleKind.None,target:ts.ScriptTarget.ES2022}}).outputText;
