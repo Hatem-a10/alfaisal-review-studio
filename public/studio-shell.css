@@ -1165,7 +1165,7 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
  background:var(--light);
 }
 /* The sidebar button floats over the top-left corner when the sidebar is closed. */
-@media(min-width:761px){#content .paper-session-bar {padding-left:56px}}
+@media(min-width:761px){#content .paper-session-bar>:first-child {margin-left:46px}}
 #content .paper-session-bar h1 {
  margin:0;
  font-size:clamp(16px,1.35vw,22px);
@@ -1178,11 +1178,10 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
 #content .paper-session-bar #originalClose {justify-self:end}
 #content .paper-launch-slot {display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-variant-numeric:tabular-nums}
 @media(max-width:810px) {
- #content .paper-session-bar {padding-block:4px;padding-right:4px;gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+ #content .paper-session-bar {padding:4px;gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
  #content .paper-session-bar button {min-height:44px;max-width:100%;padding:5px 7px;font-size:13px}
  #content .paper-session-bar h1 {font-size:15px}
 }
-@media(max-width:760px) {#content .paper-session-bar {padding-left:4px}}
 @media(max-width:460px) {
  #content .paper-session-bar button {padding:4px;font-size:12px}
  #content .paper-session-bar h1 {font-size:14px}
