@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {termLessons} from '../public/term-lessons.mjs';import {renalCatalog} from '../public/renal-catalog.mjs';import {renalLessonVisuals} from '../public/renal-lesson-visual-targets.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Renal lectures without lessons are listed once, in the schedule, and any deck they name exists',()=>{
  const js=read('public/learn-nest.js'),block=js.slice(js.indexOf(' const PLACEHOLDERS=['),js.indexOf(' const placeholders='));
@@ -97,4 +98,15 @@ test('Question sets: nothing in apply() shadows the bar() helper (an empty set s
  const js=read('public/question-flow.js');
  assert.match(js,/function bar\(b,n(?:,paper=null)?\)/);
  assert.doesNotMatch(js,/(?:const|let|var)\s+bar\s*=/);
+});
+
+test('only Anatomy lectures offer the 3D lab',()=>{
+ const js=read('public/learn-nest.js'),slice=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
+ const atlas=read('public/anatomy-atlas.js'),models=Function(atlas.slice(atlas.indexOf(' const gitModels='),atlas.indexOf(' const isGit='))+'return gitModels')();
+ const termModels=Function('window','AnatomyAtlas','ORDER',slice(' function molTopic(','const meta=')+slice(' function termModels(',' const visualIcons=')+'return termModels')(
+  {reviewTermPack:()=>true},{models,modelCourse:()=>'GIT'},['Anatomy','Histology','Embryology','Physiology']);
+ const lectures=termLessons.filter(x=>x.course==='GIT');
+ assert.deepEqual(lectures.filter(x=>termModels(x).length).map(x=>x.id),lectures.filter(x=>x.group==='Anatomy').map(x=>x.id));
+ const groups=new Map(renalCatalog.map(x=>[x.id,x.group]));
+ for(const [id,target] of Object.entries(renalLessonVisuals))assert.equal(groups.get(id),target.kind==='model'?'Anatomy':'Histology',id);
 });
