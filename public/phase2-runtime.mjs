@@ -29,7 +29,7 @@ window.reviewRecordOriginalAttempt=(run)=>{
  }catch{toast('The attempt could not be added to Your Attempts.');}
 };
 function requiredToday(date){const selected=day;let required;try{day=date;required=tasks()}finally{day=selected}return required.filter(t=>t.date===date).map(t=>({id:t.x.id+':'+t.p,lectureId:t.x.id,pass:t.p,title:(typeof title==='function'?title(t.x):t.x.title)+' · Review '+(t.p+1),completedAt:state[t.x.id]?.done?.[t.p]||null,optional:t.optional===true,required:t.required!==false})).concat((storeOptions().requiredPlannerTasks||[]).filter(t=>!t.deleted&&t.date===date).map(t=>({id:'planner:'+t.id,title:t.title||t.name,completedAt:t.completedAt||null,optional:t.optional===true,required:t.required!==false})))}
-function capture(){const date=today(),options=storeOptions(),previous=options.dailyBaselines?.[date],next=snapshotDay(date,requiredToday(date),previous);if(JSON.stringify(previous?.required)===JSON.stringify(next.required))return;saveOptions({...options,dailyBaselines:{...options.dailyBaselines,[date]:next}})}
+function capture(){const date=today(),options=storeOptions(),previous=options.dailyBaselines?.[date],next=snapshotDay(date,requiredToday(date),previous);if(JSON.stringify(previous?.required)===JSON.stringify(next.required))return;saveOptions({...options,dailyBaselines:{...options.dailyBaselines,[date]:next}},{automatic:true})}
 // A lecture's Booklet set in Learn counts too, whether or not Practice has been opened.
 window.reviewBookletEntry=q=>{try{return bookletEntry(q,storeOptions().phase2Practice?.booklet)}catch{return null}};
 window.reviewRecordBookletAnswers=(questions,answers)=>{

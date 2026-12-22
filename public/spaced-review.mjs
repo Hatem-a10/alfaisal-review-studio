@@ -9,7 +9,12 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
  if(window.reviewSpaced)return;
  const KEY='spacedReview',STALE=20*60000;
  const cardsOf=()=>{const s=typeof storeOptions==='function'?storeOptions()[KEY]:null;return s&&typeof s==='object'&&s.cards&&typeof s.cards==='object'?s.cards:{}};
- function saveCard(id,card){const o=storeOptions(),cards={...cardsOf(),[id]:card};saveOptions({...o,[KEY]:{v:1,cards}})}
+ // Removed cards leave a time behind, so a sync with a device that still has the card does not bring it back.
+ function saveCards(cards,{gone=[],...how}={}){
+  const o=storeOptions(),removed={...o[KEY]?.removed};for(const id of gone)removed[id]=Date.now();
+  saveOptions({...o,[KEY]:{v:1,cards,...(Object.keys(removed).length?{removed}:{})}},how);
+ }
+ function saveCard(id,card){saveCards({...cardsOf(),[id]:card})}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // ---- Questions in a nest ----
  const prepared=new Set(),preparing=new Map(),perLecture=new Map();
@@ -45,7 +50,7 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   const cards=cardsOf(),{drop}=duplicateCards(duplicateGroups(questions).filter(g=>g.length>1).map(g=>g.map(q=>q.id)),cards);
   if(!drop.length)return 0;
   const next={...cards};for(const id of drop)delete next[id];
-  const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:next}});return drop.length;
+  saveCards(next,{gone:drop,automatic:true});return drop.length;
  }
  const itemsOf=scope=>window.reviewLearnScope?.(scope)||[];
  const coursesOf=items=>[...new Set(items.map(x=>x.course))];
@@ -103,7 +108,7 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
  // Cards saved before they remembered their lecture learn it from the questions, so the tiles can count them.
  function backfill(questions){
   const cards=cardsOf(),patch={};for(const q of questions){const c=cards[q.id],l=lectureOf.get(q.id);if(c&&!c.l&&l)patch[q.id]={...c,l}}
-  if(Object.keys(patch).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cards,...patch}}})}
+  if(Object.keys(patch).length)saveCards({...cards,...patch},{automatic:true});
   return Object.keys(patch).length;
  }
  // Once per visit, and only while the browser is idle, older cards on the page's tiles are given their lecture.
@@ -173,7 +178,7 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   const copies=new Map();for(const g of duplicateGroups([...b.questions,...(x?lectureQuestions(x):[])]))if(g.length>1)for(const q of g)copies.set(q.id,g);
   const inReview=q=>(copies.get(q.id)||[q]).some(c=>cards[c.id]||add[c.id]);
   for(const i of indexes){const q=b.questions[i];if(!q?.id||inReview(q)||!Number.isInteger(b.answers?.[i]))continue;add[q.id]={...schedule(undefined,ExamEngine.isCorrect(q,b.answers[i]),now),l:b.lecture||lectureOf.get(q.id)}}
-  if(Object.keys(add).length){const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards:{...cardsOf(),...add}}});
+  if(Object.keys(add).length){saveCards({...cardsOf(),...add});
    // Remember which answers added a card, so "Undo answer" can take back only what this set added.
    b.seeded={...(b.seeded||{})};for(const i of indexes)if(add[b.questions[i]?.id])b.seeded[i]=true}
  }
@@ -182,7 +187,7 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   if(!b?.seeded?.[i])return;
   const id=b.questions[i]?.id,cards={...cardsOf()};delete b.seeded[i];
   if(!id||!cards[id])return;
-  delete cards[id];const o=storeOptions();saveOptions({...o,[KEY]:{v:1,cards}});
+  delete cards[id];saveCards(cards,{gone:[id]});
  }
  document.addEventListener('change',e=>{
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;

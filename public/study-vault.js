@@ -2,7 +2,7 @@
 const StudyVault=(()=>{
  const prefix='alfaisal-review-studio-v1',metaKey=prefix+'-vault-meta-v1';
  const names={'wrong-bank-v1':'wrongBank','mock-history-v1':'history','mock-exam-v1':'mock','original-exam-runs-v1':'originals','lesson-drafts-v1':'drafts','study-resume-v1':'resume','study-practice-v1':'practice','upload-review-v1':'queue','visual-recall-v1':'visual','anki-progress-v1':'anki','study-options-v1':'options'};
- const byName=Object.fromEntries(Object.entries(names).map(([k,v])=>[v,prefix+'-'+k]));let muted=false,meta={};const corrupt=new Set();
+ const byName=Object.fromEntries(Object.entries(names).map(([k,v])=>[v,prefix+'-'+k]));let muted=false,automatic=false,meta={};const corrupt=new Set();
  const known=name=>typeof name==='string'&&Object.hasOwn(byName,name),stamp=v=>typeof v==='string'&&Number.isFinite(Date.parse(v)),object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  try{const raw=JSON.parse(localStorage.getItem(metaKey)||'{}');if(object(raw))meta=Object.fromEntries(Object.entries(raw).filter(([name,at])=>known(name)&&stamp(at)))}catch{}
  function safeTree(value){
@@ -13,11 +13,12 @@ const StudyVault=(()=>{
   }
  }
  const rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
- function changed(key){const suffix=key.startsWith(prefix+'-')?key.slice(prefix.length+1):'',name=Object.hasOwn(names,suffix)?names[suffix]:null;if(muted||!name)return;meta[name]=new Date().toISOString();try{rawSet.call(localStorage,metaKey,JSON.stringify(meta))}catch{if(typeof toast==='function')toast('Study metadata could not be saved; retrying cloud sync.')}finally{if(typeof scheduleSync==='function')scheduleSync()}}
+ function changed(key){const suffix=key.startsWith(prefix+'-')?key.slice(prefix.length+1):'',name=Object.hasOwn(names,suffix)?names[suffix]:null;if(muted||!name)return;if(!automatic)meta[name]=new Date().toISOString();try{rawSet.call(localStorage,metaKey,JSON.stringify(meta))}catch{if(typeof toast==='function')toast('Study metadata could not be saved; retrying cloud sync.')}finally{if(typeof scheduleSync==='function')scheduleSync()}}
  Storage.prototype.setItem=function(k,v){const previous=this.getItem(k);if(this===localStorage&&!muted&&corrupt.has(String(k)))throw Error('Corrupt study data retained. Export the damaged store before recovery.');rawSet.call(this,k,v);if(this===localStorage&&previous!==String(v))changed(String(k))};
  Storage.prototype.removeItem=function(k){const existed=this.getItem(k)!==null;if(this===localStorage&&!muted&&corrupt.has(String(k)))throw Error('Corrupt study data retained. Export the damaged store before recovery.');rawRemove.call(this,k);if(this===localStorage&&existed)changed(String(k))};
  function read(name,fallback=null){if(!known(name))throw Error('Unknown study store');const key=byName[name];try{const value=JSON.parse(localStorage.getItem(key)||'null');corrupt.delete(key);return value??fallback}catch{if(!corrupt.has(key)){corrupt.add(key);if(typeof window!=='undefined'&&typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('study-vault-corrupt',{detail:{name}}));if(typeof toast==='function')toast('Saved '+name+' data cannot be read. The original copy is retained; export damaged data before recovery.')}return fallback}}
- function set(name,value){if(!known(name))throw Error('Unknown study store');const serialized=JSON.stringify(value);if(serialized===undefined)throw Error('Invalid study value');if(serialized!==JSON.stringify(read(name)))localStorage.setItem(byName[name],serialized)}
+ // The app's own daily stamps are not a student change: saved as automatic, they never make this copy the newest one.
+ function set(name,value,{automatic:own=false}={}){if(!known(name))throw Error('Unknown study store');const serialized=JSON.stringify(value);if(serialized===undefined)throw Error('Invalid study value');if(serialized!==JSON.stringify(read(name))){automatic=own;try{localStorage.setItem(byName[name],serialized)}finally{automatic=false}}}
  async function sharedPractice(update){
   const device=typeof window!=='undefined'&&window.ReviewDevice;
   if(!device?.available||!device.updateShared){
@@ -274,12 +275,49 @@ const StudyVault=(()=>{
   }
   return {entries:[...all.values()],exams:[...new Set([...x.exams,...y.exams])],...(visibility.size?{dismissals:[...visibility.values()]}:{}),...(revoked.length?{undone:revoked}:{}),...(clearedAt?{clearedAt}:{}),...(unansweredClearedAt?{unansweredClearedAt}:{})};
  }
+ // Review cards from two devices: each question keeps its latest answer, and a card undone after that answer stays removed.
+ function mergeSpaced(older,recent){
+  const cards={...older.cards},removed={...older.removed};
+  for(const [id,card] of Object.entries(recent.cards||{})){const other=cards[id];cards[id]=!other?card:(other.last||0)>(card.last||0)?{...card,...other}:{...other,...card}}
+  for(const [id,at] of Object.entries(recent.removed||{}))removed[id]=Math.max(at,removed[id]||0);
+  for(const [id,at] of Object.entries(removed))if(cards[id]&&!((cards[id].last||0)>at))delete cards[id];
+  return {...older,...recent,cards,...(Object.keys(removed).length?{removed}:{})};
+ }
+ // Half-finished lecture sets: keep the answers from both devices, except those given before the set was finished or reset (r).
+ function mergeSets(older,recent){
+  const sets={...older};
+  for(const [key,set] of Object.entries(recent)){
+   const other=sets[key];if(!other){sets[key]=set;continue}
+   const [first,last]=(other.t||0)>(set.t||0)?[set,other]:[other,set],r=Math.max(first.r||0,last.r||0);
+   sets[key]={...last,a:{...((first.t||0)>r?first.a:{}),...((last.t||0)>r?last.a:{})},...(r?{r}:{})};
+  }
+  return sets;
+ }
+ // These describe one moment, so the newest copy is kept whole. Every other object in the options is merged entry by entry.
+ const wholeOptions=['studyNextLesson','studyNextBooklet','onboardingPlanWarnings','autopilot'];
+ function mergeOptionFields(older,recent){
+  const value={...older,...recent};
+  for(const [field,x] of Object.entries(older)){
+   const y=recent[field];if(!object(x)||!object(y)||wholeOptions.includes(field))continue;
+   if(field==='spacedReview')value[field]=mergeSpaced(x,y);
+   else if(field==='questionSetProgress')value[field]=mergeSets(x,y);
+   else if(field==='questionNotes'&&globalThis.QuestionToolsCore)value[field]=QuestionToolsCore.mergeNotes(x,y);
+   else if(field==='reading'&&!Object.keys(y).length)value[field]={};
+   else{
+    value[field]={...x,...y};
+    if(field==='formulaPractice'||field==='lessonFormulaDrills')for(const part of ['answers','rounds'])if(x[part]||y[part])value[field][part]={...x[part],...y[part]};
+    if(field==='repairs')for(const [id,r] of Object.entries(x))if(y[id]&&Date.parse(r?.at)>Date.parse(y[id]?.at))value[field][id]=r;
+   }
+  }
+  if(older.trackingSince&&recent.trackingSince)value.trackingSince=older.trackingSince<recent.trackingSince?older.trackingSince:recent.trackingSince;
+  return value;
+ }
  function byNewestMiss(a,b){return (Date.parse(b.missedAt)||0)>(Date.parse(a.missedAt)||0)?b:a}
  function merge(a,b){a=valid(a);b=valid(b);const stores={...a.stores};
  function byTime(x,y,f='at'){return (Date.parse(y?.[f])||0)>(Date.parse(x?.[f])||0)?y:x}
  function union(xs,ys,key,f){const m=new Map();for(const v of [...(xs||[]),...(ys||[])]){if(v&&v[key])m.set(v[key],m.has(v[key])?byTime(m.get(v[key]),v,f):v)}return [...m.values()]}
  for(const [k,v] of Object.entries(b.stores)){const old=stores[k];if(!old){stores[k]=v;continue}const recent=Date.parse(v.at)>Date.parse(old.at)?v:old,older=recent===v?old:v;let value=recent.value;if(old.value&&v.value){
- if(k==='options'){value={...older.value,...recent.value};for(const field of ['mistakes','repairs','reading']){const x=older.value[field],y=recent.value[field];if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x)&&!Array.isArray(y)){value[field]=field==='reading'&&!Object.keys(y).length?{}:{...x,...y};if(field==='repairs')for(const [id,r] of Object.entries(x))if(y[id]&&Date.parse(r?.at)>Date.parse(y[id]?.at))value[field][id]=r}}if(old.value.notebook||v.value.notebook)value.notebook=mergeNotebook(old.value.notebook,v.value.notebook);if(old.value.practical||v.value.practical)value.practical=LabCore.merge(old.value.practical,v.value.practical);if(old.value.anatomy||v.value.anatomy)value.anatomy={...older.value.anatomy,...recent.value.anatomy,attempts:union(old.value.anatomy?.attempts,v.value.anatomy?.attempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-500)};if(old.value.answerReceipts||v.value.answerReceipts){const receipts=union(old.value.answerReceipts,v.value.answerReceipts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-30);while(receipts.length>1&&JSON.stringify(receipts).length>1800000)receipts.shift();value.answerReceipts=receipts}if(old.value.retentionAttempts||v.value.retentionAttempts)value.retentionAttempts=union(old.value.retentionAttempts,v.value.retentionAttempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-600);for(const field of ['grades','customCountdowns'])if(old.value[field]||v.value[field])value[field]=union(old.value[field],v.value[field],'id','updatedAt');if(typeof window!=='undefined'&&typeof window.mergePhase2Options==='function')value=window.mergePhase2Options(older.value,recent.value,value)}
+ if(k==='options'){value=mergeOptionFields(older.value,recent.value);if(old.value.notebook||v.value.notebook)value.notebook=mergeNotebook(old.value.notebook,v.value.notebook);if(old.value.practical||v.value.practical)value.practical=LabCore.merge(old.value.practical,v.value.practical);if(old.value.anatomy||v.value.anatomy)value.anatomy={...older.value.anatomy,...recent.value.anatomy,attempts:union(old.value.anatomy?.attempts,v.value.anatomy?.attempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-500)};if(old.value.answerReceipts||v.value.answerReceipts){const receipts=union(old.value.answerReceipts,v.value.answerReceipts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-30);while(receipts.length>1&&JSON.stringify(receipts).length>1800000)receipts.shift();value.answerReceipts=receipts}if(old.value.retentionAttempts||v.value.retentionAttempts)value.retentionAttempts=union(old.value.retentionAttempts,v.value.retentionAttempts,'id','at').sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-600);for(const [field,time] of [['grades','updatedAt'],['customCountdowns','updatedAt'],['requiredPlannerTasks','completedAt']])if(old.value[field]||v.value[field])value[field]=union(old.value[field],v.value[field],'id',time);if(typeof window!=='undefined'&&typeof window.mergePhase2Options==='function')value=window.mergePhase2Options(older.value,recent.value,value)}
  else if(k==='wrongBank')value=mergeWrongBank(old.value,v.value);
  else if(k==='practice')value=mergeWrongPracticeCopies(v.value,old.value,recent.value);
  else if(k==='history')value=union(old.value,v.value,'id','finishedAt').filter(e=>Number.isFinite(e.total)&&e.total>=0&&Number.isFinite(e.correct)&&e.correct>=0&&e.correct<=e.total).sort((x,y)=>Date.parse(x.finishedAt)-Date.parse(y.finishedAt)).slice(-100);
