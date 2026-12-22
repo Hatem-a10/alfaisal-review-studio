@@ -816,7 +816,7 @@
  const labQuestions=m=>m.topics.reduce((n,t)=>n+(t.questions?.length||0),0);
  const labSource=m=>{const ids=[m.source,...(m.sources||[])].filter(Boolean);return ids.map(id=>(typeof LEARNING!=='undefined'?LEARNING.sources:[]).find(s=>s.id===id)).filter(Boolean)};
  function labFiles(m){
-  if(!window.reviewTermPack?.(x.course)&&typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
+  if(!window.reviewTermPack?.(m.course)&&typeof loadBatch19Transcripts==='function')loadBatch19Transcripts();
   const snapshot=libraryLookup(m.course);
   const transcripts=libraryMaterials(m,null,libraryDocuments(snapshot)).transcript.map(entry=>entry.source);
   return [...new Map([...labSource(m),...transcripts].map(source=>[source.id,source])).values()]

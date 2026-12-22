@@ -24,3 +24,9 @@ test('latest Renal PDF covers all four class groups and both lab sections',()=>{
  const renalP2=events.find(e=>e.title==='P2');
  assert.equal(renalP2.doctor,'Dr. Anzhelika');
 });
+
+test('the MOL 114 final in the Renal schedule does not hide the MOL 125 or GIT final',()=>{
+ const official={id:'o',date:'2026-12-01',course:'REN',source:'Renal Schedule.pdf',title:'MOL 114 final exam',start:600,end:700};
+ const own=['MOL 114 final','MOL 125 final exam','GIT 113 final exam'].map((title,i)=>({id:'x'+i,date:'2027-03-0'+(i+1),start:600,end:700,kind:'assessment',title}));
+ assert.equal(JSON.stringify(core.authoritative(own,[official]).map(e=>e.id)),'["x1","x2"]');
+});

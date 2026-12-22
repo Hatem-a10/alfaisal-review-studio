@@ -1,6 +1,6 @@
 import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
-import {courses as courseRegistry} from './course-registry.mjs';
+import {courses as courseRegistry,currentCourses} from './course-registry.mjs';
 const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'Moderator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
@@ -665,7 +665,7 @@ export async function openAdminCenter(){
     field('day','Or repeat on weekday',{choices:[['','Choose a weekday'],'Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],value:event.day}),
     field('startTime','Start in Riyadh',{type:'time',required:true,value:event.startTime}),
     field('endTime','End in Riyadh',{type:'time',required:true,value:event.endTime}),
-    field('course','Course',{choices:[['','All courses'],'CVP','MOL 114','REN 123','FND'],value:event.course}),
+    field('course','Course',{choices:[['','All courses'],...Object.entries(currentCourses).map(([id,c])=>[id,c.label]),'CVP','MOL 114','REN 123','FND'],value:event.course}),
     field('studentGroup','Class',{choices:[['','All classes'],...classes],value:event.studentGroup}),
     field('studentSection','Section',{choices:[['','All sections'],'A','B'],value:event.studentSection}),
     field('labGroup','Lab group',{value:event.labGroup,maxLength:30}),

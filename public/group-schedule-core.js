@@ -48,7 +48,7 @@ const GroupSchedules=(()=>{
   return englishDates(start,three).map(date=>({id:'personal-english-'+date,date,title:'English',start:time,end:time+60,kind:'english',custom:true,source:'Personal English preference',detail:three?'Sunday, Tuesday & Thursday':'Monday & Wednesday'}));
  }
  function authority(event){return event?.course==='REN'&&typeof event.source==='string'&&/^(?:Renal Schedule\.pdf|REN123_Fall 26-27 Weekly Time Table(?:[^/]*\.xlsx)?)$/i.test(event.source)}
- function assessmentKey(event){const text=typeof event?.title==='string'?event.title:'',course=text.match(/\b(CVP|MOL|REN|COM)\s*(?:112|114|123|116)?\b/i)?.[1]?.toUpperCase()||(event?.kind==='assessment'&&['CVP','MOL','REN','COM'].includes(event?.course)?event.course:null),kind=/OSPE|practical/i.test(text)?'practical':/final/i.test(text)?'final':/mid.?term/i.test(text)?'midterm':null;return course&&kind?course+':'+kind:null}
+ function assessmentKey(event){const text=typeof event?.title==='string'?event.title:'',course=/\bMOL\s*(?:125|2)\b/i.test(text)?'MOL125':text.match(/\b(CVP|MOL|REN|COM|GIT)\s*(?:112|114|123|116|113)?\b/i)?.[1]?.toUpperCase()||(event?.kind==='assessment'&&['CVP','MOL','REN','COM','GIT','MOL125'].includes(event?.course)?event.course:null),kind=/OSPE|practical/i.test(text)?'practical':/final/i.test(text)?'final':/mid.?term/i.test(text)?'midterm':null;return course&&kind?course+':'+kind:null}
  function authoritative(rows,source=rows){
   const byDate=new Map(),assessments=new Set();
   for(const e of array(source))if(authority(e)&&!e.shared){

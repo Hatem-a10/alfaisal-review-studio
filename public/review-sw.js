@@ -33,7 +33,7 @@ self.addEventListener('install',event=>{event.waitUntil((async()=>{
  const eligible=prioritizeOfflineAssets((assets||[]).filter(path=>['core','navigation'].includes(cacheKind(new URL(path,self.location.origin).pathname))));
  const width=offlinePrecacheWidth(self.navigator?.connection);
  for(let i=0;i<eligible.length;i+=width)await Promise.all(eligible.slice(i,i+width).map(async path=>{
-  try{const response=await fetch(path,{cache:'reload',credentials:'same-origin'});await store(cache,path,response)}catch{/* optional asset may be unavailable */}
+  try{const response=await fetch(path,{cache:'no-cache',credentials:'same-origin'});await store(cache,path,response)}catch{/* optional asset may be unavailable */}
  }));
  await self.skipWaiting();
 })())});
@@ -118,23 +118,20 @@ self.addEventListener('fetch',event=>{
   }
   if(kind==='core'&&/^\/_studio\/[\w.-]+-[0-9a-f]{16}\.[a-z.]+$/.test(url.pathname)){const hit=await cache?.match(request).catch(()=>null);if(hit)return hit}
   let denied=false;
+  // Save a copy while the page already reads the reply. A failed or partial save never affects what the page gets.
+  // PDFs are read in parts, so a copy would fetch the whole deck again. Downloaded courses keep theirs.
+  const keep=response=>{
+   if(!cache||response.status!==200||/\.pdf$/i.test(url.pathname)||Number(response.headers.get('content-length'))>MAX_CACHE_BYTES)return;
+   const copy=response.clone();
+   event.waitUntil((kind==='private'?storePrivate(account,cache,request,copy,guard):store(cache,request,copy)).catch(()=>{}).finally(()=>{copy.body?.cancel().catch(()=>{})}));
+  };
   try{
-   if(kind==='private'){
-    const identity=await fetch('/api/account-key',{cache:'no-store',credentials:'same-origin'});
-    let accountKey=null;if(identity.ok){try{accountKey=(await identity.json())?.accountKey}catch{denied=true;return unavailable('Identity verification unavailable. Retry.',503)}}
-    if(!identity.ok||accountKey!==account){
-     denied=true;if(clientsByAccount.get(event.clientId)===account)clientsByAccount.delete(event.clientId);
-     if(identity.status===401||identity.status===403)await clearPrivate(account).catch(()=>{});
-     return unavailable('Account identity changed or is unavailable. Sign in or retry.',identity.ok?409:identity.status===401||identity.status===403?identity.status:503);
-    }
-    if(clientsByAccount.get(event.clientId)!==account){denied=true;return unavailable('Account changed. Retry this download.')}
-   }
    // The browser can start eligible navigation work while this service worker wakes.
    // A preload response preserves ordinary redirects/status; private API requests bypass it.
    if(kind==='navigation'&&event.preloadResponse){
     let preloaded=null;
     try{preloaded=await event.preloadResponse}catch{}
-    if(preloaded){if(cache)await store(cache,request,preloaded).catch(()=>{});return preloaded}
+    if(preloaded){keep(preloaded);return preloaded}
    }
    // Only coalesce immutable public hashed assets. Private and conditional requests
    // retain their own account verification, network response and fallback path.
@@ -146,18 +143,19 @@ self.addEventListener('fetch',event=>{
     }
     if(pending)return (await pending).clone();
    }
-   const response=kind==='private'?await fetch(request,{cache:'no-store'}):await fetch(request);
+   // The file reply names its account, so it is checked there. A saved copy sends its version tag and is reused when unchanged.
+   const saved=kind==='private'&&!request.headers.has('range')?await findPrivate(account,request).catch(()=>null):null,etag=saved?.headers.get('etag');
+   const response=kind!=='private'?await fetch(request):await fetch(etag?new Request(request.url,{headers:{'If-None-Match':etag},credentials:'same-origin'}):request,{cache:'no-store'});
    if(response.status===401||response.status===403){
     if(kind==='private'){denied=true;if(clientsByAccount.get(event.clientId)===account)clientsByAccount.delete(event.clientId);await clearPrivate(account).catch(()=>{})}
     return response;
    }
-   if(kind==='private'&&response.ok&&(response.headers.get(accountHeader)!==account||clientsByAccount.get(event.clientId)!==account)){
+   if(kind==='private'&&(response.ok||response.status===304)&&(response.headers.get(accountHeader)!==account||clientsByAccount.get(event.clientId)!==account)){
     denied=true;if(clientsByAccount.get(event.clientId)===account)clientsByAccount.delete(event.clientId);
     return unavailable('Account changed or the download could not be verified. Retry after signing in.');
    }
-   // A quota or cache failure must never replace a successful network response with stale bytes.
-   if(cache){if(kind==='private')await storePrivate(account,cache,request,response,guard).catch(()=>{});else await store(cache,request,response).catch(()=>{})}
-   if(kind==='private'&&response.ok&&clientsByAccount.get(event.clientId)!==account)return unavailable('Account changed. Retry this download.');
+   if(response.status===304&&saved)return saved;
+   keep(response);
    return response;
   }catch{
    if(kind==='private'){

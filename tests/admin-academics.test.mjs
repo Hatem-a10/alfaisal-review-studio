@@ -87,3 +87,7 @@ test('browser runtime replaces exact non-REN catalog rows and adds published exa
 test('academic configuration rejects non-object category entries and does not mutate source rows during clash indexing',()=>{
  const value=config(),before=JSON.stringify(value);assert.equal(validateAcademicConfig(value),null);assert.equal(JSON.stringify(value),before);assert.match(validateAcademicConfig(config({categories:[['anatomy','Anatomy']]})),/invalid/);
 });
+
+test('current courses can be published',()=>{
+ for(const course of ['GIT','MOL125'])assert.equal(validateAcademicConfig(config({events:[{...config().events[0],course}]})),null);
+});

@@ -9,9 +9,10 @@ function harness(){
  const caches={async open(name){if(!records.has(name))records.set(name,new Map());const map=records.get(name);return {async put(r,response){stored++;map.set(typeof r==='string'?r:r.url,response.clone())},async match(r){return map.get(typeof r==='string'?r:r.url)?.clone()},async keys(){return [...map.keys()]},async delete(r){return map.delete(r)}}},async keys(){return [...records.keys()]},async delete(name){return records.delete(name)}};
  const self={location:{origin:'https://demo.example'},registration:{navigationPreload:{async enable(){enabled++}}},clients:{async claim(){claimed++}},addEventListener(type,handler){listeners[type]=handler}};
  vm.runInNewContext(code,{...policy,self,caches,Response,Request,URL,Map,Set,fetch:async()=>{fetched++;return new Response('network')}});
+ const saves=[];
  const activate=async()=>{let task;listeners.activate({waitUntil(p){task=p}});await task};
- const request=(path,preloadResponse)=>{let reply;listeners.fetch({request:new Request(self.location.origin+path),clientId:'client',preloadResponse,respondWith(p){reply=p}});if(!reply)throw Error('Fetch was not handled');return reply};
- return {activate,request,counts:()=>({fetched,enabled,claimed,stored})};
+ const request=(path,preloadResponse)=>{let reply;listeners.fetch({request:new Request(self.location.origin+path),clientId:'client',preloadResponse,respondWith(p){reply=p},waitUntil(p){saves.push(p)}});if(!reply)throw Error('Fetch was not handled');return reply};
+ return {activate,request,saved:()=>Promise.all(saves),counts:()=>({fetched,enabled,claimed,stored})};
 }
 test('A5-204 enables navigation preload on supported service workers',async()=>{
  const h=harness();await h.activate();assert.equal(h.counts().enabled,1);assert.equal(h.counts().claimed,1);
@@ -20,6 +21,7 @@ test('A5-204 navigation consumes preloaded response rather than issuing a duplic
  const h=harness(),preload=Promise.resolve(new Response('preloaded',{headers:{'Content-Type':'text/html'}}));
  const response=await h.request('/',preload);
  assert.equal(await response.text(),'preloaded');
+ await h.saved();
  assert.equal(h.counts().fetched,0);
  assert.equal(h.counts().stored,1);
  console.log(JSON.stringify({label:'A5-204 navigation preload',preloadAvailable:true,networkFetches:0,preloadedResponsesUsed:1}));

@@ -120,3 +120,8 @@ test('27 second reviews spread across eligible days, with at most two on the exa
  assert.equal(constrained.unplaced.length,25);
  assert.ok(constrained.unplaced.every(u=>u.date===eve&&u.pass===1));
 });
+
+test('GIT and MOL 2 exam dates are recognised apart from MOL 114',()=>{
+ const events=[{date:'2027-03-01',title:'GIT final exam'},{date:'2027-02-01',title:'MOL 125 midterm'},{date:'2027-02-02',title:'MOL 114 midterm'}];
+ assert.deepEqual([...api.catalog(events,[])].map(a=>[a.course,a.label]),[['MOL125','MOL 2 Midterm'],['MOL','MOL Midterm'],['GIT','GIT Final Exam']]);
+});

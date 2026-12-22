@@ -158,7 +158,11 @@ body.doc-panel-resizing>main,body.doc-panel-resizing>.doc-panel{transition:none!
 .doc-panel-download{padding:10px 16px;border-radius:12px;background:var(--accent);color:#fff;font-weight:650;text-decoration:none}
 .doc-panel-tab{position:fixed;top:50%;right:0;z-index:96;display:flex;align-items:center;gap:8px;max-height:min(60vh,420px);padding:16px 9px;border:1px solid var(--rs-line,#e3e6eb);border-right:0;border-radius:14px 0 0 14px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);font-weight:650;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;box-shadow:-8px 0 24px -14px rgb(0 0 0/.45)}
 .doc-panel-tab span:first-child{transform:rotate(90deg)}
-@media(min-width:1100px){html[data-ui=modern] body:not(.xp-exam-active):not([data-doc-over])[data-sidebar-stage][data-doc-panel=open]>main{width:auto!important;margin-right:var(--rs-doc-w,560px)!important}}
+@media(min-width:1100px){html:root[data-ui=modern] body:not(.xp-exam-active):not([data-doc-over])[data-sidebar-stage][data-doc-panel=open]>main{width:auto!important;margin-right:var(--rs-doc-w,560px)!important}
+ html:root[data-ui=modern] body.sidebar-autofold:not(.tablet-navigation):not(.sidebar-peek-pinned):not(.xp-exam-active):not([data-doc-over])[data-sidebar-stage][data-doc-panel=open]>main{margin-left:56px!important}}
+/* The panel has its own close and minimise buttons, so the dock never sits on the slides. */
+body[data-doc-panel=open]>.mobile-dock-shell{display:none!important}
+body.xp-exam-active #unsavedAlert{display:none!important}
 @media(max-width:760px){.doc-panel{z-index:130;width:100vw;border-left:0;padding-top:env(safe-area-inset-top)}.doc-panel-edge,.doc-panel-btn[data-doc-full]{display:none}.doc-panel-tab{top:auto!important;right:0!important;z-index:131;bottom:110px;transform:rotate(180deg)}#videoPanelTab{bottom:330px}}
 body.xp-exam-active .doc-panel,body.xp-exam-active .doc-panel-tab{display:none!important}
 /* Full screen: the panel covers the whole window (⤢, or drag its edge all the way left). */
