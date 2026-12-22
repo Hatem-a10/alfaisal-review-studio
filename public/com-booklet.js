@@ -8,10 +8,24 @@
  window.COM_BOOKLET_ACTIVE=true;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data=null,root=null,run=null;
- const load=async()=>data||(data=await fetch('/com-booklet/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
+ const load=async()=>data||(data=await fetch('/com-booklet/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
  const slug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const wrongQ=q=>({id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,options:q.o||[],answer:q.a||0,acceptedAnswers:[q.a||0],reasons:(q.o||[]).map(()=>''),
-  explanation:q.note||'Answer from the 19th batch COM 116 booklet key.',image:q.img,imageAlt:q.img?'Figure for this question':undefined});
+ function wrongQ(q){
+  const options=q.o||[];
+  const answer=q.a??0;
+  const originalOptions=q.originalOptions||options;
+  const priorOption=Number.isInteger(q.priorKey)?originalOptions[q.priorKey]:null;
+  const subjectSources=(q.sources||data?.topicSources?.[q.cat]||[]).map(([title])=>title).join(' · ');
+  return {
+   id:q.id,lectureIds:['COM-'+slug(q.cat)],kind:'COM booklet · '+q.cat,question:q.q,
+   type:q.saq!==undefined?'saq':'mcq',options,answer,acceptedAnswers:q.accepted||[answer],reasons:q.reasons||options.map(()=>''),
+   explanation:q.explanation||q.note||'Answer from the 19th batch COM 116 booklet key.',
+   image:q.img,imageAlt:q.img?'Figure for this question':undefined,
+   rationaleCaveat:[q.reviewNote,subjectSources].filter(Boolean).join(' · '),
+   originalQuestion:q.originalQuestion,originalOptions:q.originalOptions,
+   adaptationNote:priorOption?'Prior booklet answer: '+String.fromCharCode(65+q.priorKey)+' · '+priorOption:undefined,
+  };
+ }
  const css=document.createElement('style');
  css.textContent=`.com-ov{position:fixed;inset:0;z-index:2147483000;overflow:auto;padding:16px 16px 40px;font:inherit}
 .com-in{max-width:1100px;margin:0 auto}`;
@@ -38,7 +52,7 @@
  function launch(cat,openOnly){
   const questions=data.questions.filter(q=>(cat==='*'||q.cat===cat)&&!(openOnly&&window.reviewBookletEntry?.({id:q.id})?.completed)).map(q=>{
    const w=wrongQ(q);
-   return q.saq!==undefined?window.reviewSelfCheckQuestion({...w,options:[],answer:0,explanation:'Model answer: '+q.saq},w.lectureIds,w.kind):w;
+   return q.saq!==undefined?window.reviewSelfCheckQuestion({...w,options:[],answer:0,explanation:'Model answer: '+(q.reviewedAnswer||q.saq)},w.lectureIds,w.kind):w;
   });
   if(!questions.length){alert('Nothing left here. You have answered every question.');return}
   close();
