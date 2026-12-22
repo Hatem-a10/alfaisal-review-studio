@@ -53,3 +53,27 @@ test('an owner restore replaces the open practice run instead of keeping it',asy
  const run=force=>{ctx.etSet={id:'B'};ctx.window.reviewForceRestore=force;vm.runInNewContext('hydrateStudyStores()',ctx);return vm.runInNewContext('etSet',ctx).id};
  assert.equal(run(false),'B');assert.equal(run(true),'A');
 });
+
+test('small progress is saved as a copy before a daily copy replaces it',async()=>{
+ const h=harness(),inline=JSON.stringify(snap({0:3},'2026-12-15T11:40:00Z')),daily='progress/'+id+'/daily-2';
+ h.sqlite.prepare('UPDATE study_snapshots SET snapshot=?').run(inline);
+ h.objects.set(daily,{body:JSON.stringify(snap({0:1},'2026-12-14T11:40:00Z')),uploaded:new Date('2026-12-14T11:40:00Z')});
+ assert.ok((await listProgressBackups(h.db,h.bucket,id)).backups.some(x=>x.key==='daily-2'));
+ assert.equal((await restoreProgressBackup(h.db,h.bucket,id,'daily-9',h.mutate)).status,400);
+ assert.equal((await restoreProgressBackup(h.db,h.bucket,id,'daily-2',h.mutate)).status,200);
+ assert.ok([...h.objects.values()].some(o=>o.body===inline));
+});
+
+test('the first save of a day copies the state it replaces, once, and never blocks the save',async()=>{
+ const ts=(await import('typescript')).default,{gunzipSync}=await import('node:zlib'),s=readFileSync('app/api/progress/route.ts','utf8');
+ const chunk=['function validPointer(','async function readSnapshot(','async function keepDailyCopy(','async function writeSnapshot('].map(x=>s.indexOf(x));
+ const code=ts.transpileModule(s.slice(chunk[0],chunk[1])+s.slice(chunk[2],chunk[3])+'\nreturn keepDailyCopy;',{compilerOptions:{module:ts.ModuleKind.None,target:ts.ScriptTarget.ES2022}}).outputText;
+ const h=harness(),keep=new Function('env','console',code)({DB:h.db,BUCKET:h.bucket},{error(){}}),target='progress/'+id+'/daily-3';
+ await keep(id,7,'2026-12-15T20:00:00.000Z');assert.equal(h.objects.has('progress/'+id+'/daily-2'),false,'already saved that day');
+ await keep(id,6,'2026-12-16T08:00:00.000Z');assert.equal(h.objects.has(target),false,'stale revision');
+ await keep(id,7,'2026-12-16T08:00:00.000Z');
+ assert.equal(await new Response(h.objects.get(target).body).text(),h.objects.get('progress/'+id+'/'+cur).body);
+ const inline=JSON.stringify(snap({0:3},'2026-12-15T11:40:00Z'));h.sqlite.prepare('UPDATE study_snapshots SET snapshot=?').run(inline);
+ await keep(id,7,'2026-12-16T08:00:00.000Z');assert.equal(gunzipSync(Buffer.from(h.objects.get(target).body)).toString(),inline);
+ h.bucket.put=async()=>{throw Error('down')};await keep(id,7,'2026-12-16T08:00:00.000Z');
+});
