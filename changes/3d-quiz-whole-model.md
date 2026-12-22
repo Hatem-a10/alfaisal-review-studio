@@ -1,0 +1,1 @@
+Changed: the 3D Lab highlights structures inside the whole see-through model in "Name the structure", "Identify a structure", "Locate in model" and the Structures list; "Tested part only" and Isolate still show one part alone.
