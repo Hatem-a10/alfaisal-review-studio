@@ -1,6 +1,8 @@
 # Adding a course to Review Studio
 
-A course is content and configuration inside the existing app. Register it in `public/course-registry.mjs` with its route slug, label, title, and stable lecture IDs, and add its ID to the end of `courseOrder`, which sets the teaching order in Learn and its course checklist. Existing study records depend on those IDs. Use the [lesson content standards](LESSON-CONTENT-STANDARDS.md) for source review and coverage.
+Start with the [reusable new subject prompt](NEW-SUBJECT-PROMPT.md).
+
+A course is content and configuration inside the existing app. Register it under `currentCourses` in `public/course-registry.mjs` with its route slug, label, title, and stable lecture IDs, and add its ID to the end of `courseOrder`, which sets the teaching order in Learn and its course checklist. Existing study records depend on those IDs. Use the [lesson content standards](LESSON-CONTENT-STANDARDS.md) for source review and coverage.
 
 | Content | Shared entry point |
 | --- | --- |
@@ -13,7 +15,7 @@ A course is content and configuration inside the existing app. Register it in `p
 | Recalled papers and TBLs | Practice & MCQs → Previous Exams & TBLs, with attemptable sets by course and batch |
 | Previous courses | Learn's course checklist (Edit on Home), hidden until ticked, with preserved progress |
 
-Extend the existing renderer with course data. Keep the same navigation and controls. For areas awaiting source material, use the shared empty state. Source PDFs belong in the Library or behind an assessment’s source link. Keep private assets in approved storage and put only metadata and asset hashes in the public repository.
+Extend the existing renderer with course data. Keep the same navigation and controls. For areas awaiting source material, use the shared empty state. Keep private source PDFs in the Library. Previous exams & TBLs only shows verified official papers with interactive Practice and Examplify actions. Exclude practice questions, mocks, PDF links and empty papers. Keep private assets in approved storage and put only metadata and asset hashes in the public repository.
 
 ## Startup size: course packs
 
@@ -30,7 +32,23 @@ Before merging a course update:
 - Exercise direct links, course switching, and shared layouts on phone and desktop. Verify completion, resuming, and keyboard navigation in applicable tools.
 - Exercise progress saves and incremental sync with both legacy and new course records in the same account. Confirm unknown IDs are still rejected, separate accounts remain isolated, and unscheduled lessons retain their progress.
 - Check previous courses through Learn's checklist and all protected asset URLs. Verify the published assessments retain printed wording and keys, and mark uncertain keys as self-check only.
-- Include the staging evidence in the pull request. The **Course integration and sync** check verifies route delegation, registered lecture coverage, and progress persistence. Keep its fixtures in step with the actual assembled curriculum as courses are added.
+- Include staging evidence in the pull request. Use synthetic student accounts and avoid private material in logs or screenshots.
+
+## Required course UI and features
+
+GitHub requires the `staging` job for pull requests to `cloudflare-staging`. Its **Required course UI and features** step runs against the compiled staging app on an isolated local Worker. It discovers every subject in `currentCourses` and checks the selector and lesson registry for omissions. Add new subjects there even when their default visibility changes. The three original courses use a separate legacy format.
+
+The check exercises Learn, Library, the Practice hub, booklet progress and resume, Extra Questions, Wrong answers, timed mock setup, attempt history and interactive assessments. Desktop Chromium and phone WebKit use synthetic students. The phone run also checks tablet width. The browser receives synthetic booklet and assessment JSON, including decoys that must never appear. Verify real private content and compare visual details with Renal separately on staging.
+
+Run locally with the repository Node version, installed dependencies and Playwright Chromium and WebKit available. Set `REVIEW_BROWSER_MODULE` to the absolute path of the installed Playwright package if installed outside this checkout.
+
+```sh
+node --test tests/cloudflare-staging-course-ui.test.mjs tests/registered-course-progress.test.mjs
+npm run build:staging
+node scripts/isolated-browser-smoke.mjs --course-ui
+```
+
+If a new subject uses another storage layout, extend the fixture adapter in `scripts/check-course-ui.mjs` and verify the same interactions. Never add a course exemption or copy real assessment questions into a test. When shared UI changes, update the assertions with equivalent behavior in the same PR.
 
 ### Updating GIT 113 and MOL 125
 
