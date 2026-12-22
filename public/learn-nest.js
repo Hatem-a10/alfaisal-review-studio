@@ -15,7 +15,7 @@
   Physiology:{hue:212,icon:svg('<path d="M3 12h4l2-5 4 10 2-5h6"/>')},
   'Team-based learning':{hue:42,icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
   // MOL topic groups (owner, 2026-12-02), in teaching order.
-  'DNA, RNA & genes':{hue:268,icon:svg('<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12s10 3 10 6M8 7h8M8 17h8"/>')},
+  'DNA, RNA & genes':{hue:268,icon:svg('<path transform="rotate(40 12 12)" d="M7.5 1.5c0 4.5 9 6 9 10.5s-9 6-9 10.5M16.5 1.5c0 4.5-9 6-9 10.5s9 6 9 10.5M8.3 3.8h7.4M8 10.3h8M8 13.7h8M8.3 20.2h7.4"/>')},
   'Amino acids & proteins':{hue:22,icon:svg('<circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="m6.8 10.8 3.4-2.6m3.6 0 3.4 2.6m-.1 2.4-3.5 2.9m-3.2 0-3.5-2.9"/>')},
   Carbohydrates:{hue:42,icon:svg('<path d="m12 3 7.5 4.5v9L12 21l-7.5-4.5v-9z"/><path d="M12 8v4m0 0 3.5 2M12 12l-3.5 2"/>')},
   'Metabolism & energy':{hue:168,icon:svg('<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>')},
@@ -35,8 +35,9 @@
   MOL:{hue:268,icon:SUBJECTS['DNA, RNA & genes'].icon},
   CVP:{hue:350,icon:svg('<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/>')},
   REN:{hue:22,icon:svg('<path d="M14 4c4 0 6 3.6 6 8s-2 8-6 8c-2.6 0-3.6-1.7-3-3.6.5-1.6 1.6-2.6 1.6-4.4S11.5 9.2 11 7.6C10.4 5.7 11.4 4 14 4zM12.6 12H8a3 3 0 0 0-3 3v5"/>')},
-  GIT:{hue:42,icon:svg('<path d="M9 3v4c0 2-3 3-3 7a6 6 0 0 0 6 6c5 0 7-4 7-8 0-3-2-4.5-4-4.5S12 9 12 7V3M6 15c-2 0-3 1.5-3 5"/>')},
-  MOL125:{hue:168,icon:SUBJECTS['Cell signaling'].icon},
+  GIT:{hue:42,icon:svg('<path d="M7.5 2v4.5c0 3 1.7 4 1.7 6.2 0 1.8-1.4 2.6-3 2.6-2.2 0-3.7 1.2-3.7 3.4V21M11 2v3c.8-1.4 2.3-2.2 4.2-2.2 3.5 0 6.3 2.8 6.3 7.2 0 6.5-4.5 11-9.3 11-2.7 0-3.7-1.8-5.2-1.8-.7 0-1 .4-1 1V21"/>')},
+  // Glucose: a six-membered ring with its oxygen, CH2OH arm and four OH bonds.
+  MOL125:{hue:168,icon:svg('<path d="m14.6 8.4-2.6-1.5-5.6 3.2v6.4l5.6 3.2 5.6-3.2v-3.7M12 6.9V3.7L9 2M6.4 10.1 3.5 8.4M6.4 16.5l-2.9 1.7M12 19.7v2.8M17.6 16.5l2.9 1.7"/><circle cx="17.2" cy="9.9" r="2.6"/>')},
  };
  const ORDER=Object.keys(SUBJECTS);
  // Owner's choice (2026-12-01): no TBL card for now.
