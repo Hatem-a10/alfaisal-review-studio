@@ -85,11 +85,22 @@ test('lecture nests: Questions, Presentation, Videos, with Bite-sized lecture fi
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
- assert.match(nest,/const BITE=\{videos:'bvideos',questions:'bquestions'\};/);
+ assert.match(nest,/const BITE=\{videos:'bvideos'\};/);
  assert.match(nest,/NESTS\.bvideos=\{title:'Bite-sized videos'/);
  assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
  // Practicals keep their own names.
  assert.match(nest,/const PRACTICAL_TITLES=\{summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'\};/);
+});
+test('a Bite-sized questions tile replaces Lecture questions, which stay only where real questions remain',()=>{
+ const start=nest.indexOf(' const hasLectureQuestions=');
+ const code=nest.slice(start,nest.indexOf(':[k]);',start)+6);
+ const topics={'MOL-1':[{questions:[{}]}]};
+ const sets=runInNewContext(code+';questionSets',{window:{reviewTermPack:c=>c==='GIT'},isTbl:x=>/TBL/.test(x.id),PAST_TBL:new Set(['REN-TBL2']),
+  QUESTION_SETS:['booklet','lectureq','anzhelika'],hasAnzhelika:x=>x.id==='REN-P1',lessonById:id=>({id}),practiceTopics:l=>topics[l.id]||[{questions:[]}]});
+ assert.deepEqual([...sets({course:'REN',id:'REN-P1'})],['booklet','bquestions','anzhelika']);
+ assert.deepEqual([...sets({course:'REN',id:'REN-TBL2'})],['pasttbl','bquestions']);
+ assert.deepEqual([...sets({course:'GIT',id:'GIT-A1'})],['bquestions']);
+ assert.deepEqual([...sets({course:'MOL',id:'MOL-1'})],['booklet','lectureq','bquestions']);
 });
 test('lecture recordings from the batch channel are well-formed YouTube IDs on known lectures',()=>{
  const block=nest.match(/const RECORDINGS=\{([\s\S]*?)\n \};/)[1];

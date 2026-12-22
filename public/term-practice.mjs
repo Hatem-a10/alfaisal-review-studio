@@ -20,7 +20,7 @@ function load(course){
   banks.set(course,{...bookletChapters(pack,loaded),pool:loaded,pdf});
  }).catch(()=>failed.add(course)).finally(()=>{
   requests.delete(course);
-  if(view==='practice'&&window.reviewCourseScope===course&&['start','booklet'].includes(etPracticeTab)&&!running(course))render();
+  if(view==='practice'&&window.reviewCourseScope===course&&['start','booklet','mock'].includes(etPracticeTab)&&!running(course))render();
  });
  requests.set(course,request);
  return request;
@@ -72,9 +72,12 @@ export function coursePills(course,route){
   return '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" '+target+'>'+allCourses[id].label+'</button>';
  }).join('')+'</div>';
 }
+// Questions written for the site stay out of practice (exam-engine.js), so a course has Extra Questions once others are added.
+const extraQuestions=pack=>pack.questions.filter(q=>!ExamEngine.siteWritten(q));
+export const hasTermExtras=course=>extraQuestions(window.reviewTermPack(course)).length>0;
 function extraPicker(course,pack){
  const saved=savedTool(course,'sets');
- return window.reviewTermExtraPicker({course,...bookletChapters(pack,pack.questions),pills:coursePills(course,'sets'),
+ return window.reviewTermExtraPicker({course,...bookletChapters(pack,extraQuestions(pack)),pills:coursePills(course,'sets'),
   resume:saved?resumePracticeSetButton(saved.key):'',info:'',launch(questions,limit){
    if(resumablePracticeSet('sets')&&!confirm('Replace your saved question set? Graded answers will stay saved.'))return;
    if(etSet)parkPracticeSet();
@@ -93,13 +96,14 @@ function savedTool(course,id){
  }
 }
 let progressCourse=null;
+function opening(course,pack){
+ if(failed.has(course))return '<section class="panel" role="alert">Could not load the booklet. <button data-term-retry>Try again</button></section>'+files(pack,['Booklet']);
+ load(course);
+ return studioState('loading','Opening booklet…');
+}
 function picker(course,pack,progress){
  const bank=banks.get(course);
- if(!bank){
-  if(failed.has(course))return '<section class="panel" role="alert">Could not load the booklet. <button data-term-retry>Try again</button></section>'+files(pack,['Booklet']);
-  load(course);
-  return studioState('loading','Opening booklet…');
- }
+ if(!bank)return opening(course,pack);
  const {items,questions,pdf,pool}=bank;
  const label=currentCourses[course].label,done=completed(pool);
  const url=escape(pdf.url);
@@ -131,7 +135,9 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
  if(active==='sets'&&allowed(active))return screen('Extra Questions',extraPicker(course,pack));
  if(active==='mock'&&allowed('mock')){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
-  return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' · Extra Questions</h2><label>Questions <input type="number" name="count" value="20" min="1" max="'+pack.questions.length+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
+  const pool=banks.get(course)?.pool;
+  if(!pool)return screen('Timed mock',opening(course,pack));
+  return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' booklet</h2><label>Questions <input type="number" name="count" value="'+Math.min(20,pool.length)+'" min="1" max="'+Math.min(200,pool.length)+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
  }
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
  const bank=banks.get(course);
@@ -180,7 +186,7 @@ export function installTermPractice(){
   if(!event.target.matches('[data-term-mock]'))return;
   event.preventDefault();
   const course=window.reviewCourseScope,data=new FormData(event.target);
-  try{window.Phase2Exam.start(window.reviewTermPack(course).questions,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
+  try{window.Phase2Exam.start(banks.get(course).pool,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
   catch(error){toast(error.message)}
  });
 }

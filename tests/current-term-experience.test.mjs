@@ -6,6 +6,9 @@ import {practiceStart} from '../public/phase2-practice.mjs';
 import {catalogCourse,visibleCatalogSets,assessmentGroups} from '../public/original-catalog.mjs';
 import {termPractice,bookletChapters} from '../public/term-practice.mjs';
 import {loadTermTeaching} from '../public/term-teaching.mjs';
+import {runInThisContext} from 'node:vm';
+
+globalThis.ExamEngine=runInThisContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+';ExamEngine');
 
 test('GIT microscope opens native scans, prioritizes the incoming lecture and isolates archives',async()=>{
  const slide=(course,id)=>({id,course,name:id,parts:[{url:'/api/site-assets/materials/git113/microscope/git-'+id+'.rslide',size:200}],size:200});
@@ -45,12 +48,15 @@ test('Practice uses active courses, respects tool settings and links every lesso
   assert.match(hub,/>GIT</);
   assert.match(hub,/>MOL 2</);
   assert.doesNotMatch(hub,/>REN<|CVP|>MOL<|data-term-tool="previous"/);
-  for(const tool of ['booklet','sets','mock','wrong','original'])assert.ok(hub.includes('data-term-tool="'+tool+'"'));
+  for(const tool of ['booklet','mock','wrong','original'])assert.ok(hub.includes('data-term-tool="'+tool+'"'));
+  // Every question in these packs was written for the site, so Extra Questions waits for real ones.
+  assert.doesNotMatch(hub,/Extra Questions/);
+  for(const item of pack.items)pack.questions.push({id:'faculty-'+item.id,lectureIds:[item.id],kind:'Lecture · supplied faculty review'});
+  assert.match(page(),/data-term-tool="sets"/);
   globalThis.etPracticeTab='sets';
   const lessons=page();
-  assert.match(hub,/Extra Questions/);
   assert.doesNotMatch(hub,/practice papers|PDFs|Lecture questions/);
-  for(const item of pack.items)assert.ok(lessons.questions.get(item.id)?.length,item.id);
+  for(const item of pack.items)assert.deepEqual(lessons.questions.get(item.id).map(q=>q.id),['faculty-'+item.id]);
   globalThis.etPracticeTab='original';
   globalThis.originalWorkspace=()=>'<section class="assessment-library"></section>';
   assert.equal(page(),originalWorkspace());

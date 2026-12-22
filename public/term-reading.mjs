@@ -124,7 +124,7 @@ function mountSequence(root,data){
     pageLink(doc.key,page,(isDeck?'Slide ':'Page ')+page)+(slide?pageLink(data.deck,slide,'Suggested slide '+slide):'')+'</div>'+
     '<div>'+escape(text.trim()||'Open the original page to view the figure.')+'</div></section>').join('')+
    '<div class="reading-tools"><button type="button" data-cover aria-pressed="false">Hide text to recall</button>'+
-   (at<all.length-1?'<button type="button" data-shift="1">Next section →</button>':'<button type="button" data-ln-nest="lectureq" data-ln-lecture-id="'+escape(data.id)+'">Practice lecture questions →</button>')+'</div>';
+   (at<all.length-1?'<button type="button" data-shift="1">Next section →</button>':'<button type="button" data-ln-nest="questions" data-ln-lecture-id="'+escape(data.id)+'">Practice questions →</button>')+'</div>';
  }
  function navigate(){
   readingPositions.set(data.id,saved);draw();

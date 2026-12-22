@@ -397,8 +397,8 @@
  NESTS.bquestions={title:'Bite-sized questions',icon:svg('<path d="M3 5h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-6"/>')};
  // Practicals keep their own nest names.
  const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
- // Videos and Questions end with their bite-sized counterparts (owner, 2026-12-05).
- const BITE={videos:'bvideos',questions:'bquestions'};
+ // Videos end with their bite-sized counterpart (owner, 2026-12-05). Bite-sized questions sit among the question sets.
+ const BITE={videos:'bvideos'};
  const BITE_PARENT={bvideos:'videos',bquestions:'questions'};
  // Show Questions immediately after Bite-sized lecture. Presentation and Videos follow.
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
@@ -418,7 +418,11 @@
  const withEdit=(html,id,k,label)=>{if(!EDIT_KIND[k]||!canEditQuestions())return html;const h=/--ln-h:(\d+)/.exec(html);return '<div class="ln-card-wrap"'+(h?' style="--ln-h:'+h[1]+'"':'')+'>'+html+editButton(id,k,label)+'</div>'};
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
  const hasAnzhelika=x=>x?.course==='REN'&&/^REN-P[1-8]$/.test(x.id||'');
- const questionSets=x=>window.reviewTermPack?.(x.course)?['lectureq']:isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x));
+ // Bite-sized questions took the place of Lecture questions (owner, 2026-12-22). A lecture keeps its Lecture questions
+ // only when past-paper or faculty questions remain in them.
+ const hasLectureQuestions=x=>{const l=typeof lessonById==='function'&&lessonById(x.id);return !!l&&practiceTopics(l).some(t=>t.questions.length)};
+ const questionSets=x=>(window.reviewTermPack?.(x.course)?['lectureq']:isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x)))
+  .flatMap(k=>k==='lectureq'?[...(hasLectureQuestions(x)?[k]:[]),'bquestions']:[k]);
  const fmtTime=s=>{s=Number(s)||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
  // Lecture recordings from the batch's YouTube channel (@batch19au), matched to lectures by title (owner, 2026-12-02).
  // MOL 21 is listed on YouTube without a title; it is matched by number (Pentose Phosphate Pathway).
@@ -722,7 +726,7 @@
   const next=lastForPart?'<section class="ln-study-recap">'+(application?
    '<h3>Apply what you learned</h3><p>'+esc(application[0])+'</p><details class="ln-application"><summary>Show reasoning</summary><p>'+esc(application[1])+'</p></details>':'')+
    (page.guide?.summary?.length?'<h3>Lecture recap</h3>'+guideList(page.guide.summary):'')+
-   '<button type="button" data-ln-nest="lectureq" data-ln-lecture-id="'+esc(page.item.id)+'">Practice lecture questions →</button></section>':'';
+   '<button type="button" data-ln-nest="questions" data-ln-lecture-id="'+esc(page.item.id)+'">Practice questions →</button></section>':'';
   const bite=page.bite;
   if(bite){
    return studyNavigation(index,pages)+studyPageModule.renderMolBite(bite,esc,guideFigure)+
@@ -746,26 +750,32 @@
   const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
   const open='<section class="ln-browser ln-level" data-activity-nest="'+kind+'" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
   const empty=t=>open+studioState('empty',t)+bite()+'</section>';
-  // The nest's bite-sized counterpart, at the bottom of Videos and Questions.
+  // The nest's bite-sized counterpart, at the bottom of Videos.
   function bite(){
    const b=BITE[kind];if(!b)return '';
-   const n=b==='summary'?topicCount(x):b==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(x,'__bitesized',{includeAll:true})||[]).length}catch{return 0}})():0;
+   const n=b==='summary'?topicCount(x):0;
    if(!n&&(!canEditQuestions()||window.reviewTermPack?.(x.course)))return '';
-   const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):b==='bvideos'?'Short videos, coming soon':(n?'Short question sets':'Short question sets, coming soon');
-   const label=b==='summary'?(n===1?'topic':'topics'):(n===1?'question':'questions');
+   const sub=b==='summary'?(n?'Lesson outline and topic pages':'No lesson notes yet'):'Short videos, coming soon';
+   const label=n===1?'topic':'topics';
    return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';
   }
   if(kind==='bvideos')return head+empty('Bite-sized videos for this lecture haven’t been added yet.');
   if(kind==='bquestions')return head+empty('Bite-sized questions for this lecture haven’t been added yet.');
   if(x.pending&&(kind==='questions'||kind==='summary'))return head+empty('The notes and questions for this lecture are still being prepared. Its slides and recordings are ready.');
+  const setCard=(y,k,sub)=>{
+   const n=k==='bquestions'?(()=>{try{return (window.reviewLessonPracticeQuestions?.(y,'__bitesized',{includeAll:true})||[]).length}catch{return 0}})():0;
+   const html=card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,
+    sub:k==='bquestions'?(n?'Short question sets':'Short question sets, coming soon'):sub[k],count:n||null,countLabel:n===1?'question':'questions',cls:y.placeholder||k==='bquestions'&&!n?'ln-empty-nest':''});
+   return y.placeholder?html:withEdit(html,y.id,k,NESTS[k].title+' · '+y.code);
+  };
   if(kind==='questions'&&x.parts){
-   const sub={booklet:'Past-paper booklet questions for this part',lectureq:'Practice from this part’s teaching',anzhelika:'Dr Anzhelika’s practice questions for this part'};
-   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>withEdit(card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(y.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]}),y.id,k,NESTS[k].title+' · '+y.code)).join('')+'</div>').join('')+bite()+'</section>';
+   const sub={booklet:'Past-paper booklet questions for this part',lectureq:'Past-paper and faculty questions for this part',anzhelika:'Dr Anzhelika’s practice questions for this part'};
+   return head+open+x.parts.map(y=>'<h3 class="ln-block">'+esc(y.code+' · '+lectureTitle(y))+'</h3><div class="ln-subjects">'+questionSets(y).map(k=>setCard(y,k,sub)).join('')+'</div>').join('')+'</section>';
   }
   if(kind==='questions'){
-   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':isTbl(x)?'Practice written for this TBL’s objectives':'The lecture’s own topic questions',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
+   const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:'Past-paper and faculty questions for this lecture',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
    const booklet=window.reviewTermPack?.(x.course)?card({attrs:'data-ln-nest="booklet" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS.booklet.icon,title:NESTS.booklet.title,sub:sub.booklet}):'';
-   return head+open+'<div class="ln-subjects">'+booklet+questionSets(x).map(k=>x.placeholder?card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:'ln-empty-nest'}):withEdit(card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]}),x.id,k,NESTS[k].title+' · '+x.code)).join('')+'</div>'+bite()+'</section>';
+   return head+open+'<div class="ln-subjects">'+booklet+questionSets(x).map(k=>setCard(x,k,sub)).join('')+'</div></section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
   if(kind==='lectureq')return head+empty('Questions for this lecture haven’t been added yet.');

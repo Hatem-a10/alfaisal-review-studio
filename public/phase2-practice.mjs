@@ -1,4 +1,4 @@
-import {termPractice,installTermPractice,coursePills} from './term-practice.mjs';
+import {termPractice,installTermPractice,coursePills,hasTermExtras} from './term-practice.mjs';
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
@@ -306,6 +306,7 @@ export function practiceTileHidden(id,flags=window.reviewManagedFlags){
 function toolAvailable(id){
  if(practiceTileHidden(id)&&!staffView())return false;
  if(id==='weak')return (window.reviewAdmin===true||window.reviewAdminRole==='admin')&&storeOptions()?.adminWeakAreas===true;
+ if(id==='sets'&&window.reviewTermPack?.(window.reviewCourseScope))return hasTermExtras(window.reviewCourseScope);
  if(id==='formulas')return window.reviewCourseScope!=='REN'&&(!window.reviewCvpArchived?.()||window.reviewCourseScope==='CVP');
  return true;
 }

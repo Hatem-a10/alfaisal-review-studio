@@ -1,4 +1,4 @@
-/* global DATA, LEARNING, lessonById, practiceTopics, loadCourseAssessments */
+/* global DATA, ExamEngine, LEARNING, lessonById, practiceTopics, loadCourseAssessments */
 // Question editor for owners and Admins (Control Center → Question Editor, the Edit tiles on a lecture's
 // Questions page, and the Edit chip on a question). Browse course → lecture → set, search, edit the stem,
 // choices, correct answer and explanations, add, hide and reorder questions, preview, save and undo.
@@ -201,7 +201,7 @@ export async function openQuestionEditor(target={}){
   if(state.courseSearch&&state.search){
    qe().sync();
    const course=state.course+'-',seen=new Set();
-   return (typeof LEARNING!=='undefined'?LEARNING.questions:[]).filter(q=>q?.lectureIds?.[0]?.startsWith(course)&&!seen.has(q.id)&&seen.add(q.id)&&textOf(q).includes(state.search)).slice(0,200).map(q=>({q,topic:'',foreign:q.lectureIds[0]!==state.lecture,lecture:q.lectureIds[0]}));
+   return (typeof LEARNING!=='undefined'?LEARNING.questions:[]).filter(q=>q?.lectureIds?.[0]?.startsWith(course)&&!ExamEngine.siteWritten(q)&&!seen.has(q.id)&&seen.add(q.id)&&textOf(q).includes(state.search)).slice(0,200).map(q=>({q,topic:'',foreign:q.lectureIds[0]!==state.lecture,lecture:q.lectureIds[0]}));
   }
   return state.list.filter(item=>(!state.topic||item.topic===state.topic)&&(!state.search||textOf(item.q).includes(state.search))&&(!state.qtype||(state.qtype==='saq')===isSaq(item.q)));
  }

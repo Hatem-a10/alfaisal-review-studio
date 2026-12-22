@@ -170,7 +170,7 @@ function selfRecall(topics){return `<section class="panel practice-recall"><h2>E
 export function markup(x,l,s){
  const topics=practiceTopics(l),all=[...new Map(topics.flatMap(t=>t.questions).map(q=>[q.id,q])).values()];
  const shortCheck=hasMolCoreCheck(x.id);
- if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':'__all');
+ if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':all.length?'__all':'__booklet');
  let b=conceptBatch;
  const source=SOURCE_KINDS.includes(b.concept);
  const key=source?sourceKey(x,b.concept):'';
@@ -186,7 +186,7 @@ export function markup(x,l,s){
  }
  if(!b.submitted) b.draftSnapshot=true;
  const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true})||[]).length||b.concept==='__bitesized';
- const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
+ const choices=[...(shortCheck?['__core']:[]),...(all.length?['__all']:[]),...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);
