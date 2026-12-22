@@ -59,7 +59,7 @@ function openPracticeDestination(tab,course){
  }finally{enteringPracticeDestination=false;}
 }
 window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
-window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
+window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong',globalThis.reviewCourseScope||window.reviewLearnCourse?.());
 window.reviewOpenPracticeSet=openPracticeDestination;
 const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
 const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();

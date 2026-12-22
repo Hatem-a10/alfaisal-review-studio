@@ -3,7 +3,7 @@
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
-import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards} from './spaced-review-core.mjs?v=5';
+import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards,DAY} from './spaced-review-core.mjs?v=6';
 import {duplicateGroups} from './phase2-question-quality.mjs';
 (()=>{
  if(window.reviewSpaced)return;
@@ -89,10 +89,10 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   return {total:ids.length,due:ids.filter(id=>isDue(scoped[id],now)).length,next:nextDue(ids,scoped,now)};
  }
  // Only touch what changed: the page watches for changes and would otherwise repaint forever.
- function set(btn,state,count,title){
+ function set(btn,state,count,title,label='Caught up'){
   if(btn.dataset.state!==state)btn.dataset.state=state;if(btn.title!==title)btn.title=title;
-  const label=btn.querySelector('span'),text=state==='empty'?'Start':state==='clear'?'Caught up':'Review';
-  if(label&&label.textContent!==text)label.textContent=text;
+  const span=btn.querySelector('span'),text=state==='empty'?'Start':state==='clear'?label:'Review';
+  if(span&&span.textContent!==text)span.textContent=text;
   const subject=btn.dataset.reviewName||btn.getAttribute('aria-label')?.replace(/^Review /,'')||'';
   if(!btn.dataset.reviewName)btn.dataset.reviewName=subject;
   const accessible=text+' '+subject+(count?' · '+count+' due':'');
@@ -103,7 +103,7 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   const s=status(btn.dataset.lnReview,cards,now);
   if(!s)return set(btn,'empty','','No questions in this nest yet');
   if(!s.total)return set(btn,'empty','','Answer this nest’s questions in their lectures to add them to review');
-  set(btn,s.due?'due':'clear',s.due?String(s.due):'',s.due?s.due+' of '+s.total+' questions due':'All caught up'+(s.next?' · next in '+untilText(s.next-Date.now()):''));
+  set(btn,s.due?'due':'clear',s.due?String(s.due):'',s.due?s.due+' of '+s.total+' questions due':'All caught up'+(s.next?' · next in '+untilText(s.next-Date.now()):''),s.next?'Next in '+untilText(s.next-Date.now()):undefined);
  }
  // Cards saved before they remembered their lecture learn it from the questions, so the tiles can count them.
  function backfill(questions){
@@ -203,5 +203,11 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
  // Study stats reads each card's effective due time (exam-aware) for the given lectures.
  const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
- window.reviewSpaced={page,finished,status,paintAll,scheduled,unseed};
+ // "I guessed this" brings a right answer back tomorrow. With no second argument it only reports the mark.
+ function guess(id,on){
+  const saved=cardsOf()[id];if(on===undefined)return !!saved?.guess;
+  const card=saved||{...schedule(undefined,true),l:lectureOf.get(id)};
+  if(on!==!!card.guess)saveCard(id,on?{...card,guess:card.due,due:Math.min(card.due,Date.now()+DAY)}:{...card,due:card.guess,guess:null});
+ }
+ window.reviewSpaced={page,finished,status,paintAll,scheduled,unseed,guess};
 })();

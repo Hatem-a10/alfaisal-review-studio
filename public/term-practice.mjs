@@ -120,6 +120,22 @@ function picker(course,pack,progress){
 function running(course){
  return etSet?.termRun&&etSet.practiceCourse===course&&etSet.termRun===etPracticeTab;
 }
+// The same setup card as the earlier courses. The time follows the real exam's pace until the student changes it.
+export const mockMinutes=count=>Math.max(1,Math.min(240,Math.round(count*1.25)));
+const mockSubject=q=>window.reviewSubjectOf?.(DATA.items.find(x=>x.id===q.lectureIds[0]))||'Other';
+function mockSetup(label,pool){
+ const subjects=new Map();for(const q of pool){const name=mockSubject(q);subjects.set(name,(subjects.get(name)||0)+1)}
+ const count=Math.min(20,pool.length),minutes=mockMinutes(count);
+ return '<form class="panel et-workspace mock-setup" data-term-mock><div class="ms-head"><p id="etMockSummary">'+label+' · '+count+' questions · '+minutes+' min</p></div>'+
+  '<div class="ms-fields"><label class="ms-field"><span class="ms-label">Questions</span><input type="number" inputmode="numeric" name="count" value="'+count+'" min="1" max="'+Math.min(200,pool.length)+'" required><small data-term-available>'+pool.length+' available</small></label>'+
+  '<label class="ms-field"><span class="ms-label">Time limit</span><input type="number" inputmode="numeric" name="minutes" value="'+minutes+'" min="1" max="240" required><small>minutes</small></label></div>'+
+  (subjects.size>1?'<div class="ms-group"><fieldset class="mock-source-toggles"><legend>Subjects</legend>'+[...subjects].map(([name,n])=>'<label class="ms-chip"><input type="checkbox" name="subject" value="'+escape(name)+'" checked><span>'+escape(name)+' · '+n+'</span></label>').join('')+'</fieldset></div>':'')+
+  '<div class="ms-foot"><p class="ms-note">Questions come from the '+label+' booklet. Its printed keys are still being reviewed.</p><div class="ms-go"><button class="primary ms-start">Generate &amp; start timer</button><small>The timer keeps running if you leave.</small></div></div></form>';
+}
+const mockPool=(form,pool)=>{
+ const boxes=[...form.querySelectorAll('[name=subject]')],on=new Set(boxes.filter(x=>x.checked).map(x=>x.value));
+ return boxes.length?pool.filter(q=>on.has(mockSubject(q))):pool;
+};
 export function termPractice(course,{navigation,allowed,previous,progress,hub}){
  const pack=window.reviewTermPack(course);
  const active=etPracticeTab;
@@ -137,7 +153,7 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
   const pool=banks.get(course)?.pool;
   if(!pool)return screen('Timed mock',opening(course,pack));
-  return screen('Timed mock','<form class="panel" data-term-mock><h2>'+label+' booklet</h2><label>Questions <input type="number" name="count" value="'+Math.min(20,pool.length)+'" min="1" max="'+Math.min(200,pool.length)+'" required></label> <label>Minutes <input type="number" name="minutes" value="25" min="1" max="240" required></label> <button class="primary">Start timed mock</button></form>');
+  return screen('Timed mock',mockSetup(label,pool));
  }
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
  const bank=banks.get(course);
@@ -182,11 +198,26 @@ export function installTermPractice(){
    render();return;
   }
  });
+ window.reviewTermBookletPool=course=>banks.get(course)?.pool||[];
+ document.addEventListener('input',event=>{
+  const form=event.target.closest?.('[data-term-mock]');if(!form)return;
+  const {count,minutes}=form.elements,course=window.reviewCourseScope;
+  if(event.target===minutes)form.dataset.ownTime='';
+  if(event.target.name==='subject'){
+   const n=mockPool(form,banks.get(course).pool).length,max=Math.min(200,n);
+   form.querySelector('[data-term-available]').textContent=n+' available';
+   count.max=max;if(Number(count.value)>max)count.value=max;
+   form.querySelector('.ms-start').disabled=!n;
+  }
+  if(form.dataset.ownTime===undefined&&Number(count.value)>0)minutes.value=mockMinutes(Number(count.value));
+  form.querySelector('#etMockSummary').textContent=currentCourses[course].label+' · '+(count.value||'—')+' questions · '+(minutes.value||'—')+' min';
+ });
  document.addEventListener('submit',event=>{
   if(!event.target.matches('[data-term-mock]'))return;
   event.preventDefault();
   const course=window.reviewCourseScope,data=new FormData(event.target);
-  try{window.Phase2Exam.start(banks.get(course).pool,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
+  const pool=mockPool(event.target,banks.get(course).pool);
+  try{window.Phase2Exam.start(pool,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
   catch(error){toast(error.message)}
  });
 }

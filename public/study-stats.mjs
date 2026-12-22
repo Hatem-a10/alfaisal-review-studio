@@ -238,7 +238,7 @@ export function statsView(){
 
  return '<div class="ss-root ss-workspace" data-empty="'+empty+'" data-active-panel="'+activePanel+'"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
-  +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
+  +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(globalThis.reviewCourseConfig?.(c)?.label||c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
   +'<div class="ss-compact-tabs" role="group" aria-label="Statistics sections">'+PANELS.map(([id,label])=>'<button type="button" data-ss-panel="'+id+'" aria-pressed="'+(activePanel===id)+'">'+label+'</button>').join('')+'</div>'
   +'<section class="ss-tiles">'
   +(empty?'<div class="ss-card ss-welcome"><h2>Nothing recorded yet</h2><p>Answer a few questions to see accuracy, study time and your streak here.</p><button type="button" data-view="practice">Start practice</button></div>':tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))

@@ -58,6 +58,18 @@ html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{min-wi
  html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{flex:1 1 auto;min-width:0}
  html:root body:not(.xp-exam-active) #content .tp-picker .tp-row{gap:12px;padding:14px}
 }
+@media(max-width:760px),(max-height:550px){
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot :is(.tp-left,.tp-right){display:contents}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot .tp-status{display:none}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot :is(button,.qf-reveal){flex:0 0 auto;white-space:nowrap}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot button:not(.primary){padding:6px 8px;font-size:12px}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot .qf-switch button{padding:4px 7px}
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot .primary{order:9;flex:1 1 130px;min-width:max-content;padding-inline:10px;font-size:14px}
+}
+@media(max-height:550px){
+ html:root[data-ui=modern] body:not(.xp-exam-active) #content .tp-picker .tp-foot{flex-wrap:nowrap;overflow-x:auto;bottom:8px}
+}
 /* A pinned rail or Split View can make the picker narrow even on a wide display. */
 @container ln (max-width:760px){
  html:root body:not(.xp-exam-active) #content .tp-picker .tp-foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -103,14 +115,14 @@ html:root body:not(.xp-exam-active) #content .mock-setup .ms-foot{display:flex;f
 html:root body:not(.xp-exam-active) #content .mock-setup .ms-note{flex:1 1 280px;max-width:60ch;margin:0;font-size:.9rem;line-height:1.5;color:var(--rs-muted,var(--muted))}
 html:root body:not(.xp-exam-active) #content .mock-setup .ms-go{display:grid;justify-items:end;gap:8px}
 html:root body:not(.xp-exam-active) #content .mock-setup .ms-go small{font-size:.82rem;color:var(--rs-muted,var(--muted))}
-html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{min-width:230px;min-height:52px;font-size:1.05rem}
-html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
+html:root body:not(.xp-exam-active) #content .mock-setup :is(#etStartMock,.ms-start){min-width:230px;min-height:52px;font-size:1.05rem}
+html:root body:not(.xp-exam-active) #content .mock-setup :is(#etStartMock,.ms-start):disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
 @media(max-width:560px){
  html:root body:not(.xp-exam-active) #content .mock-setup{gap:18px}
  html:root body:not(.xp-exam-active) #content .mock-setup .ms-field{padding:12px 14px}
  html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label{flex-direction:column;justify-content:center;gap:6px;padding:10px 6px!important;font-size:.85rem;text-align:center}
- html:root body:not(.xp-exam-active) #content .mock-setup .ms-go,html:root body:not(.xp-exam-active) #content .mock-setup #etStartMock{width:100%;justify-items:stretch;text-align:center}
+ html:root body:not(.xp-exam-active) #content .mock-setup .ms-go,html:root body:not(.xp-exam-active) #content .mock-setup :is(#etStartMock,.ms-start){width:100%;justify-items:stretch;text-align:center}
 }
 html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{align-items:stretch}
 html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex!important;flex-flow:row wrap}

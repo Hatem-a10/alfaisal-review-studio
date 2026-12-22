@@ -903,6 +903,13 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
 /* Completed practice attempts */
 body:not(.xp-exam-active) .attempt-history article{border-top:1px solid var(--line);padding-block:16px}
 body:not(.xp-exam-active) .attempt-history article:last-child{padding-bottom:0}
+body:not(.xp-exam-active) .attempt-mark{display:inline-block;margin:0 0 0 10px;font-size:.82rem;font-weight:700;color:var(--muted)}
+body:not(.xp-exam-active) .attempt-mark[data-mark=right]{color:#1f7f45}
+body:not(.xp-exam-active) .attempt-mark[data-mark=wrong]{color:#b62929}
+html[data-theme=amoled] body:not(.xp-exam-active) .attempt-mark[data-mark=right]{color:#6fd396}
+html[data-theme=amoled] body:not(.xp-exam-active) .attempt-mark[data-mark=wrong]{color:#ff8c8c}
+body:not(.xp-exam-active) .attempt-history li{margin-bottom:18px}
+body:not(.xp-exam-active) .attempt-history li p{margin:4px 0}
 body:not(.xp-exam-active) .attempt-history article h2{font-size:1rem;margin:0}
 body:not(.xp-exam-active) .attempt-history [data-attempt-star]{font-size:1.35rem;line-height:1}
 body:not(.xp-exam-active) .attempt-history [data-attempt-star][aria-pressed=true]{color:var(--accent);border-color:var(--accent-border)}

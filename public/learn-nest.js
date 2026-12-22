@@ -606,6 +606,12 @@
   }).join('');
   return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!v.length)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
+ // Students tick their own review passes here; undo is in the message that follows.
+ function passDone(x,p){
+  if(x.placeholder||x.parts||typeof done!=='function')return '';
+  const next=[0,1,2].find(i=>!done(x,i));
+  return '<p class="ln-pass">'+(next===undefined?'All three reviews done':'<label><input type="checkbox" data-id="'+esc(x.id)+'" data-pass="'+next+'"> Mark review '+(next+1)+' of 3 done</label>')+'</p>';
+ }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
   if(x.id!==id)lecture=x.id;
@@ -616,7 +622,7 @@
   const path=upCrumbs(x),parent=path.at(-1);
   const compact=parent?.attrs?'<nav class="ln-compact" aria-label="Lesson navigation"><button type="button" '+parent.attrs+'>‹ Back</button><details><summary>'+esc(x.code)+' ▾</summary>'+crumbs([...path,{label:x.code}])+'</details>'+step+'</nav>':'';
   return compact+crumbs([...path,{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
-   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
+   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+passDone(x,p)+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  document.addEventListener('toggle',e=>{
   if(e.target.matches?.('details[data-reading]'))studyPageModule?.connectReading(e.target);

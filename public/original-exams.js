@@ -84,26 +84,25 @@ function originalOptionRationales(q,{inline=false}={}){
 }
 function originalQuestionMarkup(q,i,sourceLookup,reveal=false){const run=originalRun,done=!!run.finishedAt||reveal,answer=Object.hasOwn(q,'receiptSelected')?q.receiptSelected:run.answers[q.id],source=sourceLookup?sourceLookup.get(q.source):ORIGINAL_EXAMS.sources.find(s=>s.id===q.source);let html=`<article class="original-question" data-question-id="${esc(q.id)}"${window.reviewReportAttrs?.(q,{paper:originalRun.setId})||''} data-question-context="${run.finishedAt||done?'review':'practice'}" id="original-question-${i}"><div class="section-head"><span class="pill">${i+1}${q.repeatLabel?"":" · Original "+esc(q.number)}</span><span class="question-kind">${q.type==='mcq'?(q.repeatLabel||q.question.trimEnd().endsWith('*')?'Adapted MCQ':'Original MCQ'):'Short answer · self-check'}</span></div>${repeatBadge(q)}${q.caseText?`<div class="original-case"><b>Original case context</b><p>${esc(q.caseText)}</p></div>`:''}<h3>${esc(q.question)}</h3>${q.figures.map(raw=>originalFigureMarkup({...raw,image:done&&raw.revealedImage?raw.revealedImage:raw.image},source?.web)).join('')}${q.options.length?`<div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${done&&Number.isInteger(q.answer)?ExamEngine.isCorrect(q,j)?'correct':j===answer?'incorrect':'':''}"><input type="radio" name="original-answer-${i}" data-original-answer="${esc(q.id)}" value="${j}" ${answer===j?'checked':''} ${done?'disabled':''}><span class="option-letter">${esc(q.letters[j])}</span><span>${esc(originalOptionLabel(q,o))}</span></label>`).join('')}</div>`:`<label>Your answer<textarea data-original-written="${esc(q.id)}" ${done?'readonly':''} rows="3">${esc(typeof answer==='string'?answer:'')}</textarea></label>`}${done?`<div class="answer-feedback ${ExamEngine.isCorrect(q,answer)?'success':Number.isInteger(q.answer)&&Number.isInteger(answer)?'retry':'ungraded'}"><b>${Number.isInteger(q.answer)?!Number.isInteger(answer)?'Unanswered · not graded':ExamEngine.isCorrect(q,answer)?(q.editorialKey?'Matches the reviewed key':q.repeatLabel||source?.web?'Correct':q.sourceIssue?.includes('printed key is incorrect')?'Matches the reviewed key':'Matches the printed key'):(q.editorialKey?'Does not match the reviewed key':q.repeatLabel||source?.web?'Incorrect':q.sourceIssue?.includes('printed key is incorrect')?'Does not match the reviewed key':'Does not match the printed key'):'Self-check · no usable letter key'}</b>${q.sourceIssue?`<p class="notice">${esc(q.sourceIssue)}</p>`:''}${q.sourceIssue?.includes('printed key is incorrect')&&Number.isInteger(q.answer)?`<p><b>Reviewed answer:</b> ${esc(q.letters[q.answer])} · ${esc(originalOptionLabel(q,q.options[q.answer]))}</p>`:''}<p><b>${source?.web?"Instructor’s answer":q.repeatLabel||!q.printedAnswer&&q.reviewedAnswer?"Reviewed answer":"Printed answer"}:</b> ${esc(q.printedAnswer||q.reviewedAnswer||'No answer was supplied.')}</p>${q.sourceExplanation?`<p><b>${q.repeatLabel?"Explanation":"Source explanation"}:</b> ${esc(q.sourceExplanation)}</p>`:''}${originalOptionRationales(q,{inline:true})}${(q.reviewFigures||[]).map(f=>originalFigureMarkup(f,source?.web)).join('')}${q.reviewedExplanation?`<div class="reviewed-note"><b>Reviewed study note · separate from the original</b><p>${esc(q.reviewedExplanation)}</p>${q.printedAnswer&&q.reviewedAnswer?`<p><b>Reviewed answer:</b> ${esc(q.reviewedAnswer)}</p>`:''}</div>`:''}</div>`:''}${q.sourceRefs?(done?`<p class="source-links">Past-paper references: ${esc(q.sourceRefs)}</p>`:""):done&&source?.web&&source.url?`<div class="source-links"><a class="material-action" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.linkLabel||'Original question')} · Question ${q.page}${q.endPage>q.page?'–'+q.endPage:''} ↗</a></div>`:""}</article>`;return decorateOptions(html,q)}
 const assessmentLoads=new Map(),assessmentRequests=new Map();
-let paperMode='each',paperFeedbackRun=null,paperLastAnswer=null;
-const paperChecked=new Map();
+let paperMode='each',paperLastAnswer=null;
 try{if(localStorage.getItem('review-paper-answers')==='end')paperMode='end'}catch{}
 function paperAfterEach(){return paperMode==='each'}
 function paperAnswerChecked(id){
- return paperAfterEach()&&paperFeedbackRun===originalRun?.startedAt&&paperChecked.has(id)&&paperChecked.get(id)===originalRun.answers[id];
+ // Kept on the saved run, so a reload does not reopen checked answers.
+ return paperAfterEach()&&Object.hasOwn(originalRun?.checked||{},id)&&originalRun.checked[id]===originalRun.answers[id];
 }
 function rememberPaperAnswer(id){if(originalRun&&!originalRun.finishedAt)paperLastAnswer={run:originalRun.startedAt,id,value:originalRun.answers[id]}}
 function paperWasLast(id){return !!id&&paperLastAnswer?.run===originalRun?.startedAt&&paperLastAnswer?.id===id&&paperLastAnswer.value===originalRun.answers[id]}
 function undoPaperAnswer(id){
  if(!id||!originalRun||originalRun.finishedAt||!Object.hasOwn(originalRun.answers,id))return false;
- const wasLast=paperWasLast(id);delete originalRun.answers[id];paperChecked.delete(id);if(wasLast)paperLastAnswer=null;
+ const wasLast=paperWasLast(id);delete originalRun.answers[id];if(originalRun.checked)delete originalRun.checked[id];if(wasLast)paperLastAnswer=null;
  originalAnswerCount(originalRun,true);saveOriginalRun();return true;
 }
 function checkPaperAnswer(question){
  if(!paperAfterEach()||!question||originalRun.finishedAt||paperAnswerChecked(question.id))return false;
  const answer=originalRun.answers[question.id];
  if(question.options.length?(!Number.isInteger(answer)||answer<0||answer>=question.options.length):!String(answer??'').trim())return false;
- if(paperFeedbackRun!==originalRun.startedAt){paperFeedbackRun=originalRun.startedAt;paperChecked.clear()}
- paperChecked.set(question.id,answer);rememberPaperAnswer(question.id);
+ originalRun.checked={...originalRun.checked,[question.id]:answer};saveOriginalRun();rememberPaperAnswer(question.id);
  return true;
 }
 function paperAnswerTiming(){
@@ -282,7 +281,7 @@ document.addEventListener('keydown',event=>{
  const {key}=event,k=key.toLowerCase(),id=paperCurrentId(page),choices=paperChoices(page);
  if(key==='ArrowUp'||key==='ArrowDown'){
   if(!choices.length)return;
-  const step=key==='ArrowUp'?-1:1,selected=choices.indexOf(paperHighlighted),from=selected>=0?selected:choices.findIndex(choice=>choice.checked);
+  const step=key==='ArrowUp'?-1:1,selected=choices.indexOf(paperHighlighted),from=selected>=0?selected:choices.includes(event.target)?choices.indexOf(event.target):choices.findIndex(choice=>choice.checked);
   clearPaperHighlight();paperHighlighted=choices[from<0?(step>0?0:choices.length-1):(from+step+choices.length)%choices.length];
   paperHighlighted.closest('.answer-option')?.classList.add('qf-hl');event.preventDefault();return;
  }
@@ -295,6 +294,7 @@ document.addEventListener('keydown',event=>{
  if(k==='u'||key==='ArrowLeft'&&paperWasLast(id)){
   if(undoPaperAnswer(id)){event.preventDefault();paperRefresh();return}if(k==='u')return;
  }
+ if(key===' '&&!paperHighlighted&&event.target.matches?.('[data-original-answer]:enabled:not(:checked)'))return;
  if(key==='ArrowRight'||key==='Enter'||key===' '){
   if(paperHighlighted&&choices.includes(paperHighlighted)&&!paperHighlighted.checked){event.preventDefault();const input=paperHighlighted;clearPaperHighlight();input.click();return}
   if(checkPaperAnswer(originalQuestionById(id))){event.preventDefault();paperRefresh();return}
