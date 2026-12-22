@@ -1055,7 +1055,8 @@ html:root body:not(.xp-exam-active){
  --focus-ring:var(--rs-focus);
 }
 html:root body:not(.xp-exam-active) #content {
- & .studio-page-heading{margin-block:4px var(--rs-gap);gap:8px 12px}
+ /* The global `header` rules pin the top bar and set its height; a page title scrolls with its page. */
+ & .studio-page-heading{position:static!important;height:auto;min-height:0;margin-block:4px var(--rs-gap);gap:8px 12px}
  & :is(.studio-page-heading,.document-library-heading) h1{font-size:var(--rs-title-size);letter-spacing:-.03em;text-wrap:balance}
  & .studio-page-heading p{line-height:1.45;font-size:.92rem}
  & .studio-state{line-height:1.45;overflow-wrap:anywhere}

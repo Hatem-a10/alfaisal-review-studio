@@ -384,6 +384,9 @@ const AnatomyAtlas=(()=>{
   fullButton.addEventListener('click',()=>full(!shell.classList.contains('lab3d-full')));
   addEventListener('keydown',e=>{if(e.key==='Escape'&&shell.classList.contains('lab3d-full')&&!document.querySelector('dialog[open]'))full(false);},{signal});
   signal.addEventListener('abort',()=>document.body.classList.remove('lab3d-full-on'));
+  // On a phone the full-screen layout keeps the quiz box under the model instead of a scroll away.
+  // A lesson opens the model in its own dialog, which already fills the screen.
+  if(matchMedia('(max-width:600px)').matches&&host===document)full(true);
   const quizModes=[...shell.querySelectorAll('[data-atlas-mode]')];
   const orderedIds=()=>Object.keys(labels);
   const visibleIds=()=>[...new Set([...get('atlasLayers').querySelectorAll('input:checked')].flatMap(box=>groups[Number(box.value)][1]))];

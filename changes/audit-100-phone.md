@@ -1,0 +1,1 @@
+Changed: On phones the 3D lab opens full screen with the quiz under the model, small buttons are easier to tap, fields no longer zoom the page, and page titles scroll away instead of covering content.

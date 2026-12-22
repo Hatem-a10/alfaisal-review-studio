@@ -256,7 +256,7 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 :is(button,summary):focus-vi
 .home-agenda-v2 .home-agenda-status{grid-row:1;grid-column:4;justify-self:end;color:var(--agenda-quiet);font-size:.64rem;font-weight:750;line-height:1;white-space:nowrap}
 .home-agenda-v2 .home-agenda-doctor{font-weight:560;color:color-mix(in srgb,var(--agenda-ink) 72%,var(--agenda-quiet))}
 .home-agenda-v2 [data-agenda-state=past] .home-agenda-doctor{color:var(--agenda-quiet)}
-.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border:1px solid color-mix(in srgb,var(--agenda-running) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--agenda-running) 14%,transparent);color:var(--agenda-running)}
+.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border:1px solid color-mix(in srgb,var(--agenda-running) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--agenda-running) 14%,transparent);color:color-mix(in srgb,var(--agenda-running) 70%,var(--agenda-ink))}
 .home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:home-agenda-live 2s ease-out infinite}
 @keyframes home-agenda-live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--agenda-running) 55%,transparent)}70%,100%{box-shadow:0 0 0 5px transparent}}
 @media (prefers-reduced-motion:reduce){.home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{animation:none}}
@@ -1013,7 +1013,7 @@ html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel=ove
 @container stats-viewport (min-width:1000px) and (min-height:610px){
  html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel]{
   grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-  grid-template-rows:auto auto minmax(200px,.85fr) minmax(0,1.5fr);
+  grid-template-rows:auto auto fit-content(320px) minmax(0,1fr);
   grid-template-areas:"head head" "tiles tiles" "trend calendar" "charts lectures";
  }
  #content .ss-workspace .ss-head{grid-area:head}
@@ -1225,3 +1225,16 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
  #content .term-course {display:grid;grid-template-columns:1fr auto;gap:3px}
  #content .term-course b {grid-column:2;grid-row:1/3}
 }
+
+/* ---- Touch screens: 44px targets, and 16px fields so iPhones don't zoom the page on focus ---- */
+@media(pointer:coarse){
+ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-nav button,
+ html:root body:not(.xp-exam-active) #content .ss-workspace .ss-compact-tabs button,
+ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch :is([data-qf-reveal],[data-paper-answer-mode]){min-height:44px}
+ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-nav button[aria-label]{min-width:44px}
+ html:root body:not(.xp-exam-active) #content .ss-workspace .ss-compact-tabs button{font-size:12px}
+ html:root body:not(.xp-exam-active) #content :is(.schedule-v2 .studio-options,.custom-event-editor)>summary{min-height:44px;align-content:center}
+ html:root body:not(.xp-exam-active) #content :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])){font-size:16px!important}
+}
+/* The top-right button lines up with the sidebar button. */
+@media(min-width:761px){html:root body:not(.xp-exam-active) #hubTopControls{margin-top:9px}}

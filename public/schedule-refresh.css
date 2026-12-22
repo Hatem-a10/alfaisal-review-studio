@@ -248,6 +248,12 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-due 
   font-weight:650;
   font-variant-numeric:tabular-nums;
 }
+/* The sidebar button floats over the top-left corner of the expanded view. */
+@media(min-width:761px){html:root body.schedule-expanded:not(.xp-exam-active) #content .schedule-page.schedule-v2 .studio-page-heading {padding-left:44px!important}}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dates {display:flex;flex-wrap:wrap;gap:3px;flex:1 1 100%;min-width:0}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dates span {max-width:100%;padding:2px 7px;border-radius:999px;overflow:hidden;color:var(--tt-text);background:color-mix(in srgb,var(--tt-marker) 16%,transparent);font-size:.68rem;font-weight:650;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-break {display:grid;gap:4px;justify-items:center;padding:44px 16px;border-radius:14px;background:var(--tt-sunken);color:var(--tt-text);text-align:center}
+html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-break strong {font-size:1.15rem}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-due i {width:6px;height:6px;border-radius:50%;background:var(--tt-marker)}
 html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-body {
   display:grid;
@@ -430,7 +436,7 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedul
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-toolbar {padding-bottom:14px;align-items:flex-start!important}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-tools {width:100%;justify-content:space-between;flex-wrap:nowrap}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-control {flex:1}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #scheduleWeekSelect {width:100%}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #scheduleWeekSelect {width:100%;padding-inline:10px 22px;background-position:right 8px center}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 #expandSchedule {display:inline-flex}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-mobile-picker {
     display:flex;
@@ -580,8 +586,8 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 :is(.wk-
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-range h2 {margin:0;font-size:1.35rem;order:-1}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-head {padding-bottom:4px}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-day {padding:3px 8px;flex-wrap:nowrap}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dow {flex-basis:auto}
-  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-date {min-width:1.7rem;height:1.7rem;margin:0;font-size:1.05rem}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-dow {flex:none}
+  html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-date {flex:none;min-width:1.7rem;height:1.7rem;margin:0;font-size:1.05rem}
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-day.wk-today .wk-date {font-size:.95rem}
   /* room for the half-height last hour label, so the grid never needs its own vertical scrollbar */
   html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk {padding-bottom:10px}
