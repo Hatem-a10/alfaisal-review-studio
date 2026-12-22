@@ -32,10 +32,10 @@ test('the production database is checked until it verifies once, then remembered
  assert.equal(await check({}),false);assert.equal(await check({}),true);assert.equal(await check({}),true);assert.equal(calls,2);
 });
 
-test('the worker applies these only after sign-in, and production still refuses signed-out requests',()=>{
+test('the worker applies these only after sign-in, and signed-out requests are refused on staging and production',()=>{
  const w=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8');
  assert.ok(w.indexOf('authenticateManaged(incoming,config)')<w.indexOf("withStaticCache('/'+path"));
- assert.match(w,/if\(production && !auth\.user\)return new Response\('Sign in required'/);
+ assert.match(w,/if\(!request\.headers\.has\('oai-authenticated-user-id'\)&&\(production\|\|path!=='site-build-info\.json'\)\)return new Response\('Sign in required'/);
  assert.match(w,/if\(auth\.user&&!isStaticFile\(path,request\.method,assetFor\)\)/);
  assert.match(w,/productionDatabase\(env\.DB\)/);
  assert.match(w,/return pack\?\.private\?fallback:withStaticCache\('\/'\+path,fallback\)/,'build files served from the asset fallback get the long cache, private packs do not');

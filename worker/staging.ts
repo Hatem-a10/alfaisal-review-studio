@@ -3,7 +3,7 @@ import release from '../public/site-release.json';
 import {allowProductionWrite,isProductionDatabase,mayUseProduction,productionPolicy} from '../lib/production-access.mjs';
 import {authenticateStaging} from '../lib/staging-auth.mjs';
 import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
-import {authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
+import {allowSignInRequest,clearOldSignInCounts,authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
 import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
@@ -45,12 +45,14 @@ async function controlHandlers(student:boolean,section:string){
  return [academic.academicStudent,content.contentStudent,resource.resourceStudent];
 }
 
+type Authenticated={request:Request;response?:Response;headers?:Headers;user?:{id:string;[key:string]:unknown}};
 const stagingWorker = {
  async scheduled(controller:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){
   // Staging also audits academic objects. Production only reviews old progress backups, as a dry run
   // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set.
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
+  if(env.DB)ctx.waitUntil(clearOldSignInCounts(env.DB,controller.scheduledTime));
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
@@ -78,7 +80,7 @@ const stagingWorker = {
   if(betterAuth&&authPath.startsWith('/api/auth/')){
    if(policy?.restricted&&authPath.startsWith('/api/auth/sign-up'))return adminResponse({error:'Registration is closed.'},404);
    const origin=betterAuthConfig(config)?.origin;if(!origin||origin!==new URL(incoming.url).origin||(!['GET','HEAD'].includes(incoming.method)&&incoming.headers.get('origin')!==origin))return adminResponse({error:'Forbidden.'},403);
-   try{const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
+   try{const limited=await allowSignInRequest(incoming,env.DB);if(limited)return limited;const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
   }
   if(managed){
    if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
@@ -93,8 +95,8 @@ const stagingWorker = {
   }
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
-  const auth=managed?(betterAuth?await authenticateBetterAuth(incoming,config):await authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
-  const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(Boolean)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
+  const auth:Authenticated=managed?(betterAuth?await authenticateBetterAuth(incoming,config,{},{light:staticRequest}):await authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
+  const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(value=>value!==null)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
    if(!await productionDatabase(env.DB))return finish(adminResponse({error:'Production database verification unavailable.'},503));
@@ -211,7 +213,7 @@ const stagingWorker = {
    if(['auth/account','api/admin-auth'].includes(canonical)){
     const result=await managedAccountRoute(request,config,auth.user,row||{});
     if(canonical==='auth/account'&&request.method==='GET'&&auth.user&&result?.ok){
-     try {return adminResponse({...await result.json(),...await accountControl(env.DB,auth.user.id)});}
+     try {return adminResponse({...await result.json() as object,...await accountControl(env.DB,auth.user.id)});}
      catch{return adminResponse({error:'Account settings are temporarily unavailable.'},503);}
     }
     return result;
@@ -238,8 +240,9 @@ const stagingWorker = {
    if(!auth.user)return adminResponse({error:'Sign in required.'},401);
    return adminResponse({environment,authentication:'clerk',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
   }
-  if(production && !auth.user)return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
   if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?(betterAuth?'better-auth':'clerk'):'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
+  // Staging's deploy check reads the build stamp signed out.
+  if(!request.headers.has('oai-authenticated-user-id')&&(production||path!=='site-build-info.json'))return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
   if((request.method==='GET'||request.method==='HEAD')&&PUBLISHER_PACKS.some(a=>a.path===path)){const served=await servePack(request);if(served.status!==503)return served;const pack=PUBLISHER_PACKS.find(a=>a.path===path);if(!pack?.private||request.headers.has('oai-authenticated-user-id')){const fallback=await env.ASSETS.fetch(request);return pack?.private?fallback:withStaticCache('/'+path,fallback)}return served;}
   if(PRIVATE_MEDIA.some(a=>a.path===path)&&!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});
   const media=await readPrivateMedia(request,env.BUCKET);if(media)return media;
@@ -252,7 +255,7 @@ const stagingWorker = {
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
    const key=auth.user?.id?await accountKey(auth.user.id):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>'+(Date.now()<Date.UTC(2026,11,22,7)?'<script src="/com-booklet.js" defer></script>':''):'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;

@@ -572,3 +572,37 @@ test('booklet progress is scoped, audited and returns only totals from synced da
  save({r2Snapshot:key.replace(student.id,owner.id)});
  assert.equal((await get()).status,503);
 });
+
+test('deleting an account removes every stored file and row of that student only, and can be retried',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ h.sqlite.exec(readFileSync('drizzle/0003_better_auth.sql','utf8'));
+ h.env.REVIEW_STUDIO_AUTH_PROVIDER='better-auth';
+ const now=new Date().toISOString(),keys=new Set(Array.from({length:2300},(_,i)=>'progress/'+student.id+'/'+i));
+ for(const id of [student.id,moderator.id]){
+  keys.add('materials/'+id+'/file');keys.add('progress/'+id+'/keep');
+  h.sqlite.prepare('INSERT INTO study_snapshots VALUES (?,1,?,?)').run(id,'{}',now);
+  h.sqlite.prepare('INSERT INTO study_materials VALUES (?,?,?,?,?,?,?,?)').run('m-'+id,id,'n','l','application/pdf',1,1,now);
+  h.sqlite.prepare("INSERT INTO control_settings VALUES (?,'admin')").run('staff-admin:'+id);
+  h.sqlite.prepare("INSERT INTO control_rate VALUES (?,'b',1,1)").run(id);
+  h.sqlite.prepare('UPDATE review_accounts SET profile_json=? WHERE id=?').run('{"name":"Changed"}',id);
+ }
+ const login=h.sqlite.prepare("SELECT name FROM pragma_table_info('user') WHERE \"notnull\"=1 AND dflt_value IS NULL").all().map(c=>c.name);
+ h.sqlite.prepare(`INSERT INTO user (${login}) VALUES (${login.map(()=>'?')})`).run(...login.map(c=>c==='id'?'user_student':c.endsWith('_at')?1:'x'));
+ let broken=true;
+ h.env.BUCKET={list:async({prefix,limit})=>({objects:[...keys].filter(k=>k.startsWith(prefix)).slice(0,limit).map(key=>({key}))}),
+  delete:async list=>{assert.ok(list.length<=1000);if(broken&&keys.size<1000)throw Error('storage down');list.forEach(k=>keys.delete(k))}};
+ const remove=()=>h.call('students/delete',owner,{id:student.id,confirm:'DELETE ACCOUNT'});
+ await h.challenge();
+ const failed=await remove().catch(()=>({status:500}));
+ assert.ok(failed.status>=500);
+ assert.equal(h.sqlite.prepare('SELECT disabled FROM review_accounts WHERE id=?').get(student.id).disabled,1,'access is cut before files go');
+ broken=false;
+ assert.equal((await remove()).status,200);
+ assert.deepEqual([...keys].sort(),['materials/'+moderator.id+'/file','progress/'+moderator.id+'/keep']);
+ for(const [table,column] of [['study_snapshots','user_id'],['study_materials','user_id'],['review_profile_history','account_id'],['control_rate','actor'],['review_accounts','id']]){
+  const count=id=>h.sqlite.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${column}=?`).get(id).n;
+  assert.equal(count(student.id),0,table);assert.ok(count(moderator.id)>0,table+' of another student stays');
+ }
+ assert.deepEqual(h.sqlite.prepare("SELECT key FROM control_settings WHERE key LIKE 'staff-admin:%'").all().map(r=>r.key),['staff-admin:'+moderator.id]);
+ assert.equal(h.sqlite.prepare('SELECT count(*) AS n FROM user').get().n,0);
+});

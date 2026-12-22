@@ -1,3 +1,4 @@
+import { desc } from 'drizzle-orm';
 import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
 export const studySnapshots = sqliteTable('study_snapshots', {
  userId: text('user_id').primaryKey(),
@@ -17,5 +18,5 @@ export const studyMaterials = sqliteTable('study_materials', {
  createdAt: text('created_at').notNull(),
 }, table => [
  // Account-scoped reverse chronological private materials and deck listings.
- index('study_materials_user_created_idx').on(table.userId, table.createdAt.desc()),
+ index('study_materials_user_created_idx').on(table.userId, desc(table.createdAt)),
 ]);
