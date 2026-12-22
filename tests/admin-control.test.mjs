@@ -425,6 +425,20 @@ test('mega lectures for everyone default off and only the owner can turn them on
  assert.equal(await enabled(),false);
 });
 
+test('Bite-sized lectures default off and only the owner can turn them on',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};
+ const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.biteSizedLectures;
+ assert.equal(await enabled(),false);
+ assert.equal((await h.call('site/save',student,{...fields,biteSizedLectures:true})).status,403);
+ await h.challenge();
+ assert.equal((await h.call('site/save',owner,{...fields,biteSizedLectures:'yes'})).status,400);
+ assert.equal((await h.call('site/save',owner,{...fields,biteSizedLectures:true})).status,200);
+ assert.equal(await enabled(),true);
+ assert.equal((await h.call('site/save',owner,fields)).status,200);
+ assert.equal(await enabled(),true);
+});
+
 test('hidden Practice hub tiles default to none, are owner-only and validated',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};

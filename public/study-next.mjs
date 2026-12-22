@@ -54,7 +54,7 @@ function resumeCard(){
  const booklet=saved.studyNextBooklet;
  if(booklet&&!entries.some(e=>e?.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
  const lesson=saved.studyNextLesson;
- if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
+ if(window.reviewManagedFlags?.biteSizedLectures===true&&lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
  const slots=entries.filter(entry=>{
   if(!entry||hiddenCourse(entry.course))return false;
   if(window.reviewArchiveScope?.()===null)return !entry.course||window.reviewShownCourses().includes(entry.course);

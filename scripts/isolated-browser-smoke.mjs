@@ -724,7 +724,13 @@ try{
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
-   // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
+   // Bite-sized lectures are hidden until the owner turns them on, and lesson links open the lecture's page (2026-12-22).
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('button[data-ln-nest="summary"]').count(),0);
+   await page.evaluate(()=>window.chooseLesson('MOL-1','lesson'));
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('#content .guide-section').count(),0);
+   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,biteSizedLectures:true};render()});
    await page.locator('button[data-ln-nest="summary"]').click();
    const lessonLocation=page.url();
    await page.locator('[data-studio-retry=lesson-pages]').click();

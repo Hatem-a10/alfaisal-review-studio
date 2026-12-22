@@ -71,6 +71,7 @@ test('the term library exposes only selected materials and excludes still micros
   const pack=await loadTermTeaching(course);
   for(const source of pack.sources){
    assert.doesNotMatch(source.name+' '+source.kind,/\bnotes\b/i);
+   assert.notEqual(source.kind,'Practice questions');
    linked.add(source.url);
   }
   for(const [id,guide] of Object.entries(pack.guides)){
