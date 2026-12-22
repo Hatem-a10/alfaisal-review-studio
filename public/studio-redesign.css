@@ -28,7 +28,10 @@ html[data-ui=modern] .home-top h1{font-size:clamp(30px,3.2vw,46px);line-height:1
 .home-feature-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:17px}
 .home-spotlight{position:relative;overflow:hidden;min-height:248px;border-radius:23px;padding:31px 34px;color:#fff;background:linear-gradient(120deg,#22243f 10%,#373153 80%,#473c63);isolation:isolate}
 .home-spotlight-content{position:relative;z-index:1}.home-overline{color:#c8c6d7;font-size:10px;font-weight:700;letter-spacing:.16em;margin-bottom:23px}.home-overline-dot{background:#c7b5fd;box-shadow:0 0 0 4px #c7b5fd20}
-html[data-ui=modern] .home-spotlight h2{color:#fff;font-size:20px;margin:0;font-weight:650}.home-countdown{font-size:clamp(31px,3.1vw,45px);letter-spacing:-.055em;line-height:1.13;font-weight:750;margin:11px 0}.home-spotlight p{font-size:12px;color:#d3cee0;line-height:1.6;max-width:66%;margin:0}
+html[data-ui=modern] .home-spotlight h2{color:#fff;font-size:20px;margin:0;font-weight:650}.home-countdown{font-size:clamp(31px,3.1vw,45px);letter-spacing:-.055em;line-height:1.13;font-weight:750;margin:11px 0}
+/* A short course code fills the two lines "No assessment scheduled" takes, so the card keeps its height. */
+@container homespot (min-width:520px){.home-countdown.is-course{font-size:clamp(62px,6.2vw,90px)}}
+.home-spotlight p{font-size:12px;color:#d3cee0;line-height:1.6;max-width:66%;margin:0}
 html[data-ui=modern] .home-spotlight button{margin-top:19px;background:#fff;color:#29283d;border:0;border-radius:9px;font-size:11px;font-weight:700;padding:10px 14px}.home-spotlight button span{margin-left:12px}
 .home-orbit{position:absolute;width:260px;height:260px;right:-10px;top:3px;display:grid;place-items:center;opacity:.9}.home-orbit i{position:absolute;border:1px solid #ffffff22;border-radius:50%;width:100%;height:100%}.home-orbit i:nth-child(2){width:70%;height:70%}.home-orbit i:nth-child(3){width:42%;height:42%}.home-orbit:after{content:'';position:absolute;width:12px;height:12px;background:#d4c7ff;border-radius:50%;right:31px;top:44px;box-shadow:0 0 28px #e2c4ff}.home-orbit span{font-size:38px;color:#e9ddff}
 .home-insights-card{background:var(--white);border:1px solid var(--line);border-radius:23px;padding:27px 28px;box-shadow:var(--ui-shadow)}

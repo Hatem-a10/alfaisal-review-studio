@@ -1092,6 +1092,8 @@ html:root body:not(.xp-exam-active) #content .ln-browser .ln-count{font-variant-
 html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn:not(.bk-side-spacer){
  min-height:52px;padding:7px 5px;box-shadow:none;border-radius:var(--rs-control-radius)!important;
 }
+/* Start and Caught up tiles match the height of a Review tile with its count. */
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn[data-ln-review]{min-height:74px}
 html:root body:not(.xp-exam-active) #content .ln-browser .ln-review-btn[data-state=empty]{
  border-color:var(--rs-line-strong);background:transparent;color:var(--rs-ink-2)
 }
