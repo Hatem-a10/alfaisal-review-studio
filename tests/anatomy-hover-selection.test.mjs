@@ -62,3 +62,16 @@ test('the nephron tubule runs through every named segment in order',()=>{
  assert.equal(labels['ascending-limb'],'Thick ascending limb of the loop of Henle');
  assert.equal(labels['collecting-duct'],'Cortical collecting duct');
 });
+
+test('Name the structure highlights inside the whole model by default, with the tested part alone as the other view',()=>{
+ assert.match(atlas,/data-quiz-view="whole" aria-pressed="true"/);
+ assert.match(atlas,/let wholeModel=true;/);
+ assert.match(atlas,/if\(wholeModel\)\{viewer\.spotlight\(target\);fitModel\(\);\}/);
+ assert.match(viewer,/setQuiz,spotlight,/);
+ // Both views end solid again, and the viewer's candidate keys cannot move the highlight off the tested structure.
+ assert.match(atlas,/viewer\.setOpacity\(1\);viewer\.showAll\(\);viewer\.select\(null\);paint\(\);/);
+ assert.match(atlas,/\(mode==='label'\|\|run\?\.finished\)&&\(e\.key==='\['\|\|e\.key==='\]'\)/);
+ // Locate in model highlights in place; it never isolates the piece.
+ const locate=atlas.slice(atlas.indexOf('if(review){'),atlas.indexOf("if(action==='start')"));
+ assert.match(locate,/viewer\.spotlight\(review\)/);assert.doesNotMatch(locate,/isolate/);
+});

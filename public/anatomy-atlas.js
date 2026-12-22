@@ -338,7 +338,11 @@ const AnatomyAtlas=(()=>{
        <div id="atlasParts" class="heart-structure-list atlas-part-list"></div>
        <button type="button" id="atlasQuick" disabled>Identify a structure</button>
       </div>
-      <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships. Use [ and ] to highlight a candidate and Enter to select it.</p></div>
+      <div id="atlasQuizNotes" hidden><h3>Identify from the model</h3><p>Rotate the model and use the structure’s relationships.<span id="atlasQuizKeys"> Use [ and ] to highlight a candidate and Enter to select it.</span></p></div>
+      <div id="atlasQuizView" role="group" aria-label="Show in the quiz" hidden>
+       <button type="button" data-quiz-view="whole" aria-pressed="true">Whole model</button>
+       <button type="button" data-quiz-view="only" aria-pressed="false">Tested part only</button>
+      </div>
       <div id="atlasActivity" aria-live="polite" hidden></div>
 
     </aside>
@@ -566,6 +570,28 @@ const AnatomyAtlas=(()=>{
     get('atlasFeedback').scrollIntoView({block:'nearest'});
    }else if(button.hasAttribute('data-another'))identify();
   }
+  // Name the structure: highlight the target inside the whole model (default) or show it alone. Remembered per device.
+  const quizView=get('atlasQuizView');
+  let wholeModel=true;
+  try{wholeModel=localStorage.getItem('atlas-quiz-view')!=='only';}catch{}
+  function paintQuizView(){
+   for(const button of quizView.children)button.setAttribute('aria-pressed',String((button.dataset.quizView==='whole')===wholeModel));
+  }
+  paintQuizView();
+  function showTarget(){
+   const target=run.ids[run.index];
+   if(wholeModel){viewer.spotlight(target);fitModel();}
+   else{viewer.setOpacity(1);viewer.isolate(target);viewer.setView(defaultView,true);viewer.select(target);}
+  }
+  quizView.addEventListener('click',e=>{
+   const view=e.target.dataset.quizView;
+   if(!view||(view==='whole')===wholeModel)return;
+   wholeModel=view==='whole';paintQuizView();
+   try{localStorage.setItem('atlas-quiz-view',view)}catch{}
+   if(run&&!run.finished)showTarget();
+  });
+  // The viewer's [ and ] keys move the highlight, which would point at the wrong answer here.
+  get('atlasStage').addEventListener('keydown',e=>{if((mode==='label'||run?.finished)&&(e.key==='['||e.key===']'))e.stopPropagation();},true);
   function setMode(value){
    const leavingDrill=mode==='identify';
    clearInterval(timer);run=null;mode=value;
@@ -579,6 +605,8 @@ const AnatomyAtlas=(()=>{
    insightCard.hidden=true;
    get('atlasLayerTools').hidden=!exploring;
    get('atlasQuizNotes').hidden=exploring||mode==='identify';
+   get('atlasQuizKeys').hidden=mode!=='practical';
+   quizView.hidden=mode!=='label';
    get('atlasOpacity').disabled=!exploring;
    get('atlasHighlight').disabled=!exploring;
    for(const control of ['ShowAll','Pin','Isolate','Hide','Clear','Reset'])get('atlas'+control).disabled=!exploring;
@@ -599,10 +627,9 @@ const AnatomyAtlas=(()=>{
    if(run.deadline)timer=setInterval(tick,250);
   }
   function present(){
-   const target=run.ids[run.index];
    viewer.showAll();
    if(mode==='practical')viewer.setView(defaultView);
-   if(mode==='label'){viewer.isolate(target);viewer.setView(defaultView,true);viewer.select(target);}
+   if(mode==='label')showTarget();
    else viewer.select(null);
    paint();tick();
    if(mode==='practical')get('atlasStage').querySelector('canvas')?.focus({preventScroll:true});
@@ -636,7 +663,7 @@ const AnatomyAtlas=(()=>{
    run.correct=run.answers.filter(answer=>answer.correct).length;
    run.saved=mode==='label'||run.correct/run.ids.length>=.15;
    if(run.saved){saveResults();updateKnown();}
-   viewer.showAll();viewer.select(null);paint();
+   viewer.setOpacity(1);viewer.showAll();viewer.select(null);paint();
   }
   function tick(){
    if(!run?.deadline||run.finished)return;
@@ -774,8 +801,9 @@ const AnatomyAtlas=(()=>{
    if(mode==='identify'){quickAction(button);return;}
    const {atlasAction:action,atlasReview:review}=button.dataset;
    if(review){
-    setMode('explore');pinned.clear();hiddenParts.delete(review);current=review;isolated=true;update();
-    viewer.setView(defaultView,true);get('atlasStage').scrollIntoView({block:'center'});return;
+    // Highlight it inside the whole model and keep the results open (owner, 2026-12-22).
+    viewer.spotlight(review);fitModel();label.textContent=labels[review];label.hidden=false;
+    get('atlasStage').scrollIntoView({block:'center'});return;
    }
    if(action==='start')start();
    if(action==='new')setMode(mode);

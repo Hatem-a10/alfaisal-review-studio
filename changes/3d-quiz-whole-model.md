@@ -1,0 +1,1 @@
+Added: "Name the structure" in the 3D Lab now shows the whole model with the tested structure highlighted; "Tested part only" keeps the old view. "Locate in model" also highlights the structure inside the whole model.
