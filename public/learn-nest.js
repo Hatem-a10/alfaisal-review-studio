@@ -244,6 +244,39 @@
    return '<button type="button" data-ln-course="'+esc(c)+'" aria-pressed="'+(c===active)+'" class="ln-pill'+(c===active?' selected':'')+'" title="'+esc(code)+'">'+esc(label)+'</button>';
   }).join('')+'</div>';
  }
+ // Switching course slides the selected pill: its front edge leads and its rear edge catches up (owner, 2026-12-22).
+ // Each step is the pill's [left,right] at time t (0–1). A pill on another wrapped row moves whole instead of stretching across rows.
+ function pillGlide(from,to,t){
+  const ease=x=>1-(1-Math.min(1,Math.max(0,x)))**3,sameRow=from.top===to.top;
+  const front=ease(sameRow?t/.6:t),rear=ease(sameRow?(t-.25)/.75:t),right=to.left>from.left,mix=(a,b,k)=>a+(b-a)*k;
+  return {left:mix(from.left,to.left,right?rear:front),right:mix(from.right,to.right,right?front:rear),
+   top:mix(from.top,to.top,front),bottom:mix(from.bottom,to.bottom,front)};
+ }
+ const GLIDE_MS=460;let glide=null;
+ const pillBox=b=>({left:b.offsetLeft,top:b.offsetTop,right:b.offsetLeft+b.offsetWidth,bottom:b.offsetTop+b.offsetHeight});
+ // The moving pill is a copy of the switch in its selected colours, clipped to the pill, so each letter changes colour as the edge passes.
+ function playGlide(){
+  if(performance.now()-glide.start>=GLIDE_MS){glide=null;return}
+  const track=document.querySelector('#content .ln-pills'),target=track?.querySelector('.selected');
+  if(!target||track.querySelector('.ln-pill-glide')||target.textContent===glide.name)return;
+  // Time counts from the first redraw, so a slow one doesn't skip the start of the slide.
+  if(!glide.shown){glide.shown=true;glide.start=performance.now()}
+  const elapsed=performance.now()-glide.start,from=glide.from,to=pillBox(target),w=track.clientWidth,h=track.clientHeight,copy=track.cloneNode(true);
+  copy.className='ln-pills ln-pill-glide';copy.setAttribute('aria-hidden','true');copy.inert=true;copy.removeAttribute('role');
+  for(const b of copy.children){for(const name of b.getAttributeNames())b.removeAttribute(name);b.className='selected';b.style.cssText='border-radius:0!important;box-shadow:none!important'}
+  track.append(copy);track.classList.add('is-gliding');
+  const steps=Array.from({length:31},(_,i)=>{const e=pillGlide(from,to,i/30);return {clipPath:`inset(${e.top}px ${w-e.right}px ${h-e.bottom}px ${e.left}px round 999px)`}});
+  const run=copy.animate(steps,{duration:GLIDE_MS,fill:'forwards'});run.currentTime=elapsed;
+  // The real pill fades its colours in under the copy, so the copy leaves only after that.
+  run.onfinish=()=>{track.classList.remove('is-gliding');setTimeout(()=>copy.remove(),220)};
+ }
+ window.addEventListener('click',e=>{
+  const pill=e.target.closest?.('#content .ln-pills>button'),old=pill?.parentElement.querySelector(':scope>.selected');
+  if(!old||old===pill||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  glide={from:pillBox(old),name:old.textContent,start:performance.now()};
+ },true);
+ // A course that is still loading redraws the page, so the slide resumes where it was in the new switch.
+ new MutationObserver(()=>{if(glide)playGlide()}).observe(document.getElementById('content'),{childList:true,subtree:true});
  function subjectCard(c,s,map){
   const m=meta(s.name),st=stats(s.list,map),single=false;
   return '<button type="button" class="ln-subject" data-ln-course="'+esc(c)+'" data-ln-subject="'+esc(s.name)+'" style="--ln-h:'+m.hue+'">'
@@ -1120,7 +1153,7 @@
   mode='browse';
   lecture=nest=readerNest=practical=null;
  };
- window.reviewLearnNest={courses,subjects,subjectOf,meta,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
+ window.reviewLearnNest={pillGlide,courses,subjects,subjectOf,meta,practicalsFor,coverage,get mode(){return mode},get subject(){return subject}};
  if(view==='dashboard'||view==='learning'||view==='planner')render();
  window.addEventListener('review-learn-bars',()=>{if(view==='dashboard'||view==='learning')render()});
 })();

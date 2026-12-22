@@ -32,12 +32,13 @@ test('timing finds slow wrong answers and quick wrong answers against the averag
  assert.equal(core.seconds(90000),'1 min 30 s');assert.equal(core.seconds(4400),'4 s');
 });
 
-test('notes and flags merge by their own timestamps and empty entries are dropped',()=>{
+test('notes and flags merge by their own timestamps and a cleared note cannot return from an older copy',()=>{
  const a={q:{note:'old',noteAt:'2026-01-01T00:00:00Z',flagged:true,flagAt:'2026-01-03T00:00:00Z'}};
  const m=core.mergeNotes(a,{q:{note:'new',noteAt:'2026-01-02T00:00:00Z',flagged:false,flagAt:'2026-01-02T00:00:00Z'}});
  assert.equal(m.q.note,'new');assert.equal(m.q.flagged,true);
  const cleared=core.mergeNotes({q:{note:'x',noteAt:'2026-01-01T00:00:00Z'}},{q:{note:'',noteAt:'2026-01-02T00:00:00Z'}});
- assert.equal(Object.keys(cleared).length,0);
+ assert.equal(cleared.q.note,'');
+ assert.equal(core.mergeNotes(cleared,{q:{note:'x',noteAt:'2026-01-01T00:00:00Z'}}).q.note,'');
 });
 
 test('question tools stay out of an active timed mock and the overlay ignores typing and the exam screen',()=>{

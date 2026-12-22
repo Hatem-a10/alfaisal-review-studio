@@ -2,7 +2,7 @@
 /* Keep remediation, drafts and exam review independent of earned lesson mastery. */
 let reviewFilter='all',wrongFilter='all',wrongCourse='all',wrongSource='all',repairRun=null,visualDraft=null,visualChecked=false,visualOpen=false;
 function storeOptions(){return StudyVault.read('options',{})}
-function saveOptions(v){StudyVault.set('options',v)}
+function saveOptions(v,how){StudyVault.set('options',v,how)}
 function restorePracticeDraft(set){
  if(!Array.isArray(set?.questions)||!set.questions.length||!set.questions.every(ExamEngine.usable))return null;
  if(set.bookletPool){
@@ -11,9 +11,13 @@ function restorePracticeDraft(set){
  return set;
 }
 let practiceDraftBaseline,practiceDraftGeneration=0;
-function hydrateStudyStores(){
+// The lists every new answer is added to and saved from. They must match storage after each sync, even while a page is held still.
+function hydrateAnswerLists(){
  const w=StudyVault.read('wrongBank');if(w&&Array.isArray(w.entries)&&Array.isArray(w.exams))wrongBank={...w,entries:w.entries.filter(x=>ExamEngine.usable(x?.question)&&(x.choice===null||Number.isInteger(x.choice))),exams:w.exams.filter(x=>typeof x==='string'),clearedAt:w.clearedAt};
  const h=StudyVault.read('history',[]);etHistory=Array.isArray(h)?h.filter(e=>e&&typeof e.id==='string'&&Number.isSafeInteger(e.total)&&e.total>=0&&Number.isSafeInteger(e.correct)&&e.correct>=0&&e.correct<=e.total).slice(-100):[];
+}
+function hydrateStudyStores(){
+ hydrateAnswerLists();
  const e=StudyVault.read('mock');etExam=ExamEngine.restore(e);
  const r=StudyVault.read('originals',{});originalRuns=r&&typeof r==='object'&&!Array.isArray(r)?Object.fromEntries(Object.entries(r).filter(([,v])=>v&&Array.isArray(v.ids)&&v.answers&&v.ids.every(id=>!!originalQuestionById(id)||/^cvp-final-(?:b1[4-8]-(?:mcq|saq|ospe)-\d+|repeat-mock-\d+)$/.test(id)||deferredOriginalQuestion(v.setId,id))&&!originalLowScore(v))):{};
  originalRun=originalRun&&originalRuns[originalRun.setId]||null;try{if(originalRun)localStorage.setItem(originalRunKey,JSON.stringify(originalRun));else localStorage.removeItem(originalRunKey)}catch{}inlineTopicSessions.clear();inlineLessonCache.clear();
@@ -34,7 +38,7 @@ function hydrateStudyStores(){
 }
 function restoreStudyPlace(){const r=StudyVault.read('resume');if(!r||!DATA.items.some(x=>x.id===r.lessonId))return;lessonId=r.lessonId;lessonCourse=(['midterm','all','today'].includes(r.course)||DATA.items.some(x=>x.course===r.course))?r.course:'all';learnTab=['lesson','activities','quiz','checkpoint'].includes(r.tab)?r.tab:'lesson';guideTopicLesson=lessonId;guideTopic=Math.max(0,Number(r.topic)||0);cardIndex=Math.max(0,Number(r.card)||0);deepMode=r.mode==='cards'?'cards':'guide';if(r.filters&&typeof r.filters==='object')filters={...filters,...r.filters}}
 function saveStudyPlace(){if(view!=='learning')return;const r={lessonId,topic:guideTopic,card:cardIndex,mode:deepMode,tab:learnTab,course:lessonCourse,filters};if(JSON.stringify(r)!==JSON.stringify(StudyVault.read('resume')))StudyVault.set('resume',r)}
-window.addEventListener('study-vault-restored',()=>{if(window.studySessionStable){window.studySessionRefreshPending=true;return}hydrateStudyStores();if(typeof refreshAnkiProgress==='function')refreshAnkiProgress()});
+window.addEventListener('study-vault-restored',()=>{if(window.studySessionStable){window.studySessionRefreshPending=true;hydrateAnswerLists();return}hydrateStudyStores();if(typeof refreshAnkiProgress==='function')refreshAnkiProgress()});
 function recoverBackup(){try{const key=KEY+'-before-restore',current=JSON.stringify({...bundle(),exportedAt:new Date().toISOString()}),previous=localStorage.getItem(key);if(previous){const old=JSON.parse(previous),next=JSON.parse(current);delete old.exportedAt;delete next.exportedAt;if(JSON.stringify(old)===JSON.stringify(next))return;const older=localStorage.getItem(key+'-1');if(older)localStorage.setItem(key+'-2',older);localStorage.setItem(key+'-1',previous)}localStorage.setItem(key,current)}catch{throw Error('Could not create a recovery copy. Export this device first.')}}
 function mergeRecords(local,remote){const out=structuredClone(local),separator='\n\n[Other device]\n',limit=(rows,max,label)=>{if(rows.length>max)throw Error(label+' exceed the safe merge limit. Export both copies; neither copy has been discarded.');return rows},keyOf=(x,key)=>typeof x.id==='string'&&x.id.trim()?'id:'+x.id:key+':'+JSON.stringify([x.startedAt,x.endedAt,x.seconds,x.createdAt,x.date,x.source,x.total,x.correct]),joinNotes=(a,b)=>{const pieces=[...new Set([...(a||'').split(separator),...(b||'').split(separator)].filter(v=>v.trim()))],text=pieces.join(separator);if(text.length>100000)throw Error('Combined notes exceed the safe merge limit. Export both copies.');return text};for(const [id,b] of Object.entries(remote)){const a=out[id];if(!a){out[id]=structuredClone(b);continue}const c={...b,...a};c.done={...b.done,...a.done};for(const p of ['0','1','2'])if(b.done?.[p]&&!a.done?.[p])c.done[p]=b.done[p];for(const key of ['mcqs','sessions']){const m=new Map();for(const x of [...(b[key]||[]),...(a[key]||[])])m.set(keyOf(x,key),x);if(m.size)c[key]=limit([...m.values()],5000,id+' '+key)}if(a.notes||b.notes)c.notes=joinNotes(a.notes,b.notes);c.resources=limit([...new Set([...(b.resources||[]),...(a.resources||[])])],30,id+' resource links');const al=a.learning||{},bl=b.learning||{},results={...bl.results};for(const [k,v] of Object.entries(al.results||{}))if(!results[k]||Date.parse(v.at)>=Date.parse(results[k].at))results[k]=v;c.learning={...bl,...al,navigation:Date.parse(bl.navigation?.at||0)>Date.parse(al.navigation?.at||0)?bl.navigation:al.navigation,read:limit([...new Set([...(bl.read||[]),...(al.read||[])])],300,id+' read concepts'),results,attempts:limit([...new Map([...(bl.attempts||[]),...(al.attempts||[])].map(x=>[JSON.stringify([x.q,x.at,x.choice,x.ok]),x])).values()].sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)),200,id+' learning attempts')};out[id]=c}return out}
 $('#export').onclick=()=>{downloadJSON({...bundle(),exportedAt:new Date().toISOString()},'review-studio-full-backup-'+today()+'.json');toast('Full study backup exported · deck files are exported separately in Anki')};

@@ -6,6 +6,8 @@ for base in ['materials','study_material']:
  for p in sorted((root/'public'/base).rglob('*')):
   if p.is_file():
    content=p.read_bytes();files.append({'path':p.relative_to(root/'public').as_posix(),'size':len(content),'sha':hashlib.sha256(content).hexdigest()})
+# The originals are only in private R2 storage now. Without local copies this would empty the list the site serves files from.
+if not files:raise SystemExit('No course files in public/materials. Copy them back from private storage first.')
 text='// Generated from the original files by scripts/prepare-site-assets.py.\nexport const SITE_ASSETS = '+json.dumps(files,separators=(',',':'))+' as const;\n'
 (root/'lib'/'site-assets-manifest.ts').write_text(text)
 dir=Path('/private/tmp/review-studio-asset-batches');dir.mkdir(exist_ok=True)

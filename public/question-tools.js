@@ -29,12 +29,12 @@ const QuestionToolsCore=(()=>{
   return {avg,rows,slowWrong:timed.filter(r=>r.answered&&!r.ok&&r.ms>avg*1.5).sort((a,b)=>b.ms-a.ms),quickWrong:timed.filter(r=>r.answered&&!r.ok&&r.ms<avg*0.5)};
  }
  const seconds=ms=>ms>=60000?Math.floor(ms/60000)+' min '+String(Math.round(ms%60000/1000)).padStart(2,'0')+' s':Math.round(ms/1000)+' s';
- /** Merge two annotation maps keeping the newer note and the newer flag for each question. */
+ /** Merge two annotation maps keeping the newer note and the newer flag for each question. A cleared one keeps its time, so an older copy cannot return. */
  function mergeNotes(a={},b={}){
   const out={...a};for(const [id,v] of Object.entries(b||{})){const o=out[id]||{},n={...o};
    if(Date.parse(v?.noteAt||0)>=Date.parse(o.noteAt||0)&&'note' in (v||{})){n.note=v.note;n.noteAt=v.noteAt}
    if(Date.parse(v?.flagAt||0)>=Date.parse(o.flagAt||0)&&'flagged' in (v||{})){n.flagged=v.flagged;n.flagAt=v.flagAt}
-   if(n.note||n.flagged)out[id]=n;else delete out[id]}
+   out[id]=n}
   return out;
  }
  return {ankiCard,ankiFile,ankiPlain,timing,seconds,mergeNotes,text};
