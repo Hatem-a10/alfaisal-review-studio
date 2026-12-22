@@ -36,6 +36,9 @@ export function expandModulePreloads(dir,html){
 // Bundle the on-demand Renal graph. Keep shared registry and timed
 // lesson exports external so both callers see the same module instance.
 function prepareHomeModules(dir,html){
+ // Browsers fetch a module service worker without cookies, and every file needs sign-in. A classic script sends them.
+ const worker=path.join(dir,'review-sw.js');
+ if(existsSync(worker))writeFileSync(worker,buildSync({entryPoints:[worker],bundle:true,format:'iife',platform:'browser',target:'safari16.4',minify:true,write:false}).outputFiles[0].contents);
  const course=path.join(dir,'renal-lessons.mjs');
  if(existsSync(course)){
   const output=buildSync({entryPoints:[course],bundle:true,format:'esm',platform:'browser',target:'safari16.4',minify:true,

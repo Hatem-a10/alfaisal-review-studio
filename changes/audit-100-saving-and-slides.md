@@ -1,0 +1,1 @@
+Changed: a warning shows when work is not reaching your account, finishing a past paper with blanks asks first, slides open as soon as the first page arrives, saved files are kept for offline use again, and the Control Center can publish GIT and MOL 2 classes.

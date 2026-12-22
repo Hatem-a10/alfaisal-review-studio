@@ -21,14 +21,14 @@
  function loadDeck(url){
   url=deckKey(url);
   if(docs.has(url)){const d=docs.get(url);docs.delete(url);docs.set(url,d);return d}
-  // Range loading: only the parts needed for the slides on screen are fetched first.
-  const d=loadPdfjs().then(pdfjs=>pdfjs.getDocument({url,isEvalSupported:false,rangeChunkSize:262144,disableAutoFetch:true}).promise);
+  // Range loading: only the parts needed for the slides on screen are fetched. PDF.js needs both flags for that.
+  const d=loadPdfjs().then(pdfjs=>pdfjs.getDocument({url,isEvalSupported:false,rangeChunkSize:262144,disableAutoFetch:true,disableStream:true}).promise);
   d.catch(()=>docs.delete(url));
   docs.set(url,d);
   while(docs.size>3){const [old,p]=docs.entries().next().value;docs.delete(old);p.then(x=>x.destroy(),()=>{})}
   return d;
  }
- // Start loading a deck before it is opened (hover, focus, or when its list appears).
+ // Start loading a deck before it is opened (hover or focus).
  function warm(url){if(url&&ext(url)==='pdf')loadDeck(url).catch(()=>{})}
  const panels=[];
  // ---- One panel ----
@@ -288,8 +288,8 @@
   route({url:a.dataset.doc,kind:a.dataset.docKind,label:a.dataset.docLabel}).source=a;
   open({url:a.dataset.doc,title:a.dataset.docTitle||a.textContent.trim(),label:a.dataset.docLabel,kind:a.dataset.docKind,external:a.href,download:a.dataset.docDownload,fallback:a.dataset.docFallback,fallbackNote:a.dataset.docFallbackNote});
  });
- // Warm a deck as soon as the pointer or keyboard reaches its link, and the first deck when a list of slides appears.
- const warmFrom=e=>{const a=e.target.closest?.('a[data-doc]');if(a)warm(a.dataset.doc)};
+ // Warm a deck once the pointer or keyboard rests on its link, not every deck it passes.
+ let warmTimer;
+ const warmFrom=e=>{clearTimeout(warmTimer);const a=e.target.closest?.('a[data-doc]');if(a)warmTimer=setTimeout(()=>warm(a.dataset.doc),150)};
  document.addEventListener('pointerover',warmFrom,{passive:true});document.addEventListener('focusin',warmFrom);
- new MutationObserver(()=>{const a=document.querySelector('#content a[data-doc$=".pdf"],#content a[data-doc*=".pdf#"]');if(a&&!docs.has(deckKey(a.dataset.doc)))(window.requestIdleCallback||setTimeout)(()=>warm(a.dataset.doc))}).observe(document.getElementById('content')||body,{childList:true,subtree:false});
 })();

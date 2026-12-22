@@ -78,7 +78,9 @@ function libraryMaterials(item, lesson, sources) {
  // Hide an alternate copy only when its preferred transcript is available for this lesson.
  const transcriptIds=new Set(selections.transcript.map(({source})=>source.id));
  selections.transcript=selections.transcript.filter(({source})=>!transcriptIds.has(source.supersededBy));
- for (const list of Object.values(selections)) list.sort((a,b) => b.rank - a.rank);
+ // A lecture in two files starts with its first half.
+ const later=({source})=>Number(/\b(?:part\s*2|continued|transcript\s*(?:·\s*)?B)\b/i.test(source.displayName||source.name));
+ for (const list of Object.values(selections)) list.sort((a,b) => b.rank - a.rank || later(a) - later(b));
  return selections;
 }
 
@@ -243,6 +245,7 @@ function libraryLectureLists() {
     const url=libraryDocumentURL(source,page,snapshot.lookup);
     return `<a class="material-action" data-doc="${esc(url)}" data-doc-label="${esc(label)}" data-doc-title="${esc(source.displayName||source.name)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)}</a>`;
    };
+   if(term&&!staff&&label==='Transcription'&&list.length>1)return '<div>'+list.map((entry,i)=>link(entry,label+' '+(i+1))).join(' ')+'</div>';
    return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(staff&&list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
   };
   const lectures=rows.map(item=>{
@@ -303,9 +306,10 @@ function libraryLectureLists() {
  const categoriesMenu=additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'';
  const controls=term&&!search.length?`<div class="term-library-tools">${jump}
   ${additional.length?`<label>Resources <select data-library-resource><option value="">Choose material</option>${additional.map(({id,label})=>`<option value="${id}">${esc(label)}</option>`).join('')}</select></label>`:''}
-  ${booklet}</div>`:jump+categoriesMenu;
+  ${booklet}</div>`:jump+(search.length?'':categoriesMenu);
+ // While searching, matching files are listed in place instead of behind their category.
  return status+controls
-  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
+  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(search.length?additional.map(section=>section.body).join(''):'')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
 }
 
 globalThis.window?.addEventListener('review-admin-role',()=>{if(view==='library')render()});

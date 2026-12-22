@@ -1,0 +1,1 @@
+Fixed: GIT and MOL 2 exam dates show on Home and the timetable, REN and CVP practicals open, slides no longer cover the page or sit under the dock, Library search works on Enter and lists the files it finds, two-part transcripts are both listed in order, and the next page of a lesson opens at its top.

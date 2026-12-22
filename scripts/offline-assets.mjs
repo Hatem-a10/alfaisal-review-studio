@@ -8,6 +8,8 @@ export function writeOfflineAssets(root){const dir=path.join(root,'dist/client')
  for(const file of assets){
   if(file!=='/'&&!existsSync(path.join(dir,file)))continue;
   if(['/git-early.mjs','/mol125-early.mjs','/git-study-units.mjs','/mol125-study-units.mjs'].includes(file))continue;
+  // Staff tools, the 3D heart and the Anki import libraries are fetched when opened.
+  if(/^\/(?:admin-[a-z-]+\.mjs|heart-viewer\.mjs|vendor\/(?:fzstd|jszip\.min|sql-wasm)\.(?:js|wasm))$/.test(file))continue;
   const owner=file.match(/^\/(renal|mol|cvp(?:19)?)-[a-z0-9-]+\.mjs$/)?.[1];
   if(!owner||preloaded.has(file)){shell.push(file);continue;}
   const course=owner==='renal'?'REN':owner==='mol'?'MOL':'CVP';

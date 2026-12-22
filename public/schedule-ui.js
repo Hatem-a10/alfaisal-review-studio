@@ -1,6 +1,28 @@
 'use strict';
 let scheduleExpanded=false,scheduleShared=false,scheduleMobileWeek=false,campusFitChrome=420,campusFitting=false;
-function paintSyncSummary(message){const s=String(message||''),bad=!storageOK||/paused|choose|unavailable|failed|sign in|saving unavailable/i.test(s),pending=/waiting|new changes|close.*editor/i.test(s),busy=/syncing|connecting/i.test(s),offline=/offline/i.test(s);let label=bad?'Needs attention':pending?'Changes pending':busy?'Syncing…':offline?'Saved locally':/Cloud saved/i.test(s)?'Up to date':/Cloud ready/i.test(s)?'Cloud ready':s||'Connecting…';const summary=$('#syncSummary'),indicator=$('#syncIndicator');if(summary){summary.textContent=label;summary.title=s}if(indicator)indicator.dataset.state=bad?'error':pending?'pending':busy?'busy':offline?'local':'ok';if(/paused|choose the copy/i.test(s))$('#syncWidget').open=true}
+function paintSyncSummary(message){const s=String(message||''),bad=!storageOK||/paused|choose|unavailable|failed|sign in|saving unavailable/i.test(s),pending=/waiting|new changes|close.*editor/i.test(s),busy=/syncing|connecting/i.test(s),offline=/offline/i.test(s);let label=bad?'Needs attention':pending?'Changes pending':busy?'Syncing…':offline?'Saved locally':/Cloud saved/i.test(s)?'Up to date':/Cloud ready/i.test(s)?'Cloud ready':s||'Connecting…';const summary=$('#syncSummary'),indicator=$('#syncIndicator');if(summary){summary.textContent=label;summary.title=s}if(indicator)indicator.dataset.state=bad?'error':pending?'pending':busy?'busy':offline?'local':'ok';if(/paused|choose the copy/i.test(s))$('#syncWidget').open=true;watchUnsaved(bad,!bad&&(offline||/Cloud (?:saved|ready)/i.test(s)),s)}
+/* The sync status sits in the folded sidebar, so a problem that lasts 30 seconds also shows on the page. Never during an exam. */
+let unsavedTimer=0;
+function watchUnsaved(bad,settled,message){
+ if(settled){clearTimeout(unsavedTimer);unsavedTimer=0;document.getElementById('unsavedAlert')?.remove();return}
+ if(!bad)return;
+ watchUnsaved.message=message;if(document.getElementById('unsavedAlert'))showUnsaved();else unsavedTimer||=setTimeout(showUnsaved,30000);
+}
+function showUnsaved(){
+ if(document.body.classList.contains('xp-exam-active')){unsavedTimer=setTimeout(showUnsaved,30000);return}
+ let el=document.getElementById('unsavedAlert');
+ const signIn=/sign in/i.test(watchUnsaved.message);
+ if(!el){
+  el=document.createElement('div');el.id='unsavedAlert';el.className='update-prompt';el.setAttribute('role','alert');
+  el.innerHTML='<p><strong>Not saved to your account</strong><span></span></p><div><button type="button" class="update-reload primary"></button></div>';
+  el.querySelector('button').onclick=()=>{if(el.dataset.signIn)document.getElementById('syncSignIn').click();else syncCloud(true)};
+  document.body.append(el);
+ }
+ const text=storageOK?'Your work is kept on this device only.':'This browser is not saving your work either. Export a backup in Settings.';
+ el.dataset.signIn=signIn?'1':'';
+ if(el.querySelector('span').textContent!==text)el.querySelector('span').textContent=text;
+ el.querySelector('button').textContent=signIn?'Sign in again':'Retry';
+}
 function campusTime(n){const h=Math.floor(n/60),m=n%60;return (h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' pm':' am')}
 function campusWeekStart(value){return add(value,-new Date(value+'T12:00:00Z').getUTCDay())}
 let officialGroupSchedule=null,groupScheduleError='',groupTimetableRequest=null,scheduleOptionsOpen=false;
