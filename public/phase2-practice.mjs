@@ -468,6 +468,7 @@ export function install(){if(installed)return;installed=true;
  document.addEventListener('click',e=>{if(e.target.id==='attemptRecent'){attemptQuery=attemptResult='';attemptAll=false;attemptDetails=null;render()}});
  window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
+ window.reviewPracticePage=page=>page?selected=page:selected;
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
  window.reviewOldBookletNotes=()=>read().bookletAnnotations;
  window.reviewBookletFilter=filter=>{

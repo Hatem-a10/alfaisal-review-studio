@@ -42,7 +42,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 | Microscope quiz | A card covering the structure being asked | Card docked bottom-right (bottom on narrow), view framed beside it |
 | Slide names | Accession codes, "· Scan N" | Plain structure / slide names |
 | Loading | "Counting…" placeholders | Instant counts from saved data |
-| Settings | One long scroll of stacked cards with every control visible | A side list of five sections (section picker on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
+| Settings | One long scroll of stacked cards with every control visible | A side list of sections, with sign out and reports under Account & help (section picker on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
 | Welcome | A "Welcome to 2.0" tour | Nothing; changes speak for themselves |
 | Practice hub | A grid of big centred tool tiles under a plain page heading, and a separate Booklet tab in the sidebar (Dec 2026) | The Booklet hub: Learn-style band and rows, booklet folded in as the first row |
 | Timed mock setup | The subject and lecture picker in front of the mock; a "Customize" drop-down hiding the count, time and modes; sources folded in a menu (Dec 2026, "ugly") | One card: course summary, two big Questions / Time limit fields, mode tiles, source chips always visible, Generate bottom right (`.mock-setup` in booklet-hub.css) |

@@ -1,6 +1,6 @@
 import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
-import {courses as courseRegistry,currentCourses} from './course-registry.mjs';
+import {allCourses,currentCourses} from './course-registry.mjs';
 const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
@@ -365,9 +365,9 @@ export async function openAdminCenter(){
      if(row.state){
       if(row.state!=='ready'){content.replaceChildren(node('p','No synced progress yet.'));return;}
       content.replaceChildren(node('small','Last sync '+formatDate(row.updatedAt)+' · Solved includes correct and self-checked questions. Repeated questions count once.'));
-      for(const course of ['REN','MOL','CVP']){
+      for(const course of [...Object.keys(currentCourses),'REN','MOL','CVP']){
        const line=node('div');
-       line.append(node('strong',courseRegistry[course].label),node('span','Counting…'));
+       line.append(node('strong',allCourses[course].label),node('span','Counting…'));
        rows.set(course,line);content.append(line);
       }
       return;
@@ -803,7 +803,7 @@ export async function openAdminCenter(){
     const result=await request('analytics/health');
     if(version!==viewVersion)return;
     healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.clerkSession]]));
-    healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind,x.count]),'No reported error events in the last 7 days.'));
+    healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind==='sync-refused'?'sync-refused (a student’s progress is not saving)':x.kind,x.count]),'No reported error events in the last 7 days.'));
     healthDetails.append(node('p','CPU: '+result.cpu+' · '+result.limits,{class:'acc-empty'}));
     healthStatus.textContent=result.database==='reachable'&&result.storage==='reachable'?'Connectivity probes succeeded. This does not prove full service health.':'At least one read-only probe failed or was unavailable.';
    }catch(error){if(version===viewVersion)healthStatus.textContent=error.message||'Could not check health.'}
@@ -897,7 +897,7 @@ export async function openAdminCenter(){
     const headers=['id','created_at','role','action','actor','target'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
-    link.href=url;link.download='review-studio-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download='alfaisal-atlas-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' filtered records exported · last 90 days maximum.';
    }catch(error){status.textContent=error.message}
    finally{exportButton.disabled=false}
@@ -981,13 +981,13 @@ export async function openAdminCenter(){
    if(!rows.length)return;
    const csv=csvRows(rows,['id','completedAt','provider','status','components','verificationRef']);
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-   a.href=url;a.download='review-studio-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   a.href=url;a.download='alfaisal-atlas-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
   panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
  }
  async function coverage(version){
-  const course=field('course','Course',{choices:['REN','MOL','CVP'].map(id=>[id,courseRegistry[id].label]),value:'REN'});
+  const course=field('course','Course',{choices:[...Object.keys(currentCourses),'REN','MOL','CVP'].map(id=>[id,allCourses[id].label]),value:Object.keys(currentCourses)[0]});
   const gaps=field('gaps','Show gaps only',{type:'checkbox'});
   const results=node('div',null,{'aria-live':'polite'});
   const note=node('p','Coverage counts mapped materials and usable topic questions. Reviewed answers count booklet MCQs marked as reviewed.');
@@ -1268,7 +1268,7 @@ export async function openAdminCenter(){
     const headers=['id','questionId','category','kind','status','details','createdAt','updatedAt','reviewNote','revisionStatus'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-    a.href=url;a.download='review-studio-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    a.href=url;a.download='alfaisal-atlas-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' reports exported. Reporter identities excluded.';
    }catch(error){status.textContent=error.message}
    finally{exportCsv.disabled=false}

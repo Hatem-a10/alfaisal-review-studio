@@ -573,7 +573,9 @@ try{
     await checkLabViewport();
     await page.setViewportSize(viewport);
    }
-   assert.equal(await preview.evaluate(node=>getComputedStyle(node).filter),'grayscale(1)');
+   // The closing sidebar can leave the pointer over a card, which colours it.
+   if(engine===chromium)await page.mouse.move(900,25);
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lab-choice-anatomy .lab-choice-preview')).filter==='grayscale(1)');
    if(engine===chromium){
     await anatomyChoice.hover();
     await page.waitForFunction(()=>{

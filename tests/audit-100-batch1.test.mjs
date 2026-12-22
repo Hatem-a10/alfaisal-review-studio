@@ -14,7 +14,7 @@ test('a two-part transcript starts with its first half',()=>{
 });
 
 test('a save problem reaches the page after 30 seconds and leaves with the next cloud save',()=>{
- const code=load('schedule-ui.js'),start=code.indexOf('let unsavedTimer'),end=code.indexOf('function showUnsaved');
+ const code=load('schedule-ui.js'),start=code.indexOf('var unsavedTimer'),end=code.indexOf('function showUnsaved');
  let due=null,shown=0,alert=null;
  const ctx={setTimeout:(f,ms)=>{assert.equal(ms,30000);due=f;return 1},clearTimeout:()=>{due=null},showUnsaved:()=>{shown++;alert={remove:()=>{alert=null}}},document:{getElementById:()=>alert}};
  const watch=vm.runInNewContext(code.slice(start,end)+';watchUnsaved',ctx);

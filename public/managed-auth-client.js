@@ -15,6 +15,8 @@
    if(button.disabled)return;button.disabled=true;status.textContent='Signing out…';
    try{for(const key of Object.keys(sessionStorage))if(key.startsWith('review-tools:')&&key.includes(':draft:'))sessionStorage.removeItem(key)}catch{}
    try{localStorage.setItem('review-studio-managed-signed-out','1')}catch{}
+   // The saved home page names this account; the next visit saves a fresh one.
+   try{for(const name of await caches.keys()){const saved=await caches.open(name);await saved.delete('/');await saved.delete('/index.html')}}catch{}
    try{if(ba){const r=await fetch('/api/auth/sign-out',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('sign-out');location.replace('/auth/sign-in')}else await window.Clerk.signOut({redirectUrl:'/auth/sign-in'})}catch{status.textContent='Sign-out did not finish. Reconnect and try again.';button.disabled=false}
   };mount.append(button,status);return;
  }

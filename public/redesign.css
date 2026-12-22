@@ -180,7 +180,7 @@ html:root body:not(.xp-exam-active){
   & :is(.assessment-theme-7,.stain-7){--st-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='%23fff' fill-opacity='.22'%3E%3Ccircle cx='194' cy='52' r='5.0'/%3E%3Ccircle cx='114' cy='128' r='12.0'/%3E%3Ccircle cx='45' cy='69' r='5.0'/%3E%3Ccircle cx='205' cy='4' r='5.0'/%3E%3Ccircle cx='9' cy='3' r='3.0'/%3E%3Ccircle cx='187' cy='129' r='9.0'/%3E%3Ccircle cx='48' cy='131' r='7.0'/%3E%3Ccircle cx='62' cy='114' r='3.0'/%3E%3Ccircle cx='168' cy='166' r='7.0'/%3E%3Ccircle cx='168' cy='126' r='9.0'/%3E%3Ccircle cx='213' cy='100' r='9.0'/%3E%3Ccircle cx='78' cy='176' r='4.0'/%3E%3Ccircle cx='58' cy='87' r='4.0'/%3E%3Ccircle cx='213' cy='180' r='12.0'/%3E%3Ccircle cx='162' cy='35' r='7.0'/%3E%3Ccircle cx='88' cy='13' r='4.0'/%3E%3Ccircle cx='3' cy='18' r='12.0'/%3E%3Ccircle cx='189' cy='65' r='7.0'/%3E%3Ccircle cx='41' cy='14' r='3.0'/%3E%3Ccircle cx='170' cy='97' r='9.0'/%3E%3Ccircle cx='171' cy='72' r='9.0'/%3E%3Ccircle cx='62' cy='177' r='5.0'/%3E%3Ccircle cx='11' cy='117' r='4.0'/%3E%3Ccircle cx='40' cy='68' r='7.0'/%3E%3Ccircle cx='0' cy='67' r='5.0'/%3E%3Ccircle cx='84' cy='140' r='5.0'/%3E%3C/g%3E%3C/svg%3E")}
 
   & .home-spotlight :is(h1,h2,h3,p,strong,span,.home-countdown){color:#fff}
-  & .home-spotlight :is(.home-overline,small,p){color:rgb(255 255 255 / .78)}
+  & .home-spotlight :is(.home-overline,small,p){color:#fff}
   & .home-spotlight .home-countdown{font-family:var(--rs-display);font-weight:800;letter-spacing:-.035em}
   & .home-spotlight .home-overline-dot{background:var(--rs-eosin-soft);box-shadow:0 0 0 4px rgb(246 217 227 / .18)}
   & .home-spotlight .home-orbit{opacity:0}
@@ -494,9 +494,9 @@ html:root body:not(.xp-exam-active) #siteAdmin .site-settings-close:hover{backgr
 /* Header controls: one 40px row, matching corners; search and theme are equal square icons. */
 html:root body:not(.xp-exam-active) #hubTopBody{align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody :is(.datecontrol,.appearance-controls){display:flex;align-items:center;gap:8px;margin:0}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line)!important;border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface)!important;color:var(--rs-ink)!important;box-shadow:none!important;transform:none!important;line-height:1}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle) :is(svg,span){width:19px;height:19px;margin:0!important;display:block;font-size:19px;line-height:19px}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle):hover{border-color:var(--ax-b)!important;color:var(--ax-b)!important}
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line)!important;border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface)!important;color:var(--rs-ink)!important;box-shadow:none!important;transform:none!important;line-height:1}
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle) :is(svg,span){width:19px;height:19px;margin:0!important;display:block;font-size:19px;line-height:19px}
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle):hover{border-color:var(--ax-b)!important;color:var(--ax-b)!important}
 /* Crown (owners): gold = admin view, neutral outline = student view. View-only switch. */
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle{display:grid;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line);border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface);color:var(--rs-ink);box-shadow:none!important;transform:none!important;line-height:1;flex:none;position:sticky;left:0;z-index:2;touch-action:manipulation}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[hidden]{display:none}
@@ -504,14 +504,14 @@ html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle svg{width:19p
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#bd8420;border-color:color-mix(in oklab,#bd8420 55%,var(--rs-line));--crown-fill:color-mix(in oklab,#bd8420 35%,transparent)}
 html[data-theme=amoled]:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#f1c75b;border-color:color-mix(in oklab,#f1c75b 50%,var(--rs-line));--crown-fill:color-mix(in oklab,#f1c75b 30%,transparent)}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:hover{border-color:var(--ax-b)}
-html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:not([hidden])+#phase1SearchButton{left:48px}
 /* Student view hides admin and owner controls that are not driven by the role event. */
 html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,.microscope-label-tools [data-editor],[data-study-readiness]){display:none!important}
 html:root body:not(.xp-exam-active) #hubTopBody :is(input[type=date],#today,.hub-time-chip){height:40px!important;min-height:40px!important;box-sizing:border-box;border-radius:var(--rs-r-ctl,10px)!important;margin:0!important;display:inline-flex;align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody{padding-block:4px;gap:8px}
 html:root body:not(.xp-exam-active) #hubTopBody .appearance-controls:empty{display:none}
 html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{height:auto!important;min-height:48px;padding-block:4px!important;box-sizing:border-box;align-items:center}
-html:root body:not(.xp-exam-active) #hubTopControls{align-items:center}
+html:root body:not(.xp-exam-active) #hubTopControls{display:flex;align-items:center}
+@media(max-width:760px){html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{top:calc(100% + 6px);right:0;max-width:calc(100vw - 24px)!important;margin:0!important;padding:8px!important;border:1px solid var(--rs-line)!important;border-radius:14px!important;background:var(--rs-surface)!important;box-shadow:0 14px 34px -18px rgb(0 0 0/.5)!important;z-index:30}}
 html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{margin-block:-6px}
 
 /* Corners: three sizes only. Cards and panels 18px, blocks inside them 12px, controls 10px.

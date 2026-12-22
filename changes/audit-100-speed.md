@@ -1,0 +1,1 @@
+Changed: the site keeps its unchanged app files between visits, Practice and lesson questions open offline, Home draws with far fewer reads of your saved options, and Learn no longer waits for old MOL questions on current courses.
