@@ -11,7 +11,18 @@
   });
  }
  const basePersist=persist;persist=function(){const at=new Date().toISOString();StudyAutopilot.stampChanges(baseline,state,at);settings._changed={...settings._changed};for(const k of new Set([...Object.keys(settingsBaseline),...Object.keys(settings)]))if(k!=='_changed'&&JSON.stringify(settings[k])!==JSON.stringify(settingsBaseline[k]))settings._changed[k]=at;baseline=structuredClone(state);settingsBaseline=structuredClone(settings);syncMeta.localUpdatedAt=at;basePersist()};
- const baseSchedule=scheduleSync;scheduleSync=function(){syncMeta.localUpdatedAt=new Date().toISOString();baseSchedule()};
+ // Tabs normally meet in the cloud. Offline they can't, so each change is merged straight into the other open tabs.
+ const tabs=typeof BroadcastChannel==='function'?new BroadcastChannel('review-studio-offline-tabs'):null;let merging=false,announceTimer;
+ const tabAccount=()=>localStorage.getItem(KEY+'-account');
+ function announceOffline(){
+  if(!tabs||merging||navigator.onLine!==false)return;
+  clearTimeout(announceTimer);announceTimer=setTimeout(()=>tabs.postMessage({account:tabAccount(),snapshot:bundle(),updatedAt:syncMeta.localUpdatedAt}),200);
+ }
+ if(tabs)tabs.onmessage=({data})=>{
+  if(!data?.account||data.account!==tabAccount()||syncConflict)return;
+  merging=true;try{if(!window.resolveAutoConflict({...data,revision:syncMeta.revision})){syncConflict=null;$('#syncConflict').hidden=true}}finally{merging=false}
+ };
+ const baseSchedule=scheduleSync;scheduleSync=function(){syncMeta.localUpdatedAt=new Date().toISOString();baseSchedule();announceOffline()};
  const baseAdopt=adoptCloud;adoptCloud=function(remote){busy=true;try{baseAdopt(remote)}finally{busy=false}baseline=structuredClone(state);settingsBaseline=structuredClone(settings);planReady=true;if(runAutopilot())render()};
  window.resolveAutoConflict=function(remote){
   const oldState=state,oldSettings=settings;try{recoverBackup();const localAt=syncMeta.localUpdatedAt||saved.updatedAt||'',remoteAt=remote.updatedAt||'';
@@ -32,7 +43,7 @@
    !(t.x.course==='CVP'&&final&&(day>=final||t.date>=final))));
  };
  const baseRowWithPlan=row;row=function(x){let html=baseRowWithPlan(x);const current=today(),final=finalDate(),protectedWindow=inFinalWindow(current,final);if(optionalThird(x,dates(x)[2],current,final))html=html.replace(/<label class="pass [^"]*">(?:(?!<label)[\s\S])*?data-pass="2"[\s\S]*?<\/label>/,'<div class="pass optional-pass"><strong>Third review optional</strong><small>Outside the active queue</small>'+(protectedWindow?'':'<button data-restore-third="'+esc(x.id)+'">Restore</button>')+'</div>');return html};
- const baseReviewItem=datedReviewItem;datedReviewItem=function(t){const plan=storeOptions().autopilot?.lastPlan,focused=!t.unscheduled&&t.x.course==='CVP'&&!t.done&&t.p<2&&plan?.focused&&!plan.undone&&t.date>=today()&&t.date<plan.final?' · '+[25,20][t.p]+' min focused review':'';return baseReviewItem(t).replace('</small>',focused+'</small>').replace('</small>',''+(t.p===0&&t.done===rec(t.x).autoFirstAt?' · MCQ mastery':'')+'</small>')};
+ const baseReviewItem=datedReviewItem;datedReviewItem=function(t){const plan=t.x.course==='CVP'&&!t.unscheduled?storeOptions().autopilot?.lastPlan:null,focused=plan&&!t.done&&t.p<2&&plan?.focused&&!plan.undone&&t.date>=today()&&t.date<plan.final?' · '+[25,20][t.p]+' min focused review':'';return baseReviewItem(t).replace('</small>',focused+'</small>').replace('</small>',''+(t.p===0&&t.done===rec(t.x).autoFirstAt?' · MCQ mastery':'')+'</small>')};
  function mastered(x){const l=lessonById(x.id);if(!l||!state[x.id]?.learning)return false;return Learn.status(l,rec(x),today()).passed===true}
  function latestMastery(x){const l=lessonById(x.id);if(!l)return '';return [...inlineLatest(l).values()].map(v=>v.at).filter(validAt).sort().at(-1)||''}
  function capacity(d,after=0){if(typeof ACADEMIC_IMPORT!=='undefined'&&!storeOptions().allowBreakStudy&&ACADEMIC_IMPORT.breaks.some(([a,b])=>d>=a&&d<=b))return 0;const minute=v=>Number(v.slice(0,2))*60+Number(v.slice(3)),start=Math.max(after,minute(settings.start||'17:00')),end=minute(settings.end||'23:00'),events=campusWeekEvents(campusWeekStart(d),false).filter(e=>e.date===d).map(e=>[Math.max(start,e.start),Math.min(end,e.end)]).filter(([a,b])=>b>a).sort((a,b)=>a[0]-b[0]);let cursor=start,free=0;for(const[a,b]of events){free+=Math.max(0,a-cursor);cursor=Math.max(cursor,b)}free+=Math.max(0,end-cursor);const budget=(settings.budget!==null&&settings.budget!==''&&Number.isFinite(Number(settings.budget))?Math.max(0,Number(settings.budget)):180);let spent=0;for(const r of Object.values(state)){const completedMinutes=Object.entries(r.done||{}).filter(([,at])=>at&&Study.localDate(at)===d).reduce((n,[p])=>n+([35,25,15][+p]||0),0),timed=(r.sessions||[]).filter(s=>Study.localDate(s.endedAt)===d).reduce((n,s)=>n+s.seconds/60,0);spent+=Math.max(completedMinutes,Math.ceil(timed))}return Math.max(0,after?Math.min(free,budget-spent):Math.min(free,budget)-spent)}

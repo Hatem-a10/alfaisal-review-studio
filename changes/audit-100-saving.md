@@ -1,0 +1,1 @@
+Fixed: work done offline in two tabs is now merged instead of one tab replacing the other, a small change after reopening the site sends only that change, and signing out warns you when the latest work has not been saved to your account yet.

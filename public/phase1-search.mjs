@@ -1,21 +1,25 @@
 // Index only source labels and stems; keys, answers and study-priority metadata stay out.
-export const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').replace(/[ao]e/g,'e').trim();
+// Short forms students type for words the lectures spell out.
+const ALIASES={gerd:'reflux',gord:'reflux'};
 const titleCache=new WeakMap();
 function normalizedTitle(item){const title=item.title;if(typeof title!=='string')return normalize(title);const cached=titleCache.get(item);if(cached?.title===title)return cached.normalized;const normalized=normalize(title);titleCache.set(item,{title,normalized});return normalized}
-export function buildIndex({lectures=[],objectives=[],questions=[],materials=[]}){const seen=new Set();return [['lecture',lectures],['objective',objectives],['question',questions],['material',materials]].flatMap(([kind,items])=>items.flatMap(item=>{const key=kind+':'+item.id;if(!item.id||!item.title||seen.has(key))return [];seen.add(key);const entry={...item,kind,key,search:normalize(item.title+' '+(item.context||''))};return [entry]}))}
+// keywords are searched but not shown: the terms a topic teaches.
+const searchText=item=>normalize([item.title,item.context,item.keywords].filter(Boolean).join(' '));
+export function buildIndex({lectures=[],objectives=[],questions=[],materials=[],pages=[]}){const seen=new Set();return [['lecture',lectures],['objective',objectives],['question',questions],['material',materials],['page',pages]].flatMap(([kind,items])=>items.flatMap(item=>{const key=kind+':'+item.id;if(!item.id||!item.title||seen.has(key))return [];seen.add(key);const entry={...item,kind,key,search:searchText(item)};return [entry]}))}
 // A5-030/A5-117: cooperatively build large search indexes without blocking the
 // search dialog or publishing results from a closed/superseded session.
 // Keep the exact ordering, duplicate identity rule, and searchable fields of buildIndex.
 export async function buildIndexCooperatively(data,{allow=()=>true,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),batchSize=512}={}){
  if(!Number.isSafeInteger(batchSize)||batchSize<1||batchSize>4096)throw Error('Invalid search indexing batch size');
  const seen=new Set(),output=[];let processed=0;
- for(const [kind,items] of [['lecture',data.lectures||[]],['objective',data.objectives||[]],['question',data.questions||[]],['material',data.materials||[]]]){
+ for(const [kind,items] of [['lecture',data.lectures||[]],['objective',data.objectives||[]],['question',data.questions||[]],['material',data.materials||[]],['page',data.pages||[]]]){
   for(const item of items){
    if(!allow())return null;
    const key=kind+':'+item.id;
    if(item.id&&item.title&&!seen.has(key)){
     seen.add(key);
-    output.push({...item,kind,key,search:normalize(item.title+' '+(item.context||''))});
+    output.push({...item,kind,key,search:searchText(item)});
    }
    if(++processed%batchSize===0){await yieldControl();if(!allow())return null}
   }
@@ -26,7 +30,7 @@ export async function buildIndexCooperatively(data,{allow=()=>true,yieldControl=
 // worker. On unavailable Worker/CSP/clone failure, retain the bounded cooperative
 // main-thread path. Nothing is written to storage or posted off-origin.
 export async function buildIndexOffMainThread(data,{allow=()=>true,signal=null,workerFactory=()=>typeof Worker==='function'?new Worker('/phase1-search-worker.mjs',{type:'module'}):null,yieldControl,batchSize=512}={}){
- const eligible=['lectures','objectives','questions','materials'].reduce((n,key)=>n+(Array.isArray(data?.[key])?data[key].length:0),0);
+ const eligible=['lectures','objectives','questions','materials','pages'].reduce((n,key)=>n+(Array.isArray(data?.[key])?data[key].length:0),0);
  const active=()=>allow()&&!signal?.aborted;
  const fallback=()=>buildIndexCooperatively(data,{allow:active,yieldControl,batchSize});
  if(!active())return null;
@@ -52,9 +56,9 @@ export async function buildIndexOffMainThread(data,{allow=()=>true,signal=null,w
 }
 const compareRank=(a,b)=>b.rank-a.rank||a.item.title.localeCompare(b.item.title);
 export function searchIndex(index,query,limit=40){
- const text=normalize(query),words=text.split(' ').filter(Boolean);if(!words.length)return [];
+ const text=normalize(query),words=text.split(' ').filter(Boolean).map(word=>ALIASES[word]||word);if(!words.length)return [];
  const matches=item=>words.every(word=>item.search.includes(word));
- const ranked=item=>({item,rank:(normalizedTitle(item).startsWith(text)?100:0)+(item.kind==='lecture'?20:0)-item.title.length/1000});
+ const ranked=item=>({item,rank:(normalizedTitle(item).startsWith(text)?100:0)+(item.kind==='lecture'?20:0)-(item.keywords&&!words.every(word=>normalizedTitle(item).includes(word))?30:0)-item.title.length/1000});
  // Preserve ordinary slice semantics for unusual limits and use native sort for small indexes.
  if(!Number.isInteger(limit)||limit<1||limit>100||index.length<256)return index.filter(matches).map(ranked).sort(compareRank).slice(0,limit).map(x=>x.item);
  const best=[];
@@ -74,8 +78,9 @@ export function filterSearchIndex(index,{kind='all',course='all'}={}){
  return index.filter(item=>(kind==='all'||item.kind===kind)&&(course==='all'||(item.course||String(item.lecture||'').split('-')[0])===course));
 }
 export function installSearch({read,open,blocked,host=document.querySelector('header')}){
- if(!host||document.getElementById('phase1SearchButton'))return;const button=document.createElement('button');button.id='phase1SearchButton';button.type='button';button.className='phase1-search-toggle';button.setAttribute('aria-label','Search lectures, objectives, questions and materials');button.title='Search · ⌘K / Ctrl+K';button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>';const controlBar=host.querySelector('#hubTopBody');(controlBar||host).prepend(button);
- const dialog=document.createElement('dialog');dialog.id='phase1Search';dialog.setAttribute('aria-labelledby','phase1SearchTitle');dialog.innerHTML='<div class="section-head"><h2 id="phase1SearchTitle">Quick search</h2><button type="button" data-search-close aria-label="Close search">✕</button></div><label for="phase1SearchInput">Lectures, objectives, questions & materials</label><input id="phase1SearchInput" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="phase1SearchResults"><div class="search-filters"><label>Type <select data-search-kind><option value="all">All types</option><option value="lecture">Lectures</option><option value="objective">Objectives</option><option value="question">Questions</option><option value="material">Materials</option></select></label><label>Course <select data-search-course><option value="all">All available courses</option><option value="GIT">GIT</option><option value="MOL125">MOL 2</option><option value="REN">REN · Renal</option><option value="MOL">MOL</option><option value="CVP">CVP</option></select></label></div><p data-search-status role="status">Type to search.</p><div id="phase1SearchResults" role="listbox" aria-label="Search results"></div>';document.body.append(dialog);const input=dialog.querySelector('input'),list=dialog.querySelector('[role=listbox]'),status=dialog.querySelector('[role=status]');const kind=dialog.querySelector('[data-search-kind]'),course=dialog.querySelector('[data-search-course]');let results=[],selected=0,index=[],timer,previous,request=0,loading=false,failed=false,initialReady=false,enriched=false,enriching=false,resultQuery='',memoIndex=null,memoQuery='',memoResults=null,paintedResults=null,paintedSelected=-1,activeIndexAbort=null;
+ if(!host||document.getElementById('phase1SearchButton'))return;const button=document.createElement('button');button.id='phase1SearchButton';button.type='button';button.className='phase1-search-toggle';button.setAttribute('aria-label','Search lectures, objectives, questions and materials');button.title='Search · ⌘K / Ctrl+K';button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>';// Search stays in plain sight beside the folded controls.
+ (host.querySelector('#hubTopControls')||host).prepend(button);
+ const dialog=document.createElement('dialog');dialog.id='phase1Search';dialog.setAttribute('aria-labelledby','phase1SearchTitle');dialog.innerHTML='<div class="section-head"><h2 id="phase1SearchTitle">Quick search</h2><button type="button" data-search-close aria-label="Close search">✕</button></div><label for="phase1SearchInput">Lectures, topics, questions, files & pages</label><input id="phase1SearchInput" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="phase1SearchResults"><div class="search-filters"><label>Type <select data-search-kind><option value="all">All types</option><option value="lecture">Lectures</option><option value="objective">Objectives</option><option value="question">Questions</option><option value="material">Materials</option><option value="page">Pages</option></select></label><label>Course <select data-search-course><option value="all">All available courses</option><option value="GIT">GIT</option><option value="MOL125">MOL 2</option><option value="REN">REN · Renal</option><option value="MOL">MOL</option><option value="CVP">CVP</option></select></label></div><p data-search-status role="status">Type to search.</p><div id="phase1SearchResults" role="listbox" aria-label="Search results"></div>';document.body.append(dialog);const input=dialog.querySelector('input'),list=dialog.querySelector('[role=listbox]'),status=dialog.querySelector('[role=status]');const kind=dialog.querySelector('[data-search-kind]'),course=dialog.querySelector('[data-search-course]');let results=[],selected=0,index=[],timer,previous,request=0,loading=false,failed=false,initialReady=false,enriched=false,enriching=false,resultQuery='',memoIndex=null,memoQuery='',memoResults=null,paintedResults=null,paintedSelected=-1,activeIndexAbort=null;
  async function prepareIndex(data,run){
   activeIndexAbort?.abort();
   const controller=new AbortController();

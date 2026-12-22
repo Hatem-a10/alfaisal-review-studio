@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
 const source=read('device-storage.js');
 const start=source.indexOf(' function drain(){');
-const end=source.indexOf(' try{db=await open()',start);
+const end=source.indexOf(' try{await connect()',start);
 assert.ok(start>=0&&end>start);
 const writer=source.slice(start,end);
 function harness(failures=0){
@@ -22,7 +22,7 @@ function harness(failures=0){
   return t;
  }};
  const ctx={db,pending:new Map(),id:key=>'student|'+key};
- const api=runInNewContext('let chain=Promise.resolve(),lastError;const notify=error=>{lastError=error};'+writer+'\n({queue,flushDevice})',ctx);
+ const api=runInNewContext('let chain=Promise.resolve(),lastError;const notify=error=>{lastError=error},reopening=run=>run();'+writer+'\n({queue,flushDevice})',ctx);
  return {...api,persisted,transactions,pending:ctx.pending};
 }
 test('flush retries a retained write after one transient failure without another edit',{timeout:5000},async()=>{

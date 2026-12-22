@@ -189,4 +189,13 @@
  }
  window.addEventListener('review-admin-role',()=>{updateMore();if(canOpenMore())restore();if(planRoute(view)||view==='calendar'||view==='dashboard')render()});
  updateMore();
+ // Tabs, history and screen readers name a page by its heading. Focus moves there only when the redraw dropped it.
+ const content=document.getElementById('content');let named='';
+ function namePage(){
+  const heading=content.querySelector('h1'),name=heading?.textContent.trim();if(!name||name===named)return;
+  document.title=name==='Home'?'Alfaisal Atlas':name+' · Alfaisal Atlas';
+  if(named&&document.activeElement===document.body){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  named=name;
+ }
+ new MutationObserver(namePage).observe(content,{childList:true});namePage();
 })();

@@ -6,14 +6,14 @@ const source=fs.readFileSync('public/device-storage.js','utf8');
 // Minimal asynchronous IndexedDB contract. Run the actual device adapter; inject
 // transaction failures rather than replacing its backup/migration implementation.
 function database(){
- const stores=new Map();let failPut=null;const counters={valueTransactions:0,valueWrites:0};
- const db={createObjectStore(name){stores.set(name,new Map())},transaction(name,mode){if(name==='values'&&mode==='readwrite')counters.valueTransactions++;
+ const stores=new Map();let failPut=null,closed=()=>false;const counters={valueTransactions:0,valueWrites:0};
+ const db={createObjectStore(name){stores.set(name,new Map())},transaction(name,mode){if(closed())throw Object.assign(Error('closing'),{name:'InvalidStateError'});if(name==='values'&&mode==='readwrite')counters.valueTransactions++;
   const map=stores.get(name),tx={error:null};let pending=0,failed=false;
   const request=action=>{const r={};pending++;queueMicrotask(()=>{try{r.result=action();r.onsuccess?.()}catch(e){failed=true;tx.error=r.error=e;r.onerror?.();tx.onerror?.()}finally{if(--pending===0&&!failed)queueMicrotask(()=>tx.oncomplete?.())}});return r};
   tx.objectStore=()=>({get:key=>request(()=>map.get(key)),openCursor:()=>{const rows=[...map.entries()];const r={};let i=0;pending++;const step=()=>queueMicrotask(()=>{if(i<rows.length){const [key,value]=rows[i++];r.result={key,value,continue:step};r.onsuccess?.()}else{r.result=null;r.onsuccess?.();if(--pending===0&&!failed)queueMicrotask(()=>tx.oncomplete?.())}});step();return r;},
    put:(value,key)=>request(()=>{if(failPut?.(name,key,value))throw Error('Injected device write failure');if(name==='values')counters.valueWrites++;map.set(key,value);return key}),delete:key=>request(()=>map.delete(key))});return tx;
  }};
- return {stores,counters,setFailure(fn){failPut=fn},indexedDB:{open(){const r={result:db};queueMicrotask(()=>{if(!stores.size)r.onupgradeneeded?.();r.onsuccess?.()});return r}}};
+ return {stores,counters,setFailure(fn){failPut=fn},close(fn){closed=fn},indexedDB:{open(){const r={result:db};queueMicrotask(()=>{if(!stores.size)r.onupgradeneeded?.();r.onsuccess?.()});return r}}};
 }
 async function device(database,initial={},overrides={}){
  const raw=new Map(Object.entries(initial));class Storage{get length(){return raw.size}key(i){return [...raw.keys()][i]??null}getItem(k){return raw.get(k)??null}setItem(k,v){raw.set(String(k),String(v))}removeItem(k){raw.delete(k)}}
@@ -115,4 +115,20 @@ test('A5-066 synchronous edit burst shares one committed IndexedDB transaction',
  assert.equal(db.counters.valueWrites-prior.valueWrites,180);
  for(let i=0;i<180;i++)assert.equal(db.stores.get('values').get(account+'|'+prefix+i),'value-'+i);
  console.log(JSON.stringify({label:'A5-066 pending device write burst',edits:180,transactions:1,persistedObjects:180}));
+});
+test('a database closed by the browser is reopened and the waiting write is kept',async()=>{
+ const db=database();const d=await device(db,{[key+'-account']:account,[key]:snapshot});
+ // Every connection opened before this point is dead.
+ const open=db.indexedDB.open;let live=null,opened=0;
+ db.close(()=>live===null);
+ db.indexedDB.open=()=>{opened++;live=true;return open()};
+ d.storage.setItem(key,'{"later":true}');
+ await d.api.flush();
+ assert.equal(opened,1);assert.equal(db.stores.get('values').get(account+'|'+key),'{"later":true}');
+});
+test('after a sign-out, a saved page cannot reopen the account without the server',async()=>{
+ const locks={[key+'-account']:account,[key]:snapshot,'review-studio-managed-signed-out':'1'},moves=[];
+ const location={replace:url=>moves.push(url)};
+ await device(database(),locks,{REVIEW_STUDIO_FRESH_ACCOUNTS:true,REVIEW_STUDIO_ACCOUNT_KEY:account,location,fetch:async()=>{throw Error('no internet')}});
+ assert.deepEqual(moves,['/auth/sign-in']);
 });

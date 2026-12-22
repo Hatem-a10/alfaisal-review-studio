@@ -16,7 +16,8 @@
    }
   }else{
    // The signed-in page carries the account key; fall back to asking the server if it is missing.
-   const pageAccount=window.REVIEW_STUDIO_ACCOUNT_KEY;
+   // After a sign-out that page may be a saved copy, so only the server's answer counts.
+   const pageAccount=locked?null:window.REVIEW_STUDIO_ACCOUNT_KEY;
    if(validAccount(pageAccount))verifiedAccount=pageAccount;
    else try{
     const controller=typeof AbortController==='function'&&typeof setTimeout==='function'?new AbortController():null;
@@ -50,12 +51,17 @@
   r.onerror=()=>fail(r.error);
   r.onsuccess=()=>{if(settled){r.result.close?.();return}settled=true;resolve(r.result)};
  });
- const tx=(store,mode,action)=>new Promise((resolve,reject)=>{const t=db.transaction(store,mode),r=action(t.objectStore(store));let value;r.onsuccess=()=>value=r.result;t.oncomplete=()=>resolve(value);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Device write interrupted'))});
+ // Browsers can close the database under an open page. Reopen it and repeat the write; nothing was committed.
+ async function connect(){db=await open();db.onclose=()=>{reconnect().then(drain).catch(notify)};return db}
+ let connecting=null;
+ const reconnect=()=>connecting??=connect().finally(()=>{connecting=null});
+ const reopening=async run=>{try{return await run()}catch(error){if(!db||!['InvalidStateError','UnknownError'].includes(error?.name))throw error;await reconnect();return run()}};
+ const tx=(store,mode,action)=>reopening(()=>new Promise((resolve,reject)=>{const t=db.transaction(store,mode),r=action(t.objectStore(store));let value;r.onsuccess=()=>value=r.result;t.oncomplete=()=>resolve(value);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Device write interrupted'))}));
  const id=k=>account+'|'+k;
  // Stream each key/value pair through a single read-only snapshot; publish only after completion.
  const readValues=(range,accept)=>new Promise((resolve,reject)=>{const t=db.transaction('values','readonly'),store=t.objectStore('values'),cursor=store.openCursor(range);cursor.onsuccess=()=>{const row=cursor.result;if(!row)return;try{accept(row.key,row.value);row.continue()}catch(error){try{t.abort()}catch{}reject(error)}};t.oncomplete=()=>resolve();t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||Error('Device read interrupted'))});
  async function hydrate(initialized=false){cache.clear();const range=typeof IDBKeyRange==='undefined'?undefined:IDBKeyRange.bound(account+'|',account+'}');const staged=new Map();await readValues(range,(key,value)=>{if(typeof key==='string'&&key.startsWith(account+'|'))staged.set(key.slice(account.length+1),value)});for(const [key,value] of staged)cache.set(key,value);if(!initialized&&!await tx('meta','readonly',s=>s.get('initialized:'+account))){for(let i=0;i<storage.length;i++){const key=storage.key(i);if(key&&managed(key)&&!cache.has(key))cache.set(key,rawGet.call(storage,key))}for(const[k,v]of cache)await tx('values','readwrite',s=>s.put(v,id(k)));await tx('meta','readwrite',s=>s.put(true,'initialized:'+account))}}
- function drain(){if(!db)return;chain=chain.catch(()=>{}).then(async()=>{const items=[...pending];if(!items.length)return;await new Promise((resolve,reject)=>{const t=db.transaction('values','readwrite'),s=t.objectStore('values');for(const[key,value]of items)value===null?s.delete(key):s.put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)});for(const[key,value]of items)if(pending.get(key)===value)pending.delete(key);lastError=null}).catch(notify);return chain}
+ function drain(){if(!db)return;chain=chain.catch(()=>{}).then(async()=>{const items=[...pending];if(!items.length)return;await reopening(()=>new Promise((resolve,reject)=>{const t=db.transaction('values','readwrite'),s=t.objectStore('values');for(const[key,value]of items)value===null?s.delete(key):s.put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)}));for(const[key,value]of items)if(pending.get(key)===value)pending.delete(key);lastError=null}).catch(notify);return chain}
  let drainQueued=false;
  // A5-066 (narrow): consolidate synchronous edits into a single pending IDB drain.
  function queue(k,v){if(!db)return;pending.set(id(k),v);if(drainQueued)return;drainQueued=true;Promise.resolve().then(()=>{drainQueued=false;drain()})}
@@ -74,7 +80,7 @@
  function updateShared(keys,update){
   const owner=account;
   if(pending.size)drain();
-  const operation=chain.catch(()=>{}).then(()=>new Promise((resolve,reject)=>{
+  const operation=chain.catch(()=>{}).then(()=>reopening(()=>new Promise((resolve,reject)=>{
    if(!db||account!==owner||(managedAccounts&&(rawGet.call(storage,accountKey)!==owner||rawGet.call(storage,'review-studio-managed-signed-out')==='1'))){
     reject(Error('The study account changed.'));return;
    }
@@ -102,11 +108,11 @@
     }
     resolve(next);
    };
-  }));
+  })));
   chain=operation.catch(()=>{});
   return operation;
  }
- try{db=await open();if(!verifiedAccount)account=await tx('meta','readonly',s=>s.get('active'))||account}catch(error){notify(error);db=null}
+ try{await connect();if(!verifiedAccount)account=await tx('meta','readonly',s=>s.get('active'))||account}catch(error){notify(error);db=null}
  if(managedAccounts&&!db)throw Error('Secure device storage is unavailable. Enable device storage and retry; your saved copies are retained.');
  if(offlineAccount&&(account!==offlineAccount||!await tx('meta','readonly',s=>s.get('initialized:'+account)))){
   throw Error('Reconnect and sign in to open your study space.');

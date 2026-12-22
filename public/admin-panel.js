@@ -74,7 +74,8 @@
   if(!crownButton)return false;
   const search=document.getElementById('phase1SearchButton');
   if(!search)return false;
-  if(crownButton.nextElementSibling!==search)search.before(crownButton);
+  const first=document.getElementById('hubTopBody')?.firstElementChild||search;
+  if(first!==crownButton&&crownButton.nextElementSibling!==first)first.before(crownButton);
   return true;
  }
  function paintStudentViewToggle(eligible,on){

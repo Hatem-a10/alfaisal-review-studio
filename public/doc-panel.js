@@ -18,6 +18,13 @@
  const docs=new Map();
  const loadPdfjs=()=>pdfjsPromise||(pdfjsPromise=import('/vendor/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/vendor/pdf.worker.min.mjs';return m}).catch(e=>{pdfjsPromise=null;throw e}));
  const deckKey=url=>{try{const u=new URL(url,location.href);u.hash='';return u.href}catch{return url.replace(/#.*$/,'')}};
+ // The last slide seen in each deck, on this device only. The 80 most recent decks are kept.
+ const PLACES='doc-panel-places',readPlaces=()=>{try{const v=JSON.parse(localStorage.getItem(PLACES)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}};
+ function savePlace(url,n){
+  const key=deckKey(url),places=readPlaces();if((places[key]||1)===n)return;delete places[key];if(n>1)places[key]=n;
+  try{localStorage.setItem(PLACES,JSON.stringify(Object.fromEntries(Object.entries(places).slice(-80))))}catch{}
+ }
+ const plain=text=>String(text).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
  function loadDeck(url){
   url=deckKey(url);
   if(docs.has(url)){const d=docs.get(url);docs.delete(url);docs.set(url,d);return d}
@@ -39,15 +46,17 @@
    +'<div class="doc-panel-split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize stacked panels"><span></span></div>'
    +'<div class="doc-panel-head"><div class="doc-panel-title"><small></small><strong></strong></div>'
    +'<a class="doc-panel-btn" data-doc-new target="_blank" rel="noopener noreferrer" title="Open in a new tab" aria-label="Open in a new tab">↗</a>'
+   +'<button type="button" class="doc-panel-btn" data-doc-find hidden title="Find in slides" aria-label="Find in slides" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>'
    +'<button type="button" class="doc-panel-btn" data-doc-full title="Full screen" aria-label="Full screen" aria-pressed="false">⤢</button>'
    +'<button type="button" class="doc-panel-btn" data-doc-swap hidden title="Swap panel positions" aria-label="Swap panel positions">⇅</button>'
    +'<button type="button" class="doc-panel-btn" data-doc-min title="Minimise" aria-label="Minimise '+esc(name.toLowerCase())+'">–</button>'
    +'<button type="button" class="doc-panel-btn" data-doc-close title="Close" aria-label="Close '+esc(name.toLowerCase())+'">×</button></div>'
-   +'<div class="doc-panel-body"></div>';
+   +'<form class="doc-find" role="search" hidden><input type="search" aria-label="Find in slides" placeholder="Find in slides" autocomplete="off"><span role="status"></span><button type="submit">Next</button></form><div class="doc-panel-body"></div>';
   const tab=document.createElement('button');
   tab.type='button';tab.id=id+'Tab';tab.className='doc-panel-tab';tab.hidden=true;
   body.append(el,tab);
   const edge=el.querySelector('.doc-panel-edge'),bodyEl=el.querySelector('.doc-panel-body'),fullBtn=el.querySelector('[data-doc-full]');
+  const findBtn=el.querySelector('[data-doc-find]'),findForm=el.querySelector('.doc-find'),findInput=findForm.querySelector('input'),findStatus=findForm.querySelector('[role=status]');
   const p={el,tab,state:null,full:false,width:DEFAULT,current:null};
   try{const saved=Number(localStorage.getItem(key));if(saved>=MIN&&saved<=4000)p.width=saved}catch{}
   function setWidth(w,save){p.width=Math.round(Math.min(maxWidth(),Math.max(MIN,w)));el.style.setProperty('--panel-w',p.width+'px');layout();if(save)try{localStorage.setItem(key,String(p.width))}catch{}}
@@ -107,11 +116,16 @@
     box.innerHTML='<div class="doc-panel-empty"><p>The transcript could not be opened.</p><a class="doc-panel-download" href="'+esc(doc.url)+'" target="_blank" rel="noopener noreferrer">Open in a new tab</a></div>';
    }
   }
-  function stopSlides(){textToken=null;stopOffice();if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();slides=null;setCounter('')}
+  function stopSlides(){textToken=null;findBtn.hidden=true;showFind(false);stopOffice();if(!slides)return;slides.dead=true;slides.io?.disconnect();slides.ro?.disconnect();slides=null;setCounter('')}
+  function showFind(on){findForm.hidden=!on;findBtn.setAttribute('aria-expanded',String(on));findStatus.textContent='';if(on)findInput.select()}
+  findBtn.addEventListener('click',()=>showFind(findForm.hidden));
+  findForm.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();showFind(false);findBtn.focus()}});
+  findForm.addEventListener('submit',async e=>{e.preventDefault();const current=slides;if(!current?.find)return;findStatus.textContent='Searching…';const found=await current.find(findInput.value);if(slides===current)findStatus.textContent=found});
   function setCounter(text){const small=el.querySelector('.doc-panel-title small');if(small&&p.current)small.textContent=text||p.current.label||'Slides'}
   async function startSlides(doc){
    const box=bodyEl.querySelector('.slide-viewer'),state=slides={dead:false,rendered:new Map(),size:''};
-   const start=Math.max(1,Number((/#page=(\d+)/.exec(doc.url)||[])[1])||1);
+   // A link to one slide opens that slide; the plain link goes back to where the student left off.
+   const asked=Number((/#page=(\d+)/.exec(doc.url)||[])[1])||1,start=asked>1?asked:readPlaces()[deckKey(doc.url)]||1;
    try{
     const pdf=await loadDeck(doc.url);
     if(state.dead)return;
@@ -124,21 +138,25 @@
     const fit=()=>{const cs=getComputedStyle(box),padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
      const w=Math.max(120,Math.min(box.clientWidth-padX,(box.clientHeight-padY)*aspect));box.style.setProperty('--slide-w',Math.floor(w)+'px');return Math.floor(w)};
     fit();
+    // The words of each slide, read once and only when needed.
+    const texts=new Map(),slideText=n=>{if(!texts.has(n))texts.set(n,pdf.getPage(n).then(page=>page.getTextContent()).then(t=>t.items.map(item=>item.str).join(' ').replace(/\s+/g,' ').trim()).catch(()=>''));return texts.get(n)};
     const draw=async fig=>{
      const n=Number(fig.dataset.page),w=Math.round(fig.clientWidth);if(!w||state.dead)return;
      const dpr=Math.min(3,(devicePixelRatio||1)*zoom()),k=w+'@'+dpr;if(state.rendered.get(n)===k)return;state.rendered.set(n,k);
      const page=await pdf.getPage(n);if(state.dead)return;
      const view=page.getViewport({scale:w/page.getViewport({scale:1}).width*dpr}),canvas=document.createElement('canvas');
-     canvas.width=Math.round(view.width);canvas.height=Math.round(view.height);canvas.setAttribute('aria-label','Slide '+n);
+     canvas.width=Math.round(view.width);canvas.height=Math.round(view.height);canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Slide '+n);
      await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:view}).promise;
      if(!state.dead)fig.querySelector('canvas').replaceWith(canvas);
+     // The picture carries the slide's words for screen readers.
+     const words=await slideText(n);if(words)canvas.setAttribute('aria-label','Slide '+n+': '+words);
     };
     // The opening slide is drawn first; the rest as they come near the screen.
     draw(pages[Math.min(start,pages.length)-1]).catch(()=>{});
     state.io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)draw(e.target).catch(()=>{})},{root:box,rootMargin:'120% 0px'});
     pages.forEach(pg=>state.io.observe(pg));
     const visible=()=>{const top=box.getBoundingClientRect().top,probe=top+Math.min(box.clientHeight,pages[0].getBoundingClientRect().height)*0.5;for(const pg of pages)if(pg.getBoundingClientRect().bottom>probe)return Number(pg.dataset.page);return pages.length};
-    const word=aspect<1?'Page ':'Slide ',count=()=>setCounter(word+visible()+' of '+pdf.numPages);
+    const word=aspect<1?'Page ':'Slide ',count=()=>{const n=visible();setCounter(word+n+' of '+pdf.numPages);savePlace(doc.url,n)};
     box.addEventListener('scroll',()=>requestAnimationFrame(count),{passive:true});
     // After a resize: keep the same slide in view, refit, and redraw sharply.
     let timer;state.ro=new ResizeObserver(()=>{
@@ -154,6 +172,17 @@
      if(['ArrowDown','PageDown','ArrowRight',' '].includes(e.key)){e.preventDefault();go(n+1,true)}
      else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();go(n-1,true)}
      else if(e.key==='Home'){e.preventDefault();go(1)}else if(e.key==='End'){e.preventDefault();go(pages.length)}});
+    // Each search starts after the slide on screen and wraps round, so pressing Enter again finds the next one.
+    state.find=async query=>{
+     const wanted=plain(query);if(!wanted)return '';
+     const from=state.hit?.wanted===wanted?state.hit.n:target||visible();let words=false;
+     for(let i=1;i<=pages.length;i++){
+      const n=(from+i-1)%pages.length+1,text=await slideText(n);if(state.dead)return '';
+      words||=!!text;if(plain(text).includes(wanted)){state.hit={wanted,n};go(n);return word+n}
+     }
+     return words?'Not found':'These slides have no searchable text';
+    };
+    findBtn.hidden=false;
     box.focus({preventScroll:true});
    }catch(err){
     if(state.dead)return;console.error(err);

@@ -41,12 +41,16 @@ test('Home preloads match runtime versions and skip speculative downloads on red
   fs.writeFileSync(path.join(dir,'phase1-runtime.mjs'),'await import("./phase3-runtime.mjs?v=7");await import("./doc-panel.js?v=5");import("./grade-solver.mjs");');
   optimizeClientScripts(root);
   const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
-  assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1]),['/phase1-runtime.mjs?v=99','/phase3-runtime.mjs?v=7']);
+  const {imports}=JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/)[1]),copy=url=>{assert.match(imports[url]||'',/^\/_studio\/[\w-]+-[0-9a-f]{16}\.m?js$/,url);return imports[url]};
+  assert.ok(html.indexOf('importmap')<html.indexOf('modulepreload'),'the map must come before the first module request');
+  assert.match(fs.readFileSync(path.join(dir,copy('/phase1-runtime.mjs?v=99')),'utf8'),/import\("\/phase3-runtime\.mjs\?v=7"\)/,'copies import by plain name, so the map decides the file');
+  assert.equal(imports['/grade-solver.mjs'],undefined,'files loaded on demand keep their plain names');
+  assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m=>m[1]),[copy('/phase1-runtime.mjs?v=99'),copy('/phase3-runtime.mjs?v=7')]);
   const script=[...html.matchAll(/<script>(.*?)<\/script>/gs)].find(m=>m[1].includes('saveData'))[1];
   for(const saveData of [true,false]){
    const links=[];
    vm.runInNewContext(script,{navigator:{connection:{saveData}},document:{createElement:()=>({}),head:{append:l=>links.push(l.href)}}});
-   assert.deepEqual(links,saveData?[]:['/doc-panel.js?v=5']);
+   assert.deepEqual(links,saveData?[]:[copy('/doc-panel.js?v=5')]);
   }
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

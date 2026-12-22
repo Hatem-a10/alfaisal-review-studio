@@ -75,13 +75,15 @@
   next.dataset.qfRevealed='true';el.replaceWith(next);return next;
  }
  const chevron=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
+ // The strip is one Tab stop: arrow keys already move between questions.
+ function markSeg(d,on){if(on)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');d.tabIndex=on?0:-1}
  function bar(b,n,paper=null){
   // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
   const size=b.renderOneQuestion?Math.min(21,n):n;
   const start=b.renderOneQuestion?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
   const track=Array.from({length:size},(_,offset)=>{
    const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
-   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':'')+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
+   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':' tabindex="-1"')+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" '+(paper?'data-instructor-jump="'+(b.qfAt-1)+'"'+(b.qfAt===0?' disabled':''):'data-qf-step="-1"')+' aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
@@ -236,7 +238,7 @@
   count?.closest('[data-open-grid]')?.setAttribute('aria-label',label+' / '+b.questions.length+' ▦ Choose question');
   const jump=top?.querySelector('[data-qf-jump] input');
   if(jump&&document.activeElement!==jump)jump.value=label;
-  top?.querySelectorAll('.qf-seg').forEach(d=>Number(d.dataset.qfGo)===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  top?.querySelectorAll('.qf-seg').forEach(d=>markSeg(d,Number(d.dataset.qfGo)===n));
   const back=top?.querySelector('[data-qf-step="-1"]'),next=top?.querySelector('[data-qf-step="1"]');
   if(back)back.disabled=n===0;if(next)next.disabled=n===b.questions.length-1;
   paint(b,root);
@@ -433,7 +435,7 @@
   r.list.forEach((a,i)=>a.classList.toggle('qf-current',i===n));
   const top=box.querySelector(':scope>.qf-top'),count=top?.querySelector('[data-qf-count]');if(count&&count.textContent!==String(n+1))count.textContent=String(n+1);
   count?.closest('[data-open-grid]')?.setAttribute('aria-label',(n+1)+' / '+r.list.length+' ▦ Choose question');
-  top?.querySelectorAll('.qf-seg').forEach((d,i)=>i===n?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'));
+  top?.querySelectorAll('.qf-seg').forEach((d,i)=>markSeg(d,i===n));
   const back=top?.querySelector('[data-ex-step="-1"]'),next=top?.querySelector('[data-ex-step="1"]');if(back)back.disabled=n===0;if(next)next.disabled=n===r.list.length-1;
   shrink(box);
  }

@@ -191,6 +191,7 @@ body.lab3d-full-on{overflow:hidden}
 #atlasExplorer :is(.lab3d-insight,.lab3d-insight-side) p span{display:block;margin-bottom:1px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--g-hi)}
 #atlasExplorer .lab3d-insight-side{margin-top:8px;padding-top:8px;border-top:1px solid rgb(169 156 255/.25)}
 #atlasExplorer .lab3d-insight-why{display:block;margin-top:6px;font-weight:400}
+#atlasExplorer .answer-feedback{background:rgb(255 255 255/.07);border-color:var(--g-line)}
 /* Desktop and full screen: the card on the stage carries the note. Phones and tablets: the card would cover the
    smaller stage, so the note moves into the Structures panel below the model. */
 #atlasExplorer.lab3d .lab3d-insight-side{display:none!important}
