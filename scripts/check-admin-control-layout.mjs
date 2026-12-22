@@ -180,25 +180,6 @@ try{
   console.log('Admin views and layout passed at',width+'×'+height,theme);
   await page.close();
  }
- for(const [role,allowed] of [['editor',['overview','resources','reports']],['moderator',['overview','reports','announcements']],['admin',sections.filter(key=>!['roles','trends','audit','site'].includes(key))]]){
-  fixtures.access={role,sections:allowed};
-  const page=await browser.newPage({viewport:{width:390,height:844}});
-  await page.goto(url);
-  await page.locator('#launch').click();
-  const picker=page.locator('.acc-picker');
-  await picker.waitFor();
-  assert.deepEqual((await picker.locator('option').evaluateAll(items=>items.map(item=>item.value))).sort(),[...allowed].sort());
-  await picker.selectOption('reports');
-  await page.locator('.acc-report').waitFor();
-  assert.doesNotMatch(await page.locator('.acc-report').textContent(),/Synthetic Student|synthetic/);
-  if(role==='admin'){
-   await picker.selectOption('students');
-   await page.getByRole('button',{name:'View account'}).click();
-   await page.locator('.acc-student-detail').waitFor();
-   assert.equal(await page.getByText('Booklet progress',{exact:true}).count(),0);
-  }
-  await page.close();
- }
  const tracker=await browser.newPage();
  await tracker.bringToFront();
  const initialPing=tracker.waitForResponse(response=>response.url().endsWith('/student/activity')&&response.ok());

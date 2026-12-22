@@ -16,7 +16,7 @@
   {id:'admin',label:'Admin',hint:'Control Center',icon:'M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10z M9 12l2 2 4-4'},
  ];
  const ids=new Set(PANES.map(p=>p.id));
- const canSeeAdmin=()=>window.reviewAdminRole==='owner'||window.reviewAdminRole==='admin'||
+ const canSeeAdmin=()=>window.reviewAdminRole==='owner'||
   window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true;
  const isAdminPanel=el=>el.matches('.admin-tools,[data-study-readiness]');
  // Where each panel belongs. Anything not listed lands in Advanced.

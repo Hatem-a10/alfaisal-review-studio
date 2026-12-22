@@ -8,9 +8,9 @@ test('desktop and phone keep primary study navigation with nested tools',()=>{
  assert.match(source,/new Set\(\['countdowns','studyhub','labs','ospe','library'\]\)/);
  assert.match(source,/library.id='sidebarLibrary'/);
  assert.match(source,/other.hidden=more.hidden=!canOpenMore\(\)/);
- assert.match(source,/\['owner','admin'\]\.includes\(window.reviewAdminRole\)/);
+ assert.match(source,/window.reviewAdminRole==='owner'/);
  assert.match(source,/\{id:'activity',label:'Statistics'/);
- assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,library,other\)/);
+ assert.match(source,/nav\.replaceChildren\(\.\.\.desktop,labs,library,creator,other\)/);
  assert.doesNotMatch(source,/\{id:'lab-selector',label:'Labs'/);
  assert.match(source,/const labRoutes=new Set\(\['anatomy','microscope'\]\)/);
  assert.match(source,/view==='booklet'\?'practice'/);

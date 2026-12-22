@@ -51,7 +51,7 @@ test('a mega lecture booklet set is every booklet question of its lectures',()=>
 
 test('the mega lectures load only with the site setting or a staff member\'s own setting on, and are never nested',()=>{
  const workspace=readFileSync('public/course-workspace.mjs','utf8');
- assert.match(workspace,/\(window\.reviewAdmin===true\|\|\['owner','admin'\]\.includes\(window\.reviewAdminRole\)\)/);
+ assert.match(workspace,/\(window\.reviewAdmin===true\|\|window\.reviewAdminRole==='owner'\)/);
  assert.match(workspace,/storeOptions\(\)\?\.adminMegaLessons===true/);
  assert.match(workspace,/window\.reviewManagedFlags\?\.megaLectures===true/);
  assert.match(workspace,/import\('\.\/renal-mega-lessons\.mjs'\)/);

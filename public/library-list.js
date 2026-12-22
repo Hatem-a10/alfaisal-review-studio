@@ -1,7 +1,7 @@
 'use strict';
 
 function canViewRawTranscripts(){
- return !globalThis.reviewStudentView&&(globalThis.reviewAdmin||['owner','admin'].includes(globalThis.reviewAdminRole));
+ return !globalThis.reviewStudentView&&(globalThis.reviewAdmin||globalThis.reviewAdminRole==='owner');
 }
 function rawTranscriptFile(value){return /\.txt(?:$|[?#])/i.test(value||'')}
 

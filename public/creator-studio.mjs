@@ -1,0 +1,257 @@
+/* global toast */
+// Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture, talk about
+// them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
+import {controlRequest} from './admin-control-center.mjs?v=22';
+
+const API='student/bite-videos',ROOT='/api/control-center/'+API;
+const FILTERS=[['all','All'],['pending','Waiting'],['denied','Needs changes'],['approved','Approved']];
+const STATUS={uploading:'Upload not finished',pending:'Waiting for approval',denied:'Needs changes',approved:'Approved'};
+// The bar and errors of an upload stay with its post while the person visits other pages.
+const uploads=new Map();
+let data=null,filter='all',host=null,failure='';
+
+function h(tag,attrs={},...children){
+ const el=document.createElement(tag);
+ for(const [key,value] of Object.entries(attrs)){
+  if(value===undefined||value===null||value===false)continue;
+  if(key.startsWith('on'))el.addEventListener(key.slice(2),value);
+  else el.setAttribute(key,value===true?'':String(value));
+ }
+ el.append(...children.flat().filter(c=>c!==null&&c!==undefined&&c!==false));
+ return el;
+}
+const button=(label,onclick,cls='')=>h('button',{type:'button',class:cls,onclick},label);
+const when=iso=>new Date(iso).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+const gigabytes=bytes=>(bytes/1e9).toFixed(bytes<1e10?1:0)+' GB';
+const nest=()=>window.reviewLearnNest;
+const courseName=id=>window.reviewCourseConfig?.(id)?.label||id;
+const lecturesOf=course=>nest()?.subjects(course).flatMap(s=>s.list.map(x=>({x,subject:s.name})))||[];
+function lectureLabel(id){
+ for(const course of nest()?.courses()||[]){const found=lecturesOf(course).find(({x})=>x.id===id);if(found)return courseName(course)+' · '+found.x.code+' '+found.x.title;}
+ return id;
+}
+
+// ---- Uploading ----
+async function sendPart(url,body){
+ for(let attempt=0;;attempt++){
+  try{
+   const response=await fetch(url,{method:'POST',body,credentials:'same-origin',headers:{'Content-Type':'application/octet-stream'}});
+   if(response.ok)return await response.json();
+   const {error}=await response.json().catch(()=>({}));
+   throw Object.assign(Error(error||'The upload was interrupted.'),{final:response.status<500&&response.status!==429});
+  }catch(error){
+   if(error.final||attempt===4)throw error;
+   await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));
+  }
+ }
+}
+// Resolves once the server accepts the post; the feed shows the rest.
+async function upload(fields,file,replaces){
+ const {id,token,partBytes}=await controlRequest(API+'/start',{...fields,id:replaces,size:file.size});
+ uploads.set(id,{progress:0});
+ sendParts(id,token,partBytes,file);
+ await refresh();
+}
+async function sendParts(post,token,partBytes,file){
+ const parts=[],total=Math.ceil(file.size/partBytes),state=uploads.get(post);
+ try{
+  let next=1;
+  const worker=async()=>{
+   while(next<=total&&!state.failed){
+    const number=next++;
+    parts.push(await sendPart(ROOT+'/part/'+post+'/'+token+'/'+number,file.slice((number-1)*partBytes,number*partBytes)));
+    state.progress=parts.length/total;paintProgress(post);
+   }
+  };
+  await Promise.all([1,2,3].map(()=>worker().catch(error=>{state.failed=true;throw error})));
+  await controlRequest(API+'/finish/'+post,{token,parts});
+  uploads.delete(post);
+  toast('Video sent. It is waiting for approval.');
+ }catch(error){state.error=error.message;}
+ await refresh(true);
+}
+const uploading=()=>[...uploads.values()].some(state=>!state.error);
+addEventListener('beforeunload',event=>{if(uploading())event.preventDefault()});
+function paintProgress(id){
+ const bar=host?.querySelector('[data-post="'+id+'"] progress');
+ if(bar){bar.value=uploads.get(id).progress;bar.nextSibling.textContent=Math.round(bar.value*100)+'%';}
+}
+
+// This browser has to be able to play it. HEVC (the iPhone default) also needs a warning, because many
+// Windows computers cannot show it.
+function checkVideo(file){
+ return new Promise((resolve,reject)=>{
+  const video=document.createElement('video'),url=URL.createObjectURL(file);
+  const done=(finish,value)=>{URL.revokeObjectURL(url);clearTimeout(timer);finish(value)};
+  const bad=()=>done(reject,Error('This file cannot be played here. Export it as an MP4 (H.264) and try again.'));
+  const timer=setTimeout(bad,20000);
+  video.preload='metadata';video.muted=true;video.onerror=bad;
+  video.onloadedmetadata=()=>video.videoWidth?done(resolve):bad();
+  video.src=url;
+ }).then(async()=>{
+  const ends=await Promise.all([file.slice(0,2e6),file.slice(-4e6)].map(part=>part.text()));
+  return ends.some(text=>/hvc1|hev1/.test(text))?'This video uses HEVC, which some Windows computers cannot play. An MP4 in H.264 works everywhere.':'';
+ });
+}
+
+// ---- Recording in the browser ----
+const supported=types=>types.find(type=>window.MediaRecorder?.isTypeSupported(type));
+const VIDEO_TYPES=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+const AUDIO_TYPES=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
+const stopTracks=streams=>streams.forEach(stream=>stream.getTracks().forEach(track=>track.stop()));
+// shortcut: a recording stays in this tab's memory until it is uploaded; write it to disk if creators record for over an hour
+async function record(kind){
+ const microphone=await navigator.mediaDevices.getUserMedia({audio:true,...(kind==='camera'?{video:{height:{ideal:1080}}}:{})});
+ const streams=[microphone];
+ try{
+  if(kind==='screen')streams.push(await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false}));
+ }catch(error){stopTracks(streams);throw error}
+ const stream=new MediaStream(streams.flatMap(s=>s.getTracks())),type=supported(kind==='voice'?AUDIO_TYPES:VIDEO_TYPES);
+ const recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),...(kind==='voice'?{audioBitsPerSecond:48000}:{videoBitsPerSecond:3e6})});
+ const chunks=[];recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
+ const result=new Promise(resolve=>{recorder.onstop=()=>{stopTracks(streams);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
+ const stop=()=>{if(recorder.state!=='inactive')recorder.stop()};
+ // Stopping the share from the browser's own bar ends the recording too.
+ stream.getTracks().forEach(track=>track.addEventListener('ended',stop));
+ recorder.start(1000);
+ return {stream,stop,result};
+}
+const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':'Recording could not start.';
+function clock(node){const start=Date.now(),tick=()=>{const s=Math.floor((Date.now()-start)/1000);node.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const id=setInterval(tick,1000);return ()=>clearInterval(id)}
+
+// ---- Dialogs ----
+function dialog(title,body,submitLabel,submit){
+ const status=h('p',{role:'status',class:'cs-status'}),save=h('button',{type:'submit',class:'primary'},submitLabel);
+ const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head'},h('h2',{id:'cs-dialog-title'},title),button('✕',()=>box.close(),'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',()=>box.close())));
+ form.querySelector('.cs-close').setAttribute('aria-label','Close');
+ const box=h('dialog',{class:'cs-dialog','aria-labelledby':'cs-dialog-title'},form);
+ form.onsubmit=async event=>{
+  event.preventDefault();if(save.disabled)return;
+  save.disabled=true;status.textContent='Saving…';
+  try{await submit(form,box);box.close();}catch(error){status.textContent=error.message;if(error.status===409)refresh();}finally{save.disabled=false;}
+ };
+ box.onclose=()=>box.remove();
+ document.body.append(box);box.showModal();
+ return {box,status};
+}
+const label=(text,input)=>h('label',{},text,input);
+const options=(select,entries,value)=>{select.replaceChildren(...entries.map(([id,text])=>h('option',{value:id,selected:id===value},text)))};
+
+function composer(post){
+ const course=h('select',{name:'course',required:true}),subject=h('select',{name:'subject',required:true}),lecture=h('select',{name:'lectureId',required:true});
+ const courses=nest()?.courses()||[],from=courses.find(c=>lecturesOf(c).some(({x})=>x.id===post?.lectureId))||window.reviewCourseScope||courses[0];
+ const pickLectures=value=>options(lecture,lecturesOf(course.value).filter(l=>l.subject===subject.value).map(({x})=>[x.id,x.code+' · '+x.title]),value);
+ const pickSubjects=value=>{options(subject,(nest()?.subjects(course.value)||[]).map(s=>[s.name,s.name]),lecturesOf(course.value).find(({x})=>x.id===value)?.subject);pickLectures(value)};
+ options(course,courses.map(c=>[c,courseName(c)]),from);pickSubjects(post?.lectureId);
+ course.onchange=()=>pickSubjects();subject.onchange=()=>pickLectures();
+ let file=null,live=null;
+ const picker=h('input',{type:'file',accept:'video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm',id:'csFile'}),preview=h('div',{class:'cs-preview'}),note=h('p',{class:'cs-note',role:'status'});
+ let previewURL='';
+ async function choose(chosen){
+  file=null;note.textContent='Checking the video…';URL.revokeObjectURL(previewURL);preview.replaceChildren();
+  try{
+   const warning=await checkVideo(chosen);
+   file=chosen;previewURL=URL.createObjectURL(chosen);
+   preview.replaceChildren(h('video',{src:previewURL,controls:true,playsinline:true}));
+   note.textContent=(chosen.size/1e6).toFixed(0)+' MB. '+warning;
+  }catch(error){note.textContent=error.message;}
+ }
+ picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
+ async function start(kind){
+  try{live=await record(kind);}catch(error){note.textContent=recordError(error);return}
+  const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
+  screen.muted=true;screen.srcObject=live.stream;
+  const stopClock=clock(time);
+  sources.hidden=true;note.textContent='Recording';
+  preview.replaceChildren(screen,h('div',{class:'cs-actions'},button('Stop recording',live.stop,'primary'),time));
+  const recorded=await live.result;live=null;stopClock();sources.hidden=false;
+  if(box.isConnected)choose(recorded);
+ }
+ const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia);
+ const sources=h('div',{class:'cs-sources'},h('label',{class:'cs-file',for:'csFile'},post?.src?'Replace the video':'Choose a video file',picker),
+  canRecord&&navigator.mediaDevices.getDisplayMedia&&button('Record screen',()=>start('screen')),canRecord&&button('Record camera',()=>start('camera')));
+ const {box}=dialog(post?'Edit post':'New Bite-sized video',h('div',{class:'cs-fields'},
+  h('div',{class:'cs-lecture'},label('Course',course),label('Subject',subject),label('Lecture',lecture)),
+  label('Title',h('input',{name:'title',required:true,maxlength:120,value:post?.title||''})),
+  label('Caption (optional)',Object.assign(h('textarea',{name:'caption',maxlength:1000,rows:3}),{value:post?.caption||''})),
+  sources,preview,note),post?'Send for approval':'Post for approval',async form=>{
+   if(live)throw Error('Stop the recording first.');
+   if(!file&&!post?.src)throw Error('Choose or record a video first.');
+   if(!form.lectureId.value)throw Error('Choose a lecture.');
+   const fields={lectureId:form.lectureId.value,title:form.title.value,caption:form.caption.value};
+   if(file){
+    if(uploading())throw Error('Wait for your other upload to finish.');
+    await upload(fields,file,post?.id);
+   }else{await controlRequest(API+'/edit/'+post.id,fields);await refresh();}
+  });
+ box.addEventListener('close',()=>{live?.stop();URL.revokeObjectURL(previewURL)});
+}
+
+function messageDialog(post,deny){
+ let voice=null,live=null,url='';
+ const text=h('textarea',{name:'text',maxlength:2000,rows:4}),holder=h('div',{class:'cs-voice'});
+ const idle=()=>{holder.replaceChildren(...(window.MediaRecorder?[button(voice?'Record again':'Record a voice message',start)]:[]),...(voice?[h('audio',{controls:true,src:url}),button('Remove',()=>{voice=null;idle()})]:[]))};
+ async function start(){
+  try{live=await record('voice');}catch(error){status.textContent=recordError(error);return}
+  const time=h('span',{class:'cs-clock'}),stopClock=clock(time);status.textContent='';
+  holder.replaceChildren(button('Stop recording',live.stop,'primary'),time);
+  voice=await live.result;live=null;stopClock();URL.revokeObjectURL(url);url=URL.createObjectURL(voice);idle();
+ }
+ const {box,status}=dialog(deny?(post.status==='approved'?'Take this video down':'Deny this video'):'Send a message',h('div',{class:'cs-fields'},
+  label(deny?'What should change? (optional)':'Message',text),holder),deny?(post.status==='approved'?'Take down':'Deny'):'Send',async()=>{
+   if(live)throw Error('Stop the recording first.');
+   if(!deny&&!text.value.trim()&&!voice)throw Error('Write or record a message first.');
+   const form=new FormData();form.set('text',text.value);form.set('rev',post.rev);
+   if(deny)form.set('deny','1');
+   if(voice)form.set('voice',voice,'voice');
+   await controlRequest(API+'/comment/'+post.id,form);await refresh();
+  });
+ box.addEventListener('close',()=>{live?.stop();URL.revokeObjectURL(url)});
+ idle();
+}
+
+function removeDialog(post){
+ dialog('Delete this post?',h('p',{},(post.status==='approved'?'The video disappears from its lecture. ':'')+'The video and its messages are erased and cannot be recovered.'),'Delete',async()=>{
+  await controlRequest(API+'/delete/'+post.id,{});uploads.delete(post.id);await refresh();
+ });
+}
+
+// ---- Feed ----
+async function act(work){try{await work();}catch(error){toast(error.message);}await refresh();}
+function player(post){const holder=document.createElement('div');holder.innerHTML=window.reviewBitePlayer(post.src,post.title,data.viewer);return holder.firstChild}
+function card(post){
+ const owner=data.role==='owner',state=uploads.get(post.id),open=post.status!=='approved';
+ return h('article',{class:'cs-post','data-post':post.id,'data-status':post.status},
+  h('div',{class:'cs-by'},h('span',{class:'cs-avatar','aria-hidden':'true'},(post.by||'?')[0].toUpperCase()),h('div',{},h('strong',{},post.mine?'You':post.by),h('small',{},when(post.createdAt))),h('span',{class:'cs-chip'},state&&!state.error?'Uploading':STATUS[post.status])),
+  post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
+  state&&(state.error?h('p',{class:'cs-note',role:'alert'},state.error+' Edit the post to try again.'):h('div',{class:'cs-progress'},h('progress',{max:1,value:state.progress,'aria-label':'Upload progress'}),h('span',{},Math.round(state.progress*100)+'%'))),
+  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},lectureLabel(post.lectureId)),post.caption&&h('p',{class:'cs-text'},post.caption)),
+  post.comments.length>0&&h('ul',{class:'cs-comments','aria-label':'Messages'},post.comments.map(c=>h('li',{},h('strong',{},c.mine?'You':c.by),h('small',{},(c.owner?'Owner · ':'')+(c.denied?'Asked for changes · ':'')+when(c.at)),c.text&&h('p',{class:'cs-text'},c.text),c.voice&&h('audio',{controls:true,preload:'none',src:c.voice})))),
+  h('div',{class:'cs-actions'},
+   owner&&open&&post.src&&button('Approve',()=>act(async()=>{await controlRequest(API+'/approve/'+post.id,{rev:post.rev});toast('Approved. Students can watch it now.')}),'primary'),
+   owner&&post.src&&post.status!=='denied'&&button(open?'Deny':'Take down',()=>messageDialog(post,true)),
+   post.mine&&open&&!(state&&!state.error)&&button('Edit',()=>composer(post)),
+   post.src&&button('Message',()=>messageDialog(post,false)),
+   (owner||open)&&!(state&&!state.error)&&button('Delete',()=>removeDialog(post),'cs-danger')));
+}
+function paint(background){
+ if(!host?.isConnected)return;
+ // Repainting would stop a video or voice message that is playing.
+ if(background&&[...host.querySelectorAll('video,audio')].some(media=>!media.paused&&!media.ended))return;
+ if(!data){host.replaceChildren(h('p',{role:'status'},failure||'Loading posts…'),...(failure?[button('Retry',()=>refresh())]:[]));return}
+ const posts=data.posts.filter(p=>filter==='all'||p.status===filter),owner=data.role==='owner';
+ host.replaceChildren(
+  h('div',{class:'cs-head'},h('div',{},h('h1',{},'Creator Studio'),h('p',{},owner?'Review Bite-sized videos and post your own. Approved videos appear on their lecture.':'Post Bite-sized videos for a lecture. An owner approves each one before students see it.')),button('New video',()=>composer(),'primary')),
+  h('div',{class:'cs-bar'},h('div',{class:'cs-filters',role:'group','aria-label':'Show posts'},FILTERS.map(([id,name])=>{const b=button(name+' '+(id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length),()=>{filter=id;paint()});b.setAttribute('aria-pressed',String(filter===id));return b})),
+   owner&&h('small',{},gigabytes(data.usedBytes)+' of '+gigabytes(data.limitBytes)+' used')),
+  posts.length?h('div',{class:'cs-feed'},posts.map(card)):h('p',{class:'cs-empty'},data.posts.length?'Nothing here.':'No videos yet. Post the first one.'));
+}
+async function refresh(background){
+ window.reviewBiteVideosChanged?.();
+ try{data=await window.reviewCreatorPosts();failure='';}catch(error){if(!data)failure=error.message;else toast(error.message);}
+ paint(background);
+}
+export function mount(element){
+ host=element;paint();
+ refresh().then(()=>{if(data?.role==='creator'&&data.waiting)return controlRequest(API+'/seen',{}).then(()=>window.reviewCreatorPosts())}).catch(()=>{});
+}

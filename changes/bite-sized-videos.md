@@ -1,0 +1,1 @@
+Added: Creator Studio, a sidebar tab only owners and creators see, where creators upload or record Bite-sized videos for a lecture and owners approve, deny or give written and voice feedback; approved videos appear on that lecture. The Admin, Content Editor and Moderator roles are gone: owners do those jobs.

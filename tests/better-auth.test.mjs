@@ -92,6 +92,6 @@ test('control center sign-ins section is wired for owners and the UI', async () 
 test('owner-only account delete requires the typed confirmation', async () => {
   const {readFile} = await import('node:fs/promises');
   const server = await readFile(new URL('../lib/admin-control.mjs', import.meta.url), 'utf8');
-  assert.match(server, /\['suspend','revoke','delete'\]/);
+  assert.match(server, /role!=='owner'/);
   assert.match(server, /action==='delete' && data\.confirm==='DELETE ACCOUNT'/);
 });

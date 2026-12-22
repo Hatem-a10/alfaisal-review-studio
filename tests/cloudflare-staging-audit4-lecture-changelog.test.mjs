@@ -10,14 +10,14 @@ function harness(fetch,opts={adminLectureChanges:true}){
  const api=runInNewContext(source.slice(start,end)+source.slice(a,b)+'\n({normalizeLog,entries,invalidate,refresh,status:()=>status})',context);
  return {window,opts,api,scheduled};
 }
-test('the lecture log is off until the owner or delegated admin enables it',async()=>{
+test('the lecture log is off until the owner enables it',async()=>{
  let calls=0;
  const h=harness(async()=>{calls++;return {ok:true,json:async()=>payload}},{});
  await h.api.refresh();assert.equal(calls,0);
- h.window.reviewAdmin=false;
- h.window.reviewAdminRole='admin';
- await h.api.refresh();assert.equal(calls,0);
  h.opts.adminLectureChanges=true;
+ h.window.reviewAdmin=false;
+ await h.api.refresh();assert.equal(calls,0);
+ h.window.reviewAdmin=true;
  await h.api.refresh();assert.equal(calls,1);
  assert.equal(h.api.status(),'ready');
 });

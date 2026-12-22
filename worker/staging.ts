@@ -37,6 +37,7 @@ async function controlHandlers(student:boolean,section:string){
  }
  // Edited questions are read by every signed-in student at startup; only that handler is loaded for them.
  if(section==='question-edits'||section==='question-image')return [(await import('../lib/admin-questions.mjs')).questionStudent];
+ if(section==='bite-videos')return [(await import('../lib/bite-videos.mjs')).biteVideoRoute];
  const [academic,content,resource]=await Promise.all([
   import('../lib/admin-academics.mjs'),
   import('../lib/admin-content.mjs'),
@@ -135,14 +136,14 @@ const stagingWorker = {
     }catch{return adminResponse({error:'Account database unavailable.'},503);}
    }
    if(renalExtras&&new URL(request.url).searchParams.get('adapted')==='1'&&auth.user){
-    try{includeAdaptedAjr=['owner','admin'].includes(await adminRole(env.DB,auth.user,row,owner))}
+    try{includeAdaptedAjr=await adminRole(env.DB,auth.user,row,owner)==='owner'}
     catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
    }
    if(rawTranscript){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
     let role;
     try{role=await adminRole(env.DB,auth.user,row,owner)}catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
-    if(role!=='owner'&&role!=='admin')return adminResponse({error:'Administrator access required.'},403);
+    if(role!=='owner')return adminResponse({error:'Administrator access required.'},403);
     if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
     const assetPath=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'');
     const response=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),assetPath,request.method==='HEAD');
@@ -170,16 +171,8 @@ const stagingWorker = {
     if(response?.ok&&download)ctx.waitUntil(countControlEvent(env.DB,'resource-open:'+download[1]).catch(()=>{}));
     return response;
    }
-   if(canonical==='api/lecture-changelog'&&request.method==='GET'&&auth.user&&row&&!owner){
-    try{
-     if(await adminRole(env.DB,auth.user,row,false)==='admin'){
-      const {default:log}=await import('../lib/lecture-changelog-runtime.json');
-      return adminResponse(log);
-     }
-    }catch{return adminResponse({error:'Lecture change log unavailable.'},503);}
-    // D1 roles decide here; the older route behind this would still accept a legacy R2 admin marker.
-    return adminResponse({error:'Admin authorization required.'},403);
-   }
+   // The older route behind this would still accept a legacy R2 admin marker.
+   if(canonical==='api/lecture-changelog'&&request.method==='GET'&&auth.user&&!owner)return adminResponse({error:'Admin authorization required.'},403);
    if(canonical==='auth/admin/accounts'){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
     return owner&&row?.admin_panel_unlocked===1

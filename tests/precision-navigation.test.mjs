@@ -11,7 +11,7 @@ test('Booklet hub lists every tool as a Learn-style row and restricts weak areas
  assert.match(src,/class="ln-card-wrap" data-practice-tile=/);
  assert.doesNotMatch(src,/Practice results/);
  assert.doesNotMatch(css,/\.practice-tool-card\[data-/);
- assert.match(src,/if\(id==='weak'\)return \(window.reviewAdmin===true\|\|window.reviewAdminRole==='admin'\).*adminWeakAreas===true/);
+ assert.match(src,/if\(id==='weak'\)return window.reviewAdmin===true.*adminWeakAreas===true/);
  assert.match(src,/practiceCards.filter\(\(\[id\]\)=>toolAvailable\(id\)\)/);
 });
 test('catalog hides corrected booklet, topic collections and unlabelled sets and separates courses',()=>{const sets=[{id:'cvp19-cvp-a1-mcq',title:'CVP-A1 · corrected booklet MCQs',category:'exam',batch:19},{id:'cvp19-saq-anatomy',title:'Corrected booklet written',category:'exam',batch:19},{id:'b',title:'Recall',category:'batch',batch:18},{id:'t',title:'TBL 1',category:'tbl',batch:19},{id:'o',title:'Collection',category:'topic'},{id:'unknown',title:'Unlabelled',category:'batch'},{id:'mol-b',title:'MOL recall',category:'batch',batch:19}],before=JSON.stringify(sets);assert.deepEqual(visibleCatalogSets(sets,'all','CVP').map(s=>s.id),['b','t']);assert.deepEqual(['past','tbl','other'].map(k=>visibleCatalogSets(sets,k,'CVP').map(s=>s.id)),[['b'],['t'],[]]);assert.deepEqual(visibleCatalogSets(sets,'all','MOL').map(s=>s.id),['mol-b']);assert.equal(catalogKind(sets[2]),'past');assert.equal(JSON.stringify(sets),before)});

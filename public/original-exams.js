@@ -117,7 +117,7 @@ document.addEventListener('click',event=>{
  try{localStorage.setItem('review-paper-answers',paperMode)}catch{}
  render();document.querySelector('[data-paper-answer-mode="'+mode+'"]')?.focus({preventScroll:true});
 });
-function mayStudyAdaptedAjr(){return !window.reviewStudentView&&['owner','admin'].includes(window.reviewAdminRole)}
+function mayStudyAdaptedAjr(){return !window.reviewStudentView&&window.reviewAdminRole==='owner'}
 let renalStaffAssessmentRequest;
 function loadRenalStaffAssessments(config){
  if(!mayStudyAdaptedAjr()||!config.extraAssessmentPath)return;

@@ -23,7 +23,7 @@ function resetPracticeSetView(tool){
 }
 function resumablePracticeSet(tool){
  checkParkedPracticeAccount();
- const staff=window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole);
+ const staff=window.reviewAdmin===true||window.reviewAdminRole==='owner';
  if(window.reviewManagedFlags?.hiddenPracticeTiles?.includes(tool)&&!staff)return null;
  const set=etSet&&!etSet.finished&&practiceSetTool(etSet)===tool?etSet:parkedPracticeSets.get(tool);
  if(!set||set.finished||!set.questions.length||set.questions.some(q=>globalThis.wrongFacultyAccess?.(q)===false)||window.reviewArchivedStudyItem?.(set)&&!window.reviewArchiveEnabled?.())return null;
