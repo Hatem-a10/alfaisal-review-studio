@@ -28,6 +28,7 @@
  const correct=(b,i)=>typeof ExamEngine!=='undefined'&&ExamEngine.isCorrect(b.questions[i],b.answers[i]);
  function clear(){clearTimeout(timer);timer=0}
  // ---- Saved answers: per lecture and set, by question id, with the option order shown ----
+ // A finished or reset set stays as an empty entry with its time (r), so an older copy on another device cannot bring its answers back.
  const SAVED='questionSetProgress',MAX_SETS=80;
  const setKey=b=>b&&!b.review&&typeof b.lecture==='string'&&b.lecture&&typeof b.concept==='string'&&Array.isArray(b.questions)?b.lecture+'|'+b.concept:null;
  const savedSets=()=>{try{const s=typeof storeOptions==='function'?storeOptions()[SAVED]:null;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}catch{return {}}};
@@ -37,10 +38,10 @@
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
   if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
-  if(!Object.keys(a).length){if(sets[key]){delete sets[key];writeSets(sets)}return}
-  sets[key]={t:Date.now(),a};
+  if(!Object.keys(a).length){if(Object.keys(sets[key]?.a||{}).length){const now=Date.now();sets[key]={t:now,r:now,a};writeSets(sets)}return}
+  sets[key]={t:Date.now(),a,...(sets[key]?.r?{r:sets[key].r}:{})};
   const keys=Object.keys(sets);
-  if(keys.length>MAX_SETS)for(const k of keys.sort((x,y)=>(sets[x]?.t||0)-(sets[y]?.t||0)).slice(0,keys.length-MAX_SETS))delete sets[k];
+  if(keys.length>MAX_SETS)for(const k of keys.sort((x,y)=>!!Object.keys(sets[x]?.a||{}).length-!!Object.keys(sets[y]?.a||{}).length||(sets[x]?.t||0)-(sets[y]?.t||0)).slice(0,keys.length-MAX_SETS))delete sets[k];
   writeSets(sets);
  }
  const rememberSoon=b=>setTimeout(()=>remember(b),0);

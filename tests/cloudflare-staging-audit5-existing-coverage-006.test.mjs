@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('A5-064 unchanged companion-store value is compared before storage write',()=>{
  const code=read('public/study-vault.js');
- assert.match(code,/function set\(name,value\)[^\n]*serialized!==JSON\.stringify\(read\(name\)\)\)localStorage\.setItem/);
+ assert.match(code,/function set\(name,value[^\n]*serialized!==JSON\.stringify\(read\(name\)\)\)\{[^\n]*localStorage\.setItem/);
 });
 test('A5-099 build groups and minifies CSS while preserving inline style boundaries',()=>{
  const src=read('scripts/client-styles.mjs');

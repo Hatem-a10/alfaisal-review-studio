@@ -56,7 +56,7 @@
    finalWindow?null:StudyAutopilot.automaticRebalance(scheduledItems,state,current,planSettings,DATA.events,mastered,capacityForRun,{...auto,ready:planReady});
   if(plan){const at=new Date().toISOString(),applied=plan.changes.length>0;
    if(applied){state=plan.records;changed=true}
-   saveOptions({...opts,autopilot:{...auto,...(balanced?{assessmentPlanVersion:1,requestAssessmentBalance:false}:{}),...(finalPlan?{finalCatchupVersion:final+':3',requestFinalCatchup:false}:{}),lastAttemptDay:today(),...(applied||finalPlan||balanced?{lastPlanDay:today(),undoDay:null,lastPlan:{at,changes:plan.changes,unplaced:plan.unplaced,late:plan.late||[],assessmentBalanced:balanced,...(finalPlan?{final,firstPlaced:plan.firstPlaced,secondPlaced:plan.secondPlaced,focused:plan.focused}: {})},log:[{at,moved:plan.changes.filter(c=>c.field.startsWith('dates.')).length,optional:plan.omitted.length,unplaced:plan.unplaced.length},...(auto.log||[])].slice(0,8)}:{})}});
+   saveOptions({...opts,autopilot:{...auto,...(balanced?{assessmentPlanVersion:1,requestAssessmentBalance:false}:{}),...(finalPlan?{finalCatchupVersion:final+':3',requestFinalCatchup:false}:{}),lastAttemptDay:today(),...(applied||finalPlan||balanced?{lastPlanDay:today(),undoDay:null,lastPlan:{at,changes:plan.changes,unplaced:plan.unplaced,late:plan.late||[],assessmentBalanced:balanced,...(finalPlan?{final,firstPlaced:plan.firstPlaced,secondPlaced:plan.secondPlaced,focused:plan.focused}: {})},log:[{at,moved:plan.changes.filter(c=>c.field.startsWith('dates.')).length,optional:plan.omitted.length,unplaced:plan.unplaced.length},...(auto.log||[])].slice(0,8)}:{})}},{automatic:true});
   }
   if(changed)persist();return changed;
  }finally{busy=false}}
