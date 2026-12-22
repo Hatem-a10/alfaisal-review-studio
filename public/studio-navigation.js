@@ -82,7 +82,8 @@
    }
   }
   const desktopCurrent=(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
-  const mobileTarget=labRoutes.has(view)?'lab-selector':primaryView;
+  // The dock has no Learn or Upcoming dates tab: those pages belong to Home and Schedule.
+  const mobileTarget=labRoutes.has(view)?'lab-selector':({learning:'dashboard',countdowns:'calendar'})[primaryView]||primaryView;
   const mobileCurrent=routeButton(mobileNav||document,mobileTarget);
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));

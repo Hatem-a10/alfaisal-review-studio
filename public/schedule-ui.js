@@ -86,7 +86,9 @@ function englishScheduleEvents(start){return GroupSchedules.english(start,settin
 function campusWeekEvents(start,shared=scheduleShared){return GroupSchedules.selected(start,settings,officialGroupSchedule,CAMPUS_SCHEDULE.events,shared)}
 let campusWeekSnapshot=null;
 function campusScheduleWeeks(){const base=CAMPUS_SCHEDULE.weeks,official=officialGroupSchedule?.weeks||[];if(campusWeekSnapshot&&campusWeekSnapshot.base===base&&campusWeekSnapshot.official===official)return campusWeekSnapshot.weeks.slice();const weeks=[...base,...official].sort((a,b)=>a.start.localeCompare(b.start));campusWeekSnapshot={base,official,weeks};return weeks.slice()}
-function campusCurrentWeeks(start){const weeks=campusScheduleWeeks(),current=weeks.find(w=>w.start===start),renal=current?.course==='REN';return weeks.filter(w=>(w.course==='REN')===renal)}
+function campusWeekOptions(weeks,start){const groups=new Map();for(const w of weeks){const label=w.course==='REN'?'Renal':w.course||'CVP and MOL';if(!groups.has(label))groups.set(label,[]);groups.get(label).push(w)}return [...groups].map(([label,rows])=>`<optgroup label="${esc(label)}">${rows.map(w=>`<option value="${esc(w.start)}" ${w.start===start?'selected':''}>${esc('Week '+w.number+' · '+fmt(w.start))}</option>`).join('')}</optgroup>`).join('')}
+// The academic break that covers a whole Sunday to Thursday week, or null.
+function campusBreak(start){const last=add(start,4),span=ACADEMIC_IMPORT.breaks.find(([a,b])=>a<=start&&b>=last);if(!span)return null;let back=add(span[1],1);while(new Date(back+'T12:00:00Z').getUTCDay()>4)back=add(back,1);const row=ACADEMIC_IMPORT.events.find(e=>e.kind==='break'&&e.date===span[0]);return {title:row?row.title.replace(/\s+Begins?$/i,'').replace('Mid- Year Break','Mid-year break'):'Academic break',back}}
 function campusGroupLabel(){const p=GroupSchedules.profile(settings);return p.group?(p.group+(p.section?'-'+p.section:'')+(p.lab?' · Lab '+p.lab:'')):'Select your academic group in Settings'}
 
 function campusAuthoritativeEvents(rows){return GroupSchedules.authoritative(rows,(officialGroupSchedule?.events||[]).filter(e=>GroupSchedules.assigned(e,settings)))}
@@ -116,7 +118,7 @@ function campusPhase(e,clock){if(!clock||!clock.date)return '';if(e.date<clock.d
 function campusNowMarkup(min,max,scale,clock,label=true){if(!clock||!Number.isFinite(clock.minute)||clock.minute<min||clock.minute>max)return '';const top=(clock.minute-min)*scale;return `<div class="wk-now" style="top:${top}px" aria-hidden="true">${label?`<span>${campusTime(clock.minute).replace(/ (am|pm)$/,'')}</span>`:''}<i></i></div>`}
 // Desktop week grid shrinks (down to .6 px/min) so the whole page fits the viewport; campusFitChrome is the measured non-grid height.
 function campusFitScale(span){return Math.round(Math.min(1.2,Math.max(.6,(innerHeight-campusFitChrome)/span))*100)/100}
-function campusBoard(start){
+function campusBoard(start,dated=[]){
  const allDays=Array.from({length:5},(_,i)=>add(start,i));
  const mobile=matchMedia('(max-width:700px)').matches,compact=mobile&&!scheduleMobileWeek;
  const clock=typeof assessmentClock==='function'?assessmentClock():{date:typeof today==='function'?today():'',minute:NaN};
@@ -129,13 +131,16 @@ function campusBoard(start){
   if(!eventsByDate.has(date))eventsByDate.set(date,[]);
   eventsByDate.get(date).push(e);
  }
- for(const t of tasks())if(!t.done)dueByDate.set(t.date,(dueByDate.get(t.date)||0)+1);
+ // Review counts come from the Study Plan, so they mean nothing to a student who can't open it.
+ if(globalThis.reviewCanOpenStudyPlan?.())for(const t of tasks())if(!t.done)dueByDate.set(t.date,(dueByDate.get(t.date)||0)+1);
  const activeEvents=eventsByDate.get(day)||[];
+ const datesByDay=new Map(allDays.map(date=>[date,dated.filter(e=>e.date===date&&!(eventsByDate.get(date)||[]).some(v=>v.title===e.title))]));
+ const chips=date=>{const rows=datesByDay.get(date);return rows.length?`<span class="wk-dates">${rows.slice(0,2).map(e=>`<span title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}${rows.length>2?`<span>+${rows.length-2} more</span>`:''}</span>`:''};
  const longDays=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
  const shortDays=['Sun','Mon','Tue','Wed','Thu'];
  const dueDot=date=>{const n=dueByDate.get(date)||0;return n?`<span class="wk-due" title="${n} ${n===1?'review':'reviews'} due"><i></i>${n}</span>`:''};
- const dayLabel=(date,i)=>{const n=dueByDate.get(date)||0;return `${longDays[i]}, ${esc(fmt(date))}${date===current?', today':''}${n?', '+n+' reviews due':''}`};
- const picker=mobile?`<div class="schedule-mobile-picker">${compact?`<div class="schedule-day-pills wk-strip" role="group" aria-label="Select a day">${allDays.map((date,i)=>`<button type="button" class="${date===current?'wk-today':''}" data-day="${date}" aria-label="${dayLabel(date,i)}" aria-pressed="${date===day}"><span>${shortDays[i]}</span><b>${Number(date.slice(-2))}</b>${dueByDate.get(date)?'<i class="wk-strip-dot" aria-hidden="true"></i>':''}</button>`).join('')}</div>`:''}<button type="button" id="scheduleMobileView" aria-pressed="${scheduleMobileWeek}">${scheduleMobileWeek?'Day':'Week'}</button></div>`:'';
+ const dayLabel=(date,i)=>{const n=dueByDate.get(date)||0;return `${longDays[i]}, ${esc(fmt(date))}${date===current?', today':''}${n?', '+n+' reviews due':''}${datesByDay.get(date).map(e=>', '+esc(e.title)).join('')}`};
+ const picker=mobile?`<div class="schedule-mobile-picker">${compact?`<div class="schedule-day-pills wk-strip" role="group" aria-label="Select a day">${allDays.map((date,i)=>`<button type="button" class="${date===current?'wk-today':''}" data-day="${date}" aria-label="${dayLabel(date,i)}" aria-pressed="${date===day}"><span>${shortDays[i]}</span><b>${Number(date.slice(-2))}</b>${dueByDate.get(date)||datesByDay.get(date).length?'<i class="wk-strip-dot" aria-hidden="true"></i>':''}</button>`).join('')}</div>`:''}<button type="button" id="scheduleMobileView" aria-pressed="${scheduleMobileWeek}">${scheduleMobileWeek?'Day':'Week'}</button></div>`:'';
  if(compact){
   const sorted=activeEvents.slice().sort((a,b)=>a.start-b.start||a.end-b.end);
   const isToday=day===current;let nowPlaced=!isToday;
@@ -153,7 +158,7 @@ function campusBoard(start){
  const layout=campusLayout(events);
  const dayHead=allDays.map((date,i)=>{
   const isNow=date===current;
-  return `<button type="button" class="wk-day${isNow?' wk-today':''}${date===day?' wk-sel':''}" data-day="${date}" aria-pressed="${date===day}" aria-label="${dayLabel(date,i)}"><span class="wk-dow">${shortDays[i]}</span><span class="wk-date">${Number(date.slice(-2))}</span>${dueDot(date)}</button>`;
+  return `<button type="button" class="wk-day${isNow?' wk-today':''}${date===day?' wk-sel':''}" data-day="${date}" aria-pressed="${date===day}" aria-label="${dayLabel(date,i)}"><span class="wk-dow">${shortDays[i]}</span><span class="wk-date">${Number(date.slice(-2))}</span>${dueDot(date)}${chips(date)}</button>`;
  }).join('');
  const columns=allDays.map(date=>`<div class="wk-col${date===current?' wk-today':''}${date===day?' wk-sel':''}" style="height:${height}px">${(eventsByDate.get(date)||[]).map(e=>{
   const label=campusEventTitle(e),top=(Math.max(e.start,min)-min)*scale;
@@ -171,26 +176,30 @@ function campusDailyDetails(start,events){
  // The weekly grid shows Sunday–Thursday. A selected Friday or Saturday can still have timed events.
  const outsideGrid=!compact&&(day<start||day>add(start,4))?
   events.filter(e=>e.date===day).sort((a,b)=>a.start-b.start||a.end-b.end):[];
- const untimed=campusAuthoritativeEvents(DATA.events).filter(e=>e.date===day&&!/timetable/i.test(String(e.source||''))&&!CAMPUS_SCHEDULE.events.some(c=>c.date===e.date&&/Mid.?Term/i.test(c.title)&&/Midterm/i.test(e.title)));
+ const untimed=campusDatedEvents(day,day);
  if(!outsideGrid.length&&!untimed.length)return '';
  return `<section class="panel campus-agenda schedule-other-events" aria-label="Additional events">
  ${outsideGrid.map(e=>`<button type="button" data-campus-event="${esc(e.id)}" data-campus-date="${esc(e.date)}"><span><strong>${esc(campusEventTitle(e).title)}</strong><small>${campusRange(e.start,e.end)}</small></span></button>`).join('')}
- ${untimed.length?`<div class="untimed-events"><h2>Other documented dates</h2>${untimed.map(e=>`<p><b>${esc(e.title)}</b><br><small>${esc(e.detail||e.source)} · ${esc(e.type)}</small></p>`).join('')}</div>`:''}</section>`;
+ ${untimed.length?`<div class="untimed-events"><h2>Other documented dates</h2>${untimed.map(e=>`<p><b>${esc(e.title)}</b><br><small>${esc([e.detail,e.type].filter(Boolean).join(' · '))}</small></p>`).join('')}</div>`:''}</section>`;
 }
+// Dates without a class slot: the student's own exam dates, calendar milestones and documented assessments.
+function campusDatedEvents(from,to){return campusAuthoritativeEvents(DATA.events).filter(e=>e.date>=from&&e.date<=to&&!/timetable/i.test(String(e.source||''))&&!CAMPUS_SCHEDULE.events.some(c=>c.date===e.date&&/Mid.?Term/i.test(c.title)&&/Midterm/i.test(e.title)))}
 function campusRangeTitle(a,b){const f=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o}),ma=f(a,{month:'long'}),mb=f(b,{month:'long'}),da=f(a,{day:'numeric'}),db=f(b,{day:'numeric'});return ma===mb?`${da}<span aria-hidden="true"> – </span><span class="schedule-sr"> to </span>${db} <span class="wk-month">${esc(ma)}</span>`:`${da} <span class="wk-month">${esc(f(a,{month:'short'}))}</span><span aria-hidden="true"> – </span><span class="schedule-sr"> to </span>${db} <span class="wk-month">${esc(f(b,{month:'short'}))}</span>`}
 calendar=function(){
- const start=campusWeekStart(day),last=add(start,4),weeks=campusCurrentWeeks(start);
+ const start=campusWeekStart(day),last=add(start,4),weeks=campusScheduleWeeks();
  const week=weeks.find(w=>w.start===start),events=campusWeekEvents(start);
+ const dated=campusDatedEvents(start,last),rest=events.length||dated.length?null:campusBreak(start);
+ const upcoming=scheduleExpanded?'':window.reviewScheduleUpcoming?.()||'';
  const group=campusGroupLabel(),weekLabel=week?(week.course==='REN'?'Renal · ':'')+'Week '+week.number:'Academic timetable';
  const overlap=events.some((e,i)=>!e.custom&&events.some((v,j)=>j>i&&!v.custom&&v.date===e.date&&v.start<e.end&&v.end>e.start));
  const legend=['anatomy','physiology','mol','lab','assessment','break','other','english'];
  if(scheduleShared)legend.push('shared');
  return `<div class="schedule-page schedule-v2">
- ${studioPageHeading('Schedule',group+' · Riyadh time',(scheduleExpanded||!window.reviewCanOpenStudyPlan?.()?'':'<button type="button" data-view="planner">Open My Study Plan</button>')+(!matchMedia('(max-width:700px)').matches||scheduleExpanded?`<button id="expandSchedule" type="button" aria-expanded="${scheduleExpanded}"><span aria-hidden="true">${scheduleExpanded?'↙':'⛶'}</span> ${scheduleExpanded?'Exit expanded view':'Expand timetable'}</button>`:''))}
- ${scheduleExpanded?'':window.reviewScheduleUpcoming?.()||''}
- <section class="panel schedule-panel wk-panel" aria-label="Class timetable"><div class="schedule-toolbar"><div class="schedule-range"><span class="schedule-eyebrow">${esc(weekLabel)}</span><h2>${campusRangeTitle(start,last)}</h2></div><div class="wk-tools">${weeks.length?`<label class="schedule-week-control"><span class="schedule-sr">Jump to week</span><select id="scheduleWeekSelect" aria-label="Jump to week"><option value="" ${week?'':'selected'}>Jump to week</option>${weeks.map(w=>`<option value="${esc(w.start)}" ${w.start===start?'selected':''}>${esc('Week '+w.number+' · '+fmt(w.start))}</option>`).join('')}</select></label>`:''}<div class="schedule-week-nav" role="group" aria-label="Navigate weeks"><button type="button" data-day="${add(day,-7)}" aria-label="Previous schedule week"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button type="button" id="scheduleToday">Today</button><button type="button" data-day="${add(day,7)}" aria-label="Next schedule week"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div></div></div>
- ${timetableState()}${!events.some(e=>!e.custom)&&officialGroupSchedule?studioState('empty','No official sessions for your group this week.'):''}${overlap?'<p class="notice">Official sessions overlap this week. Confirm times with your course coordinator.</p>':''}
- ${campusBoard(start)}
+ ${studioPageHeading('Schedule',group+' · Riyadh time',(upcoming||scheduleExpanded?'':'<button type="button" data-view="countdowns">Upcoming dates</button>')+(scheduleExpanded||!window.reviewCanOpenStudyPlan?.()?'':'<button type="button" data-view="planner">Open My Study Plan</button>')+(!matchMedia('(max-width:700px)').matches||scheduleExpanded?`<button id="expandSchedule" type="button" aria-expanded="${scheduleExpanded}"><span aria-hidden="true">${scheduleExpanded?'↙':'⛶'}</span> ${scheduleExpanded?'Exit expanded view':'Expand timetable'}</button>`:''))}
+ ${upcoming}
+ <section class="panel schedule-panel wk-panel" aria-label="Class timetable"><div class="schedule-toolbar"><div class="schedule-range"><span class="schedule-eyebrow">${esc(weekLabel)}</span><h2>${campusRangeTitle(start,last)}</h2></div><div class="wk-tools">${weeks.length?`<label class="schedule-week-control"><span class="schedule-sr">Jump to week</span><select id="scheduleWeekSelect" aria-label="Jump to week"><option value="" ${week?'':'selected'}>Jump to week</option>${campusWeekOptions(weeks,start)}</select></label>`:''}<div class="schedule-week-nav" role="group" aria-label="Navigate weeks"><button type="button" data-day="${add(day,-7)}" aria-label="Previous schedule week"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><button type="button" id="scheduleToday">Today</button><button type="button" data-day="${add(day,7)}" aria-label="Next schedule week"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div></div></div>
+ ${timetableState()}${!rest&&!dated.length&&!events.some(e=>!e.custom)&&officialGroupSchedule?studioState('empty','No official sessions for your group this week.'):''}${overlap?'<p class="notice">Official sessions overlap this week. Confirm times with your course coordinator.</p>':''}
+ ${rest?`<div class="schedule-break"><strong>${esc(rest.title)}</strong><span>Classes are back on ${esc(fullDate(rest.back))}.</span></div>`:campusBoard(start,dated)}
  <details class="studio-options" id="scheduleOptions" ${scheduleOptionsOpen?'open':''}><summary>Customize</summary><div class="schedule-toggles"><label class="shared-lab-toggle"><input type="checkbox" id="scheduleEnglish" ${settings.englishEnabled!==false?'checked':''}> English</label><label class="shared-lab-toggle"><input type="checkbox" id="scheduleShared" ${scheduleShared?'checked':''}> Shared evening labs</label></div><div class="schedule-legend" aria-label="Session colors">${legend.map(k=>`<span><i class="campus-${k}" aria-hidden="true"></i>${campusCategoryLabel(k)}</span>`).join('')}</div>${calendarPaletteEditor()}</details></section>${campusDailyDetails(start,events)}</div>`;
 };
 
@@ -218,9 +227,9 @@ const renderBeforeSchedule=render;render=function(){renderBeforeSchedule();docum
 function campusFit(){
  const grid=$('.wk-body');
  if(view!=='calendar'||campusFitting||!grid||matchMedia('(max-width:700px)').matches)return;
- // Everything on the page that is not the hour grid; when the page already fits this only overestimates, which keeps the same scale.
+ // Everything on the page that is not the hour grid. Measured from the page's own bottom: the document is never shorter than the screen.
  // An opened Customize panel may push the page past the screen; it shouldn't shrink the grid.
- const opts=$('#scheduleOptions[open]'),chrome=document.scrollingElement.scrollHeight-grid.offsetHeight-(opts?opts.offsetHeight-opts.querySelector('summary').offsetHeight:0);
+ const opts=$('#scheduleOptions[open]'),page=$('.schedule-v2'),chrome=page.getBoundingClientRect().bottom+scrollY+16-grid.offsetHeight-(opts?opts.offsetHeight-opts.querySelector('summary').offsetHeight:0);
  if(Math.abs(chrome-campusFitChrome)<=4)return;
  campusFitChrome=chrome;campusFitting=true;try{render()}finally{campusFitting=false}
 }

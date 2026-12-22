@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 const calendar=readFileSync(new URL('../public/schedule-ui.js',import.meta.url),'utf8');
 
 test('A5-123 schedule week computation sorts only once per unchanged calendar identity',()=>{
- const start=calendar.indexOf('let campusWeekSnapshot=null;'),end=calendar.indexOf('function campusCurrentWeeks(',start);
+ const start=calendar.indexOf('let campusWeekSnapshot=null;'),end=calendar.indexOf('function campusWeekOptions(',start);
  assert.ok(start>0&&end>start);
  let comparisons=0;
  const row=(date,course)=>({get start(){comparisons++;return date},course});
@@ -21,7 +21,7 @@ test('A5-123 schedule week computation sorts only once per unchanged calendar id
  assert.ok(comparisons>afterFirst,'new calendar identity must re-sort');
 });
 test('A5-123 repeat-view operation-count benchmark preserves results',()=>{
- const start=calendar.indexOf('let campusWeekSnapshot=null;'),end=calendar.indexOf('function campusCurrentWeeks(',start);
+ const start=calendar.indexOf('let campusWeekSnapshot=null;'),end=calendar.indexOf('function campusWeekOptions(',start);
  const fixed=Array.from({length:64},(_,i)=>({start:'2026-12-'+String(31-i%31).padStart(2,'0')}));
  const dynamic=Array.from({length:64},(_,i)=>({start:'2026-11-'+String(30-i%30).padStart(2,'0')}));
  const context=vm.createContext({CAMPUS_SCHEDULE:{weeks:fixed},officialGroupSchedule:{weeks:dynamic}});

@@ -67,7 +67,7 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(app,/globalThis\.reviewEnglishEnd=englishEnd;/);
  assert.match(core,/english:englishOpen/);
  assert.match(core,/\.concat\(englishOpen\(start,settings\)\)/);
- assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
+ assert.match(hub,/\['REN','CVP','MOL',[^\]]*\)\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
 test('lecture nests: Questions, Presentation, Videos, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{

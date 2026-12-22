@@ -468,6 +468,8 @@ body.lab3d-full-on{overflow:hidden}
  #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight{display:none}
  #atlasExplorer.lab3d-full[data-side=open] .lab3d-insight-side:not([hidden]){display:block!important}
  #atlasExplorer.lab3d-full #atlasQuizNotes{display:none}
+ #atlasExplorer .heart-controls{flex-wrap:wrap;justify-content:center;overflow:visible}
+ #atlasExplorer.lab3d-full .atlas-camera{top:10px;transform:none}
 }
 @media(max-width:1049px){
  #atlasExplorer.lab3d:not(.lab3d-full):has(.atlas-choices) .atlas-viewport{height:clamp(300px,47dvh,540px)}

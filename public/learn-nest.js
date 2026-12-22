@@ -991,7 +991,6 @@
   // Learn has no tab of its own any more: its pages belong to Home.
   if(['learning','labs','ospe'].includes(view)){
    document.querySelector('#mainSidebar .brand')?.setAttribute('aria-current','page');
-   for(const b of document.querySelectorAll('.ui-mobile-nav button[data-view]'))b.classList.toggle('active',b.dataset.view==='dashboard');
   }
   return result;
  };

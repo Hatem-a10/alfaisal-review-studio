@@ -1013,7 +1013,7 @@ html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel=ove
 @container stats-viewport (min-width:1000px) and (min-height:610px){
  html:root body:not(.xp-exam-active) #content .ss-workspace[data-active-panel]{
   grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-  grid-template-rows:auto auto minmax(200px,.85fr) minmax(0,1.5fr);
+  grid-template-rows:auto auto fit-content(320px) minmax(0,1fr);
   grid-template-areas:"head head" "tiles tiles" "trend calendar" "charts lectures";
  }
  #content .ss-workspace .ss-head{grid-area:head}
@@ -1225,3 +1225,16 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
  #content .term-course {display:grid;grid-template-columns:1fr auto;gap:3px}
  #content .term-course b {grid-column:2;grid-row:1/3}
 }
+
+/* ---- Touch screens: 44px targets, and 16px fields so iPhones don't zoom the page on focus ---- */
+@media(pointer:coarse){
+ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-nav button,
+ html:root body:not(.xp-exam-active) #content .ss-workspace .ss-compact-tabs button,
+ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-switch :is([data-qf-reveal],[data-paper-answer-mode]){min-height:44px}
+ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .schedule-week-nav button[aria-label]{min-width:44px}
+ html:root body:not(.xp-exam-active) #content .ss-workspace .ss-compact-tabs button{font-size:12px}
+ html:root body:not(.xp-exam-active) #content :is(.schedule-v2 .studio-options,.custom-event-editor)>summary{min-height:44px;align-content:center}
+ html:root body:not(.xp-exam-active) #content :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])){font-size:16px!important}
+}
+/* The top-right button lines up with the sidebar button. */
+@media(min-width:761px){html:root body:not(.xp-exam-active) #hubTopControls{margin-top:9px}}
