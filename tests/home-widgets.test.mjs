@@ -181,3 +181,13 @@ test('Home opens for a student who has completed reviews in the current term',()
  });
  assert.match(html,/3 lectures · 1 reviewed/);
 });
+
+test('the course pill slides front edge first and its rear edge catches up',()=>{
+ const start=nest.indexOf(' function pillGlide('),glide=runInNewContext('('+nest.slice(start,nest.indexOf('\n }',start)+3).trim()+')');
+ const git={left:0,right:80,top:0,bottom:40},mol={left:80,right:180,top:0,bottom:40};
+ const same=(a,b)=>assert.deepEqual({...a},b);
+ same(glide(git,mol,0),git);same(glide(git,mol,1),mol);
+ const out=glide(git,mol,.25);assert.equal(out.left,0,'rear waits');assert.ok(out.right>140,'front leads');
+ const back=glide(mol,git,.25);assert.equal(back.right,180,'rear waits on the way back');assert.ok(back.left<40);
+ const wrapped=glide(git,{left:0,right:80,top:40,bottom:80},.3);assert.equal(wrapped.bottom-wrapped.top,40,'a pill on another row keeps its size');
+});
