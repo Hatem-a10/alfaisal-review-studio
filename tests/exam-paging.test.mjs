@@ -18,7 +18,7 @@ test('Timed mock and previous papers page one question at a time while they are 
 });
 
 test('Extra Questions with option explanations advance after correct answers and pause after misses',()=>{
- const handler=flow.slice(flow.indexOf(' document.addEventListener(\'change\',e=>{\n  const t=e.target;if(t?.dataset?.batchQuestion'),flow.indexOf(' document.addEventListener(\'click\',e=>{\n  // A recorded set'));
+ const handler=flow.slice(flow.indexOf(' document.addEventListener(\'change\',e=>{\n  const t=e.target;if(t?.dataset?.batchQuestion'),flow.indexOf(' function questionGrid('));
  for(const choice of [0,1]){
   const questions=[{answer:0,reasons:['Why A is right','Why B is wrong']},{answer:1}];
   const set={picked:true,practiceCourse:'REN',questions,answers:{0:choice},qfAt:0};
@@ -28,7 +28,7 @@ test('Extra Questions with option explanations advance after correct answers and
    window:{},batch:()=>set,box:()=>({querySelector:()=>null}),
    modeOf:()=> 'now',answered:(b,i)=>Number.isInteger(b.answers[i]),
    correct:(b,i)=>b.answers[i]===b.questions[i].answer,
-   clear:()=>{},markWrongPracticeAnswer:()=>{},rememberSoon:()=>{},articleAt:()=>null,patch:()=>null,apply:()=>{},
+   clear:()=>{},announce:()=>{},markWrongPracticeAnswer:()=>{},rememberSoon:()=>{},articleAt:()=>null,patch:()=>null,apply:()=>{},
    go:index=>{set.qfAt=index},
    setTimeout:(callback,delay)=>{scheduled.push({callback,delay});return scheduled.length}
   });

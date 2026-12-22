@@ -71,6 +71,7 @@ function paperCard(set) {
  const renamed=settings.examNames?.[set.id];
  const displayTitle=renamed?title:title.replace(/^\d+(?:st|nd|rd|th) batch\s*[·:–-]\s*/i,'')||title;
  const progress=paperProgress(set,run),kind=catalogKind(set);
+ const grade=progress.state==='finished'&&typeof originalGrade==='function'?originalGrade(run):null,percent=grade?.answered?' · '+Math.round(100*grade.correct/grade.answered)+'%':'';
  const action=progress.state==='finished'?'View results':progress.state==='active'?'Resume practice':set.adapted?'Open mock':'Practice';
  const examplify=run?.xp?.presentation==='examplify'?'Resume Examplify':'Examplify';
  const identity=kind==='other'?displayTitle:batch;
@@ -85,7 +86,7 @@ function paperCard(set) {
     <div class="assessment-paper-title"><h3>${esc(identity)}</h3><p>${esc(subtitle)}</p></div>
    </div>
    <div class="assessment-paper-meta"><span><b>${questionCount}</b> question${questionCount===1?'':'s'}</span>
-    ${progress.state==='finished'?'<span class="assessment-completed">Completed</span>':progress.state==='active'?'<span class="assessment-in-progress">In progress</span>':''}</div>
+    ${progress.state==='finished'?'<span class="assessment-completed">Completed'+percent+'</span>':progress.state==='active'?'<span class="assessment-in-progress">In progress</span>':''}</div>
    ${progress.state==='active'?`<div class="assessment-progress"><span class="ln-bar" role="progressbar" aria-label="Saved responses" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.answered}"><i style="width:${progress.total?100*progress.answered/progress.total:0}%"></i></span><small>${progress.answered} of ${progress.total} saved</small></div>`:''}
   </div>
   <div class="assessment-paper-actions">

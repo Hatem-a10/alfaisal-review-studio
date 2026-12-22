@@ -1,6 +1,6 @@
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {escapeHTML as esc} from './html-escape.mjs';
-/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
+/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, dueWrongEntries, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
 import {activeBookletPaths} from './active-booklet-core.mjs';
 import {courses} from './course-registry.mjs';
 import {revisionQueue,topicCoverage,practicalResumeEntries} from './study-next-core.mjs';
@@ -53,6 +53,8 @@ function resumeCard(){
  }
  const booklet=saved.studyNextBooklet;
  if(booklet&&!entries.some(e=>e?.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
+ const missed=!entries.some(e=>e?.id==='wrong')&&typeof dueWrongEntries==='function'?dueWrongEntries().length:0;
+ if(missed)entries.push({kind:'missed',title:'Retry '+missed+' missed question'+(missed===1?'':'s'),detail:'Due today'});
  const lesson=saved.studyNextLesson;
  if(window.reviewManagedFlags?.biteSizedLectures===true&&lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
  const slots=entries.filter(entry=>{
@@ -262,6 +264,7 @@ const actionHandlers={
    return go(kind==='lab'?'labs':'ospe');
   }
   if(kind==='practice-set')return resumePracticeSet(button.dataset.resumeId);
+  if(kind==='missed')return window.reviewOpenPracticeWrong();
   if(kind==='lesson'&&saved.studyNextLesson)return openTopic(saved.studyNextLesson.id,saved.studyNextLesson.position);
   if(kind==='booklet'&&saved.studyNextBooklet){
    window.reviewRequestedBookletResume=saved.studyNextBooklet;

@@ -32,7 +32,7 @@ test('debrief excludes malformed timing entries and classifies out-of-range choi
  const choices=source.slice(source.indexOf(' const validChoice='),source.indexOf(' const positiveSeconds='));
  const timing=source.slice(source.indexOf(' function duration('),source.indexOf(' function analysisSlot('));
  const debrief=source.slice(source.indexOf(' function debriefMock('),source.indexOf(' const beforeDebriefSet='));
- const api=runInNewContext(helper+choices+timing+debrief+'\n({pacingHTML,debriefMock})',{topicForQuestion:()=>null,storeOptions:()=>({}),esc:String});
+ const api=runInNewContext(helper+choices+timing+debrief+'\n({pacingHTML,debriefMock})',{topicForQuestion:()=>null,storeOptions:()=>({}),esc:String,DATA:{items:[]}});
  const run={questions:[{id:'q',options:['a','b'],answer:0}],answers:{0:5},pacing:{seconds:{0:Infinity,'00':20}}};
  assert.match(api.pacingHTML(run,1,[false]),/not recorded/);
  assert.match(api.debriefMock(run),/0 wrong · 1 unanswered/);
