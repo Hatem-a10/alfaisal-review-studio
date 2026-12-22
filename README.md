@@ -109,7 +109,7 @@ Validation checks all64topics rendering, retained question objects/IDs, question
 
 ## Transcript priorities and exact daily tasks (version17)
 
-Ten individual CVP transcripts (351pages) are indexed with their original page numbers. Eight match the combined CVP transcript page-for-page and use verified offsets; P4/P5 PDFs are in public/study_material. All ten original uploads are stored in the workspace study_material/cvp-week1-transcripts folder. New material adds11topics and21explained application questions; prior question content/IDs and progress remain intact. P5 learning follows the supplied ECGIII/PartII transcription without renaming its preset schedule entry.
+Ten individual CVP transcripts (351pages) are indexed with their original page numbers. Eight match the combined CVP transcript page-for-page and use verified offsets; P4/P5 PDFs are in private storage under study_material/. All ten original uploads are stored in the workspace study_material/cvp-week1-transcripts folder. New material adds11topics and21explained application questions; prior question content/IDs and progress remain intact. P5 learning follows the supplied ECGIII/PartII transcription without renaming its preset schedule entry.
 
 Stars distinguish explicit lecturer exam statements from lecturer learning priorities. Evidence excerpts and source links accompany each star. Added high-yield teaching has a separate label; exclusions such as developmental-gene memorization and the ablation aside are retained as scope notes. Source errors are clarified rather than silently treated as correct.
 
