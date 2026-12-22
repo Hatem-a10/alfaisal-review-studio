@@ -256,7 +256,7 @@ html:root body:not(.xp-exam-active) .home-agenda-v2 :is(button,summary):focus-vi
 .home-agenda-v2 .home-agenda-status{grid-row:1;grid-column:4;justify-self:end;color:var(--agenda-quiet);font-size:.64rem;font-weight:750;line-height:1;white-space:nowrap}
 .home-agenda-v2 .home-agenda-doctor{font-weight:560;color:color-mix(in srgb,var(--agenda-ink) 72%,var(--agenda-quiet))}
 .home-agenda-v2 [data-agenda-state=past] .home-agenda-doctor{color:var(--agenda-quiet)}
-.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border:1px solid color-mix(in srgb,var(--agenda-running) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--agenda-running) 14%,transparent);color:var(--agenda-running)}
+.home-agenda-v2 [data-agenda-state=now] .home-agenda-status{display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border:1px solid color-mix(in srgb,var(--agenda-running) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--agenda-running) 14%,transparent);color:color-mix(in srgb,var(--agenda-running) 70%,var(--agenda-ink))}
 .home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:home-agenda-live 2s ease-out infinite}
 @keyframes home-agenda-live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--agenda-running) 55%,transparent)}70%,100%{box-shadow:0 0 0 5px transparent}}
 @media (prefers-reduced-motion:reduce){.home-agenda-v2 [data-agenda-state=now] .home-agenda-status::before{animation:none}}
