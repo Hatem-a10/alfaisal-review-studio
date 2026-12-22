@@ -241,7 +241,6 @@ go=function(next){
  if(!enabled()){show(null);return legacyGo(next);}
  if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
  if(!archiveScope()&&termViews.has(next)){
-  if(next==='booklet')window.reviewBookletFocus=null;
   const course=currentCourses[context?.course]?context.course:learnChoice();
   if(next==='practice'&&view!=='practice'&&!(etPracticeTab==='mock'&&etExam&&!etExam.finishedAt&&currentCourses[etExam.course]&&currentCourses[course])){etPracticeTab='start';window.reviewResetPracticePage?.()}
   return open(allCourses[course].slug,next);
@@ -361,6 +360,16 @@ render=function(...args){
  window.mountOtherTools?.();
  return value;
 };
+// Safari first lays out container-query boxes (.ln-browser) as empty, so redrawing a long list clamped the scroll to the top.
+// Hold the height until that layout is done when the same screen redraws.
+const redraw=render;
+let drawn;
+render=function(...args){
+ const content=document.getElementById('content'),screen=[view,location.hash,etPracticeTab].join(),hold=scrollY>0&&screen===drawn;
+ if(hold)content.style.minHeight=content.offsetHeight+'px';
+ try{return redraw.apply(this,args)}
+ finally{drawn=screen;if(hold){void content.offsetHeight;content.style.minHeight=''}}
+};
 let renderPending;
 function renderRenal(){renderPending=undefined;if(archiveScope()==='REN')render()}
 window.addEventListener('review-admin-role',()=>{if(syncMegaLectures()){render();return}if(view==='learning'||view==='practice'&&etPracticeTab==='original')render()});
@@ -373,7 +382,6 @@ document.addEventListener('click',event=>{
  if(button){
   const [slug,route]=button.dataset.workspace.split('/');
   if(route==='practice'&&button.closest('.ln-pills,.home-spotlight,.term-tabs')){etPracticeTab='start';window.reviewResetPracticePage?.()}
-  if(route==='booklet')window.reviewBookletFocus=button.dataset.bookletFocus;
   open(slug,route);
  }
 });

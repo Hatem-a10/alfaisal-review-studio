@@ -4,7 +4,7 @@ import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
 import {catalogCourse,catalogKind} from './original-catalog.mjs?v=12';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
-import {bookletAnnotation,mergeBookletAnnotations} from './phase2-practice-core.mjs';
+import {bookletAnnotation,bookletCheckResult,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';
 import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
 import {loadBookletPack,reviewedBookletLoader} from './booklet-pack.mjs';
@@ -14,11 +14,10 @@ import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
 import {bookletEntry,bookletGroupEntry,bookletFilterMatches,bookletTypeAllowed,resolveBookletNavigation,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,randomizeBooklet} from './phase2-practice-core.mjs';
-export {deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
+export {bookletCheckResult,recordBookletAnswers,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
 export function bookletAnswerDetails(q,state){if(!state.completed||q.type!=='mcq'||!Array.isArray(q.options))return '';const accepted=(q.acceptedAnswers||[q.answer]).filter(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);if(!accepted.length)return '';const answers=accepted.map(i=>`${String.fromCharCode(65+i)}. ${escapeHTML(q.options[i])}`).join(' / '),label=q.answer===null?'Accepted source alternatives (self-check):':'Correct answer:';const reasons=Array.isArray(q.reasons)&&q.reasons.some(Boolean)?`<details class="booklet-option-reasons"><summary>Why each option fits or fails</summary>${q.options.map((o,i)=>`<p><b>${String.fromCharCode(65+i)}. ${escapeHTML(o)}</b><br>${escapeHTML(q.reasons[i]||'')}</p>`).join('')}</details>`:'';return `<p><strong>${label} ${answers}</strong></p>${reasons}`}
-export function bookletCheckResult(q,answer,at=new Date().toISOString()){if(!Array.isArray(q?.options)||!Number.isInteger(answer)||answer<0||answer>=q.options.length)throw Error('Invalid booklet selection');const choice=q.choiceRevision?{answer,choiceRevision:q.choiceRevision}:{answer};return q.answer===null?{...choice,revealed:true,at}:{...choice,correct:(q.acceptedAnswers||[q.answer]).includes(answer),completed:true,at}}
 const bookletCourse=()=>globalThis.reviewBookletCourse?.()||'CVP';
 const isRenalBooklet=()=>bookletCourse()==='REN';
 const activeBookletLoaders={MOL:()=>loadBookletPack('MOL'),REN:()=>loadBookletPack('REN')};
@@ -454,27 +453,13 @@ function handleBookletKey(event){
  if(action&&!action.disabled){event.preventDefault();action.click()}
 }
 
-// Booklet questions answered in a lecture's Booklet set (or Practice's Booklet picker) count toward the booklet's
-// progress (owner, 2026-12-09). A correct entry is never replaced by a later wrong one.
-export function recordBookletAnswers(entries,questions,answers,at=new Date().toISOString()){
- const next={...(entries||{})};let changed=false;
- questions.forEach((q,i)=>{
-  const answer=answers[i];if(!q?.id||!Number.isInteger(answer))return;
-  // A written or OSPE question practised as a self-check: option 0 is "I got it right".
-  if(q.selfCheck){next[q.id]={...next[q.id],completed:true,correct:answer===0,at};changed=true;return}
-  let result;try{result=bookletCheckResult(q,answer,at)}catch{return}
-  const old=next[q.id];if(old?.completed&&old.correct!==false&&result.correct===false)return;
-  next[q.id]={...old,...result};changed=true;
- });
- return changed?next:null;
-}
 export function install(){if(installed)return;installed=true;
  document.addEventListener('submit',e=>{
   if(e.target.id!=='attemptFind')return;
   e.preventDefault();attemptQuery=e.target.elements.term.value.trim();attemptResult=e.target.elements.result.value;attemptAll=true;attemptDetails=null;render();
  });
  document.addEventListener('click',e=>{if(e.target.id==='attemptRecent'){attemptQuery=attemptResult='';attemptAll=false;attemptDetails=null;render()}});
- window.reviewBookletEntry=q=>{try{return bookletEntry(q,read().booklet)}catch{return null}};window.reviewRecordBookletAnswers=(questions,answers)=>{try{const d=read(),booklet=recordBookletAnswers(d.booklet,questions,answers);if(booklet)write({...d,booklet},false)}catch(err){console.warn('Booklet progress',err)}};window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
+ window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
  window.reviewBookletFilter=filter=>{

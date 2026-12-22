@@ -3,7 +3,7 @@ import {currentCourses,allCourses} from './course-registry.mjs';
 
 const banks=new Map(),requests=new Map(),failed=new Set();
 function load(course){
- if(requests.has(course)||banks.has(course)||failed.has(course))return;
+ if(requests.has(course)||banks.has(course)||failed.has(course))return requests.get(course);
  const folder=course==='GIT'?'git113':'mol125';
  const path='/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json';
  const request=fetch(path).then(response=>{
@@ -23,6 +23,14 @@ function load(course){
   if(view==='practice'&&window.reviewCourseScope===course&&['start','booklet'].includes(etPracticeTab)&&!running(course))render();
  });
  requests.set(course,request);
+ return request;
+}
+// A lecture's Booklet set in Learn reads the same questions.
+export async function loadTermBooklet(course){
+ failed.delete(course);
+ await load(course);
+ if(!banks.has(course))throw Error('Booklet unavailable');
+ return {questions:banks.get(course).pool};
 }
 
 const rows=html=>'<div class="ln-subjects bk-rows">'+html+'</div>';
@@ -94,17 +102,15 @@ function picker(course,pack,progress){
  }
  const {items,questions,pdf,pool}=bank;
  const label=currentCourses[course].label,done=completed(pool);
- const focus=window.reviewBookletFocus?.startsWith(course+'-')?window.reviewBookletFocus:null;
- const page=questions.get(items.find(x=>x.members.includes(focus))?.id)?.[0]?.page;
- const url=escape(pdf.url+(page?'#page='+page:''));
+ const url=escape(pdf.url);
  const info='<div class="term-booklet-info"><span>'+label+' · '+done+' of '+pool.length+' answered · Printed keys pending review</span>'+
   '<a class="material-action" data-doc="'+url+'" data-doc-title="'+escape(pdf.name)+'" href="'+url+'" target="_blank" rel="noopener">Booklet PDF ↗</a>'+
   '<button data-term-mixed>Mixed practice · 20</button></div>';
- if(progressCourse===course&&!focus){
+ if(progressCourse===course){
   return progress(items.flatMap(x=>questions.get(x.id).map(q=>({...q,group:x.code+' · '+x.title}))));
  }
  const saved=savedTool(course,'booklet');
- return window.reviewTermPicker({course,label,items,questions,focus,info,pills:coursePills(course,'booklet'),
+ return window.reviewTermPicker({course,label,items,questions,info,pills:coursePills(course,'booklet'),
   resume:saved?resumePracticeSetButton(saved.key):''});
 }
 function running(course){
@@ -114,7 +120,7 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
  const pack=window.reviewTermPack(course);
  const active=etPracticeTab;
  const label=currentCourses[course].label;
- if(active!=='booklet'||window.reviewBookletFocus)progressCourse=null;
+ if(active!=='booklet')progressCourse=null;
  const mock=etExam?.course===course?etExam:null;
  const screen=(title,markup)=>navigation(title,markup);
  if(running(course))return etSetMarkup();
@@ -138,7 +144,7 @@ export function installTermPractice(){
   if(!b||view!=='practice'||!currentCourses[course])return;
   if(b.dataset.termSwitch){
    if(course===b.dataset.termSwitch)return;
-   progressCourse=null;window.reviewBookletFocus=null;
+   progressCourse=null;
    etPracticeTab=b.dataset.termRoute==='sets'?'sets':'start';
    window.reviewOpenCourse(b.dataset.termSwitch,etPracticeTab==='sets'?'practice':b.dataset.termRoute);return;
   }
@@ -149,9 +155,8 @@ export function installTermPractice(){
    if(queue.length)quickRetry(queue[0],b,queue.slice(1));
    return;
   }
-  if(b.hasAttribute('data-term-progress')||b.dataset.termChapter){
-   window.reviewBookletFocus=b.dataset.termChapter;
-   progressCourse=b.dataset.termChapter||progressCourse===course?null:course;
+  if(b.hasAttribute('data-term-progress')){
+   progressCourse=progressCourse===course?null:course;
    if(etPracticeTab!=='booklet')window.reviewOpenCourse(course,'booklet');else render();
    scrollTo({top:0});return;
   }
@@ -163,7 +168,6 @@ export function installTermPractice(){
   if(b.hasAttribute('data-term-retry')){failed.delete(course);render();return}
   if(b.dataset.termTool){
    if(etSet){parkPracticeSet();etSet=null}
-   window.reviewBookletFocus=null;
    if(b.dataset.termTool==='booklet'){window.reviewOpenCourse(course,'booklet');return}
    etPracticeTab=b.dataset.termTool;
    if(etPracticeTab==='original')resetOriginalView();

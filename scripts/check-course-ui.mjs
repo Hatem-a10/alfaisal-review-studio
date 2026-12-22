@@ -77,7 +77,14 @@ export async function checkCourseUI(page,label){
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   await visible('[data-ln-nest="questions"]');
   await click('[data-ln-nest="questions"]');
-  await visible('[data-booklet-focus]');
+  await fits();
+  // The lecture's booklet opens as a question set inside Learn, and its answers count in Practice's booklet.
+  await click('[data-ln-nest="booklet"]');
+  await visible('.ln-reader-crumbs');
+  await click('.concept-batch .qf-top [data-qf-reveal=now]');
+  await count('.concept-batch .concept-question',2);
+  await page.keyboard.press('b');
+  await page.waitForFunction(id=>window.reviewBookletEntry({id})?.completed,course+'-print-1');
   await fits();
 
   await open('practice');
@@ -97,6 +104,12 @@ export async function checkCourseUI(page,label){
   await visible('.tp-picker[data-tp-mode=booklet]');
   await click('[data-tp-next]');
   await visible('[data-term-progress]');
+  // Safari used to jump to the top when a row lower down was ticked.
+  await content.locator('[data-tp-bk=filter]').selectOption('all');
+  const tops=await page.evaluate(()=>{document.body.style.paddingBottom='2000px';scrollTo(0,300);const before=scrollY;document.querySelector('#content [data-tp-lecture]').click();return [before,scrollY]});
+  assert.ok(tops[0]>0&&Math.abs(tops[0]-tops[1])<2,'Ticking a lecture moved the page: '+tops);
+  await page.evaluate(()=>{document.body.style.paddingBottom=''});
+  await click('[data-tp-all=all]');
   await click('[data-tp-start]');
   await visible('#etParkSet');
   await page.keyboard.press('a');
