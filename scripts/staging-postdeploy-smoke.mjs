@@ -12,7 +12,7 @@ export function verifyStagingSecurityHeaders(response){
  return true;
 }
 export const stagingOrigin='https://review-studio-staging-20261117.hatema2169.workers.dev';
-export const privatePaths=['/api/progress','/api/materials','/api/decks','/api/control-center/access','/api/account-key','/api/site-assets/materials/ren123/kidney-functions.pdf'];
+export const privatePaths=['/api/progress','/api/materials','/api/decks','/api/control-center/access','/api/account-key','/api/site-assets/materials/ren123/kidney-functions.pdf','/cvp19-booklet.json'];
 export function validateExpectedBuild(expected){
  if(expected?.environment!=='staging'||!(/^[a-f0-9]{40}$/.test(expected.sourceCommit||''))||typeof expected.displayVersion!=='string'||!expected.displayVersion)throw Error('A staging build with exact source commit and display version is required.');
 }

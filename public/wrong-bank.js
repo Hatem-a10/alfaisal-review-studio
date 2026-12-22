@@ -52,7 +52,7 @@ function wrongFacultyQuestion(q){
 }
 function wrongFacultyAccess(q){
  const adapted=q?.facultyBankId==='ren-ajr-review-adapted'||q?.id?.startsWith('ren-ajr-review-adapted-');
- if(q?.id?.startsWith('com19-')&&Date.now()>=Date.UTC(2026,11,22,7))return false; // temporary COM booklet expires 10:00 Riyadh
+ if(q?.id?.startsWith('com19-'))return false; // the COM booklet is gone; answers saved from it stay hidden
  return !adapted||typeof mayStudyAdaptedAjr==='function'&&mayStudyAdaptedAjr();
 }
 function saveMissedExam(exam){

@@ -316,7 +316,7 @@
    body=(mode==='booklet'?bookletFilters():term?'':extraTypeFilters())
     +chosen.map(g=>{const m=metadata(g.name);return '<div class="tp-group" role="group" aria-label="'+esc(g.name)+'"><h3>'+esc(g.name)+'</h3><div class="ln-subjects">'
     +(g.professors?g.professors.map(prof=>professorMarkup(prof,p,m,counts)):g.rows.map(({item:x})=>row({kind:'lecture',id:x.id,hue:m.hue,code:x.code,icon:m.icon,title:term?x.title:title(x),sub:plural(counts.get(x.id)||0,'question','questions'),on:p.lectures.has(x.id)}))).join('')+'</div></div>'}).join('');
-   const status='<span class="tp-status">'+(mode==='booklet'&&term?plural(p.lectures.size,'chapter','chapters'):hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
+   const status='<span class="tp-status">'+(hasProfessors?plural(p.lectures.size,'source','sources'):plural(p.lectures.size,'lecture','lectures'))+' selected</span>';
    {
     const qs=p.lectures.size?startQuestions(mode).length:0;
     if(mode==='sets'&&!term)body+='<div class="tp-filters">'+(typeof practiceFilterMarkup==='function'?practiceFilterMarkup():'')+'</div>';
@@ -326,7 +326,7 @@
      +'<button type="button" class="primary" data-tp-start'+(qs?'':' disabled')+'>Start '+plural(qs,'question','questions')+arrow+'</button>';
    }
   }
-  if(term)body=term.info+body;
+  if(term&&subjects)body=term.info+body;
   const resume=term?term.resume:typeof resumePracticeSetButton==='function'?resumePracticeSetButton(mode):'';
   foot='<div class="tp-left">'+bulk+back+'</div><div class="tp-resume">'+resume+'</div><div class="tp-right">'+foot+'</div>';
   return '<section class="ln-browser tp-picker" data-tp-mode="'+mode+'" data-tp-step="'+p.step+'">'+band+notice+body+'<div class="tp-foot">'+foot+'</div></section>';
@@ -386,31 +386,18 @@
  }
  // A running set is drawn exactly like a lecture's question set (etSetMarkup), with nothing around it.
  const runPanel=()=>etSetMarkup();
- // Current courses share the same picker and question runner. Keep joint
- // chapters together so even a link from the second lecture uses the same pool.
+ // Current courses share the same picker and question runner.
  window.reviewTermExtraPicker=term=>{
   if(picks.sets.term?.course!==term.course)picks.sets=fresh();
   picks.sets.term=term;
   return picker('sets');
  };
  window.reviewTermPicker=term=>{
-  if(bookletScope!==term.course||!termBooklet()?.items||term.focus!==termBooklet().focus){
+  if(bookletScope!==term.course||!termBooklet()?.items){
    bookletScope=term.course;
-   const p=picks.booklet=fresh();
-   p.lectureQuestions=term.questions;
-   if(term.focus){
-    const chapter=term.items.find(x=>x.members.includes(term.focus));
-    if(chapter){
-     p.step='lectures';p.initialized=true;p.filter='all';
-     p.subjects.add(subjectName(chapter));p.lectures.add(chapter.id);
-     window.requestAnimationFrame?.(()=>{
-      if(picks.booklet===p)document.querySelector('#content [data-tp-lecture]:checked')?.closest('label')?.scrollIntoView({block:'nearest'});
-     });
-    }else p.missing=true;
-   }
+   picks.booklet={...fresh(),lectureQuestions:term.questions};
   }
   picks.booklet.term=term;
-  if(picks.booklet.missing)term.info='<p class="tp-empty" role="status">This lecture has no interactive questions in this edition. Choose another subject or open the booklet PDF.</p>'+term.info;
   return picker('booklet');
  };
  window.reviewBookletPractice=()=>{

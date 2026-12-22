@@ -325,19 +325,23 @@ test('Other Doctors combines Anikó, Paul and Atif and includes written work onl
  assert.deepEqual(Array.from(ctx.etSet.questions,row=>row.id).sort(),['aniko','atif','paul']);
 });
 
-test('a second lecture link selects its joint chapter and keeps the current course when starting or mixing',()=>{
+test('a joint chapter keeps the current course when starting or mixing',()=>{
  const {ctx,click}=harness();
  ctx.mode='booklet';
  ctx.reviewBookletFilter=filter=>question=>filter!=='unanswered'||question.id==='first';
  ctx.reviewCourseConfig=()=>({label:'GIT 113'});
  const members=['GIT-P1','GIT-P2'],id=members.join(',');
  const pool=[q('first',members),q('second',members)];
- const term={course:'GIT',label:'GIT 113',focus:members[1],info:'',resume:'',pills:'',
+ const term={course:'GIT',label:'GIT 113',info:'<p>Booklet PDF</p>',resume:'',pills:'',
   items:[{id,code:'P1–P2',members,title:'Digestion',group:'Physiology'}],questions:new Map([[id,pool]])};
+ assert.match(ctx.reviewTermPicker(term),/Booklet PDF/);
+ click({tpNext:''});
  const html=ctx.reviewTermPicker(term);
  assert.match(html,/data-tp-lecture="GIT-P1,GIT-P2" checked/);
+ assert.match(html,/1 lecture selected/);
+ assert.doesNotMatch(html,/Booklet PDF/);
  click({tpReveal:'end'});click({tpStart:''});
- assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['first','second']);
+ assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),['first']);
  assert.equal(ctx.etSet.practiceCourse,'GIT');
  assert.equal(ctx.etSet.termRun,'booklet');
  assert.equal(ctx.reviewQuestionFlow.reveal,'end');
@@ -345,7 +349,6 @@ test('a second lecture link selects its joint chapter and keeps the current cour
  ctx.reviewTermMixed('GIT',pool.concat(Array.from({length:25},(_,i)=>q('extra'+i,members))));
  assert.equal(ctx.etSet.questions.length,20);
  assert.ok(ctx.etSet.questions.some(x=>x.id==='first'));
- assert.match(ctx.reviewTermPicker({...term,focus:'GIT-H4'}),/no interactive questions/);
 });
 
 test('current Extra Questions uses only selected lectures, with separate archived picks',()=>{

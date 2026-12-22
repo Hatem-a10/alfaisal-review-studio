@@ -36,7 +36,7 @@ test('managed workspaces delegate screen rendering to the common renderer',async
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},
   go(){},render(){calls.push(ctx.view)},tasks(){},campusWeekEvents(){},applyTheme(){},paintProfile(){},
-  view:'dashboard',lessonId:'MOL-1',lessonCourse:'MOL',learnTab:'lesson',etLecture:'MOL-1',etScope:'MOL',
+  view:'dashboard',etPracticeTab:'start',scrollY:0,lessonId:'MOL-1',lessonCourse:'MOL',learnTab:'lesson',etLecture:'MOL-1',etScope:'MOL',
   etMockScope:'MOL',etAccurate:false,etExam:null,originalRun:null,esc:String,intro(){return '';},
   dates:item=>item.dates,archiveViews,renalViews:['dashboard',...archiveViews],workspaceRoute,courses,
   renalTeachingPack,renalTbl2EndsAt,renalTbl2Id,renalTbl2Open:()=>renalTbl2Open(renalTbl2EndsAt),isCvpStudyItem:()=>false,

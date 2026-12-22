@@ -232,6 +232,3 @@ html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-s
 }
 :root body:not(.xp-exam-active) #content .term-booklet-info>span{margin-right:auto}
 :root body:not(.xp-exam-active) #content .term-booklet-info a{color:var(--rs-ink);text-decoration:underline}
-html:root body:not(.xp-exam-active) #content .tp-picker:has(.term-booklet-info) .tp-row .ln-icon-code{
- color:var(--rs-ink)!important;text-shadow:none;
-}

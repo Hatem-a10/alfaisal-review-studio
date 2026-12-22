@@ -6,6 +6,7 @@ import {bookletMatchesLecture,instructorLectureIds,lessonBookletRows,sourcePract
 import {load as loadCvpBooklet,withQuestionContext} from './cvp19-booklet.mjs';
 import {loadBookletPack,loadBookletSlice,loadInstructorSlice} from './booklet-pack.mjs';
 import {PAST_TBL,pastTblIds} from './renal-tbl-past.mjs';
+import {loadTermBooklet} from './term-practice.mjs';
 
 const packs=new Map(),requests=new Map(),failed=new Set(),bookletQuestions=new Map();
 window.reviewBookletLessonPlacement=bookletLessonPlacement;
@@ -97,7 +98,7 @@ function loadSource(x,kind,quiet){
   if(!pastTblReady())throw Error('Past TBL questions unavailable');
  }):kind==='__instructor'?loadCourseAssessments('REN').then(()=>{
   if(!instructorBank())throw Error('Instructor questions unavailable');
- }):(x.course==='CVP'?loadCvpBooklet():loadBookletPack(x.course)).then(pack=>{
+ }):(window.reviewTermPack?.(x.course)?loadTermBooklet(x.course):x.course==='CVP'?loadCvpBooklet():loadBookletPack(x.course)).then(pack=>{
   if(!pack)throw Error('Booklet questions unavailable');
   packs.set(x.course,pack);
  });
@@ -132,7 +133,6 @@ window.reviewLoadLectureBooklets=(course,retry)=>{
 };
 // Load a course's booklet and instructor questions without opening a set: spaced review counts every question in a nest.
 window.reviewEnsurePracticeSources=course=>{
- if(window.reviewTermCatalog?.()[course])return window.reviewEnsureCourses([course]);
  const x={course},waits=[];
  if(!packs.has(course)&&!failed.has(course)){loadSource(x,'__booklet');waits.push(requests.get(course))}
  if(course==='REN'&&!failed.has('instructor')&&!instructorBank()){loadSource(x,'__instructor');waits.push(requests.get('instructor'))}
@@ -175,7 +175,7 @@ export function markup(x,l,s){
  const source=SOURCE_KINDS.includes(b.concept);
  const key=source?sourceKey(x,b.concept):'';
  const ready=source&&sourceReady(x,b.concept);
- if(mode==='questions'&&source&&!ready&&!failed.has(key)&&['REN','MOL','CVP'].includes(x.course))loadSource(x,b.concept);
+ if(mode==='questions'&&source&&!ready&&!failed.has(key))loadSource(x,b.concept);
  const current=b.concept==='__core'?molCoreQuestions(x.id,topics):b.concept==='__all'?all:b.concept==='__booklet'?window.reviewLectureBookletQuestions(x):source?window.reviewLessonPracticeQuestions(x,b.concept):topics.find(t=>t.id===b.concept)?.questions||[];
  if(!b.submitted&&conceptQuestionsChanged(b.questions,current)){
   const next=makeConceptBatch(x,l,b.concept);
@@ -186,7 +186,7 @@ export function markup(x,l,s){
  }
  if(!b.submitted) b.draftSnapshot=true;
  const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true})||[]).length||b.concept==='__bitesized';
- const choices=[...(shortCheck?['__core']:[]),'__all',...(window.reviewTermPack?.(x.course)?[]:PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
+ const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);
