@@ -40,6 +40,8 @@ test('rejects untrusted tokens, revoked sessions and unverified email',async()=>
 test('only configured subject receives owner flag',async()=>{
  const f=fixtures(); const result=await authenticateManaged(req(),{...env,REVIEW_STUDIO_CLERK_OWNER_SUB:'another_user'},f.deps);
  assert.equal(result.request.headers.get('x-review-studio-owner'),null); assert.equal(result.request.headers.get('x-review-studio-managed'),'1');
+ const co=await authenticateManaged(req(),{...env,REVIEW_STUDIO_CLERK_OWNER_SUB:'another_user',REVIEW_STUDIO_CO_OWNER_IDS:'user_x,user_owner'},fixtures().deps);
+ assert.equal(co.request.headers.get('x-review-studio-owner'),'1');
 });
 test('handshake allows only issuer or staging origin and preserves SDK cookies',async()=>{
  for (const [location,status] of [['https://clerk.example/handshake',307],['/handshake',307],['https://evil.example/',503],['//evil.example/',503]]) {
