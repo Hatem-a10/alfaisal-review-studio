@@ -208,6 +208,8 @@ function open(course,route,subject=null,keepPapers=false){
  const hash='#'+course+'/'+route;
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
+ // Code that opens a page is a new step too, not part of the last Back.
+ window.reviewPlaces?.clear();
  if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
  // Back and refresh return to the open subject instead of the bare course page.
  if(location.hash!==hash)history.pushState({subject},'',hash);

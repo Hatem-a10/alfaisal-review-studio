@@ -264,9 +264,11 @@ window.reviewPlaces=(()=>{
  // Runs before the page's own popstate handlers, so whatever they draw already lands on the wanted level.
  addEventListener('popstate',()=>{wanted=history.state?.place||null},true);
  // Late loads redraw the page, so the wanted level holds until the student does something.
- for(const type of ['click','keydown','submit'])addEventListener(type,()=>{wanted=null;moved=false},true);
+ const clear=()=>{wanted=null;moved=false};
+ for(const type of ['click','keydown','submit'])addEventListener(type,clear,true);
  const busy=()=>document.body.classList.contains('xp-exam-active');
  return {
+  clear,
   add(name,place){views[name]=place},
   wanted:name=>wanted?.view===name?wanted.at:null,
   apply(){if(wanted?.view===view&&views[view]&&!busy())views[view].write(wanted.at)},
