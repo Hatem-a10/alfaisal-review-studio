@@ -208,7 +208,7 @@ function openForm(title, fields, submitLabel='Save', submit) {
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
 const practiceTileLabels=[['booklet','Booklet questions'],['mock','Timed mock'],['original','Previous exams & TBLs'],['sets','Extra Questions'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
-const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Offer CVP in Learn’s course checklist',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
+const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Offer CVP in Learn’s course checklist',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone',biteSizedLectures:'Show Bite-sized lectures in Learn'};
 
 let active;
 function confirmOwner(){

@@ -70,10 +70,15 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Bite-sized lecture, Questions, Presentation, Videos; TBLs have no Presentation',()=>{
+test('lecture nests: Questions, Presentation, Videos, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
  const code=nest.slice(nest.indexOf('const NEST_ORDER='),nest.indexOf(';',nest.indexOf('const nestOrder='))+1);
- const order=runInNewContext(code+';nestOrder',{window:{reviewTermPack:c=>c==='GIT'||c==='MOL125'}});
+ const window={reviewTermPack:c=>c==='GIT'||c==='MOL125'};
+ const order=runInNewContext(code+';nestOrder',{window});
+ assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['questions','slides','videos']);
+ assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['questions','videos']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['questions','slides']);
+ window.reviewManagedFlags={biteSizedLectures:true};
  assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['summary','questions','slides','videos']);
  assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['summary','questions','videos']);
  for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides']);
