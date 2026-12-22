@@ -41,6 +41,8 @@
 .qe-dialog .qe-head-toggle[aria-pressed=true]{border-color:var(--qe-accent);color:var(--qe-accent);background:var(--qe-soft)}
 .qe-head-title{display:flex;align-items:center;gap:12px;min-width:0}
 .qe-head-title>div{min-width:0}
+.qe-head-title .qe-head-toggle{flex:none}
+.qe-head-actions{display:flex;align-items:center;gap:10px}
 .qe-side,.qe-column{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--qe-line);background:var(--qe-raise)}
 .qe-column{background:color-mix(in srgb,var(--qe-ink) 2%,var(--qe-bg))}
 .qe-side{padding:12px 12px 0;gap:10px}
@@ -67,8 +69,8 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-list-head{display:grid;gap:10px;padding:10px 14px 12px;border-bottom:1px solid var(--qe-line)}
 .qe-tools{display:flex;flex-wrap:wrap;gap:8px}
 .qe-tools select{flex:1 1 130px;min-width:0}
-.qe-tools select[hidden]{display:none}
-.qe-add{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 12px;border:1px solid var(--qe-accent);border-radius:10px;background:var(--qe-soft);color:inherit;font-weight:600;font-size:.85rem;white-space:nowrap}
+.qe-tools select[hidden],.qe-check[hidden]{display:none}
+.qe-add{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--qe-accent);border-radius:10px;background:var(--qe-soft);color:inherit;font-weight:600;font-size:.85rem;white-space:nowrap}
 .qe-dialog .qe-add:hover{background:var(--qe-accent);color:var(--on-accent,#fff)}
 .qe-search{position:relative}
 .qe-search .qe-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--qe-muted)}

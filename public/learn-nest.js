@@ -782,7 +782,7 @@
   }
   if(kind==='questions'){
    const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:'Past-paper and faculty questions for this lecture',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
-   const booklet=window.reviewTermPack?.(x.course)?card({attrs:'data-ln-nest="booklet" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS.booklet.icon,title:NESTS.booklet.title,sub:sub.booklet}):'';
+   const booklet=window.reviewTermPack?.(x.course)?setCard(x,'booklet',sub):'';
    return head+open+'<div class="ln-subjects">'+booklet+questionSets(x).map(k=>setCard(x,k,sub)).join('')+'</div></section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');
