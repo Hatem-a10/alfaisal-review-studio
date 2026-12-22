@@ -1,0 +1,1 @@
+Fixed: ticking a lecture lower down the Booklet list no longer jumps to the top in Safari, and a GIT or MOL 2 lecture's Booklet opens its questions inside the lecture, with the breadcrumbs and Answers switch the Renal booklet has.

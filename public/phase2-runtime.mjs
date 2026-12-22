@@ -6,7 +6,7 @@ import {pacingSummary} from './phase2-pacing.mjs';
 import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';
 import {snapshotDay,dayCompletion,mergeDaily} from './phase2-daily.mjs';
-import {mergePractice} from './phase2-practice-core.mjs';
+import {bookletEntry,mergePractice,recordBookletAnswers} from './phase2-practice-core.mjs';
 import {catalogKind} from './original-catalog.mjs?v=12';
 import {mergeAttemptEntries,originalAttemptId} from './attempt-history.mjs';
 let practiceReady=false,practicePending,practiceFailed=false,practiceRetries=0,practiceInsights=null,mockBanksPending,mockBanksLoaded=false,mockBanksFailed=false,renMockSources=null;
@@ -30,6 +30,17 @@ window.reviewRecordOriginalAttempt=(run)=>{
 };
 function requiredToday(date){const selected=day;let required;try{day=date;required=tasks()}finally{day=selected}return required.filter(t=>t.date===date).map(t=>({id:t.x.id+':'+t.p,lectureId:t.x.id,pass:t.p,title:(typeof title==='function'?title(t.x):t.x.title)+' · Review '+(t.p+1),completedAt:state[t.x.id]?.done?.[t.p]||null,optional:t.optional===true,required:t.required!==false})).concat((storeOptions().requiredPlannerTasks||[]).filter(t=>!t.deleted&&t.date===date).map(t=>({id:'planner:'+t.id,title:t.title||t.name,completedAt:t.completedAt||null,optional:t.optional===true,required:t.required!==false})))}
 function capture(){const date=today(),options=storeOptions(),previous=options.dailyBaselines?.[date],next=snapshotDay(date,requiredToday(date),previous);if(JSON.stringify(previous?.required)===JSON.stringify(next.required))return;saveOptions({...options,dailyBaselines:{...options.dailyBaselines,[date]:next}})}
+// A lecture's Booklet set in Learn counts too, whether or not Practice has been opened.
+window.reviewBookletEntry=q=>{try{return bookletEntry(q,storeOptions().phase2Practice?.booklet)}catch{return null}};
+window.reviewRecordBookletAnswers=(questions,answers)=>{
+ try{
+  const options=storeOptions(),saved=options.phase2Practice||{booklet:{},mocks:[],filter:'unanswered',position:0};
+  const booklet=recordBookletAnswers(saved.booklet,questions,answers);if(!booklet)return;
+  const next={...options,phase2Practice:{...saved,booklet}};
+  if(JSON.stringify(next).length>6900000)throw Error('Account storage limit reached');
+  saveOptions(next);
+ }catch(error){console.warn('Booklet progress',error);toast('Could not save booklet progress: '+error.message)}
+};
 let activityMetric='completion',activityAll=true;
 window.reviewQuestionsOn=date=>questionHistory(state,storeOptions().phase2Practice,date)[date]||0;
 function activityData(options=storeOptions(),since=null){const days=HubDomain.activity(state),questions=questionHistory(state,options.phase2Practice,since);for(const[d,n]of Object.entries(questions)){days[d]??={reviews:0,practice:0,minutes:0};days[d].practice=n}return {days,questions}}

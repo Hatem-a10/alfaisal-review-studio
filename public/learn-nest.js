@@ -729,7 +729,7 @@
   }
   if(kind==='questions'){
    const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',lectureq:x.placeholder?'Not linked yet':isTbl(x)?'Practice written for this TBL’s objectives':'The lecture’s own topic questions',anzhelika:'Dr Anzhelika’s practice questions for this lecture',pasttbl:'Earlier batches’ TBL 2 questions that match these objectives'};
-   const booklet=window.reviewTermPack?.(x.course)?card({attrs:'data-workspace="'+window.reviewCourseConfig(x.course).slug+'/booklet" data-booklet-focus="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS.booklet.icon,title:'Course booklet',sub:'Browse past questions by lecture'}):'';
+   const booklet=window.reviewTermPack?.(x.course)?card({attrs:'data-ln-nest="booklet" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS.booklet.icon,title:NESTS.booklet.title,sub:sub.booklet}):'';
    return head+open+'<div class="ln-subjects">'+booklet+questionSets(x).map(k=>x.placeholder?card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],cls:'ln-empty-nest'}):withEdit(card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k]}),x.id,k,NESTS[k].title+' · '+x.code)).join('')+'</div>'+bite()+'</section>';
   }
   if(kind==='booklet')return head+empty('Booklet questions for this lecture haven’t been linked yet.');

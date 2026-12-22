@@ -126,3 +126,18 @@ export function advanceBooklet(questions,state,rng=Math.random){const {list,ques
 export function enforceHistoryLimit(data,admin,at=new Date().toISOString()){if(admin!==false||(data.mocks||[]).length<=5)return data;const sorted=sortMockHistory([...data.mocks]),removed=sorted.slice(0,-5),deletedMocks={...data.deletedMocks};for(const mock of removed)deletedMocks[mock.id]=at;return {...data,mocks:sorted.slice(-5),deletedMocks}}
 
 export function previousBooklet(questions,state){const current=selectBooklet(questions,state).question,prior=state.bookletHistory?.pop();if(prior){state.bookletForward??=[];if(current)state.bookletForward.push(current.id);state.bookletViewId=prior;delete state.bookletFeedbackId}else{delete state.bookletFeedbackId;delete state.bookletViewId;state.position=Math.max(0,(state.position||0)-1)}return state}
+export function bookletCheckResult(q,answer,at=new Date().toISOString()){if(!Array.isArray(q?.options)||!Number.isInteger(answer)||answer<0||answer>=q.options.length)throw Error('Invalid booklet selection');const choice=q.choiceRevision?{answer,choiceRevision:q.choiceRevision}:{answer};return q.answer===null?{...choice,revealed:true,at}:{...choice,correct:(q.acceptedAnswers||[q.answer]).includes(answer),completed:true,at}}
+// Booklet questions answered in a lecture's Booklet set (or Practice's Booklet picker) count toward the booklet's
+// progress (owner, 2026-12-09). A correct entry is never replaced by a later wrong one.
+export function recordBookletAnswers(entries,questions,answers,at=new Date().toISOString()){
+ const next={...(entries||{})};let changed=false;
+ questions.forEach((q,i)=>{
+  const answer=answers[i];if(!q?.id||!Number.isInteger(answer))return;
+  // A written or OSPE question practised as a self-check: option 0 is "I got it right".
+  if(q.selfCheck){next[q.id]={...next[q.id],completed:true,correct:answer===0,at};changed=true;return}
+  let result;try{result=bookletCheckResult(q,answer,at)}catch{return}
+  const old=next[q.id];if(old?.completed&&old.correct!==false&&result.correct===false)return;
+  next[q.id]={...old,...result};changed=true;
+ });
+ return changed?next:null;
+}
