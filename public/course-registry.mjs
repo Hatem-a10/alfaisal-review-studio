@@ -44,6 +44,12 @@ export const progressLectureCourses = new Map([
  ['REN-EMBRYO', courses.REN],
 ]);
 
+// A record from a course this release does not know (an older release after a rollback) is kept as it is,
+// so the student's other work still saves.
+const UNKNOWN_LECTURE = Object.freeze({unscheduled: true});
+export const progressCourse = id => progressLectureCourses.get(id) ||
+ (/^[A-Z][A-Z0-9]{1,9}-[A-Z0-9-]{1,29}$/.test(id) ? UNKNOWN_LECTURE : undefined);
+
 export function validProgressDates(dates, unscheduled = false) {
  return Array.isArray(dates) && (dates.length === 3 || (unscheduled && dates.length === 0)) &&
   dates.every(value => (unscheduled && (value == null || value === '')) ||

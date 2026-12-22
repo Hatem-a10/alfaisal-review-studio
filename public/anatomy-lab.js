@@ -150,11 +150,15 @@
   const target=document.querySelector(id?'[data-atlas-back]':'.atlas-card');
   target?.focus({preventScroll:true});
   window.scrollTo(0,0);
+  window.reviewPlaces?.track();
  }
+ window.reviewPlaces?.add('anatomy',{read:()=>({model:atlasModel}),write(){}});
+ // The model that Back, Forward or a refresh should open.
+ const wantedModel=()=>{const id=window.reviewPlaces?.wanted('anatomy')?.model;return id==='heart'||id&&Object.hasOwn(AnatomyAtlas.models,id)?id:null};
  const previousRender=render;render=function(){if(view==='anatomy'){const gallery=document.querySelector('.atlas-gallery');
-  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse())renderAtlas();else if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse():!document.querySelector('#atlasExplorer,#heartStage'))renderAtlas();return}return previousRender()};
+  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse())renderAtlas();else if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse():!document.querySelector('#atlasExplorer,#heartStage')){if(!atlasModel)atlasModel=wantedModel();renderAtlas()}window.reviewPlaces?.track();return}return previousRender()};
  const previousGo=go;go=function(v){if(view==='anatomy'&&v!=='anatomy'){resetAtlas();atlasModel=null;}if(v==='anatomy'){view=v;if(location.hash!=='#anatomy')history.pushState(null,'','#anatomy');render();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='anatomy'));return}return previousGo(v)};
- window.addEventListener('popstate',()=>{if(location.hash==='#anatomy'){view='anatomy';resetAtlas();atlasModel=null;render()}else {resetAtlas();atlasModel=null;}});
+ window.addEventListener('popstate',()=>{if(view==='anatomy'&&window.reviewPlaces?.wanted('anatomy')){if(wantedModel()!==atlasModel)openAtlas(wantedModel());return}if(location.hash==='#anatomy'){view='anatomy';resetAtlas();atlasModel=null;render()}else {resetAtlas();atlasModel=null;}});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-atlas-back')){openAtlas(null);return}
  if(Object.hasOwn(AnatomyAtlas.models,b.dataset.atlasModel)){

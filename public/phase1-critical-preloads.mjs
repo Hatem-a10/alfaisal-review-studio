@@ -3,6 +3,8 @@
 export const criticalModules=['./mobile-dock.js?v=1498','./studio-navigation.js?v=1510'];
 export function preloadCriticalModules(doc,base,connection){
  if(!doc?.head||connection?.saveData||['2g','slow-2g'].includes(connection?.effectiveType))return [];
+ // The built page lists these itself, under the names its import map gives them.
+ if(doc.querySelector?.('script[type="importmap"]'))return [];
  const created=[];
  for(const source of criticalModules){
   const href=new URL(source,base).href;

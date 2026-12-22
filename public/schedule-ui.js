@@ -2,7 +2,7 @@
 let scheduleExpanded=false,scheduleShared=false,scheduleMobileWeek=false,campusFitChrome=420,campusFitting=false;
 function paintSyncSummary(message){const s=String(message||''),bad=!storageOK||/paused|choose|unavailable|failed|sign in|saving unavailable/i.test(s),pending=/waiting|new changes|close.*editor/i.test(s),busy=/syncing|connecting/i.test(s),offline=/offline/i.test(s);let label=bad?'Needs attention':pending?'Changes pending':busy?'Syncing…':offline?'Saved locally':/Cloud saved/i.test(s)?'Up to date':/Cloud ready/i.test(s)?'Cloud ready':s||'Connecting…';const summary=$('#syncSummary'),indicator=$('#syncIndicator');if(summary){summary.textContent=label;summary.title=s}if(indicator)indicator.dataset.state=bad?'error':pending?'pending':busy?'busy':offline?'local':'ok';if(/paused|choose the copy/i.test(s))$('#syncWidget').open=true;watchUnsaved(bad,!bad&&(offline||/Cloud (?:saved|ready)/i.test(s)),s)}
 /* The sync status sits in the folded sidebar, so a problem that lasts 30 seconds also shows on the page. Never during an exam. */
-let unsavedTimer=0;
+var unsavedTimer; // var: an offline start reports unsaved work before this line runs
 function watchUnsaved(bad,settled,message){
  if(settled){clearTimeout(unsavedTimer);unsavedTimer=0;document.getElementById('unsavedAlert')?.remove();return}
  if(!bad)return;

@@ -19,7 +19,7 @@ import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
 import {accountKey,stampOfflineAccount} from '../lib/offline-account.mjs';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
-import {withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
+import {withStaticCache,moduleStandIn,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
 // A5-043: only Control Center requests load their academic/content/resource
 // handler modules; ordinary student boot, assets and progress routes avoid eagerly
@@ -163,6 +163,12 @@ const stagingWorker = {
       if(!result.ok)throw Error('Booklet unavailable');
       return result.json();
      }
+     const early:Record<string,string>={GIT:'materials/git113/18/practice-git.json',MOL125:'materials/mol125/18/practice-mol125.json'};
+     if(early[course]){
+      const pack=await readCourseJson(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),early[course]);
+      if(!pack)throw Error('Booklet unavailable');
+      return pack;
+     }
      return courseSlices(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined)).booklet(course);
     };
     const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers,loadBooklet});
@@ -204,8 +210,10 @@ const stagingWorker = {
      const sync=canonical==='api/progress';
      const upload=/^api\/(materials|decks|shared-decks)$/.test(canonical)&&request.method==='POST';
      if(sync||upload)observe=response=>{
-      if(response.status>=500||(upload&&response.status>=400)){
-       ctx.waitUntil(countControlEvent(env.DB,sync?'sync-failed':'upload-failed').catch(()=>{}));
+      // 400 and 413 on a save mean this student's progress is turned away every time until someone looks.
+      const refused=sync&&request.method!=='GET'&&[400,413].includes(response.status);
+      if(refused||response.status>=500||(upload&&response.status>=400)){
+       ctx.waitUntil(countControlEvent(env.DB,refused?'sync-refused':sync?'sync-failed':'upload-failed').catch(()=>{}));
       }
      };
     }catch{return adminResponse({error:'Site controls are unavailable.'},503);}
@@ -247,12 +255,13 @@ const stagingWorker = {
   if(PRIVATE_MEDIA.some(a=>a.path===path)&&!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});
   const media=await readPrivateMedia(request,env.BUCKET);if(media)return media;
   // Post-build bundles/styles are not in vinext's build-time route snapshot.
-  const assetResponse=!path.startsWith('api/')&&['GET','HEAD'].includes(request.method)?await env.ASSETS.fetch(request):null;
-  const response=assetResponse&&assetResponse.status!==404?withStaticCache('/'+path,assetResponse):await handler.fetch(request,env,ctx);
+  const assetResponse=!path.startsWith('api/')&&['GET','HEAD'].includes(request.method)?await moduleStandIn('/'+path,await env.ASSETS.fetch(request),(name:string)=>env.ASSETS.fetch(new URL(name,request.url))):null;
+  const response=assetResponse?.headers.has('X-Review-Stand-In')?assetResponse:assetResponse&&assetResponse.status!==404?withStaticCache('/'+path,assetResponse):await handler.fetch(request,env,ctx);
   observe?.(response);
   if(legacyAudit)await legacyAudit.mutate([],response.ok?'legacy.write-completed':'legacy.write-failed',path);
   if(response.headers.get('content-type')?.includes('text/html')&&['','index.html'].includes(path)){
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
+   headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Content-Security-Policy',"frame-ancestors 'self'");
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
    const key=auth.user?.id?await accountKey(auth.user.id):'';
    const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
@@ -269,15 +278,16 @@ const productionDatabase=productionDatabaseCheck(isProductionDatabase);
 
 // Parsed private files are kept per Worker instance by SHA, so slices for other lectures reuse one read.
 let sliceService:ReturnType<typeof createSliceService>|undefined;
+async function readCourseJson(storage:ReturnType<typeof courseStorage>,path:string){
+ const asset=assetFor(path);if(!asset)return null;
+ const obj=await storage.get(dataKey(asset.sha));if(!obj)return null;
+ if(obj.size!==asset.size)throw Error('Asset integrity check failed');
+ return JSON.parse(await new Response(obj.body).text());
+}
 function courseSlices(storage:ReturnType<typeof courseStorage>){
  return sliceService??=createSliceService({
   shaOf:(path:string)=>assetFor(path)?.sha,
-  readJson:async(path:string)=>{
-   const asset=assetFor(path);if(!asset)return null;
-   const obj=await storage.get(dataKey(asset.sha));if(!obj)return null;
-   if(obj.size!==asset.size)throw Error('Asset integrity check failed');
-   return JSON.parse(await new Response(obj.body).text());
-  },
+  readJson:(path:string)=>readCourseJson(storage,path),
  });
 }
 async function questionSlice(request:Request,storage:ReturnType<typeof courseStorage>){

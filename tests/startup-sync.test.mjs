@@ -83,3 +83,17 @@ test('unchanged inline snapshots are not loaded, R2 pointers and changed revisio
  const sql=read('app/api/progress/route.ts').match(/prepare\(`(SELECT revision, updated_at, CASE[^`]*)`\)/)[1],get=(since,id)=>db.prepare(sql).get(id,since).snapshot;
  assert.equal(get(3,'inline'),'');assert.equal(get(3,'r2'),pointer);assert.equal(get(2,'inline'),inline);assert.equal(get(-1,'inline'),inline);
 });
+
+test('the first save after a reload sends only the change when the device still holds the accepted copy',async()=>{
+ const Delta=vm.runInNewContext(read('public/progress-delta.js')+';ProgressDelta',{structuredClone});
+ const base={app:'alfaisal-review-studio',version:2,records:{r:{notes:'before '.repeat(200)}},settings:{}};
+ async function save(sent){
+  let local=structuredClone(base);const methods=[];
+  const c=client({ProgressDelta:Delta,bundle:()=>local,fetch:async(url,o)=>{methods.push(o.method||'GET');return {ok:true,json:async()=>o.method?{revision:8,updatedAt:'now'}:{revision:7,unchanged:true,acceptsPatch:true}}}});
+  c.ctx.control.setMeta({revision:7,dirty:false,sent:sent??c.ctx.syncPrint(JSON.stringify(base))});
+  await c.ctx.syncCloud();local.records.s={notes:'one word'};c.ctx.scheduleSync();await c.ctx.syncCloud();
+  return {methods,sent:c.ctx.control.meta().sent,print:c.ctx.syncPrint(JSON.stringify(local))};
+ }
+ const small=await save();assert.deepEqual(small.methods,['GET','GET','PATCH']);assert.equal(small.sent,small.print);
+ assert.deepEqual((await save('another copy')).methods,['GET','GET','PUT'],'an unconfirmed copy is sent whole');
+});

@@ -205,11 +205,21 @@ const AnatomyAtlas=(()=>{
  }
  const insightHTML=(name,[does,matters])=>(name?'<strong class="lab3d-insight-name">'+esc(name)+'</strong>':'')+
   '<p><span>What it does</span>'+esc(does)+'</p><p><span>Why it matters</span>'+esc(matters)+'</p>';
+ // One slip in a word is a typing mistake: a letter missing, added, wrong or swapped with its neighbour.
+ function oneSlip(a,b){
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2);
+ }
+ // Short words, numbers and ileum or ilium must be exact, because one letter there names something else.
+ const sameWord=(a,b)=>a===b||a.length>3&&b.length>3&&!/\d/.test(a+b)&&!/^il[ei]um$/.test(b)&&oneSlip(a,b);
+ const words=value=>value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+ const closeMatch=(a,b)=>{const x=words(a),y=words(b);return x.length===y.length&&x.every((word,i)=>sameWord(word,y[i]))};
  function matchesLabel(answer,label){
   const aliases=[label,...label.split(' · ')];
   if(label.includes(' · '))aliases.push(label.split(' · ').reverse().join(' '));
   if(label==='Brachiocephalic artery')aliases.push('brachiocephalic trunk');
-  return aliases.some(alias=>normalize(answer)===normalize(alias));
+  return aliases.some(alias=>normalize(answer)===normalize(alias)||closeMatch(answer,alias));
  }
  const back='<button type="button" class="atlas-back" data-atlas-back>← All models</button>';
  const codes=items=>items.split(' ').map(code=>'<span>'+code+'</span>').join('');
@@ -357,7 +367,9 @@ const AnatomyAtlas=(()=>{
   const defaultView=orientation||(id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior');
   const activity=get('atlasActivity');
   let insightDoc=null;
-  const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;return insightIn(insightDoc?.atlas,key);};
+  const insightFor=part=>{const key=isComposite(id)?(part||'').split('/')[1]:part;const note=insightIn(insightDoc?.atlas,key);
+   // The shared notes were written for the Renal course. A GIT model skips the ones that only say where the kidney is.
+   return /^git-/.test(id)&&/kidney|renal/i.test(note?.[0]||'')?null:note;};
   const insightCard=get('atlasInsight'), insightFold=get('atlasInsightFold');
   // Students can fold the notes down to a small button; the choice is remembered.
   function foldInsight(open){insightCard.dataset.open=String(open);insightFold.setAttribute('aria-expanded',String(open));insightFold.textContent=open?'Hide notes':'Why it matters';}

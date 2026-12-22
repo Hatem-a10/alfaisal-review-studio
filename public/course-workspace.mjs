@@ -1,6 +1,6 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, storeOptions, saveOptions, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
 import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
-import {courses,currentCourses,allCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
+import {courses,currentCourses,allCourses,termLessons,progressCourse,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
 import {termPage} from './term-catalog.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-window.mjs';
@@ -100,8 +100,8 @@ window.reviewSyncMegaLectures=()=>{if(syncMegaLectures())render()};
 window.addEventListener('mega-lessons-preference',window.reviewSyncMegaLectures);
 window.reviewCourseConfig=id=>typeof id!=='string'?undefined:Object.hasOwn(courses,id)?courses[id]:Object.hasOwn(currentCourses,id)?currentCourses[id]:undefined;
 window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(enabled()?shownCourses(archiveScope()).map(id=>[id,allCourses[id]]):registryCourseEntries).map(([id,c])=>[id,c.label])];
-window.reviewProgressLectureCourse=id=>progressLectureCourses.get(id);
-window.reviewAllowsUnscheduledDates=id=>progressLectureCourses.get(id)?.unscheduled===true;
+window.reviewProgressLectureCourse=progressCourse;
+window.reviewAllowsUnscheduledDates=id=>progressCourse(id)?.unscheduled===true;
 window.reviewValidProgressDates=(dates,id)=>validProgressDates(dates,window.reviewAllowsUnscheduledDates(id));
 window.reviewCvpArchived=enabled;
 window.reviewArchiveEnabled=archiveEnabled;

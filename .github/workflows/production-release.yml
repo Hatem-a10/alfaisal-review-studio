@@ -144,6 +144,9 @@ jobs:
       - name: Dry run
         run: npx --no-install wrangler deploy --dry-run --config "$CONFIG"
 
+      - name: Check the live database has every table
+        run: node scripts/check-production-tables.mjs --config "$CONFIG"
+
       - name: Check every private asset is in production storage
         # Missing course files are copied from the staging bucket when the production environment has a
         # production-bucket-only R2 token (R2_SYNC_*). Without it the release stops and lists them.

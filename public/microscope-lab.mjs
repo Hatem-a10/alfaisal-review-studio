@@ -497,7 +497,10 @@ export function mount(host,{initialSlide}={}){
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
  const from=course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
- let viewer=null,generation=0;
+ let viewer=null,generation=0,shownSlide=null,reopen=null;
+ // Back and Forward move between the slide library and the slides opened from it.
+ const places=initialSlide?null:window.reviewPlaces;
+ places?.add('microscope',{read:()=>reopen&&{slide:host.dataset.picker==='on'?null:shownSlide},write:at=>reopen?.(at)});
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
  host.classList.toggle('git-scope',digestive);
@@ -559,7 +562,7 @@ export function mount(host,{initialSlide}={}){
   };
   fit();addEventListener('resize',fit,{signal:controller.signal});
   try{if(localStorage.getItem('scope-side')==='closed')fold('side',sideButton,false)}catch{}
-  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus()};
+  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus();places?.track()};
   sideButton.onclick=()=>{const open=host.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('scope-side',open?'open':'closed')}catch{}};
   const full=on=>{host.classList.toggle('scope-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fit()};
   fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
@@ -799,6 +802,10 @@ export function mount(host,{initialSlide}={}){
     return;
    }
    list.innerHTML=groups.map(microscopeCards).join('');
+   reopen=at=>{
+    if(!at.slide&&host.dataset.picker!=='on')host.querySelector('[data-scope-slides]').click();
+    else if(at.slide&&(at.slide!==shownSlide||host.dataset.picker==='on'))[...list.querySelectorAll('[data-slide]')].find(b=>b.dataset.slide===at.slide)?.click();
+   };
    const specimens=new Map();
    for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
    const draw=image=>{
@@ -822,10 +829,11 @@ export function mount(host,{initialSlide}={}){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);
     if(!slide||isLabelScan(slide))return;
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
-    host.closeSlides?.();
+    host.closeSlides?.();shownSlide=slide.id;places?.track();
     if(!event.auto)host.scrollIntoView({block:'start'});
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
+   places?.apply();places?.track();
   }).catch(error=>{
    if(controller.signal.aborted)return;
    const target=initialSlide?status:list;

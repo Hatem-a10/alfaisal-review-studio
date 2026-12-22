@@ -17,7 +17,7 @@ const QuestionToolsCore=(()=>{
   const back=(right?'<b>'+right+'</b>':'')+(q.explanation?'<br><br>'+html(q.explanation):'');
   return {front,back};
  }
- function ankiFile(questions,deck='Review Studio · missed questions'){
+ function ankiFile(questions,deck='Alfaisal Atlas · missed questions'){
   const rows=questions.map(ankiCard).filter(c=>c.front&&c.back).map(c=>c.front+'\t'+c.back);
   return ['#separator:tab','#html:true','#deck:'+deck.replace(/[\t\r\n]/g,' '),'#notetype:Basic',...rows].join('\n')+'\n';
  }
@@ -89,7 +89,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   if(b.dataset.qFlag){const now=!(b.getAttribute('aria-pressed')==='true');saveNote(b.dataset.qFlag,{flagged:now,flagAt:new Date().toISOString()});document.querySelectorAll(`[data-q-flag="${CSS.escape(b.dataset.qFlag)}"]`).forEach(x=>{x.setAttribute('aria-pressed',String(now));if(x.dataset.qIcon===undefined)x.textContent=now?'Flagged':'Flag'});return}
   if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary'),pop=!!box?.querySelector('.q-note-pop');if(s&&!pop)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(pop){box.open=false;s?.focus()}if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
   if(b.dataset.qAnki){const q=missedCards.get(b.dataset.qAnki);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='Copied';if(typeof toast==='function')toast('Card copied. Paste the front and back into Anki.')}catch{download('anki-card.txt',QuestionToolsCore.ankiFile([q]))}return}
-  if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('review-studio-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
+  if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('alfaisal-atlas-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
  });
 
  /* Keyboard shortcuts overlay. */

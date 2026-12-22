@@ -5,7 +5,7 @@ const epoch=account=>accountEpoch.get(account)||0;
 const accountHeader='X-Review-Cache-Account';
 const unavailable=(message,status=409)=>new Response(message,{status,headers:{'Content-Type':'text/plain','Cache-Control':'no-store'}});
 const store=async(cache,request,response,limited=false,guard=()=>true)=>{
- if(!response.ok||response.redirected||response.type==='opaque'||!await fitsCache(response)||!guard())return false;
+ if(!response.ok||response.redirected||response.headers?.has?.('X-Review-Stand-In')||response.type==='opaque'||!await fitsCache(response)||!guard())return false;
  try{await cache.put(request,response.clone());const keys=limited?await cache.keys():[];if(limited&&keys.length>240)for(const key of keys.slice(0,keys.length-240))await cache.delete(key);return true}catch{return false}
 };
 function clearPrivate(account){

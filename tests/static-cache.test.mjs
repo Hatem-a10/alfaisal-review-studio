@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {staticCacheControl,withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
+import {moduleStandIn,staticCacheControl,withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
 test('only content-hashed build files are cached for a year, fonts for a week, everything else is unchanged',()=>{
  assert.equal(staticCacheControl('/_studio/client-0f5916871cdada42.js'),'private, max-age=31536000, immutable');
@@ -18,6 +18,16 @@ test('the header is only replaced on a 200, keeping the body and other headers',
  assert.equal(notModified.status,304);assert.equal(notModified.headers.get('cache-control'),'private, max-age=31536000, immutable','304s refresh the stored freshness');assert.equal(notModified.headers.get('etag'),'"a"');
  const missing=new Response('x',{status:404});assert.equal(withStaticCache('/_studio/client-0f5916871cdada42.js',missing),missing);
  const page=new Response('p',{status:200});assert.equal(withStaticCache('/index.html',page),page);
+});
+
+test('a page left open across a release gets the plain module instead of a missing copy, and nothing keeps it',async()=>{
+ const asked=[],plain=async name=>{asked.push(name);return new Response(name==='/learn-nest.js'?'new':null,{status:name==='/learn-nest.js'?200:404})},gone=new Response(null,{status:404});
+ const stand=await moduleStandIn('/_studio/learn-nest-0f5916871cdada42.js',gone,plain);
+ assert.equal(await stand.text(),'new');assert.equal(stand.headers.get('cache-control'),'no-store');assert.ok(stand.headers.has('X-Review-Stand-In'));
+ assert.equal(await moduleStandIn('/_studio/removed-0f5916871cdada42.mjs',gone,plain),gone);
+ for(const p of ['/_studio/client-0f5916871cdada42.js','/_studio/course-MOL-0f5916871cdada42.js','/_studio/styles-0f5916871cdada42.css','/learn-nest.js'])assert.equal(await moduleStandIn(p,gone,plain),gone,p);
+ const ok=new Response('x');assert.equal(await moduleStandIn('/_studio/learn-nest-0f5916871cdada42.js',ok,plain),ok);
+ assert.deepEqual(asked,['/learn-nest.js','/removed.mjs']);
 });
 
 test('static files skip the account lookup; APIs, pages, sign-in, private course files and writes never do',()=>{
@@ -46,5 +56,5 @@ test('only static files use the light sign-in check, and the signed-in page carr
  assert.match(w,/const staticRequest=isStaticFile\(authPath\.replace\(\/\^\\\/\/,''\),incoming\.method,assetFor\);/);
  assert.match(w,/authenticateManaged\(incoming,config,\{\},\{light:staticRequest\}\)/);
  assert.match(w,/window\.REVIEW_STUDIO_ACCOUNT_KEY=/);
- assert.match(html,/const pageAccount=window\.REVIEW_STUDIO_ACCOUNT_KEY;\n\s+if\(validAccount\(pageAccount\)\)verifiedAccount=pageAccount;\n\s+else try\{/);
+ assert.match(html,/const pageAccount=locked\?null:window\.REVIEW_STUDIO_ACCOUNT_KEY;\n\s+if\(validAccount\(pageAccount\)\)verifiedAccount=pageAccount;\n\s+else try\{/);
 });

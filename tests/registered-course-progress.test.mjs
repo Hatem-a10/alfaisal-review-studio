@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {renalCatalog} from '../public/renal-catalog.mjs';
-import {courses,currentCourses,allCourses,termLessons,lectureCourses,progressLectureCourses,validProgressDates} from '../public/course-registry.mjs';
+import {courses,currentCourses,allCourses,termLessons,lectureCourses,progressCourse,validProgressDates} from '../public/course-registry.mjs';
 import {archiveViews,workspaceRoute,createPracticeCoursePreference} from '../public/course-workspace-core.mjs';
 import {renalTeachingPack} from '../public/renal-lessons.mjs';
 import {ProgressDelta} from '../lib/progress-delta.js';
@@ -31,7 +31,7 @@ test('managed workspaces delegate screen rendering to the common renderer',async
  const nodes={querySelector(){return null},insertAdjacentHTML(){},querySelectorAll(){return[]}};
  const window={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewManagedFlags:{archiveCvp:true},chooseLesson(){},addEventListener(){},dispatchEvent(){}};
  const ctx={
-  window,currentCourses,allCourses,termLessons,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
+  window,currentCourses,allCourses,progressCourse,termLessons,renalCatalog,loadRenalModule:async()=>({renalTeachingPack}),CustomEvent,localStorage:{getItem:()=>null,setItem(){}},createPracticeCoursePreference,location:{hash:''},history:{pushState(_state,_unused,hash){ctx.location.hash=hash}},
   document:{documentElement:{dataset:{}},body:{classList:{toggle(){}}},getElementById(id){return id==='content'?nodes:null},
    querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},
   DATA:{items:[]},LEARNING:{lessons:[],sources:[],questions:[]},TEACHING:{guides:{}},
@@ -95,7 +95,8 @@ test('progress PUT and PATCH preserve archived history and accept Renal records 
  const patch=ProgressDelta.diff(state,next);
  assert.equal((await call(PATCH,{revision:1,patch})).status,200);
  assert.equal((await call(PATCH,{revision:1,patch})).status,409);
- assert.equal((await call(PATCH,{revision:2,patch:[{path:['records','REN-X99'],value:{notes:'Unknown lecture'}}]})).status,400);
+ assert.equal((await call(PATCH,{revision:2,patch:[{path:['records','REN-X99'],value:{notes:'Unknown lecture',done:['bad']}}]})).status,400);
+ assert.equal((await call(PATCH,{revision:2,patch:[{path:['records','not a lecture'],value:{notes:'x'}}]})).status,400);
  assert.equal((await call(PUT,{revision:2,snapshot:{...next,records:{'REN-A1':{dates:['wrong']}}}})).status,400);
  // Applying spacing after R1 on an unscheduled Renal lecture leaves the original R1 date absent.
  const lesson=items.find(item=>item.id==='REN-P5');
@@ -118,8 +119,8 @@ test('progress PUT and PATCH preserve archived history and accept Renal records 
  const validateBackup=runInNewContext(source.slice(source.indexOf('function validateBackup('),
   source.indexOf("$('#file').onchange"))+';validateBackup',{
   DATA:{items:[]},StudyVault:{valid(){}},validateExtras(){},
-  window:{reviewProgressLectureCourse:id=>progressLectureCourses.get(id),
-   reviewValidProgressDates:(dates,id)=>validProgressDates(dates,progressLectureCourses.get(id)?.unscheduled)}
+  window:{reviewProgressLectureCourse:progressCourse,
+   reviewValidProgressDates:(dates,id)=>validProgressDates(dates,progressCourse(id)?.unscheduled)}
  });
  const restored=validateBackup(remote.snapshot);
  assert.equal(restored['REN-P5'].done[0],at);
@@ -127,7 +128,9 @@ test('progress PUT and PATCH preserve archived history and accept Renal records 
  assert.equal(restored['REN-P5'].dates[0],null);
  assert.equal(restored['REN-HISTO'].notes,retired['REN-HISTO'].notes);
  assert.equal(restored['REN-EMBRYO'].dates.length,0);
- assert.throws(()=>validateBackup({...updated,records:{'REN-X99':{}}}),/Unknown lecture/);
+ // A course added by a later release still loads after a rollback; anything malformed does not.
+ assert.equal(validateBackup({...updated,records:{'NEW201-A4':{dates:[],notes:'kept'}}})['NEW201-A4'].notes,'kept');
+ assert.throws(()=>validateBackup({...updated,records:{'not a lecture':{}}}),/Unknown lecture/);
  assert.equal((await (await call(GET,undefined,'another-student')).json()).snapshot,null);
 });
 

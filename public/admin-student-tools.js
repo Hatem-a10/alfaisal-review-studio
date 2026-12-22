@@ -24,9 +24,9 @@
  }
  function reportHistory(container){
   const box=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
-  summary.textContent='My reports';box.append(summary,body);container.append(box);
+  summary.textContent='My reports';box.dataset.rsReportHistory='';box.append(summary,body);container.append(box);
   const inbox=document.createElement('details'),heading=document.createElement('summary');
-  heading.textContent='Announcements';inbox.append(heading);container.append(inbox);
+  heading.textContent='Announcements';inbox.dataset.rsReportHistory='';inbox.append(heading);container.append(inbox);
   inbox.ontoggle=()=>{
    if(!inbox.open)return;
    inbox.replaceChildren(heading);
@@ -94,7 +94,7 @@
  openReport(button.dataset.rsReport,false,{course:reportCourse,paper:reportPaper,page:reportPage?Number(reportPage):undefined})}});
  window.reviewReportAttrs=(q,overrides={})=>{
   const id=q?.lectureIds?.[0]||q?.lectureId||q?.id||'';
-  const course=overrides.course||(id.match(/^(?:original-)?(cvp|ren|mol|fnd)/i)?.[1]||'').toUpperCase()||window.reviewCourseScope;
+  const course=overrides.course||(id.match(/^(?:original-)?(cvp|ren|mol125|mol|git|fnd)/i)?.[1]||'').toUpperCase()||window.reviewCourseScope;
   const page=Number(overrides.page??q?.page??q?.references?.[0]?.page);
   const paper=overrides.paper||q?.source||q?.references?.[0]?.source;
   return ' data-report-course="'+esc(course||'')+'" data-report-paper="'+esc(paper||'')+'" data-report-page="'+(Number.isSafeInteger(page)&&page>0?page:'')+'"';

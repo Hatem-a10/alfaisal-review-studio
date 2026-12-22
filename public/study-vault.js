@@ -392,7 +392,7 @@ if(typeof document!=='undefined'&&typeof window!=='undefined'){
     const reset=document.createElement('button');reset.type='button';reset.textContent='Reset only this store and reload';reset.disabled=true;
     const status=document.createElement('p');status.setAttribute('role','status');
     download.onclick=()=>{
-     const url=URL.createObjectURL(new Blob([row.raw],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='review-studio-damaged-'+row.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);check.disabled=false;
+     const url=URL.createObjectURL(new Blob([row.raw],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='alfaisal-atlas-damaged-'+row.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);check.disabled=false;
     };
     check.onchange=()=>reset.disabled=!check.checked;
     reset.onclick=async()=>{

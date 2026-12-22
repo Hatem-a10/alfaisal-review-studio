@@ -1,5 +1,5 @@
 import {readBounded,RequestTooLarge} from '../../../lib/bounded-request';
-import {progressLectureCourses,validProgressDates} from '../../../public/course-registry.mjs';
+import {progressCourse,progressLectureCourses,validProgressDates} from '../../../public/course-registry.mjs';
 import {ProgressDelta} from '../../../lib/progress-delta';
 import { env } from 'cloudflare:workers';
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function PUT(request:Request){
  if(!env.DB)return json({error:'Cloud saving is unavailable.'},503);
  let raw:string;try{raw=new TextDecoder().decode(await readBounded(request,12000000))}catch(e){return json({error:e instanceof RequestTooLarge?'Progress backup is too large.':'Could not read progress data.'},e instanceof RequestTooLarge?413:400)}
  let data;try{data=JSON.parse(raw)}catch{return json({error:'Invalid JSON.'},400)}
- if(!Number.isSafeInteger(data?.revision)||data.revision<0||data.snapshot?.app!=='alfaisal-review-studio'||data.snapshot?.version!==2||!data.snapshot.records||Array.isArray(data.snapshot.records)||typeof data.snapshot.records!=='object'||Object.keys(data.snapshot.records).length>progressLectureCourses.size )return json({error:'Invalid progress format.',issue:{area:'backup'}},400);
+ if(!Number.isSafeInteger(data?.revision)||data.revision<0||data.snapshot?.app!=='alfaisal-review-studio'||data.snapshot?.version!==2||!data.snapshot.records||Array.isArray(data.snapshot.records)||typeof data.snapshot.records!=='object'||Object.keys(data.snapshot.records).length>progressLectureCourses.size+200)return json({error:'Invalid progress format.',issue:{area:'backup'}},400);
  const issue:ValidationIssue={area:'backup'};
  if(!validSnapshot(data.snapshot,issue))return json({error:'Invalid progress format.',issue},400);
  return writeSnapshot(id,data.revision,data.snapshot,undefined,true);
@@ -139,7 +139,7 @@ function validSnapshot(s: SnapshotWire, issue:ValidationIssue={area:'backup'}): 
  const stamp=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
  const date=(v:unknown)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&stamp(v)&&new Date(v).toISOString().slice(0,10)===v;
  for(const [id,record] of Object.entries(s.records)){
-  const course=progressLectureCourses.get(id);
+  const course=progressCourse(id);
   issue.area='lesson progress';
   if(!course)return false;
   issue.recordId=id;

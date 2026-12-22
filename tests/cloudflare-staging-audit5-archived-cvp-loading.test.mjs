@@ -111,3 +111,12 @@ test('split active academic pack preserves every MOL question and restores canon
  assert.equal(paths.filter(p=>p.includes('cvp-source')).length,1);
  assert.equal(paths.filter(p=>p.includes('supplemental-objective-questions.json')).length,1);
 });
+test('MOL question packs load only for an archived MOL or CVP course, never for current courses',()=>{
+ for(const [scope,waits] of [[null,false],['REN',false],['MOL',true],['CVP',true],[undefined,true]]){
+  const paths=[],host={innerHTML:''};let normal=0;
+  const win={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewArchiveScope:()=>scope,addEventListener(){}};
+  const ctx=vm.createContext({window:win,view:'learning',render:()=>{normal++},document:{getElementById:()=>host,addEventListener(){}},esc:String,fetch:path=>{paths.push(path);return new Promise(()=>{})}});
+  vm.runInContext(source('supplemental-objectives.js'),ctx);ctx.render();
+  assert.equal(normal,waits?0:1,String(scope));assert.equal(paths.length,waits?3:0,String(scope));
+ }
+});

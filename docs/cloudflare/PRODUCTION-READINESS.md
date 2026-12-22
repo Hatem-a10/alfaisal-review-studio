@@ -20,17 +20,18 @@ The Worker verifies a D1 environment marker before signed-in production traffic 
 
 Set `REVIEW_STUDIO_ORIGIN` to the exact approved HTTPS app origin. Set `CLERK_ISSUER` to the exact HTTPS Frontend API origin from the production instance. Set `CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` there using the live instance. Set `REVIEW_STUDIO_CLERK_OWNER_SUB` and `REVIEW_STUDIO_PANEL_PASSWORD_HASH` through Worker secret management. Use a fresh salted verifier in the app's PBKDF2 format. Reviewer IDs can be provided through `REVIEW_STUDIO_REVIEWER_SUBS` as a JSON array of verified immutable subject IDs, or retained only on disposable acceptance resources. Keep `REVIEW_STUDIO_ACCESS=restricted` and `REVIEW_STUDIO_OWNER_REAUTH=1`. Production secrets and Clerk test identities stay outside Git and chat.
 
-Start the application database with the following approved schemas in order. Use Wrangler's explicit production binding and compare the reported resource ID before executing each migration. The first two Drizzle files are the initial schema and must be applied once for a fresh database. Keep migration receipts separate from release records.
+Start the application database with the following approved schemas in order. Use Wrangler's explicit production binding and compare the reported resource ID before executing each migration. The first two Drizzle files are the initial schema and must be applied once for a fresh database. Keep migration receipts separate from release records. The release workflow runs `scripts/check-production-tables.mjs`, which stops if the live database lacks one of these tables.
 
 1. `drizzle/0000_huge_gladiator.sql`
 2. `drizzle/0001_purple_norman_osborn.sql`
 3. `staging/schema.sql`
 4. `staging/managed-accounts.sql`
-5. `staging/admin-control.sql`
-6. `staging/admin-academics.sql`
-7. `staging/admin-content.sql`
-8. `staging/admin-resources.sql`
-9. Confirm zero rows in `review_accounts`, `study_snapshots` and `study_materials`. Apply `production/identity.sql` only to the designated production D1.
+5. `staging/profile-history.sql`
+6. `staging/admin-control.sql`
+7. `staging/admin-academics.sql`
+8. `staging/admin-content.sql`
+9. `staging/admin-resources.sql`
+10. Confirm zero rows in `review_accounts`, `study_snapshots` and `study_materials`. Apply `production/identity.sql` only to the designated production D1.
 
 ## Release and rollback
 

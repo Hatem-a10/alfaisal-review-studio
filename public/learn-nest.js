@@ -349,7 +349,7 @@
  }
  // ---- Every level below the course uses the same band + card list ----
  const crumbs=(parts,extra='')=>'<nav class="ln-crumbs" aria-label="Learn location">'+parts.map((p,i)=>(i?'<span aria-hidden="true">›</span>':'')+(p.attrs?'<button type="button" '+p.attrs+'>'+esc(p.label)+'</button>':'<span aria-current="page">'+esc(p.label)+'</span>')).join('')+extra+'</nav>';
- const band=(heading,sub,extra='')=>'<div class="ln-band"><div class="ln-band-text"><h2>'+esc(heading)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'+extra+'</div>';
+ const band=(heading,sub,extra='')=>'<div class="ln-band"><div class="ln-band-text"><h1>'+esc(heading)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'+extra+'</div>';
  const metric=(done,total,label)=>'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(done,total)+'%"></i></span><small><b>'+done+'</b> of '+total+' '+esc(label)+'</small></span>';
  function card(o){
   return '<button type="button" class="ln-subject'+(o.cls?' '+o.cls:'')+'" '+o.attrs+' style="--ln-h:'+o.hue+'"><span class="ln-icon'+(o.code?' ln-icon-code':'')+'">'+(o.code?esc(o.code):o.icon)+'</span>'
@@ -584,7 +584,7 @@
  const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.reduce((n,s)=>n+(s.walkthrough?2:1),guideFor(x.id)?.units?.length||0)||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Booklet and lecture questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet, lecture questions and Anzhelika’s questions':'Booklet and lecture questions',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?'Lecture recordings':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet and Anzhelika’s questions':hasLectureQuestions(x)?'Booklet and lecture questions':'Booklet questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
   const count={videos:v.length||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
@@ -965,9 +965,20 @@
   if(v==='learning'){if(browseIntent){mode='browse';subject=null}else mode='reader'}
   browseIntent=false;return baseGo.apply(this,arguments);
  };
+ window.reviewPlaces?.add('learning',{
+  read:()=>({mode,course,subject,lecture,nest,readerNest,practical,reviewScope,...(mode==='reader'?{lessonId,learnTab}:{})}),
+  write(at){
+   ({mode,course,subject,lecture,nest,readerNest,practical,reviewScope}=at);
+   if(mode!=='reader')return;
+   // A question set is not rebuilt; its lecture's list of sets resumes it.
+   if(readerNest||at.learnTab==='quiz'){mode='nest';nest='questions';lecture=at.lessonId;readerNest=null}
+   else{lessonId=at.lessonId;learnTab=at.learnTab}
+  }
+ });
  const baseRender=render;
  const myRender=function(){
   install();
+  window.reviewPlaces?.apply();
   // Course workspaces can route a Learn click without going through go(); honour the click here too.
   if(view!=='dashboard')editing=false;
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}
@@ -993,6 +1004,7 @@
   if(['learning','labs','ospe'].includes(view)){
    document.querySelector('#mainSidebar .brand')?.setAttribute('aria-current','page');
   }
+  window.reviewPlaces?.track();
   return result;
  };
  render=myRender;
