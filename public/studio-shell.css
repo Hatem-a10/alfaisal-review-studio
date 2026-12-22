@@ -46,6 +46,11 @@ html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills{gap:
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;background:transparent;color:var(--rs-ink-2);font-weight:650;transition:background-color .18s,color .18s}
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:not(.selected):hover{background:color-mix(in srgb,var(--rs-ink) 7%,transparent);color:var(--rs-ink)}
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:is(.selected,[aria-pressed=true]){background:var(--rs-grad);color:var(--on-accent,#fff);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+/* While the pill slides (learn-nest.js playGlide), the moving copy is the only filled pill. */
+body:not(.xp-exam-active) .ln-pills{position:relative}
+html:root body:not(.xp-exam-active) #content .ln-pills.is-gliding>button.selected{background:transparent!important;color:inherit!important;box-shadow:none!important;transition:none}
+html:root body:not(.xp-exam-active) #content .ln-pills>.ln-pill-glide{position:absolute;inset:0;border-radius:inherit;background:none;box-shadow:none;pointer-events:none}
+html:root body:not(.xp-exam-active) #content .ln-pills>.ln-pill-glide>button{transition:none}
 body:not(.xp-exam-active) .ln-subjects{display:grid;gap:10px;padding:14px}
 body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color .15s,transform .15s,box-shadow .15s}
 body:not(.xp-exam-active) .ln-subject:hover{border-color:color-mix(in srgb,var(--ln-tint) 55%,var(--rs-line,#ddd));background:color-mix(in srgb,var(--ln-tint) 9%,var(--rs-surface,#fff));transform:translateY(-1px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
