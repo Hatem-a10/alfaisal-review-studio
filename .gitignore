@@ -46,6 +46,10 @@ yarn-error.log*
 
 /study_material/
 
+# Course files live in private R2 storage, never in Git
+/public/materials/
+/public/study_material/
+
 # Credentials, device caches and private exports
 *.key
 *.p12
