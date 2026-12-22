@@ -10,7 +10,7 @@ const timetable=JSON.parse(read('public/group-timetables.json'));
 
 test('every registered course has a place in teaching order, and nothing else does',()=>{
  assert.deepEqual([...courseOrder].sort(),Object.keys({...courses,...currentCourses}).sort());
- assert.deepEqual(Object.values(allCourses).map(course=>course.label),['MOL 114','CVP 112','REN 123','GIT 113','MOL 125']);
+ assert.deepEqual(Object.values(allCourses).map(course=>course.label),['MOL','CVP','REN','GIT','MOL 2']);
 });
 test('Learn shows current courses until the student changes the checklist, always in teaching order',()=>{
  const source=read('public/course-workspace.mjs'),start=source.indexOf('// The courses a student can tick'),end=source.indexOf('const legacyGo=');

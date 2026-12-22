@@ -215,11 +215,11 @@ const AnatomyAtlas=(()=>{
  const codes=items=>items.split(' ').map(code=>'<span>'+code+'</span>').join('');
  function gallery(){
   const course=galleryCourse();
-  return intro((course==='GIT'?'GIT 113':course==='REN'?'REN 123 · Archive':'CVP 112 · Archive'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
+  return intro((course==='GIT'?'GIT':course==='REN'?'REN':'CVP'),'3D Anatomy Lab','Choose a model to rotate, inspect and isolate structures.')+
    '<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
-    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT 113 · ':isRenal(id)?'REN 123 · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(isGit(id)?lessons.split(' ').map(code=>globalThis.reviewTermCode?.('GIT-'+code)||code).join(' '):lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
@@ -265,7 +265,7 @@ const AnatomyAtlas=(()=>{
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
   return `<details class="muted lab3d-credits"><summary>${title}</summary>
-      ${id==='renal-complete'?'<p>Teaching composite of the REN 123 gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
+      ${id==='renal-complete'?'<p>Teaching composite of the REN gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
       ${isGit(id)?'<a href="'+root+'git-credits.txt" target="_blank" rel="noopener">Source and limitations ↗</a>':isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
@@ -299,7 +299,7 @@ const AnatomyAtlas=(()=>{
   return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-course="${course}" data-layers="closed" data-side="open">
      <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
       ${inLesson?'':back.replace('← All models','<span aria-hidden="true">←</span> Models')}
-      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='GIT'?'GIT 113':course==='REN'?'REN 123':'CVP 112'} · ${group}</span><h1>${title}</h1></div>
+      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='GIT'?'GIT':course==='REN'?'REN':'CVP'} · ${group}</span><h1>${title}</h1></div>
       <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
        <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
        <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>

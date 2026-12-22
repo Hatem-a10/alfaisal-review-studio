@@ -3,14 +3,14 @@
 import {termLessons} from './term-lessons.mjs';
 export {termLessons};
 export const currentCourses = {
- GIT: {slug:'git',unscheduled:true,noOspe:true, label:'GIT 113',title:'Gastrointestinal system',assessmentPath:'materials/git113/18/interactive-assessments.json'},
- MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 125',title:'Molecular medicine',assessmentPath:'materials/mol125/18/interactive-assessments.json'},
+ GIT: {slug:'git',unscheduled:true,noOspe:true, label:'GIT',title:'Gastrointestinal system',assessmentPath:'materials/git113/18/interactive-assessments.json'},
+ MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 2',title:'Molecular medicine',assessmentPath:'materials/mol125/18/interactive-assessments.json'},
 };
 
 export const courses = {
- CVP: { slug: 'cvp', label: 'CVP 112', title: 'Cardiovascular and pulmonary system', lectureRanges: [['A', 23], ['P', 28]], archived: true },
- MOL: { archived: true, slug: 'mol', label: 'MOL 114', title: 'Molecular medicine', lectureRanges: [['', 28]], noOspe: true, assessmentPath: 'materials/mol114/interactive-assessments.json', extraAssessmentPath: 'materials/mol114/interactive-assessments-finals-2.json' },
- REN: { archived: true, slug: 'renal', label: 'REN 123', title: 'Renal system', lectureCodes: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','A12','A13','A14','A15','A16','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','TBL1','TBL2'], unscheduled: true, assessmentPath: 'materials/ren123/interactive-assessments.json', extraAssessmentPath: 'materials/ren123/batch19-mock-sources.json' },
+ CVP: { slug: 'cvp', label: 'CVP', title: 'Cardiovascular and pulmonary system', lectureRanges: [['A', 23], ['P', 28]], archived: true },
+ MOL: { archived: true, slug: 'mol', label: 'MOL', title: 'Molecular medicine', lectureRanges: [['', 28]], noOspe: true, assessmentPath: 'materials/mol114/interactive-assessments.json', extraAssessmentPath: 'materials/mol114/interactive-assessments-finals-2.json' },
+ REN: { archived: true, slug: 'renal', label: 'REN', title: 'Renal system', lectureCodes: ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10','A11','A12','A13','A14','A15','A16','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10','P11','P12','TBL1','TBL2'], unscheduled: true, assessmentPath: 'materials/ren123/interactive-assessments.json', extraAssessmentPath: 'materials/ren123/batch19-mock-sources.json' },
 };
 
 // Every course in the order it was taught (owner, 2026-12-22): Learn's switch and its course checklist both follow this.

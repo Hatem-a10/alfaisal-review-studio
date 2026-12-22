@@ -144,7 +144,7 @@ function bookMarkup(){
  displayedBookletQuestion=null;const renal=isRenalBooklet(),mol=bookletCourse()==='MOL',pack=bookletPack();
 const newestRenalPdf='/api/site-assets/materials/ren123/19th-batch-booklet.pdf';
 const newestMolPdf='/api/site-assets/materials/mol114/19th-batch-booklet.pdf';
-const heading=renal?'REN 123 · Booklet':mol?'MOL 114 · 19th Batch Booklet':'Corrected 19th booklet';
+const heading=renal?'REN · Booklet':mol?'MOL · 19th Batch Booklet':'Corrected 19th booklet';
 const original=mol?'/api/site-assets/materials/mol114/18th-booklet.pdf':renal?'/api/site-assets/materials/ren123/past-paper-booklet.pdf':null;
 const source=renal?'<details class="renal-source-index"><summary>Source booklet</summary><p><a href="'+newestRenalPdf+'" target="_blank" rel="noopener">19th Batch Booklet ↗</a></p><p><a href="'+original+'" target="_blank" rel="noopener">18th Batch Booklet ↗</a></p>'+
  bookletSections.map(([section,entries])=>'<details><summary>'+section+'</summary><ul>'+entries.map(([label,page])=>'<li><a href="'+original+'#page='+page+'" target="_blank" rel="noopener">'+escapeHTML(label)+'</a></li>').join('')+'</ul></details>').join('')+'</details>':mol?'<details class="renal-source-index"><summary>Source booklet</summary><p><a href="'+newestMolPdf+'" target="_blank" rel="noopener">19th Batch Booklet ↗</a></p><p><a href="'+original+'" target="_blank" rel="noopener">18th Batch Booklet ↗</a></p><ul>'+
@@ -326,7 +326,7 @@ function bookletOpenAttrs(course){
  const slug=window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewCourseConfig?.(course)?.slug;
  return slug?'data-workspace="'+escapeHTML(slug)+'/booklet"':'data-view="booklet"';
 }
-const bookletTitles={REN:'REN 123 booklet',MOL:'MOL 114 · 19th batch booklet',CVP:'Corrected 19th booklet'};
+const bookletTitles={REN:'REN booklet',MOL:'MOL · 19th batch booklet',CVP:'Corrected 19th booklet'};
 function hubBookletStats(course){
  const source=course==='CVP'?pack:activeBooklets[course];
  if(!source){

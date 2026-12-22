@@ -3,8 +3,8 @@
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
  const COURSE_KEY='learn-nest-course';
- const COURSE_NAMES={GIT:'GIT 113',MOL125:'MOL 125',REN:'REN 123',MOL:'MOL 114',CVP:'CVP 112'};
- const COURSE_TITLES={GIT:'GIT 113',MOL125:'MOL 125',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
+ const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',REN:'REN',MOL:'MOL',CVP:'CVP'};
+ const COURSE_TITLES={GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={

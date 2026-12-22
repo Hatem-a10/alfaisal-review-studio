@@ -96,7 +96,7 @@
   const b=datedReviewBuckets(),event=nextAssessment(DATA.events,day),remaining=b.due.length,overdue=b.overdue.length;
   const details=event?.detail?event.detail.replace(/\s*·\s*\d{2}:\d{2}.*$/,''):'';
   const label=event?event.title.replace(/\s+/g,' ').trim():'';
-  const eventName=event&&/^TBL/i.test(label)&&/CVP/i.test(event.source||'')?'CVP 112 · '+label:label;
+  const eventName=event&&/^TBL/i.test(label)&&/CVP/i.test(event.source||'')?'CVP · '+label:label;
   const diff=event?Study.gap(event.date,day):null;
   const style=assessmentStyle(event);
   const early=!event&&window.reviewArchiveScope?.()===null&&window.reviewCourseConfig?.(window.reviewLearnCourse?.());

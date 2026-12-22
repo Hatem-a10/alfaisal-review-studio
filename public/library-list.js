@@ -250,7 +250,7 @@ function libraryLectureLists() {
    if(!staff)documents.slides=documents.slides.filter(({source})=>!/\b(?:lab|supplementary|practical)\b/i.test(source.displayName||source.name));
    if(!documents.slides.length&&!documents.transcript.length&&!(staff&&documents.handouts.length))return '';
    if(search.length&&!search.every(term=>[item.id,item.code,title(item),...documents.slides.slice(0,1).map(({source})=>source.name),...documents.transcript.slice(0,1).map(({source})=>source.name)].join(' ').toLowerCase().includes(term)))return '';
-   return `<li><span class="document-lecture-code">${esc(term?(scope==='MOL125'?'MOL ':'')+item.code:item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
+   return `<li><span class="document-lecture-code">${esc(term?item.code:item.id.replace('-',' ').replace(/TBL(?=\d)/,'TBL '))}</span><strong>${esc(title(item))}</strong>
     <div class="material-actions">${links(documents.slides,'Slides')}${links(documents.transcript,'Transcription')}${staff?links(documents.handouts,'Handouts',true):''}</div></li>`;
   }).filter(Boolean);
   if(!lectures.length)return [];

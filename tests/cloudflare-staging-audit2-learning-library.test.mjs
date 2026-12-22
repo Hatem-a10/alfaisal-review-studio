@@ -10,9 +10,9 @@ test('active lesson catalogue includes registered courses and excludes hidden co
  const html=runInNewContext(get('lessonCatalog')+'\nlessonCatalog()',{
  DATA:{items:[{id:'CVP-A1',course:'CVP',code:'A1'},{id:'MOL-1',course:'MOL',code:'1'},{id:'REN-A1',course:'REN',code:'A1'}]},
  lessonCourse:'all',lessonSearch:'',lessonId:'REN-A1',title:x=>x.id,esc:String,learningStatus:()=>({known:0,total:5}),
- reviewStudyItemVisible:x=>x.course!=='CVP',reviewLessonCourseOptions:()=>[['all','All available courses'],['MOL','MOL 114'],['REN','REN 123']]
+ reviewStudyItemVisible:x=>x.course!=='CVP',reviewLessonCourseOptions:()=>[['all','All available courses'],['MOL','MOL'],['REN','REN']]
  });
- assert.match(html,/REN 123/);assert.match(html,/data-lesson="REN-A1"/);assert.doesNotMatch(html,/CVP-A1|CVP 112/);
+ assert.match(html,/>REN</);assert.match(html,/data-lesson="REN-A1"/);assert.doesNotMatch(html,/CVP-A1|>CVP</);
 });
 test('document passages require every term and locate snippet near match',()=>{
  const html=runInNewContext(get('searchPassages')+'\nsearchPassages()',{
@@ -22,7 +22,7 @@ test('document passages require every term and locate snippet near match',()=>{
 });
 test('REN target solver accepts course weights and renders a registered course option',()=>{
  const controls=new Map(),section={dataset:{},querySelector(k){if(!controls.has(k))controls.set(k,{});return controls.get(k)}};
- const old=globalThis.document;globalThis.document={createElement:()=>section};try{mountGradeSolver({querySelector:()=>null,append(){}},()=>[]);assert.match(section.innerHTML,/value="REN">REN 123/)}finally{globalThis.document=old}
+ const old=globalThis.document;globalThis.document={createElement:()=>section};try{mountGradeSolver({querySelector:()=>null,append(){}},()=>[]);assert.match(section.innerHTML,/value="REN">REN</)}finally{globalThis.document=old}
  assert.equal(solveTarget([{weight:100,total:100,completed:false}],65).requiredPercent,65);
 });
 test('empty-page reader and fatal course load have explicit safe recovery paths',()=>{

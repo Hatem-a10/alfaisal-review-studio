@@ -82,8 +82,8 @@ function paintProfile(){const mark=$('#profilePhotoMark');if(!mark)return;const 
 function etCourses(){
  const scope=globalThis.reviewCourseScope;
  if(globalThis.reviewTermPack?.(scope)||scope&&globalThis.reviewArchiveScope?.()===scope)return [[scope,globalThis.reviewCourseConfig(scope).label]];
- return scope==='CVP'?[['CVP','CVP 112']]:globalThis.reviewCvpArchived?.()?
-  [['REN','REN 123'],['MOL','MOL 114']]:[['CVP','CVP 112'],['MOL','MOL 114']];
+ return scope==='CVP'?[['CVP','CVP']]:globalThis.reviewCvpArchived?.()?
+  [['REN','REN'],['MOL','MOL']]:[['CVP','CVP'],['MOL','MOL']];
 }
 function etUseAvailableMockScope(){
  const available=etCourses();
@@ -94,7 +94,7 @@ function etUseAvailableMockScope(){
 function etCourseOptions(value){
  return etCourses().map(([id,name])=>`<option value="${id}" ${value===id?'selected':''}>${name}</option>`).join('');
 }
-function etLectureOptions(){if(etScope==='REN')return [...DATA.items.filter(item=>item.course==='REN'),{id:'REN-Booklet',code:'REN 123',title:'Past-question selection'}];return DATA.items.filter(x=>etScope==='midterm'?x.midterm:etScope==='all'||x.course===etScope)}
+function etLectureOptions(){if(etScope==='REN')return [...DATA.items.filter(item=>item.course==='REN'),{id:'REN-Booklet',code:'REN',title:'Past-question selection'}];return DATA.items.filter(x=>etScope==='midterm'?x.midterm:etScope==='all'||x.course===etScope)}
 function etConceptOptions(){return [...new Set(etBank().filter(q=>q.lectureIds.includes(etLecture)&&ExamEngine.usable(q)).map(q=>q.concept))].map(id=>({id,name:LEARNING.lessons.find(l=>l.id===etLecture)?.facts.find(f=>f.id===id)?.concept||etBank().find(q=>q.concept===id)?.question.slice(0,95)||id}))}
 function etShuffleQuestion(q){const order=(q.preserveOptionOrder?q.options.map((_,i)=>i):ExamEngine.shuffle(q.options.map((_,i)=>i)));return {...q,options:order.map(i=>q.options[i]),reasons:order.map(i=>q.reasons[i]),answer:order.indexOf(q.answer),...(q.acceptedAnswers?{acceptedAnswers:q.acceptedAnswers.map(i=>order.indexOf(i))}:{})}}
 function etSetQuestions(){return etBank().filter(q=>q.lectureIds.includes(etLecture)&&(!etConcept||q.concept===etConcept)&&ExamEngine.usable(q))}
@@ -140,7 +140,7 @@ function phase2MockPool(ignoreSelection=false){
  return ignoreSelection?distinct:mockLessonSelection(distinct);
 }
 let etMockCustomize=false;
-const renalAccurateBlueprint='<details class="mock-source-menu"><summary>REN 123 final blueprint</summary>'+
+const renalAccurateBlueprint='<details class="mock-source-menu"><summary>REN final blueprint</summary>'+
  '<p>Five past batches yielded 315 classifiable MCQs. The three papers with stated totals averaged 84 MCQs. Partial recalls limit the estimates.</p>'+
  '<p>MCQ mix: physiology 44.1%, anatomy 29.8%, histology 10.2%, embryology 12.7%, and other 3.2%. The mock prioritizes recurring concepts when eligible questions are available.</p>'+
  '<p>Physiology counts: filtration and clearance 37, tubular transport 36, acid–base 26, water balance 25, and micturition 15.</p>'+
@@ -152,7 +152,7 @@ function etMockPanel(){if(etMockLanding&&etExam&&!etExam.finishedAt)return '<sec
  const notice=etAccurate?(renal?'Renal Accurate Mode uses the five-batch subject mix as a target. Availability in the reviewed booklet can shift the mix.':'Balanced practice from your selected sources, all green repeat families, and 10–16 image questions. No category count limits.'):'This timer and question count are practice settings. Generated mocks do not predict the official question distribution.';
  const waiting=status==='error'?'<div class="ms-status"><p role="alert">Reviewed booklet questions did not load.</p><button id="renalMockRetry" type="button">Retry booklet questions</button></div>':status==='loading'?'<div class="ms-status"><p role="status">Loading reviewed booklet questions…</p></div>':window.reviewPreparingMockSources?'<div class="ms-status"><p role="status">Loading question sources…</p></div>':'';
  return `<section class="panel et-workspace mock-setup">
-<div class="ms-head"><p id="etMockSummary">${esc(etMockScope==='REN'?'REN 123':etMockScope==='MOL'?'MOL 114':'CVP 112')} · ${etMockCount} questions · ${etMockMinutes} min</p>${courses?`<label class="ms-course"><span>Course</span><select id="etMockScope">${etCourseOptions(etMockScope)}</select></label>`:''}</div>
+<div class="ms-head"><p id="etMockSummary">${esc(etMockScope==='REN'?'REN':etMockScope==='MOL'?'MOL':'CVP')} · ${etMockCount} questions · ${etMockMinutes} min</p>${courses?`<label class="ms-course"><span>Course</span><select id="etMockScope">${etCourseOptions(etMockScope)}</select></label>`:''}</div>
 <div class="ms-fields"><label class="ms-field"><span class="ms-label">Questions</span><input id="etMockCount" type="number" inputmode="numeric" min="${etAccurate?20:1}" max="${Math.min(200,pool.length)}" step="1" value="${etMockCount}"><small class="et-bank-count">${pool.length} available</small></label><label class="ms-field"><span class="ms-label">Time limit</span><input id="etMockMinutes" type="number" inputmode="numeric" min="1" max="360" step="1" value="${etMockMinutes}"><small>minutes</small></label></div>
 <div class="ms-group"><h3 class="ms-title">Mode</h3><div class="mock-mode-row">${!['CVP','REN'].includes(etMockScope)?'':`<label class="et-mode-switch"><input type="checkbox" id="etAccurate" ${etAccurate?'checked':''}><span>${renal?'Accurate Mode':'Accurate'}</span></label>`}<!--mock-modes--></div></div>
 <div class="ms-group">${MockSources.markup(keys)}</div>

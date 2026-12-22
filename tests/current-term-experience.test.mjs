@@ -42,9 +42,9 @@ test('Practice uses active courses, respects tool settings and links every lesso
   const page=()=>termPractice(course,{hub:practiceStart,navigation:(_,body)=>body,allowed:k=>k!=='previous'});
   globalThis.etPracticeTab='start';
   const hub=page();
-  assert.match(hub,/GIT 113/);
-  assert.match(hub,/MOL 125/);
-  assert.doesNotMatch(hub,/REN 123|CVP|MOL 114|data-term-tool="previous"/);
+  assert.match(hub,/>GIT</);
+  assert.match(hub,/>MOL 2</);
+  assert.doesNotMatch(hub,/>REN<|CVP|>MOL<|data-term-tool="previous"/);
   for(const tool of ['booklet','sets','mock','wrong','original'])assert.ok(hub.includes('data-term-tool="'+tool+'"'));
   globalThis.etPracticeTab='sets';
   const lessons=page();
