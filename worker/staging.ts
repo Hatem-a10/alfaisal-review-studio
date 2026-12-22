@@ -236,7 +236,7 @@ const stagingWorker = {
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);
   if(production && path==='health'){
    if(!auth.user)return adminResponse({error:'Sign in required.'},401);
-   return adminResponse({environment,authentication:'clerk',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
+   return adminResponse({environment,authentication:betterAuth?'better-auth':'clerk',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
   }
   if(production && !auth.user)return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
   if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?(betterAuth?'better-auth':'clerk'):'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});

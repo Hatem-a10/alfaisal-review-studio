@@ -25,7 +25,7 @@ export function candidateConfig(config,databaseId,access){
     databaseId===stagingId||databaseId===placeholder)throw Error('Supply the verified production D1 resource ID.');
  if(config.name!==productionName || config.workers_dev!==false || config.preview_urls!==false || config.route || config.routes?.length ||
     config.observability?.logs?.invocation_logs!==false ||
-    config.vars?.REVIEW_STUDIO_DEPLOYMENT!=='production' || config.vars.REVIEW_STUDIO_AUTH_PROVIDER!=='clerk' ||
+    config.vars?.REVIEW_STUDIO_DEPLOYMENT!=='production' || config.vars.REVIEW_STUDIO_AUTH_PROVIDER!=='better-auth' ||
     config.vars.REVIEW_STUDIO_ACCESS!=='restricted' || config.vars.REVIEW_STUDIO_RETENTION_DELETE!==undefined ||
     config.vars.REVIEW_STUDIO_GZIP_SNAPSHOTS!=='1' || config.vars.REVIEW_STUDIO_OWNER_REAUTH!=='1' ||
     config.d1_databases?.length!==1 || config.d1_databases[0].binding!=='DB' ||

@@ -23,7 +23,7 @@ const releases = (log.stdout||'').trim().split('\n').filter(Boolean).map(line=>{
 });
 if(!production && (cfg.name!=='review-studio-staging-20261117'||cfg.vars.REVIEW_STUDIO_DEPLOYMENT!=='staging'||cfg.routes?.length||cfg.d1_databases.some(x=>!x.database_name.startsWith('review-studio-staging-'))||cfg.r2_buckets.some(x=>!x.bucket_name.startsWith('review-studio-staging-'))))throw Error('Unsafe staging configuration');
 if (production && (cfg.name !== 'review-studio-production' ||
-    cfg.vars.REVIEW_STUDIO_DEPLOYMENT !== 'production' || cfg.vars.REVIEW_STUDIO_AUTH_PROVIDER !== 'clerk' ||
+    cfg.vars.REVIEW_STUDIO_DEPLOYMENT !== 'production' || cfg.vars.REVIEW_STUDIO_AUTH_PROVIDER !== 'better-auth' ||
     cfg.vars.REVIEW_STUDIO_ACCESS !== 'open' || cfg.vars.REVIEW_STUDIO_OWNER_REAUTH !== '1' ||
     cfg.workers_dev !== false || cfg.preview_urls !== false || cfg.routes?.length || cfg.services?.length ||
     cfg.d1_databases.length !== 1 || cfg.d1_databases[0].database_name !== 'review-studio-production' ||
