@@ -54,8 +54,9 @@
   ?window.reviewTimedLessonVisible?.(x.id)!==false:globalThis.reviewStudyItemVisible?.(x)!==false);
  const renalLessonVisuals=window.reviewRenalLessonVisuals||{};
  const lessonVisual=id=>window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
+ // Only Anatomy lectures open the 3D lab, as only Histology lectures open the microscope (owner, 2026-12-22).
  function termModels(item){
-  if(item.course!=='GIT'||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
+  if(item.course!=='GIT'||subjectOf(item)!=='Anatomy'||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
   return Object.entries(AnatomyAtlas.models).filter(([id,model])=>AnatomyAtlas.modelCourse(id)===item.course&&model[3].split(' ').includes(item.id.split('-')[1])).map(([id])=>({kind:'model',id}));
  }
  const visualIcons={
