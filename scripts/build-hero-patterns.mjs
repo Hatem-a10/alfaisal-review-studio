@@ -191,14 +191,6 @@ function roseArt(){
  const leaf=(a,l)=>`<g transform='rotate(${a})'><path d='M0-80C-34-104-30-${l-26} 0-${l}C30-${l-26} 34-104 0-80Z' fill='url(#p2)' stroke='#5e2230' stroke-opacity='.5'/><path d='M0-88V-${l-8}' stroke='#fff1e4' stroke-opacity='.5'/></g>`;
  return svg(400,400,`<defs>${[['p0','#ffe3cf','#d98a76','#8f3f48'],['p1','#fbd0bb','#c97264','#7c3040'],['p2','#f2c1a2','#b86a55','#5e2a30']].map(([id,a,b,c])=>`<linearGradient id='${id}' x1='.2' y1='0' x2='.7' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='.45' stop-color='${b}'/><stop offset='1' stop-color='${c}'/></linearGradient>`).join('')}<radialGradient id='sh'><stop offset='.45' stop-color='#1e0810' stop-opacity='.6'/><stop offset='1' stop-color='#1e0810' stop-opacity='0'/></radialGradient></defs><circle cx='206' cy='212' r='160' fill='url(#sh)'/><g transform='translate(200 200)'>${leaf(62,176)}${leaf(112,166)}${leaf(238,172)}${leaf(-68,160)}${rose}<path d='M-9 2A9 9 0 1 1 5 8A6 6 0 1 1-3-3' fill='none' stroke='#fff1e4' stroke-opacity='.9' stroke-width='2' stroke-linecap='round'/></g>`);
 }
-// Synthwave: stars over a striped neon sun, mountains and a glowing grid (SYNTH_ART).
-M['crimson-violet']=r=>{const W=300,H=240;return svg(W,H,`<defs>${DEF.spark}</defs>`+stars(r,W,H,40)+field(r,W,H,{id:'s',n:4,gap:80,size:[.3,.7]}).s)};
-function synthArt(r){const W=1200,H=360,hy=236,sx=880;
- let cuts='';for(let i=0;i<8;i++)cuts+=`<rect x='${sx-130}' y='${r1(134+i*15)}' width='260' height='${r1(1.5+i*1.25)}'/>`;
- let grid='';for(let i=-34;i<=34;i++)grid+=`M${sx+i*12} ${hy}L${sx+i*110} ${H}`;for(let i=0;i<9;i++){const y=r1(hy+(H-hy)*(i/8.5)**2);grid+=`M0 ${y}H${W}`}
- const range=(lo,hi,step)=>{let d=`M0 ${hy}`,x=0,up=0;const pts=[];while(x<W){x+=step*(.6+r()*.8);up=!up;const near=Math.min(1,Math.abs(x-sx)/260);pts.push([r1(Math.min(x,W)),r1(hy-(up?lo+r()*(hi-lo):lo*.35)*(.25+.75*near))])}return d+pts.map(p=>'L'+p.join(' ')).join('')+`L${W} ${hy}Z`};
- return svg(W,H,`<defs><linearGradient id='su' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd84f'/><stop offset='.42' stop-color='#ff7a3c'/><stop offset='.72' stop-color='#ff2e78'/><stop offset='1' stop-color='#c81e8c'/></linearGradient><radialGradient id='gw'><stop offset='.35' stop-color='#ff3f7e' stop-opacity='.65'/><stop offset='1' stop-color='#ff2e78' stop-opacity='0'/></radialGradient><mask id='cm'><rect width='${W}' height='${H}' fill='#fff'/><g fill='#000'>${cuts}</g></mask><linearGradient id='fl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a1470'/><stop offset='.25' stop-color='#2a0a52'/><stop offset='1' stop-color='#12042c'/></linearGradient><linearGradient id='mt' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5a22b8'/><stop offset='1' stop-color='#260a56'/></linearGradient></defs><circle cx='${sx}' cy='150' r='230' fill='url(#gw)'/><circle cx='${sx}' cy='140' r='108' fill='url(#su)' mask='url(#cm)'/><path d='${range(40,96,44)}' fill='url(#mt)' stroke='#ff62c8' stroke-opacity='.75' stroke-width='1.6' stroke-linejoin='round'/><path d='${range(22,54,34)}' fill='#1a0640' stroke='#5fe0ff' stroke-opacity='.7' stroke-width='1.4' stroke-linejoin='round'/><rect y='${hy}' width='${W}' height='${H-hy}' fill='url(#fl)'/><path d='${grid}' stroke='#ff4fc0' stroke-opacity='.7' stroke-width='1.4'/><path d='M0 ${hy}H${W}' stroke='#ffd0f0' stroke-width='2.4'/>`).replace('viewBox',"preserveAspectRatio='xMaxYMid slice' viewBox");
-}
 // Flamingo: plain fish-scale arcs, in the same simple line style as Ocean's waves.
 M['flamingo']=()=>{const R=40,W=R*2,H=R*2;let s='';
  // An inner ring runs on past the half circle until it meets the scale in front of it.
@@ -209,6 +201,27 @@ M['flamingo']=()=>{const R=40,W=R*2,H=R*2;let s='';
 M['onyx']=()=>{const W=64,H=111,R=37,h=18.5;let s='';
  for(const [x,y] of [[0,0],[W,0],[W/2,H/2],[0,H],[W,H]])s+=`<path d='M${x} ${r1(y-R)}l32 ${h}l-32 ${h}l-32-${h}Z' fill='#fff' fill-opacity='.13'/><path d='M${x} ${y}l32-${h}v${R}l-32 ${h}Z' fill='#000' fill-opacity='.14'/><path d='M${x} ${r1(y-R)}l32 ${h}v${R}M${x} ${r1(y-R)}l-32 ${h}M${x} ${y}l32-${h}M${x} ${y}l-32-${h}M${x} ${y}v${R}' stroke='#fff' stroke-opacity='.3' stroke-width='1.3'/>`;
  return svg(W,H,`<g fill='none' stroke-linejoin='round'>${s}</g>`)};
+// Atlas: map contour lines. A height field that repeats at the tile edges is traced with marching squares.
+M['atlas']=()=>{const W=480,H=360,q=12,T=2*Math.PI;let s='';
+ const z=(x,y)=>{const u=x/W*T,v=y/H*T;return Math.sin(u+.6*Math.sin(v))+Math.cos(v-.7*Math.sin(u+1))+.55*Math.sin(2*u-v+.8)+.35*Math.cos(u+2*v+2)};
+ for(let k=-7;k<=7;k++){const L=k*.38+.05,next=new Map();
+  for(let y=0;y<H;y+=q)for(let x=0;x<W;x+=q){
+   const c=[[x,y],[x+q,y],[x+q,y+q],[x,y+q]],h=c.map(p=>z(...p)),hit=[];
+   for(let i=0;i<4;i++){const j=(i+1)%4;if(h[i]<L!==h[j]<L){const t=(L-h[i])/(h[j]-h[i]);hit.push([r1(c[i][0]+(c[j][0]-c[i][0])*t),r1(c[i][1]+(c[j][1]-c[i][1])*t)])}}
+   for(let i=0;i+1<hit.length;i+=2)for(const [m,n] of [[hit[i],hit[i+1]],[hit[i+1],hit[i]]]){const key=m.join(' ');next.set(key,[...(next.get(key)||[]),n.join(' ')])}
+  }
+  // Join the pieces into long lines, starting from the open ends at the tile edge, and round the corners.
+  let d='';const starts=[...next.keys()].sort((m,n)=>next.get(m).length-next.get(n).length),mid=(m,n)=>{const [e,f]=m.split(' '),[g,h]=n.split(' ');return r1((+e+ +g)/2)+' '+r1((+f+ +h)/2)};
+  for(const at of starts){
+   let p=at;const line=[at];while(next.get(p)?.length){const to=next.get(p).shift(),back=next.get(to);back.splice(back.indexOf(p),1);line.push(to);p=to}
+   if(line.length<3)continue;
+   if(p===at){line.push(line[1]);d+='M'+mid(line[0],line[1])}else d+=`M${at}L${mid(at,line[1])}`;
+   for(let i=1;i<line.length-1;i++)d+=`Q${line[i]} ${mid(line[i],line[i+1])}`;
+   if(p!==at)d+='L'+p;
+  }
+  if(d)s+=`<path d='${d}'${k%4===0?` stroke-opacity='.42' stroke-width='1.7'`:''}/>`;
+ }
+ return svg(W,H,`<g fill='none' stroke='#fff' stroke-opacity='.24' stroke-width='1.1' stroke-linejoin='round'>${s}</g>`)};
 // Royal gold: faceted gold gems and glints. The light beams are on the card itself, so they never cut at a tile edge.
 M['royal-gold']=r=>{const W=300,H=230;const gem=`<g id='gm'><path d='M-8-3L-4-8H4L8-3L0 8Z' fill='#ffe39a' fill-opacity='.2' stroke='#ffe39a' stroke-opacity='.55' stroke-width='.6'/><path d='M-8-3H8M-4-8L-2-3L0 8L2-3L4-8' stroke='#ffe39a' stroke-opacity='.4' stroke-width='.5' fill='none'/><path d='M-5.4-6.4L-3.4-4' stroke='#ffe39a' stroke-opacity='.9' stroke-width='.9' stroke-linecap='round'/></g>`;
  const g=field(r,W,H,{id:'gm',n:6,gap:56,size:[1,2],rot:[-20,20]});
@@ -316,8 +329,9 @@ M['frutiger-aero']=r=>{const W=360,H=260;
    drift is the direction the tile slides, in whole tiles, so the loop is seamless. Only vertical drift is used,
    so the text-side fade (a mostly horizontal mask) stays put while the motif moves. */
 const MOTION={
+ atlas:[0,0,1],
  'violet-dusk':[0,-1,90],ocean:[0,-1,70],lagoon:[0,-1,60],forest:[0,1,80],'emerald-sky':[0,-1,90],sunset:[0,-1,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
- flamingo:[0,-1,40],onyx:[0,-1,60],sweetheart:[0,-1,45],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'crimson-violet':[0,-1,70],copper:[0,-1,120],
+ flamingo:[0,-1,40],onyx:[0,-1,60],sweetheart:[0,-1,45],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],copper:[0,-1,120],
  'gold-card':[0,-1,100],'slate-azure':[0,1,1],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],nebula:[0,-1,120],cherry:[0,1,70],
  'pine-amber':[0,-1,70],'frutiger-aero':[0,-1,80],
  'royal-gold':[0,-1,100],mocha:[0,-1,70],twilight:[0,-1,120],lavender:[0,1,90],amalfi:[0,1,48],spruce:[0,1,70],honey:[0,1,100],eclipse:[0,-1,90],
@@ -329,7 +343,7 @@ const oceanUrl=redesign.match(/\.assessment-theme-1,\.stain-1\)\{--st-img:(url\(
 
 /* Each motif keeps the random seed it had when it was first drawn, so reordering the picker
    doesn't reshuffle every layout. New motifs take the next free seeds; Ocean has no generated motif. */
-const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse','gold-card','flamingo','onyx','amalfi','sweetheart'];
+const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse','gold-card','flamingo','onyx','amalfi','sweetheart','atlas'];
 let rules='';
 for(const g of GRADIENTS){
  if(g.id!=='ocean'&&!SEED_ORDER.includes(g.id))throw new Error('missing seed for '+g.id);
@@ -343,7 +357,7 @@ for(const g of GRADIENTS){
 for(const g of GRADIENTS)if(!MOTION[g.id])throw new Error('missing motion for '+g.id);
 
 const url=s=>`url("data:image/svg+xml,${enc(s)}")`;
-const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),SYNTH_ART=url(synthArt(rng(5))),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt()),COAST_ART=url(coastArt(rng(64))),BOAT_ART=url(boatArt());
+const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt()),COAST_ART=url(coastArt(rng(64))),BOAT_ART=url(boatArt());
 
 const css=`/* Accent motifs for the Home "Next assessment" card, the Learn band and the grade calculator summary (Frutiger Aero style).
    Generated by scripts/build-hero-patterns.mjs from public/accent-gradients.mjs. Do not edit by hand.
@@ -411,9 +425,6 @@ html:root[data-palette=rose-gold] body:not(.xp-exam-active) :is(.home-spotlight,
 }
 html:root[data-palette=rose-gold] body:not(.xp-exam-active) .ln-band{background-position:right 62px center,0 0,0 0!important;background-size:auto 150%,auto,auto!important}
 html:root[data-palette=rose-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.95}
-/* Synthwave: the whole scene scales to cover the card, with a dark side for the text. */
-html:root[data-palette=crimson-violet] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:linear-gradient(90deg,rgb(20 5 46 / .92) 0%,rgb(20 5 46 / .55) 38%,transparent 62%),${SYNTH_ART} 70% center/cover no-repeat,linear-gradient(180deg,#1a0540 0%,#4a128c 34%,#b01e7c 66%)!important}
-html:root[data-palette=crimson-violet] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.8}
 /* Slate azure: rain falls behind the clouds (::before) and splashes on the water. The clouds sit on ::after, above the rain. */
 html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:linear-gradient(90deg,rgb(11 20 34 / .9) 0%,rgb(11 20 34 / .5) 34%,transparent 60%),${SPLASH_ART} right bottom/720px 24% repeat-x,linear-gradient(180deg,rgb(154 212 247 / .55),rgb(47 125 184 / .6) 8%,rgb(13 47 85 / .9)) bottom/100% 24% no-repeat,linear-gradient(168deg,#14233a 0%,#294a74 38%,#2f7fb8 74%,#66b4e2 100%)!important
@@ -439,8 +450,11 @@ html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::after{inset:a
 @keyframes pal-glide{from{background-position:0 0}to{background-position:760px 0}}
 @keyframes pal-rock{from{transform:rotate(-2deg) translate3d(0,1px,0)}to{transform:rotate(2deg) translate3d(4px,-3px,0)}}
 /* Illustrated cards: keep the text crisp where it crosses the art. */
-html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
-html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
+/* Atlas, the calm default, stays still, with no glass flare. */
+html:root[data-palette=atlas] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none;will-change:auto}
+html:root[data-palette=atlas] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{background:none}
 /* Royal gold: navy and gold, split by a crisp gold edge so the middle never turns grey, with crisp light beams. */
 html:root[data-palette=royal-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:
@@ -465,7 +479,6 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
  html:root[data-palette=slate-azure] body:not(.xp-exam-active) .home-spotlight::after{background-position:right 76px;background-size:66% auto}
  html:root[data-palette=honey] body:not(.xp-exam-active) .home-spotlight{background-size:60% auto,auto!important}
  html:root[data-palette=gold-card] body:not(.xp-exam-active) .home-spotlight{background-position:right bottom,0 0,0 0,0 0!important}
- html:root[data-palette=crimson-violet] body:not(.xp-exam-active) .home-spotlight{background-position:0 0,52% center,0 0!important}
  html:root[data-palette=rose-gold] body:not(.xp-exam-active) .home-spotlight{background-position:right 5% top 66%,0 0,0 0!important}
 }
 @keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--pal-dy,0),0)}}

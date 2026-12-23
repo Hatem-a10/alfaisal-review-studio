@@ -4,6 +4,7 @@
    Every b reads at least 4.5:1 and every c at least 3:1 against white text. */
 
 export const GRADIENTS=[
+ {id:'atlas',name:'Atlas',a:'#101d2e',b:'#2f5878',c:'#4b8b94'},
  {id:'violet-dusk',name:'Violet dusk',a:'#24135e',b:'#5a3bd6',c:'#c42f8f'},
  {id:'lavender',name:'Lavender',a:'#1b1a4e',b:'#5b52b8',c:'#5b93d2'},
  {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
@@ -35,12 +36,11 @@ export const GRADIENTS=[
  {id:'sweetheart',name:'Sweetheart',a:'#4d0719',b:'#c9193f',c:'#ec5f86'},
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
  {id:'flamingo',name:'Flamingo',a:'#560f47',b:'#c2267f',c:'#e8629c'},
- {id:'crimson-violet',name:'Synthwave',a:'#14052e',b:'#c0193f',c:'#6a2fd6'},
 ];
 
 /* Accents that were retired because they looked too close to another one. A student who saved one
-   keeps the accent it most resembled. */
-export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'sweetheart','orchid':'sweetheart','rosewood':'rose-gold'};
+   keeps the accent it most resembled. Synthwave (crimson-violet) made room for Atlas, the default. */
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'sweetheart','orchid':'sweetheart','rosewood':'rose-gold','crimson-violet':'atlas'};
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
 export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
