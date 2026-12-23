@@ -114,15 +114,19 @@ M['crimson-violet']=r=>{const W=320,H=220;return svg(W,H,defs('spark','orb')+rib
 M['copper']=r=>{const W=260,H=220;const pts=scatter(r,W,H,4,90);let s=`<g fill='none' stroke='#fff'>`;
  for(const p of pts){const k=16+r()*12;s+=wrap(W,H,p.x,p.y,k*3,(x,y)=>[1,1.8,2.7].map((m,i)=>`<ellipse cx='${x}' cy='${y}' rx='${r1(k*m)}' ry='${r1(k*m*.4)}' stroke-opacity='${[.4,.24,.12][i]}' stroke-width='${[1.4,1.1,.9][i]}'/>`).join(''))}
  s+='</g>';return svg(W,H,defs('bubble','spark')+s+field(r,W,H,{id:'b',n:6,gap:44,size:[.35,.9],taken:pts}).s+field(r,W,H,{id:'s',n:4,gap:60,size:[.3,.6],taken:pts}).s)};
-// Olive gold: olive branches with glossy olives and gilded leaves, and drops of golden oil.
-M['olive-gold']=r=>{const W=360,H=270,lf=(x,y,a,l,g)=>`<g transform='translate(${x} ${y}) rotate(${a})'><path d='M0 0C${r1(l*.3)} ${r1(-l*.2)} ${r1(l*.75)} ${r1(-l*.17)} ${l} 0C${r1(l*.75)} ${r1(l*.17)} ${r1(l*.3)} ${r1(l*.2)} 0 0Z' fill='url(#${g})'/><path d='M1 0H${r1(l*.88)}' stroke='#fff6d0' stroke-opacity='.45' stroke-width='.6'/></g>`;
- const ov=(x,y,a)=>`<g transform='translate(${x} ${y}) rotate(${a})'><ellipse rx='6.2' ry='8.4' fill='url(#ol)'/><ellipse cx='-2' cy='-3' rx='1.4' ry='2.8' transform='rotate(16 -2 -3)' fill='#fff' fill-opacity='.7'/></g>`;
- const branch=`<linearGradient id='gl'><stop offset='0' stop-color='#a8700c'/><stop offset='.55' stop-color='#f0c24a'/><stop offset='1' stop-color='#fff0b4'/></linearGradient><linearGradient id='gn'><stop offset='0' stop-color='#4c6414'/><stop offset='1' stop-color='#a9c04c'/></linearGradient><radialGradient id='ol' cx='.35' cy='.3' r='.85'><stop offset='0' stop-color='#d3e06a'/><stop offset='.5' stop-color='#8aa024'/><stop offset='1' stop-color='#46570e'/></radialGradient><g id='ob'><path d='M-46 14Q-14 8 44-12' stroke='#c99a34' stroke-width='1.8' fill='none' stroke-linecap='round'/>${lf(-36,12,-52,26,'gn')}${lf(-30,11,38,27,'gl')}${lf(-16,8,-58,28,'gl')}${lf(-8,6,34,26,'gn')}${lf(6,2,-62,27,'gn')}${lf(14,0,30,26,'gl')}${lf(27,-5,-58,23,'gl')}${lf(33,-7,24,22,'gn')}${lf(43,-12,-18,24,'gl')}${ov(-20,20,12)}${ov(2,16,-8)}${ov(20,-14,16)}</g><g id='oo'>${ov(0,0,20)}</g>`;
- const oil=`<linearGradient id='olg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff0b4'/><stop offset='1' stop-color='#d99a14'/></linearGradient><g id='od'><path d='M0-10C3-5 6-1.5 6 2.5A6 6 0 0 1-6 2.5C-6-1.5-3-5 0-10Z' fill='url(#olg)'/><ellipse cx='-2.4' cy='1.4' rx='1.2' ry='2.6' transform='rotate(18 -2.4 1.4)' fill='#fff' fill-opacity='.8'/></g>`;
- const at=[[70,60,1.15,-16],[232,92,1.35,14],[120,196,1.25,8],[300,220,1.05,-26]];let s='';
- for(const [x,y,k,a] of at)s+=wrap(W,H,x,y,72*k,(X,Y)=>use('ob',X,Y,k,a));
- const pts=at.map(([x,y])=>({x,y}));
- return svg(W,H,`<defs>${branch}${oil}${DEF.orb}${DEF.spark}</defs>`+field(r,W,H,{id:'o',n:3,gap:90,size:[1.8,3]}).s+s+field(r,W,H,{id:'od',n:4,gap:60,size:[.5,.9],taken:pts}).s+field(r,W,H,{id:'s',n:6,gap:50,size:[.35,.8],taken:pts}).s)};
+// Gold card: glints passing over a metal credit card, which is CARD_ART. No bank or network marks.
+M['gold-card']=r=>{const W=300,H=240;return svg(W,H,defs('orb','spark')+field(r,W,H,{id:'o',n:3,gap:100,size:[1.6,2.8],op:[.5,.8]}).s+field(r,W,H,{id:'s',n:7,gap:60,size:[.35,.9],op:[.7,1]}).s)};
+function cardArt(){
+ let lines='';for(let i=0;i<26;i++){const p=i*.24;let d='';for(let x=250;x<=660;x+=10)d+=`${d?'L':'M'}${x} ${r1(150+(58+i*2.4)*Math.sin(x/62+p)*Math.sin((x-250)/410*Math.PI))}`;lines+=`<path d='${d}'/>`}
+ // Raised lettering: a dark copy below, a bright copy above.
+ const emboss=(x,y,size,space,text,anchor='start')=>[['#3d2c04',1.4,.75],['#fff7d6',-.8,.9],['#e2c25e',0,1]].map(([c,o,a])=>`<text x='${x+o}' y='${y+o}' font-family='ui-monospace,Menlo,Consolas,monospace' font-weight='700' font-size='${size}' letter-spacing='${space}' text-anchor='${anchor}' fill='${c}' fill-opacity='${a}'>${text}</text>`).join('');
+ const waves=[8,15,22,29].map(q=>`<path d='M${r1(q*.72)} ${r1(-q*.72)}A${q} ${q} 0 0 1 ${r1(q*.72)} ${r1(q*.72)}'/>`).join('');
+ return svg(640,290,`<defs><linearGradient id='cg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff6d2'/><stop offset='.45' stop-color='#dcb74a'/><stop offset='1' stop-color='#a37a14'/></linearGradient><linearGradient id='ho' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffd1ec'/><stop offset='.25' stop-color='#b9d8ff'/><stop offset='.5' stop-color='#c8ffe2'/><stop offset='.75' stop-color='#fff3b0'/><stop offset='1' stop-color='#ffc2d4'/></linearGradient></defs><g fill='none' stroke='#fff3c2' stroke-opacity='.16' stroke-width='.8'>${lines}</g>
+<g transform='translate(392 82)'><rect x='1.5' y='2.5' width='66' height='50' rx='9' fill='#2b1f04' fill-opacity='.45'/><rect width='66' height='50' rx='9' fill='url(#cg)' stroke='#7a5a10' stroke-width='1'/><path d='M0 17H22M0 33H22M44 17H66M44 33H66M22 0V12Q22 17 26 17H40Q44 17 44 12V0M22 50V38Q22 33 26 33H40Q44 33 44 38V50M22 17V33M44 17V33' fill='none' stroke='#6d4f0c' stroke-width='1.3'/></g>
+<g transform='translate(474 107)' fill='none' stroke='#fff6d2' stroke-width='3.2' stroke-linecap='round'>${waves}</g>
+<g transform='translate(548 82)'><rect width='58' height='42' rx='6' fill='url(#ho)' fill-opacity='.85'/><path d='M29 7L33 17L44 17.5L35.500 24L38.500 34.500L29 28.500L19.500 34.500L22.500 24L14 17.500L25 17Z' fill='#fff' fill-opacity='.75'/><path d='M0 30L30 0H44L2 42Z' fill='#fff' fill-opacity='.35'/></g>
+${emboss(606,52,19,3,'ATLAS GOLD','end')}${emboss(606,188,23,1.500,'•••• •••• •••• 2026','end')}${emboss(606,230,13,2,'STUDENT MEMBER','end')}`.replace(/\n/g,'').replace(/(\d\.\d)00/g,'$1'));
+}
 M['slate-azure']=r=>{const W=280,H=230;const c=field(r,W,H,{id:'c',n:4,gap:80,size:[1.2,2]});let rain=`<g stroke='#fff' stroke-opacity='.2' stroke-width='1' stroke-linecap='round'>`;
  for(let i=0;i<22;i++){const x=r1(r()*W),y=r1(r()*H),l=r1(6+r()*8);rain+=wrap(W,H,x,y,l,(a,b)=>`<path d='M${a} ${b}l-2 ${l}'/>`)}
  return svg(W,H,defs('cloud','drop')+rain+'</g>'+c.s+field(r,W,H,{id:'d',n:6,gap:40,size:[.4,.8],taken:c.pts}).s)};
@@ -235,7 +239,7 @@ M['frutiger-aero']=r=>{const W=360,H=260;
 const MOTION={
  'violet-dusk':[0,-1,90],ocean:[0,-1,70],lagoon:[0,-1,60],forest:[0,1,80],'emerald-sky':[0,-1,90],sunset:[0,-1,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
  berry:[0,1,90],orchid:[0,1,80],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'plum-peach':[0,1,70],'crimson-violet':[0,-1,70],copper:[0,-1,120],
- 'olive-gold':[0,-1,100],'slate-azure':[0,1,60],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],nebula:[0,-1,120],cherry:[0,1,70],
+ 'gold-card':[0,-1,100],'slate-azure':[0,1,60],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],nebula:[0,-1,120],cherry:[0,1,70],
  'pine-amber':[0,-1,70],'frutiger-aero':[0,-1,80],
  'royal-gold':[0,-1,100],mocha:[0,-1,70],twilight:[0,-1,120],lavender:[0,1,90],rosewood:[0,1,80],spruce:[0,1,70],honey:[0,1,100],eclipse:[0,-1,90],
 };
@@ -246,7 +250,7 @@ const oceanUrl=redesign.match(/\.assessment-theme-1,\.stain-1\)\{--st-img:(url\(
 
 /* Each motif keeps the random seed it had when it was first drawn, so reordering the picker
    doesn't reshuffle every layout. New motifs take the next free seeds; Ocean has no generated motif. */
-const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse'];
+const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse','gold-card'];
 let rules='';
 for(const g of GRADIENTS){
  if(g.id!=='ocean'&&!SEED_ORDER.includes(g.id))throw new Error('missing seed for '+g.id);
@@ -260,7 +264,7 @@ for(const g of GRADIENTS){
 for(const g of GRADIENTS)if(!MOTION[g.id])throw new Error('missing motion for '+g.id);
 
 const url=s=>`url("data:image/svg+xml,${enc(s)}")`;
-const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19)));
+const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt());
 
 const css=`/* Accent motifs for the Home "Next assessment" card, the Learn band and the grade calculator summary (Frutiger Aero style).
    Generated by scripts/build-hero-patterns.mjs from public/accent-gradients.mjs. Do not edit by hand.
@@ -317,9 +321,11 @@ html:root[data-palette=pine-amber] body:not(.xp-exam-active) :is(.home-spotlight
  background:linear-gradient(90deg,#04150f 0%,rgb(4 21 15 / .72) 34%,transparent 66%),${PINE_ART} right bottom/auto min(100%,300px) repeat-x,radial-gradient(circle at 76% 46%,#fff0bd 0 26px,#ffc552 27px,rgb(255 176 50 / .55) 60px,transparent 190px),linear-gradient(180deg,#9c3f0c 0%,#d9741a 38%,#f0a234 70%)!important
 }
 html:root[data-palette=pine-amber] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:1}
-/* Olive gold: a deep olive field, so the gilded branches carry the gold. */
-html:root[data-palette=olive-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:radial-gradient(60% 120% at 92% 0%,rgb(240 194 74 / .4),transparent 70%),linear-gradient(125deg,#12160a 0%,#2f3a10 36%,#4a5a16 100%)!important}
-html:root[data-palette=olive-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.95;-webkit-mask-image:linear-gradient(100deg,transparent 40%,#000 62%);mask-image:linear-gradient(100deg,transparent 40%,#000 62%)}
+/* Gold card: brushed gold with a band of light, like a metal credit card. */
+html:root[data-palette=gold-card] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
+ background:${CARD_ART} right center/min(100%,640px) auto no-repeat,repeating-linear-gradient(90deg,rgb(255 246 210 / .045) 0 1px,transparent 1px 4px),linear-gradient(115deg,transparent 52%,rgb(255 246 205 / .34) 64%,rgb(255 246 205 / .06) 70%,transparent 78%),linear-gradient(115deg,#1f1504 0%,#543c08 26%,#99700f 56%,#cc9d2c 76%,#96690e 100%)!important
+}
+html:root[data-palette=gold-card] body:not(.xp-exam-active) .ln-band{background-size:auto 150%,auto,auto,auto!important}
 /* Royal gold: navy and gold, split by a crisp gold edge so the middle never turns grey, with crisp light beams. */
 html:root[data-palette=royal-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:
