@@ -139,6 +139,8 @@ window.reviewEnsurePracticeSources=course=>{
  return Promise.all(waits.filter(Boolean));
 };
 
+window.reviewPracticeSourcesReady=course=>packs.has(course)&&(course!=='REN'||instructorBank());
+
 let displayedSelfChecks=new Map();
 document.addEventListener('click',event=>{
  const button=event.target.closest?.('#content [data-lesson-self-mark]');

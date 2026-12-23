@@ -231,8 +231,9 @@
  function stats(list,map){
   // Subject totals leave out the admin-only mega lectures, so they match what students see.
   list=list.filter(x=>!x.megaParts);
-  const real=list.flatMap(x=>x.parts||[x]).filter(x=>!x.placeholder),passes=real.reduce((n,x)=>n+passesOf(x),0),mastered=real.filter(x=>statusOf(x,map).passed).length;
-  return {passes,totalPasses:real.length*3,mastered,total:list.length,real:real.length};
+  const real=list.flatMap(x=>x.parts||[x]).filter(x=>!x.placeholder),passes=real.reduce((n,x)=>n+passesOf(x),0),status=real.map(x=>statusOf(x,map));
+  // Lectures without any questions can't be mastered, so they stay out of that count.
+  return {passes,totalPasses:real.length*3,mastered:status.filter(s=>s.passed).length,total:list.length,real:real.length,graded:status.filter(s=>!s.ungraded).length};
  }
  const pct=(n,d)=>d?Math.round(n/d*100):0;
  // Subject cards show only "lectures mastered" and lecture cards only "review passes done"; the owner can bring back
@@ -285,7 +286,7 @@
    +'<span class="ln-icon">'+m.icon+'</span>'
    +'<span class="ln-main"><strong>'+esc(s.name)+'</strong>'+(single?'<span class="ln-sub">'+esc(window.reviewCourseConfig?.(c)?.label||c)+' · all lectures</span>':'')
    +'<span class="ln-metrics">'+(extraBars()?'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.passes,st.totalPasses)+'%"></i></span><small><b>'+st.passes+'</b> of '+st.totalPasses+' review passes done</small></span>':'')
-   +'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.mastered,st.real)+'%"></i></span><small><b>'+st.mastered+'</b> of '+plural(st.real,'lecture','lectures')+' mastered</small></span></span></span>'
+   +'<span class="ln-metric"><span class="ln-bar"><i style="width:'+pct(st.mastered,st.graded)+'%"></i></span><small><b>'+st.mastered+'</b> of '+plural(st.graded,'lecture','lectures')+' mastered</small></span></span></span>'
    +'<span class="ln-count"><b>'+st.total+'</b><small>'+(st.total===1?'lecture':'lectures')+'</small></span><span class="ln-chev" aria-hidden="true">›</span></button>';
  }
  // Spaced review (spaced-review.mjs): a Review button beside every subject and lecture card, covering every question in that nest.
@@ -305,12 +306,14 @@
  window.reviewSubjectOrder=ORDER;
  window.reviewLearnItems=()=>items();window.reviewLearnCourses=()=>courses();window.reviewLearnCourse=()=>currentCourse();
  window.reviewLearnMode=()=>mode;
- // Mastery is worked out from the lessons, so Home would read 0 for a student with progress until the course loads.
+ // Mastery is worked out from every question in the course, so it reads 0 for a student with answers until those load.
  const masteryAsked=new Set();
  function loadMastery(c){
-  if(masteryAsked.has(c)||window.reviewCourseLoaded?.(c)!==false||!mayWarm()||!Object.entries(state).some(([id,record])=>id.startsWith(c+'-')&&record?.learning))return;
+  if(masteryAsked.has(c)||!mayWarm())return;
+  const o=storeOptions();
+  if(!Object.keys({...o.spacedReview?.cards,...o.phase2Practice?.booklet}).length&&!Object.entries(state).some(([id,record])=>id.startsWith(c+'-')&&record?.learning))return;
   masteryAsked.add(c);
-  idle(()=>window.reviewEnsureCourses([c]).then(()=>{if(view==='dashboard'&&!editing)render()},()=>{}));
+  idle(()=>import('/spaced-review.mjs?v=8').then(()=>window.reviewSpaced.prepare([c])).then(()=>{if(view==='dashboard'&&!editing||view==='learning'&&mode==='browse')render()},()=>{}));
  }
  // Edit on Home's Learn band swaps the subjects for a checklist of courses; each tick saves at once.
  let editing=false;
@@ -337,7 +340,7 @@
   if(where==='home'&&editing)return coursePicker();
   const c=currentCourse();
   if(!c)return (where==='home'?'':studioPageHeading('Learn'))+studioState('empty','No lectures are available yet.');
-  if(where==='home')loadMastery(c);
+  loadMastery(c);
   const map=lookup(),list=subjects(c);
   const tbl=c==='REN'&&items().find(item=>item.id==='REN-TBL2');
   const upcoming=tbl?card({
@@ -377,6 +380,7 @@
  function subjectPage(c,name){
   const s=subjects(c).find(s=>s.name===name);
   if(!s){subject=null;return browser('learn')}
+  loadMastery(c);
   const map=lookup(),st=stats(s.list,map);
   const blocks=[[null,s.list]];
   return crumbs(subjects(c).length===1?[homeCrumb,{label:COURSE_TITLES[c]||c}]:[homeCrumb,courseCrumb(c),{label:name}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
