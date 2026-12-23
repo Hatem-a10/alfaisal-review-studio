@@ -1,17 +1,22 @@
 import {escapeHTML as escape} from './html-escape.mjs';
 import {currentCourses,allCourses} from './course-registry.mjs';
 
+// The printed key always stays; the AI-written explanation (public/booklet-explanations-*.json) is added when there is one.
+export function explained(q,note){
+ const key='Printed key · '+String.fromCharCode(65+q.answer)+' · '+q.options[q.answer]+'. ';
+ if(note?.[1]?.length!==q.options.length)return {reasons:q.options.map(()=>''),explanation:key+'See the original booklet, page '+q.page+'.'};
+ return {reasons:note[1],explanation:key+note[0]+' (Explanation written with AI, not taken from the booklet. Booklet page '+q.page+'.)'};
+}
 const banks=new Map(),requests=new Map(),failed=new Set();
 function load(course){
  if(requests.has(course)||banks.has(course)||failed.has(course))return requests.get(course);
  const folder=course==='GIT'?'git113':'mol125';
  const path='/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json';
- const request=fetch(path).then(response=>{
+ const request=Promise.all([fetch(path).then(response=>{
   if(!response.ok)throw Error('Booklet unavailable');
   return response.json();
- }).then(async({questions,source})=>{
-  const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,reasons:q.options.map(()=>''),
-   explanation:'Printed key · '+String.fromCharCode(65+q.answer)+' · '+q.options[q.answer]+'. See the original booklet, page '+q.page+'.',
+ }),fetch('/booklet-explanations-'+course.toLowerCase()+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([{questions,source},notes])=>{
+  const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,...explained(q,notes[q.id]),
    sourceUrl:'/api/site-assets/materials/'+folder+'/18/'+source+'.pdf#page='+q.page}));
   if(!loaded.length||loaded.some(q=>!q.id.startsWith(course+'-print-')||!ExamEngine.usable(q)))throw Error('Invalid booklet');
   const pack=window.reviewTermPack(course);
