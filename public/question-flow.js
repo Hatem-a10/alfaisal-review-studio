@@ -81,9 +81,10 @@
   // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
   const size=b.renderOneQuestion?Math.min(21,n):n;
   const start=b.renderOneQuestion?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
+  const notes=paper?null:globalThis.reviewQuestionNotes?.();
   const track=Array.from({length:size},(_,offset)=>{
-   const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
-   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':' tabindex="-1"')+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
+   const i=start+offset,flag=paper?paper.flagged[i]:!!notes?.[b.questions[i].id]?.flagged,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
+   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':' tabindex="-1"')+(state?' data-state="'+state+'"':'')+(flag?' data-flag':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+(flag?', flagged':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" '+(paper?'data-instructor-jump="'+(b.qfAt-1)+'"'+(b.qfAt===0?' disabled':''):'data-qf-step="-1"')+' aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
@@ -130,7 +131,7 @@
  }
  // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
  // at once, so it has no undo.
- const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo answer</span>';
+ const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo<span class="qf-wide"> answer</span></span>';
  function undoButtons(b,list,offset=0){
   list.forEach((el,index)=>{
    const i=index+offset;
@@ -328,22 +329,22 @@
   const dialog=document.createElement('dialog');dialog.className='single-review';dialog.setAttribute('aria-label','Choose question');
   const items=Array.from({length:count},(_,i)=>({done:done(i),flag:flagged(i)}));
   dialog.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose question</h2><p>✓ Answered'+(items.some(x=>x.flag)?' · ⚑ Flagged':'')+'</p><div class="jump-grid">'+items.map((x,i)=>
-   '<button type="button" data-question-index="'+i+'" '+(i===at?'aria-current="step"':'')+'>'+(i+1)+(x.done?' ✓':'')+(x.flag?' ⚑':'')+'</button>').join('')+'</div>';
+   '<button type="button" data-question-index="'+i+'" '+(x.flag?'data-flag ':'')+(i===at?'aria-current="step"':'')+'>'+(i+1)+(x.done||x.flag?'<br>':'')+(x.done?'✓':'')+(x.flag?' ⚑':'')+'</button>').join('')+'</div>';
   dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();choose(Number(event.target.dataset.questionIndex))}};
   dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();
  }
  // Writing a note holds the question still.
  document.addEventListener('focusin',e=>{if(e.target.closest?.('.qf-note'))clear()});
  document.addEventListener('click',e=>{
-  // Flagging holds the question still.
-  if(e.target.closest?.('.qf-tools'))clear();
+  // Flagging holds the question still, and shows on the progress bar once it is saved.
+  if(e.target.closest?.('.qf-tools')){clear();setTimeout(apply,0)}
   // A recorded set starts fresh next time, so its saved answers are let go.
   if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
   if(e.target.closest?.('[data-open-grid]')){
    const run=examRun();
    if(run){questionGrid(run.list.length,examAt.get(run.key)||0,i=>examDone(run.list[i]),i=>examFlag(run,i),examGo);return}
    const b=batch();if(!b)return;
-   clear();questionGrid(b.questions.length,b.qfAt,i=>answered(b,i),()=>false,n=>{if(batch()===b)go(n)});return;
+   clear();questionGrid(b.questions.length,b.qfAt,i=>answered(b,i),i=>!!globalThis.reviewQuestionNotes?.()[b.questions[i].id]?.flagged,n=>{if(batch()===b)go(n)});return;
   }
   if(e.target.closest?.('.lesson-booklet-versions'))clear();
   const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
@@ -491,12 +492,12 @@
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
  window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply,pauseAdvance:clear,
   undoMarkup:UNDO,
-  paperToolbar({questions,answers,position,finished,checked,jump,controls}){
+  paperToolbar({questions,answers,position,finished,checked,flagged,jump,controls}){
    const batch={questions,answers:Object.fromEntries(questions.flatMap((q,i)=>{
     const answer=answers[q.id];
     return Number.isInteger(answer)?[[i,answer]]:typeof answer==='string'&&answer.trim()?[[i,-1]]:[];
    })),qfAt:position,renderOneQuestion:true,submitted:finished,
    qfRevealed:Object.fromEntries(questions.flatMap((q,i)=>checked(q.id)?[[i,true]]:[]))};
-   return bar(batch,questions.length,{jump,controls});
+   return bar(batch,questions.length,{jump,controls,flagged});
   },keys:KEYS};
 })();

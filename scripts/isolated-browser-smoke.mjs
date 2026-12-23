@@ -293,9 +293,13 @@ try{
    await filterDialog.getByLabel('MCQ',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
+   const flagButton=viewer.locator('.qf-current .q-flag');
+   await flagButton.click();
+   await viewer.locator('.qf-seg[aria-current][data-flag]').waitFor({state:'attached'});
    await viewer.getByRole('button',{name:'Choose question'}).click();
    const grid=page.getByRole('dialog',{name:'Choose question'});
    assert.equal(await grid.locator('[data-question-index]').count(),3);
+   assert.equal(await grid.locator('[data-question-index][data-flag]').count(),1);
    await grid.locator('[data-question-index="0"]').click();
    assert.equal(await viewer.locator('.qf-seg').count(),3);
    assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);
