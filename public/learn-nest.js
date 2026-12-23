@@ -628,11 +628,11 @@
   }).join('');
   return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!videos)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
- // Students tick their own review passes here; undo is in the message that follows.
+ // Students tick their own review passes here; Undo beside it clears the one ticked last (a dated review can be ticked out of order).
  function passDone(x,p){
   if(x.placeholder||x.parts||typeof done!=='function')return '';
-  const next=[0,1,2].find(i=>!done(x,i));
-  return '<p class="ln-pass">'+(next===undefined?'All three reviews done':'<label><input type="checkbox" data-id="'+esc(x.id)+'" data-pass="'+next+'"> Mark review '+(next+1)+' of 3 done</label>')+'</p>';
+  const next=[0,1,2].find(i=>!done(x,i)),last=[0,1,2].filter(i=>done(x,i)).sort((a,b)=>done(x,a)<done(x,b)?-1:1).at(-1);
+  return '<p class="ln-pass">'+(next===undefined?'All three reviews done':'<label><input type="checkbox" data-id="'+esc(x.id)+'" data-pass="'+next+'"> Mark review '+(next+1)+' of 3 done</label>')+(last===undefined?'':'<button type="button" data-id="'+esc(x.id)+'" data-pass-undo="'+last+'">Undo review '+(last+1)+'</button>')+'</p>';
  }
  function lecturePage(id){
   const x=groupOf(itemById(id));if(!x){mode='browse';return browser('learn')}
