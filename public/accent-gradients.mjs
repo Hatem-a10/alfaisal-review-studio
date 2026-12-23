@@ -10,12 +10,11 @@ export const GRADIENTS=[
  {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
  {id:'indigo-fire',name:'Indigo fire',a:'#140f4a',b:'#3f37c9',c:'#e0425a'},
  {id:'nebula',name:'Nebula',a:'#0a0a3a',b:'#4a2fe0',c:'#1d96d3'},
- {id:'magenta-blue',name:'Magenta blue',a:'#2a0a4a',b:'#c21f9c',c:'#2f5fe0'},
  {id:'ocean',name:'Ocean',a:'#071f4a',b:'#1859c4',c:'#0b8aa6'},
  {id:'cobalt-mint',name:'Cobalt mint',a:'#0a1a4a',b:'#2f4fe0',c:'#0f9a5f'},
  {id:'slate-azure',name:'Slate azure',a:'#0f1a2a',b:'#36507a',c:'#1f86c9'},
  {id:'royal-gold',name:'Royal gold',a:'#0b1640',b:'#263f8f',c:'#a8770f'},
- {id:'emerald-sky',name:'Emerald sky',a:'#06322a',b:'#0e8065',c:'#2468c9'},
+ {id:'emerald-sky',name:'Emerald',a:'#02180f',b:'#04694a',c:'#12a06a'},
  {id:'aurora',name:'Aurora',a:'#062a3a',b:'#0e8173',c:'#7a3fe0'},
  {id:'lagoon',name:'Lagoon',a:'#032b33',b:'#0d7a8a',c:'#2e9b64'},
  {id:'tropical',name:'Tropical',a:'#05303a',b:'#0a7e8d',c:'#e04a6a'},
@@ -24,8 +23,10 @@ export const GRADIENTS=[
  {id:'spruce',name:'Spruce',a:'#06231f',b:'#1a5c55',c:'#3f6f9f'},
  {id:'pine-amber',name:'Pine amber',a:'#08261c',b:'#16704f',c:'#c9741a'},
  {id:'olive-gold',name:'Olive gold',a:'#1f2408',b:'#5f7a14',c:'#b0861a'},
+ {id:'honey',name:'Honey',a:'#2b1503',b:'#8f5208',c:'#c4820e'},
  {id:'copper',name:'Copper patina',a:'#2e1306',b:'#a3461a',c:'#138a7a'},
  {id:'mocha',name:'Mocha',a:'#1e120c',b:'#6e4430',c:'#a8662e'},
+ {id:'eclipse',name:'Eclipse',a:'#050203',b:'#7d0d18',c:'#c21a22'},
  {id:'ember',name:'Ember',a:'#2e0606',b:'#a8201a',c:'#b8800f'},
  {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
  {id:'rose-gold',name:'Rose gold',a:'#3a1424',b:'#a8456a',c:'#a87a2a'},
@@ -39,7 +40,7 @@ export const GRADIENTS=[
 
 /* Accents that were retired because they looked too close to another one. A student who saved one
    keeps the accent it most resembled. */
-export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure'};
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk'};
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
 export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
