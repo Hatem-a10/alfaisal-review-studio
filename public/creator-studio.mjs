@@ -65,14 +65,14 @@ async function sendPart(url,body){
  }
 }
 // Resolves once the server accepts the post; the feed shows the rest.
-async function upload(fields,file,replaces,deck){
+async function upload(fields,file,replaces,deck,done='Video sent. It is waiting for approval.'){
  const {id,token,partBytes}=await controlRequest(API+'/start',{...fields,id:replaces,size:file.size});
  uploads.set(id,{progress:0});
- sendParts(id,token,partBytes,file,deck);
+ sendParts(id,token,partBytes,file,deck,done);
  await refresh();
 }
 const sendDeck=(post,file)=>sendPart(ROOT+'/deck/'+post,file);
-async function sendParts(post,token,partBytes,file,deck){
+async function sendParts(post,token,partBytes,file,deck,done){
  const parts=[],total=Math.ceil(file.size/partBytes),state=uploads.get(post);
  try{
   // First, so an owner never sees the video without it. The video still goes up if this fails.
@@ -88,7 +88,7 @@ async function sendParts(post,token,partBytes,file,deck){
   await Promise.all([1,2,3].map(()=>worker().catch(error=>{state.failed=true;throw error})));
   await controlRequest(API+'/finish/'+post,{token,parts});
   uploads.delete(post);
-  toast('Video sent. It is waiting for approval.');
+  toast(done);
  }catch(error){state.error=error.message;}
  await refresh(true);
 }
@@ -236,14 +236,27 @@ function lecturePicker(chosen){
  return h('div',{class:'cs-lecture'},label('Course',course),label('Subject',subject),label('Lecture',lecture));
 }
 const CORNERS={'Face in bottom right':{x:1,y:1},'Face in bottom left':{x:0,y:1},'Face in top right':{x:1,y:0},'Face in top left':{x:0,y:0}};
+// The video a post holds now, for the editor.
+async function currentVideo(src,onProgress,signal){
+ const response=await fetch(src,{headers:{Range:'bytes=0-'},credentials:'same-origin',signal});
+ if(!response.ok)throw Error('The video could not be opened. Reload and try again.');
+ const total=Number(response.headers.get('content-length')),reader=response.body.getReader(),parts=[];
+ for(let size=0;;){
+  const {done,value}=await reader.read();
+  if(done)return new File(parts,'current',{type:response.headers.get('content-type')});
+  parts.push(value);size+=value.length;if(total)onProgress(size/total);
+ }
+}
+// A new video, the creator's own post, or an owner's changes to a creator's post.
 function composer(post){
- let file=null,live=null,clip=null,latest=null,recorded=false;
+ const mine=post?.mine??true;
+ let current=null,file=null,live=null,clip=null,latest=null,recorded=false;
  const studio=on=>fields.classList.toggle('is-studio',on);
  const lecture=lecturePicker(post?.lectureId),deck=h('input',{type:'file',accept:'.pptx'});
  const picker=h('input',{type:'file',accept:'video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm',id:'csFile'}),preview=h('div',{class:'cs-preview'}),note=h('p',{class:'cs-note',role:'status'});
  let previewURL='';
  // seen: when this page was in a recording made here.
- async function choose(chosen,seen){
+ async function choose(chosen,seen,open=!!seen){
   file=clip=null;recorded=false;latest=chosen;note.textContent='Checking the video…';URL.revokeObjectURL(previewURL);preview.replaceChildren();
   try{
    const warning=await checkVideo(chosen);
@@ -263,7 +276,7 @@ function composer(post){
    recorded=!!seen;
    preview.replaceChildren(video,canCut?edit:h('p',{class:'cs-note'},'To edit it here, use Chrome or Edge on a computer.'));
    note.textContent=size;
-   if(seen&&canCut)edit.click();
+   if(open&&canCut)edit.click();
   }catch(error){if(chosen===latest)note.textContent=error.message;}
  }
  picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
@@ -288,10 +301,23 @@ function composer(post){
  const corner=h('select',{'aria-label':'Where your face goes'},Object.keys(CORNERS).map(name=>h('option',{},name)));
  const sources=h('div',{class:'cs-sources'},h('label',{class:'cs-file',for:'csFile'},post?.src?'Replace the video':'Choose a video file',picker),
   canRecord&&button('Record screen',start),canRecord&&h('label',{class:'cs-face'},face,'Show my face'),canRecord&&h('label',{class:'cs-face',hidden:true},corner));
+ if(!mine)sources.hidden=true;
+ if(post?.src){
+  const edit=labelled('cut','Edit video',async()=>{
+   edit.disabled=true;
+   try{
+    if(!canCut)throw Error('To edit it here, use Chrome or Edge on a computer.');
+    note.textContent='Opening the video…';
+    const got=await currentVideo(post.src,done=>{if(!file)note.textContent='Opening the video… '+Math.floor(done*100)+'%'},closed.signal);
+    if(!latest&&!live){current=got;await choose(got,undefined,true)}
+   }catch(error){if(!latest)note.textContent=error.message}finally{edit.disabled=false}
+  });
+  preview.append(h('video',{src:post.src,controls:true,controlslist:'nodownload',playsinline:true,preload:'metadata'}),edit);
+ }
  // The lecture comes first: an approved video goes straight to it.
  const chosen=lecture.querySelector('[name=lectureId]'),unlock=()=>{
   for(const el of sources.querySelectorAll('input,select,button'))el.disabled=!chosen.value;
-  if(!file&&!live)note.textContent=!chosen.value?'Choose the lecture first.':canRecord?'':'To record your screen, open this page on a computer.';
+  if(!file&&!live)note.textContent=!chosen.value?'Choose the lecture first.':canRecord||!mine?'':'To record your screen, open this page on a computer.';
  };
  lecture.addEventListener('change',unlock);unlock();
  const closed=new AbortController(),fields=h('div',{class:'cs-fields'},
@@ -299,14 +325,14 @@ function composer(post){
   label('Title',h('input',{name:'title',required:true,maxlength:120,value:post?.title||''})),
   label('Caption (optional)',Object.assign(h('textarea',{name:'caption',maxlength:1000,rows:3}),{value:post?.caption||''})),
   sources,preview,note,
-  label(post?.deck?'Replace the PowerPoint (optional .pptx, students do not see it)':'PowerPoint you made for it (optional .pptx, students do not see it)',deck));
- const {box,status}=dialog(post?'Edit post':'New Bite-sized video',fields,post?'Send for approval':'Post for approval',async form=>{
+  mine&&label(post?.deck?'Replace the PowerPoint (optional .pptx, students do not see it)':'PowerPoint you made for it (optional .pptx, students do not see it)',deck));
+ const {box,status}=dialog(post?'Edit post':'New Bite-sized video',fields,!mine?'Save':post?'Send for approval':'Post for approval',async form=>{
    if(live)throw Error('Stop the recording first.');
    if(!file&&!post?.src)throw Error('Choose or record a video first.');
    if(!form.lectureId.value)throw Error('Choose a lecture.');
    const details={lectureId:form.lectureId.value,title:form.title.value,caption:form.caption.value},slides=deck.files[0];
    if(slides)await checkDeck(slides);
-   if(file){
+   if(file&&(file!==current||clip?.summary())){
     if(uploading())throw Error('Wait for your other upload to finish.');
     let send=file;
     if(clip){
@@ -314,7 +340,7 @@ function composer(post){
      try{send=await clip.cut(done=>{status.textContent='Cutting the video… '+Math.floor(done*20)*5+'%'},closed.signal)}finally{fields.inert=false}
      closed.signal.throwIfAborted();status.textContent='Saving…';
     }
-    await upload(details,send,post?.id,slides);
+    await upload(details,send,post?.id,slides,mine?undefined:'Your version is saved. Approve it, or deny it to send it back.');
    }else{await controlRequest(API+'/edit/'+post.id,details);if(slides)await sendDeck(post.id,slides);await refresh();}
   },()=>!!live||recorded||!!clip?.summary());
  box.addEventListener('close',()=>{closed.abort();live?.stop();URL.revokeObjectURL(previewURL)});
@@ -409,7 +435,7 @@ function card(post){
   h('div',{class:'cs-by'},h('span',{class:'cs-avatar','aria-hidden':'true'},(post.by||'?')[0].toUpperCase()),h('div',{},h('strong',{},post.mine?'You':post.by),h('small',{},when(post.createdAt))),h('span',{class:'cs-chip'},state&&!state.error?'Uploading':STATUS[post.status])),
   post.questions?h('div',{class:'cs-cover ln-band'},h('p',{class:'cs-kind'},icon(post.target.split(':')[0]),post.questions.length+(post.questions.length===1?' question':' questions')),h('ol',{class:'cs-set'},post.questions.slice(0,3).map(q=>h('li',{},q.prompt||q.question))),post.questions.length>3&&h('p',{class:'cs-more'},'and '+(post.questions.length-3)+' more')):post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
   state&&(state.error?h('p',{class:'cs-note',role:'alert'},state.error+' Edit the post to try again.'):h('div',{class:'cs-progress'},h('progress',{max:1,value:state.progress,'aria-label':'Upload progress'}),h('span',{},Math.round(state.progress*100)+'%'))),
-  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},post.lectureId?lectureLabel(post.lectureId):lab(post.target)),post.caption&&h('p',{class:'cs-text'},post.caption),post.editedBy&&h('p',{class:'cs-where'},'Edited by '+post.editedBy),
+  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},post.lectureId?lectureLabel(post.lectureId):lab(post.target)),post.caption&&h('p',{class:'cs-text'},post.caption),post.editedBy&&h('p',{class:'cs-where'},'Edited by '+post.editedBy+(post.original&&open?' · ':''),post.original&&open&&button('Use the original',()=>act(()=>controlRequest(API+'/original/'+post.id,{})),'cs-clip-undo')),
    post.deck&&h('div',{class:'cs-deck'},icon('deck'),h('span',{},'PowerPoint'),button('Open',()=>window.reviewDocPanel.open({url:post.deck.src,title:post.title,label:'PowerPoint',kind:'office'})),button('Download',()=>h('a',{href:post.deck.src,download:post.title+'.pptx'}).click()))),
   post.comments.length>0&&h('ul',{class:'cs-comments','aria-label':'Messages'},post.comments.map(c=>h('li',{},h('strong',{},c.mine?'You':c.by),h('small',{},(c.owner?'Owner · ':'')+(c.denied?'Asked for changes · ':'')+when(c.at)),c.text&&h('p',{class:'cs-text'},c.text),c.voice&&h('audio',{controls:true,preload:'none',src:c.voice})))),
   h('div',{class:'cs-actions'},
@@ -417,7 +443,7 @@ function card(post){
    post.questions&&!(post.mine&&open)&&(!owner?button('Check the questions',()=>act(()=>maker(post,true))):!open&&post.lectureId?button('Edit questions',()=>act(()=>window.reviewQuestionEdits.openEditor({lectureId:post.lectureId,kind:'bitesized'}))):button(open?'Check and edit':'Edit questions',()=>act(()=>maker(post)))),
    owner&&open&&sent&&button('Approve',()=>act(()=>approve(post)),'primary'),
    owner&&sent&&post.status!=='denied'&&button(open?'Deny':'Take down',()=>messageDialog(post,true)),
-   post.mine&&open&&!(state&&!state.error)&&button(post.questions?'Open questions':'Edit',()=>post.questions?act(()=>maker(post)):composer(post)),
+   (post.mine||owner&&post.src)&&open&&!(state&&!state.error)&&button(post.questions?'Open questions':'Edit',()=>post.questions?act(()=>maker(post)):composer(post)),
    sent&&button('Message',()=>messageDialog(post,false)),
    (owner||open)&&!(state&&!state.error)&&button('Delete',()=>removeDialog(post),'cs-danger')));
 }
