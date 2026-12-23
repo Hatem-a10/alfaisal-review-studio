@@ -101,7 +101,7 @@
    if(!active){
     const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
-    import('./microscope-lab.mjs?v=17').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
+    import('./microscope-lab.mjs?v=18').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
   }else{
    // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
@@ -182,7 +182,8 @@
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')}]],
-   ...(canCreate()?[['Create',[{id:'creator',label:'Creator Studio',icon:creator.querySelector('svg').outerHTML}]]]:[]),
+   // The sidebar has its own Creator button; an owner's phone dock has no room for one (jude, 2026-12-23).
+   ...(canCreate()&&more.offsetParent?[['Create',[{id:'creator',label:'Creator Studio',icon:creator.querySelector('svg').outerHTML}]]]:[]),
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.

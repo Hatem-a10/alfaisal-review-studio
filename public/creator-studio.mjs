@@ -96,27 +96,55 @@ function checkVideo(file){
 
 // ---- Recording in the browser ----
 const supported=types=>types.find(type=>window.MediaRecorder?.isTypeSupported(type));
-const VIDEO_TYPES=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+const VIDEO_TYPES=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 const AUDIO_TYPES=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
 const stopTracks=streams=>streams.forEach(stream=>stream.getTracks().forEach(track=>track.stop()));
+// The screen with the face cam in a round corner, as one picture. The creator is usually in another window while
+// recording, where the browser pauses animation frames and slows page timers, so a worker keeps the time.
+async function withFaceCam(screen,camera){
+ const [shot,face]=await Promise.all([screen,camera].map(async track=>{
+  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=new MediaStream([track]);
+  await video.play();return video;
+ }));
+ const W=shot.videoWidth&~1,H=shot.videoHeight&~1,canvas=h('canvas',{width:W,height:H}),c=canvas.getContext('2d',{alpha:false});
+ const r=Math.round(Math.min(W,H)*.13),x=W-r*1.25,y=H-r*1.25;
+ const draw=()=>{
+  // A shared window can change size, so it is fitted each time.
+  const k=Math.min(W/shot.videoWidth,H/shot.videoHeight),w=shot.videoWidth*k,t=shot.videoHeight*k,side=Math.min(face.videoWidth,face.videoHeight);
+  c.fillStyle='#000';c.fillRect(0,0,W,H);c.drawImage(shot,(W-w)/2,(H-t)/2,w,t);
+  c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();
+  c.drawImage(face,(face.videoWidth-side)/2,(face.videoHeight-side)/2,side,side,x-r,y-r,2*r,2*r);c.restore();
+  c.strokeStyle='#fff';c.lineWidth=Math.max(2,r*.04);c.beginPath();c.arc(x,y,r,0,7);c.stroke();
+ };
+ const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/30)'],{type:'text/javascript'})),timer=new Worker(url);
+ URL.revokeObjectURL(url);draw();timer.onmessage=draw;
+ return {track:canvas.captureStream(30).getVideoTracks()[0],stop:()=>timer.terminate()};
+}
 // shortcut: a recording stays in this tab's memory until it is uploaded; write it to disk if creators record for over an hour
-async function record(kind){
- const microphone=await navigator.mediaDevices.getUserMedia({audio:true,...(kind==='camera'?{video:{height:{ideal:1080}}}:{})});
- const streams=[microphone];
+async function record(kind,faceCam=false){
+ const own=await navigator.mediaDevices.getUserMedia({audio:true,video:faceCam&&{height:{ideal:720}}});
+ const streams=[own],tracks=own.getAudioTracks();
+ let face=null;
  try{
-  if(kind==='screen')streams.push(await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false}));
+  if(kind==='screen'){
+   const shared=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:false});
+   streams.push(shared);tracks.push(...shared.getVideoTracks());
+   if(faceCam)face=await withFaceCam(tracks[1],own.getVideoTracks()[0]);
+  }
  }catch(error){stopTracks(streams);throw error}
- const stream=new MediaStream(streams.flatMap(s=>s.getTracks())),type=supported(kind==='voice'?AUDIO_TYPES:VIDEO_TYPES);
+ const stream=new MediaStream(face?[tracks[0],face.track]:tracks),type=supported(kind==='voice'?AUDIO_TYPES:VIDEO_TYPES);
  const recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),...(kind==='voice'?{audioBitsPerSecond:48000}:{videoBitsPerSecond:3e6})});
  const chunks=[];recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
- const result=new Promise(resolve=>{recorder.onstop=()=>{stopTracks(streams);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
+ const result=new Promise(resolve=>{recorder.onstop=()=>{face?.stop();stopTracks([...streams,stream]);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
  const stop=()=>{if(recorder.state!=='inactive')recorder.stop()};
  // Stopping the share from the browser's own bar ends the recording too.
- stream.getTracks().forEach(track=>track.addEventListener('ended',stop));
+ tracks.forEach(track=>track.addEventListener('ended',stop));
  recorder.start(1000);
  return {stream,stop,result};
 }
-const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':'Recording could not start.';
+const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':
+ // The first time, answering the permission questions can take longer than the browser waits before the screen picker.
+ error.name==='InvalidStateError'?'Press Record screen again to choose what to share.':'Recording could not start.';
 function clock(node){const start=Date.now(),tick=()=>{const s=Math.floor((Date.now()-start)/1000);node.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const id=setInterval(tick,1000);return ()=>clearInterval(id)}
 
 // ---- Dialogs ----
@@ -157,8 +185,8 @@ function composer(post){
   }catch(error){note.textContent=error.message;}
  }
  picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
- async function start(kind){
-  try{live=await record(kind);}catch(error){note.textContent=recordError(error);return}
+ async function start(){
+  try{live=await record('screen',face.checked);}catch(error){note.textContent=recordError(error);return}
   const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
   screen.muted=true;screen.srcObject=live.stream;
   const stopClock=clock(time);
@@ -167,9 +195,10 @@ function composer(post){
   const recorded=await live.result;live=null;stopClock();sources.hidden=false;
   if(box.isConnected)choose(recorded);
  }
- const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia);
+ const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getDisplayMedia),face=h('input',{type:'checkbox'});
+ if(!canRecord)note.textContent='To record your screen, open this page on a computer.';
  const sources=h('div',{class:'cs-sources'},h('label',{class:'cs-file',for:'csFile'},post?.src?'Replace the video':'Choose a video file',picker),
-  canRecord&&navigator.mediaDevices.getDisplayMedia&&button('Record screen',()=>start('screen')),canRecord&&button('Record camera',()=>start('camera')));
+  canRecord&&button('Record screen',start),canRecord&&h('label',{class:'cs-face'},face,'Show my face in the corner'));
  const {box}=dialog(post?'Edit post':'New Bite-sized video',h('div',{class:'cs-fields'},
   h('div',{class:'cs-lecture'},label('Course',course),label('Subject',subject),label('Lecture',lecture)),
   label('Title',h('input',{name:'title',required:true,maxlength:120,value:post?.title||''})),
@@ -205,7 +234,7 @@ async function newQuestions(){
  });
  pickCourses();
  try{
-  choices.slide=await (await import('./microscope-lab.mjs?v=17')).slideChoices();note.textContent='';
+  choices.slide=await (await import('./microscope-lab.mjs?v=18')).slideChoices();note.textContent='';
  }catch(error){note.textContent=error.message;}
  if(kind.value==='slide')pickCourses();
 }

@@ -395,13 +395,11 @@
   // A bitten cookie: "bite-sized", and no longer the Previous exams page icon.
   summary:{title:'Bite-sized lecture',icon:svg('<path d="M21 12a9 9 0 1 1-9-9 3 3 0 0 0 4 4 3 3 0 0 0 5 5zM8.5 10h.01M10 15h.01M15 14.5h.01"/>')}
  };
- NESTS.bvideos={title:'Bite-sized videos',icon:svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>')};
  NESTS.bquestions={title:'Bite-sized questions',icon:svg('<path d="M3 5h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-6"/>')};
  // Practicals keep their own nest names.
  const PRACTICAL_TITLES={summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'};
- // Videos end with their bite-sized counterpart (owner, 2026-12-05). Bite-sized questions sit among the question sets.
- const BITE={videos:'bvideos'};
- const BITE_PARENT={bvideos:'videos',bquestions:'questions'};
+ // Bite-sized questions sit among the question sets.
+ const BITE_PARENT={bquestions:'questions'};
  // Show Questions immediately after Bite-sized lecture. Presentation and Videos follow.
  // TBLs have no Presentation; their Questions open earlier batches' TBL papers matched to the objectives.
  const NEST_ORDER=['summary','questions','slides','videos'];
@@ -427,7 +425,8 @@
  const isTbl=x=>/^[A-Z]+-TBL\d+$/.test(x?.id||'');
  // Bite-sized lectures stay hidden from everyone until the biteSizedLectures site setting is on (owner, 2026-12-22).
  const biteSized=()=>window.reviewManagedFlags?.biteSizedLectures===true;
- const nestOrder=x=>(window.reviewTermPack?.(x.course)?['summary','questions','slides']:isTbl(x)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER).filter(k=>k!=='summary'||biteSized()).concat(window.reviewTermPack?.(x.course)&&biteVideos(x).length?['bvideos']:[]);
+ // Videos shows only on a lecture that has one (jude, 2026-12-23).
+ const nestOrder=x=>(isTbl(x)&&!window.reviewTermPack?.(x.course)?NEST_ORDER.filter(k=>k!=='slides'):NEST_ORDER).filter(k=>k==='summary'?biteSized():k!=='videos'||videosFor(x).length||biteVideos(x).length);
  addEventListener('contextmenu',e=>{if(e.target.closest?.('.bv-player'))e.preventDefault()});
  addEventListener('click',e=>{const player=e.target.closest?.('.bv-full')?.parentElement;if(player)(document.fullscreenElement?document.exitFullscreen():player.requestFullscreen()).catch(()=>{})});
  // Lectures with past TBL questions mapped to their objectives (renal-tbl-past.mjs).
@@ -605,11 +604,11 @@
  const topicCount=x=>x.pending?0:x.parts?x.parts.reduce((n,y)=>n+topicCount(y),0):x.placeholder?0:guideFor(x.id)?.sections?.reduce((n,s)=>n+(s.walkthrough?2:1),guideFor(x.id)?.units?.length||0)||lessonById(x.id)?.facts?.length||0;
  function nestCards(x){
   const m=meta(subjectOf(x)),topics=topicCount(x),v=videosFor(x),short=biteVideos(x).length,videos=v.length+short,sl=slidesFor(x);
-  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',bvideos:'Short videos for this lecture',videos:v.length?'Lecture recordings'+(short?' and Bite-sized videos':''):short?'Bite-sized videos':'No videos yet',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet and Anzhelika’s questions':hasLectureQuestions(x)?'Booklet and lecture questions':'Booklet questions',
+  const sub={booklet:x.placeholder?'Not linked yet':'Past-paper booklet questions for this lecture, in one set',videos:v.length?(short?'Bite-sized videos and lecture recordings':'Lecture recordings'):'Bite-sized videos',questions:x.pending?'Being prepared':x.placeholder?'Not linked yet':x.parts?'Questions by part':PAST_TBL.has(x.id)?'Past TBL 2 questions by objective, and practice questions':hasAnzhelika(x)?'Booklet and Anzhelika’s questions':hasLectureQuestions(x)?'Booklet and lecture questions':'Booklet questions',
    slides:!sl.ready?'Loading lecture files…':sl.slides.length?'Original lecture slides'+(sl.transcripts.length?' and transcripts':''):sl.transcripts.length?'Lecture transcripts':'No slides yet',
    summary:topics?'Lesson outline and topic pages':'No lesson notes yet'};
-  const count={videos:videos||null,bvideos:short||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
-  const label={videos:videos===1?'video':'videos',bvideos:short===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
+  const count={videos:videos||null,slides:sl.slides.length+sl.transcripts.length||null,summary:topics||null};
+  const label={videos:videos===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
   const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
   const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
   const specimen=/^GIT-H[1-5]$/.test(x.id);
@@ -626,7 +625,7 @@
     sub:target.kind==='model'?'Choose a model for this lesson':target.label
    });
   }).join('');
-  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='videos'&&!videos)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
+  return nestOrder(x).map(k=>card({attrs:'data-ln-nest="'+k+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:m.hue,icon:NESTS[k].icon,title:NESTS[k].title,sub:sub[k],count:count[k],countLabel:label[k],cls:((k==='questions'&&x.placeholder)||(k==='summary'&&!topics)||(k==='slides'&&sl.ready&&!count.slides&&!topics))?'ln-empty-nest':''})+(k==='questions'?visualCards:'')).join('');
  }
  // Students tick their own review passes here; Undo beside it clears the one ticked last (a dated review can be ticked out of order).
  function passDone(x,p){
@@ -778,21 +777,7 @@
   const print=activePart&&guideFor(activePart.id)?'<span class="ln-step"><button type="button" data-print-lesson data-print-lecture="'+esc(activePart.id)+'" aria-label="Print study sheet">Print</button></span>':'';
   const name=subjectOf(x),head=crumbs([...upCrumbs(x),lectureCrumb(x),...parentCrumbs(x,kind),{label:NESTS[kind].title}],print);
   const open='<section class="ln-browser ln-level" data-activity-nest="'+kind+'" style="--ln-h:'+meta(name).hue+'">'+band(NESTS[kind].title,codeOf(x)+' · '+lectureTitle(x));
-  const empty=t=>open+studioState('empty',t)+bite()+'</section>';
-  // The nest's bite-sized counterpart, at the bottom of Videos.
-  function bite(){
-   const b=BITE[kind];if(!b)return '';
-   const n=biteVideos(x).length;
-   if(!n&&(!canEditQuestions()||window.reviewTermPack?.(x.course)))return '';
-   const sub=n?'Short videos for this lecture':'Short videos, coming soon';
-   const label=n===1?'video':'videos';
-   return '<h3 class="ln-block ln-bite-head">Bite-sized</h3><div class="ln-subjects">'+withEdit(card({attrs:'data-ln-nest="'+b+'" data-ln-lecture-id="'+esc(x.id)+'"',hue:meta(name).hue,icon:NESTS[b].icon,title:NESTS[b].title,sub,count:n||null,countLabel:label,cls:n?'':'ln-empty-nest'}),x.id,b,NESTS[b].title)+'</div>';
-  }
-  if(kind==='bvideos'){
-   const list=biteVideos(x);
-   if(!list.length)return head+empty('Bite-sized videos for this lecture haven’t been added yet.');
-   return head+open+'<div class="ln-bite-videos" data-bite-lecture="'+esc(x.id)+'">'+list.map(v=>'<figure>'+window.reviewBitePlayer(v.src,v.title,biteViewer)+'<figcaption><strong>'+esc(v.title)+'</strong>'+(v.caption?'<p>'+esc(v.caption)+'</p>':'')+'</figcaption></figure>').join('')+'</div><p class="ln-bite-note">© Alfaisal Atlas. These videos are for signed-in students here. Do not record, copy or share them.</p></section>';
-  }
+  const empty=t=>open+studioState('empty',t)+'</section>';
   if(kind==='bquestions')return head+empty('Bite-sized questions for this lecture haven’t been added yet.');
   if(x.pending&&(kind==='questions'||kind==='summary'))return head+empty('The notes and questions for this lecture are still being prepared. Its slides and recordings are ready.');
   const setCard=(y,k,sub)=>{
@@ -815,14 +800,15 @@
   if(kind==='anzhelika')return head+empty('Anzhelika’s questions for this lecture haven’t been added yet.');
   if(kind==='pasttbl')return head+empty('Past TBL questions for this lecture haven’t been mapped yet.');
   if(kind==='videos'){
-   const v=videosFor(x);if(!v.length&&!biteVideos(x).length)return head+empty('No videos have been added for this lecture yet.');
-   return head+open+(v.length?videoList(v,lectureTitle(x)):'')+bite()+'</section>';
+   const v=videosFor(x),short=biteVideos(x);if(!v.length&&!short.length)return head+empty('No videos have been added for this lecture yet.');
+   // The site's own videos come first (jude, 2026-12-23).
+   return head+open+(short.length?'<h3 class="ln-block">Bite-sized videos</h3><div class="ln-bite-videos" data-bite-lecture="'+esc(x.id)+'">'+short.map(v=>'<figure>'+window.reviewBitePlayer(v.src,v.title,biteViewer)+'<figcaption><strong>'+esc(v.title)+'</strong>'+(v.caption?'<p>'+esc(v.caption)+'</p>':'')+'</figcaption></figure>').join('')+'</div><p class="ln-bite-note">© Alfaisal Atlas. These videos are for signed-in students here. Do not record, copy or share them.</p>'+(v.length?'<h3 class="ln-block">Lecture recordings</h3>':''):'')+(v.length?videoList(v,lectureTitle(x)):'')+'</section>';
   }
   if(kind==='slides'){
    const sl=slidesFor(x);
-   if(!sl.ready)return head+open+studioState('loading','Loading lecture files…')+bite()+'</section>';
+   if(!sl.ready)return head+open+studioState('loading','Loading lecture files…')+'</section>';
    if(!sl.slides.length&&!sl.transcripts.length)return head+empty('No slides have been added for this lecture yet.');
-   return head+open+'<div class="ln-subjects">'+sl.slides.map(r=>fileRow(r,'Slides')).join('')+(sl.transcripts.length?'<h3 class="ln-block">Transcripts</h3>'+sl.transcripts.map(r=>fileRow(r,'Transcript')).join(''):'')+'</div>'+bite()+'</section>';
+   return head+open+'<div class="ln-subjects">'+sl.slides.map(r=>fileRow(r,'Slides')).join('')+(sl.transcripts.length?'<h3 class="ln-block">Transcripts</h3>'+sl.transcripts.map(r=>fileRow(r,'Transcript')).join(''):'')+'</div>'+'</section>';
   }
   if(kind==='summary'){
    if(!studyPagesReady())return head+open+(studyPageFailed?studioState('error','Lesson pages could not load.','lesson-pages'):studioState('loading','Loading lesson pages…'))+'</section>';
@@ -871,11 +857,11 @@
  function practicalPage(id){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
   const k=labSubject(m),v=videosFor(null,m),files=labFiles(m),q=labQuestions(m);
-  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:v.length?'Recordings':'No videos yet',slides:files.length?'Lab handouts, slides and transcripts':'No files yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
+  const sub={booklet:q?'The practical’s questions, topic by topic':'No questions yet',videos:'Recordings',slides:files.length?'Lab handouts, slides and transcripts':'No files yet',summary:m.topics.length?'All of the practical’s teaching text on one page':'No summary yet'};
   const count={booklet:q||null,videos:v.length||null,slides:files.length||null,summary:m.topics.length||null};
   const label={booklet:q===1?'question':'questions',videos:v.length===1?'video':'videos',slides:files.length===1?'file':'files',summary:m.topics.length===1?'topic':'topics'};
   return crumbs([homeCrumb,courseCrumb(m.course),ospeCrumb(m.course),{label:m.title}])+'<section class="ln-browser ln-level" style="--ln-h:'+meta(k).hue+'">'+band(m.title,m.summary||'')
-   +'<div class="ln-subjects">'+PRACTICAL_ORDER.map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:n==='booklet'?NESTS.questions.icon:NESTS[n].icon,title:PRACTICAL_TITLES[n],sub:sub[n],count:count[n],countLabel:label[n],cls:!count[n]?'ln-empty-nest':''})).join('')+'</div></section>';
+   +'<div class="ln-subjects">'+PRACTICAL_ORDER.filter(n=>n!=='videos'||v.length).map(n=>card({attrs:'data-ln-pnest="'+n+'" data-ln-practical-id="'+esc(m.id)+'"',hue:meta(k).hue,icon:n==='booklet'?NESTS.questions.icon:NESTS[n].icon,title:PRACTICAL_TITLES[n],sub:sub[n],count:count[n],countLabel:label[n],cls:!count[n]?'ln-empty-nest':''})).join('')+'</div></section>';
  }
  function labTopic(t,i){
   let fig='';try{fig=t.figure&&typeof guideFigure==='function'?guideFigure(t.figure,t.title):''}catch{fig=''}
@@ -1005,7 +991,7 @@
   install();
   window.reviewPlaces?.apply();
   // Saved progress redraws the page; a Bite-sized video that is playing on it carries on.
-  if(view==='learning'&&mode==='nest'&&nest==='bvideos'&&[...document.querySelectorAll('[data-bite-lecture="'+CSS.escape(lecture)+'"] video')].some(v=>!v.paused&&!v.ended))return;
+  if(view==='learning'&&mode==='nest'&&nest==='videos'&&[...document.querySelectorAll('[data-bite-lecture="'+CSS.escape(lecture)+'"] video')].some(v=>!v.paused&&!v.ended))return;
   // Course workspaces can route a Learn click without going through go(); honour the click here too.
   if(view!=='dashboard')editing=false;
   if(browseIntent&&view==='learning'){mode='browse';subject=null;browseIntent=false}

@@ -1,0 +1,1 @@
+Fixed: on computers, a pointer placed on a slide in the lab question editor now lands exactly where you click. Creators choose an arrow, circle, crosshair or small dot, and slide questions are now always a pointer with a typed answer.
