@@ -108,7 +108,7 @@ export async function slideChoices(){
 export function courseSlides(groups,course,from){
  const scoped=libraryGroups(groups).map(group=>({...group,slides:group.slides.filter(slide=>
   (slide.course||'REN')===course)})).filter(group=>group.slides.length);
- if(course==='GIT'&&from)scoped.sort((a,b)=>Number(b.lectureId===from)-Number(a.lectureId===from));
+ if(from)scoped.sort((a,b)=>Number(b.lectureId===from)-Number(a.lectureId===from));
  return scoped;
 }
 function renderer(){
@@ -261,7 +261,8 @@ async function readRange(url,offset,length,signal){
 }
 
 function slideReader(slide){
- const valid=url=>slide.course==='GIT'
+ const valid=url=>slide.id?.startsWith('sb-')
+  ?/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.tile$/.test(url):slide.course==='GIT'
   ?/^[/]api[/]site-assets[/]materials[/]git113[/]microscope[/]git-[a-z0-9-]+[.]rslide$/.test(url)
   :/^[/]api[/]site-assets[/]materials[/]ren123[/]microscope[/][a-z0-9-]+[.]rslide$/.test(url);
  if(valid(slide.url))return (offset,length,signal)=>readRange(slide.url,offset,length,signal);
@@ -419,7 +420,7 @@ async function coverFor(scans,title,detail){
  try{const saved=sessionStorage.getItem(storageKey);if(saved?.startsWith('data:image/jpeg')){coverCache.set(key,Promise.resolve(saved));return saved}}catch{}
  const result=(async()=>{
   // GIT has a single tissue scan per specimen. Its accession is printed below the preview.
-  if(scans[0].course==='GIT')return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
+  if(scans[0].course==='GIT'||scans[0].id.startsWith('sb-'))return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
   const sources=await Promise.all(scans.map(slide=>sharedSlide(slide).then(source=>({slide,source})).catch(()=>null)));
   const usable=sources.filter(Boolean);
   // A square-ish Scan 1 is the photographed paper label. Wide scans show the glass slide and tissue.
@@ -476,9 +477,15 @@ async function coverFor(scans,title,detail){
 
 // author: Creator Studio's question maker. It gets the clicked places and draws its own pointers; labels and quiz stay off.
 export function mount(host,{initialSlide,author}={}){
- const course=initialSlide?null:globalThis.reviewArchiveScope?.()||'GIT';
+ const selectedCourse=window.reviewScopeLesson?.split('-')[0]||globalThis.reviewLearnCourse?.();
+ const custom=globalThis.reviewCourseConfig?.(selectedCourse);
+ const groupsForCourse=custom?.builder?custom.lectures.map(l=>{
+  const lectureId=selectedCourse+'-'+l.id.toUpperCase();
+  return {lectureId,title:l.code+' · '+l.title,slides:custom.labs.filter(s=>s.lectureId===lectureId&&s.type==='slide')};
+ }).filter(g=>g.slides.length):[];
+ const course=initialSlide?null:groupsForCourse.length?selectedCourse:globalThis.reviewArchiveScope?.()||'GIT';
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
- const from=course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
+ const from=groupsForCourse.length?window.reviewScopeLesson:course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
  let viewer=null,generation=0,shownSlide=null,reopen=null;
  // Back and Forward move between the slide library and the slides opened from it.
@@ -514,7 +521,7 @@ export function mount(host,{initialSlide,author}={}){
    </section>
   </section>
   <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
-   <div data-slide-library role="group" aria-label="${digestive?'GIT':'REN'} microscope slides"><p>Opening the slide library…</p></div>
+   <div data-slide-library role="group" aria-label="${escape(course||(digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
  if(from)host.querySelector('[data-reopen-specimen-lesson]').addEventListener('click',()=>window.reviewReopenLecture(from),{signal:controller.signal});
@@ -792,7 +799,7 @@ export function mount(host,{initialSlide,author}={}){
   }catch(error){if(revision===generation)status.textContent=error.message}
  }
  function loadLibrary(){
-  catalog(digestive?digestivePath:archivePath).then(groups=>{
+  (groupsForCourse.length&&!initialSlide?Promise.resolve(groupsForCourse):catalog(digestive?digestivePath:archivePath)).then(groups=>{
    if(controller.signal.aborted)return;
    groups=initialSlide?libraryGroups(groups):courseSlides(groups,course,from);
    if(!groups.length)throw Error('No microscope slides available for this course.');

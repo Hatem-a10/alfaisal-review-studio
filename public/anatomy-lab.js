@@ -108,7 +108,7 @@
  function next(){run.feedback=null;run.index++;if(run.index>=run.ids.length)finish(false);else prepareTarget()}
  function finish(expired){if(!run||run.finished)return;clearInterval(timer);run.finished=true;run.expired=expired;if(mode==='practical')for(const row of run.answers)if(row?.answer){const structure=structures.find(s=>s.id===row.structure);if(structure)bankHeart(structure,row.correct);}for(let i=0;i<run.ids.length;i++)run.answers[i]??={structure:run.ids[i],correct:false,answer:''};const correct=run.answers.filter(a=>a.correct).length;run.saved=mode==='label'||correct/run.ids.length>=.15;if(mode==='practical'&&run.saved)for(const a of run.answers)saveAttempt(structures.find(s=>s.id===a.structure),a.correct,'practical',a.answer);paintActivity();document.querySelector('#heartKnown').textContent=stats().known+' / '+structures.length;viewer?.setQuiz('',false)}
  function tick(){const e=document.querySelector('#heartCountdown');if(e&&run?.deadline){const t=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)finish(true)}}
- const loadAnatomyViewer=()=>import('/heart-viewer.mjs?v=b5d922f061226416');
+ const loadAnatomyViewer=window.reviewLoadAtlasViewer=()=>import('/heart-viewer.mjs?v=62b53d13442cc825');
  window.reviewMountLessonModel=(host,{id,part,orientation,author})=>{
   if(!author&&(AnatomyAtlas.modelCourse(id)==='CVP'||AnatomyAtlas.isComposite(id)))throw Error('Unknown lesson model');
   host.innerHTML=AnatomyAtlas.page(id,{inLesson:true});

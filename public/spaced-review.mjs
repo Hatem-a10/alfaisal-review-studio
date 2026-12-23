@@ -206,7 +206,7 @@ import {bookletEntry} from './phase2-practice-core.mjs';
     const copies=(groups.find(g=>g.some(c=>c.id===q.id))||[]).filter(c=>rightText(c)===rightText(q)),ids=[...new Set([q.id,...copies.map(c=>c.id)])];
     const best=duplicateCards([ids],cards).keep.get(q.id),was=cards[best];
     if(!carried||!was){
-     const card=schedule(was,ExamEngine.isCorrect(q,answer),now);
+     const card=schedule(was,ExamEngine.isCorrect(q,answer),now,Math.random,globalThis.reviewCourseConfig?.(x?.course||q.course)?.settings?.days);
      if(card!==was){
       // Keep one card, under a copy that Review can show.
       const home=[best,...ids].find(id=>pile.has(id))??best??q.id;

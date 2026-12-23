@@ -53,7 +53,7 @@ function tissueOf(id){
  ].find(([re])=>re.test(id));
  return t?TISSUE[t[1]]:null;
 }
-export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,modelLabel='heart'}={}){
+export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,fitImported=false,modelLabel='heart'}={}){
  let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},spotlight(){},setParts(){}}}
@@ -181,6 +181,12 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
   if(disposed||signal?.aborted){for(const mesh of meshes){mesh.geometry.dispose();mesh.material.dispose();}}
   else{
    const box=new THREE.Box3().setFromObject(model);
+   if(fitImported){
+    const size=box.getSize(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z);
+    if(!Number.isFinite(span)||span<=0)throw Error('The uploaded model has no visible geometry.');
+    model.scale.setScalar(3.2/span);
+    box.setFromObject(model);
+   }
    model.position.sub(box.getCenter(new THREE.Vector3()));
    scene.add(model);showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }

@@ -38,10 +38,16 @@ const AnatomyAtlas=(()=>{
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
  const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':3,'renal-nephron':4};
+ const imported=new Map();
+ globalThis.reviewAtlasModel=(model,code)=>{
+  imported.set(model.id,model);
+  models[model.id]=[model.title,'Anatomy',model.credit,code,'#53b8df'];
+ };
+ const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=6';
  const galleryCourse=()=>globalThis.reviewArchiveScope?.()||(
   globalThis.reviewViewingArchive?.()?'CVP':'GIT');
  Object.assign(models,renalModels,gitModels);
- const modelCourse=id=>isGit(id)?'GIT':isRenal(id)?'REN':'CVP';
+ const modelCourse=id=>imported.get(id)?.course||(isGit(id)?'GIT':isRenal(id)?'REN':'CVP');
  const galleryModels=()=>Object.entries(models).filter(([id])=>modelCourse(id)===galleryCourse());
 
  const airwayParts=['FMA7394','FMA26661','FMA26662'];
@@ -188,7 +194,7 @@ const AnatomyAtlas=(()=>{
  const normalize=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
  function groupParts(id,ids){
   const fixed=fixedParts[id], always=fixed?ids.filter(part=>fixed.test(part)):[], free=ids.filter(part=>!always.includes(part));
-  const groups=Object.entries(compositeLayers[id]||layers[id]).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
+  const groups=Object.entries(compositeLayers[id]||layers[id]||{Structures:/.*/}).map(([name,match])=>[name,free.filter(part=>match.test(part))]).filter(([,parts])=>parts.length);
   const used=new Set(groups.flatMap(([,parts])=>parts)), other=free.filter(part=>!used.has(part));
   if(other.length)groups.push(['Other structures',other]);
   return always.length?groups.map(([name,parts])=>[name,[...parts,...always]]):groups;
@@ -229,7 +235,7 @@ const AnatomyAtlas=(()=>{
    '<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
-    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${root+id}.webp?v=6" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${cover(id)}" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(isGit(id)?lessons.split(' ').map(code=>globalThis.reviewTermCode?.('GIT-'+code)||code).join(' '):lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
@@ -265,6 +271,7 @@ const AnatomyAtlas=(()=>{
   return `<div class="anatomy-progress"><strong id="${id}" aria-live="polite">${value}</strong><small>Latest identification correct · separate from MCQ mastery</small></div>`;
  }
  function attribution(id){
+  if(imported.has(id))return '<p>'+esc(imported.get(id).credit)+'</p>';
   const [title,,,,,shared]=models[id];
   const asset=shared||id, official=asset==='ribcage';
   const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Alfaisal Atlas teaching schematic. Geometry and proportions are illustrative.':
@@ -299,7 +306,7 @@ const AnatomyAtlas=(()=>{
  function modelShelf(id){
   return galleryModels().filter(([key])=>modelCourse(key)===modelCourse(id)).map(([key,[title]])=>
    '<button type="button" data-atlas-model="'+key+'" '+(key===id?'aria-current="true" disabled':'')+'>'+
-   '<img src="'+root+key+'.webp?v=6" alt="" width="58" height="44" loading="lazy">'+title+'</button>').join('');
+   '<img src="'+cover(key)+'" alt="" width="58" height="44" loading="lazy">'+title+'</button>').join('');
  }
  function page(id,{inLesson=false}={}){
   const [title,group,note]=models[id];
@@ -309,7 +316,7 @@ const AnatomyAtlas=(()=>{
   return `<div id="atlasExplorer" class="anatomy-layout atlas-explorer lab3d" data-course="${course}" data-layers="closed" data-side="open">
      <div class="lab3d-head atlas-summary" role="group" aria-label="Model identification progress">
       ${inLesson?'':back.replace('← All models','<span aria-hidden="true">←</span> Models')}
-      <div class="lab3d-title"><span class="lab3d-eyebrow">${course==='GIT'?'GIT':course==='REN'?'REN':'CVP'} · ${group}</span><h1>${title}</h1></div>
+      <div class="lab3d-title"><span class="lab3d-eyebrow">${course} · ${group}</span><h1>${title}</h1></div>
       <div class="atlas-controls atlas-modes" role="group" aria-label="Study mode">
        <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
        <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>
@@ -763,14 +770,14 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse,lab]=await Promise.all([
-     fetch(root+'structures.json?v=10',{signal}),loadViewer(),
+     imported.has(id)?null:fetch(root+'structures.json?v=10',{signal}),loadViewer(),
      isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null,
      author?null:import('/lab-questions.mjs').then(async lab=>({matchesAny:lab.matchesAny,questions:await lab.labQuestions('model:'+id)})).catch(()=>null)
     ]);
-    if(!response.ok)throw Error('The structure list could not be loaded.');
-    const all=await response.json();
+    if(response&&!response.ok)throw Error('The structure list could not be loaded.');
+    const all=response?await response.json():{[id]:Object.fromEntries(imported.get(id).labels.map(k=>[k,k.replace(/[-_]/g,' ')]))};
     let components;
-    const modelURL=key=>key==='heart'?'/api/study-assets/heart-advanced-v1':root+key+'.glb.gz'+(modelVersions[key]?'?v='+modelVersions[key]:'');
+    const modelURL=key=>imported.has(key)?imported.get(key).url:key==='heart'?'/api/study-assets/heart-advanced-v1':root+key+'.glb.gz'+(modelVersions[key]?'?v='+modelVersions[key]:'');
     if(layoutResponse){
      if(!layoutResponse.ok)throw Error('The complete model layout could not be loaded.');
      const layout=await layoutResponse.json();
@@ -800,7 +807,7 @@ const AnatomyAtlas=(()=>{
      list.append(button);
     }
     const instance=await module.mountHeart(get('atlasStage'),{
-     signal,modelLabel:models[id][0],localModelURL:modelURL(asset),components,
+     signal,fitImported:imported.has(id),modelLabel:models[id][0],localModelURL:modelURL(asset),components,
      visibleIds:visibleIds(),onPick:pick,onMiss:()=>{if(mode==='explore'&&current){current=null;update();}},nameOf:part=>mode==='explore'?labels[part]||'':'',onError:error,
      onReady(ids){
       if(orderedIds().some(key=>!ids.includes(key)))throw Error('The model is missing a listed structure.');
@@ -897,5 +904,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {cover,isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();

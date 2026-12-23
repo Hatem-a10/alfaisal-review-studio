@@ -7,13 +7,13 @@
    Finals don't change the gaps (owner, 2026-12-23).
    - right again within a day of the last answer, once a run has started, is the same step and changes nothing (jude, 2026-12-23). */
 export const MINUTE=60000,DAY=86400000;
-export function schedule(card,correct,now=Date.now(),rand=Math.random){
+export function schedule(card,correct,now=Date.now(),rand=Math.random,intervals){
  const c={streak:0,ivl:0,lapses:0,reps:0,...(card||{})};
  if(correct&&c.streak>0&&now-c.last<DAY)return card;
  c.reps+=1;c.last=now;
  if(!correct){c.streak=0;c.lapses+=1;c.ivl=0;c.due=now+Math.round((1+rand()*39)*MINUTE);return c}
  c.streak+=1;
- const days=c.streak===1?3+rand()*4:c.streak===2?7+rand()*7:c.streak===3?30+rand()*15:c.streak===4?60+rand()*30:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
+ const days=intervals?.[c.streak-1]??(c.streak===1?3+rand()*4:c.streak===2?7+rand()*7:c.streak===3?30+rand()*15:c.streak===4?60+rand()*30:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2)));
  c.ivl=Math.round(days*100)/100;c.due=now+Math.round(days*DAY);
  return c;
 }

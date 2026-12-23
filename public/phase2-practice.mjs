@@ -200,7 +200,7 @@ function repeatedSourceMarkup(q,pdf){
  }).join('')}</ul>`;
 }
 function filters(d){const mol=bookletCourse()==='MOL',subjects=mol?[...(activeBooklets.MOL?.chapters||[]).map(chapter=>'MOL '+chapter.number),'Written cases','Lab']:['Physiology','Anatomy','Histology','Embryology'];return `<div class="booklet-filters"><div class="booklet-modes">${[['bookletIncludeMCQ','Include MCQs',d.bookletIncludeMCQ!==false],['bookletIncludeSAQ','Include SAQs',d.bookletIncludeSAQ!==false],...(mol?[]:[['bookletIncludeOSPE','Include OSPE',d.bookletIncludeOSPE!==false]]),['bookletRandom','Random order',!!d.bookletRandom]].map(([key,label,on])=>`<label><input type="checkbox" data-booklet-mode="${key}" ${on?'checked':''}><span>${label}</span></label>`).join('')}</div><label>Show <select id="p2filter">${[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']].map(([v,l])=>`<option value="${v}" ${d.filter===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Subject <select id="bookletDiscipline">${['all',...subjects].map(v=>`<option value="${v}" ${(d.bookletDiscipline||'all')===v?'selected':''}>${v==='all'?'All subjects':v}</option>`).join('')}</select></label></div>`}
-const termCourse=course=>course==='GIT'||course==='MOL125';
+const termCourse=course=>course==='GIT'||course==='MOL125'||!!globalThis.reviewCourseConfig?.(course)?.builder;
 const visibleAttemptCourse=course=>termCourse(course)||termCourse(window.reviewCourseScope)?course===window.reviewCourseScope:course!=='CVP'||window.reviewCourseScope==='CVP'||!window.reviewCvpArchived?.();
 function attemptRows(options){
  const rows=[],known=new Set();
