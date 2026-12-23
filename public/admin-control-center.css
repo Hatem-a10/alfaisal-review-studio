@@ -445,3 +445,23 @@ html:root body dialog.acc-center>header.acc-head{flex-flow:row nowrap!important}
 .acc-center .acc-filter>.acc-fold{flex:1 1 240px;grid-column:1/-1}
 .acc-filter>.acc-fold[open]>label{display:inline-grid;width:48%;margin-inline:1%}
 .acc-center :is(.acc-content,.acc-report>summary):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+/* Course Builder shares the Control Center's input and contrast tokens. */
+.acc-dialog .sb { display:grid; gap:1rem; min-width:0; grid-template-columns:minmax(0,1fr); }
+.acc-dialog .sb-bar,.acc-dialog .sb-tabs,.acc-dialog .sb-list { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.acc-dialog .sb-bar { align-items:end; }
+.acc-dialog .sb-bar label:first-child,.acc-dialog .sb-list strong { flex:1 1 11rem; }
+.acc-dialog .sb-tabs { border-bottom:1px solid var(--line); padding-bottom:.7rem; }
+.acc-dialog .sb-tabs button { border-color:transparent; background:transparent; font-size:.9rem; }
+.acc-dialog .sb-tabs [aria-pressed=true],.acc-dialog .sb-primary { background:var(--accent-bg); border-color:var(--accent); color:var(--ink); font-weight:700; }
+.acc-dialog .sb .acc-card { display:grid; gap:.65rem; grid-template-columns:minmax(0,1fr); }
+.acc-dialog .sb .acc-filter,.acc-dialog .sb h4 { margin:0; }
+.acc-dialog .sb label { max-width:100%; }
+.acc-dialog .sb small { display:block; line-height:1.45; }
+.acc-dialog .sb-list,.acc-dialog .sb-answer { border-bottom:1px solid var(--line); padding:.6rem 0; overflow-wrap:anywhere; }
+.acc-dialog .sb-answer span { display:block; }
+.acc-dialog .sb-message:not(:empty) { position:sticky; bottom:0; padding:.65rem; background:var(--surface,var(--white)); border-left:3px solid var(--accent); z-index:2; }
+.acc-dialog .sb-message.sb-error { border-color:var(--danger,#ef5252); }
+.acc-dialog .sb-stage { position:relative; height:320px; }
+.acc-dialog .sb-preview img { width:min(100%,440px); max-height:320px; object-fit:contain; }
+.acc-dialog .sb-preview button,.acc-dialog .sb-review button { margin-top:.6rem; }

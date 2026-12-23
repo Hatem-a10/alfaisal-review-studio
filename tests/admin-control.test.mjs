@@ -49,8 +49,8 @@ function harness() {
  const call=(path, actor, data, options={})=>{
   const request=new Request(origin+'/api/control-center/'+path,{
    method:data===undefined?'GET':'POST',
-   headers:{...(data===undefined?{}:{origin,'Content-Type':'application/json'}),...options.headers},
-   body:data===undefined?undefined:JSON.stringify(data),
+   headers:{...(data===undefined?{}:data instanceof FormData?{origin}:{origin,'Content-Type':'application/json'}),...options.headers},
+   body:data===undefined?undefined:data instanceof FormData?data:JSON.stringify(data),
   });
   return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,clerk:options.clerk,loadBooklet:options.loadBooklet});
  };
@@ -602,4 +602,54 @@ test('deleting an account removes every stored file and row of that student only
  }
  assert.deepEqual(h.sqlite.prepare("SELECT key FROM control_settings WHERE key LIKE 'staff-admin:%'").all().map(r=>r.key),['staff-admin:'+moderator.id]);
  assert.equal(h.sqlite.prepare('SELECT count(*) AS n FROM user').get().n,0);
+});
+
+test('course builder is staging owner only, protects drafts, files and revision history',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const {baseSettings,uid}=await import('../public/subject-schema.mjs');
+ const files=new Map();
+ h.env.BUCKET={
+  put:async(k,v)=>files.set(k,new Blob([v])),head:async k=>files.get(k),
+  get:async(k,{range}={})=>{
+   const f=files.get(k);
+   return {size:f.size,json:async()=>JSON.parse(await f.text()),body:range?f.slice(range.offset,range.offset+range.length):f};
+  }
+ };
+ const route='academics/builder?id=BIO123',view='student/subjects/BIO123';
+ assert.equal((await h.call('access',owner)).status,200);
+ assert.equal((await h.call(route,student)).status,403);
+ assert.equal((await h.call(view)).status,401);
+ assert.equal((await h.call('academics/builder?id=GIT',owner)).status,400);
+ const upload=new FormData();
+ upload.set('file',new Blob(['%PDF-1.4 synthetic']),'deck.pdf');
+ const {key}=await (await h.call(route+'&file=pdf',owner,upload)).json();
+ assert.match(key,/^[a-f0-9]{32}\.pdf$/);
+ const lecture={id:uid(),code:'A1',group:'Anatomy',title:'Lesson',overview:'Overview',slides:key,start:1,topics:[]};
+ const course={id:'BIO123',label:'Biology',title:'Biology',icon:'book',batch:19,hue:180,lectures:[lecture],settings:baseSettings(),sets:[],labs:[]};
+ const save=async(rev='',undo=false)=>{
+  const form=new FormData();
+  form.set('revision',rev);form.set('course',JSON.stringify(course));
+  if(undo)form.set('undo','1');
+  return h.call(route,owner,form);
+ };
+ const first=await (await save()).json();
+ assert.ok(first.revision);
+ assert.equal((await h.call(view,student)).status,404);
+ assert.equal((await h.call(view+'/'+key,student)).status,404);
+ assert.deepEqual((await (await h.call('student/subjects',student)).json()).courses,[]);
+ course.active=true;
+ assert.equal((await save()).status,409);
+ const second=await (await save(first.revision)).json();
+ assert.ok(second.undo);
+ const r=await h.call(view+'/'+key,student,undefined,{headers:{range:'bytes=1-3'}});
+ assert.equal(r.status,206);assert.equal(await r.text(),'PDF');
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ assert.equal((await h.call(view+'/unknown',student)).status,404);
+ assert.equal((await h.call(view,student)).status,200);
+ assert.equal((await save(second.revision,true)).status,200);
+ assert.equal((await h.call(view,student)).status,404);
+ h.env.REVIEW_STUDIO_DEPLOYMENT='production';
+ assert.equal((await h.call(view,student)).status,404);
+ assert.equal((await h.call(route,owner)).status,404);
+ assert.equal((await (await h.call('access',owner)).json()).builder,undefined);
 });

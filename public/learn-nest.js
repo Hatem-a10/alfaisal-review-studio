@@ -41,6 +41,11 @@
  };
  const ORDER=Object.keys(SUBJECTS);
  // Owner's choice (2026-12-01): no TBL card for now.
+ window.reviewRegisterCourse=c=>{
+  COURSE_NAMES[c.id]=c.label;COURSE_TITLES[c.id]=c.title;
+  const icons={book:'M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 7v15',layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',scope:'M4 21h16 M7 17a7 7 0 1 0 7-10 M9 2l5 2-4 9-5-2z',exam:'M5 3h14v18H5z M8 9h8 M8 13h8 M8 17h5'};
+  COURSE_META[c.id]={hue:c.hue,icon:svg('<path d="'+icons[c.icon]+'"/>')};
+ };
  const HIDDEN=new Set(['Team-based learning']);
  // Stethoscope for OSPE and a route between stations for station practice (both were microscopes).
  const OSPE_ICON=svg('<path d="M5 3v6a4 4 0 0 0 8 0V3M9 13v2a5 5 0 0 0 10 0v-2M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>');
@@ -57,6 +62,8 @@
  const lessonVisual=id=>window.reviewLessonVisible?.(id)!==false&&Object.hasOwn(renalLessonVisuals,id)?renalLessonVisuals[id]:null;
  // Only Anatomy lectures open the 3D lab, as only Histology lectures open the microscope (owner, 2026-12-22).
  function termModels(item){
+  const c=window.reviewCourseConfig?.(item.course);
+  if(c?.builder)return c.labs.filter(l=>l.type==='model'&&l.lectureId===item.id).map(({id})=>({kind:'model',id}));
   if(item.course!=='GIT'||subjectOf(item)!=='Anatomy'||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
   return Object.entries(AnatomyAtlas.models).filter(([id,model])=>AnatomyAtlas.modelCourse(id)===item.course&&model[3].split(' ').includes(item.id.split('-')[1])).map(([id])=>({kind:'model',id}));
  }
@@ -124,7 +131,7 @@
   }
   host.innerHTML='<h2>Choose a 3D model</h2><div class="lesson-model-options">'+choices.map(({id})=>{
    const model=AnatomyAtlas.models[id];
-   return '<button type="button" data-lesson-model="'+esc(id)+'"><img alt="" src="/anatomy-models/'+esc(id)+'.webp"><span>'+esc(model?.[0]||id)+'</span></button>';
+   return '<button type="button" data-lesson-model="'+esc(id)+'"><img alt="" src="'+esc(AnatomyAtlas.cover(id))+'"><span>'+esc(model?.[0]||id)+'</span></button>';
   }).join('')+'</div>';
   host.addEventListener('click',function choose(e){
    const id=e.target.closest('[data-lesson-model]')?.dataset.lessonModel,selected=choices.find(option=>option.id===id);
@@ -193,6 +200,7 @@
   return 'Metabolism & energy';
  }
  function subjectOf(x){
+  if(window.reviewCourseConfig?.(x.course)?.builder)return x.group;
   if(x.course==='MOL')return molTopic(x);
   const g=String(x.group||'').trim(),t=String(x.title||'');
   if(/^team-based|^tbl\b/i.test(g)||/^TBL/i.test(x.code||''))return 'Team-based learning';
@@ -203,7 +211,7 @@
  const meta=name=>SUBJECTS[name]||SUBJECTS.Lectures;
  function subjects(c){
   const groups=new Map();
-  for(const x of items().filter(x=>x.course===c).concat(placeholders(c))){const s=subjectOf(x);if(HIDDEN.has(s))continue;if(!groups.has(s))groups.set(s,[]);groups.get(s).push(x)}
+  for(const x of items().filter(x=>x.course===c).concat(placeholders(c))){const s=subjectOf(x);if(HIDDEN.has(s)&&!window.reviewCourseConfig?.(c)?.builder)continue;if(!groups.has(s))groups.set(s,[]);groups.get(s).push(x)}
   for(const g of GROUPS.filter(g=>g.course===c)){
    if(groupItem(g))continue;const pg=groupItem(g,true);if(!pg)continue;const name=subjectOf(pg);if(HIDDEN.has(name))continue;
    if(!groups.has(name))groups.set(name,[]);const list=groups.get(name);
@@ -615,7 +623,7 @@
   const label={videos:videos===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
   const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
   const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
-  const specimen=/^GIT-H[1-5]$/.test(x.id);
+  const specimen=/^GIT-H[1-5]$/.test(x.id)||window.reviewCourseConfig?.(x.course)?.labs?.some(l=>l.type==='slide'&&l.lectureId===x.id);
   const models=termModels(x);
   const labCard=(kind,title,sub)=>card({attrs:'data-lesson-lab="'+kind+'"'+(kind==='model'?' aria-haspopup="dialog"':''),hue:m.hue,icon:visualIcons[kind],title,sub});
   const visualCards=(specimen?labCard('slide','Microscope Lab','Open whole-slide specimens'):'')+

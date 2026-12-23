@@ -10,6 +10,17 @@ export function explained(q,note){
 const banks=new Map(),requests=new Map(),failed=new Set();
 function load(course){
  if(requests.has(course)||banks.has(course)||failed.has(course))return requests.get(course);
+ if(currentCourses[course]?.builder){
+  const request=window.reviewEnsureCourses([course]).then(()=>{
+   const pack=window.reviewTermPack(course),loaded=pack.booklet;
+   banks.set(course,{...bookletChapters(pack,loaded),loaded,pool:loaded,pdf:pack.sources.find(s=>s.kind==='Booklet')});
+  }).catch(()=>failed.add(course)).finally(()=>{
+   requests.delete(course);
+   if(view==='practice'&&window.reviewCourseScope===course&&!running(course))render();
+  });
+  requests.set(course,request);
+  return request;
+ }
  const folder=course==='GIT'?'git113':'mol125';
  const path='/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json';
  const request=Promise.all([fetch(path).then(response=>{
@@ -34,7 +45,7 @@ function load(course){
 // The booklet with the owners' added, edited and deleted questions (question-edits.js), rebuilt when those change.
 function bankFor(course){
  const bank=banks.get(course),edits=window.reviewQuestionEdits;
- if(bank&&edits&&bank.version!==edits.version){
+ if(bank&&!currentCourses[course]?.builder&&edits&&bank.version!==edits.version){
   const pool=edits.applyBooklet(bank.loaded,course);
   Object.assign(bank,bookletChapters(window.reviewTermPack(course),pool),{pool,version:edits.version});
  }
@@ -120,9 +131,10 @@ function picker(course,pack,progress){
  if(!bank)return opening(course,pack);
  const {items,questions,pdf,pool}=bank;
  const label=currentCourses[course].label,done=completed(pool);
- const url=escape(pdf.url);
- const info='<div class="term-booklet-info"><span>'+label+' · '+done+' of '+pool.length+' answered · Printed keys pending review</span>'+
-  '<a class="material-action" data-doc="'+url+'" data-doc-title="'+escape(pdf.name)+'" href="'+url+'" target="_blank" rel="noopener">Booklet PDF ↗</a>'+
+ if(!pool.length)return '<p>No booklet questions yet.</p>';
+ const url=escape(pdf?.url||'');
+ const info='<div class="term-booklet-info"><span>'+label+' · '+done+' of '+pool.length+' answered'+(currentCourses[course].builder?'':' · Printed keys pending review')+'</span>'+(pdf?
+  '<a class="material-action" data-doc="'+url+'" data-doc-title="'+escape(pdf.name)+'" href="'+url+'" target="_blank" rel="noopener">Booklet PDF ↗</a>':'')+
   '<button data-term-mixed>Mixed practice · 20</button></div>';
  if(progressCourse===course){
   return progress(items.flatMap(x=>questions.get(x.id).map(q=>({...q,group:x.code+' · '+x.title}))));
@@ -137,9 +149,9 @@ function running(course){
 // The same setup card as the earlier courses. The time follows the real exam's pace until the student changes it.
 export const mockMinutes=count=>Math.max(1,Math.min(240,Math.round(count*1.25)));
 const mockSubject=q=>window.reviewSubjectOf?.(DATA.items.find(x=>x.id===q.lectureIds[0]))||'Other';
-function mockSetup(label,pool){
+function mockSetup(label,pool,settings){
  const subjects=new Map();for(const q of pool){const name=mockSubject(q);subjects.set(name,(subjects.get(name)||0)+1)}
- const count=Math.min(20,pool.length),minutes=mockMinutes(count);
+ const count=Math.min(settings?.count||20,pool.length),minutes=settings?.minutes||mockMinutes(count);
  return '<form class="panel et-workspace mock-setup" data-term-mock><div class="ms-head"><p id="etMockSummary">'+label+' · '+count+' questions · '+minutes+' min</p></div>'+
   '<div class="ms-fields"><label class="ms-field"><span class="ms-label">Questions</span><input type="number" inputmode="numeric" name="count" value="'+count+'" min="1" max="'+Math.min(200,pool.length)+'" required><small data-term-available>'+pool.length+' available</small></label>'+
   '<label class="ms-field"><span class="ms-label">Time limit</span><input type="number" inputmode="numeric" name="minutes" value="'+minutes+'" min="1" max="240" required><small>minutes</small></label></div>'+
@@ -167,7 +179,7 @@ export function termPractice(course,{navigation,allowed,previous,progress,hub}){
   if(mock&&!etMockLanding)return screen('Timed mock',etMockPanel());
   const pool=bankFor(course)?.pool;
   if(!pool)return screen('Timed mock',opening(course,pack));
-  return screen('Timed mock',mockSetup(label,pool));
+  return screen('Timed mock',pool.length?mockSetup(label,pool,currentCourses[course].settings):'<p>Add booklet questions to use timed mocks.</p>');
  }
  if(allowed('booklet')&&typeof document!=='undefined')load(course);
  const bank=bankFor(course);
@@ -230,8 +242,21 @@ export function installTermPractice(){
   if(!event.target.matches('[data-term-mock]'))return;
   event.preventDefault();
   const course=window.reviewCourseScope,data=new FormData(event.target);
-  const pool=mockPool(event.target,bankFor(course).pool);
+  const pool=weightedMock(mockPool(event.target,bankFor(course).pool),Number(data.get('count')),currentCourses[course].settings?.mix);
   try{window.Phase2Exam.start(pool,Number(data.get('count')),Number(data.get('minutes')),{course,scope:course})}
   catch(error){toast(error.message)}
  });
+}
+
+// Allocate proportionally among selected subjects, redistributing exhausted pools.
+export function weightedMock(pool,count,mix,subject=mockSubject){
+ if(!mix?.length||pool.length<=count)return pool;
+ const groups=mix.map(({name,weight})=>({weight,used:0,bank:pool.filter(q=>subject(q)===name)}));
+ const selected=[];
+ while(selected.length<count){
+  const g=groups.filter(g=>g.bank.length).sort((a,b)=>(a.used+.5)/a.weight-(b.used+.5)/b.weight)[0];
+  if(!g)break;
+  selected.push(g.bank.splice(Math.floor(Math.random()*g.bank.length),1)[0]);g.used++;
+ }
+ return selected.length===count?selected:pool;
 }

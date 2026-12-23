@@ -4,12 +4,14 @@ import {allCourses,currentCourses} from './course-registry.mjs';
 const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
+ builder:'Course Builder',
  overview:'Overview', students:'Students', roles:'Creators & roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
  analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
+ builder:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',
  overview:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',
  students:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M17 11a3 3 0 1 0 0-6 M22 21a6 6 0 0 0-5-6',
  roles:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
@@ -28,7 +30,7 @@ const sectionIcons={
 };
 const sectionGroups=[
  ['People','students','roles','announcements'],
- ['Courses','academics','coverage','resources'],
+ ['Courses','builder','academics','coverage','resources'],
  ['Questions & reports','questions','reports'],
  ['Insights','analytics','trends','signins'],
  ['System','site','storage','audit'],
@@ -243,7 +245,9 @@ export async function openAdminCenter(){
  const title=node('div',null,{class:'acc-title-line'});
  const environment=node('span',null,{class:'acc-environment'});
  title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}),environment);
- const close=button('',()=>dialog.close(),'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
+ const canLeave=()=>!panel.builderBusy&&(!panel.builderDirty||window.confirm('Discard unsaved course changes?'));
+ dialog.addEventListener('cancel',e=>{if(!canLeave())e.preventDefault()});
+ const close=button('',()=>{if(canLeave())dialog.close()},'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
  const navigation=node('nav',null,{'aria-label':'Administration sections'});
@@ -1095,10 +1099,16 @@ export async function openAdminCenter(){
   try{await work();status.textContent='';}
   catch(error){status.textContent=error.message;}
  }
- const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
+ const views={overview,builder:async v=>{
+  const {mountEditor}=await import('./subject-editor.mjs');
+  const list=await request('academics/builder');
+  if(v===viewVersion)mountEditor(panel,controlRequest,list.courses);
+ }, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
   academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
   analytics,trends,signins,storage,audit:v=>audit(0,v),site};
  async function load(section){
+  if(!canLeave()){picker.value=selected;return}
+  panel.builderDirty=false;
   clearTimeout(studentRefreshTimer);
   refreshList=null;
   if(selected!==section){main.scrollTop=0;if(viewVersion)main.focus({preventScroll:true});}
@@ -1120,7 +1130,7 @@ export async function openAdminCenter(){
  }
  addSection('overview',navigation,picker);
  for(const [label,...members] of sectionGroups){
-  const allowed=members.filter(section=>access.sections.includes(section));
+  const allowed=members.filter(section=>access.sections.includes(section)||section==='builder'&&access.builder);
   if(!allowed.length)continue;
   if(allowed.length===1){addSection(allowed[0],navigation,picker);continue;}
   const group=node('details',null,{class:'acc-group',name:'admin-navigation'});

@@ -9,6 +9,7 @@ function saveOriginalRun(){if(originalRun)originalRun.updatedAt=new Date().toISO
 // Validate saved IDs before the private assessment pack is fetched.
 function deferredOriginalQuestion(setId,id){
  if(typeof setId!=='string'||typeof id!=='string')return false;
+ if(/^sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16}$/.test(setId))return id.startsWith(setId+'-')&&/^[a-f0-9]{16}$/.test(id.slice(setId.length+1));
  if(/^(?:git113-x|mol125-m)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  if(setId==='ren-19-anzhelika-practice')return /^ren-19-anzhelika-\d+-[a-f0-9]{16}$/.test(id);
  if(/^ren-(?:14|16|17|18)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs)-[1-9]\d*$/.test(id.slice(setId.length+1));
@@ -151,14 +152,15 @@ function loadCourseAssessments(course){
  // missing or broken the main assessments still load.
  const extra=config.extraAssessmentPath?fetch('/api/site-assets/'+config.extraAssessmentPath+'?audience=student',{cache:'no-store'}).then(r=>r.ok?r.json():null)
   .then(more=>more?.version===1&&['sets','questions','sources'].every(k=>Array.isArray(more[k]))?more:null).catch(()=>null):null;
- const request=fetch('/api/site-assets/'+config.assessmentPath+(course==='MOL'?'?v=7':'?v=6')).then(response=>{
+ const request=fetch(config.builder?'/api/control-center/student/subjects/'+course+'/papers':'/api/site-assets/'+config.assessmentPath+(course==='MOL'?'?v=7':'?v=6')).then(response=>{
   // A missing file cannot fix itself, so it is not retried or reloaded automatically.
   if(response.status===404||response.status===401||response.status===403)throw Object.assign(Error('Assessments are not available ('+response.status+').'),{permanent:true});
   if(!response.ok)throw Error('Assessments could not load.');
   return response.json();
  }).then(async data=>{
+  if(config.builder&&data.sets?.length===0){assessmentLoads.set(course,'ready');return}
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
-  if(course==='GIT'||course==='MOL125'){
+  if(config.builder||course==='GIT'||course==='MOL125'){
    const byId=new Map(data.questions.map(q=>[q.id,q]));
    for(const set of data.sets){
     if(set.course!==course||!set.pastAssessment||!set.ids?.length||
@@ -209,7 +211,7 @@ function availableOriginalRun(){
  const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun?.setId);
  if(!originalRun||!set||originalSetHidden(set))return false;
  const scope=globalThis.reviewCourseScope;
- if(['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
+ if(globalThis.reviewCourseConfig?.(scope)?.builder||globalThis.reviewCourseConfig?.(set.course)?.builder||['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
  if(scope==='CVP')return globalThis.reviewArchivedStudyItem?.(set)===true;
  return !globalThis.reviewArchivedStudyItem?.(set);
 }
@@ -354,7 +356,7 @@ function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
  if(course&&!assessmentLoads.has(course))loadCourseAssessments(course);
  const status=assessmentLoads.get(course);
- if((course==='GIT'||course==='MOL125')&&status!=='ready'){
+ if((globalThis.reviewCourseConfig?.(course)?.builder||course==='GIT'||course==='MOL125')&&status!=='ready'){
   if(status==='loading')return '<p role="status">Loading assessments…</p>';
   return '<p role="status">Assessments are unavailable. <button data-retry-assessments="'+course+'">Try again</button></p>';
  }

@@ -116,6 +116,10 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
+if(window.reviewSubjectBuilder){
+ try{await (await import('./subject-runtime.mjs')).installSubjects()}
+ catch{console.warn('Staging courses could not load. Reload to try again.')}
+}
 await import('./phase2-runtime.mjs?v=1511');
 
 await import("./phase3-runtime.mjs?v=4");
