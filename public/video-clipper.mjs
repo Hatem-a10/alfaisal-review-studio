@@ -26,7 +26,12 @@ export function place(start,duration,kept){
 // While recording, the recorder shows this row of colours in two corners of the page. Finding the row in the shared
 // picture is how a recording knows that the page was on screen, whatever the theme, the size or the other windows.
 const MARK=['#f0f','#0f0','#00f','#ff0','#f00','#0ff'],CODES=[5,2,4,3,1,6];
-export const recorderMark=()=>h('span',{class:'cs-mark','aria-hidden':'true'},MARK.map(color=>h('i',{style:'background:'+color})));
+// A popover of its own, so the rows sit in the corners of the page and never on the dialog.
+export function showMark(){
+ const row=()=>h('span',{class:'cs-mark'},MARK.map(color=>h('i',{style:'background:'+color}))),marks=h('div',{class:'cs-marks',popover:'manual','aria-hidden':'true'},row(),row());
+ document.body.append(marks);marks.showPopover();
+ return ()=>marks.remove();
+}
 export function findMark(pixels,width,height){
  for(let y=0;y<height;y+=3){
   let found=0,size=0,gap=0,code=0,run=0;
