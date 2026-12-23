@@ -29,12 +29,12 @@ export const GRADIENTS=[
  {id:'eclipse',name:'Eclipse',a:'#050203',b:'#7d0d18',c:'#c21a22'},
  {id:'ember',name:'Ember',a:'#2e0606',b:'#a8201a',c:'#b8800f'},
  {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
- {id:'rose-gold',name:'Rose gold',a:'#3a1424',b:'#a8456a',c:'#a87a2a'},
+ {id:'rose-gold',name:'Rose gold',a:'#2c0f18',b:'#a3485a',c:'#c97a70'},
  {id:'rosewood',name:'Rosewood',a:'#2a1210',b:'#8a3a3a',c:'#c04a6a'},
  {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
- {id:'crimson-violet',name:'Crimson violet',a:'#3a0716',b:'#c0193f',c:'#6a2fd6'},
- {id:'berry',name:'Berry',a:'#3a0a3d',b:'#9c1f8c',c:'#e0346a'},
+ {id:'crimson-violet',name:'Synthwave',a:'#14052e',b:'#c0193f',c:'#6a2fd6'},
+ {id:'berry',name:'Berry',a:'#1d0a35',b:'#7a1d6e',c:'#d23a6e'},
  {id:'plum-peach',name:'Plum peach',a:'#33103f',b:'#7d2a8f',c:'#e0603a'},
 ];
 
