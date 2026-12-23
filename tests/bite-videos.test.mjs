@@ -288,3 +288,47 @@ test('a video carries its PowerPoint, which only its creator and the owners can 
  await sweepVideos(h.env.DB,h.BUCKET);assert.equal(h.BUCKET.files.size,2,'the daily clean-up keeps it');
  assert.equal((await h.v('delete/'+id,owner,{})).status,200);assert.equal(h.BUCKET.files.size,0);
 });
+test('an owner edits a creator’s video, then approves it or sends it back, and the original stays until then',async t=>{
+ const h=await harness(t),{id,token}=await h.post(creator),read={range:'bytes=0-','sec-fetch-dest':'empty','sec-fetch-site':'same-origin'};
+ const bytes=async(actor,post)=>new Uint8Array(await (await h.v(post.src.split('bite-videos/')[1],actor,undefined,read)).arrayBuffer())[20];
+ for(const actor of [owner,creator])assert.equal((await h.v('file/'+id,actor,undefined,read)).status,206,'the editor may read the file');
+ for(const actor of [other,student])assert.equal((await h.v('file/'+id,actor,undefined,read)).status,404);
+ assert.equal((await h.post(other,mp4(50),{id})).status,403);
+ const fields={lectureId:'REN-A1',title:'Shorter'};
+ h.sqlite.prepare('UPDATE review_accounts SET admin_panel_unlocked=0 WHERE id=?').run(owner.id);
+ for(const path of ['start','edit/'+id,'original/'+id])assert.equal((await h.v(path,owner,{...fields,id,size:50})).status,428,path+' needs the Admin phrase');
+ h.sqlite.prepare('UPDATE review_accounts SET admin_panel_unlocked=1 WHERE id=?').run(owner.id);
+ // Nobody overwrites a version that is still arriving, and nobody else can add to it.
+ const mine=await (await h.v('start',creator,{...fields,id,size:60})).json();
+ assert.equal((await h.v('start',owner,{...fields,id,size:50})).status,409);
+ assert.equal((await h.v('part/'+id+'/'+mine.token+'/1',owner,mp4(60))).status,409);
+ assert.equal((await h.post(creator,mp4(100,1),{id})).status,200);
+ // Two edits in a row still keep the creator's own file.
+ for(const fill of [2,3])assert.equal((await h.post(owner,mp4(50,fill),{id,title:'Shorter'})).status,200);
+ let [post]=await h.posts(creator);
+ assert.deepEqual([post.status,post.title,post.editedBy,post.original,await bytes(creator,post)],['pending','Shorter','owner',true,3]);
+ assert.equal(h.BUCKET.files.size,2);
+ assert.equal(JSON.parse(h.sqlite.prepare("SELECT value FROM control_settings WHERE key LIKE 'bvideo:%'").get().value).bytes,150,'both files count');
+ for(const key of h.BUCKET.files.keys())h.BUCKET.uploaded.set(key,0);
+ await sweepVideos(h.env.DB,h.BUCKET);assert.equal(h.BUCKET.files.size,2,'the daily clean-up keeps the original');
+ // Sent back: the creator has the edited version and the note, and can return to their own.
+ assert.equal((await h.v('comment/'+id,owner,h.message({text:'I cut the start',deny:'1',rev:post.rev}))).status,200);
+ assert.equal((await h.v('original/'+id,other,{})).status,403);
+ assert.equal((await h.v('original/'+id,creator,{})).status,200);
+ [post]=await h.posts(creator);
+ assert.deepEqual([post.status,post.editedBy,post.original,await bytes(creator,post)],['denied',undefined,undefined,1]);
+ assert.equal(h.BUCKET.files.size,1);assert.equal((await h.v('original/'+id,creator,{})).status,409);
+ // Edited again and approved: students get the owner's version and the original is erased.
+ assert.equal((await h.post(owner,mp4(50,4),{id})).status,200);
+ [post]=await h.posts(owner);assert.equal(post.status,'denied','an owner’s edit decides nothing by itself');
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ [post]=await h.posts(owner);
+ assert.equal(await bytes(owner,post),4);assert.equal(post.original,undefined);assert.equal(h.BUCKET.files.size,1);
+ assert.equal((await h.v('file/'+id,student,undefined,read)).status,403,'students still only get the player');
+ assert.equal((await h.post(owner,mp4(50),{id})).status,409);
+ // A creator who sends a new version replaces both files.
+ const second=await h.post(creator);await h.post(owner,mp4(50,5),{id:second.id});
+ assert.equal((await h.post(creator,mp4(70,6),{id:second.id})).status,200);
+ post=(await h.posts(creator)).find(p=>p.id===second.id);
+ assert.deepEqual([post.status,post.editedBy,post.original,h.BUCKET.files.size],['pending',undefined,undefined,2]);
+});
