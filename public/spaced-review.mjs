@@ -3,7 +3,7 @@
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
-import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards,DAY} from './spaced-review-core.mjs?v=7';
+import {schedule,isDue,dueOrder,nextDue,untilText,duplicateCards,DAY} from './spaced-review-core.mjs?v=7';
 import {duplicateGroups} from './phase2-question-quality.mjs';
 import {bookletEntry} from './phase2-practice-core.mjs';
 (()=>{
@@ -90,38 +90,16 @@ import {bookletEntry} from './phase2-practice-core.mjs';
  }
  const itemsOf=scope=>window.reviewLearnScope?.(scope)||[];
  const coursesOf=items=>[...new Set(items.map(x=>x.course))];
- let finalCache;
- function finals(now){
-  const events=typeof DATA!=='undefined'?DATA.events:null;
-  if(!Array.isArray(events)||typeof AssessmentPlan==='undefined')return new Map();
-  if(finalCache?.events===events&&finalCache.length===events.length&&finalCache.first===events[0]&&finalCache.last===events.at(-1)&&now<finalCache.until)return finalCache.dates;
-  const dates=new Map();
-  for(const e of events){
-   if(e.hubCustom)continue;
-   const a=AssessmentPlan.classify(e),start=examStart(e);
-   if(a?.kind==='final'&&start>now&&start<(dates.get(a.course)??Infinity))dates.set(a.course,start);
-  }
-  finalCache={events,length:events.length,first:events[0],last:events.at(-1),until:Math.min(...dates.values()),dates};
-  return dates;
- }
- function scopedCards(items,cards,now,questionIds){
-  const byLecture=new Map(items.map(x=>[x.id,x.course])),byCourse=finals(now),out=Object.create(null);
-  for(const id of questionIds||Object.keys(cards)){
-   const c=cards[id];
-   if(!c)continue;
-   const l=c.l||lectureOf.get(id);
-   if(!byLecture.has(l)&&!questionIds)continue;
-   const due=examReviewDue(c,byCourse.get(byLecture.get(l)),id,now);
-   out[id]=due===c.due?c:{...c,due};
-  }
-  return out;
+ function scopedCards(items,cards){
+  const lectures=new Set(items.map(x=>x.id));
+  return Object.fromEntries(Object.entries(cards).filter(([id,c])=>c&&lectures.has(c.l||lectureOf.get(id))));
  }
  // ---- Counts on the Review buttons ----
  // Counted straight from the saved schedule (each card remembers its lecture), so the tiles fill in at once
  // without loading any question packs (owner, 2026-12-03).
  function status(scope,cards=cardsOf(),now=Date.now()){
   const items=itemsOf(scope);if(!items.length)return null;
-  const scoped=scopedCards(items,cards,now),ids=Object.keys(scoped);
+  const scoped=scopedCards(items,cards),ids=Object.keys(scoped);
   return {total:ids.length,due:ids.filter(id=>isDue(scoped[id],now)).length,next:nextDue(ids,scoped,now)};
  }
  // Only touch what changed: the page watches for changes and would otherwise repaint forever.
@@ -185,7 +163,7 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   backfill(all);dropCopies(all);
   const questions=onePerQuestion(all);
   if(!questions.length)return '<section class="panel ln-review-done"><p>There are no questions to review here yet.</p></section>';
-  const now=Date.now(),ids=questions.map(q=>q.id),cards=scopedCards(items,cardsOf(),now,ids);
+  const now=Date.now(),ids=questions.map(q=>q.id),cards=cardsOf();
   let b=typeof conceptBatch!=='undefined'?conceptBatch:null;
   if(!b?.review||b.scope!==scope||(!b.done&&Date.now()-b.created>STALE&&!Object.keys(b.graded).length)){
    const next=makeBatch(scope,questions,cards,now);
@@ -237,8 +215,8 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   setTimeout(()=>{try{if(b.submitted)seed(b,b.questions.map((q,i)=>i))}catch(err){console.warn('Spaced review seed',err)}},0);
  });
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
- // Study stats reads each card's effective due time (exam-aware) for the given lectures.
- const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
+ // Study stats reads the saved cards for the given lectures.
+ const scheduled=items=>scopedCards(items,cardsOf());
  // "I guessed this" brings a right answer back tomorrow. With no second argument it only reports the mark.
  function guess(id,on){
   const saved=cardsOf()[id];if(on===undefined)return !!saved?.guess;

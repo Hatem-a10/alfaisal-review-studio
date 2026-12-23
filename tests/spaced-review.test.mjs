@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,duplicateCards,MINUTE,DAY} from '../public/spaced-review-core.mjs';
+import {schedule,isDue,dueOrder,nextDue,duplicateCards,MINUTE,DAY} from '../public/spaced-review-core.mjs';
 import {duplicateGroups} from '../public/phase2-question-quality.mjs';
 const mid=()=>0.5,low=()=>0,high=()=>0.999;
 test('a wrong answer comes back within 1–40 minutes and resets the run',()=>{
@@ -28,7 +28,7 @@ test('a first answer in a lecture set adds the question to review; review never 
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
  assert.match(sr,/function seed\(b,indexes\)\{\n  if\(!b\|\|b\.review/);
  // Tiles count saved cards by their lecture, with no question packs to load.
- assert.match(sr,/const l=c\.l\|\|lectureOf\.get\(id\)/);
+ assert.match(sr,/lectures\.has\(c\.l\|\|lectureOf\.get\(id\)\)/);
  assert.doesNotMatch(sr,/Counting questions/);
  assert.match(sr,/'__booklet','__instructor','__pasttbl','__bitesized'/);
 });
@@ -45,50 +45,23 @@ test('every subject and lecture card in Learn has a Review button, kept in the s
  assert.match(readFileSync(new URL('../public/phase1-runtime.mjs',import.meta.url),'utf8'),/spaced-review\.mjs/);
 });
 
-const renalFinal={date:'2026-12-16',title:'REN 123 · Renal Block-I Final',detail:'09:00–12:00',course:'REN'};
-const final=examStart(renalFinal);
-test('the first answer and two reviews fit even for Renal questions first seen late',()=>{
- assert.equal(final,Date.parse('2026-12-16T06:00:00Z'));
- assert.equal(examStart({date:renalFinal.date}),Date.parse('2026-12-15T21:00:00Z'));
- for(const daysLeft of [12,3,1,0.5]){
-  for(const id of ['ren-1','ren-2','ren-3']){
-   const seen=final-daysLeft*DAY,c=schedule(undefined,true,seen,high);
-   const first=examReviewDue(c,final,id,seen);
-   const d=schedule(c,true,first,high),second=examReviewDue(d,final,id,first);
-   assert.ok(seen<first&&first<second&&second<final);
-   assert.equal(examReviewDue(d,final,id,first+MINUTE),second,'refresh cannot move the due time');
-   assert.equal(examReviewDue(d,final,id,final),d.due,'regular date resumes once the exam starts');
-  }
- }
-});
-test('existing long-dated cards get one final refresher without modifying the saved date',()=>{
- const saved={due:final+30*DAY,last:final-10*DAY,streak:5,ivl:40};
- const due=examReviewDue(saved,final,'ren-1',final-3*DAY);
- assert.ok(due>=final-2*DAY&&due<=final-DAY);
- assert.equal(saved.due,final+30*DAY);
- const refreshed=schedule(saved,true,due,high);
- assert.equal(examReviewDue(refreshed,final,'ren-1',due),refreshed.due);
- const wrong=schedule(saved,false,final-3*DAY,high);
- assert.equal(examReviewDue(wrong,final,'ren-1',wrong.last),wrong.due);
- assert.equal(examReviewDue(saved,undefined,'ren-1',final-3*DAY),saved.due);
-});
-
-test('the Learn tile and the opened review agree for Renal, without pulling in another course',async()=>{
- const realNow=Date.now;Date.now=()=>final-12*DAY;
+test('a coming final does not bring reviews forward, and the Learn tile and the opened review agree',async()=>{
+ const final=Date.parse('2026-12-16T06:00:00Z'),realNow=Date.now;Date.now=()=>final-12*DAY;
  const {createContext,runInContext}=await import('node:vm');
  const settings={spacedReview:{cards:{
   ren:{l:'REN-P1',streak:1,last:final-20*DAY,due:final+DAY},
-  mol:{l:'MOL-01',streak:1,last:final-13*DAY,due:final+DAY},
+  ren2:{l:'REN-P1',streak:1,last:final-20*DAY,due:final-13*DAY},
+  mol:{l:'MOL-01',streak:1,last:final-20*DAY,due:final-13*DAY},
  }}};
  const items={REN:{id:'REN-P1',course:'REN'},MOL:{id:'MOL-01',course:'MOL'}};
- const questions={ 'REN-P1':{id:'ren',options:['a','b']},'MOL-01':{id:'mol',options:['a','b']} };
+ const questions={'REN-P1':[{id:'ren',options:['a','b']},{id:'ren2',options:['a','b']}],'MOL-01':[{id:'mol',options:['a','b']}]};
  const env=createContext({
   Date,storeOptions:()=>settings,saveOptions:()=>assert.fail('no migration write expected'),
-  DATA:{events:[]},window:{reviewLearnScope:scope=>[items[scope]],reviewLearnMode:()=>undefined},
+  DATA:{events:[{date:'2026-12-16',title:'REN 123 · Renal Block-I Final',detail:'09:00–12:00',course:'REN'}]},window:{reviewLearnScope:scope=>[items[scope]],reviewLearnMode:()=>undefined},
   document:{getElementById:()=>null,addEventListener:()=>{},querySelectorAll:()=>[]},
-  setInterval:()=>{},lessonById:id=>questions[id],practiceTopics:q=>[{questions:[q]}],
+  setInterval:()=>{},lessonById:id=>questions[id],practiceTopics:questions=>[{questions}],
   ExamEngine:{usable:()=>true,shuffle:x=>x},conceptBatch:null,conceptQuestionMarkup:q=>'question-'+q.id,
-  schedule,isDue,dueOrder,nextDue,examStart,examReviewDue,duplicateCards,duplicateGroups,untilText:()=> 'later',
+  schedule,isDue,dueOrder,nextDue,duplicateCards,duplicateGroups,untilText:()=> 'later',
  });
  try{
   const src=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
@@ -98,10 +71,10 @@ test('the Learn tile and the opened review agree for Renal, without pulling in a
   runInContext(src('spaced-review.mjs').replace(/^import .*;$/gm,''),env);
   const ui=env.window.reviewSpaced;
   assert.equal(ui.status('REN').due,1);
-  assert.equal(ui.status('MOL').due,0);
+  assert.equal(ui.status('MOL').due,1);
   assert.match(ui.page('REN'),/Gathering the questions/);
   await new Promise(resolve=>setImmediate(resolve));
-  assert.match(ui.page('REN'),/question-ren/);
+  assert.match(ui.page('REN'),/question-ren2/);
   assert.doesNotMatch(ui.page('REN'),/question-mol/);
  }finally{Date.now=realNow}
 });

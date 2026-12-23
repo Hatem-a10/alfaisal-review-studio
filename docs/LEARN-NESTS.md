@@ -64,7 +64,7 @@ in a lecture's own set schedules the question (right after answering in "After e
 every due question one at a time (no cap; `question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
 - a wrong answer comes back in 1–40 minutes and resets the run;
 - correct answers in a row come back in 3–7 days, then 7–14 days, then 30–45 days, then 60–90 days, then 2–3.2× longer (at most a year);
-- the upcoming official final for each course compresses the first two intervals to fit the time left. Cards already covered can get one last review in the two days before the final if otherwise due afterward. Exam dates use Riyadh time; the regular due date stays saved, and missed answers keep their usual retry window;
+- the gaps are the same all year: an upcoming final never brings a review forward (owner, 2026-12-23);
   the random spread widens with each step so reviews don't pile up on one day.
 
 The schedule is stored per question id in the synced study options (`storeOptions().spacedReview.cards`), so it follows the
