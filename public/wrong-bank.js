@@ -71,6 +71,7 @@ function recordWrongBatch(batch,indices=batch.questions.map((_,i)=>i)){
   const previous=prior?{examId:prior.examId,missedAt:prior.missedAt,choice:prior.choice,review:prior.review}:null;
   Object.defineProperty(batch.wrongBankGraded,q.id,{value:{id,previous},enumerable:true,configurable:true});
  }
+ window.reviewSpaced?.answered(batch,pending);
 }
 function undoWrongBatchAnswer(batch,index){
  const q=batch.questions[index],marker=batch.wrongBankGraded?.[q.id];
