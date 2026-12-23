@@ -182,7 +182,8 @@
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')}]],
-   ...(canCreate()?[['Create',[{id:'creator',label:'Creator Studio',icon:creator.querySelector('svg').outerHTML}]]]:[]),
+   // The sidebar has its own Creator button; an owner's phone dock has no room for one (jude, 2026-12-23).
+   ...(canCreate()&&more.offsetParent?[['Create',[{id:'creator',label:'Creator Studio',icon:creator.querySelector('svg').outerHTML}]]]:[]),
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.

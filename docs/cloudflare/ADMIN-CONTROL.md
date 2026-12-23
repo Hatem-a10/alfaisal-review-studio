@@ -47,10 +47,10 @@ Edits are an overlay in D1 `control_settings` (`qedit:<question id>` and `qorder
 
 A sidebar tab under Library that only owners and creators can see (`public/creator-studio.mjs`; `lib/bite-videos.mjs` checks the role on every request and answers 404 to everyone else).
 
-- Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen or camera. The post waits for an owner.
+- Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen on a computer, with their face in the corner if they want. There is no camera-only recording. The post waits for an owner.
 - Owners approve, deny, take down, delete and post their own videos. Owner decisions need the Admin phrase. An approval names the exact version the owner opened, so a video swapped in meanwhile is refused.
 - Either side can add written or voice messages (up to 10 MB). Students never see them, or who made the video.
-- Approved videos appear on their lecture in Learn as **Bite-sized videos**.
+- Approved videos appear at the top of **Videos** on their lecture in Learn, under **Bite-sized videos**. A lecture with no video has no Videos button.
 
 **Lab questions** follow the same rules. **New lab questions** opens the chosen Microscope Lab slide or 3D model with a question form beside it (`public/lab-question-maker.mjs`). On a slide, each question is one pointer (arrow, circle, crosshair or small dot) and students type the answer. On a model, the creator highlights structures and picks how students answer: they see them highlighted and type, they type while the place stays hidden, or they point to it. A set can be saved as a draft, which owners do not see, then sent for approval.
 

@@ -70,23 +70,27 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL',[^\]]*\)\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Questions, Presentation, Videos, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{
+test('lecture nests: Questions, Presentation, and Videos once there is one, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
  const code=nest.slice(nest.indexOf('const NEST_ORDER='),nest.indexOf(';',nest.indexOf('const nestOrder='))+1);
  const window={reviewTermPack:c=>c==='GIT'||c==='MOL125'};
- const order=runInNewContext(code+';nestOrder',{window});
+ let recordings=['r'];
+ const {order,post}=runInNewContext(code+';({order:nestOrder,post:list=>{biteList=list}})',{window,videosFor:()=>recordings});
  assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['questions','slides','videos']);
  assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['questions','videos']);
- for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['questions','slides']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['questions','slides','videos']);
  window.reviewManagedFlags={biteSizedLectures:true};
  assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['summary','questions','slides','videos']);
  assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['summary','questions','videos']);
- for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides','videos']);
+ recordings=[];
+ assert.deepEqual([...order({course:'GIT'})],['summary','questions','slides'],'no video, no Videos');
+ post([{lectureId:'GIT-P1'}]);
+ assert.deepEqual([...order({course:'GIT',id:'GIT-P2'})],['summary','questions','slides']);
+ assert.deepEqual([...order({course:'GIT',id:'GIT-P1'})],['summary','questions','slides','videos']);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
- assert.match(nest,/const BITE=\{videos:'bvideos'\};/);
- assert.match(nest,/NESTS\.bvideos=\{title:'Bite-sized videos'/);
  assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
  // Practicals keep their own names.
  assert.match(nest,/const PRACTICAL_TITLES=\{summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'\};/);
