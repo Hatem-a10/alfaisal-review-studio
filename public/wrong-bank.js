@@ -19,7 +19,7 @@ function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=fa
  const revoked=new Set((wrongBank.undone||[]).filter(([,event])=>event===id).map(([questionId])=>questionId));
  let changed=false;
  questions.forEach((q,i)=>{
-  if(!q||revoked.has(q.id)||!wrongFacultyAccess(q))return;
+  if(!q||revoked.has(q.id)||!wrongBankTakes(q))return;
   const choice=answers[i];
   if(!Number.isInteger(choice)||choice<0||choice>=q.options?.length)return;
   const question=bankQuestion(q);
@@ -55,6 +55,8 @@ function wrongFacultyAccess(q){
  if(q?.id?.startsWith('com19-'))return false; // the COM booklet is gone; answers saved from it stay hidden
  return !adapted||typeof mayStudyAdaptedAjr==='function'&&mayStudyAdaptedAjr();
 }
+// Bite-sized questions stay out of Wrong answers (jude, 2026-12-23). Ones saved before that are hidden, not deleted.
+function wrongBankTakes(q){return wrongFacultyAccess(q)&&!q.id?.startsWith('bite-')&&q.kind!=='Bite-sized questions'}
 function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
 }
@@ -109,7 +111,12 @@ function setWrongDismissed(entries,hidden){
  }
  return writeWrongBank({...wrongBank,dismissals:[...changes.values()]});
 }
-function wrongEntriesInView(hidden=false){return wrongBank.entries.filter(entry=>Boolean(wrongDismissed(entry))===hidden&&!wrongMastered(entry)&&wrongFacultyAccess(entry.question)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
+function wrongEntriesInView(hidden=false){return wrongBank.entries.filter(entry=>Boolean(wrongDismissed(entry))===hidden&&!wrongMastered(entry)&&wrongBankTakes(entry.question)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
+// One right answer in Learn's Review takes a question out. It stays under Removed, and a new miss brings it back.
+window.reviewClearWrongAnswers=ids=>{
+ const right=new Set(ids),entries=wrongEntriesInView().filter(entry=>right.has(entry.question.id));
+ if(entries.length)setWrongDismissed(entries,true);
+};
 function wrongReviewState(entry,now=Date.now()){
  const missed=Date.parse(entry?.missedAt),review=entry?.review;
  if(review&&Number.isFinite(Date.parse(review.at))&&Date.parse(review.at)>=missed&&Number.isInteger(review.level)&&review.level>=0&&Number.isFinite(Date.parse(review.dueAt)))return {level:Math.min(review.level,3),dueAt:review.dueAt,due:review.level<3&&Date.parse(review.dueAt)<=now};

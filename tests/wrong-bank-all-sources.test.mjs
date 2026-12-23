@@ -249,3 +249,45 @@ test('removal and restore survive stale device merges while a new mistake return
  assert.equal(receive(removed,a.snapshot()).length,2);
  assert.equal(b.active().find(e=>e.question.id==='q').misses,2);
 });
+test('Bite-sized questions are never collected, and ones saved earlier are hidden but kept',()=>{
+ const ctx=setup(),record=ctx.window.reviewRecordWrongResults;
+ const creator={...q,id:'bite-12345678-1'},owner={...q,id:'admin-REN-P1-abc',kind:'Bite-sized questions'},booklet={...q,id:'admin-REN-P1-def',kind:'Booklet'};
+ record([creator,owner,booklet],[1,1,1]);
+ assert.deepEqual(Array.from(ctx.active(),row=>row.question.id),['admin-REN-P1-def']);
+ ctx.writeWrongBank({entries:[{question:creator,choice:1,missedAt:at(1),examId:'old'}],exams:[]});
+ assert.equal(ctx.active().length,0);
+ assert.equal(ctx.snapshot().stores.wrongBank.value.entries.length,1);
+});
+test('one right answer in Review takes every copy of a question out, on all devices, until it is missed again',async()=>{
+ const ctx=setup(),record=ctx.window.reviewRecordWrongResults;
+ const copy={...q,id:'q-copy'},other={...q,id:'other',question:'Something else entirely'};
+ record([q,copy,other],[1,1,1],{at:at(1),id:'old'});
+ const stale=ctx.snapshot(),listeners=[];
+ const {schedule,isDue,dueOrder,nextDue,untilText,duplicateCards}=await import('../public/spaced-review-core.mjs');
+ const {duplicateGroups}=await import('../public/phase2-question-quality.mjs');
+ let options={};
+ Object.assign(ctx,{schedule,isDue,dueOrder,nextDue,untilText,duplicateCards,duplicateGroups,console,setInterval(){},queueMicrotask,
+  document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener:(type,run)=>type==='change'&&listeners.push(run)},
+  storeOptions:()=>options,saveOptions:value=>{options=value},DATA:{items:[{id:'REN-P1',course:'REN'}]},
+  lessonById:id=>({id}),practiceTopics:()=>[{questions:[q,copy,other]}]});
+ Object.assign(ctx.window,{reviewLearnScope:()=>ctx.DATA.items,reviewLectureBookletQuestions:()=>[],reviewLessonPracticeQuestions:()=>[]});
+ vm.runInContext(read('spaced-review.mjs').replace(/^import .*;$/gm,''),ctx);
+ const review=(question,choice)=>{
+  options={spacedReview:{cards:{[question.id]:{l:'REN-P1',streak:0,last:1,due:1}}}};
+  ctx.conceptBatch={review:true,questions:[question],answers:{0:choice},graded:{},right:0};
+  ctx.window.reviewRecordWrongBatch(ctx.conceptBatch,[0]);
+  for(const run of listeners)run({target:{dataset:{batchQuestion:'0'}}});
+ };
+ const ids=()=>Array.from(ctx.active(),row=>row.question.id);
+ review(q,1);
+ assert.deepEqual(ids(),['q','q-copy','other']);
+ review(q,0);
+ assert.deepEqual(ids(),['other']);
+ assert.deepEqual(Array.from(ctx.active(true),row=>row.question.id),['q','q-copy']);
+ for(const pair of [[stale,ctx.snapshot()],[ctx.snapshot(),stale]]){
+  const device=setup();device.saved=device.merge(...pair).stores.wrongBank.value;vm.runInContext('wrongBank=saved',device);
+  assert.deepEqual(Array.from(device.active(),row=>row.question.id),['other']);
+ }
+ record([q],[1]);
+ assert.deepEqual(ids(),['q','other']);
+});
