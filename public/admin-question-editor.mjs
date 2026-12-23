@@ -339,14 +339,21 @@ export async function openQuestionEditor(target={}){
    h('span',{class:'qe-dirty',hidden:!state.dirty,text:'Unsaved changes'}));
   const stem=h('textarea',{class:'qe-input qe-stem-input',rows:4,'aria-label':'Question stem',oninput:ev=>{d.question=ev.target.value;markDirty()}});stem.value=d.question;
   const choices=h('ol',{class:'qe-choices'});
+  // The reason for each choice, right and wrong alike, sits with the main explanation, as students read it.
+  const reasons=h('ol',{class:'qe-reasons','aria-label':'Why each choice fits or fails'});
+  const paintReasons=()=>reasons.replaceChildren(...d.options.map((option,i)=>{
+   const correct=i===d.answer||d.acceptedAnswers.includes(i);
+   const why=h('textarea',{class:'qe-input',rows:2,'aria-label':'Why choice '+letter(i)+' fits or fails',placeholder:'Why this choice is right or wrong (optional)',oninput:ev=>{d.reasons[i]=ev.target.value;markDirty()}});why.value=d.reasons[i]||'';
+   return h('li',{},h('p',{},h('b',{text:letter(i)+'. '}),option||'Choice '+letter(i),correct?h('span',{class:'qe-key',text:'Correct'}):null),why);
+  }));
   const paintChoices=()=>{
+   paintReasons();
    choices.replaceChildren(...d.options.map((option,i)=>{
-    const text=h('input',{class:'qe-input',value:option,'aria-label':'Choice '+letter(i),placeholder:'Choice '+letter(i),oninput:ev=>{d.options[i]=ev.target.value;markDirty()}});text.value=option;
-    const why=h('textarea',{class:'qe-input',rows:2,'aria-label':'Why choice '+letter(i)+' fits or fails',placeholder:'Why this choice is right or wrong (optional)',oninput:ev=>{d.reasons[i]=ev.target.value;markDirty()}});why.value=d.reasons[i]||'';
+    const text=h('input',{class:'qe-input',value:option,'aria-label':'Choice '+letter(i),placeholder:'Choice '+letter(i),oninput:ev=>{d.options[i]=ev.target.value;markDirty();paintReasons()}});text.value=option;
     const correct=i===d.answer;
     return h('li',{class:'qe-choice'+(correct?' is-correct':'')},
      h('label',{class:'qe-correct',title:correct?'Correct answer':'Mark '+letter(i)+' as the correct answer'},h('input',{type:'radio',name:'qe-answer',checked:correct,'aria-label':'Mark '+letter(i)+' correct',onchange:()=>{d.answer=i;d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i);markDirty();paintChoices()}}),h('span',{class:'qe-letter',text:letter(i)})),
-     h('div',{class:'qe-choice-fields'},text,h('details',{open:!!d.reasons[i]||undefined},h('summary',{text:d.reasons[i]?'Choice explanation':'Add choice explanation'}),why)),
+     text,
      h('div',{class:'qe-choice-side'},
       correct?h('span',{class:'qe-key',text:'Correct'}):h('label',{class:'qe-also',title:'Also accept this answer as correct'},h('input',{type:'checkbox',checked:d.acceptedAnswers.includes(i),onchange:ev=>{d.acceptedAnswers=ev.target.checked?[...d.acceptedAnswers,i]:d.acceptedAnswers.filter(a=>a!==i);markDirty();paintChoices()}}),'Also accept'),
       i>=d.baseCount&&d.options.length>2?h('button',{type:'button',class:'qe-ghost','aria-label':'Remove choice '+letter(i),onclick:()=>{d.options.splice(i,1);d.reasons.splice(i,1);if(d.answer===i)d.answer=0;else if(d.answer>i)d.answer--;d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i).map(a=>a>i?a-1:a);markDirty();paintChoices()}},icon(ICONS.trash)):null));
@@ -370,7 +377,7 @@ export async function openQuestionEditor(target={}){
     h('label',{class:'qe-field'},h('span',{text:'Explanation · optional'}),saqExplanation)
    ]:[
     h('div',{class:'qe-field'},h('span',{text:'Answer choices · click a letter to mark the correct one'}),choices,addChoice,note),
-    h('label',{class:'qe-field'},h('span',{text:'Explanation'}),explanation)
+    h('div',{class:'qe-field'},h('span',{text:'Explanation'}),explanation,h('b',{class:'qe-reasons-title',text:'Why each choice fits or fails'}),reasons)
    ]),
    imagesField(d));
   previewHost=h('div',{class:'qe-preview'});refreshPreview();
