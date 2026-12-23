@@ -5,6 +5,7 @@
 /* global DATA, AssessmentPlan */
 import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards,DAY} from './spaced-review-core.mjs?v=6';
 import {duplicateGroups} from './phase2-question-quality.mjs';
+import {bookletEntry} from './phase2-practice-core.mjs';
 (()=>{
  if(window.reviewSpaced)return;
  const KEY='spacedReview',STALE=20*60000;
@@ -22,7 +23,8 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   const todo=courses.filter(c=>!prepared.has(c));if(!todo.length)return null;
   return Promise.all(todo.map(c=>preparing.get(c)||(preparing.set(c,Promise.resolve(window.reviewEnsureCourses?.([c]))
    .then(()=>import('/learning-practice.mjs')).then(()=>window.reviewEnsurePracticeSources?.(c))
-   .catch(err=>console.warn('Spaced review sources',err)).finally(()=>{prepared.add(c);preparing.delete(c);perLecture.clear()})),preparing.get(c)))).then(()=>paintAll());
+   .then(()=>window.reviewQuestionEdits?.ready).then(()=>import('./earned-mastery.mjs')).then(m=>{earned=m.earnedTopics})
+   .catch(err=>console.warn('Spaced review sources',err)).finally(()=>{prepared.add(c);preparing.delete(c);perLecture.clear();perMastery.clear()})),preparing.get(c)))).then(()=>paintAll());
  }
  // Which lecture each question belongs to, learned while gathering questions (for cards saved before lectures were stored).
  const lectureOf=new Map();
@@ -51,6 +53,40 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   if(!drop.length)return 0;
   const next={...cards};for(const id of drop)delete next[id];
   saveCards(next,{gone:drop,automatic:true});return drop.length;
+ }
+ // ---- Mastery (jude, 2026-12-23) ----
+ // A lecture is mastered at 85% right on the questions a student can open in it, by the latest answer to each. Copies
+ // and repeats of one question count once. Null until the course's questions have loaded, undefined for own uploads.
+ let earned={},edition;const perMastery=new Map();
+ function masteryGroups(x){
+  if(perMastery.has(x.id))return perMastery.get(x.id);
+  const at=new Map(),repeats=window.reviewLectureBookletQuestions(x).map(q=>q.lessonBookletVersions||[q]);
+  for(const g of [...repeats,...duplicateGroups(lectureQuestions(x))]){
+   const joined=new Set(g.flatMap(q=>at.get(q.id)||[])),all=new Map([...joined,...g].map(q=>[q.id,q]));
+   const group=[...all.values()];for(const q of group)at.set(q.id,group);
+  }
+  const groups=[...new Set(at.values())];perMastery.set(x.id,groups);return groups;
+ }
+ // Saved options are parsed from storage on every read, so one redraw of many lectures shares one read.
+ let options=null;
+ const optionsNow=()=>{if(!options){options=storeOptions();queueMicrotask(()=>{options=null})}return options};
+ function mastery(l,record){
+  const x=DATA.items.find(item=>item.id===l.id);if(!x)return undefined;
+  // Lectures mastered on the lecture questions as they were keep it.
+  const kept=!!record?.learning&&!!earned[l.id]?.every(ids=>inlineTopicScore(l,ids.map(id=>({id})),record).complete);
+  // Questions added, edited or hidden by an owner count from then on.
+  if(edition!==window.reviewQuestionEdits?.version){edition=window.reviewQuestionEdits?.version;perLecture.clear();perMastery.clear()}
+  if(!prepared.has(x.course)||!window.reviewPracticeSourcesReady?.(x.course))return kept?{passed:true}:null;
+  const groups=masteryGroups(x),lesson=inlineLatest(l,record),{spacedReview,phase2Practice}=optionsNow(),cards=spacedReview?.cards||{},booklet=phase2Practice?.booklet;
+  const right=groups.filter(g=>{
+   let time=-1,ok=false;const see=(at,correct)=>{if(at>time){time=at;ok=correct}};
+   for(const q of g){
+    const a=lesson.get(q.id),c=cards[q.id],b=bookletEntry(q,booklet);
+    if(a)see(Date.parse(a.at),a.ok);if(c?.reps)see(c.last,c.streak>0);if(b?.completed)see(Date.parse(b.at)||0,b.correct===true);
+   }
+   return ok;
+  }).length;
+  return {right,total:groups.length,passed:kept||groups.length>0&&right*100>=85*groups.length};
  }
  const itemsOf=scope=>window.reviewLearnScope?.(scope)||[];
  const coursesOf=items=>[...new Set(items.map(x=>x.course))];
@@ -209,5 +245,5 @@ import {duplicateGroups} from './phase2-question-quality.mjs';
   const card=saved||{...schedule(undefined,true),l:lectureOf.get(id)};
   if(on!==!!card.guess)saveCard(id,on?{...card,guess:card.due,due:Math.min(card.due,Date.now()+DAY)}:{...card,due:card.guess,guess:null});
  }
- window.reviewSpaced={page,finished,status,paintAll,scheduled,unseed,guess};
+ window.reviewSpaced={prepare,mastery,page,finished,status,paintAll,scheduled,unseed,guess};
 })();

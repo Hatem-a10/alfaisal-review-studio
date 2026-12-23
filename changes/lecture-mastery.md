@@ -1,0 +1,1 @@
+Changed: a lecture now counts as mastered when 85% of the questions you can open in it are right (Booklet, Bite-sized questions and the rest), by your latest answers. Lectures without questions are left out of the count, and lectures already mastered stay mastered.
