@@ -442,7 +442,7 @@ html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln
  inset:3% 0 auto 0;height:170px;opacity:1;background-repeat:repeat-x;animation-name:pal-glide;-webkit-mask-image:linear-gradient(90deg,transparent 36%,#000 48%);mask-image:linear-gradient(90deg,transparent 36%,#000 48%);will-change:auto
 }
 html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{
- inset:auto 33% 25% auto;width:min(25%,215px);aspect-ratio:240/270;border-radius:0;box-shadow:none;background:${BOAT_ART} center/contain no-repeat;transform-origin:50% 88%;animation:pal-rock 5s ease-in-out infinite alternate
+ inset:auto 33% 33% auto;width:min(24%,205px);aspect-ratio:240/270;border-radius:0;box-shadow:none;background:${BOAT_ART} center/contain no-repeat;transform-origin:50% 88%;animation:pal-rock 5s ease-in-out infinite alternate
 }
 html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::before{inset:0 0 auto 0;height:80px;background-size:760px 80px;opacity:1}
 html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::after{inset:auto 38% 4% auto;width:auto;height:92%}
@@ -479,6 +479,7 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
  html:root[data-palette=sweetheart] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 3% 3% auto;height:68%}
  html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 9% 4% auto;width:34%}
  html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight{background-position:0 0,80% center!important}
+ html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight::before{height:85px;background-size:380px 85px}
  html:root[data-palette=slate-azure] body:not(.xp-exam-active) .home-spotlight::after{background-position:right 76px;background-size:66% auto}
  html:root[data-palette=honey] body:not(.xp-exam-active) .home-spotlight{background-size:60% auto,auto!important}
  html:root[data-palette=gold-card] body:not(.xp-exam-active) .home-spotlight{background-position:right bottom,0 0,0 0,0 0!important}
