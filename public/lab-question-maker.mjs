@@ -1,5 +1,5 @@
 // Creator Studio: write the questions for one Microscope Lab slide or 3D model on the real slide or model, or
-// (readonly) check where each question points. The server (lib/bite-videos.mjs) checks everything again.
+// (readonly) check where each question points. frame() is shared with bite-question-maker.mjs. The server (lib/bite-videos.mjs) checks everything again.
 import {h,button,label} from './creator-studio.mjs';
 import {NAME_IT,POINTERS,pointerArt} from './lab-questions.mjs';
 
@@ -7,11 +7,39 @@ import {NAME_IT,POINTERS,pointerArt} from './lab-questions.mjs';
 const ASK={shown:'They see it highlighted and type',hidden:'They type, the place stays hidden',point:'They point to it'};
 const names=(q,parts)=>q.parts.map(key=>parts[key]||key);
 
-/** save(questions,send) stores the set. Resolves the maker's dialog element. */
-export function openMaker({target,title,questions=[],readonly=false,save}){
- const slide=target.startsWith('slide:'),id=target.slice(6);
+/** The full-screen dialog both makers use. actions: [label,mode] pairs; collect() returns the set or throws what is missing. */
+export function frame(title,{actions,collect,save}){
+ let dirty=false,closing=false;
+ const status=h('p',{role:'status',class:'cs-status'}),saves=actions.map(([text,mode],i)=>button(text,()=>store(mode),i===actions.length-1?'primary':''));
+ const box=h('dialog',{class:'cs-maker','aria-label':title},h('div',{class:'cs-maker-bar'},h('h2',{},title),status,saves,button('Close',()=>leave())));
+ async function store(mode){
+  if(saves[0].disabled)return;
+  try{
+   const set=collect();
+   for(const b of saves)b.disabled=true;
+   status.textContent='Saving…';
+   await save(set,mode);
+   dirty=false;status.textContent='Saved.';
+   if(mode!=='draft')box.close();
+  }catch(error){status.textContent=error.message;}
+  finally{for(const b of saves)b.disabled=false;}
+ }
+ function leave(){
+  if(dirty&&!closing){closing=true;status.textContent='Not saved yet. Press Close again to throw the changes away.';setTimeout(()=>{closing=false},6000);return}
+  box.close();
+ }
+ const warn=event=>{if(dirty)event.preventDefault()};
+ addEventListener('beforeunload',warn);
+ box.addEventListener('cancel',event=>{event.preventDefault();leave()});
+ box.addEventListener('close',()=>{removeEventListener('beforeunload',warn);box.remove()});
+ return {box,status,touch(){dirty=true}};
+}
+
+/** save(set,mode) stores the set. Returns the maker's dialog element. */
+export function openMaker({target,title,questions=[],actions=[],save}){
+ const slide=target.startsWith('slide:'),id=target.slice(6),readonly=!actions.length;
  const list=structuredClone(questions);
- let q=null,editing=-1,parts={},size=null,dirty=false,filled='',dispose=null,closing=false;
+ let q=null,editing=-1,parts={},size=null,filled='',dispose=null;
  let style='arrow'; // The next question starts with the pointer style used last.
  const fresh=()=>({ask:'shown',prompt:NAME_IT,answers:[],note:'',...(slide?{spots:[],pointer:style}:{parts:[]})});
  const places=()=>slide?q.spots:q.parts;
@@ -29,11 +57,10 @@ export function openMaker({target,title,questions=[],readonly=false,save}){
     // The highlighted name is the usual answer; leave anything the creator typed.
     if(answers.value===filled)answers.value=filled=q.ask==='shown'&&prompt.value===NAME_IT?names(q,parts).join('\n'):'';
    }
-   dirty=true;paintPlace();
+   touch();paintPlace();
   },
   ready(info){size=info;status.textContent='';if(readonly&&list.length)open(0);else if(!readonly)paintPlace();},
  };
- const status=h('p',{role:'status',class:'cs-status'},'Opening the '+(slide?'slide':'model')+'…');
  const view=h('div',{class:'cs-maker-view'}),items=h('ol',{class:'cs-maker-list'});
  const placeNote=h('p',{class:'cs-place',role:'status'}),undo=button('Clear',()=>{q[slide?'spots':'parts']=[];author.show?.(q);paintPlace()});
  const prompt=h('textarea',{rows:2,maxlength:300}),answers=h('textarea',{rows:2,maxlength:900}),note=h('textarea',{rows:2,maxlength:600});
@@ -41,7 +68,7 @@ export function openMaker({target,title,questions=[],readonly=false,save}){
  const asks=Object.entries(ASK).map(([value,text])=>h('label',{class:'cs-ask'},h('input',{type:'radio',name:'ask',value,onchange:()=>setAsk(value)}),text));
  const styles=POINTERS.map(({id,name})=>{
   const text=h('label',{class:'cs-pointer'},h('input',{type:'radio',name:'pointer',value:id,onchange:()=>{q.pointer=style=id;author.show?.(q)}}),h('span',{class:'cs-art'}),name);
-  text.querySelector('span').innerHTML=pointerArt(id);return text;
+  text.querySelector('span').innerHTML=pointerArt(id)||'<span class="cs-pin"></span>';return text;
  });
  const pointers=h('fieldset',{class:'cs-pointers'},h('legend',{},'Pointer'),styles);
  const add=h('button',{type:'submit',class:'primary'}),cancel=button('Cancel',()=>start());
@@ -50,10 +77,14 @@ export function openMaker({target,title,questions=[],readonly=false,save}){
   h('div',{class:'cs-placed'},placeNote,undo),slide?pointers:null,
   label('Question',prompt),answerField,label('Explanation (optional)',note),h('div',{class:'cs-actions'},add,cancel));
  const detail=h('div',{class:'cs-fields'});
- const saves=[button('Save draft',()=>store(false)),button('Send for approval',()=>store(true),'primary')];
- const box=h('dialog',{class:'cs-maker','aria-label':title+' questions'},
-  h('div',{class:'cs-maker-bar'},h('h2',{},title),status,...(readonly?[]:saves),button('Close',()=>leave())),
-  view,h('div',{class:'cs-maker-panel'},h('h3',{},'Questions'),items,readonly?detail:form));
+ const {box,status,touch}=frame(title,{actions,save,collect(){
+  if(started()||editing>=0)commit();
+  if(!list.length)throw Error('Add a question first.');
+  if(slide&&!size)throw Error('Wait for the slide to open first.');
+  return {questions:list,...(slide?size:{})};
+ }});
+ box.append(view,h('div',{class:'cs-maker-panel'},h('h3',{},'Questions'),items,readonly?detail:form));
+ status.textContent='Opening the '+(slide?'slide':'model')+'…';
 
  function paintPlace(){
   const n=places().length;
@@ -90,10 +121,10 @@ export function openMaker({target,title,questions=[],readonly=false,save}){
   if(!q.prompt)throw Error('Write the question.');
   if(!answerField.hidden&&!q.answers.length)throw Error('Write the answer.');
   if(editing<0)list.push(q);else list[editing]=q;
-  dirty=true;status.textContent='';start();
+  touch();status.textContent='';start();
  }
  form.onsubmit=event=>{event.preventDefault();try{commit();}catch(error){status.textContent=error.message;}};
- form.oninput=()=>{dirty=true};
+ form.oninput=touch;
  function open(index){
   editing=index;q=structuredClone(list[index]);
   author.show?.(q,true);paintList();
@@ -104,38 +135,17 @@ export function openMaker({target,title,questions=[],readonly=false,save}){
  function paintList(){
   items.replaceChildren(...list.map((item,index)=>{
    const pick=button(item.prompt,()=>open(index));pick.setAttribute('aria-pressed',String(index===editing));
-   const remove=!readonly&&button('Remove',()=>{list.splice(index,1);dirty=true;start()},'cs-danger');
+   const remove=!readonly&&button('Remove',()=>{list.splice(index,1);touch();start()},'cs-danger');
    if(remove)remove.setAttribute('aria-label','Remove question '+(index+1));
    return h('li',{},h('div',{},pick,remove),h('small',{},[!slide&&ASK[item.ask],item.answers[0]].filter(Boolean).join(' · ')));
   }));
  }
- async function store(send){
-  if(saves[0].disabled)return;
-  try{
-   if(started()||editing>=0)commit();
-   if(!list.length)throw Error('Add a question first.');
-   if(slide&&!size)throw Error('Wait for the slide to open first.');
-   for(const b of saves)b.disabled=true;
-   status.textContent='Saving…';
-   await save({questions:list,...(slide?size:{})},send);
-   dirty=false;status.textContent='Draft saved.';
-   if(send)box.close();
-  }catch(error){status.textContent=error.message;}
-  finally{for(const b of saves)b.disabled=false;}
- }
- function leave(){
-  if(dirty&&!closing){closing=true;status.textContent='Not saved yet. Press Close again to throw the changes away.';setTimeout(()=>{closing=false},6000);return}
-  box.close();
- }
- const warn=event=>{if(dirty)event.preventDefault()};
- addEventListener('beforeunload',warn);
- box.addEventListener('cancel',event=>{event.preventDefault();leave()});
- box.addEventListener('close',()=>{removeEventListener('beforeunload',warn);try{dispose?.()}catch{/* the viewer was still opening */}box.remove()});
+ box.addEventListener('close',()=>{try{dispose?.()}catch{/* the viewer was still opening */}});
  document.body.append(box);box.showModal();
  if(readonly)paintList();else start();
  (async()=>{
   if(slide){
-   const {mount}=await import('./microscope-lab.mjs?v=18');
+   const {mount}=await import('./microscope-lab.mjs?v=19');
    if(box.open)dispose=mount(view,{initialSlide:id,author});
   }else dispose=window.reviewMountLessonModel(view,{id,author});
  })().catch(()=>{status.textContent='The '+(slide?'slide':'model')+' could not open. Close this and try again.'});

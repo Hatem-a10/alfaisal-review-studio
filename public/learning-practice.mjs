@@ -198,7 +198,8 @@ export function markup(x,l,s){
  if(source&&requests.has(key))return nav+'<section class="panel"><p role="status">Loading questions…</p></section>';
  if(source&&failed.has(key))return nav+'<section class="panel"><p role="status">Questions could not load.</p><button data-retry-lesson-source>Retry</button></section>';
  const correct=b.questions.filter((q,i)=>ExamEngine.isCorrect(q,b.answers[i])).length,answered=Object.keys(b.answers).length;
- const selfChecks=[]; // written questions are no longer offered in a lecture's booklet set
+ // Written questions are no longer offered in a lecture's booklet set; a creator's Bite-sized ones are.
+ const selfChecks=b.concept==='__bitesized'?window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true}).filter(q=>!ExamEngine.usable(q)):[];
  const heading=labels[b.concept]||topics.find(t=>t.id===b.concept)?.title||labels.__all;
  const coreNav=shortCheck&&['__core','__all'].includes(b.concept)?`<button type="button" data-mol-check="${b.concept==='__core'?'__all':'__core'}">${b.concept==='__core'?'Open full lecture bank':'Back to core check'}</button>`:'';
 
