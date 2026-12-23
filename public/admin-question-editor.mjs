@@ -546,10 +546,17 @@ export async function openQuestionEditor(target={}){
   return dialog;
  }
  say('Loading…');
+ // Lectures come with their course, which only loads when a page needs it. Learn also leaves the CVP archive out.
+ const wanted=new Set(DATA.items.map(x=>x.course).filter(c=>c!=='CVP'));
+ if(target.lectureId)wanted.add(itemFor(target.lectureId).course);
+ const loading=Promise.allSettled([...wanted].map(c=>window.reviewEnsureCourses?.([c])));
  try{await loadRecords();say('')}
  catch(error){say(error.message,'error');pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:error.status===403?'Only owners and Admins can edit questions. An owner must unlock Admin Settings first.':error.message})));return dialog}
+ say('Loading lectures…');
+ const missing=(await loading).some(result=>result.status==='rejected');say('');
  state.course=target.lectureId?itemFor(target.lectureId).course:courses()[0];
  paintCourses();paintLectures();
  await go(target);
+ if(missing)say('Some courses could not load. Close the editor and open it again.','warn');
  return dialog;
 }
