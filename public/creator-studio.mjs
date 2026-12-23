@@ -2,7 +2,7 @@
 // Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture and questions
 // for the labs, talk about them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
 import {controlRequest} from './admin-control-center.mjs?v=23';
-import {canCut,clipper,findMark,loudness,recorderMark} from './video-clipper.mjs';
+import {canCut,clipper,findMark,loudness,showMark} from './video-clipper.mjs';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
 // id, name, hue of its icon
@@ -324,7 +324,7 @@ function composer(post){
   const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
   screen.muted=true;screen.srcObject=live.stream;
   const stopClock=clock(time,live.elapsed),place=corner.parentNode;
-  const mics=h('select',{'aria-label':'Microphone',onchange:()=>live?.mic.use(mics.value).catch(()=>{note.textContent='That microphone could not be used.'}).then(fill)}),choice=h('label',{class:'cs-face',hidden:true},mics);
+  const mics=h('select',{'aria-label':'Microphone',onchange:()=>live?.mic.use(mics.value).catch(()=>{note.textContent='That microphone could not be used.'}).then(fill)}),choice=h('label',{class:'cs-face'},mics);
   const fill=async()=>{const found=await live?.mic.list();if(found)options(mics,found.all,found.now)};
   let paused=false,heard=false,silent=false;
   const meter=micMeter(live.mic,seconds=>{
@@ -333,7 +333,7 @@ function composer(post){
    if(was!==heard+' '+silent)say();
   });
   const say=()=>{
-   place.hidden=!paused||!face.checked;choice.hidden=!(paused||silent)||mics.length<2;
+   place.hidden=!paused||!face.checked;
    pause.replaceChildren(icon(paused?'play':'pause'),paused?'Resume':'Pause');time.classList.toggle('is-live',!paused);
    note.classList.toggle('is-alert',silent);
    note.textContent=paused?'Paused.'+(face.checked?' You can move your face to another corner.':''):silent?'Your microphone is not picking anything up. Check that it is not muted'+(mics.length>1?', or choose another one.':'.'):
@@ -341,9 +341,10 @@ function composer(post){
   };
   const pause=button('Pause',()=>{paused=live.pause();say()});
   sources.hidden=true;studio(true);
-  preview.replaceChildren(screen,h('div',{class:'cs-clip-tools'},time,meter.node,pause,choice,place,button('Stop recording',live.stop,'primary')),recorderMark(),recorderMark());
+  preview.replaceChildren(screen,h('div',{class:'cs-clip-tools'},time,meter.node,choice,pause,place,button('Stop recording',live.stop,'primary')));
+  const hideMark=showMark();
   say();fill().then(say);navigator.mediaDevices.ondevicechange=()=>fill().then(say);
-  const video=await live.result,{seen}=live;live=null;stopClock();meter.stop();navigator.mediaDevices.ondevicechange=null;note.classList.remove('is-alert');studio(false);sources.append(place);place.hidden=!face.checked;sources.hidden=false;
+  const video=await live.result,{seen}=live;live=null;hideMark();stopClock();meter.stop();navigator.mediaDevices.ondevicechange=null;note.classList.remove('is-alert');studio(false);sources.append(place);place.hidden=!face.checked;sources.hidden=false;
   if(box.isConnected)choose(video,seen);
  }
  const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getDisplayMedia),face=h('input',{type:'checkbox',onchange:()=>{corner.parentNode.hidden=!face.checked}});
