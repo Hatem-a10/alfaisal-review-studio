@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';import {slideLabels,insightFor,courseSlides
 import {workspaceRoute} from '../public/course-workspace-core.mjs';
 import {practiceStart} from '../public/phase2-practice.mjs';
 import {catalogCourse,visibleCatalogSets,assessmentGroups} from '../public/original-catalog.mjs';
-import {termPractice,bookletChapters} from '../public/term-practice.mjs';
+import {termPractice,bookletChapters,explained} from '../public/term-practice.mjs';
 import {loadTermTeaching} from '../public/term-teaching.mjs';
 import {runInThisContext} from 'node:vm';
 
@@ -99,6 +99,21 @@ test('joint booklet chapters retain their lecture links, sort numerically and co
  assert.deepEqual(questions.get(items.find(x=>x.members.includes('GIT-P2')).id),[joint]);
  assert.equal([...questions.values()].flat().length,3);
  assert.throws(()=>bookletChapters(pack,[{id:'bad',lectureIds:['REN-P2']}]),/Unknown booklet lecture/);
+});
+
+test('booklet explanations are complete and never replace the printed key',()=>{
+ const q={answer:1,options:['a','b'],page:7};
+ assert.equal(explained(q).explanation,'Printed key · B · b. See the original booklet, page 7.');
+ assert.match(explained(q,['Because.',['x','y']]).explanation,/^Printed key · B · b\. Because\. \(Explanation written with AI/);
+ assert.deepEqual(explained(q,['Because.',['x']]).reasons,['','']);
+ for(const [course,count] of [['git',344],['mol125',389]]){
+  const notes=JSON.parse(readFileSync(new URL('../public/booklet-explanations-'+course+'.json',import.meta.url),'utf8'));
+  assert.equal(Object.keys(notes).length,count);
+  for(const [id,[text,reasons]] of Object.entries(notes)){
+   assert.ok(text.length>20&&reasons.every(Boolean),id);
+   assert.equal(reasons.filter(x=>x==='This is the printed answer, explained above.').length,1,id);
+  }
+ }
 });
 
 test('current assessment libraries only list identified, interactive past papers in the selected course',()=>{
