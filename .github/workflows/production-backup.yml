@@ -1,7 +1,9 @@
 # Weekly export of the production D1 database into the private R2 bucket
 # review-studio-backups (complements D1 Time Travel's 30-day point-in-time restore).
-# The dump exists only on the ephemeral runner and in R2: no artifacts, no logs of its content.
-# Read-only for D1 data. A D1 export briefly pauses other queries, so it runs at a quiet hour.
+# Students with a lot of progress have it in an R2 file and only a pointer in D1, so those files are saved too.
+# Everything exists only on the ephemeral runner and in R2: no artifacts, no logs of its content.
+# Read-only for student data; the only write is one row in admin_backup_receipts, which Admin > Storage shows.
+# A D1 export briefly pauses other queries, so it runs at a quiet hour.
 name: Production backup
 
 on:
@@ -52,6 +54,9 @@ jobs:
           for t in study_snapshots study_materials; do grep -qE "CREATE TABLE [\`\"]?$t[\`\"]?" dump.sql || { echo "Missing table $t"; exit 1; }; done
           [ "$(grep -cE '^INSERT INTO [`"]?study_snapshots[`"]? ' dump.sql || true)" -gt 0 ] || { echo "study_snapshots is empty: refusing to store a suspicious backup"; exit 1; }
           tail -c 200 dump.sql | grep -q ";" || { echo "Export looks truncated"; exit 1; }
+          # The progress files this export points to. The live site keeps them for at least a day after they are replaced.
+          grep -E '^INSERT INTO [`"]?study_snapshots[`"]? ' dump.sql | grep -oE '"r2Snapshot":"progress/[^"]+"' | cut -d'"' -f4 | sort -u > keys.txt || true
+          echo "Progress files to save: $(wc -l < keys.txt)"
           gzip -9 dump.sql
           echo "Size: $(stat -c %s dump.sql.gz) bytes, sha256 $(sha256sum dump.sql.gz | cut -d' ' -f1)"
 
@@ -61,5 +66,46 @@ jobs:
           KEY="d1/$DATABASE/$(date -u +%Y-%m-%dT%H%MZ).sql.gz"
           npx --yes "$WRANGLER" r2 object put "$BUCKET/$KEY" --file dump.sql.gz --content-type application/gzip --remote
           rm -f dump.sql.gz
+          echo "KEY=$KEY" >> "$GITHUB_ENV"
           echo "### Production backup" >> "$GITHUB_STEP_SUMMARY"
           echo "- Stored \`$BUCKET/$KEY\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the large progress files
+        working-directory: ${{ runner.temp }}
+        env:
+          SOURCE: review-studio-production
+        run: |
+          cat > fetch.mjs <<'EOF'
+          import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+          import {dirname} from 'node:path';
+          const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,SOURCE}=process.env;
+          const keys=readFileSync('keys.txt','utf8').split('\n').filter(Boolean);let bytes=0,failed=0;
+          // Counts and status codes only: keys contain account IDs.
+          for(const key of keys){
+           if(!/^progress\/[\w:.-]+\/[0-9a-f-]{36}$/i.test(key)){failed++;console.log('Unexpected key format');continue}
+           let r;for(let i=0;i<3;i++){r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${SOURCE}/objects/${key}`,{headers:{authorization:'Bearer '+token}}).catch(()=>null);if(r?.ok||r?.status===403||r?.status===404)break;await new Promise(d=>setTimeout(d,2000))}
+           if(!r?.ok){failed++;console.log('One file could not be read: HTTP '+(r?.status??'no answer'));continue}
+           const body=Buffer.from(await r.arrayBuffer());if(!body.length){failed++;console.log('One file is empty');continue}
+           mkdirSync(dirname('files/'+key),{recursive:true});writeFileSync('files/'+key,body);bytes+=body.length;
+          }
+          console.log(`Read ${keys.length-failed} of ${keys.length} progress files, ${bytes} bytes`);
+          if(failed)process.exit(1);
+          EOF
+          mkdir -p files
+          BAD=0; node fetch.mjs || BAD=1
+          [ -d files/progress ] || [ ! -s keys.txt ] || { echo "No progress file could be read. The backup token needs Workers R2 Storage Read on $SOURCE."; exit 1; }
+          # Five slots that overwrite themselves, so about a month is kept without growing. MANIFEST names the matching export.
+          SLOT="progress/$DATABASE/slot-$(( $(date -u +%s) / 604800 % 5 )).tar"
+          echo "$KEY" > files/MANIFEST
+          tar -cf files.tar -C files .
+          npx --yes "$WRANGLER" r2 object put "$BUCKET/$SLOT" --file files.tar --content-type application/x-tar --remote
+          echo "- Stored $(find files/progress -type f 2>/dev/null | wc -l) of $(wc -l < keys.txt) progress files in \`$BUCKET/$SLOT\`" >> "$GITHUB_STEP_SUMMARY"
+          rm -rf files files.tar
+          exit "$BAD"
+
+      - name: Record the receipt for Admin > Storage
+        run: |
+          N=$(wc -l < "$RUNNER_TEMP/keys.txt")
+          SQL="INSERT INTO admin_backup_receipts (id,environment,provider,completed_at,status,components_json,verification_ref) VALUES ('github-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT','production','GitHub Actions','$(date -u +%Y-%m-%dT%H:%M:%SZ)','verified','{\"database\":\"$KEY\",\"progressFiles\":$N}','run $GITHUB_RUN_ID')"
+          # The backup itself is already stored, so a token without D1 write access only costs the receipt.
+          npx --yes "$WRANGLER" d1 execute "$DATABASE" --remote --command "$SQL" > /dev/null || echo "::warning::The backup is stored, but its receipt could not be written. The backup token needs D1 Edit."
