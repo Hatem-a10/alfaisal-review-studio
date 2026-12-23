@@ -5,7 +5,7 @@
 
 export const GRADIENTS=[
  {id:'violet-dusk',name:'Violet dusk',a:'#24135e',b:'#5a3bd6',c:'#c42f8f'},
- {id:'lavender',name:'Lavender',a:'#1f1a4a',b:'#5f4fb0',c:'#8a68c8'},
+ {id:'lavender',name:'Lavender',a:'#1b1a4e',b:'#5b52b8',c:'#5b93d2'},
  {id:'orchid',name:'Orchid',a:'#2a0f52',b:'#9a32c8',c:'#c2508a'},
  {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
  {id:'indigo-fire',name:'Indigo fire',a:'#140f4a',b:'#3f37c9',c:'#e0425a'},
