@@ -34,8 +34,9 @@ test('the page is cut with a little around it, and up to an end that is close',(
 });
 test('only long silences are cut, and a noisy room is left alone',()=>{
  const levels=(...parts)=>parts.flatMap(([db,seconds])=>Array(seconds*20).fill(db));
- assert.deepEqual(quietParts(levels([-20,5],[-70,3],[-20,5])),[]);
- assert.deepEqual(quietParts(levels([-20,5],[-70,6],[-20,5])).map(({from,to})=>[from.toFixed(2),to.toFixed(2)]),[['6.00','10.00']]);
+ assert.deepEqual(quietParts(levels([-20,5],[-70,1],[-20,5])),[]);
+ assert.deepEqual(quietParts(levels([-20,5],[-70,6],[-20,5])).map(({from,to})=>[from.toFixed(2),to.toFixed(2)]),[['5.50','10.50']]);
+ assert.deepEqual(quietParts(levels([-20,5],[-70,2],[-20,5])).map(({from,to})=>[from.toFixed(2),to.toFixed(2)]),[['5.50','6.50']]);
  assert.deepEqual(quietParts(levels([-20,5],[-42,6],[-20,5])),[]);
  assert.deepEqual(quietParts(levels([-70,20])),[]);
  assert.deepEqual(quietParts([...levels([-20,5]),...Array(200),...levels([-20,5])]),[]);
