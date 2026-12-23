@@ -70,7 +70,7 @@ A set is a post with `target` (`slide:<id>`, `model:<id>` or `lecture:<id>`) and
 
 Videos are for watching on the site only. The player has no download, picture-in-picture, casting or right-click menu, and shows the viewer's email over the picture. The server refuses a request that does not come from a video player on this site and tells browsers not to store the file. This deters copying; it cannot stop a determined person or a screen recorder (that needs paid DRM). Safari's own full screen hides the email.
 
-Posts are JSON in D1 `control_settings` (`bvideo:<post id>`), with no schema change. Files are private R2 objects under `bite-videos/<post id>/`. Uploads go up in 8 MB parts, because Cloudflare limits one request to 100 MB. All videos together can use 50 GB (`STORAGE_LIMIT`), counting uploads in progress. The next upload clears uploads abandoned for a day. Deleting an account erases its unapproved posts and keeps approved videos without the name.
+Posts are JSON in D1 `control_settings` (`bvideo:<post id>`), with no schema change. Files are private R2 objects under `bite-videos/<post id>/`. Uploads go up in 8 MB parts, because Cloudflare limits one request to 100 MB. All videos together can use 50 GB (`STORAGE_LIMIT`), counting uploads in progress. Delete erases the post, its messages and all its files at once; there is no trash. The next upload and a daily run (`sweepVideos`) finish deletes that failed and clear uploads abandoned for a day and files no post uses. Deleting an account erases its unapproved posts and keeps approved videos without the name.
 
 ## Analytics and operational data
 
