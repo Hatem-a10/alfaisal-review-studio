@@ -180,7 +180,11 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   const i=Number(t.dataset.batchQuestion);if(b.graded[i]||!Number.isInteger(b.answers[i]))return;
   const q=b.questions[i],ok=ExamEngine.isCorrect(q,b.answers[i]);
   b.graded[i]=true;if(ok)b.right+=1;
-  try{grade([{q,answer:b.answers[i]}])}catch(err){console.warn('Spaced review save',err)}
+  try{
+   const l=cardsOf()[q.id]?.l||lectureOf.get(q.id);grade([{q,answer:b.answers[i]}]);
+   // Review shows one copy of a question, so a right answer takes every copy of it out of Wrong answers.
+   if(ok){const x=DATA.items.find(item=>item.id===l),copies=x&&masteryGroups(x).find(g=>g.some(c=>c.id===q.id))||[q];window.reviewRecordWrongResults?.(copies,copies.map(c=>c.answer))}
+  }catch(err){console.warn('Spaced review save',err)}
  });
  // ---- One schedule per question (jude, 2026-12-23) ----
  // Review, a lecture's sets, Practice and Wrong answers all move the same card: right goes on to the next gap, wrong
