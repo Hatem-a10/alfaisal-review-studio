@@ -1,0 +1,1 @@
+Removed: the AI-written lecture questions are now deleted from the site, not only hidden. Past-paper, booklet, professors’ and owner-added questions stay, and saved answers and review passes are unchanged. Three Renal practicals reused those questions, so they now show teaching only.

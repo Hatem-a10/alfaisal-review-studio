@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 import {renalLessons,renalTeachingPack,validateRenalLessons} from '../public/renal-lessons.mjs';
 import {relatedHistologyStations} from '../public/renal-histology-practice.mjs';
 import {courses} from '../public/course-registry.mjs';
-test('registered Renal lectures assemble with five distinct core questions per topic',()=>{
+test('registered Renal lectures assemble in course order',()=>{
  const pack=renalTeachingPack();assert.deepEqual(pack.items.map(x=>x.id),courses.REN.lectureCodes.map(code=>'REN-'+code));
- assert.ok(pack.questions.length>=125);
- for(const g of Object.values(pack.guides))for(const t of g.sections)assert.ok(pack.questions.filter(q=>q.concept===t.id).length>=5);
 });
 test('missing or incomplete Renal teaching is an explicit validation error',()=>{
  assert.throws(()=>validateRenalLessons(renalLessons.slice(1)),/Missing registered REN lesson/);

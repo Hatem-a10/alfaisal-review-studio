@@ -1,4 +1,4 @@
-/* global applyTheme, persist, settings, render, view, storeOptions, DATA, LEARNING, uploads, inlineTopicsFor, lessonById, allLearningQuestions, ExamEngine, TOPIC_CHECKS, inlineGroups, chooseLesson, go, libraryDocumentURL, sourceById */
+/* global applyTheme, persist, settings, render, view, storeOptions, DATA, LEARNING, uploads, inlineTopicsFor, lessonById, allLearningQuestions, TOPIC_CHECKS, inlineGroups, chooseLesson, go, libraryDocumentURL, sourceById */
 import {deriveAccent} from './phase1-accent.mjs';
 import {ASSESSMENT_GRADIENTS,gradientById,chosenGradient,mountGradientPicker} from './accent-gradients.mjs';
 import {declutter} from './phase1-copy.mjs';
@@ -93,7 +93,7 @@ async function readingData({enrich=false}={}){
  return {
   lectures:DATA.items.filter(x=>!archived(x)&&lessonVisible(x.id)).map(x=>({id:x.id,lecture:x.id,title:x.title||x.name||x.id,context:x.id})),
   objectives:lessons.flatMap(l=>inlineTopicsFor(l).map((t,i)=>({id:l.id+':'+i,lecture:l.id,topic:i,title:t.title||t.concept||'Objective',context:l.id}))),
-  questions:allLearningQuestions().concat(Object.values(TOPIC_CHECKS).flat()).filter(q=>!ExamEngine.siteWritten(q)&&!archived(q)&&(!q.lessonId&&!q.lectureId&&!q.lectureIds?.length||questionLecture(q))).map(q=>({id:q.id,lecture:questionLecture(q),title:q.stem||q.question||q.prompt,context:questionLecture(q)||''})),
+  questions:allLearningQuestions().concat(Object.values(TOPIC_CHECKS).flat()).filter(q=>!archived(q)&&(!q.lessonId&&!q.lectureId&&!q.lectureIds?.length||questionLecture(q))).map(q=>({id:q.id,lecture:questionLecture(q),title:q.stem||q.question||q.prompt,context:questionLecture(q)||''})),
   materials:LEARNING.sources.concat(uploads).filter(s=>!archived(s)&&!archivedRefs.has(s.id)&&libraryDocumentURL(s)).map(s=>({id:s.id,title:s.displayName||s.name,context:'Material library',course:s.course||String(s.lectureId||s.lectureIds?.[0]||'').split('-')[0]})),
  };
 }

@@ -85,7 +85,7 @@ export async function checkCourseUI(page,label){
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   await visible('[data-ln-nest="questions"]');
   await click('[data-ln-nest="questions"]');
-  // Questions written for the site are out of practice, so Bite-sized questions waits here for its first set.
+  // Bite-sized questions waits here for its first set.
   await visible('[data-ln-nest="bquestions"].ln-empty-nest');
   await fits();
   // The lecture's booklet opens as a question set inside Learn, and its answers count in Practice's booklet.
@@ -101,8 +101,8 @@ export async function checkCourseUI(page,label){
   await visible('.practice-hub [data-practice-tile=booklet] .ln-bar');
   await visible('.practice-hub .ln-band');
   if(Object.keys(currentCourses).length>1)await visible('.ln-pill.selected[data-term-switch="'+course+'"]');
-  // Extra Questions appears once a subject has questions beyond its booklet that were not written for the site.
-  const extras=await page.evaluate(c=>window.reviewTermPack(c).questions.some(q=>!ExamEngine.siteWritten(q)),course);
+  // Extra Questions appears once a subject has questions beyond its booklet.
+  const extras=await page.evaluate(c=>window.reviewTermPack(c).questions.length>0,course);
   await count('.practice-hub [data-practice-tile=sets]',extras?1:0);
   for(const tool of ['booklet','wrong','mock','original','previous']){
    await visible('.practice-hub [data-practice-tile='+tool+'] .bk-card');

@@ -14,10 +14,11 @@ const LabCore=(()=>{
   return !visual.length || visual.some(question => Number.isSafeInteger(question.answer)&&question.answer>=0&&(!Array.isArray(question.options)||validChoice(question,question.answer))&&answers?.[question.id]===question.answer);
  }
  function mastered(data,topic) {
-  const qs=array(topic?.questions);if(!validId(topic?.id)||!qs.length)return false;
+  const qs=array(topic?.questions);if(!validId(topic?.id))return false;
   const earned = data?.mastery?.[topic.id];
   const hasVisual = qs.some(question => question?.visual || question?.figure);
   if (earned && typeof earned==='object' && (earned.at===undefined||Number.isFinite(stamp(earned))) && (!hasVisual || earned.visual===true)) return true;
+  if(!qs.length)return false;
   return array(data?.attempts).some(attempt => {
    if(!attempt||attempt.topic!==topic.id||attempt.kind!=='mcq'||attempt.total!==qs.length||!Number.isSafeInteger(attempt.correct)||attempt.correct<0||attempt.correct>attempt.total||attempt.correct/attempt.total<.85)return false;
    if(attempt.answers!==undefined){const checked=score(qs,attempt.answers);if(!checked.complete||checked.correct!==attempt.correct)return false}

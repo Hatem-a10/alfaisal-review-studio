@@ -28,17 +28,16 @@ test('a new subject cannot silently skip browser checks',()=>{
 });
 
 for(const id of subjectIds()){
- test(id+' has shared routes, lesson progress and practice coverage',async()=>{
+ test(id+' has shared routes and lesson progress',async()=>{
   const config=currentCourses[id];
   for(const view of ['learning','library','booklet','practice']){
    assert.deepEqual(workspaceRoute('#'+config.slug+'/'+view),{course:id,view});
   }
   assert.match(config.assessmentPath,/^materials\/.+\.json$/);
-  const {items,lessons,questions}=await loadTermTeaching(id);
+  const {items,lessons}=await loadTermTeaching(id);
   const ids=termLessons.filter(l=>l.course===id).map(l=>l.id).sort();
   assert.deepEqual(items.map(l=>l.id).sort(),ids);
   assert.deepEqual(lessons.map(l=>l.id).sort(),ids);
-  assert.deepEqual([...new Set(questions.flatMap(q=>q.lectureIds))].sort(),ids);
   for(const key of ids)assert.equal(progressLectureCourses.get(key),config,key);
  });
  test(id+' shows only attemptable official assessments',()=>{

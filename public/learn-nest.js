@@ -854,7 +854,7 @@
   for(const m of mods){const k=labSubject(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)}
   const rows=[...groups].map(([k,list])=>'<h3 class="ln-block">'+esc(k)+'</h3>'+list.map(m=>{
    const stable=d?m.topics.filter(t=>{try{return LabCore.mastered(d,t)}catch{return false}}).length:0;
-   return card({attrs:'data-ln-practical="'+esc(m.id)+'"',hue:meta(k).hue,icon:meta(k).icon,title:m.title,metrics:[metric(stable,m.topics.length,'topics stable')],count:labQuestions(m)||null,countLabel:labQuestions(m)===1?'question':'questions'});
+   return card({attrs:'data-ln-practical="'+esc(m.id)+'"',hue:meta(k).hue,icon:meta(k).icon,title:m.title,metrics:stable||labQuestions(m)?[metric(stable,m.topics.length,'topics stable')]:[],count:labQuestions(m)||null,countLabel:labQuestions(m)===1?'question':'questions'});
   }).join('')).join('');
   return head+open+'<div class="ln-subjects">'+stations+(rows||'<div class="ln-panel ln-empty-state"><p>No practicals have been added for this course yet.</p></div>')+'</div></section>';
  }

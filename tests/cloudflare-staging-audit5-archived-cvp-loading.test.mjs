@@ -71,7 +71,7 @@ function supplemental({fresh=true,archive=false,permitted=false}={}){
 }
 test('CVP-specific walkthrough is fetched only after explicitly authorized archive visit',async()=>{
  const a=supplemental();await a.init();
- assert.deepEqual(a.paths.sort(),['/lesson-expansion-data-active.json?v=1','/supplemental-objective-questions-active.json?v=1','/topic-takeaways-active.json?v=1'].sort());
+ assert.deepEqual(a.paths.sort(),['/lesson-expansion-data-active.json?v=1','/supplemental-objective-questions-active.json?v=2','/topic-takeaways-active.json?v=1'].sort());
  a.render();assert.ok(a.counts().normal>0);
  a.setArchive(true,false);await a.init();assert.equal(a.paths.length,3);
  a.setArchive(true,true);await a.init();assert.deepEqual(a.paths.filter(x=>x.includes('cvp-source')),[ '/cvp-source-walkthroughs.json?v=2' ]);
@@ -92,7 +92,7 @@ test('enriched search does not trigger archived bank requests before workspace p
 test('split active academic pack preserves every MOL question and restores canonical CVP order',async()=>{
  const original=JSON.parse(source('supplemental-objective-questions.json')),active=JSON.parse(source('supplemental-objective-questions-active.json'));
  const mol=original.questions.filter(q=>q.lectureIds.every(id=>id.startsWith('MOL-')));
- assert.equal(active.questions.length,624);
+ assert.equal(active.questions.length,48);
  assert.deepEqual(active.questions,mol);
  assert.deepEqual(active.mappings,Object.fromEntries(Object.entries(original.mappings).filter(([,value])=>JSON.stringify(value).includes('MOL-'))));
  assert.deepEqual(active.append,Object.fromEntries(Object.entries(original.append).filter(([id])=>/mol/i.test(id))));

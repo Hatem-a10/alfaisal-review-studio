@@ -24,17 +24,12 @@ const byTopic={
  'REN-TBL2-principal-cell':'P6',
  'REN-TBL2-glucose':'P5',
 };
-const crossTopic={
- 'REN-TBL1-nephron-histology-applied-2':'P5',
- 'REN-TBL1-vasoactive-factors-applied-2':'P7',
-};
 
 export function renalExtraLectureIds(question){
  if(!question.lectureIds.some(id=>/^REN-TBL\d+$/.test(id)))return question.lectureIds;
  const direct=question.lectureIds.filter(id=>!/^REN-TBL\d+$/.test(id));
  if(direct.length)return direct;
  const paper=question.id.match(/^ren-19-tbl-([12])-mcq-(\d+)$/);
- const citedLesson=question.id.slice((question.concept||'').length).match(/^-(a[1-9]\d*|p[1-9]\d*)-/i)?.[1]?.toUpperCase();
- const code=paper?batch19[paper[1]][Number(paper[2])-1]:crossTopic[question.id]||citedLesson||byTopic[question.concept];
+ const code=paper?batch19[paper[1]][Number(paper[2])-1]:byTopic[question.concept];
  return code?['REN-'+code]:question.lectureIds;
 }
