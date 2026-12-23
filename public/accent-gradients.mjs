@@ -6,11 +6,11 @@
 export const GRADIENTS=[
  {id:'violet-dusk',name:'Violet dusk',a:'#24135e',b:'#5a3bd6',c:'#c42f8f'},
  {id:'lavender',name:'Lavender',a:'#1b1a4e',b:'#5b52b8',c:'#5b93d2'},
- {id:'orchid',name:'Orchid',a:'#2a0f52',b:'#9a32c8',c:'#c2508a'},
  {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
  {id:'indigo-fire',name:'Indigo fire',a:'#140f4a',b:'#3f37c9',c:'#e0425a'},
  {id:'nebula',name:'Nebula',a:'#0a0a3a',b:'#4a2fe0',c:'#1d96d3'},
  {id:'ocean',name:'Ocean',a:'#071f4a',b:'#1859c4',c:'#0b8aa6'},
+ {id:'amalfi',name:'Amalfi',a:'#06283f',b:'#0a6a9c',c:'#dd5f36'},
  {id:'cobalt-mint',name:'Cobalt mint',a:'#0a1a4a',b:'#2f4fe0',c:'#0f9a5f'},
  {id:'slate-azure',name:'Slate azure',a:'#0f1a2a',b:'#36507a',c:'#1f86c9'},
  {id:'royal-gold',name:'Royal gold',a:'#0b1640',b:'#263f8f',c:'#a8770f'},
@@ -30,9 +30,9 @@ export const GRADIENTS=[
  {id:'ember',name:'Ember',a:'#2e0606',b:'#a8201a',c:'#b8800f'},
  {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
  {id:'rose-gold',name:'Rose gold',a:'#2c0f18',b:'#a3485a',c:'#c97a70'},
- {id:'rosewood',name:'Rosewood',a:'#2a1210',b:'#8a3a3a',c:'#c04a6a'},
  {id:'onyx',name:'Onyx',a:'#07080b',b:'#2f343f',c:'#67738a'},
  {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
+ {id:'sweetheart',name:'Sweetheart',a:'#4d0719',b:'#c9193f',c:'#ec5f86'},
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
  {id:'flamingo',name:'Flamingo',a:'#560f47',b:'#c2267f',c:'#e8629c'},
  {id:'crimson-violet',name:'Synthwave',a:'#14052e',b:'#c0193f',c:'#6a2fd6'},
@@ -40,7 +40,7 @@ export const GRADIENTS=[
 
 /* Accents that were retired because they looked too close to another one. A student who saved one
    keeps the accent it most resembled. */
-export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'orchid'};
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'sweetheart','orchid':'sweetheart','rosewood':'rose-gold'};
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
 export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
@@ -84,4 +84,4 @@ export function chosenGradient(settings){
 
 
 // Assessment colors use the same collection as the appearance picker.
-export const ASSESSMENT_GRADIENTS=['violet-dusk','ocean','sunset','lagoon','copper','emerald-sky','orchid','ember'];
+export const ASSESSMENT_GRADIENTS=['violet-dusk','ocean','sunset','lagoon','copper','emerald-sky','sweetheart','ember'];
