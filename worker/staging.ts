@@ -6,7 +6,7 @@ import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
 import {allowSignInRequest,clearOldSignInCounts,authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
-import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
+import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,ownerReverify} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {renalExtraAssessmentPath,studentRenalAssessments} from '../public/renal-assessment-access.mjs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
@@ -200,7 +200,8 @@ const stagingWorker = {
      if(canonical==='api/academic-config')return adminResponse({error:'Publish an academic revision in the Admin Control Center.'},owner?409:403);
      if(canonical==='api/shared-decks'||canonical.startsWith('api/admin-assets/')){
       if(!owner||row?.admin_panel_unlocked!==1)return adminResponse({error:'Owner authorization required.'},403);
-      if(!await verifiedAdminChallenge(env.DB,auth.user,config))return adminResponse({error:'Confirm the Admin phrase in the Admin Control Center first.'},428);
+      const stale=ownerReverify(config,auth.user);
+      if(stale)return stale;
       legacyAudit=auditWriter(env.DB,auth.user,'owner');
       await legacyAudit.mutate([],'legacy.write-requested',canonical);
      }

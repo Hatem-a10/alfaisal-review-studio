@@ -1,7 +1,7 @@
 /* global toast, AnatomyAtlas */
 // Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture and questions
 // for the labs, talk about them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
-import {controlRequest} from './admin-control-center.mjs?v=22';
+import {controlRequest} from './admin-control-center.mjs?v=23';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
 // id, name, hue of its icon
