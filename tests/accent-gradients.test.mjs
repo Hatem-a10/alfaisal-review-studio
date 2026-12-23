@@ -45,3 +45,13 @@ test('sync details and the damaged-data export live in Site settings',()=>{
  assert.match(s,/summary\?\.addEventListener\('click',e=>\{e\.preventDefault\(\);open\.click\(\)\}\)/);
  assert.match(read('public/study-next.mjs'),/document\.querySelector\('\.sync-widget-body'\)/);
 });
+
+test('an account with no saved accent starts on Atlas; saved choices, Auto included, are kept',()=>{
+ const line=read('public/app.js').split('\n').find(l=>l.startsWith('function cleanSettings('));
+ const clean=new Function('return '+line)(),pick=s=>{const {accentAuto,accentPalette,accent}=clean(s);return [accentAuto,accentPalette,accent]};
+ const atlas=gradientById('atlas');
+ for(const fresh of [undefined,{},{theme:'light'}])assert.deepEqual(pick(fresh),[false,'atlas',atlas.b]);
+ assert.deepEqual(pick({accentAuto:true}),[true,'','#5b4bd0']);
+ assert.deepEqual(pick({accent:'#5b4bd0'}),[true,'','#5b4bd0']);
+ assert.deepEqual(pick({accentAuto:false,accentPalette:'ocean',accent:'#1859c4'}),[false,'ocean','#1859c4']);
+});
