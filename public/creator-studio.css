@@ -105,13 +105,13 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 .cs-clip-now{position:absolute;z-index:1;inset-block:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0009;pointer-events:none}
 .cs-clip-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .cs-clip-tools>.primary{margin-left:auto}
-.cs-clip-tools>.cs-mic+button{margin-right:auto}
+.cs-clip-tools>.cs-mic+.cs-face+button{margin-right:auto}
 .cs-clip-tools>.cs-mic~.primary{margin-left:0}
 :root .cs-clip-tools .cs-face select{width:100%;max-width:200px;text-overflow:ellipsis}
 @media (min-width:760px){
  .cs-clip-tools:has(>.cs-mic){flex-wrap:nowrap}
  .cs-clip-tools:has(>.cs-mic)>*{flex:none}
- .cs-clip-tools:has(>.cs-mic)>button+.cs-face{flex:0 1 auto;min-width:0}
+ .cs-clip-tools:has(>.cs-mic)>.cs-mic+.cs-face{flex:0 1 auto;min-width:0}
 }
 :root :is(.cs-clip-tools button,.cs-preview>button){display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .cs-clip-tools button:disabled{opacity:.45}
@@ -133,7 +133,8 @@ html[data-theme=amoled] :is(.cs-mic.is-silent,.cs-dialog .cs-note.is-alert){colo
 @keyframes cs-live{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.cs-clip-cut,.cs-clock::before{animation:none!important}}
 /* Auto trim finds this row of colours in a recording (video-clipper.mjs). Keep its size and colours. */
-.cs-mark{position:fixed;z-index:9;left:10px;bottom:10px;display:flex;pointer-events:none}
+.cs-marks{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;overflow:hidden;background:none;pointer-events:none}
+.cs-mark{position:absolute;left:10px;bottom:10px;display:flex;pointer-events:none}
 .cs-mark~.cs-mark{inset:10px 10px auto auto}
 .cs-mark i{width:10px;height:9px}
 .cs-status:empty,.cs-note:empty,.cs-preview:empty{display:none}
