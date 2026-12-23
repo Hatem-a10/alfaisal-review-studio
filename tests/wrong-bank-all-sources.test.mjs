@@ -249,10 +249,11 @@ test('removal and restore survive stale device merges while a new mistake return
  assert.equal(receive(removed,a.snapshot()).length,2);
  assert.equal(b.active().find(e=>e.question.id==='q').misses,2);
 });
-test('Bite-sized questions are never collected, and ones saved earlier are hidden but kept',()=>{
+test('Bite-sized and lab questions are never collected, and ones saved earlier are hidden but kept',()=>{
  const ctx=setup(),record=ctx.window.reviewRecordWrongResults;
  const creator={...q,id:'bite-12345678-1'},owner={...q,id:'admin-REN-P1-abc',kind:'Bite-sized questions'},booklet={...q,id:'admin-REN-P1-def',kind:'Booklet'};
  record([creator,owner,booklet],[1,1,1]);
+ ctx.window.reviewRecordRecallResult({id:'atlas:heart:apex',lectureIds:['CVP-Heart'],question:'Identify the structure',explanation:'Apex',kind:'3D Lab',reviewInSource:'anatomy'},false);
  assert.deepEqual(Array.from(ctx.active(),row=>row.question.id),['admin-REN-P1-def']);
  ctx.writeWrongBank({entries:[{question:creator,choice:1,missedAt:at(1),examId:'old'}],exams:[]});
  assert.equal(ctx.active().length,0);

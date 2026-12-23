@@ -55,8 +55,9 @@ function wrongFacultyAccess(q){
  if(q?.id?.startsWith('com19-'))return false; // the COM booklet is gone; answers saved from it stay hidden
  return !adapted||typeof mayStudyAdaptedAjr==='function'&&mayStudyAdaptedAjr();
 }
-// Bite-sized questions stay out of Wrong answers (jude, 2026-12-23). Ones saved before that are hidden, not deleted.
-function wrongBankTakes(q){return wrongFacultyAccess(q)&&!q.id?.startsWith('bite-')&&q.kind!=='Bite-sized questions'}
+// Bite-sized questions and lab questions (which need the slide or 3D model) stay out of Wrong answers
+// (jude, 2026-12-23). Ones saved before that are hidden, not deleted.
+function wrongBankTakes(q){return wrongFacultyAccess(q)&&!q.reviewInSource&&!q.id?.startsWith('bite-')&&q.kind!=='Bite-sized questions'}
 function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
 }
