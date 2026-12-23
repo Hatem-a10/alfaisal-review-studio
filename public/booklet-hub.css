@@ -244,3 +244,52 @@ html:root body:not(.xp-exam-active) #content .practice-hub .bk-side small{font-s
 }
 :root body:not(.xp-exam-active) #content .term-booklet-info>span{margin-right:auto}
 :root body:not(.xp-exam-active) #content .term-booklet-info a{color:var(--rs-ink);text-decoration:underline}
+/* Wrong answers (study-workflows.js, jude 2026-12-23): Learn rows by lecture, each opening its missed questions. */
+html:root[data-ui=modern] body:not(.xp-exam-active) #content .wrong-bank-list{
+ & .wa-start{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+ & .wa-start button{min-height:46px;padding:8px 22px;border:1px solid #fff;border-radius:999px;box-shadow:none;font-weight:700}
+ & .wa-go{background:#fff;color:#201e38}
+ & .wa-go:hover{background:rgb(255 255 255/.88)}
+ & .wa-alt{border-color:rgb(255 255 255/.6);background:rgb(0 0 0/.28);color:#fff}
+ & .wa-start button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ & .ln-block{padding:12px 6px 6px}
+ & .wa-lecture{border-bottom:1px solid var(--rs-line)}
+ & .wa-lecture:last-child{border-bottom:0}
+ & .ln-chev{transition:transform .15s}
+ & [aria-expanded=true] .ln-chev{transform:rotate(90deg)}
+ & .wa-questions{margin:0 0 14px;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-canvas)}
+ & .wa-question{padding:0 16px;border-bottom:1px solid var(--rs-line);overflow-wrap:anywhere}
+ & .wa-question:last-child{border-bottom:0}
+ & .wa-question summary{display:grid;gap:3px;padding:12px 0;cursor:pointer;list-style:none}
+ & .wa-question summary::-webkit-details-marker{display:none}
+ & .wa-question summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ & .wa-question h3{margin:0;color:var(--rs-ink);font:600 1rem/1.45 var(--rs-text,inherit);letter-spacing:0}
+ & .wa-question details:not([open]) h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ & .wa-question details:not([open]) .qe-media{display:none}
+ & .wa-question :is(summary small,p span){color:var(--rs-muted);font-size:.85rem}
+ & .wa-question p{margin:0 0 8px;padding:0;border:0;background:none;color:var(--rs-ink);font-size:1rem;line-height:1.55}
+ & .wa-question img{max-width:100%}
+ & .wa-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0 14px}
+ & .wa-actions :is(button,.rs-report-trigger,.qe-edit-chip){min-height:40px;margin:0;padding:6px 16px;border:1px solid var(--rs-line-strong);border-radius:var(--rs-control-radius);background:transparent;box-shadow:none;color:var(--rs-ink);font-size:.9rem;font-weight:600}
+ & .wa-actions button:hover{border-color:var(--accent)}
+ & .wa-actions [data-practice-wrong-id]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+ & .wa-note{margin:0;padding:14px 18px;color:var(--rs-ink)}
+ & #wrongTools{padding:4px 18px;border-top:1px solid var(--rs-line)}
+ & #wrongTools summary{padding:14px 0;font-size:1rem;cursor:pointer;color:var(--rs-ink);font-weight:650}
+ & #wrongFind{display:flex;gap:8px;padding:0 0 8px}
+ & #wrongFind input{flex:1;min-width:0}
+ & #wrongTools label{display:grid;gap:4px;color:var(--rs-ink-2);font-size:.85rem}
+ & #wrongTools :is(input,select){min-height:44px}
+ @media(pointer:coarse){& .wa-actions :is(button,.rs-report-trigger,.qe-edit-chip){min-height:44px}& #wrongTools :is(input,select){font-size:16px}}
+ /* Phones keep the count, under the lecture's name, and the arrow, since a row opens in place. */
+ @container ln (max-width:560px){
+  & .wa-start{flex:1 0 100%;margin:0}
+  & .wa-start button{flex:1 1 auto}
+  & .ln-card-wrap .ln-subject{grid-template-columns:auto minmax(0,1fr) auto;row-gap:2px}
+  & .ln-card-wrap .ln-icon{grid-row:1/3}
+  & .ln-card-wrap .ln-main{align-self:end}
+  & .ln-card-wrap .ln-count{display:flex;grid-area:2/2;align-items:baseline;gap:4px;padding:0;border:0}
+  & .ln-card-wrap .ln-count b{font-size:.85rem}
+  & .ln-card-wrap .ln-chev{display:block;grid-area:1/3/3/4}
+ }
+}

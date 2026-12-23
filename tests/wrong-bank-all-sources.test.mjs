@@ -17,7 +17,7 @@ function setup(){
  const ctx=vm.createContext({Storage,localStorage:new Storage(),window:{},crypto:{randomUUID},toast:assert.fail,KEY:'alfaisal-review-studio-v1'});
  const bank=read('wrong-bank.js').split('const resultsWithWrongBank=')[0];
  vm.runInContext(read('study-vault.js')+'\n'+read('exam-engine.js')+'\n'+bank+
-  '\nthis.snapshot=StudyVault.snapshot;this.merge=StudyVault.merge;this.active=wrongEntriesInView;this.saveExam=saveMissedExam;this.isFaculty=wrongFacultyQuestion;',ctx);
+  '\nthis.snapshot=StudyVault.snapshot;this.merge=StudyVault.merge;this.active=wrongEntriesInView;this.saveExam=saveMissedExam;',ctx);
  return ctx;
 }
 test('only booklet questions are collected, and other questions saved earlier are hidden but kept',()=>{
@@ -96,29 +96,27 @@ test('after-each feedback followed by submitting the same set records its mistak
 test('new mixed sets shuffle the entire filtered bank while individual retries open the chosen question',async()=>{
  const source=read('study-workflows.js');
  const entries=Array.from({length:50},(_,i)=>({
-  question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],facultyGroup:i<2?'ajr':null,keyUncertain:i===3,reviewInSource:i===9?'original':null},
-  choice:i===5?null:1
+  question:{...q,id:'miss-'+i,lectureIds:[i<45?'REN-P1':'MOL-1'],selfCheck:i<2,keyUncertain:i===3},
+  choice:1,missedAt:at(1)
  }));
  const startButton={textContent:''};
  const context=vm.createContext({
   document:{addEventListener:(event,handler)=>{context[event]=handler},getElementById:()=>startButton},
-  wrongEntriesInView:()=>entries,wrongFilter:'wrong',wrongCourse:'REN',wrongSource:'all',
-  wrongFacultyQuestion:question=>!!question.facultyGroup,
+  wrongEntriesInView:()=>entries,DATA:{items:[{id:'REN-P1',title:'Kidney function'},{id:'MOL-1',title:'Genes'}]},
   wrongBankPanel:()=>'',etSet:null,etPracticeTab:null,etShuffleQuestion:question=>question,parkedPracticeSets:new Map(),crypto:{randomUUID},
   practiceResumePending:false,view:'practice',KEY:'fixture',localStorage:{getItem:()=>null},navigator:{onLine:false},
   refreshSavedWrong:async()=>context.shared,parkPracticeSet:()=>{},adoptSavedWrong:()=>{},
   StudyVault:{isWrongPractice:set=>set?.wrongReview===true},
   savePracticeDraft:()=>{context.shared=context.etSet},render:()=>{},toast:assert.fail
  });
- vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('let wrongPage='),source.indexOf('const setBeforeRepair='))+
-  '\nthis.draw=(value)=>Math.random=()=>value;this.page=()=>wrongPage;this.set=()=>etSet;',context);
+ vm.runInContext(read('exam-engine.js')+'\n'+source.slice(source.indexOf('const wrongSetSizes='),source.indexOf('const setBeforeRepair='))+
+  '\nthis.draw=(value)=>Math.random=()=>value;this.set=()=>etSet;wrongRedraw=()=>{};',context);
  vm.runInContext('quickRetry=x=>globalThis.chosen=x.question.id',context);
  const click=async(id,dataset={})=>{
   context.click({target:{closest:()=>({id,dataset})}});
   await new Promise(resolve=>setImmediate(resolve));
  };
  const clear=()=>{context.shared=context.etSet=null};
- click('',{wrongPage:'1'});
  context.draw(.999);
  await click('practiceFilteredWrong');
  const first=Array.from(context.set().questions,question=>question.id);
@@ -130,12 +128,10 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  context.draw(0);
  await click('practiceFilteredWrong');
  const second=Array.from(context.set().questions,question=>question.id);
- assert.equal(context.page(),1);
  assert.equal(new Set(first).size,30);
  assert.equal(new Set(second).size,30);
  assert.notDeepEqual(first,second);
- assert.ok(second.includes('miss-33'));
- assert.ok([...first,...second].every(id=>!['miss-3','miss-5','miss-9'].includes(id)&&Number(id.slice(5))<45));
+ assert.ok([...first,...second].every(id=>id!=='miss-3'));
  context.change({target:{id:'wrongSetSize',value:'10'}});
  assert.equal(vm.runInContext('wrongSetLimit()',context),10);
  clear();
@@ -147,12 +143,21 @@ test('new mixed sets shuffle the entire filtered bank while individual retries o
  await click('practiceFilteredWrong');
  assert.deepEqual(
   Array.from(context.set().questions,question=>question.id).sort(),
-  entries.slice(0,45).filter(row=>Number.isInteger(row.choice)&&!row.question.keyUncertain&&!row.question.reviewInSource).map(row=>row.question.id).sort()
+  entries.filter(row=>!row.question.keyUncertain).map(row=>row.question.id).sort()
  );
  clear();
  await click('',{practiceWrongId:'miss-44'});
  assert.equal(context.chosen,'miss-44');assert.equal(context.set(),null);
- context.change({target:{id:'wrongSource',value:'faculty'}});
+ // One lecture on its own, then a search by lecture name.
+ clear();
+ await click('',{waPractice:'MOL-1'});
+ assert.deepEqual(Array.from(context.set().questions,question=>question.id).sort(),['miss-45','miss-46','miss-47','miss-48','miss-49']);
+ context.submit({preventDefault(){},target:{id:'wrongFind',elements:{term:{value:'genes'}}}});
+ clear();
+ await click('practiceFilteredWrong');
+ assert.equal(context.set().questions.length,5);
+ context.submit({preventDefault(){},target:{id:'wrongFind',elements:{term:{value:''}}}});
+ context.change({target:{id:'wrongType',value:'written'}});
  clear();
  await click('practiceFilteredWrong');
  assert.deepEqual(Array.from(context.set().questions,question=>question.id).sort(),['miss-0','miss-1']);
