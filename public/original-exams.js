@@ -239,12 +239,12 @@ function instructorViewer(set,run,questions,grade){
  const index=question?run.ids.indexOf(question.id):-1,flagged=!!run.xp?.flags?.[index];
  const timing=done?'':paperAnswerTiming();
  const shared=window.reviewQuestionFlow;
- const toolbar=shown.length?shared?.paperToolbar({questions:shown,answers:run.answers,position,finished:done,
+ const toolbar=shown.length?shared?.paperToolbar({questions:shown,answers:run.answers,position,finished:done,flagged:shown.map(q=>!!run.xp?.flags?.[run.ids.indexOf(q.id)]),
   checked:paperAnswerChecked,jump:instructorJumpDraft?.run===run.startedAt?instructorJumpDraft.value:position+1,controls:timing}):'';
  const undo=question&&!done&&Object.hasOwn(run.answers,question.id)?`<button type="button" class="qf-undo" data-paper-undo aria-label="Undo answer to question ${position+1}" title="Clear your answer (U)">${shared?.undoMarkup||'Undo answer'}</button>`:'';
  const questionMarkup=question?originalQuestionMarkup(question,index).replace('<div class="section-head">','<div class="section-head">'+undo).replace('class="original-question"','class="original-question concept-question qf-current" tabindex="-1"').replace(/class="original-question-figure"/g,'class="original-question-figure question-image-wrap"'):'<p>No questions match this review filter.</p>';
  const tools=done?'':`<button type="button" data-instructor-first>First unanswered</button>
-   ${question?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'Unflag':'Flag'} question</button>`:''}
+   ${question?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'⚑ Flagged':'Flag question'}</button>`:''}
    ${question&&paperAfterEach()&&!paperAnswerChecked(question.id)&&(!question.options.length||Object.hasOwn(run.answers,question.id))?'<button type="button" data-paper-check>Check answer</button>':''}`;
  return `<section class="original-run instructor-viewer"><div class="paper-session-bar">
    <div class="paper-launch-slot"><!--paper-launch--></div>

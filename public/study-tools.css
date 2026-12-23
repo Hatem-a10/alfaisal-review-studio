@@ -8,7 +8,6 @@
 .sr-summary p button{margin-left:8px}
 .q-annot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
 .q-annot>button,.q-annot summary{font-size:13px;padding:6px 12px;min-height:34px}
-.q-annot .q-flag[aria-pressed=true]{border-color:#d9547f;color:#d9547f}
 .q-annot .q-note{flex:1 1 220px}
 .q-annot .q-note summary{display:inline-flex;align-items:center;border:1px solid var(--rs-line,#8884);border-radius:9px;cursor:pointer;list-style:none}
 .q-annot .q-note summary::-webkit-details-marker{display:none}
