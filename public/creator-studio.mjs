@@ -374,7 +374,7 @@ function composer(post){
   label('Title',h('input',{name:'title',required:true,maxlength:120,value:post?.title||''})),
   label('Caption (optional)',Object.assign(h('textarea',{name:'caption',maxlength:1000,rows:3}),{value:post?.caption||''})),
   sources,preview,note,
-  mine&&label(post?.deck?'Replace the PowerPoint (optional .pptx, students do not see it)':'PowerPoint you made for it (optional .pptx, students do not see it)',deck));
+  mine&&label(post?.deck?'Replace the PowerPoint':'PowerPoint you made for it',deck));
  const {box,status}=dialog(post?'Edit post':'New Bite-sized video',fields,!mine?'Save':post?'Send for approval':'Post for approval',async form=>{
    if(live)throw Error('Stop the recording first.');
    if(!file&&!post?.src)throw Error('Choose or record a video first.');
