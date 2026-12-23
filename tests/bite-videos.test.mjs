@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {controlRoute} from '../lib/admin-control.mjs';
 import {questionAdmin,questionStudent} from '../lib/admin-questions.mjs';
-import {biteVideoRoute,PART_BYTES,STORAGE_LIMIT} from '../lib/bite-videos.mjs';
+import {sweepVideos,biteVideoRoute,PART_BYTES,STORAGE_LIMIT} from '../lib/bite-videos.mjs';
 
 const origin='https://staging.example',prefix='clerk:'+'a'.repeat(64)+':';
 const person=name=>({id:prefix+name,sessionId:name+'-session'});
@@ -12,9 +12,9 @@ const owner=person('user_owner'),creator=person('user_creator'),other=person('us
 const mp4=(size,fill=1)=>{const b=new Uint8Array(size).fill(fill);b.set([0,0,0,24,102,116,121,112]);return b};
 
 function bucket(){
- const files=new Map(),uploads=new Map();let n=0;
+ const files=new Map(),uploads=new Map(),uploaded=new Map();let n=0;
  const object=(b,range)=>({size:b.length,body:new Response(range?b.slice(range.offset,range.offset+range.length):b).body});
- return {files,uploads,
+ return {files,uploads,uploaded,
   createMultipartUpload:async key=>{const uploadId='u'+ ++n;uploads.set(uploadId,{key,parts:new Map()});return {uploadId,abort:async()=>{uploads.delete(uploadId)}}},
   resumeMultipartUpload:(key,uploadId)=>({
    uploadPart:async(partNumber,body)=>{const etag='e'+ ++n;uploads.get(uploadId).parts.set(partNumber,{etag,bytes:new Uint8Array(body)});return {partNumber,etag}},
@@ -24,7 +24,7 @@ function bucket(){
   head:async key=>files.has(key)?{size:files.get(key).length}:null,
   get:async(key,o)=>files.has(key)?object(files.get(key),o?.range):null,
   put:async(key,value)=>{files.set(key,Buffer.from(value))},
-  list:async({prefix:start})=>({objects:[...files.keys()].filter(k=>k.startsWith(start)).map(key=>({key}))}),
+  list:async({prefix:start})=>({objects:[...files.keys()].filter(k=>k.startsWith(start)).map(key=>({key,uploaded:new Date(uploaded.get(key)??Date.now())}))}),
   delete:async keys=>{for(const k of [keys].flat())files.delete(k)}};
 }
 async function harness(t){
@@ -247,4 +247,19 @@ test('Bite-sized questions: checked, approved, then served like owner-added ques
  assert.deepEqual((await live()).map(e=>e.fields.question),['Which nerve?']);
  assert.equal((await h.v('delete/'+id,owner,{})).status,200);
  assert.deepEqual(await live(),[]);
+});
+
+test('a delete that failed is finished later, and files no post uses are cleared after a day',async t=>{
+ const h=await harness(t),{DB,BUCKET}=h.env,gone=await h.post(creator),kept=await h.post(creator),real=BUCKET.delete;
+ const video=JSON.parse(h.sqlite.prepare('SELECT value FROM control_settings WHERE key=?').get('bvideo:'+kept.id).value).video.key;
+ BUCKET.delete=async()=>{throw Error('R2 is down')};
+ assert.equal((await h.v('delete/'+gone.id,creator,{})).status,200);
+ assert.equal(BUCKET.files.size,2,'the file is still there');
+ BUCKET.delete=real;
+ const old=video.replace(/[^/]+$/,'replaced'),fresh=video.replace(/[^/]+$/,'arriving');
+ for(const key of [old,fresh])await BUCKET.put(key,'x');
+ for(const key of [old,video])BUCKET.uploaded.set(key,Date.now()-2*86400000);
+ await sweepVideos(DB,BUCKET);
+ assert.deepEqual([...BUCKET.files.keys()].sort(),[video,fresh].sort());
+ assert.equal(h.sqlite.prepare("SELECT count(*) AS n FROM control_settings WHERE key LIKE 'bvideo:%'").get().n,1);
 });
