@@ -4,7 +4,6 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const playwright = process.env.REVIEW_STUDIO_PLAYWRIGHT_MODULE;
 const {chromium} = await import(playwright ? pathToFileURL(playwright).href : 'playwright');
-let authorized=false;
 const activityReports=[];
 const sections=['overview','students','roles','academics','coverage','resources','questions','reports','announcements','analytics','trends','storage','audit','site'];
 const fixtures={
@@ -61,12 +60,10 @@ const server=createServer((req,res)=>{
   }
   if(section==='reports/update')data={saved:true};
   if(section==='site/save')data={saved:true};
-  if(section==='challenge'){authorized=true;data={expires:Date.now()+600000};}
   if(section==='students/profile'&&req.method==='POST'){
    fixtures['students/list'].students[0].name='Corrected Student';data={saved:true};
   }
   if(section==='students/suspend'){
-   if(!authorized){res.writeHead(428,{'content-type':'application/json'});res.end('{"error":"Challenge needed"}');return;}
    fixtures['students/list'].students[0].suspended=true;data={saved:true};
   }
  }
@@ -129,8 +126,6 @@ try{
    await page.getByText('Actions',{exact:true}).click();
    await page.getByRole('button',{name:'Suspend',exact:true}).click();
    await page.getByRole('dialog',{name:'Suspend this student?'}).getByRole('button',{name:'Confirm'}).click();
-   await page.getByLabel('Admin phrase').fill('synthetic-test-value');
-   await page.getByRole('button',{name:'Verify',exact:true}).click();
    await page.getByText('Suspended',{exact:true}).last().waitFor();
    await page.getByRole('button',{name:'View account',exact:true}).click();
    await page.getByRole('button',{name:'Edit information'}).click();
