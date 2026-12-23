@@ -241,9 +241,8 @@ export async function openQuestionEditor(target={}){
   state.selected=id;state.dirty=false;
   const q=item.q;
   state.draft={question:q.question||'',options:[...(q.options||[])],answer:Number.isInteger(q.answer)?q.answer:0,acceptedAnswers:Array.isArray(q.acceptedAnswers)?[...q.acceptedAnswers]:[],explanation:q.explanation||'',reasons:(q.options||[]).map((_,i)=>q.reasons?.[i]||''),
-   baseCount:(qe().original(id)?.options||q.options||[]).length,topic:item.topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText,
+   removedChoices:[...(q.removedChoices||[])],savedOptions:[...(q.options||[])],topic:item.topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText,
    type:isSaq(q)?'short':'mcq',modelAnswer:q.modelAnswer??(q.printedAnswer||q.sourceExplanation||q.explanation||''),saqExplanation:q.saqExplanation??(q.sourceExplanation&&q.printedAnswer&&q.sourceExplanation!==q.printedAnswer?q.sourceExplanation:''),media:clone(q.media||[])};
-  if(recordOf(id)?.created)state.draft.baseCount=0;
   paintList();paintPane();
   list.querySelector('.is-on')?.scrollIntoView({block:'nearest'});
  }
@@ -255,10 +254,12 @@ export async function openQuestionEditor(target={}){
   if(state.kind==='lectureq'&&!state.topics.length){say('This lecture has no topics to add a question to.','warn');return}
   const topic=state.kind==='lectureq'?(state.topic||state.topics[0].id):'';
   state.selected='__new__';state.dirty=true;
-  state.draft={question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],baseCount:0,topic,isNew:true,type:state.qtype==='saq'&&state.kind!=='lectureq'?'short':'mcq',modelAnswer:'',saqExplanation:'',media:[]};
+  state.draft={question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],removedChoices:[],savedOptions:[],topic,isNew:true,type:state.qtype==='saq'&&state.kind!=='lectureq'?'short':'mcq',modelAnswer:'',saqExplanation:'',media:[]};
   paintList();paintPane();
   pane.querySelector('textarea')?.focus();
  }
+ // The choices students see: positions in d.options without the deleted ones. Letters follow this order.
+ const live=d=>d.options.map((_,i)=>i).filter(i=>!d.removedChoices.includes(i));
  const markDirty=()=>{state.dirty=true;pane.querySelector('.qe-dirty')?.removeAttribute('hidden');refreshPreview()};
  let previewHost=null;
  function refreshPreview(){if(previewHost)previewHost.replaceChildren(preview(state.draft))}
@@ -277,9 +278,9 @@ export async function openQuestionEditor(target={}){
    pvMedia(d,'above'),h('h3',{text:d.question||'Question stem'}),pvMedia(d,'below'),
    d.caseText?h('p',{class:'qe-case',text:d.caseText}):null,...figures,
    d.image&&!(d.figures||[]).some(f=>f?.image===d.image)?h('img',{class:'question-image',src:d.image,alt:'Question figure'}):null,
-   h('div',{class:'qe-pv-options'},...d.options.map((o,i)=>h('div',{class:'qe-pv-option'+(accepted.has(i)?' is-correct':'')},h('span',{class:'qe-pv-letter',text:letter(i)}),h('span',{text:o||'Choice '+letter(i)})))),
+   h('div',{class:'qe-pv-options'},...live(d).map((i,n)=>h('div',{class:'qe-pv-option'+(accepted.has(i)?' is-correct':'')},h('span',{class:'qe-pv-letter',text:letter(n)}),h('span',{text:d.options[i]||'Choice '+letter(n)})))),
    h('div',{class:'qe-pv-feedback'},h('strong',{text:'Explanation'}),h('p',{text:d.explanation||'No explanation yet.'}),
-    d.reasons.some(Boolean)?h('div',{},h('h4',{text:'Why each choice fits or fails'}),...d.options.map((_,i)=>d.reasons[i]?h('p',{},h('b',{text:letter(i)+'. '+(accepted.has(i)?'Correct. ':'')}),d.reasons[i]):null)):null,pvMedia(d,'explanation')));
+    live(d).some(i=>d.reasons[i])?h('div',{},h('h4',{text:'Why each choice fits or fails'}),...live(d).map((i,n)=>d.reasons[i]?h('p',{},h('b',{text:letter(n)+'. '+(accepted.has(i)?'Correct. ':'')}),d.reasons[i]):null)):null,pvMedia(d,'explanation')));
  }
  // Images: upload, then place each above or below the question, or under the explanation.
  function imagesField(d){
@@ -341,27 +342,42 @@ export async function openQuestionEditor(target={}){
   const choices=h('ol',{class:'qe-choices'});
   // The reason for each choice, right and wrong alike, sits with the main explanation, as students read it.
   const reasons=h('ol',{class:'qe-reasons','aria-label':'Why each choice fits or fails'});
-  const paintReasons=()=>reasons.replaceChildren(...d.options.map((option,i)=>{
+  const paintReasons=()=>reasons.replaceChildren(...live(d).map((i,n)=>{
    const correct=i===d.answer||d.acceptedAnswers.includes(i);
-   const why=h('textarea',{class:'qe-input',rows:2,'aria-label':'Why choice '+letter(i)+' fits or fails',placeholder:'Why this choice is right or wrong (optional)',oninput:ev=>{d.reasons[i]=ev.target.value;markDirty()}});why.value=d.reasons[i]||'';
-   return h('li',{},h('p',{},h('b',{text:letter(i)+'. '}),option||'Choice '+letter(i),correct?h('span',{class:'qe-key',text:'Correct'}):null),why);
+   const why=h('textarea',{class:'qe-input',rows:2,'aria-label':'Why choice '+letter(n)+' fits or fails',placeholder:'Why this choice is right or wrong (optional)',oninput:ev=>{d.reasons[i]=ev.target.value;markDirty()}});why.value=d.reasons[i]||'';
+   return h('li',{},h('p',{},h('b',{text:letter(n)+'. '}),d.options[i]||'Choice '+letter(n),correct?h('span',{class:'qe-key',text:'Correct'}):null),why);
   }));
+  const deleted=h('ol',{class:'qe-deleted','aria-label':'Deleted choices'});
+  // Saved answers point to a choice by its position, so a saved choice is only marked deleted; one added just now is taken out.
+  const removeChoice=(i,row)=>{
+   if(i===d.answer){say('Mark another choice as correct first, then delete this one.','warn');return}
+   if(live(d).length<=2){say('A question needs at least 2 choices.','warn');return}
+   d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i);
+   if(i<d.savedOptions.length){d.options[i]=d.options[i].trim()||d.savedOptions[i];d.removedChoices.push(i)}
+   else{d.options.splice(i,1);d.reasons.splice(i,1);if(d.answer>i)d.answer--;d.acceptedAnswers=d.acceptedAnswers.map(a=>a>i?a-1:a)}
+   say('');markDirty();paintChoices();
+   (choices.children[row]||choices.lastElementChild).querySelector('.qe-remove').focus();
+  };
   const paintChoices=()=>{
    paintReasons();
-   choices.replaceChildren(...d.options.map((option,i)=>{
-    const text=h('input',{class:'qe-input',value:option,'aria-label':'Choice '+letter(i),placeholder:'Choice '+letter(i),oninput:ev=>{d.options[i]=ev.target.value;markDirty();paintReasons()}});text.value=option;
+   addChoice.disabled=d.options.length>=8;
+   deleted.replaceChildren(...d.removedChoices.map(i=>h('li',{},h('span',{},h('b',{text:'Deleted'}),' '+d.options[i]),
+    h('button',{type:'button',class:'qe-ghost','aria-label':'Restore choice '+d.options[i],onclick:()=>{d.removedChoices=d.removedChoices.filter(r=>r!==i);markDirty();paintChoices();choices.children[live(d).indexOf(i)].querySelector('.qe-remove').focus()}},icon(ICONS.undo),'Restore'))));
+   choices.replaceChildren(...live(d).map((i,n)=>{
+    const option=d.options[i];
+    const text=h('input',{class:'qe-input',value:option,'aria-label':'Choice '+letter(n),placeholder:'Choice '+letter(n),oninput:ev=>{d.options[i]=ev.target.value;markDirty();paintReasons()}});text.value=option;
     const correct=i===d.answer;
     return h('li',{class:'qe-choice'+(correct?' is-correct':'')},
-     h('label',{class:'qe-correct',title:correct?'Correct answer':'Mark '+letter(i)+' as the correct answer'},h('input',{type:'radio',name:'qe-answer',checked:correct,'aria-label':'Mark '+letter(i)+' correct',onchange:()=>{d.answer=i;d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i);markDirty();paintChoices()}}),h('span',{class:'qe-letter',text:letter(i)})),
+     h('label',{class:'qe-correct',title:correct?'Correct answer':'Mark '+letter(n)+' as the correct answer'},h('input',{type:'radio',name:'qe-answer',checked:correct,'aria-label':'Mark '+letter(n)+' correct',onchange:()=>{d.answer=i;d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i);markDirty();paintChoices()}}),h('span',{class:'qe-letter',text:letter(n)})),
      text,
      h('div',{class:'qe-choice-side'},
       correct?h('span',{class:'qe-key',text:'Correct'}):h('label',{class:'qe-also',title:'Also accept this answer as correct'},h('input',{type:'checkbox',checked:d.acceptedAnswers.includes(i),onchange:ev=>{d.acceptedAnswers=ev.target.checked?[...d.acceptedAnswers,i]:d.acceptedAnswers.filter(a=>a!==i);markDirty();paintChoices()}}),'Also accept'),
-      i>=d.baseCount&&d.options.length>2?h('button',{type:'button',class:'qe-ghost','aria-label':'Remove choice '+letter(i),onclick:()=>{d.options.splice(i,1);d.reasons.splice(i,1);if(d.answer===i)d.answer=0;else if(d.answer>i)d.answer--;d.acceptedAnswers=d.acceptedAnswers.filter(a=>a!==i).map(a=>a>i?a-1:a);markDirty();paintChoices()}},icon(ICONS.trash)):null));
+      h('button',{type:'button',class:'qe-ghost qe-remove',title:'Delete choice '+letter(n),'aria-label':'Delete choice '+letter(n),onclick:()=>removeChoice(i,n)},icon(ICONS.trash))));
    }));
   };
+  const addChoice=h('button',{type:'button',class:'qe-ghost',title:'Up to 8 choices, deleted ones included',onclick:()=>{d.options.push('');d.reasons.push('');markDirty();paintChoices();choices.lastElementChild?.querySelector('input.qe-input')?.focus()}},icon(ICONS.plus),'Add choice');
   paintChoices();
-  const addChoice=h('button',{type:'button',class:'qe-ghost',disabled:d.options.length>=8,onclick:()=>{d.options.push('');d.reasons.push('');markDirty();paintChoices();choices.lastElementChild?.querySelector('input.qe-input')?.focus()}},icon(ICONS.plus),'Add choice');
-  const note=d.baseCount?h('p',{class:'qe-note',text:'Original choices can be reworded but not removed or reordered: students’ saved answers point to them. Students see the choices shuffled in lecture sets.'}):null;
+  const note=d.savedOptions.length?h('p',{class:'qe-note',text:'Choices can be reworded or deleted, but not reordered: students’ saved answers point to them. Deleting one moves the letters after it up, so check any explanation that names a letter. Students see the choices shuffled in lecture sets.'}):null;
   const explanation=h('textarea',{class:'qe-input',rows:5,'aria-label':'Explanation',oninput:ev=>{d.explanation=ev.target.value;markDirty()}});explanation.value=d.explanation;
   const modelAnswer=h('textarea',{class:'qe-input',rows:5,'aria-label':'Model answer',placeholder:'The answer students compare theirs with. Use one line per marking point.',oninput:ev=>{d.modelAnswer=ev.target.value;markDirty()}});modelAnswer.value=d.modelAnswer||'';
   const saqExplanation=h('textarea',{class:'qe-input',rows:3,'aria-label':'SAQ explanation',placeholder:'Why the answer is right, common mistakes (optional)',oninput:ev=>{d.saqExplanation=ev.target.value;markDirty()}});saqExplanation.value=d.saqExplanation||'';
@@ -376,7 +392,7 @@ export async function openQuestionEditor(target={}){
     h('label',{class:'qe-field'},h('span',{text:'Model answer'}),modelAnswer),
     h('label',{class:'qe-field'},h('span',{text:'Explanation · optional'}),saqExplanation)
    ]:[
-    h('div',{class:'qe-field'},h('span',{text:'Answer choices · click a letter to mark the correct one'}),choices,addChoice,note),
+    h('div',{class:'qe-field'},h('span',{text:'Answer choices · click a letter to mark the correct one'}),choices,deleted,addChoice,note),
     h('div',{class:'qe-field'},h('span',{text:'Explanation'}),explanation,h('b',{class:'qe-reasons-title',text:'Why each choice fits or fails'}),reasons)
    ]),
    imagesField(d));
@@ -411,7 +427,8 @@ export async function openQuestionEditor(target={}){
   if(!d.question.trim())return 'Write the question stem.';
   if(d.type==='short')return d.modelAnswer.trim()?'':'Write the model answer.';
   if(d.options.some(o=>!o.trim()))return 'Fill in every choice, or remove the empty one.';
-  if(new Set(d.options.map(o=>o.trim().toLowerCase())).size!==d.options.length)return 'Two choices are the same.';
+  const same=d.options.findIndex((o,i)=>d.options.some((p,j)=>j<i&&p.trim().toLowerCase()===o.trim().toLowerCase()));
+  if(same>=0)return d.removedChoices.some(i=>d.options[i].trim().toLowerCase()===d.options[same].trim().toLowerCase())?'One choice is the same as a deleted one. Restore the deleted one instead.':'Two choices are the same.';
   return '';
  }
  let saving=false;
@@ -420,7 +437,7 @@ export async function openQuestionEditor(target={}){
   const problem=check(d);if(problem){say(problem,'warn');return}
   const media=d.media.map(m=>({src:m.src,place:m.place,alt:m.alt||undefined}));
   const fields=d.type==='short'?{type:'short',question:d.question,modelAnswer:d.modelAnswer,saqExplanation:d.saqExplanation,media}
-   :{question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,explanation:d.explanation,reasons:d.reasons,media};
+   :{question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,removedChoices:d.removedChoices,explanation:d.explanation,reasons:d.reasons,media};
   saving=true;say('Saving…');
   try{
    if(state.selected==='__new__'){

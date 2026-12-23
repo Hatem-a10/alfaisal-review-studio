@@ -58,7 +58,8 @@
   const shared=q=>{const e=b.concept==='__booklet'?window.reviewBookletEntry?.(q):null;return e?.completed&&Number.isInteger(e.answer)?{c:e.answer}:null};
   b.questions.forEach((q,i)=>{
    const s=Object.hasOwn(saved,q?.id)?saved[q.id]:shared(q),n=q?.options?.length||0;
-   if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
+   // A saved pick that was deleted since then leaves the question open to answer again.
+   if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||q.removedChoices?.includes(s.c)||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
    b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.l)b.statsRecorded={...b.statsRecorded,[q.id]:true};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
@@ -300,7 +301,7 @@
  }
  const live=document.createElement('p');live.className='sr-only';live.id='qfResult';live.setAttribute('role','status');document.body?.append?.(live);
  function announce(b,i){
-  const q=b.questions[i],keys=q.acceptedAnswers?.length?q.acceptedAnswers:[q.answer],order=b.orders?.[i]||q.options.map((_,j)=>j);
+  const q=b.questions[i],keys=q.acceptedAnswers?.length?q.acceptedAnswers:[q.answer],order=ExamEngine.choices(q,b.orders?.[i]);
   live.textContent=correct(b,i)?'Correct.':'Wrong. The answer is '+keys.map(key=>String.fromCharCode(65+Math.max(0,order.indexOf(key)))+', '+q.options[key]).join(' or ')+'.';
  }
  document.addEventListener('change',e=>{

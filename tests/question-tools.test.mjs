@@ -13,6 +13,8 @@ test('an Anki card has the stem and options on the front and the escaped answer 
  assert.equal(c.front,'Which ion crosses?<br><br>A. Na+<br>B. K+<br>C. Cl−');
  assert.equal(c.back,'<b>B. K+</b><br><br>Potassium leaks out.<br>At rest.');
  assert.doesNotMatch(c.front+c.back,/\t/);
+ const cut=core.ankiCard({...q,removedChoices:[0]});
+ assert.match(cut.front,/<br>A\. K\+<br>B\. Cl−$/);assert.match(cut.back,/^<b>A\. K\+<\/b>/);
 });
 
 test('the Anki import file declares tab separation, HTML and a deck, one note per line',()=>{

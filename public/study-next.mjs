@@ -119,7 +119,7 @@ function paintRevision(){
 }
 function practiceAlternate(question){
  const dialog=document.createElement('dialog');dialog.className='study-next-dialog';
- dialog.innerHTML=`<form method="dialog"><h2>Practice this concept</h2><p>${esc(question.question)}</p>${question.options.map((option,index)=>`<label class="answer-option"><input type="radio" name="revisionChoice" value="${index}"> ${esc(option)}</label>`).join('')}<button type="button" data-check>Check answer</button> <button>Close</button><p role="status"></p></form>`;
+ dialog.innerHTML=`<form method="dialog"><h2>Practice this concept</h2><p>${esc(question.question)}</p>${ExamEngine.choices(question).map(index=>`<label class="answer-option"><input type="radio" name="revisionChoice" value="${index}"> ${esc(question.options[index])}</label>`).join('')}<button type="button" data-check>Check answer</button> <button>Close</button><p role="status"></p></form>`;
  dialog.querySelector('[data-check]').onclick=()=>{
   const choice=dialog.querySelector('input:checked');
   dialog.querySelector('[role=status]').textContent=choice?(Number(choice.value)===question.answer?'Correct. ':'Correct answer: '+question.options[question.answer]+'. ')+(question.explanation||''):'Choose an answer.';

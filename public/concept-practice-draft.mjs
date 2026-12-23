@@ -19,7 +19,7 @@ export function snapshotConceptQuestions(questions) {
 export function conceptQuestionsChanged(before, after) {
  const identity = questions => questions.map(question => [
   question.id, promptIdentity(question), question.options, question.answer,
-  question.acceptedAnswers, question.preserveOptionOrder,
+  question.acceptedAnswers, question.removedChoices, question.preserveOptionOrder,
  ]);
  return JSON.stringify(identity(before)) !== JSON.stringify(identity(after));
 }
@@ -40,7 +40,7 @@ export function reconcileConceptDraft(previous, next) {
    next.orders[index] = order.map(choice => map[choice]);
   }
   const answer = previous.answers[oldIndex];
-  if (Number.isInteger(map[answer])) next.answers[index] = map[answer];
+  if (Number.isInteger(map[answer]) && !question.removedChoices?.includes(map[answer])) next.answers[index] = map[answer];
  });
  return next;
 }

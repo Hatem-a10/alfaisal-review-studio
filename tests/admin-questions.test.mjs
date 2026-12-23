@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {questionAdmin,questionStudent,cleanFields} from '../lib/admin-questions.mjs';
+import {questionAdmin,questionStudent,cleanFields,dropRemovedChoices} from '../lib/admin-questions.mjs';
 
 function d1(db){
  const statement=(sql,args=[])=>({bind(...values){return statement(sql,values)},async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}},_run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}});
@@ -104,4 +104,18 @@ test('question images are checked, stored once by content and served only to sig
  assert.equal((await read(null)).status,401);
  const served=await read(user);assert.equal(served.status,200);assert.equal(served.headers.get('content-type'),'image/png');
  assert.equal((await questionStudent({request:new Request('https://studio.test/x'),env,user,path:'/api/control-center/student/question-image/../../secret'})).status,404);
+});
+
+test('a deleted choice keeps its position and never leaves the question without a key or two choices',()=>{
+ const cut=cleanFields({...fields,answer:2,acceptedAnswers:[3],removedChoices:[1,1]});
+ assert.deepEqual(cut.removedChoices,[1]);assert.equal(cut.options.length,4);assert.equal(cut.answer,2);assert.equal(cut.reasons[1],'No');
+ assert.equal(Object.hasOwn(cleanFields({...fields,removedChoices:[]}),'removedChoices'),false);
+ assert.throws(()=>cleanFields({...fields,removedChoices:[0]}),/Mark another choice/);
+ assert.throws(()=>cleanFields({...fields,removedChoices:[1,2,3]}),/at least 2/);
+ assert.throws(()=>cleanFields({...fields,acceptedAnswers:[1],removedChoices:[1]}),/existing choices/);
+ for(const removedChoices of [[4],['1'],'1'])assert.throws(()=>cleanFields({...fields,removedChoices}),/existing choices/);
+ // A taken-down question goes back to its creator without the deleted choice.
+ const copy=dropRemovedChoices(cut);
+ assert.deepEqual(copy.options,[fields.options[0],fields.options[2],fields.options[3]]);assert.equal(copy.answer,1);assert.deepEqual(copy.acceptedAnswers,[1,2]);
+ assert.equal(copy.reasons.length,3);assert.equal(copy.removedChoices,undefined);
 });

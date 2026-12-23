@@ -11,8 +11,10 @@ const QuestionToolsCore=(()=>{
  function answerIndexes(q){return (Array.isArray(q.answer)?q.answer:[q.answer]).filter(Number.isInteger)}
  /** Front: stem and lettered options. Back: correct answer and explanation. Anki “Basic” note, HTML fields. */
  function ankiCard(q){
-  const options=(q.options||[]).map((o,i)=>`${letter(i)}. ${html(o)}`).join('<br>');
-  const right=answerIndexes(q).map(i=>`${letter(i)}. ${html(q.options?.[i])}`).join('<br>');
+  // Deleted choices are left out, so the letters match what the student saw.
+  const shown=(q.options||[]).map((_,i)=>i).filter(i=>!q.removedChoices?.includes(i));
+  const options=shown.map((i,n)=>`${letter(n)}. ${html(q.options[i])}`).join('<br>');
+  const right=answerIndexes(q).map(i=>`${letter(shown.indexOf(i))}. ${html(q.options?.[i])}`).join('<br>');
   const front=html(q.question)+(options?'<br><br>'+options:'');
   const back=(right?'<b>'+right+'</b>':'')+(q.explanation?'<br><br>'+html(q.explanation):'');
   return {front,back};

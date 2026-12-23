@@ -20,7 +20,7 @@ test('A5-130 calendar board emits a bounded five-day visible range',()=>{
 });
 test('A5-155 original and shuffled MCQ options are assigned at exam creation, not per render',()=>{
  const exam=src('public/exam-engine.js').split('\n').find(s=>s.trim().startsWith('function create('));
- assert.match(exam,/preserveOptionOrder\?q\.options\.map/);
+ assert.match(exam,/preserveOptionOrder\?choices\(q\)/);
  assert.match(exam,/reasons:order\.map/);
  assert.match(exam,/answer:order\.indexOf\(q\.answer\)/);
 });
