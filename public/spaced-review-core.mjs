@@ -4,10 +4,12 @@
      a third in a row in 30–45 days, a fourth in 60–90 days (owner, 2026-12-23), then each interval grows about 2.5× (at most a year).
    Each range is spread at random, and the spread widens as the interval grows, so reviews don't pile up on one day
    (owner, 2026-12-03: no session cap; spread the load instead).
-   Finals don't change the gaps (owner, 2026-12-23). */
+   Finals don't change the gaps (owner, 2026-12-23).
+   - right again within a day of the last answer, once a run has started, is the same step and changes nothing (jude, 2026-12-23). */
 export const MINUTE=60000,DAY=86400000;
 export function schedule(card,correct,now=Date.now(),rand=Math.random){
  const c={streak:0,ivl:0,lapses:0,reps:0,...(card||{})};
+ if(correct&&c.streak>0&&now-c.last<DAY)return card;
  c.reps+=1;c.last=now;
  if(!correct){c.streak=0;c.lapses+=1;c.ivl=0;c.due=now+Math.round((1+rand()*39)*MINUTE);return c}
  c.streak+=1;

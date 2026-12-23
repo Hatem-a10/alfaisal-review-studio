@@ -113,6 +113,7 @@ function quickRetry(x,gridButton,remaining=[]){
   const i=Number(e.target.dataset.single);graded=true;
   recordWrongResults([q],[i]);
   if(gridButton)window.reviewRecordBookletAnswers?.([q],[i]);
+  window.reviewSpaced?.answer([q],[i]);
   for(const b of dialog.querySelectorAll('[data-single]'))b.disabled=true;
   dialog.querySelector('[role=status]').textContent=(ExamEngine.isCorrect(q,i)?'Correct. ':'Review again. ')+(q.selfCheck?'':q.options[q.answer]+' · '+q.explanation);
   if(remaining.length){
