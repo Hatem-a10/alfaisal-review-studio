@@ -283,10 +283,11 @@ test('GIT microscope inventory contains only its catalog and contiguous whole-sl
 });
 
 test('creator questions become quiz items, and only named pointers double as labels',async()=>{
- const {quizItem}=await import('../public/microscope-lab.mjs'),{matchesAny,NAME_IT}=await import('../public/lab-questions.mjs');
- const q={id:'a',prompt:NAME_IT,ask:'shown',answers:['Goblet cell','Mucous cell'],note:'',spots:[{x:5,y:6}],zoom:40,r:3};
+ const {quizItem}=await import('../public/microscope-lab.mjs'),{matchesAny,NAME_IT,POINTERS,pointerArt}=await import('../public/lab-questions.mjs');
+ const q={id:'a',prompt:NAME_IT,ask:'shown',answers:['Goblet cell','Mucous cell'],note:'',spots:[{x:5,y:6}],zoom:40,pointer:'arrow'};
  const {name,x,y,study}=quizItem(q);assert.deepEqual([name,x,y,study],['Goblet cell',5,6,true]);
- assert.equal(quizItem({...q,ask:'point',answers:[]}).study,false);
+ for(const {id} of POINTERS)assert.match(pointerArt(id),/^<svg/);
+ assert.equal(pointerArt('constructor')+pointerArt(),'');
  assert.equal(quizItem({...q,prompt:'What does this cell secrete?'}).study,false);
  assert.equal(matchesAny('mucous cells',q.answers),'exact');assert.equal(matchesAny('goblt cell',q.answers),'close');assert.equal(matchesAny('enterocyte',q.answers),false);
 });

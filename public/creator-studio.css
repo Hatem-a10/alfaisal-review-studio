@@ -71,12 +71,20 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 :root .cs-maker-list [aria-pressed=true]{border-color:var(--accent-border)!important;background:var(--rs-accent-tint)!important}
 .cs-placed button{flex:none}
 .cs-maker label{display:grid;gap:5px;margin:0;font-weight:600}
-.cs-maker .cs-maker-panel :is(textarea,input[type=range]){width:100%;margin:0;box-sizing:border-box;font-weight:400}
+.cs-maker .cs-maker-panel textarea{width:100%;margin:0;box-sizing:border-box;font-weight:400}
 .cs-maker fieldset{display:grid;gap:0;margin:0;padding:0;border:0}
 .cs-maker legend{padding:0 0 6px;font-weight:600}
 .cs-maker .cs-ask{display:flex;align-items:center;gap:8px;font-weight:400}
 .cs-maker .cs-ask input{width:auto;margin:0}
 .cs-placed{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:8px;background:var(--rs-accent-tint)}
 .cs-placed p,.cs-place{margin:0}
+.cs-maker .cs-pointers{grid-template-columns:1fr 1fr;gap:6px}
+.cs-maker .cs-pointers legend{grid-column:1/-1}
+.cs-maker .cs-pointer{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--rs-line);border-radius:10px;font-weight:400;cursor:pointer}
+.cs-maker .cs-pointer:has(:checked){border-color:var(--accent-border);background:var(--rs-accent-tint)}
+.cs-maker .cs-pointer input{width:auto;margin:0}
+.cs-art{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:#f3b6cf}
+.cs-art .pointer-art{width:30px;height:30px}
+.cs-art .is-arrow{transform:translate(7px,7px)}
 .cs-maker [hidden]{display:none!important}
 @media(max-width:860px){:root .cs-maker #atlasExplorer .heart-controls{display:none!important}.cs-maker-bar .cs-status{order:1;flex-basis:100%}.cs-maker-bar .cs-status:empty{display:none}.cs-maker[open]{grid-template:auto minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.cs-maker-view{padding:0}:root .cs-maker #atlasExplorer .atlas-viewport{height:max(240px,calc(50dvh - 150px))!important}.cs-maker-panel{border:0;border-top:1px solid var(--rs-line)}}

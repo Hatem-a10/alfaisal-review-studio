@@ -205,7 +205,7 @@ async function newQuestions(){
  });
  pickCourses();
  try{
-  choices.slide=await (await import('./microscope-lab.mjs?v=17')).slideChoices();note.textContent='';
+  choices.slide=await (await import('./microscope-lab.mjs?v=18')).slideChoices();note.textContent='';
  }catch(error){note.textContent=error.message;}
  if(kind.value==='slide')pickCourses();
 }

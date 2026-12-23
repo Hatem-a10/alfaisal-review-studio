@@ -1,5 +1,5 @@
 import {escapeHTML as escape} from './html-escape.mjs';
-import {NAME_IT,labQuestions,matchesAny} from './lab-questions.mjs';
+import {NAME_IT,labQuestions,matchesAny,pointerArt} from './lab-questions.mjs';
 
 const archivePath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
 const digestivePath='/api/site-assets/materials/git113/microscope/catalog-v1.json';
@@ -81,7 +81,7 @@ export function marginMask(pixels,width,height,radius=2){
 }
 // A creator's question in the shape the quiz uses; only "What is this structure?" questions double as labels.
 export function quizItem(q){
- return {...q,name:q.answers[0]||'',x:q.spots[0].x,y:q.spots[0].y,reviewed:true,study:q.ask==='shown'&&q.prompt===NAME_IT};
+ return {...q,name:q.answers[0]||'',x:q.spots[0].x,y:q.spots[0].y,reviewed:true,study:q.prompt===NAME_IT};
 }
 function catalog(path){
  if(!libraries.has(path)){
@@ -547,9 +547,9 @@ export function mount(host,{initialSlide,author}={}){
   host.sideToggle=sideButton;
  }
  let sharedSlides=new Map();
- let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,selected=null,quizCard=null,marks=[];
+ let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
-  pins=[];marks=[];slideInfo=null;selected=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
+  pins=[];slideInfo=null;selected=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
   structures.hidden=true;if(host.sideToggle)host.sideToggle.hidden=true;labelTools.hidden=true};
  function refreshPins(){
   if(!viewer||!slideInfo)return;
@@ -559,8 +559,9 @@ export function mount(host,{initialSlide,author}={}){
    // In a quiz only the structure being asked about is shown.
    element.hidden=quiz?!isSelected:label.study===false||!(showLabels||isSelected)||(!isSelected&&!label.overview&&visibleWidth>label.zoom*3.5);
    element.classList.toggle('is-selected',isSelected);
+   if(label.pointer)element.classList.toggle('has-art',isSelected);
    const named=!quiz||quiz.result;
-   element.querySelector('.microscope-pin-name').textContent=named?label.name:'?';
+   element.querySelector('.microscope-pin-name').textContent=named?label.name:label.pointer?'':'?';
    element.classList.toggle('is-right',Boolean(quiz?.result&&quiz.result!=='wrong'));
    element.classList.toggle('is-wrong',quiz?.result==='wrong');
    element.setAttribute('aria-label',named?label.name:'Structure to name');
@@ -572,19 +573,11 @@ export function mount(host,{initialSlide,author}={}){
   insightBox.innerHTML=note?'<strong>'+escape(chosen.name)+'</strong><p><span>What it is</span>'+escape(note[0])+'</p><p><span>Why it matters</span>'+escape(note[1])+'</p>':'';
   for(const button of structureList.querySelectorAll('[data-label]'))button.setAttribute('aria-pressed',String(button.dataset.label===selected));
  }
- // Rings show the accepted area of a "point to it" question, a dot shows where the student pointed.
- function clearMarks(){for(const element of marks)viewer?.removeOverlay(element);marks=[]}
- function mark(className,x,y,r){
-  const {Point,Rect,Placement}=globalThis.OpenSeadragon,W=slideInfo.width,element=document.createElement('div');
-  element.className=className;if(!r)element.innerHTML='<span class="microscope-pin-dot"></span>';
-  viewer.addOverlay(r?{element,location:new Rect((x-r)/W,(y-r)/W,2*r/W,2*r/W)}:{element,location:new Point(x/W,y/W),placement:Placement.CENTER,checkResize:false});
-  marks.push(element);
- }
  function flyTo(label){
   const viewport=viewer?.viewport;
   if(!viewport)return;
   selected=label.id;
-  const W=stage.clientWidth,H=stage.clientHeight;
+  const W=viewer.element.clientWidth,H=viewer.element.clientHeight;
   // In a quiz the answer card covers part of the stage, so the structure is framed in the free area
   // beside it (or above it on narrow screens) instead of the centre (owner, 2026-12-07).
   let free={x:0,y:0,w:W,h:H};
@@ -624,10 +617,6 @@ export function mount(host,{initialSlide,author}={}){
   if(!quizCard)return;
   const finished=!quiz?.order[quiz.index];
   quizCard.classList.toggle('is-docked',stage.clientWidth<560);
-  // A "point to it" card sits below the slide, because the right place may be anywhere on it.
-  const below=quiz?.order[quiz.index]?.ask==='point';
-  quizCard.classList.toggle('is-below',below);
-  stage.style.setProperty('--quiz-space',below?quizCard.offsetHeight+'px':'0px');
   quizCard.classList.toggle('is-center',finished&&stage.clientWidth>=560);
  }
  function renderQuizCard(){
@@ -648,15 +637,14 @@ export function mount(host,{initialSlide,author}={}){
     <div class="microscope-quiz-actions"><button type="submit" class="primary">Try again</button><button type="button" data-quiz-action="exit">Done</button></div>`;
   }else if(!quiz.result){
    quizCard.innerHTML=`<p class="microscope-quiz-step">${unit} ${quiz.index+1} of ${total}</p>
-    ${label.ask==='point'?`<p class="microscope-quiz-prompt">${escape(label.prompt)}</p><p>Move and zoom the slide, then press the right place.</p>
-    <div class="microscope-quiz-actions"><button type="button" data-quiz-action="reveal">Show answer</button></div>`:`<label>${escape(label.prompt||NAME_IT)}<input data-quiz-answer autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer"></label>
-    <div class="microscope-quiz-actions"><button type="submit" class="primary">Check</button><button type="button" data-quiz-action="reveal">Show answer</button></div>`}`;
+    <label>${escape(label.prompt||NAME_IT)}<input data-quiz-answer autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer"></label>
+    <div class="microscope-quiz-actions"><button type="submit" class="primary">Check</button><button type="button" data-quiz-action="reveal">Show answer</button></div>`;
   }else{
    const right=quiz.result!=='wrong',last=quiz.index+1>=total,why=label.note||insightFor(insightMap,label)?.[1];
    quizCard.innerHTML=`<p class="microscope-quiz-step">${unit} ${quiz.index+1} of ${total}</p>
     ${label.prompt?`<p class="microscope-quiz-prompt">${escape(label.prompt)}</p>`:''}
     <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.tried?'Not quite.':'Answer')}</strong>
-    ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}${label.name?`${label.prompt?'Answer:':'It is'} <b>${escape(label.name)}</b>.`:'The right place is circled.'}</span>`}</p>
+    ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}${label.prompt?'Answer:':'It is'} <b>${escape(label.name)}</b>.</span>`}</p>
     ${why?`<p class="microscope-quiz-why">${label.note?'':'<b>Why it matters:</b> '}${escape(why)}</p>`:''}
     <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
   }
@@ -666,18 +654,16 @@ export function mount(host,{initialSlide,author}={}){
  }
  function askQuestion(){
   const label=quiz.order[quiz.index];
-  quiz.result=null;quiz.answer='';clearMarks();
+  quiz.result=null;quiz.answer='';
   renderQuizCard();placeQuizCard();
-  // Only a shown pointer gives the place away; the other questions start from the whole slide.
-  if(label&&(label.ask||'shown')==='shown')flyTo(label);else{selected=null;fitSlide?.();refreshPins()}
+  if(label)flyTo(label);else{selected=null;fitSlide?.();refreshPins()}
  }
- // With a point, the answer to a "point to it" question; otherwise the typed answer.
- function checkQuiz(reveal=false,point=null){
+ function checkQuiz(reveal=false){
   const label=quiz?.order[quiz.index];
-  if(!label||quiz.result||(label.ask==='point'&&!reveal&&!point))return;
-  const answer=reveal||point?'':quizCard.querySelector('[data-quiz-answer]')?.value.trim()||'';
-  if(!reveal&&!point&&!answer){quizCard.querySelector('[data-quiz-answer]')?.focus();return}
-  const result=reveal?false:point?label.spots.some(spot=>Math.hypot(spot.x-point.x,spot.y-point.y)<=label.r)&&'exact':matchesAny(answer,label.answers||[label.name]);
+  if(!label||quiz.result)return;
+  const answer=reveal?'':quizCard.querySelector('[data-quiz-answer]')?.value.trim()||'';
+  if(!reveal&&!answer){quizCard.querySelector('[data-quiz-answer]')?.focus();return}
+  const result=reveal?false:matchesAny(answer,label.answers||[label.name]);
   quiz.answer=answer;quiz.tried=!reveal;quiz.result=result||'wrong';
   if(result)quiz.correct++;
   if(!reveal&&label.reviewed!==false){
@@ -689,13 +675,7 @@ export function mount(host,{initialSlide,author}={}){
     kind:'Microscope Lab',reviewInSource:'microscope',
    },!!result);
   }
-  if(label.ask==='point'){
-   for(const spot of label.spots)mark('microscope-ring',spot.x,spot.y,label.r);
-   if(point)mark('microscope-pin '+(result?'is-right':'is-wrong'),point.x,point.y);
-   if(!result)fitSlide?.();
-  }
-  renderQuizCard();
-  if(label.ask==='hidden')flyTo(label);else refreshPins();
+  renderQuizCard();refreshPins();
  }
  function nextQuestion(){
   if(!quiz)return;
@@ -709,7 +689,7 @@ export function mount(host,{initialSlide,author}={}){
   renderStructures();askQuestion();
  }
  function endQuiz(){
-  clearMarks();quiz=null;selected=null;quizCard?.remove();quizCard=null;stage.style.removeProperty('--quiz-space');
+  quiz=null;selected=null;quizCard?.remove();quizCard=null;
   quizButton.setAttribute('aria-pressed','false');
   if(slideInfo)renderStructures();
   fitSlide?.();
@@ -717,7 +697,7 @@ export function mount(host,{initialSlide,author}={}){
  function addPin(create,label){
   const element=document.createElement('button');
   element.type='button';element.className='microscope-pin';element.tabIndex=-1;
-  element.innerHTML='<span class="microscope-pin-dot" aria-hidden="true"></span><span class="microscope-pin-name"></span>';
+  element.innerHTML='<span class="microscope-pin-dot" aria-hidden="true"></span>'+pointerArt(label.pointer)+'<span class="microscope-pin-name"></span>';
   viewer.addOverlay({element,location:new create.Point(label.x/slideInfo.width,label.y/slideInfo.width),placement:create.Placement.CENTER,checkResize:false});
   new create.MouseTracker({element,clickHandler:event=>{
    event.preventDefaultAction=true;
@@ -735,7 +715,9 @@ export function mount(host,{initialSlide,author}={}){
    if(tileSource.type==='image')releaseImage=()=>URL.revokeObjectURL(tileSource.url);
    const {frame:readFrame,...sourceOptions}=tileSource;
    const framePromise=readFrame?.();
-   viewer=create({element:stage,tileSources:sourceOptions,drawer:'canvas',showNavigationControl:false,showNavigator:true,
+   // The viewer needs its own box at zoom 1: it mixes screen and layout pixels, so inside the page zoom clicks land off target.
+   const view=document.createElement('div');view.className='microscope-view';stage.append(view);
+   viewer=create({element:view,tileSources:sourceOptions,drawer:'canvas',showNavigationControl:false,showNavigator:true,
     minZoomImageRatio:1,visibilityRatio:1,maxZoomPixelRatio:2,minPixelRatio:1,constrainDuringPan:true,animationTime:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35,
     maxImageCacheCount:120,imageLoaderLimit:5,gestureSettingsTouch:{pinchToZoom:true},navigatorBackground:'#fff'});
    const updateZoomOut=()=>{
@@ -764,7 +746,7 @@ export function mount(host,{initialSlide,author}={}){
      const whole=viewport.getZoom()<=viewport.minZoomLevel*1.001;
      requestAnimationFrame(()=>{
       if(revision!==generation||!viewer)return;
-      if(whole||!quiz?.result&&quiz?.order[quiz.index]?.ask==='point')fitSlide();else{floor();viewport.applyConstraints(true)}
+      if(whole)fitSlide();else{floor();viewport.applyConstraints(true)}
       updateZoomOut();
      });
     });
@@ -774,30 +756,33 @@ export function mount(host,{initialSlide,author}={}){
     const size={width:sourceOptions.width,height:sourceOptions.height};
     if(author){
      slideInfo={id:slideId,...size,labels:[],quiz:[]};
+     let shown=null;
      author.show=(question,fly)=>{
-      clearMarks();
-      for(const spot of question.spots||[])question.ask==='point'?mark('microscope-ring',spot.x,spot.y,question.r):mark('microscope-pin is-selected',spot.x,spot.y);
-      if(fly&&question.spots?.length)flyTo({...quizItem({answers:[],...question}),id:''});
+      if(shown)viewer?.removeOverlay(shown);shown=null;
+      const [spot]=question.spots;
+      if(!spot||!viewer)return;
+      shown=document.createElement('div');shown.className='microscope-pin is-selected'+(question.pointer?' has-art':'');
+      shown.innerHTML='<span class="microscope-pin-dot"></span>'+pointerArt(question.pointer);
+      viewer.addOverlay({element:shown,location:new create.Point(spot.x/size.width,spot.y/size.width),placement:create.Placement.CENTER,checkResize:false});
+      if(fly)flyTo({...quizItem(question),id:''});
      };
     }else{
      const [doc,written]=slideId?await Promise.all([labels(digestive),labQuestions('slide:'+slideId)]):[];
      if(revision!==generation||!viewer)return;
      // Approved questions replace every built-in label and question of this slide.
-     const own=(written||[]).filter(q=>q.width===size.width&&q.height===size.height).map(quizItem);
+     const own=(written||[]).filter(q=>q.answers.length&&q.width===size.width&&q.height===size.height).map(quizItem);
      if(digestive)insightMap=doc?.insights||null;
      const all=own.length?own:slideLabels(doc,slideId,size.width,size.height);
      slideInfo={id:slideId,...size,labels:all.filter(label=>label.study!==false),quiz:all};
      for(const label of all)addPin(create,label);
     }
     viewer.addHandler('animation',refreshPins);viewer.addHandler('animation-finish',refreshPins);
-    viewer.addHandler('canvas-click',event=>{
-     const pointing=quiz&&!quiz.result&&quiz.order[quiz.index]?.ask==='point';
-     if(!(author||pointing)||!event.quick)return;
+    if(author)viewer.addHandler('canvas-click',event=>{
+     if(!event.quick)return;
      event.preventDefaultAction=true;
      const point=viewer.viewport.viewerElementToImageCoordinates(event.position);
      if(point.x<0||point.y<0||point.x>size.width||point.y>size.height)return;
-     if(pointing)checkQuiz(false,point);
-     else author.pick({x:Math.round(point.x),y:Math.round(point.y),zoom:Math.round(viewer.viewport.getBounds(true).width*size.width)});
+     author.pick({x:Math.round(point.x),y:Math.round(point.y),zoom:Math.round(viewer.viewport.getBounds(true).width*size.width)});
     });
     author?.ready(size);
     renderStructures();

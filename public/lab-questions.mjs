@@ -1,6 +1,18 @@
 // Questions written by creators and approved by an owner for one Microscope Lab slide ('slide:<id>') or 3D model
 // ('model:<id>'). Both labs use them instead of their built-in questions as soon as there is one approved set.
 export const NAME_IT='What is this structure?';
+// Pointer styles for slides. Each is drawn around 0,0, the exact spot, and leaves the tissue there uncovered or nearly so.
+const ART={
+ arrow:['Arrow','M-22-22L-2-2M-2-12V-2H-12'],
+ circle:['Circle','M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0'],
+ cross:['Crosshair','M0-19V-8M0 8V19M-19 0H-8M8 0H19'],
+ dot:['Small dot','M0 0h.01'],
+};
+export const POINTERS=Object.entries(ART).map(([id,[name]])=>({id,name}));
+export function pointerArt(id){
+ const path=Object.hasOwn(ART,id||'')&&ART[id][1];
+ return path?`<svg class="pointer-art is-${id}" viewBox="-24 -24 48 48" aria-hidden="true"><path d="${path}"/><path d="${path}"/></svg>`:'';
+}
 // shortcut: with no answer from the server the labs keep the built-in questions; retry here if that ever shows
 export const labQuestions=target=>fetch('/api/control-center/student/bite-videos/questions/'+target,{cache:'no-store',credentials:'same-origin'})
  .then(response=>response.ok?response.json():null).then(data=>Array.isArray(data?.questions)?data.questions:[]).catch(()=>[]);

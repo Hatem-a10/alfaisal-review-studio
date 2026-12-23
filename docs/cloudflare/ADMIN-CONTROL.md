@@ -52,7 +52,7 @@ A sidebar tab under Library that only owners and creators can see (`public/creat
 - Either side can add written or voice messages (up to 10 MB). Students never see them, or who made the video.
 - Approved videos appear on their lecture in Learn as **Bite-sized videos**.
 
-**Lab questions** follow the same rules. **New lab questions** opens the chosen Microscope Lab slide or 3D model with a question form beside it (`public/lab-question-maker.mjs`). For each question the creator places a pointer on the slide, or highlights structures on the model, and picks how students answer: they see the pointer and type, they type while the place stays hidden, or they point to it. A set can be saved as a draft, which owners do not see, then sent for approval.
+**Lab questions** follow the same rules. **New lab questions** opens the chosen Microscope Lab slide or 3D model with a question form beside it (`public/lab-question-maker.mjs`). On a slide, each question is one pointer (arrow, circle, crosshair or small dot) and students type the answer. On a model, the creator highlights structures and picks how students answer: they see them highlighted and type, they type while the place stays hidden, or they point to it. A set can be saved as a draft, which owners do not see, then sent for approval.
 
 - The first approved set for a slide or model replaces all its built-in questions, and on a slide its built-in labels too. Nothing else has to be switched. More approved sets add to it. When the last one is taken down or deleted, the built-in questions come back.
 - On a slide, "What is this structure?" questions also become its labels.
