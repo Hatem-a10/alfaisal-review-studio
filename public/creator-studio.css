@@ -1,6 +1,6 @@
 /* Creator Studio (public/creator-studio.mjs) */
 #creatorStudio{display:grid;gap:14px;color:var(--rs-ink);font-size:.86rem;line-height:1.45}
-@media(pointer:fine){:root #content #creatorStudio button,:root body :is(.cs-dialog,.cs-maker-bar,.cs-maker-panel,.cs-bite) button{min-height:34px;padding:0 12px;font-size:.82rem}:root body .cs-dialog :is(input:not([type=checkbox]),select){min-height:36px;padding-block:6px;font-size:.84rem}}
+@media(pointer:fine){:root #content #creatorStudio button,:root body :is(.cs-dialog,.cs-maker-bar,.cs-maker-panel) button{min-height:34px;padding:0 12px;font-size:.82rem}:root body .cs-dialog :is(input:not([type=checkbox]),select){min-height:36px;padding-block:6px;font-size:.84rem}}
 #creatorStudio :is(p,h1,h2){margin:0}
 .cs-icon{display:grid;place-items:center;flex:none}
 .cs-icon svg{width:16px;height:16px}
@@ -180,16 +180,5 @@ html[data-theme=amoled] :is(.cs-mic.is-silent,.cs-dialog .cs-note.is-alert){colo
 .cs-art .pointer-art{width:30px;height:30px}
 .cs-art .is-arrow{transform:translate(7px,7px)}
 .cs-maker [hidden]{display:none!important}
-.cs-bite .cs-maker-view{padding:clamp(16px,3vw,36px)}
-.cs-bite-form{max-width:760px;margin:0 auto}
-:root .cs-maker.cs-bite :is(.cs-fields,.cs-pointers){gap:16px}
-:root .cs-maker.cs-bite .cs-pointers{gap:6px 8px}
-.cs-bite :is(textarea,input[type=text]){width:100%;margin:0;box-sizing:border-box;font-weight:400}
-.cs-choices{display:grid;gap:10px}
-.cs-choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--rs-line);border-radius:12px}
-.cs-choice:has([type=radio]:checked){border-color:var(--accent-border);background:var(--rs-accent-tint)}
-.cs-choice>div{display:grid;gap:6px}
-:root .cs-choice [type=radio]{width:22px;height:22px;margin:11px 2px}
 @media(max-width:860px){:root .cs-maker #atlasExplorer .heart-controls{display:none!important}.cs-maker-bar .cs-status{order:1;flex-basis:100%}.cs-maker-bar .cs-status:empty{display:none}.cs-maker[open]{grid-template:auto minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.cs-maker-view{padding:0}:root .cs-maker #atlasExplorer .atlas-viewport{height:max(240px,calc(50dvh - 150px))!important}.cs-maker-panel{border:0;border-top:1px solid var(--rs-line)}}
 @media(max-width:600px){.cs-filters{display:grid;grid-template-columns:1fr 1fr}:root #content #creatorStudio .cs-filters button{padding:8px 10px;gap:8px;line-height:1.2;box-shadow:inset -1px 1px 0 var(--rs-line)!important}:root body .cs-band .ln-band-text{flex-basis:100%}#creatorStudio .cs-band .cs-actions{width:100%}:root #content #creatorStudio .cs-band button{flex:1 1 auto;justify-content:center;padding:0 10px;white-space:nowrap}.cs-storage{grid-column:1/-1;margin:0;padding:8px 12px}}
-@media(max-width:860px){.cs-maker.cs-bite[open]{display:block;overflow:auto}.cs-bite .cs-maker-bar{position:sticky;top:0;z-index:1;background:var(--rs-surface)}}

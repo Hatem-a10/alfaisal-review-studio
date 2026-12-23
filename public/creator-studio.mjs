@@ -400,7 +400,7 @@ function newBiteQuestions(){
  dialog('New Bite-sized questions',h('div',{class:'cs-fields'},lecturePicker(),h('p',{class:'cs-note'},'Multiple choice or short answer. Once approved, students get them on this lecture.')),'Write questions',async form=>{
   const id=form.lectureId.value;
   if(!id)throw Error('Choose a lecture.');
-  await maker({target:'lecture:'+id,lectureId:id,title:lectureLabel(id)});
+  await maker({target:'lecture:'+id,lectureId:id});
  });
 }
 
@@ -427,17 +427,20 @@ async function newQuestions(){
  if(kind.value==='slide')pickCourses();
 }
 async function maker(post,readonly=false){
- const lecture=post.target.startsWith('lecture:'),{openMaker}=await import(lecture?'./bite-question-maker.mjs':'./lab-question-maker.mjs');
  let {id,edition}=post;
  const mine=post.mine??true,owner=data.role==='owner';
  const actions=readonly?[]:post.status==='approved'?[['Save changes','save']]:[mine?['Save draft','draft']:['Save changes','save'],owner?['Save and approve','approve']:['Send for approval','send']];
- openMaker({target:post.target,title:lecture?lectureLabel(post.lectureId):post.title,questions:post.questions,actions,save:async(set,mode)=>{
+ const save=async(set,mode)=>{
   let rev;
   ({id,rev,edition}=await controlRequest(API+'/questions',{id,edition,target:post.target,title:post.title,...set,send:mode==='send'||mode==='approve'}));
   if(mode==='approve')await approve({...post,id,rev,questions:set.questions});
   if(mode==='send')toast('Questions sent. They are waiting for approval.');
   await refresh();
- }});
+ };
+ // Bite-sized questions are written in the owners' question editor, so both always look and work the same.
+ if(post.target.startsWith('lecture:'))await (await import('/admin-question-editor.mjs?v=1')).openQuestionEditor({set:{lectureId:post.lectureId,questions:post.questions||[],actions,
+  save:(questions,mode)=>save({questions},mode),upload:form=>controlRequest(API+'/image',form)}});
+ else (await import('./lab-question-maker.mjs')).openMaker({target:post.target,title:post.title,questions:post.questions,actions,save});
 }
 
 function messageDialog(post,deny){

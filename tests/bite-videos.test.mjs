@@ -249,6 +249,30 @@ test('Bite-sized questions: checked, approved, then served like owner-added ques
  assert.deepEqual(await live(),[]);
 });
 
+test('creators add images to Bite-sized questions, but the owner editor’s own routes stay closed to them',async t=>{
+ const h=await harness(t),place={lectureId:'GIT-A4',kind:'bitesized'},mcq={question:'Which nerve?',options:['Vagus','Phrenic'],answer:0};
+ const png=n=>{const f=new FormData();f.set('file',new Blob([new Uint8Array([137,80,78,71,13,10,26,10,n])]),'a.png');return f};
+ const image=async(actor,n)=>(await (await h.v('image',actor,png(n))).json()).src,stored=()=>[...h.BUCKET.files.keys()].filter(k=>k.startsWith('admin/question-images/')).length;
+ // Everything the owner editor can send, from an account that may only make requests.
+ for(const [action,body] of Object.entries({create:{fields:mcq},save:{id:'REN-A1-q1',fields:mcq},hide:{id:'REN-A1-q1'},restore:{id:'REN-A1-q1'},revert:{id:'REN-A1-q1',toRev:0},order:{ids:[]},image:null}))
+  assert.equal((await h.call('questions/'+action,creator,body?{...place,...body}:png(1))).status,403,action);
+ assert.equal((await h.call('questions/list',creator)).status,403);
+ assert.equal((await h.v('image',student,png(1))).status,404);assert.equal(stored(),0);
+ assert.equal(h.sqlite.prepare("SELECT count(*) n FROM control_settings WHERE key LIKE 'qedit:%' OR key LIKE 'qorder:%'").get().n,0);
+
+ const [own,shared]=[await image(creator,1),await image(creator,2)],media=[own,shared].map(src=>({src,place:'below'}));
+ const save=(actor,fields)=>h.v('questions',actor,{target:'lecture:GIT-A4',...fields});
+ assert.equal((await save(creator,{questions:[{...mcq,media:[{src:'https://elsewhere.example/a.png',place:'below'}]}]})).status,400);
+ const {id,rev}=await (await save(creator,{questions:[{...mcq,media}],send:true})).json();
+ assert.equal((await h.v('approve/'+id,owner,{rev})).status,200);
+ const live=(await (await h.call('student/question-edits',student)).json()).edits;
+ assert.deepEqual(live[0].fields.media,media);
+ // Deleting erases its images, except one that another set still shows.
+ await save(other,{questions:[{...mcq,media:[media[1]]}]});
+ assert.equal((await h.v('delete/'+id,owner,{})).status,200);
+ assert.deepEqual([stored(),(await h.call(shared.replace('/api/control-center/',''),student)).status],[1,200]);
+});
+
 test('a delete that failed is finished later, and files no post uses are cleared after a day',async t=>{
  const h=await harness(t),{DB,BUCKET}=h.env,gone=await h.post(creator),kept=await h.post(creator),real=BUCKET.delete;
  const video=JSON.parse(h.sqlite.prepare('SELECT value FROM control_settings WHERE key=?').get('bvideo:'+kept.id).value).video.key;
