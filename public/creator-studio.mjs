@@ -2,6 +2,7 @@
 // Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture and questions
 // for the labs, talk about them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
 import {controlRequest} from './admin-control-center.mjs?v=23';
+import {canCut,clipper,findMark,recorderMark} from './video-clipper.mjs';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
 // id, name, hue of its icon
@@ -32,9 +33,13 @@ const PATHS={
  lecture:'<path d="M5 4h11l3 3v13H5z"/><path d="M9.8 10a2.2 2.2 0 1 1 3 2c-.6.3-.8.7-.8 1.3M12 16v.1"/>',
  deck:'<rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M12 16v4M8.5 20h7M7.5 9h5M7.5 12h9"/>',
  slide:'<path d="m9 4 5 9M7 5l4-2M12 14l4-2M5 20h14M8 17h6"/><path d="M14 7a7 7 0 0 1 2 13"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z"/>',pause:'<path d="M8.5 6v12M15.5 6v12"/>',
+ cut:'<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.7 8.3 19 16M8.7 15.7 19 8"/>',
+ back:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',
+ auto:'<path d="m5 19 9-9M12.500 7.500l4 4"/><path d="M17 3.500v3M15.500 5h3M7 5v3M5.500 6.500h3M19 14v3M17.500 15.500h3"/>',
  model:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'};
-function icon(name){const el=h('span',{class:'cs-icon','aria-hidden':'true'});el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+PATHS[name]+'</svg>';return el}
-const labelled=(name,label,onclick,cls)=>{const b=button('',onclick,cls);b.append(icon(name),label);return b};
+export function icon(name){const el=h('span',{class:'cs-icon','aria-hidden':'true'});el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+PATHS[name]+'</svg>';return el}
+export const labelled=(name,label,onclick,cls)=>{const b=button('',onclick,cls);b.append(icon(name),label);return b};
 const when=iso=>new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const gigabytes=bytes=>(bytes/1e9).toFixed(bytes<1e10?1:0)+' GB';
 const nest=()=>window.reviewLearnNest;
@@ -122,17 +127,24 @@ const supported=types=>types.find(type=>window.MediaRecorder?.isTypeSupported(ty
 const VIDEO_TYPES=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 const AUDIO_TYPES=['audio/mp4','audio/webm;codecs=opus','audio/webm'];
 const stopTracks=streams=>streams.forEach(stream=>stream.getTracks().forEach(track=>track.stop()));
-// The screen with the face cam in a circle on it, as one picture. at is where the circle sits, 0 to 1 across and down. The creator is usually in another window while
-// recording, where the browser pauses animation frames and slows page timers, so a worker keeps the time.
-async function withFaceCam(screen,camera,at){
- const [shot,face]=await Promise.all([screen,camera].map(async track=>{
-  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=new MediaStream([track]);
-  await video.play();return video;
- }));
+// The creator is usually in another window while recording, where the browser pauses animation frames and slows page
+// timers, so a worker keeps the time.
+function ticker(ms,run){
+ const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),'+ms+')'],{type:'text/javascript'})),timer=new Worker(url);
+ URL.revokeObjectURL(url);timer.onmessage=run;
+ return ()=>timer.terminate();
+}
+async function playing(track){
+ const video=document.createElement('video');video.muted=true;video.playsInline=true;video.srcObject=new MediaStream([track]);
+ await video.play();return video;
+}
+// The screen with the face cam in a circle on it, as one picture. place() says where the circle sits now, 0 to 1 across and down.
+async function withFaceCam(screen,camera,place){
+ const [shot,face]=await Promise.all([screen,camera].map(playing));
  const W=shot.videoWidth&~1,H=shot.videoHeight&~1,canvas=h('canvas',{width:W,height:H}),c=canvas.getContext('2d',{alpha:false});
  const r=Math.round(Math.min(W,H)*.13),m=r*1.25;
  const draw=()=>{
-  const x=m+at.x*(W-2*m),y=m+at.y*(H-2*m);
+  const at=place(),x=m+at.x*(W-2*m),y=m+at.y*(H-2*m);
   // A shared window can change size, so it is fitted each time.
   const k=Math.min(W/shot.videoWidth,H/shot.videoHeight),w=shot.videoWidth*k,t=shot.videoHeight*k,side=Math.min(face.videoWidth,face.videoHeight);
   c.fillStyle='#000';c.fillRect(0,0,W,H);c.drawImage(shot,(W-w)/2,(H-t)/2,w,t);
@@ -140,41 +152,66 @@ async function withFaceCam(screen,camera,at){
   c.drawImage(face,(face.videoWidth-side)/2,(face.videoHeight-side)/2,side,side,x-r,y-r,2*r,2*r);c.restore();
   c.strokeStyle='#fff';c.lineWidth=Math.max(2,r*.04);c.beginPath();c.arc(x,y,r,0,7);c.stroke();
  };
- const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/30)'],{type:'text/javascript'})),timer=new Worker(url);
- URL.revokeObjectURL(url);draw();timer.onmessage=draw;
- return {track:canvas.captureStream(30).getVideoTracks()[0],stop:()=>timer.terminate()};
+ draw();
+ return {track:canvas.captureStream(30).getVideoTracks()[0],stop:ticker(1000/30,draw)};
+}
+// Notes the moments this page is in the shared picture, so Auto trim can take them out.
+async function watchForPage(track,elapsed){
+ const shot=await playing(track),canvas=h('canvas'),c=canvas.getContext('2d',{willReadFrequently:true}),seen=[];
+ let last=-1;
+ const stop=ticker(200,()=>{
+  const at=elapsed();
+  // Nothing to look for while another window or tab covers this one, or while paused.
+  if(document.hidden||at===last||!shot.videoWidth)return;
+  last=at;
+  const {videoWidth:W,videoHeight:H}=shot;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  c.drawImage(shot,0,0);
+  if(findMark(c.getImageData(0,0,W,H).data,W,H))seen.push(at);
+ });
+ return {seen,stop};
 }
 // shortcut: a recording stays in this tab's memory until it is uploaded; write it to disk if creators record for over an hour
 async function record(kind,faceCam=null){
  const own=await navigator.mediaDevices.getUserMedia({audio:true,video:!!faceCam&&{height:{ideal:720}}});
  const streams=[own],tracks=own.getAudioTracks();
- let face=null;
+ let face=null,page=null,ran=0,since=0;
+ const elapsed=()=>(ran+(since&&performance.now()-since))/1000;
  try{
   if(kind==='screen'){
    const shared=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:false});
    streams.push(shared);tracks.push(...shared.getVideoTracks());
+   page=await watchForPage(tracks[1],elapsed);
    if(faceCam)face=await withFaceCam(tracks[1],own.getVideoTracks()[0],faceCam);
   }
- }catch(error){stopTracks(streams);throw error}
+ }catch(error){page?.stop();stopTracks(streams);throw error}
  const stream=new MediaStream(face?[tracks[0],face.track]:tracks),type=supported(kind==='voice'?AUDIO_TYPES:VIDEO_TYPES);
  const recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),...(kind==='voice'?{audioBitsPerSecond:48000}:{videoBitsPerSecond:3e6})});
  const chunks=[];recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
- const result=new Promise(resolve=>{recorder.onstop=()=>{face?.stop();stopTracks([...streams,stream]);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
+ const result=new Promise(resolve=>{recorder.onstop=()=>{face?.stop();page?.stop();stopTracks([...streams,stream]);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
  const stop=()=>{if(recorder.state!=='inactive')recorder.stop()};
  // Stopping the share from the browser's own bar ends the recording too.
  tracks.forEach(track=>track.addEventListener('ended',stop));
- recorder.start(1000);
- return {stream,stop,result};
+ recorder.start(1000);since=performance.now();
+ // Pauses, or carries on in the same video. Says whether it is now paused.
+ const pause=()=>{
+  if(recorder.state==='recording'){recorder.pause();ran+=performance.now()-since;since=0}
+  else if(recorder.state==='paused'){recorder.resume();since=performance.now()}
+  return recorder.state==='paused';
+ };
+ return {stream,stop,result,pause,elapsed,seen:page?.seen};
 }
 const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':
  // The first time, answering the permission questions can take longer than the browser waits before the screen picker.
  error.name==='InvalidStateError'?'Press Record screen again to choose what to share.':'Recording could not start.';
-function clock(node){const start=Date.now(),tick=()=>{const s=Math.floor((Date.now()-start)/1000);node.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const id=setInterval(tick,1000);return ()=>clearInterval(id)}
+function clock(node,elapsed){const tick=()=>{const s=Math.floor(elapsed());node.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tick();const id=setInterval(tick,500);return ()=>clearInterval(id)}
 
 // ---- Dialogs ----
-function dialog(title,body,submitLabel,submit){
+// loses: says whether closing now would lose something the person made.
+function dialog(title,body,submitLabel,submit,loses=()=>false){
+ const leave=()=>{if(!loses()||confirm('Close without sending? The video you made here will be lost.'))box.close()};
  const status=h('p',{role:'status',class:'cs-status'}),save=h('button',{type:'submit',class:'primary'},submitLabel);
- const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head ln-band'},h('h2',{id:'cs-dialog-title'},title),button('✕',()=>box.close(),'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',()=>box.close())));
+ const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head ln-band'},h('h2',{id:'cs-dialog-title'},title),button('✕',leave,'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',leave)));
  form.querySelector('.cs-close').setAttribute('aria-label','Close');
  const box=h('dialog',{class:'cs-dialog','aria-labelledby':'cs-dialog-title'},form);
  form.onsubmit=async event=>{
@@ -182,7 +219,7 @@ function dialog(title,body,submitLabel,submit){
   save.disabled=true;status.textContent='Saving…';
   try{await submit(form,box);box.close();}catch(error){status.textContent=error.message;if(error.status===409)refresh();}finally{save.disabled=false;}
  };
- box.onclose=()=>box.remove();
+ box.onclose=()=>box.remove();box.oncancel=event=>{event.preventDefault();leave()};
  document.body.append(box);box.showModal();
  return {box,status};
 }
@@ -200,29 +237,52 @@ function lecturePicker(chosen){
 }
 const CORNERS={'Face in bottom right':{x:1,y:1},'Face in bottom left':{x:0,y:1},'Face in top right':{x:1,y:0},'Face in top left':{x:0,y:0}};
 function composer(post){
- let file=null,live=null;
+ let file=null,live=null,clip=null,latest=null,recorded=false;
+ const studio=on=>fields.classList.toggle('is-studio',on);
  const lecture=lecturePicker(post?.lectureId),deck=h('input',{type:'file',accept:'.pptx'});
  const picker=h('input',{type:'file',accept:'video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm',id:'csFile'}),preview=h('div',{class:'cs-preview'}),note=h('p',{class:'cs-note',role:'status'});
  let previewURL='';
- async function choose(chosen){
-  file=null;note.textContent='Checking the video…';URL.revokeObjectURL(previewURL);preview.replaceChildren();
+ // seen: when this page was in a recording made here.
+ async function choose(chosen,seen){
+  file=clip=null;recorded=false;latest=chosen;note.textContent='Checking the video…';URL.revokeObjectURL(previewURL);preview.replaceChildren();
   try{
    const warning=await checkVideo(chosen);
+   if(chosen!==latest)return;
    file=chosen;previewURL=URL.createObjectURL(chosen);
-   preview.replaceChildren(h('video',{src:previewURL,controls:true,playsinline:true}));
-   note.textContent=(chosen.size/1e6).toFixed(0)+' MB. '+warning;
-  }catch(error){note.textContent=error.message;}
+   const video=h('video',{src:previewURL,controls:true,playsinline:true}),size=(chosen.size/1e6).toFixed(0)+' MB. '+warning;
+   const editing=on=>{studio(on);clip.node.hidden=!on;edit.hidden=on;video.controls=!on;if(!on){video.pause();note.textContent=size+' '+clip.summary()}};
+   const edit=labelled('cut','Edit video',async()=>{
+    edit.disabled=true;
+    try{
+     const made=clip||await clipper(video,chosen,seen,()=>editing(false));
+     if(file!==chosen)return;
+     if(!clip){clip=made;video.after(clip.node);video.onclick=()=>{if(video.controls)return;if(video.paused)video.play();else video.pause()}}
+     editing(true);
+    }catch(error){note.textContent=error.message}finally{edit.disabled=false}
+   });
+   recorded=!!seen;
+   preview.replaceChildren(video,canCut?edit:h('p',{class:'cs-note'},'To edit it here, use Chrome or Edge on a computer.'));
+   note.textContent=size;
+   if(seen&&canCut)edit.click();
+  }catch(error){if(chosen===latest)note.textContent=error.message;}
  }
  picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
  async function start(){
-  try{live=await record('screen',face.checked&&CORNERS[corner.value]);}catch(error){note.textContent=recordError(error);return}
+  try{live=await record('screen',face.checked&&(()=>CORNERS[corner.value]));}catch(error){note.textContent=recordError(error);return}
   const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
   screen.muted=true;screen.srcObject=live.stream;
-  const stopClock=clock(time);
-  sources.hidden=true;note.textContent='Recording';
-  preview.replaceChildren(screen,h('div',{class:'cs-actions'},button('Stop recording',live.stop,'primary'),time));
-  const recorded=await live.result;live=null;stopClock();sources.hidden=false;
-  if(box.isConnected)choose(recorded);
+  const stopClock=clock(time,live.elapsed),place=corner.parentNode;
+  const say=paused=>{
+   place.hidden=!paused||!face.checked;
+   pause.replaceChildren(icon(paused?'play':'pause'),paused?'Resume':'Pause');time.classList.toggle('is-live',!paused);
+   note.textContent=paused?'Paused.'+(face.checked?' You can move your face to another corner.':''):'Recording. Pause it before you come back to this page.';
+  };
+  const pause=button('Pause',()=>say(live.pause()));
+  sources.hidden=true;studio(true);
+  preview.replaceChildren(screen,h('div',{class:'cs-clip-tools'},time,pause,place,button('Stop recording',live.stop,'primary')),recorderMark(),recorderMark());
+  say(false);
+  const video=await live.result,{seen}=live;live=null;stopClock();studio(false);sources.append(place);place.hidden=!face.checked;sources.hidden=false;
+  if(box.isConnected)choose(video,seen);
  }
  const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getDisplayMedia),face=h('input',{type:'checkbox',onchange:()=>{corner.parentNode.hidden=!face.checked}});
  const corner=h('select',{'aria-label':'Where your face goes'},Object.keys(CORNERS).map(name=>h('option',{},name)));
@@ -234,23 +294,30 @@ function composer(post){
   if(!file&&!live)note.textContent=!chosen.value?'Choose the lecture first.':canRecord?'':'To record your screen, open this page on a computer.';
  };
  lecture.addEventListener('change',unlock);unlock();
- const {box}=dialog(post?'Edit post':'New Bite-sized video',h('div',{class:'cs-fields'},
+ const closed=new AbortController(),fields=h('div',{class:'cs-fields'},
   lecture,
   label('Title',h('input',{name:'title',required:true,maxlength:120,value:post?.title||''})),
   label('Caption (optional)',Object.assign(h('textarea',{name:'caption',maxlength:1000,rows:3}),{value:post?.caption||''})),
   sources,preview,note,
-  label(post?.deck?'Replace the PowerPoint (optional .pptx, students do not see it)':'PowerPoint you made for it (optional .pptx, students do not see it)',deck)),post?'Send for approval':'Post for approval',async form=>{
+  label(post?.deck?'Replace the PowerPoint (optional .pptx, students do not see it)':'PowerPoint you made for it (optional .pptx, students do not see it)',deck));
+ const {box,status}=dialog(post?'Edit post':'New Bite-sized video',fields,post?'Send for approval':'Post for approval',async form=>{
    if(live)throw Error('Stop the recording first.');
    if(!file&&!post?.src)throw Error('Choose or record a video first.');
    if(!form.lectureId.value)throw Error('Choose a lecture.');
-   const fields={lectureId:form.lectureId.value,title:form.title.value,caption:form.caption.value},slides=deck.files[0];
+   const details={lectureId:form.lectureId.value,title:form.title.value,caption:form.caption.value},slides=deck.files[0];
    if(slides)await checkDeck(slides);
    if(file){
     if(uploading())throw Error('Wait for your other upload to finish.');
-    await upload(fields,file,post?.id,slides);
-   }else{await controlRequest(API+'/edit/'+post.id,fields);if(slides)await sendDeck(post.id,slides);await refresh();}
-  });
- box.addEventListener('close',()=>{live?.stop();URL.revokeObjectURL(previewURL)});
+    let send=file;
+    if(clip){
+     fields.inert=true;status.textContent='Cutting the video…';
+     try{send=await clip.cut(done=>{status.textContent='Cutting the video… '+Math.floor(done*20)*5+'%'},closed.signal)}finally{fields.inert=false}
+     closed.signal.throwIfAborted();status.textContent='Saving…';
+    }
+    await upload(details,send,post?.id,slides);
+   }else{await controlRequest(API+'/edit/'+post.id,details);if(slides)await sendDeck(post.id,slides);await refresh();}
+  },()=>!!live||recorded||!!clip?.summary());
+ box.addEventListener('close',()=>{closed.abort();live?.stop();URL.revokeObjectURL(previewURL)});
 }
 
 // ---- Bite-sized questions ----
@@ -304,7 +371,7 @@ function messageDialog(post,deny){
  const idle=()=>{holder.replaceChildren(...(window.MediaRecorder?[button(voice?'Record again':'Record a voice message',start)]:[]),...(voice?[h('audio',{controls:true,src:url}),button('Remove',()=>{voice=null;idle()})]:[]))};
  async function start(){
   try{live=await record('voice');}catch(error){status.textContent=recordError(error);return}
-  const time=h('span',{class:'cs-clock'}),stopClock=clock(time);status.textContent='';
+  const time=h('span',{class:'cs-clock'}),stopClock=clock(time,live.elapsed);status.textContent='';
   holder.replaceChildren(button('Stop recording',live.stop,'primary'),time);
   voice=await live.result;live=null;stopClock();URL.revokeObjectURL(url);url=URL.createObjectURL(voice);idle();
  }
