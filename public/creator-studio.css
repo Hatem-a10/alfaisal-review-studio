@@ -83,7 +83,7 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 .cs-lecture{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .cs-preview video{display:block;width:100%;max-height:240px;margin-bottom:8px;background:#000;border-radius:8px}
 /* Recording and editing get the whole dialog; the form comes back afterwards. */
-.cs-dialog:has(.is-studio){width:min(880px,calc(100vw - 24px))}
+.cs-dialog:has(.is-studio){width:min(940px,calc(100vw - 24px))}
 .cs-dialog:has(.is-studio) form>.cs-actions,.is-studio>:not(.cs-preview,.cs-note),:root .is-studio .cs-preview>button,.is-studio:has(.cs-clip:not([hidden]))>.cs-note{display:none}
 .is-studio .cs-preview video{max-height:min(56dvh,480px);margin-bottom:12px;border-radius:12px;cursor:pointer}
 .cs-clip{display:grid;gap:12px}
@@ -104,11 +104,23 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 .cs-clip-handle.is-from::after{right:0}
 .cs-clip-now{position:absolute;z-index:1;inset-block:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0009;pointer-events:none}
 .cs-clip-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.cs-clip-tools>:is(.primary,.cs-face){margin-left:auto}
-.cs-clip-tools>.cs-face~.primary{margin-left:0}
-.cs-clip-tools>.cs-face[hidden]~.primary{margin-left:auto}
+.cs-clip-tools>.primary{margin-left:auto}
+.cs-clip-tools>.cs-mic+button{margin-right:auto}
+.cs-clip-tools>.cs-mic~.primary{margin-left:0}
+:root .cs-clip-tools .cs-face select{width:100%;max-width:200px;text-overflow:ellipsis}
+@media (min-width:760px){
+ .cs-clip-tools:has(>.cs-mic){flex-wrap:nowrap}
+ .cs-clip-tools:has(>.cs-mic)>*{flex:none}
+ .cs-clip-tools:has(>.cs-mic)>button+.cs-face{flex:0 1 auto;min-width:0}
+}
 :root :is(.cs-clip-tools button,.cs-preview>button){display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .cs-clip-tools button:disabled{opacity:.45}
+.cs-mic{display:inline-flex;align-items:center;gap:6px;color:var(--rs-muted)}
+.cs-mic svg{width:18px;height:18px}
+.cs-mic i{width:45px;height:14px;background:linear-gradient(90deg,#30a46c calc(var(--level,0)*100%),var(--rs-line) 0);mask:repeating-linear-gradient(90deg,#000 0 5px,#0000 5px 8px)}
+.cs-mic.is-silent,:root .cs-dialog .cs-note.is-alert{color:#c0341d}
+html[data-theme=amoled] :is(.cs-mic.is-silent,.cs-dialog .cs-note.is-alert){color:#ff8f7a}
+.cs-preview>.is-alert{margin-bottom:10px!important;font-weight:600}
 :is(.cs-clip-tools,.cs-preview>button) svg{width:18px;height:18px;display:block}
 .cs-clip-play{min-width:92px}
 .cs-clip-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px}

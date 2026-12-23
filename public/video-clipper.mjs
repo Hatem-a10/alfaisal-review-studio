@@ -53,8 +53,8 @@ const joined=(parts,gap)=>parts.sort((a,b)=>a.from-b.from).reduce((all,{from,to}
 // The page takes a moment to come and go, so a little is taken off around it.
 export const pageParts=(seen,duration)=>joined(seen.map(at=>({from:at<1?0:at-.4,to:at>duration-1?duration:Math.min(duration,at+.4)})),.6);
 // Long silences: LONG seconds or more far below this person's own voice, and never background noise that is hard to
-// tell from quiet speech. BREATH seconds stay on each side.
-const STEP=.05,LONG=4,BREATH=1;
+// tell from quiet speech. BREATH seconds stay on each side, so a cut never touches a word.
+const STEP=.05,LONG=2,BREATH=.5;
 export function quietParts(levels){
  const heard=levels.filter(Number.isFinite).sort((a,b)=>a-b),voice=heard[Math.floor(heard.length*.95)];
  if(!(voice>-45))return [];
@@ -67,7 +67,7 @@ export function quietParts(levels){
  return parts;
 }
 // How loud each STEP of the sound is, in dB. A step with no sound in the file stays undefined and is never cut.
-async function loudness(file){
+export async function loudness(file){
  const mb=await library(),input=new mb.Input({source:new mb.BlobSource(file),formats:mb.ALL_FORMATS});
  try{
   const track=await input.getPrimaryAudioTrack(),power=[],count=[];

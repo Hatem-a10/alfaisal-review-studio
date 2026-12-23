@@ -2,7 +2,7 @@
 // Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture and questions
 // for the labs, talk about them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
 import {controlRequest} from './admin-control-center.mjs?v=23';
-import {canCut,clipper,findMark,recorderMark} from './video-clipper.mjs';
+import {canCut,clipper,findMark,loudness,recorderMark} from './video-clipper.mjs';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
 // id, name, hue of its icon
@@ -34,6 +34,7 @@ const PATHS={
  deck:'<rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M12 16v4M8.5 20h7M7.5 9h5M7.5 12h9"/>',
  slide:'<path d="m9 4 5 9M7 5l4-2M12 14l4-2M5 20h14M8 17h6"/><path d="M14 7a7 7 0 0 1 2 13"/>',
  play:'<path d="M8 5.5v13l10.5-6.5z"/>',pause:'<path d="M8.5 6v12M15.5 6v12"/>',
+ mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
  cut:'<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.7 8.3 19 16M8.7 15.7 19 8"/>',
  back:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',
  auto:'<path d="m5 19 9-9M12.500 7.500l4 4"/><path d="M17 3.500v3M15.500 5h3M7 5v3M5.500 6.500h3M19 14v3M17.500 15.500h3"/>',
@@ -171,25 +172,61 @@ async function watchForPage(track,elapsed){
  });
  return {seen,stop};
 }
+// Quieter than this is not a voice.
+const VOICE=-50,MIC='review-recorder-mic';
+const askMic=()=>{const id=localStorage.getItem(MIC);return id?{deviceId:{ideal:id}}:true};
+// The microphone passes through here on its way to the recorder, so its level can be shown and another one chosen in
+// the middle of a video. One channel, because some microphones only fill the left or the right.
+function microphone(stream,lost){
+ const sound=new AudioContext(),out=new MediaStreamAudioDestinationNode(sound,{channelCount:1,channelCountMode:'explicit'}),meter=new AnalyserNode(sound,{fftSize:2048}),wave=new Float32Array(2048);
+ let source,track;
+ meter.connect(out);sound.resume();
+ const plug=next=>{source?.disconnect();track?.stop();[track]=next.getAudioTracks();track.addEventListener('ended',lost);source=sound.createMediaStreamSource(new MediaStream([track]));source.connect(meter)};
+ plug(stream);
+ return {
+  track:out.stream.getAudioTracks()[0],
+  level(){meter.getFloatTimeDomainData(wave);return 10*Math.log10(wave.reduce((sum,x)=>sum+x*x,0)/wave.length+1e-10)},
+  async list(){
+   const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&!['default','communications'].includes(d.deviceId));
+   const now=all.find(d=>d.deviceId===track.getSettings().deviceId)||all.find(d=>track.label.endsWith(d.label));
+   return {now:now?.deviceId,all:all.map(d=>[d.deviceId,d.label.replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/,'')])};
+  },
+  async use(id){const next=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:id}}});if(sound.state==='closed')return stopTracks([next]);plug(next);localStorage.setItem(MIC,id)},
+  stop(){track.stop();sound.close()},
+ };
+}
+// Bars that move with the voice. quiet() is told how many seconds nothing has been heard.
+function micMeter(mic,quiet=()=>{}){
+ const node=h('span',{class:'cs-mic',role:'img','aria-label':'Microphone level'},icon('mic'),h('i')),bars=node.lastChild;
+ let last=performance.now();
+ const stop=ticker(80,()=>{
+  const db=mic.level(),now=performance.now();
+  if(db>VOICE)last=now;
+  bars.style.setProperty('--level',Math.min(1,Math.max(0,(db+60)/45)));
+  node.classList.toggle('is-silent',now-last>5000);quiet((now-last)/1000);
+ });
+ return {node,stop};
+}
 // shortcut: a recording stays in this tab's memory until it is uploaded; write it to disk if creators record for over an hour
 async function record(kind,faceCam=null){
- const own=await navigator.mediaDevices.getUserMedia({audio:true,video:!!faceCam&&{height:{ideal:720}}});
- const streams=[own],tracks=own.getAudioTracks();
- let face=null,page=null,ran=0,since=0;
+ const own=await navigator.mediaDevices.getUserMedia({audio:askMic(),video:!!faceCam&&{height:{ideal:720}}});
+ const streams=[own],stop=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()},mic=microphone(own,stop),tracks=[mic.track];
+ let face=null,page=null,recorder=null,ran=0,since=0;
  const elapsed=()=>(ran+(since&&performance.now()-since))/1000;
  try{
   if(kind==='screen'){
-   const shared=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:false});
+   // Stay on this page after the choice, to see that the microphone works.
+   const controller=window.CaptureController&&new CaptureController();controller?.setFocusBehavior?.('no-focus-change');
+   const shared=await navigator.mediaDevices.getDisplayMedia({...(controller&&{controller}),video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:false});
    streams.push(shared);tracks.push(...shared.getVideoTracks());
    page=await watchForPage(tracks[1],elapsed);
    if(faceCam)face=await withFaceCam(tracks[1],own.getVideoTracks()[0],faceCam);
   }
- }catch(error){page?.stop();stopTracks(streams);throw error}
+ }catch(error){page?.stop();mic.stop();stopTracks(streams);throw error}
  const stream=new MediaStream(face?[tracks[0],face.track]:tracks),type=supported(kind==='voice'?AUDIO_TYPES:VIDEO_TYPES);
- const recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),...(kind==='voice'?{audioBitsPerSecond:48000}:{videoBitsPerSecond:3e6})});
+ recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),...(kind==='voice'?{audioBitsPerSecond:48000}:{videoBitsPerSecond:3e6})});
  const chunks=[];recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
- const result=new Promise(resolve=>{recorder.onstop=()=>{face?.stop();page?.stop();stopTracks([...streams,stream]);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
- const stop=()=>{if(recorder.state!=='inactive')recorder.stop()};
+ const result=new Promise(resolve=>{recorder.onstop=()=>{face?.stop();page?.stop();mic.stop();stopTracks([...streams,stream]);resolve(new File(chunks,'recording',{type:recorder.mimeType}))}});
  // Stopping the share from the browser's own bar ends the recording too.
  tracks.forEach(track=>track.addEventListener('ended',stop));
  recorder.start(1000);since=performance.now();
@@ -199,7 +236,7 @@ async function record(kind,faceCam=null){
   else if(recorder.state==='paused'){recorder.resume();since=performance.now()}
   return recorder.state==='paused';
  };
- return {stream,stop,result,pause,elapsed,seen:page?.seen};
+ return {stream,stop,result,pause,mic,elapsed,seen:page?.seen};
 }
 const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':
  // The first time, answering the permission questions can take longer than the browser waits before the screen picker.
@@ -277,6 +314,8 @@ function composer(post){
    preview.replaceChildren(video,canCut?edit:h('p',{class:'cs-note'},'To edit it here, use Chrome or Edge on a computer.'));
    note.textContent=size;
    if(open&&canCut)edit.click();
+   // Read back from the finished file, so whatever lost the sound, the creator hears about it before sending.
+   if(seen&&canCut)loudness(chosen).then(levels=>{if(file===chosen&&!levels.some(db=>db>VOICE))preview.prepend(h('p',{class:'cs-note is-alert',role:'alert'},'This recording has no sound. Check your microphone and record it again.'))},()=>{});
   }catch(error){if(chosen===latest)note.textContent=error.message;}
  }
  picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
@@ -285,16 +324,26 @@ function composer(post){
   const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
   screen.muted=true;screen.srcObject=live.stream;
   const stopClock=clock(time,live.elapsed),place=corner.parentNode;
-  const say=paused=>{
-   place.hidden=!paused||!face.checked;
+  const mics=h('select',{'aria-label':'Microphone',onchange:()=>live?.mic.use(mics.value).catch(()=>{note.textContent='That microphone could not be used.'}).then(fill)}),choice=h('label',{class:'cs-face',hidden:true},mics);
+  const fill=async()=>{const found=await live?.mic.list();if(found)options(mics,found.all,found.now)};
+  let paused=false,heard=false,silent=false;
+  const meter=micMeter(live.mic,seconds=>{
+   const was=heard+' '+silent;
+   silent=!paused&&seconds>5;heard||=seconds===0;
+   if(was!==heard+' '+silent)say();
+  });
+  const say=()=>{
+   place.hidden=!paused||!face.checked;choice.hidden=!(paused||silent)||mics.length<2;
    pause.replaceChildren(icon(paused?'play':'pause'),paused?'Resume':'Pause');time.classList.toggle('is-live',!paused);
-   note.textContent=paused?'Paused.'+(face.checked?' You can move your face to another corner.':''):'Recording. Pause it before you come back to this page.';
+   note.classList.toggle('is-alert',silent);
+   note.textContent=paused?'Paused.'+(face.checked?' You can move your face to another corner.':''):silent?'Your microphone is not picking anything up. Check that it is not muted'+(mics.length>1?', or choose another one.':'.'):
+    heard?'Recording. Pause it before you come back to this page.':'Recording. Say something: the bars move when you are heard. Then go to your slides.';
   };
-  const pause=button('Pause',()=>say(live.pause()));
+  const pause=button('Pause',()=>{paused=live.pause();say()});
   sources.hidden=true;studio(true);
-  preview.replaceChildren(screen,h('div',{class:'cs-clip-tools'},time,pause,place,button('Stop recording',live.stop,'primary')),recorderMark(),recorderMark());
-  say(false);
-  const video=await live.result,{seen}=live;live=null;stopClock();studio(false);sources.append(place);place.hidden=!face.checked;sources.hidden=false;
+  preview.replaceChildren(screen,h('div',{class:'cs-clip-tools'},time,meter.node,pause,choice,place,button('Stop recording',live.stop,'primary')),recorderMark(),recorderMark());
+  say();fill().then(say);navigator.mediaDevices.ondevicechange=()=>fill().then(say);
+  const video=await live.result,{seen}=live;live=null;stopClock();meter.stop();navigator.mediaDevices.ondevicechange=null;note.classList.remove('is-alert');studio(false);sources.append(place);place.hidden=!face.checked;sources.hidden=false;
   if(box.isConnected)choose(video,seen);
  }
  const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getDisplayMedia),face=h('input',{type:'checkbox',onchange:()=>{corner.parentNode.hidden=!face.checked}});
@@ -397,9 +446,9 @@ function messageDialog(post,deny){
  const idle=()=>{holder.replaceChildren(...(window.MediaRecorder?[button(voice?'Record again':'Record a voice message',start)]:[]),...(voice?[h('audio',{controls:true,src:url}),button('Remove',()=>{voice=null;idle()})]:[]))};
  async function start(){
   try{live=await record('voice');}catch(error){status.textContent=recordError(error);return}
-  const time=h('span',{class:'cs-clock'}),stopClock=clock(time,live.elapsed);status.textContent='';
-  holder.replaceChildren(button('Stop recording',live.stop,'primary'),time);
-  voice=await live.result;live=null;stopClock();URL.revokeObjectURL(url);url=URL.createObjectURL(voice);idle();
+  const time=h('span',{class:'cs-clock'}),stopClock=clock(time,live.elapsed),meter=micMeter(live.mic);status.textContent='';
+  holder.replaceChildren(button('Stop recording',live.stop,'primary'),time,meter.node);
+  voice=await live.result;live=null;stopClock();meter.stop();URL.revokeObjectURL(url);url=URL.createObjectURL(voice);idle();
  }
  const {box,status}=dialog(deny?(post.status==='approved'?'Take this down':'Deny this post'):'Send a message',h('div',{class:'cs-fields'},
   label(deny?'What should change? (optional)':'Message',text),holder),deny?(post.status==='approved'?'Take down':'Deny'):'Send',async()=>{
