@@ -48,6 +48,7 @@ Edits are an overlay in D1 `control_settings` (`qedit:<question id>` and `qorder
 A sidebar tab under Library that only owners and creators can see (`public/creator-studio.mjs`; `lib/bite-videos.mjs` checks the role on every request and answers 404 to everyone else).
 
 - Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen on a computer, with their face in a circle on it if they want. They pick the corner it starts in and can drag it on the preview while recording. There is no camera-only recording. The post waits for an owner.
+- The lecture is chosen before the video can be picked or recorded. A video can carry the PowerPoint made for it (one .pptx, up to 50 MB). It is approved with the post and stays in Creator Studio: owners and its creator can open and download it, students never see it.
 - Owners approve, deny, take down, delete and post their own videos. Owner decisions need an unlocked owner account. An approval names the exact version the owner opened, so a video swapped in meanwhile is refused.
 - Either side can add written or voice messages (up to 10 MB). Students never see them, or who made the video.
 - Approved videos appear at the top of **Videos** on their lecture in Learn, under **Bite-sized videos**. A lecture with no video has no Videos button.

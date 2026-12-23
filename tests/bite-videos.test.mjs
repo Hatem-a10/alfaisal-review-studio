@@ -263,3 +263,28 @@ test('a delete that failed is finished later, and files no post uses are cleared
  assert.deepEqual([...BUCKET.files.keys()].sort(),[video,fresh].sort());
  assert.equal(h.sqlite.prepare("SELECT count(*) AS n FROM control_settings WHERE key LIKE 'bvideo:%'").get().n,1);
 });
+
+test('a video carries its PowerPoint, which only its creator and the owners can open',async t=>{
+ const h=await harness(t),{id}=await h.post(creator),pptx=n=>new Uint8Array(Buffer.from('PK\x03\x04'+n+'ppt/presentation.xml'));
+ assert.equal((await h.v('deck/'+id,other,pptx(1))).status,403);
+ assert.equal((await h.v('deck/'+id,creator,mp4(90))).status,415);
+ assert.equal(h.BUCKET.files.size,1,'a refused file is not kept');
+ assert.equal((await h.v('deck/'+id,creator,pptx(1))).status,200);
+ let [post]=await h.posts(owner);
+ const first=post.deck.src.split('bite-videos/')[1],file=await h.v(first,owner);
+ assert.equal(file.headers.get('content-disposition'),'attachment');assert.deepEqual(new Uint8Array(await file.arrayBuffer()),pptx(1));
+ assert.equal((await h.v(first,creator)).status,200);
+ for(const actor of [other,student])assert.equal((await h.v(first,actor)).status,404);
+ assert.equal((await h.v('comment/'+id,owner,h.message({text:'Fix the title',deny:'1',rev:post.rev}))).status,200);
+ assert.equal((await h.v('deck/'+id,creator,pptx(2))).status,200);
+ [post]=await h.posts(owner);assert.equal(post.status,'pending','a new PowerPoint goes back to the owners');
+ assert.equal(h.BUCKET.files.size,2,'the replaced PowerPoint is erased');
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ assert.equal((await h.v('deck/'+id,creator,pptx(3))).status,409);
+ const shown=await (await h.v('',student)).json();
+ assert.equal(shown.videos.length,1);assert.doesNotMatch(JSON.stringify(shown),/deck|pptx/);
+ assert.equal((await h.v(post.deck.src.split('bite-videos/')[1],student)).status,404);
+ for(const key of h.BUCKET.files.keys())h.BUCKET.uploaded.set(key,0);
+ await sweepVideos(h.env.DB,h.BUCKET);assert.equal(h.BUCKET.files.size,2,'the daily clean-up keeps it');
+ assert.equal((await h.v('delete/'+id,owner,{})).status,200);assert.equal(h.BUCKET.files.size,0);
+});
