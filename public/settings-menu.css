@@ -113,7 +113,7 @@ html:root body:not(.xp-exam-active) #siteAdmin .sm-segment button[aria-checked=t
 /* Accent: eight per row, whatever the number of accents. The card heading names it. */
 html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .hub-accent-control>span{display:none}
 html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .hub-accent-control{display:flex;flex-direction:column;gap:10px;margin:0;font-size:.92rem;font-weight:500}
-html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:480px;width:100%}
+html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-picker{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;max-width:560px;width:100%}
 html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-swatch{width:auto;min-width:0;height:auto;min-height:0;aspect-ratio:1;padding:0;border-radius:10px}
 
 /* Sync. */
@@ -159,7 +159,7 @@ html:root body:not(.xp-exam-active) #siteAdmin .sm-pane .admin-tools>:is(form,#a
  html:root body:not(.xp-exam-active) #siteAdmin .sm-pane-title{display:none}
  html:root body:not(.xp-exam-active) #siteAdmin .sm-pane>:is(section,div,details):not(.sm-pane-title){padding:14px}
  html:root body:not(.xp-exam-active) #siteAdmin .sm-pane :is(.reading-settings-grid>label,#studentGroupSettings label):has(>select){grid-template-columns:minmax(0,1fr) minmax(0,54%)!important;font-size:.88rem}
- html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-picker{gap:6px;max-width:none}
+ html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:none}
  html:root body:not(.xp-exam-active) #siteAdmin .hub-appearance .gradient-swatch{border-radius:8px}
 }
 

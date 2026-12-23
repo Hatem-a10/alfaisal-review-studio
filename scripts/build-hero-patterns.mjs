@@ -33,7 +33,7 @@ function wrap(W,H,x,y,reach,draw){
  }
  return s;
 }
-const use=(id,x,y,scale=1,rot=0,op)=>`<use href='#${id}' transform='translate(${x} ${y})${rot?` rotate(${r1(rot)})`:''}${scale!==1?` scale(${r1(scale*100)/100})`:''}'${op!=null?` opacity='${op}'`:''}/>`;
+const put=(id,x,y,scale=1,rot=0,op)=>`<use href='#${id}' transform='translate(${x} ${y})${rot?` rotate(${r1(rot)})`:''}${scale!==1?` scale(${r1(scale*100)/100})`:''}'${op!=null?` opacity='${op}'`:''}/>`;
 
 /* ---- Shared glossy pieces (defined at unit size, placed with <use>) ---- */
 const DEF={
@@ -49,14 +49,10 @@ const DEF={
  drop:`<linearGradient id='dg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.55'/><stop offset='1' stop-color='#fff' stop-opacity='.1'/></linearGradient><g id='d'><path d='M0-10C3-5 6-1.5 6 2.5A6 6 0 0 1-6 2.5C-6-1.5-3-5 0-10Z' fill='url(#dg)' stroke='#fff' stroke-opacity='.45' stroke-width='.5'/><ellipse cx='-2.4' cy='1' rx='1.2' ry='2.6' transform='rotate(18 -2.4 1)' fill='#fff' fill-opacity='.8'/></g>`,
  // Cherry/peach blossom petal (notched tip).
  petal:`<linearGradient id='pg' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='#fff' stop-opacity='.25'/><stop offset='1' stop-color='#fff' stop-opacity='.6'/></linearGradient><path id='p' d='M0 6C-5 3-6-4-3.2-8.5L0-6.6L3.2-8.5C6-4 5 3 0 6Z' fill='url(#pg)'/>`,
- // Hexagonal aperture bokeh.
- hex:`<path id='h' d='M10 0L5 8.7H-5L-10 0L-5-8.7H5Z' fill='#fff' fill-opacity='.16' stroke='#fff' stroke-opacity='.35' stroke-width='.6'/>`,
  // Rising ember: hot core with a short tail.
  ember:`<radialGradient id='eg'><stop offset='0' stop-color='#fff' stop-opacity='.95'/><stop offset='.35' stop-color='#fff' stop-opacity='.45'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient><g id='e'><ellipse rx='2' ry='7' cy='4' fill='#fff' fill-opacity='.22'/><circle r='5' fill='url(#eg)'/></g>`,
  // Soft cloud.
  cloud:`<g id='c' fill='#fff' fill-opacity='.18'><ellipse cx='0' cy='3' rx='21' ry='6'/><circle cx='-11' cy='0' r='6.5'/><circle cx='-3' cy='-5' r='9'/><circle cx='9' cy='-2' r='7.5'/><path d='M-9-9a9 9 0 0 1 12-5' stroke='#fff' stroke-opacity='.55' stroke-width='1.2' fill='none' stroke-linecap='round'/></g>`,
- // Dandelion seed: a stalk with a soft parachute.
- seed:`<g id='sd' stroke='#fff' fill='none' stroke-linecap='round'><path d='M0 0V12' stroke-opacity='.45' stroke-width='.7'/>${Array.from({length:11},(_,i)=>{const a=(-160+i*14)*Math.PI/180;return `<path d='M0 0L${r1(Math.cos(a)*8)} ${r1(Math.sin(a)*8)}' stroke-opacity='.6' stroke-width='.6'/>`}).join('')}<circle r='1.2' fill='#fff' fill-opacity='.8' stroke='none'/><circle cy='12' r='1' fill='#fff' fill-opacity='.6' stroke='none'/></g>`,
 };
 const defs=(...keys)=>`<defs>${keys.map(k=>DEF[k]).join('')}</defs>`;
 const svg=(W,H,body)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${body}</svg>`;
@@ -64,7 +60,7 @@ const svg=(W,H,body)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' heig
 /* Generic scatter of one <use> shape. */
 function field(rand,W,H,{id,n,gap,size:[lo,hi],rot=[0,0],op=[1,1],taken}){
  const pts=scatter(rand,W,H,n,gap,taken);let s='';
- for(const p of pts){const k=lo+rand()*(hi-lo),a=rot[0]+rand()*(rot[1]-rot[0]),o=r1(op[0]+rand()*(op[1]-op[0]));s+=wrap(W,H,p.x,p.y,k*10+2,(x,y)=>use(id,x,y,k/1,a,o===1?null:o))}
+ for(const p of pts){const k=lo+rand()*(hi-lo),a=rot[0]+rand()*(rot[1]-rot[0]),o=r1(op[0]+rand()*(op[1]-op[0]));s+=wrap(W,H,p.x,p.y,k*10+2,(x,y)=>put(id,x,y,k/1,a,o===1?null:o))}
  return {s,pts};
 }
 const stars=(rand,W,H,n)=>{let s=`<g fill='#fff'>`;for(let i=0;i<n;i++){const x=r1(rand()*W),y=r1(rand()*H);s+=`<circle cx='${x}' cy='${y}' r='${r1(.5+rand()*1.1)}' fill-opacity='${r1(.25+rand()*.5)}'/>`}return s+'</g>'};
@@ -82,7 +78,7 @@ M['emerald-sky']=r=>{const W=320,H=250;const oct=k=>{const w=11*k,h=15*k,c=5*k;r
  const steps=[1,.76,.52],light=[.75,.95,.5,.3,.16,.22,.42,.7];let cut='';
  for(let s=0;s<2;s++){const o=oct(steps[s]),n=oct(steps[s+1]);for(let i=0;i<8;i++){const j=(i+1)%8;cut+=`<path d='${P([o[i],o[j],n[j],n[i]])}' fill='#9dffd6' fill-opacity='${r1(light[(i+s*3)%8]*8)/10}'/>`}}
  const gem=`<linearGradient id='emt' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#d9fff0' stop-opacity='.85'/><stop offset='.5' stop-color='#3fe0a0' stop-opacity='.4'/><stop offset='1' stop-color='#0b7a52' stop-opacity='.5'/></linearGradient><g id='em'><path d='${P(oct(1))}' fill='#0a7a54' fill-opacity='.75'/>${cut}<path d='${P(oct(.52))}' fill='url(#emt)'/><path d='${P(oct(1))}${P(oct(.76))}${P(oct(.52))}' fill='none' stroke='#e6fff5' stroke-opacity='.55' stroke-width='.45' stroke-linejoin='round'/><path d='M-4-6L2-7L-4 3Z' fill='#fff' fill-opacity='.5'/></g>`;
- const place=(n,gap,lo,hi,taken)=>{const pts=scatter(r,W,H,n,gap,taken);let s='';for(const p of pts){const k=lo+r()*(hi-lo),a=r1(r()*70-35);s+=wrap(W,H,p.x,p.y,19*k,(x,y)=>use('em',x,y,k,a))}return {s,pts}};
+ const place=(n,gap,lo,hi,taken)=>{const pts=scatter(r,W,H,n,gap,taken);let s='';for(const p of pts){const k=lo+r()*(hi-lo),a=r1(r()*70-35);s+=wrap(W,H,p.x,p.y,19*k,(x,y)=>put('em',x,y,k,a))}return {s,pts}};
  const big=place(3,110,1.7,2.4,[]),small=place(5,56,.5,.95,big.pts),all=[...big.pts,...small.pts];
  return svg(W,H,`<defs>${DEF.orb}${DEF.spark}${gem}</defs>`+field(r,W,H,{id:'o',n:3,gap:90,size:[2,3.2]}).s+small.s+big.s+field(r,W,H,{id:'s',n:7,gap:44,size:[.35,.9],op:[.7,1],taken:all}).s)};
 // Evening sky: soft cloud streaks, a few gulls and warm glow.
@@ -141,7 +137,7 @@ M['tropical']=r=>{const W=360,H=270,seg=(n,R,c)=>Array.from({length:n},(_,i)=>`<
   co:`<circle r='20' fill='#5b3417'/><circle r='17' fill='#fffaf0'/><circle cx='1' cy='1' r='12' fill='#dfe9e6'/><path d='M-10-4A12 12 0 0 1 1-11' stroke='#a9bdb8' stroke-width='2' fill='none' stroke-linecap='round'/>`,
   dr:`<path d='M-17 0Q-22-12-13-15Q-13-22-3-19Q4-25 9-17Q19-17 17-6Q24 2 16 9Q14 19 4 17Q-4 23-10 15Q-20 12-17 0Z' fill='#e8307f'/><circle r='12.8' fill='#fff7fb'/>${Array.from({length:20},()=>{const a=r()*6.283,q=Math.sqrt(r())*10.5;return `<circle cx='${r1(Math.cos(a)*q)}' cy='${r1(Math.sin(a)*q)}' r='.9' fill='#241018'/>`}).join('')}`};
  const at=[['pi',62,62,1.15,-14],['or',158,44,1.05,20],['wm',262,70,1.1,-18],['ki',330,140,1,0],['co',122,152,1.05,10],['dr',222,168,1.1,0],['or',30,216,.75,60],['ki',172,232,.75,40],['wm',300,232,.85,24]];
- let s='';for(const [id,x,y,k,a] of at)s+=wrap(W,H,x,y,46*k,(X,Y)=>use(id,X,Y,k,a));
+ let s='';for(const [id,x,y,k,a] of at)s+=wrap(W,H,x,y,46*k,(X,Y)=>put(id,X,Y,k,a));
  return svg(W,H,`<defs>${Object.entries(fruit).map(([id,d])=>`<g id='${id}'>${d}</g>`).join('')}${DEF.bubble}</defs>`+field(r,W,H,{id:'b',n:7,gap:46,size:[.3,.8]}).s+s)};
 // A turquoise sea with foam lines meeting coral sand on a crisp edge, stretched to fill the card.
 const tropicArt=()=>{const edge=o=>`M${620+o} 0C${560+o} 90 ${680+o} 170 ${600+o} 270S${560+o} 370 ${590+o} 400`;
@@ -197,7 +193,7 @@ function berryArt(r){const W=720,H=240;
  const straw=`<g id='st'><path d='M0 38C-16 32-30 6-25-10C-20-22-8-20 0-16C8-20 20-22 25-10C30 6 16 32 0 38Z' fill='url(#gs)'/>${[[-14,-5],[-4,-7],[7,-6],[16,-4],[-17,6],[-7,4],[3,5],[13,6],[-11,16],[-1,16],[9,16],[-4,26],[5,26]].map(([x,y])=>`<ellipse cx='${x}' cy='${y}' rx='1.3' ry='2.1' fill='#ffe08a'/>`).join('')}<path d='M-15-12Q-20 0-14 12' stroke='#fff' stroke-opacity='.55' stroke-width='3' fill='none' stroke-linecap='round'/>${[-80,-45,-10,25,60,95].map(a=>`<path transform='translate(0 -16) rotate(${a})' d='M0 2C-5-3-4-11 0-17C4-11 5-3 0 2Z' fill='#4f9e3e'/>`).join('')}</g>`;
  const blue=`<g id='bb'><circle r='19' fill='url(#gb)'/><path d='M0-15L2.600-10.500L8-11L5.500-6.500L8-2L2.600-2.500L0 2L-2.600-2.500L-8-2L-5.500-6.500L-8-11L-2.600-10.500Z' fill='#1a1c4a' fill-opacity='.8'/><ellipse cx='-9' cy='3' rx='3.400' ry='6' transform='rotate(24 -9 3)' fill='#fff' fill-opacity='.4'/></g>`.replace(/(\.\d)00/g,'$1');
  const kinds=['bb','ra','st','bb','bk','ra','bb','st','bk'];let s='';
- for(const [y,n,k,lo] of [[128,13,.95,0],[166,13,1.1,4],[206,12,1.25,2]])for(let i=0;i<n;i++){const x=r1((i+(y===166?.5:0)+r()*.3)*W/n),Y=r1(y+r()*14),id=kinds[(i*4+lo+Math.floor(r()*2))%9],a=r1(r()*80-40),q=r1((k+r()*.15)*(id==='bb'?1:.98)*100)/100;for(const o of [-W,0,W])if(x+o>-50&&x+o<W+50)s+=use(id,r1(x+o),Y,q,a)}
+ for(const [y,n,k,lo] of [[128,13,.95,0],[166,13,1.1,4],[206,12,1.25,2]])for(let i=0;i<n;i++){const x=r1((i+(y===166?.5:0)+r()*.3)*W/n),Y=r1(y+r()*14),id=kinds[(i*4+lo+Math.floor(r()*2))%9],a=r1(r()*80-40),q=r1((k+r()*.15)*(id==='bb'?1:.98)*100)/100;for(const o of [-W,0,W])if(x+o>-50&&x+o<W+50)s+=put(id,r1(x+o),Y,q,a)}
  return svg(W,H,`<defs>${ball('gb','#b9c6ff','#5563c4','#1d1c58')}${ball('gr','#ffc0cf','#ee3d6a','#94103c')}${ball('gk','#a58ad0','#4a2470','#170726')}${ball('gs','#ff9a86','#ec2f42','#a00c2c')}${cluster('ra','gr')}${cluster('bk','gk')}${straw}${blue}</defs>`+s);
 }
 // Royal gold: faceted gold gems and glints. The light beams are on the card itself, so they never cut at a tile edge.
@@ -230,11 +226,11 @@ M['spruce']=r=>{const W=280,H=230;const fir=`<g id='fi'><path d='M0-16L7-5H3.5L9
 // Honey: a few bees and falling drops. The dripping honey itself is HONEY_ART, fixed to the top of the card.
 M['honey']=r=>{const W=340,H=260;const bee=`<g id='be'><path d='M-36 10Q-28-3-20 4T-10 1' fill='none' stroke='#fff' stroke-opacity='.6' stroke-width='.8' stroke-dasharray='1.6 2.6' stroke-linecap='round'/><g fill='#fff' fill-opacity='.6' stroke='#fff' stroke-opacity='.9' stroke-width='.4'><ellipse cx='-1.5' cy='-6.6' rx='3' ry='5.8' transform='rotate(-24 -1.5 -6.6)'/><ellipse cx='3.2' cy='-6.2' rx='2.4' ry='5' transform='rotate(16 3.2 -6.2)'/></g><ellipse rx='8' ry='5' fill='#ffd45c'/><path d='M-3.6-4.4V4.4M.2-5V5M4-4.3V4.3' stroke='#3a1a00' stroke-width='1.9'/><circle cx='9' cy='-.4' r='3' fill='#3a1a00'/><circle cx='9.8' cy='-1.2' r='.8' fill='#fff'/></g>`;
  const drop=`<linearGradient id='hdg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd45c'/><stop offset='1' stop-color='#e08a0c'/></linearGradient><g id='hd'><path d='M0-10C3-5 6-1.5 6 2.5A6 6 0 0 1-6 2.5C-6-1.5-3-5 0-10Z' fill='url(#hdg)'/><ellipse cx='-2.4' cy='1.4' rx='1.2' ry='2.8' transform='rotate(18 -2.4 1.4)' fill='#fff' fill-opacity='.8'/></g>`;
- let s='';const pts=scatter(r,W,H,3,120);for(const p of pts){const k=1.3+r()*.5,a=r1(r()*32-20);s+=wrap(W,H,p.x,p.y,40*k,(x,y)=>use('be',x,y,k,a))}
+ let s='';const pts=scatter(r,W,H,3,120);for(const p of pts){const k=1.3+r()*.5,a=r1(r()*32-20);s+=wrap(W,H,p.x,p.y,40*k,(x,y)=>put('be',x,y,k,a))}
  return svg(W,H,`<defs>${bee}${drop}${DEF.orb}${DEF.spark}</defs>`+field(r,W,H,{id:'o',n:3,gap:90,size:[1.8,3],taken:pts}).s+field(r,W,H,{id:'hd',n:4,gap:70,size:[.5,1],taken:pts}).s+s+field(r,W,H,{id:'s',n:4,gap:60,size:[.35,.7],taken:pts}).s)};
 // Honeycomb along the top with liquid honey running out of it. Fades out toward the text side.
 function honeyArt(r){
- const W=640,H=300,R=24,w=41.6;
+ const W=640,H=300,w=41.6;
  const hx=`M0-22L19-11V11L0 22L-19 11V-11Z`;let cells='';
  for(let j=0;j<3;j++)for(let i=0;i<17;i++){const x=r1(i*w+(j%2?w/2:0)),y=j*36+6;if(j&&r()<[0,.22,.62][j])continue;cells+=`<use href='#${r()<.55?'hf':'he'}' x='${x}' y='${y}'/>`}
  // Each drip: centre x, half width, length below the honey line.
@@ -356,24 +352,25 @@ html:root[data-palette=pine-amber] body:not(.xp-exam-active) :is(.home-spotlight
 html:root[data-palette=gold-card] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:${CARD_ART} right top/min(100%,640px) auto no-repeat,repeating-linear-gradient(90deg,rgb(255 246 210 / .045) 0 1px,transparent 1px 4px),linear-gradient(115deg,transparent 52%,rgb(255 246 205 / .34) 64%,rgb(255 246 205 / .06) 70%,transparent 78%),linear-gradient(115deg,#1f1504 0%,#543c08 26%,#99700f 56%,#cc9d2c 76%,#96690e 100%)!important
 }
-html:root[data-palette=gold-card] body:not(.xp-exam-active) .ln-band{background-size:auto 150%,auto,auto,auto!important}
+html:root[data-palette=gold-card] body:not(.xp-exam-active) .ln-band{background-position:right 70px center,0 0,0 0,0 0!important;background-size:auto 150%,auto,auto,auto!important}
 /* Rose gold: satin folds with a metal rose. */
 html:root[data-palette=rose-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
- background:${ROSE_ART} right 5% center/min(56%,400px) auto no-repeat,linear-gradient(108deg,transparent 30%,rgb(255 214 196 / .2) 38%,transparent 45%,rgb(30 6 14 / .22) 52%,rgb(255 214 196 / .26) 62%,transparent 70%,rgb(30 6 14 / .22) 78%,rgb(255 226 210 / .34) 88%,transparent 97%),linear-gradient(115deg,#2c0f18 0%,#7c3040 34%,#b45f5f 68%,#d9978a 100%)!important
+ background:${ROSE_ART} right 6% top 14%/min(50%,310px) auto no-repeat,linear-gradient(108deg,transparent 30%,rgb(255 214 196 / .2) 38%,transparent 45%,rgb(30 6 14 / .22) 52%,rgb(255 214 196 / .26) 62%,transparent 70%,rgb(30 6 14 / .22) 78%,rgb(255 226 210 / .34) 88%,transparent 97%),linear-gradient(115deg,#2c0f18 0%,#7c3040 34%,#b45f5f 68%,#d9978a 100%)!important
 }
-html:root[data-palette=rose-gold] body:not(.xp-exam-active) .ln-band{background-size:auto 190%,auto,auto!important}
+html:root[data-palette=rose-gold] body:not(.xp-exam-active) .ln-band{background-position:right 62px center,0 0,0 0!important;background-size:auto 150%,auto,auto!important}
 html:root[data-palette=rose-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.95}
 /* Plum peach: peaches and blossom on a branch over plum fading to peach. */
 html:root[data-palette=plum-peach] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:${PEACH_ART} right top/min(78%,520px) auto no-repeat,linear-gradient(125deg,#33103f 0%,#7d2a8f 34%,#d0508a 66%,#ff9a6a 100%)!important}
 html:root[data-palette=plum-peach] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.9}
 /* Synthwave: the whole scene scales to cover the card, with a dark side for the text. */
-html:root[data-palette=crimson-violet] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:linear-gradient(90deg,rgb(20 5 46 / .92) 0%,rgb(20 5 46 / .55) 38%,transparent 62%),${SYNTH_ART} right center/cover no-repeat,linear-gradient(180deg,#1a0540 0%,#4a128c 34%,#b01e7c 66%)!important}
+html:root[data-palette=crimson-violet] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:linear-gradient(90deg,rgb(20 5 46 / .92) 0%,rgb(20 5 46 / .55) 38%,transparent 62%),${SYNTH_ART} 70% center/cover no-repeat,linear-gradient(180deg,#1a0540 0%,#4a128c 34%,#b01e7c 66%)!important}
 html:root[data-palette=crimson-violet] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.8}
 /* Berry: berries heaped along the bottom edge. */
 html:root[data-palette=berry] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:linear-gradient(90deg,rgb(29 10 53 / .94) 0%,rgb(29 10 53 / .6) 36%,transparent 64%),${BERRY_ART} right bottom/auto min(66%,220px) repeat-x,linear-gradient(150deg,#2a0d48 0%,#7a1d6e 46%,#d23a6e 100%)!important}
 html:root[data-palette=berry] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.9}
 /* Illustrated cards: keep the text crisp where it crosses the art. */
 html:root:is([data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=plum-peach],[data-palette=crimson-violet],[data-palette=berry]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
+html:root:is([data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=plum-peach],[data-palette=crimson-violet],[data-palette=berry]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
 /* Royal gold: navy and gold, split by a crisp gold edge so the middle never turns grey, with crisp light beams. */
 html:root[data-palette=royal-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:
@@ -387,9 +384,17 @@ html:root[data-palette=emerald-sky] body:not(.xp-exam-active) :is(.home-spotligh
 html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:${ECLIPSE_ART} right 4% center/min(62%,435px) auto no-repeat,radial-gradient(75% 130% at 80% 50%,#b3121c 0%,#7d0d18 38%,#33060d 72%,#0c0305 100%)!important
 }
-html:root[data-palette=eclipse] body:not(.xp-exam-active) .ln-band{background-size:auto 150%,auto!important}
+html:root[data-palette=eclipse] body:not(.xp-exam-active) .ln-band{background-position:right 90px center,0 0!important;background-size:auto 150%,auto!important}
 html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.8}
 html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{background:linear-gradient(180deg,rgb(255 160 140 / .1),transparent 46%)}
+/* Phones: move the art clear of the title, which spans most of the card. */
+@media (max-width:600px){
+ html:root[data-palette=honey] body:not(.xp-exam-active) .home-spotlight{background-size:60% auto,auto!important}
+ html:root[data-palette=gold-card] body:not(.xp-exam-active) .home-spotlight{background-position:right bottom,0 0,0 0,0 0!important}
+ html:root[data-palette=plum-peach] body:not(.xp-exam-active) .home-spotlight{background-position:right 100px,0 0!important;background-size:62% auto,auto!important}
+ html:root[data-palette=crimson-violet] body:not(.xp-exam-active) .home-spotlight{background-position:0 0,52% center,0 0!important}
+ html:root[data-palette=rose-gold] body:not(.xp-exam-active) .home-spotlight{background-position:right 5% top 66%,0 0,0 0!important}
+}
 @keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--pal-dy,0),0)}}
 @media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none}}
 `;

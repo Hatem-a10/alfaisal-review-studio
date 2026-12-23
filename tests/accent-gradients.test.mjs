@@ -27,8 +27,8 @@ test('saved settings resolve to a gradient; legacy colours map to the nearest on
  assert.match(read('public/app.js'),/accentPalette:typeof s\?\.accentPalette==='string'&&\/\^\[a-z0-9-\]\{1,32\}\$\/\.test/);
 });
 
-test('the picker fills whole rows of 8 and retired accents still resolve to a look-alike',()=>{
- assert.equal((GRADIENTS.length+1)%8,0,'Auto plus every gradient fills rows of 8');
+test('the picker fills whole rows of 11 and retired accents still resolve to a look-alike',()=>{
+ assert.equal((GRADIENTS.length+1)%11,0,'Auto plus every gradient fills rows of 11');
  for(const [old,kept] of Object.entries(RETIRED_GRADIENTS)){
   assert.equal(GRADIENTS.some(g=>g.id===old),false,old+' is retired');
   assert.equal(gradientById(old).id,kept);

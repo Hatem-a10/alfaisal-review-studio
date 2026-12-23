@@ -1,0 +1,1 @@
+Changed: accent colours redrawn: new Honey, Eclipse, Gold card and Synthwave, new artwork for Lavender, Royal gold, Emerald, Tropical, Pine amber, Rose gold, Plum peach and Berry. Magenta blue and Olive gold are retired; anyone using them moves to Violet dusk and Gold card.
