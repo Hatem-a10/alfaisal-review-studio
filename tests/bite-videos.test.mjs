@@ -151,3 +151,44 @@ test('owner decisions need the Admin phrase, and a removed creator loses access 
  assert.equal((await h.v('posts',creator)).status,404);
  assert.equal((await h.v('file/'+id,creator)).status,404);
 });
+
+test('lab questions: drafts stay private, an owner approves, and approved ones answer for that slide or model only',async t=>{
+ const h=await harness(t),q=(fields={})=>({prompt:'What is this structure?',ask:'shown',answers:['Goblet cell'],note:'',spots:[{x:100.4,y:50}],zoom:400,r:20,...fields});
+ const set=(actor,fields={})=>h.v('questions',actor,{target:'slide:git-colon',title:'Colon',width:1000,height:500,questions:[q()],...fields});
+ const live=async target=>(await (await h.v('questions/'+target,student)).json()).questions;
+ assert.equal((await set(student)).status,404);
+ const {id}=await (await set(creator)).json();
+ assert.equal((await h.posts(creator))[0].status,'draft');
+ assert.deepEqual(await h.posts(owner),[],'a draft is not in the owner feed');
+ assert.equal((await set(other,{id})).status,403);
+ assert.equal((await set(creator,{id,send:true,questions:[q(),q({ask:'point',prompt:'Point to the lumen',answers:[]})]})).status,200);
+ const [post]=await h.posts(owner);
+ assert.equal(post.status,'pending');assert.equal(post.questions.length,2);assert.deepEqual(post.questions[0].spots,[{x:100,y:50}]);
+ assert.deepEqual(await live('slide:git-colon'),[]);
+ assert.equal((await h.v('approve/'+id,creator,{rev:post.rev})).status,403);
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ const shown=await live('slide:git-colon');
+ assert.deepEqual(shown.map(x=>[x.prompt,x.ask,x.width]),[['What is this structure?','shown',1000],['Point to the lumen','point',1000]]);
+ assert.doesNotMatch(JSON.stringify(shown),/creator|author/);
+ assert.deepEqual(await live('slide:git-ileum'),[]);
+ assert.deepEqual((await (await h.v('',student)).json()).videos,[],'not a video');
+ assert.equal((await set(creator,{id})).status,409,'approved questions are locked');
+ assert.equal((await h.v('delete/'+id,creator,{})).status,403);
+ // A second approved set adds to the first.
+ const more=await (await set(owner,{send:true})).json(),[mine]=(await h.posts(owner)).filter(p=>p.id===more.id);
+ await h.v('approve/'+more.id,owner,{rev:mine.rev});
+ assert.equal((await live('slide:git-colon')).length,3);
+ assert.equal((await h.v('delete/'+id,owner,{})).status,200);
+ assert.equal((await live('slide:git-colon')).length,1);
+});
+
+test('lab questions are checked field by field',async t=>{
+ const h=await harness(t),ok={prompt:'Which muscle abducts the vocal folds?',ask:'point',answers:[],parts:['posterior-crico-arytenoid']};
+ const save=(question,fields={})=>h.v('questions',creator,{target:'model:larynx',title:'Larynx',questions:[question],...fields});
+ assert.equal((await save(ok)).status,200);
+ for(const bad of [{prompt:' '},{ask:'other'},{parts:[]},{parts:['<b>']},{ask:'hidden'}])assert.equal((await save({...ok,...bad})).status,400,JSON.stringify(bad));
+ for(const bad of [{target:'model:../x'},{title:''},{questions:[]},{questions:Array(61).fill(ok)},{target:'slide:x'},
+  {target:'slide:x',width:100,height:100,questions:[{...ok,spots:[{x:101,y:1}],zoom:10,r:1}]}])assert.equal((await save(ok,bad)).status,400,JSON.stringify(bad).slice(0,80));
+ const {id}=await h.post(creator);
+ assert.equal((await save(ok,{id})).status,409,'a video post cannot become questions');
+});

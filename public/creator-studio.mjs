@@ -1,16 +1,16 @@
-/* global toast */
-// Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture, talk about
-// them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
+/* global toast, AnatomyAtlas */
+// Creator Studio (sidebar, below Library): creators and owners post Bite-sized videos for a lecture and questions
+// for the labs, talk about them, and owners approve or deny them. The server (lib/bite-videos.mjs) checks the role on every request.
 import {controlRequest} from './admin-control-center.mjs?v=22';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
-const FILTERS=[['all','All'],['pending','Waiting'],['denied','Needs changes'],['approved','Approved']];
-const STATUS={uploading:'Upload not finished',pending:'Waiting for approval',denied:'Needs changes',approved:'Approved'};
+const FILTERS=[['all','All'],['draft','Drafts'],['pending','Waiting'],['denied','Needs changes'],['approved','Approved']];
+const STATUS={draft:'Draft',uploading:'Upload not finished',pending:'Waiting for approval',denied:'Needs changes',approved:'Approved'};
 // The bar and errors of an upload stay with its post while the person visits other pages.
 const uploads=new Map();
 let data=null,filter='all',host=null,failure='';
 
-function h(tag,attrs={},...children){
+export function h(tag,attrs={},...children){
  const el=document.createElement(tag);
  for(const [key,value] of Object.entries(attrs)){
   if(value===undefined||value===null||value===false)continue;
@@ -20,7 +20,7 @@ function h(tag,attrs={},...children){
  el.append(...children.flat().filter(c=>c!==null&&c!==undefined&&c!==false));
  return el;
 }
-const button=(label,onclick,cls='')=>h('button',{type:'button',class:cls,onclick},label);
+export const button=(label,onclick,cls='')=>h('button',{type:'button',class:cls,onclick},label);
 const when=iso=>new Date(iso).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 const gigabytes=bytes=>(bytes/1e9).toFixed(bytes<1e10?1:0)+' GB';
 const nest=()=>window.reviewLearnNest;
@@ -134,7 +134,7 @@ function dialog(title,body,submitLabel,submit){
  document.body.append(box);box.showModal();
  return {box,status};
 }
-const label=(text,input)=>h('label',{},text,input);
+export const label=(text,input)=>h('label',{},text,input);
 const options=(select,entries,value)=>{select.replaceChildren(...entries.map(([id,text])=>h('option',{value:id,selected:id===value},text)))};
 
 function composer(post){
@@ -187,6 +187,38 @@ function composer(post){
  box.addEventListener('close',()=>{live?.stop();URL.revokeObjectURL(previewURL)});
 }
 
+// ---- Lab questions ----
+const COURSES={GIT:'GIT',REN:'REN',CVP:'CVP'};
+function lab(target){return target.startsWith('slide:')?'Microscope Lab':'3D Anatomy Lab · '+AnatomyAtlas.modelCourse(target.slice(6))}
+// Choose the lab, the course and the slide or model, then write on the real thing.
+async function newQuestions(){
+ const choices={slide:[],model:Object.entries(AnatomyAtlas.models).filter(([id])=>id!=='heart').map(([id,[name]])=>({id,name,course:AnatomyAtlas.modelCourse(id)}))};
+ const kind=h('select',{},h('option',{value:'slide'},'Microscope Lab slide'),h('option',{value:'model'},'3D Anatomy Lab model'));
+ const course=h('select',{}),item=h('select',{required:true}),note=h('p',{class:'cs-note',role:'status'},'Loading the slides…');
+ const pickItems=()=>options(item,choices[kind.value].filter(x=>x.course===course.value).map(x=>[x.id,x.name]));
+ const pickCourses=()=>{const found=[...new Set(choices[kind.value].map(x=>x.course))];options(course,found.map(c=>[c,COURSES[c]||c]),found.includes(course.value)?course.value:found[0]);pickItems()};
+ kind.onchange=pickCourses;course.onchange=pickItems;
+ dialog('New lab questions',h('div',{class:'cs-fields'},label('Lab',kind),h('div',{class:'cs-lecture'},label('Course',course),label('Slide or model',item)),note),'Write questions',async()=>{
+  const chosen=choices[kind.value].find(x=>x.id===item.value);
+  if(!chosen)throw Error('Choose a slide or a model.');
+  maker({target:kind.value+':'+chosen.id,title:chosen.name});
+ });
+ pickCourses();
+ try{
+  choices.slide=await (await import('./microscope-lab.mjs?v=17')).slideChoices();note.textContent='';
+ }catch(error){note.textContent=error.message;}
+ if(kind.value==='slide')pickCourses();
+}
+async function maker(post,readonly=false){
+ const {openMaker}=await import('./lab-question-maker.mjs');
+ let id=post.id;
+ openMaker({target:post.target,title:post.title,questions:post.questions,readonly,save:async(set,send)=>{
+  ({id}=await controlRequest(API+'/questions',{id,target:post.target,title:post.title,...set,send}));
+  if(send)toast('Questions sent. They are waiting for approval.');
+  await refresh();
+ }});
+}
+
 function messageDialog(post,deny){
  let voice=null,live=null,url='';
  const text=h('textarea',{name:'text',maxlength:2000,rows:4}),holder=h('div',{class:'cs-voice'});
@@ -197,7 +229,7 @@ function messageDialog(post,deny){
   holder.replaceChildren(button('Stop recording',live.stop,'primary'),time);
   voice=await live.result;live=null;stopClock();URL.revokeObjectURL(url);url=URL.createObjectURL(voice);idle();
  }
- const {box,status}=dialog(deny?(post.status==='approved'?'Take this video down':'Deny this video'):'Send a message',h('div',{class:'cs-fields'},
+ const {box,status}=dialog(deny?(post.status==='approved'?'Take this down':'Deny this post'):'Send a message',h('div',{class:'cs-fields'},
   label(deny?'What should change? (optional)':'Message',text),holder),deny?(post.status==='approved'?'Take down':'Deny'):'Send',async()=>{
    if(live)throw Error('Stop the recording first.');
    if(!deny&&!text.value.trim()&&!voice)throw Error('Write or record a message first.');
@@ -211,7 +243,8 @@ function messageDialog(post,deny){
 }
 
 function removeDialog(post){
- dialog('Delete this post?',h('p',{},(post.status==='approved'?'The video disappears from its lecture. ':'')+'The video and its messages are erased and cannot be recovered.'),'Delete',async()=>{
+ dialog('Delete this post?',h('p',{},post.questions?(post.status==='approved'?'The questions leave the lab. If no other approved set is there, the built-in ones come back. ':'')+'The questions and their messages are erased and cannot be recovered.':
+  (post.status==='approved'?'The video disappears from its lecture. ':'')+'The video and its messages are erased and cannot be recovered.'),'Delete',async()=>{
   await controlRequest(API+'/delete/'+post.id,{});uploads.delete(post.id);await refresh();
  });
 }
@@ -220,18 +253,19 @@ function removeDialog(post){
 async function act(work){try{await work();}catch(error){toast(error.message);}await refresh();}
 function player(post){const holder=document.createElement('div');holder.innerHTML=window.reviewBitePlayer(post.src,post.title,data.viewer);return holder.firstChild}
 function card(post){
- const owner=data.role==='owner',state=uploads.get(post.id),open=post.status!=='approved';
+ const owner=data.role==='owner',state=uploads.get(post.id),open=post.status!=='approved',sent=post.src||post.questions&&post.status!=='draft';
  return h('article',{class:'cs-post','data-post':post.id,'data-status':post.status},
   h('div',{class:'cs-by'},h('span',{class:'cs-avatar','aria-hidden':'true'},(post.by||'?')[0].toUpperCase()),h('div',{},h('strong',{},post.mine?'You':post.by),h('small',{},when(post.createdAt))),h('span',{class:'cs-chip'},state&&!state.error?'Uploading':STATUS[post.status])),
-  post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
+  post.questions?h('ol',{class:'cs-set'},post.questions.slice(0,4).map(q=>h('li',{},q.prompt)),post.questions.length>4&&h('li',{class:'cs-more'},'and '+(post.questions.length-4)+' more')):post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
   state&&(state.error?h('p',{class:'cs-note',role:'alert'},state.error+' Edit the post to try again.'):h('div',{class:'cs-progress'},h('progress',{max:1,value:state.progress,'aria-label':'Upload progress'}),h('span',{},Math.round(state.progress*100)+'%'))),
-  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},lectureLabel(post.lectureId)),post.caption&&h('p',{class:'cs-text'},post.caption)),
+  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},post.questions?lab(post.target)+' · '+post.questions.length+(post.questions.length===1?' question':' questions'):lectureLabel(post.lectureId)),post.caption&&h('p',{class:'cs-text'},post.caption)),
   post.comments.length>0&&h('ul',{class:'cs-comments','aria-label':'Messages'},post.comments.map(c=>h('li',{},h('strong',{},c.mine?'You':c.by),h('small',{},(c.owner?'Owner · ':'')+(c.denied?'Asked for changes · ':'')+when(c.at)),c.text&&h('p',{class:'cs-text'},c.text),c.voice&&h('audio',{controls:true,preload:'none',src:c.voice})))),
   h('div',{class:'cs-actions'},
-   owner&&open&&post.src&&button('Approve',()=>act(async()=>{await controlRequest(API+'/approve/'+post.id,{rev:post.rev});toast('Approved. Students can watch it now.')}),'primary'),
-   owner&&post.src&&post.status!=='denied'&&button(open?'Deny':'Take down',()=>messageDialog(post,true)),
-   post.mine&&open&&!(state&&!state.error)&&button('Edit',()=>composer(post)),
-   post.src&&button('Message',()=>messageDialog(post,false)),
+   post.questions&&!(post.mine&&open)&&button('Check the questions',()=>act(()=>maker(post,true))),
+   owner&&open&&sent&&button('Approve',()=>act(async()=>{await controlRequest(API+'/approve/'+post.id,{rev:post.rev});toast(post.questions?'Approved. Students get these questions now.':'Approved. Students can watch it now.')}),'primary'),
+   owner&&sent&&post.status!=='denied'&&button(open?'Deny':'Take down',()=>messageDialog(post,true)),
+   post.mine&&open&&!(state&&!state.error)&&button(post.questions?'Open questions':'Edit',()=>post.questions?act(()=>maker(post)):composer(post)),
+   sent&&button('Message',()=>messageDialog(post,false)),
    (owner||open)&&!(state&&!state.error)&&button('Delete',()=>removeDialog(post),'cs-danger')));
 }
 function paint(background){
@@ -241,10 +275,11 @@ function paint(background){
  if(!data){host.replaceChildren(h('p',{role:'status'},failure||'Loading posts…'),...(failure?[button('Retry',()=>refresh())]:[]));return}
  const posts=data.posts.filter(p=>filter==='all'||p.status===filter),owner=data.role==='owner';
  host.replaceChildren(
-  h('div',{class:'cs-head'},h('div',{},h('h1',{},'Creator Studio'),h('p',{},owner?'Review Bite-sized videos and post your own. Approved videos appear on their lecture.':'Post Bite-sized videos for a lecture. An owner approves each one before students see it.')),button('New video',()=>composer(),'primary')),
-  h('div',{class:'cs-bar'},h('div',{class:'cs-filters',role:'group','aria-label':'Show posts'},FILTERS.map(([id,name])=>{const b=button(name+' '+(id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length),()=>{filter=id;paint()});b.setAttribute('aria-pressed',String(filter===id));return b})),
+  h('div',{class:'cs-head'},h('div',{},h('h1',{},'Creator Studio'),h('p',{},owner?'Review videos and lab questions, and post your own. Approved ones go live on their lecture, slide or 3D model.':'Post Bite-sized videos for a lecture and questions for the labs. An owner approves each one before students see it.')),
+   h('div',{class:'cs-actions'},button('New lab questions',()=>act(newQuestions)),button('New video',()=>composer(),'primary'))),
+  h('div',{class:'cs-bar'},h('div',{class:'cs-filters',role:'group','aria-label':'Show posts'},FILTERS.filter(([id])=>id!=='draft'||filter==='draft'||data.posts.some(p=>p.status==='draft')).map(([id,name])=>{const b=button(name+' '+(id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length),()=>{filter=id;paint()});b.setAttribute('aria-pressed',String(filter===id));return b})),
    owner&&h('small',{},gigabytes(data.usedBytes)+' of '+gigabytes(data.limitBytes)+' used')),
-  posts.length?h('div',{class:'cs-feed'},posts.map(card)):h('p',{class:'cs-empty'},data.posts.length?'Nothing here.':'No videos yet. Post the first one.'));
+  posts.length?h('div',{class:'cs-feed'},posts.map(card)):h('p',{class:'cs-empty'},data.posts.length?'Nothing here.':'Nothing here yet. Post the first video or set of questions.'));
 }
 async function refresh(background){
  window.reviewBiteVideosChanged?.();

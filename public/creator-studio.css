@@ -46,3 +46,37 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 .cs-status:empty,.cs-note:empty,.cs-preview:empty{display:none}
 .cs-clock{font-variant-numeric:tabular-nums;font-weight:650}
 .creator-count{margin-left:auto;min-width:20px;padding:1px 6px;box-sizing:border-box;border-radius:10px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;text-align:center}
+/* Lab question maker: the slide or model keeps the space, the questions sit beside it (below it on a phone). */
+.cs-set{display:grid;gap:6px;align-content:start;min-height:120px;margin:0;padding:16px 14px 16px 34px;background:var(--rs-sunken);overflow-wrap:anywhere}
+.cs-more{list-style:none;color:var(--rs-muted)}
+:root .cs-maker{position:fixed;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;box-sizing:border-box;margin:0;padding:0;border:0;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);overflow:hidden}
+.cs-maker[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 360px}
+.cs-maker-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rs-line)}
+.cs-maker-bar h2{margin:0;font-size:1.05rem}
+.cs-maker-bar .cs-status,.cs-maker-bar .cs-status:empty{display:block;flex:1;margin:0;min-width:180px;color:var(--rs-muted)}
+.cs-maker-view{min-width:0;overflow:auto;padding:10px}
+:root .cs-maker .microscope-layout{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;height:100%}
+:root .cs-maker .microscope-layout>.panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;box-sizing:border-box;margin:0;padding:10px}
+:root .cs-maker .microscope-layout :is(.section-head,.microscope-tools,[data-slide-status]){margin:0;justify-content:flex-end}
+:root .cs-maker .microscope-stage{height:calc(100% - 16px)!important;min-height:0;margin:8px 0}
+:root .cs-maker .scope-title{display:none}
+.cs-maker-panel{overflow:auto;padding:14px;border-left:1px solid var(--rs-line)}
+.cs-maker-panel h3{margin:0 0 8px;font-size:1rem}
+.cs-maker-list{display:grid;gap:10px;margin:0 0 18px;padding-left:22px}
+.cs-maker-list:empty::before{content:"None yet.";margin-left:-22px;color:var(--rs-muted)}
+.cs-maker-list small{display:block;color:var(--rs-muted)}
+.cs-maker-list li>div{display:flex;gap:6px;align-items:start}
+.cs-maker-list button{text-align:start;overflow-wrap:anywhere}
+.cs-maker-list button:first-child{flex:1;min-width:0}
+:root .cs-maker-list [aria-pressed=true]{border-color:var(--accent-border)!important;background:var(--rs-accent-tint)!important}
+.cs-placed button{flex:none}
+.cs-maker label{display:grid;gap:5px;margin:0;font-weight:600}
+.cs-maker .cs-maker-panel :is(textarea,input[type=range]){width:100%;margin:0;box-sizing:border-box;font-weight:400}
+.cs-maker fieldset{display:grid;gap:0;margin:0;padding:0;border:0}
+.cs-maker legend{padding:0 0 6px;font-weight:600}
+.cs-maker .cs-ask{display:flex;align-items:center;gap:8px;font-weight:400}
+.cs-maker .cs-ask input{width:auto;margin:0}
+.cs-placed{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:8px;background:var(--rs-accent-tint)}
+.cs-placed p,.cs-place{margin:0}
+.cs-maker [hidden]{display:none!important}
+@media(max-width:860px){:root .cs-maker #atlasExplorer .heart-controls{display:none!important}.cs-maker-bar .cs-status{order:1;flex-basis:100%}.cs-maker-bar .cs-status:empty{display:none}.cs-maker[open]{grid-template:auto minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.cs-maker-view{padding:0}:root .cs-maker #atlasExplorer .atlas-viewport{height:max(240px,calc(50dvh - 150px))!important}.cs-maker-panel{border:0;border-top:1px solid var(--rs-line)}}

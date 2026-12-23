@@ -505,7 +505,7 @@ html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=
 html[data-theme=amoled]:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#f1c75b;border-color:color-mix(in oklab,#f1c75b 50%,var(--rs-line));--crown-fill:color-mix(in oklab,#f1c75b 30%,transparent)}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:hover{border-color:var(--ax-b)}
 /* Student view hides admin and owner controls that are not driven by the role event. */
-html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,.microscope-label-tools [data-editor],[data-study-readiness]){display:none!important}
+html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,[data-study-readiness]){display:none!important}
 html:root body:not(.xp-exam-active) #hubTopBody :is(input[type=date],#today,.hub-time-chip){height:40px!important;min-height:40px!important;box-sizing:border-box;border-radius:var(--rs-r-ctl,10px)!important;margin:0!important;display:inline-flex;align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody{padding-block:4px;gap:8px}
 html:root body:not(.xp-exam-active) #hubTopBody .appearance-controls:empty{display:none}
@@ -558,20 +558,24 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list{display:flex;flex-wrap:wrap;gap:6px}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button{min-height:36px;text-align:start}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor{display:grid;gap:8px;margin-top:12px;padding:10px;border:1px dashed var(--rs-line);border-radius:10px}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor p{margin:0}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage .navigator{background:#fff!important}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) :is(.microscope-tools [role=group],.microscope-structures,.microscope-tools button)[hidden]{display:none!important}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected{z-index:2}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-name:empty{display:none}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-ring{box-sizing:border-box;border:3px solid #15803d;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage{position:relative}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-right .microscope-pin-dot{background:#15803d;box-shadow:0 0 0 3px #fff,0 0 0 5px #15803d}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-wrong .microscope-pin-dot{background:#b91c1c;box-shadow:0 0 0 3px #fff,0 0 0 5px #b91c1c}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected:not(.is-right,.is-wrong) .microscope-pin-dot{animation:microscope-pulse 1.4s ease-out infinite}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card{position:absolute;z-index:5;right:12px;bottom:12px;width:min(17.5rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;width:auto;padding:.6rem .7rem;gap:.4rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage>.openseadragon-container{height:calc(100% - var(--quiz-space,0px))!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-below{left:0;right:0;bottom:0;width:auto;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;align-items:center;padding:.6rem .9rem;border-radius:0 0 12px 12px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-below>*{grid-column:1}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-below .microscope-quiz-actions{grid-column:2;grid-row:1/span 4}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card p{margin:0}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-prompt{font-weight:600;overflow-wrap:anywhere}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-step{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card label{display:grid;gap:.4rem;font-weight:600}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card input{width:100%;min-height:40px;font:inherit;font-weight:400}
