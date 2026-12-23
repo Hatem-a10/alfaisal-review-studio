@@ -62,7 +62,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;saveNote(id,{note:value.trim(),noteAt:new Date().toISOString()})}
  document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
  document.addEventListener('focusout',saveTyped);
- addEventListener('pagehide',saveTyped);
+ addEventListener('beforeunload',saveTyped);
  const markupBeforeTools=etQuestionMarkup;
  etQuestionMarkup=function(q,i,answers,finished,prefix,...rest){
   const html=markupBeforeTools.call(this,q,i,answers,finished,prefix,...rest);

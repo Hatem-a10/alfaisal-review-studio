@@ -29,7 +29,7 @@ test('a retry set holds only the missed and skipped questions and starts clean',
 });
 
 test('a note typed under a question saves by itself, to the question it was typed on',()=>{
- const src=read('question-tools.js'),end="addEventListener('pagehide',saveTyped);";
+ const src=read('question-tools.js'),end="addEventListener('beforeunload',saveTyped);";
  const on={},saved=[],pending=[];
  runInNewContext(src.slice(src.indexOf(' let noteTimer=0'),src.indexOf(end)+end.length),{Date,saveNote:(id,patch)=>saved.push([id,patch.note]),
   document:{addEventListener:(type,f)=>{on[type]=f}},addEventListener:(type,f)=>{on[type]=f},setTimeout:f=>pending.push(f),clearTimeout:()=>{pending.length=0}});
@@ -37,7 +37,7 @@ test('a note typed under a question saves by itself, to the question it was type
  type('q1','a');type('q1','ab ');assert.deepEqual(saved,[],'waits for a pause in typing');
  pending[0]();assert.deepEqual(saved,[['q1','ab']]);
  type('q1','abc');type('q2','x');assert.deepEqual(saved[1],['q1','abc'],'moving to another question keeps the first note');
- on.pagehide();assert.deepEqual(saved[2],['q2','x']);on.focusout();assert.equal(saved.length,3);
+ on.beforeunload();assert.deepEqual(saved[2],['q2','x']);on.focusout();assert.equal(saved.length,3);
 });
 
 test('mock time follows 1.25 minutes a question within the allowed range',()=>{
