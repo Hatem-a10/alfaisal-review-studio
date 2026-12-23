@@ -99,9 +99,9 @@ export function practicalResumeEntries(practical,now=Date.now()){
   const lab=/^((REN|MOL|CVP)-LAB-[a-z0-9-]+):[a-z0-9-]+$/i.exec(key);
   if(lab&&draft.topic===key&&draft.submitted===false&&Object.values(draft.answers||{}).some(Number.isInteger)){
    row={kind:'lab',course:lab[2],id:key,module:lab[1],title:'Lab practice',detail:Object.values(draft.answers).filter(Number.isInteger).length+' responses saved'};
-  }else if((key==='ospe-current'||key==='ospe-current:REN')&&typeof draft.id==='string'&&Array.isArray(draft.slots)&&draft.slots.some(s=>s?.station)&&Number.isFinite(Date.parse(draft.startedAt))&&Number.isInteger(draft.seconds)&&draft.seconds>=10&&draft.seconds<=600){
+  }else if(/^ospe-current(?::(?:REN|GIT))?$/.test(key)&&typeof draft.id==='string'&&Array.isArray(draft.slots)&&draft.slots.some(s=>s?.station)&&Number.isFinite(Date.parse(draft.startedAt))&&Number.isInteger(draft.seconds)&&draft.seconds>=10&&draft.seconds<=600){
    const expired=draft.finished===true||now>=Date.parse(draft.startedAt)+draft.slots.length*draft.seconds*1000;
-   row={kind:'ospe',course:key.endsWith(':REN')?'REN':'CVP',id:key,title:'OSPE circuit',detail:expired?'Mark and save your result':'Timed circuit in progress'};
+   row={kind:'ospe',course:key.split(':')[1]||'CVP',id:key,title:'OSPE circuit',detail:expired?'Mark and save your result':'Timed circuit in progress'};
   }
   if(!row)continue;row.at=draft.at;
   const slot=row.kind+':'+row.course,old=latest.get(slot);

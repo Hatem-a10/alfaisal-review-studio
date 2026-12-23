@@ -249,10 +249,10 @@ go=function(next){
   return open(allCourses[course].slug,next);
  }
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
- // The labs belong to the previous course being studied, when it has them.
- if(next==='anatomy'||next==='microscope'){
+ // The labs and stations belong to the course being studied, when it has them.
+ if(['anatomy','microscope','ospe'].includes(next)){
   const course=context?.course||learnChoice(),slug=allCourses[course].slug;
-  if(courses[course]&&workspaceRoute('#'+slug+'/'+next))return open(slug,next);
+  if(workspaceRoute('#'+slug+'/'+next))return open(slug,next);
  }
 
  if(next==='learning'&&view==='learning'&&context&&typeof lessonId==='string'&&lessonId.startsWith(context.course+'-'))return render();

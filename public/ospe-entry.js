@@ -2,7 +2,7 @@ function learningAreaTabs(selected){const icons={learning:navGlyph('book'),labs:
 'use strict';
 (()=>{
  const workspaces=new Map();
- const ospeCourse=()=>window.reviewCourseScope==='REN'?'REN':'CVP';
+ const ospeCourse=window.reviewOspeCourse=()=>['REN','GIT'].includes(window.reviewCourseScope)?window.reviewCourseScope:'CVP';
  let labPending=null,paintedCourse;
  const oldLearning=learning;learning=function(){return learningAreaTabs('learning')+oldLearning()};
  const prev=render;
