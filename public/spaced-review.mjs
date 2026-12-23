@@ -3,7 +3,7 @@
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
    A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
-import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards,DAY} from './spaced-review-core.mjs?v=6';
+import {schedule,isDue,dueOrder,nextDue,untilText,examStart,examReviewDue,duplicateCards} from './spaced-review-core.mjs?v=6';
 import {duplicateGroups} from './phase2-question-quality.mjs';
 import {bookletEntry} from './phase2-practice-core.mjs';
 (()=>{
@@ -239,11 +239,5 @@ import {bookletEntry} from './phase2-practice-core.mjs';
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
  // Study stats reads each card's effective due time (exam-aware) for the given lectures.
  const scheduled=(items,now=Date.now())=>scopedCards(items,cardsOf(),now);
- // "I guessed this" brings a right answer back tomorrow. With no second argument it only reports the mark.
- function guess(id,on){
-  const saved=cardsOf()[id];if(on===undefined)return !!saved?.guess;
-  const card=saved||{...schedule(undefined,true),l:lectureOf.get(id)};
-  if(on!==!!card.guess)saveCard(id,on?{...card,guess:card.due,due:Math.min(card.due,Date.now()+DAY)}:{...card,due:card.guess,guess:null});
- }
- window.reviewSpaced={prepare,mastery,page,finished,status,paintAll,scheduled,unseed,guess};
+ window.reviewSpaced={prepare,mastery,page,finished,status,paintAll,scheduled,unseed};
 })();
