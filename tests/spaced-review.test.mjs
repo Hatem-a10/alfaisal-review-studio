@@ -5,17 +5,18 @@ const mid=()=>0.5,low=()=>0,high=()=>0.999;
 test('a wrong answer comes back within 1–40 minutes and resets the run',()=>{
  for(const r of [low,mid,high]){const c=schedule({streak:2,ivl:12},false,0,r);assert.equal(c.streak,0);assert.ok(c.due>=MINUTE&&c.due<=40*MINUTE,String(c.due))}
 });
-test('correct answers in a row: 2–4 days, then 4–8, then 10–18, then longer; the spread widens',()=>{
+test('correct answers in a row: 3–7 days, then 7–14, then 30–45, then 60–90, then longer; the spread widens',()=>{
  for(const r of [low,high]){
-  let c=schedule(undefined,true,0,r);assert.ok(c.due>=2*DAY&&c.due<=4*DAY);
-  c=schedule(c,true,0,r);assert.ok(c.due>=4*DAY&&c.due<=8*DAY);
-  c=schedule(c,true,0,r);assert.ok(c.due>=10*DAY&&c.due<=18*DAY);
+  let c=schedule(undefined,true,0,r);assert.ok(c.due>=3*DAY&&c.due<=7*DAY);
+  c=schedule(c,true,0,r);assert.ok(c.due>=7*DAY&&c.due<=14*DAY);
+  c=schedule(c,true,0,r);assert.ok(c.due>=30*DAY&&c.due<=45*DAY);
+  c=schedule(c,true,0,r);assert.ok(c.due>=60*DAY&&c.due<=90*DAY);
   const before=c.ivl;c=schedule(c,true,0,r);assert.ok(c.ivl>=Math.max(30,before)*2-0.01&&c.ivl<=365);
  }
  const spread=n=>{let lo=null,hi=null;for(const r of [low,high]){let c;for(let i=0;i<n;i++)c=schedule(c,true,0,r);r===low?lo=c.ivl:hi=c.ivl}return hi-lo};
  assert.ok(spread(1)<spread(2)&&spread(2)<spread(3),'randomness grows with the interval');
  const reset=schedule(schedule(schedule(undefined,true,0,mid),true,0,mid),false,0,mid);
- assert.ok(schedule(reset,true,0,mid).due<=4*DAY,'a mistake starts the run again');
+ assert.ok(schedule(reset,true,0,mid).due<=7*DAY,'a mistake starts the run again');
 });
 test('due order: missed first, then oldest due; never-answered questions are not in review',()=>{
  const cards={a:{due:50,streak:2},b:{due:10,streak:1},c:{due:30,streak:0},d:{due:500,streak:1}};

@@ -1,7 +1,7 @@
 /* Spaced review scheduling (owner, 2026-12-02), like Anki but simpler:
    - a wrong answer comes back in 1–40 minutes and resets the run of correct answers;
-   - a first correct answer comes back in 2–4 days, a second in a row in 4–8 days,
-     a third in a row in 10–18 days, then each interval grows about 2.5× (at most a year).
+   - a first correct answer comes back in 3–7 days, a second in a row in 7–14 days,
+     a third in a row in 30–45 days, a fourth in 60–90 days (owner, 2026-12-23), then each interval grows about 2.5× (at most a year).
    Each range is spread at random, and the spread widens as the interval grows, so reviews don't pile up on one day
    (owner, 2026-12-03: no session cap; spread the load instead). */
 export const MINUTE=60000,DAY=86400000;
@@ -11,7 +11,7 @@ export function schedule(card,correct,now=Date.now(),rand=Math.random){
  if(c.guess)c.guess=null;
  if(!correct){c.streak=0;c.lapses+=1;c.ivl=0;c.due=now+Math.round((1+rand()*39)*MINUTE);return c}
  c.streak+=1;
- const days=c.streak===1?2+rand()*2:c.streak===2?4+rand()*4:c.streak===3?10+rand()*8:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
+ const days=c.streak===1?3+rand()*4:c.streak===2?7+rand()*7:c.streak===3?30+rand()*15:c.streak===4?60+rand()*30:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
  c.ivl=Math.round(days*100)/100;c.due=now+Math.round(days*DAY);
  return c;
 }

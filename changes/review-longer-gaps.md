@@ -1,0 +1,1 @@
+Changed: Review brings questions back less often: 3–7 days after the first correct answer, 1–2 weeks after the second in a row, 30–45 days after the third and 2–3 months after the fourth. A wrong answer still starts the count over.
