@@ -742,12 +742,13 @@ export async function openAdminCenter(){
    return [id,phase,formatDate(revision.createdAt||revision.created_at),action];
   }),'No academic revisions yet.'));
  }
+ const resourceCourses=[...Object.keys(currentCourses),'REN','MOL','CVP'].map(id=>[id,allCourses[id].label]).concat([['OTHER','Other']]);
  function resourceForm(item){
   const replace=!!item;
   return openForm(replace?'Replace shared resource':'Upload shared resource',[
    field('file','PDF, image or Anki package',{type:'file',accept:'.pdf,.png,.webp,.jpeg,.jpg,.apkg,.colpkg',required:true}),
    field('title','Title',{required:true,value:item?.title,maxLength:180}),
-   field('course','Course',{choices:['CVP','MOL','REN','OTHER'],value:item?.course||'CVP',required:true}),
+   field('course','Course',{choices:resourceCourses,value:item?.course||Object.keys(currentCourses)[0],required:true}),
    field('lectureId','Lecture ID',{value:item?.lectureId,maxLength:80}),
    field('topic','Topic',{value:item?.topic,maxLength:100}),
   ],replace?'Replace':'Upload',(_values,form)=>{
@@ -765,7 +766,7 @@ export async function openAdminCenter(){
    await openForm('Resource link check',[node('p',check.checked+' checked. '+check.broken+' unavailable.'),table(['Resource','Status'],(check.links||[]).map(r=>[r.title||r.id,r.integrity||r.status||r.error]),'No unavailable links on this page.')],'Done',()=>true);
   },{reload:false})),searchBar([
    field('q','Search resources',{value:filters.q}),
-   field('course','Course',{value:filters.course}),
+   field('course','Course',{choices:[['','All'],...resourceCourses],value:filters.course}),
    field('status','Visibility',{choices:[['','All'],['active','Active'],['archived','Archived']],value:filters.status}),
   ],p=>within(()=>resources(p,0,version))));
   panel.append(table(['Resource','Course, lecture and topic','Size','Uploaded','Status','Action'],(data.resources||[]).map(item=>{
@@ -778,7 +779,7 @@ export async function openAdminCenter(){
      rowAction('Archive',()=>put('resources','archive',{id:item.id},'Archive this resource?','The file remains in storage and is hidden from the student library.')),
     ]),
    ));
-   return [label,[item.course,item.lectureId,item.topic].filter(Boolean).join(' / '),bytes(item.bytes||item.size),formatDate(item.uploadedAt||item.createdAt||item.created_at),item.status||item.visibility,menu];
+   return [label,[allCourses[item.course]?.label||item.course,item.lectureId,item.topic].filter(Boolean).join(' / '),bytes(item.bytes||item.size),formatDate(item.uploadedAt||item.createdAt||item.created_at),item.status||item.visibility,menu];
   }),'No shared resources match these filters.'));
   appendPager(page,(page+1)*25<data.total,n=>within(()=>resources(params,n,version)));
  }

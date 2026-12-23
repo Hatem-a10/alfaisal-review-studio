@@ -226,3 +226,18 @@ test('backup receipt status returns environment-scoped metadata only and never t
  assert.equal(Object.hasOwn(data.backups.receipts[0],'backupBytes'),false);
  assert.equal((await resourceAdmin({request:req,env,user:'student-account',role:'student',section:'storage',action:'summary'})).status,403);
 });
+
+test('newer courses are saved in the existing table and read back as themselves', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const db = new DatabaseSync(':memory:');
+  db.exec(fs.readFileSync('staging/admin-resources.sql', 'utf8'));
+  const statement = (sql, values = []) => ({ bind: (...v) => statement(sql, v), first: async () => db.prepare(sql).get(...values) ?? null, all: async () => ({ results: db.prepare(sql).all(...values) }), run: () => db.prepare(sql).run(...values) });
+  const env = { DB: { prepare: sql => statement(sql) }, BUCKET: mockEnv().env.BUCKET };
+  const admin = { env, user: 'owner-1', role: 'owner', section: 'resources', mutate: async statements => statements.forEach(s => s.run()) };
+  for (const [course, contents] of [['MOL125', '%PDF-1 a'], ['CVP', '%PDF-1 b']]) assert.equal((await resourceAdmin({ ...admin, request: await uploadRequest({ contents, fields: { course, lectureId: course + '-A1' } }), action: 'upload' })).status, 201);
+  const list = async course => (await (await resourceAdmin({ ...admin, request: new Request('https://staging.example/x?course=' + course), action: 'list' })).json()).resources.map(x => [x.course, x.lectureId]);
+  assert.deepEqual(await list('MOL125'), [['MOL125', 'MOL125-A1']]);
+  assert.deepEqual(await list('OTHER'), []);
+  const student = await (await resourceStudent({ request: new Request('https://staging.example/api/control-center/student/resources'), env, user: 'student-1' })).json();
+  assert.deepEqual(student.resources.map(x => [x.course, x.lectureId]), [['CVP', 'CVP-A1'], ['MOL 2', 'MOL125-A1']]);
+});

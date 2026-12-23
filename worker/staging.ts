@@ -53,6 +53,8 @@ const stagingWorker = {
   // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set.
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
+  // Staging watches the live site every five minutes; the daily run below does the storage work.
+  if(controller.cron==='*/5 * * * *'){if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
   if(env.DB)ctx.waitUntil(clearOldSignInCounts(env.DB,controller.scheduledTime));
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
@@ -88,7 +90,9 @@ const stagingWorker = {
    if(['/staging/signin','/signin-with-chatgpt','/staging/signout','/signout-with-chatgpt'].includes(originalPath))return Response.redirect(new URL(originalPath.includes('signout')?'/auth/sign-out':'/auth/sign-in',incoming.url),303);
    if(incoming.method==='GET'){
     try{
-     if(originalPath==='/auth/config')return Response.json({...managedPublicConfig(config),registrationClosed:policy?.restricted===true},{headers:{'Cache-Control':'no-store','X-Review-Studio-Version':release.displayVersion}});
+     // `check=database` lets the uptime check and the release see a database outage. It answers yes or no and nothing else.
+     const database=originalPath==='/auth/config'&&new URL(incoming.url).searchParams.get('check')==='database'?{database:await env.DB.prepare('SELECT 1 FROM review_accounts LIMIT 1').first().then(()=>true,()=>false)}:null;
+     if(originalPath==='/auth/config')return Response.json({...managedPublicConfig(config),registrationClosed:policy?.restricted===true,...database},{status:database?.database===false?503:200,headers:{'Cache-Control':'no-store','X-Review-Studio-Version':release.displayVersion}});
      if(originalPath==='/auth/privacy')return privacyPage();
      if(['/auth/sign-in','/auth/sign-up','/auth/sign-out'].includes(originalPath))return managedPage(config,originalPath.split('/').at(-1));
     }catch{return new Response('Managed authentication configuration unavailable',{status:503,headers:{'Cache-Control':'no-store'}})}
