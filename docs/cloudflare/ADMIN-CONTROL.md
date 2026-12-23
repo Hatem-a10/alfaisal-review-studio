@@ -62,7 +62,7 @@ A sidebar tab under Library that only owners and creators can see (`public/creat
 - A slide set applies only to a scan of the same size, so a replaced scan falls back to the built-in labels.
 - The heart model keeps its own quiz and cannot take sets yet.
 
-**Bite-sized questions** follow the same rules. **New Bite-sized questions** picks a lecture and opens `public/bite-question-maker.mjs`: multiple choice (2 to 8 choices, a reason for each if wanted) or short answer with a model answer. Approved ones fill **Questions > Bite-sized questions** on that lecture.
+**Bite-sized questions** follow the same rules. **New Bite-sized questions** picks a lecture and opens the owners' question editor (`public/admin-question-editor.mjs`) with `target.set`: the same form, images and live preview, with a numbered button per question instead of the lecture list, question list and search. It saves the whole set to the post, never to the owners' `questions` routes, which refuse creators. Images go through `student/bite-videos/image` and are erased with the post unless another question uses the same file. Approved ones fill **Questions > Bite-sized questions** on that lecture.
 
 - They reach students through the question-edits overlay as added questions (`lib/admin-questions.mjs`), with IDs `bite-<post>-<question>`, so practice, review and the question editor treat them like owner-added ones.
 - After approval, owners change them in the question editor. Taking a set down moves those changes back into the post.

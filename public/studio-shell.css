@@ -322,18 +322,25 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :i
 /* "Undo answer" sits beside "Report question" until the set is recorded (owner, 2026-12-06). */
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){display:flex;align-items:center;gap:8px}
 html:root body:not(.xp-exam-active) .qf-paged .qf-undo{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;min-height:0;border-radius:999px;white-space:nowrap}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:330px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:425px}
+@media(max-width:899px){html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:4px}}
 @media(max-width:640px){
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:34px}
  /* One row on a phone: a second row would cover the question. */
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){flex-wrap:nowrap;gap:4px}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :is(.qf-undo,.rs-report-trigger,.qe-edit-chip){padding:4px 7px;white-space:nowrap}
+ html:root body:not(.xp-exam-active) .qf-paged .section-head .qf-wide{display:none}
 }
 html:root body:not(.xp-exam-active) .qf-paged .qf-tools{margin:0;gap:6px;flex-wrap:nowrap}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{display:grid;place-items:center;width:30px;height:28px;min-width:0;min-height:0;padding:0;border:1px solid var(--rs-line,var(--line));border-radius:999px;font-size:13px;line-height:1}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{display:inline-flex;align-items:center;gap:5px;height:30px;min-width:0;min-height:0;padding:0 10px;border:1px solid var(--rs-line,var(--line));border-radius:999px;font-size:12px;line-height:1;white-space:nowrap}
+/* A flagged question's button fills with colour and says "Flagged" (jude, 2026-12-23). */
+html:root[data-ui=modern] body:not(.xp-exam-active) .jump-grid button{padding:4px 0}
+html:root[data-ui=modern] body:not(.xp-exam-active) :is(.q-flag,[data-et-flag],[data-instructor-flag])[aria-pressed=true],html:root[data-ui=modern] body:not(.xp-exam-active) .jump-grid [data-flag]{border-color:#e0a100;background:#e0a100;color:#1c1400;font-weight:700}
+html:root body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag::before{content:"Flag"}
+html:root body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag[aria-pressed=true]::before{content:"Flagged"}
 html:root body:not(.xp-exam-active) .qf-note{display:block;margin-top:14px;font-weight:600}
 html:root body:not(.xp-exam-active) .qf-note textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;resize:vertical;font-weight:400}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{margin:0 0 12px;padding-right:200px;font-size:1.15rem;line-height:1.4}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{margin:0 0 12px;padding-right:280px;font-size:1.15rem;line-height:1.4}
 html:root body:not(.xp-exam-active) .qf-paged .choice-selection{display:none}
 html:root body:not(.xp-exam-active) .qf-paged .answer-options{display:grid;gap:8px;margin:0}
 html:root body:not(.xp-exam-active) .qf-paged .mcq-option-row{margin:0}
@@ -387,12 +394,13 @@ html:root body:not(.xp-exam-active) .qf-track{display:flex;align-items:center;ga
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg{flex:1;min-width:3px;height:6px;min-height:0;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--muted) 28%,transparent);box-shadow:none;cursor:pointer;transition:height .12s}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg:hover{height:10px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=done]{background:color-mix(in srgb,var(--accent) 55%,transparent)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=right]{background:#2f9e6b}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=wrong]{background:linear-gradient(90deg,#d0544f 0 38%,transparent 38% 62%,#d0544f 62%)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current]{height:12px;background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=right]{background:#2f9e6b}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=wrong]{background:linear-gradient(90deg,#d0544f 0 38%,transparent 38% 62%,#d0544f 62%)}
-@media(pointer:coarse){html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{width:40px;height:36px}}
+/* Right and wrong differ in brightness as well as hue, so colour-blind students can tell them apart (jude, 2026-12-23, instead of a gap). */
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=right]{background:#4cc38a}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=wrong]{background:#b3261e}
+html:root[data-ui=modern][data-theme=amoled] body:not(.xp-exam-active) .qf-seg[data-state=right]{background:#1c7a50}
+html:root[data-ui=modern][data-theme=amoled] body:not(.xp-exam-active) .qf-seg[data-state=wrong]{background:#ff8a80}
+@media(pointer:coarse){html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .section-head :is(.q-flag,.qf-undo,.rs-report-trigger,.qe-edit-chip){height:36px}}
 /* Footer at the bottom of the screen: keys on the left, Submit on the right. */
 html:root body:not(.xp-exam-active) .qf-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin:8px -18px 0;padding:8px 18px;border-top:1px solid var(--rs-line,var(--line))}
 html:root body:not(.xp-exam-active) .qf-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:12px;color:var(--muted)}
@@ -454,6 +462,9 @@ html:root body.qf-on:not(.xp-exam-active) main #content,html:root body.qf-on:not
 /* Long sets (an uncapped review can hold hundreds of questions): the track's segments get thinner. */
 html:root body:not(.xp-exam-active) .qf-track.qf-dense{gap:1px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-track.qf-dense .qf-seg{min-width:1px;border-radius:1px}
+/* A flagged question's piece carries a white flag; its dark outline keeps it visible on grey and in light mode (jude, 2026-12-23). The piece stays wide enough for it in long sets. */
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-track .qf-seg[data-flag]{position:relative;min-width:14px}
+html:root body:not(.xp-exam-active) .qf-seg[data-flag]::after{content:"";position:absolute;top:50%;left:50%;width:14px;height:17px;transform:translate(-50%,-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 17'%3E%3Cpath d='M2.5 1.5h9.5l-2.4 3.3L12 8.1H4.3v7.4H2.5z' fill='%23fff' stroke='%23111' stroke-width='1.6' stroke-linejoin='round' paint-order='stroke'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 .doc-panel-note{margin:0;padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rs-line,var(--line))}
 
 /* Video and document together (doc-panel.js): the video above, the document below, a draggable line between them. */
@@ -736,8 +747,6 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question{border-top:0;scr
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{display:flex;align-items:center;gap:8px}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head [data-et-flag]{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .question-kind{display:none}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag]{background:#e0a100}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-flag][aria-current]{background:#e0a100;box-shadow:0 0 0 2px color-mix(in srgb,#e0a100 40%,transparent)}
 html:root body:not(.xp-exam-active) .ex-batch .batch-submit-bar{display:flex;gap:8px}
 @media(max-width:899px){
  html:root body:not(.xp-exam-active) .et-workspace:has(>.ex-batch){padding:10px 12px}

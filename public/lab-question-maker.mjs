@@ -1,5 +1,5 @@
 // Creator Studio: write the questions for one Microscope Lab slide or 3D model on the real slide or model, or
-// (readonly) check where each question points. frame() is shared with bite-question-maker.mjs. The server (lib/bite-videos.mjs) checks everything again.
+// (readonly) check where each question points. The server (lib/bite-videos.mjs) checks everything again.
 import {h,button,label} from './creator-studio.mjs';
 import {NAME_IT,POINTERS,pointerArt} from './lab-questions.mjs';
 
@@ -7,8 +7,8 @@ import {NAME_IT,POINTERS,pointerArt} from './lab-questions.mjs';
 const ASK={shown:'They see it highlighted and type',hidden:'They type, the place stays hidden',point:'They point to it'};
 const names=(q,parts)=>q.parts.map(key=>parts[key]||key);
 
-/** The full-screen dialog both makers use. actions: [label,mode] pairs; collect() returns the set or throws what is missing. */
-export function frame(title,{actions,collect,save}){
+/** The full-screen dialog. actions: [label,mode] pairs; collect() returns the set or throws what is missing. */
+function frame(title,{actions,collect,save}){
  let dirty=false,closing=false;
  const status=h('p',{role:'status',class:'cs-status'}),saves=actions.map(([text,mode],i)=>button(text,()=>store(mode),i===actions.length-1?'primary':''));
  const box=h('dialog',{class:'cs-maker','aria-label':title},h('div',{class:'cs-maker-bar'},h('h2',{},title),status,saves,button('Close',()=>leave())));
