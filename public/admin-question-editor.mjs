@@ -4,6 +4,8 @@
 // choices, correct answer and explanations, add, delete, restore and reorder questions, preview, save and undo.
 // Deleting takes a question away from students but keeps it here to restore, so saved answers never lose theirs.
 // The server (lib/admin-questions.mjs) checks the role on every request; question-edits.js applies the edits.
+// Creator Studio opens it with target.set to write the Bite-sized questions of one lecture: the same form and preview
+// without the lecture list, question list and search. That set goes to Creator Studio's posts (lib/bite-videos.mjs), never to the routes above.
 import {controlRequest} from './admin-control-center.mjs';
 
 const SETS={lectureq:'Lecture questions',booklet:'Booklet',anzhelika:'Anzhelika’s',pasttbl:'Past TBL 2',bitesized:'Bite-sized'};
@@ -56,9 +58,11 @@ const LAYOUT_KEY='review-question-editor-layout';
 const readLayout=()=>{try{const v=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}');return {side:v.side===true,list:v.list===true,preview:v.preview===true,edit:v.edit===true&&v.preview!==true}}catch{return {side:false,list:false,preview:false,edit:false}}};
 const saveLayout=layout=>{try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(layout))}catch{}};
 
+/** target.set: {lectureId, questions, actions, save, upload}. actions are [label, mode] pairs, the main one last; none means read only. save(questions, mode) stores the set. */
 export async function openQuestionEditor(target={}){
+ const set=target.set,readonly=!!set&&!set.actions.length;
  if(active?.open){active.qeFocus?.(target);return active}
- if(!qe())throw Error('The question editor is unavailable on this page.');
+ if(!set&&!qe())throw Error('The question editor is unavailable on this page.');
  ensureStyle();
  const state={qtype:'',course:null,lecture:null,kind:'lectureq',topic:'',search:'',courseSearch:false,lectureFilter:'',list:[],topics:[],selected:null,draft:null,dirty:false,records:new Map(),orders:new Map(),loading:false,preview:false,showDeleted:false};
  const dialog=h('dialog',{class:'qe-dialog','aria-labelledby':'qe-title'});
@@ -66,9 +70,9 @@ export async function openQuestionEditor(target={}){
  const status=h('p',{class:'qe-status',role:'status','aria-live':'polite'});
  const crumbs=h('p',{class:'qe-crumbs'});
  const closeButton=h('button',{type:'button',class:'qe-close','aria-label':'Close question editor',onclick:()=>attemptClose()},icon(ICONS.close));
- const panelsButton=h('button',{type:'button',class:'qe-head-toggle',title:'Hide or show the lecture and question lists (Alt 1, Alt 2)',onclick:()=>{const open=!layout.side||!layout.list;layout.side=open;layout.list=open;applyLayout()}},icon(ICONS.panel));
- const addButton=h('button',{type:'button',class:'qe-add',onclick:()=>guard(newQuestion)},icon(ICONS.plus),'Add question');
- const header=h('div',{class:'qe-head'},h('div',{class:'qe-head-title'},panelsButton,h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs)),status,h('div',{class:'qe-head-actions'},addButton,closeButton));
+ const panelsButton=set?null:h('button',{type:'button',class:'qe-head-toggle',title:'Hide or show the lecture and question lists (Alt 1, Alt 2)',onclick:()=>{const open=!layout.side||!layout.list;layout.side=open;layout.list=open;applyLayout()}},icon(ICONS.panel));
+ const addButton=h('button',{type:'button',class:'qe-add',onclick:()=>guard(set?addToSet:newQuestion)},icon(ICONS.plus),'Add question');
+ const header=h('div',{class:'qe-head'},h('div',{class:'qe-head-title'},panelsButton,h('div',{},h('h2',{id:'qe-title',text:'Question editor'}),crumbs)),status,h('div',{class:'qe-head-actions'},readonly?null:addButton,closeButton));
  const courseBar=h('div',{class:'qe-courses',role:'tablist','aria-label':'Course'});
  const lectureFilter=h('input',{type:'search',placeholder:'Find a lecture',class:'qe-input','aria-label':'Find a lecture',oninput:e=>{state.lectureFilter=e.target.value.toLowerCase();paintLectures()}});
  const lectureList=h('div',{class:'qe-lectures',role:'navigation','aria-label':'Lectures'});
@@ -91,7 +95,7 @@ export async function openQuestionEditor(target={}){
  const pane=h('div',{class:'qe-pane',role:'region','aria-label':'Selected question'});
  // Folded panels leave tabs stacked in one slim column, like the app's side-panel tabs.
  const rails=h('div',{class:'qe-rails'},rail('side','Lectures'),rail('list','Questions'));
- const body=h('div',{class:'qe-body'},rails,side,column,pane);
+ const body=h('div',{class:'qe-body'+(set?' qe-set':'')},...(set?[pane]:[rails,side,column,pane]));
  dialog.append(header,body);
  function applyLayout(){
   body.classList.toggle('qe-no-side',layout.side);body.classList.toggle('qe-no-list',layout.list);
@@ -100,22 +104,24 @@ export async function openQuestionEditor(target={}){
   saveLayout(layout);
  }
  function toggleLayout(key){layout[key]=!layout[key];if(key==='preview'||key==='edit'){if(layout[key])layout[key==='edit'?'preview':'edit']=false;saveLayout(layout);paintPane();return}applyLayout();(layout[key]?rails.querySelector('[data-rail='+key+']'):body.querySelector((key==='side'?'.qe-side':'.qe-column')+' .qe-fold'))?.focus()}
- applyLayout();
+ if(!set)applyLayout();
  document.body.append(dialog);
  dialog.showModal();
  dialog.addEventListener('cancel',event=>{event.preventDefault();attemptClose()});
  // Pasting an image while a question is open adds it below the question.
- dialog.addEventListener('paste',event=>{const files=[...(event.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(!files.length||!state.draft||state.draft.stub||!state.uploadImages)return;event.preventDefault();state.uploadImages(files)});
+ dialog.addEventListener('paste',event=>{const files=[...(event.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(readonly||!files.length||!state.draft||state.draft.stub||!state.uploadImages)return;event.preventDefault();state.uploadImages(files)});
  // Shortcuts are caught before the app's own key handlers while the editor is open.
  const keys=event=>{
   if(!dialog.open)return;
-  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();event.stopPropagation();save();}
+  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();event.stopPropagation();if(!set)save();else if(!readonly)saveSet(set.actions[0][1]);}
   else if(event.altKey&&(event.key==='ArrowDown'||event.key==='ArrowUp')){event.preventDefault();event.stopPropagation();step(event.key==='ArrowDown'?1:-1)}
-  else if(event.altKey&&['1','2','3','4'].includes(event.key)||event.altKey&&['Digit1','Digit2','Digit3','Digit4'].includes(event.code)){event.preventDefault();event.stopPropagation();toggleLayout({1:'side',2:'list',3:'preview',4:'edit'}[event.code?.slice(-1)||event.key])}
+  else if(event.altKey&&['1','2','3','4'].includes(event.key)||event.altKey&&['Digit1','Digit2','Digit3','Digit4'].includes(event.code)){event.preventDefault();event.stopPropagation();const key={1:'side',2:'list',3:'preview',4:'edit'}[event.code?.slice(-1)||event.key];if(!set||!readonly&&['preview','edit'].includes(key))toggleLayout(key)}
  };
  window.addEventListener('keydown',keys,true);
+ const unload=event=>{if(set&&state.dirty)event.preventDefault()};
+ window.addEventListener('beforeunload',unload);
  dialog.addEventListener('close',()=>{
-  window.removeEventListener('keydown',keys,true);dialog.remove();if(active===dialog)active=null;
+  window.removeEventListener('keydown',keys,true);window.removeEventListener('beforeunload',unload);dialog.remove();if(active===dialog)active=null;
   // Show the saved changes on the page underneath (counts, sets and the Edit chips).
   /* global render, view */
   try{if(typeof render==='function'&&typeof view!=='undefined'&&['learning','dashboard'].includes(view))render()}catch{}
@@ -123,8 +129,9 @@ export async function openQuestionEditor(target={}){
 
  const say=(message,kind='')=>{status.textContent=message;status.dataset.kind=kind;if(kind==='ok')setTimeout(()=>{if(status.textContent===message)status.textContent=''},4000)};
  function attemptClose(){if(state.dirty&&!window.confirm('Discard your unsaved changes?'))return;dialog.close()}
- function guard(next,cancel){if(state.dirty&&!window.confirm('Discard your unsaved changes to this question?')){cancel?.();return}state.dirty=false;next()}
- dialog.qeFocus=target=>guard(()=>go(target));
+ // Moving between the questions of a set loses nothing, so only closing asks.
+ function guard(next,cancel){if(!set&&state.dirty&&!window.confirm('Discard your unsaved changes to this question?')){cancel?.();return}if(!set)state.dirty=false;next()}
+ if(!set)dialog.qeFocus=target=>guard(()=>go(target));
 
  async function loadRecords(){
   const data=await controlRequest('questions/list');
@@ -236,17 +243,19 @@ export async function openQuestionEditor(target={}){
   }));
   if(!items.length)list.append(h('li',{class:'qe-empty',text:state.search?'No questions match your search.':state.qtype?'No '+(state.qtype==='saq'?'SAQs':'MCQs')+' in this set.':['booklet','anzhelika','pasttbl'].includes(state.kind)?'No '+SETS[state.kind]+' questions are linked to this lecture, or they could not load. You can still add one with Add question.':'This set has no questions yet. Use Add question to add one.'}));
  }
+ const draftOf=(q,topic)=>({question:q.question||'',options:[...(q.options||[])],answer:Number.isInteger(q.answer)?q.answer:0,acceptedAnswers:Array.isArray(q.acceptedAnswers)?[...q.acceptedAnswers]:[],explanation:q.explanation||'',reasons:(q.options||[]).map((_,i)=>q.reasons?.[i]||''),
+   removedChoices:[...(q.removedChoices||[])],savedOptions:[...(q.options||[])],topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText,
+   type:isSaq(q)?'short':'mcq',modelAnswer:q.modelAnswer??(q.printedAnswer||q.sourceExplanation||q.explanation||''),saqExplanation:q.saqExplanation??(q.sourceExplanation&&q.printedAnswer&&q.sourceExplanation!==q.printedAnswer?q.sourceExplanation:''),media:clone(q.media||[])});
+ const emptyDraft=(topic,type)=>({question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],removedChoices:[],savedOptions:[],topic,isNew:true,type,modelAnswer:'',saqExplanation:'',media:[]});
  function select(id){
   const item=state.list.find(entry=>entry.q.id===id);if(!item)return;
   state.selected=id;state.dirty=false;
-  const q=item.q;
-  state.draft={question:q.question||'',options:[...(q.options||[])],answer:Number.isInteger(q.answer)?q.answer:0,acceptedAnswers:Array.isArray(q.acceptedAnswers)?[...q.acceptedAnswers]:[],explanation:q.explanation||'',reasons:(q.options||[]).map((_,i)=>q.reasons?.[i]||''),
-   removedChoices:[...(q.removedChoices||[])],savedOptions:[...(q.options||[])],topic:item.topic,stub:!!q.stub,figures:q.figures,image:q.image,caseText:q.caseText,
-   type:isSaq(q)?'short':'mcq',modelAnswer:q.modelAnswer??(q.printedAnswer||q.sourceExplanation||q.explanation||''),saqExplanation:q.saqExplanation??(q.sourceExplanation&&q.printedAnswer&&q.sourceExplanation!==q.printedAnswer?q.sourceExplanation:''),media:clone(q.media||[])};
+  state.draft=draftOf(item.q,item.topic);
   paintList();paintPane();
   list.querySelector('.is-on')?.scrollIntoView({block:'nearest'});
  }
  function step(delta){
+  if(set){openInSet(state.list.indexOf(state.draft)+delta);return}
   const items=visible(),index=items.findIndex(item=>item.q.id===state.selected),next=items[index+delta];
   if(next)guard(()=>next.foreign?selectLecture(next.lecture,'lectureq',next.q.id):select(next.q.id));
  }
@@ -254,9 +263,33 @@ export async function openQuestionEditor(target={}){
   if(state.kind==='lectureq'&&!state.topics.length){say('This lecture has no topics to add a question to.','warn');return}
   const topic=state.kind==='lectureq'?(state.topic||state.topics[0].id):'';
   state.selected='__new__';state.dirty=true;
-  state.draft={question:'',options:['','','',''],answer:0,acceptedAnswers:[],explanation:'',reasons:['','','',''],removedChoices:[],savedOptions:[],topic,isNew:true,type:state.qtype==='saq'&&state.kind!=='lectureq'?'short':'mcq',modelAnswer:'',saqExplanation:'',media:[]};
+  state.draft=emptyDraft(topic,state.qtype==='saq'&&state.kind!=='lectureq'?'short':'mcq');
   paintList();paintPane();
   pane.querySelector('textarea')?.focus();
+ }
+ // ---- The set of a Creator Studio post: state.list holds its drafts, and the server gets them together. ----
+ function openInSet(index){if(!state.list[index])return;state.draft=state.list[index];say('');paintPane();if(!readonly)pane.querySelector('textarea')?.focus()}
+ function addToSet(){state.list.push(emptyDraft('',state.draft?.type||'mcq'));openInSet(state.list.length-1)}
+ function removeFromSet(){
+  const at=state.list.indexOf(state.draft);
+  if(!isBlank(state.draft)){if(!window.confirm('Delete question '+(at+1)+'?'))return;state.dirty=true}
+  state.list.splice(at,1);
+  if(state.list.length)openInSet(Math.min(at,state.list.length-1));else addToSet();
+ }
+ const isBlank=d=>![d.question,...d.options,...d.reasons,d.explanation,d.modelAnswer,d.saqExplanation].some(x=>x.trim())&&!d.media.length;
+ async function saveSet(mode){
+  if(saving)return;
+  const drafts=state.list.filter(d=>!isBlank(d)),wrong=drafts.find(check);
+  if(!drafts.length){say('Write a question first.','warn');return}
+  if(wrong){openInSet(state.list.indexOf(wrong));say('Question '+(state.list.indexOf(wrong)+1)+': '+check(wrong),'warn');return}
+  saving=true;state.dirty=false;say('Saving…');
+  try{
+   await set.save(drafts.map(d=>({id:d.id,...fieldsOf(d)})),mode);
+   if(mode!=='draft'){dialog.close();return}
+   if(!state.dirty)pane.querySelector('.qe-dirty')?.setAttribute('hidden','');
+   say('Draft saved.','ok');
+  }catch(error){state.dirty=true;say(error.message,'error')}
+  finally{saving=false}
  }
  // The choices students see: positions in d.options without the deleted ones. Letters follow this order.
  const live=d=>d.options.map((_,i)=>i).filter(i=>!d.removedChoices.includes(i));
@@ -316,8 +349,8 @@ export async function openQuestionEditor(target={}){
    for(const file of files){
     if(file.size>5*1024*1024){say(file.name+' is over 5 MB.','warn');continue}
     say('Uploading '+file.name+'…');
-    try{const form=new FormData();form.append('file',file,file.name);const result=await controlRequest('questions/image',form);
-     d.media.push({src:result.src,place,alt:''});markDirty();paint();say('Image added. Save to show it to students.','ok')}
+    try{const form=new FormData();form.append('file',file,file.name);const result=await (set?set.upload(form):controlRequest('questions/image',form));
+     d.media.push({src:result.src,place,alt:''});markDirty();paint();say(set?'Image added.':'Image added. Save to show it to students.','ok')}
     catch(error){say(error.message,'error')}
    }
   }
@@ -333,7 +366,9 @@ export async function openQuestionEditor(target={}){
    pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:'This question was deleted, so students don’t see it.'}),h('p',{class:'qe-stub',text:e?.preview||''}),h('button',{type:'button',class:'primary',onclick:()=>hide(false)},'Restore question')));return;
   }
   const e=state.selected==='__new__'?null:recordOf(state.selected);
-  const meta=h('div',{class:'qe-meta'},
+  const meta=set?h('div',{class:'qe-meta'},
+   h('div',{class:'qe-numbers',role:'group','aria-label':'Questions in this set'},...state.list.map((item,i)=>h('button',{type:'button',class:item===d?'is-on':'','aria-current':item===d?'true':null,'aria-label':'Question '+(i+1),title:item.question||'New question',onclick:()=>openInSet(i)},String(i+1)))),
+   h('span',{class:'qe-dirty',hidden:!state.dirty,text:'Unsaved changes'})):h('div',{class:'qe-meta'},
    h('span',{class:'qe-id',text:state.selected==='__new__'?'New question':state.selected}),
    e?h('span',{text:(e.created?'Added':'Edited')+' by '+(e.updatedBy||'Admin')+' · '+fmt(e.updatedAt)+' · version '+e.rev}):h('span',{text:state.selected==='__new__'?'Not saved yet':'Original question'}),
    e?.hidden?h('span',{class:'qe-tag qe-tag-hidden',text:'Deleted'}):null,
@@ -382,7 +417,7 @@ export async function openQuestionEditor(target={}){
   const modelAnswer=h('textarea',{class:'qe-input',rows:5,'aria-label':'Model answer',placeholder:'The answer students compare theirs with. Use one line per marking point.',oninput:ev=>{d.modelAnswer=ev.target.value;markDirty()}});modelAnswer.value=d.modelAnswer||'';
   const saqExplanation=h('textarea',{class:'qe-input',rows:3,'aria-label':'SAQ explanation',placeholder:'Why the answer is right, common mistakes (optional)',oninput:ev=>{d.saqExplanation=ev.target.value;markDirty()}});saqExplanation.value=d.saqExplanation||'';
   // A new question can be either type, except in lecture question sets, which are multiple choice only.
-  const typeSwitch=state.selected==='__new__'&&state.kind!=='lectureq'?h('div',{class:'qe-field'},h('span',{text:'Question type'}),h('div',{class:'qe-type-switch',role:'radiogroup','aria-label':'Question type'},
+  const typeSwitch=set||state.selected==='__new__'&&state.kind!=='lectureq'?h('div',{class:'qe-field'},h('span',{text:'Question type'}),h('div',{class:'qe-type-switch',role:'radiogroup','aria-label':'Question type'},
    ...[['mcq','Multiple choice'],['short','Short answer (SAQ)']].map(([value,label])=>h('button',{type:'button',role:'radio','aria-checked':String(d.type===value),class:d.type===value?'is-on':'',onclick:()=>{if(d.type!==value){d.type=value;markDirty();paintPane()}}},label)))):null;
   const editor=h('div',{class:'qe-form'},
    typeSwitch,
@@ -398,18 +433,20 @@ export async function openQuestionEditor(target={}){
    imagesField(d));
   previewHost=h('div',{class:'qe-preview'});refreshPreview();
   // The live preview beside the form is the only preview; it can be hidden for a wider form (Alt 3).
-  const toggle=h('div',{class:'qe-view-toggle'},
+  const toggle=readonly?null:h('div',{class:'qe-view-toggle'},
    h('button',{type:'button',class:'qe-preview-toggle','aria-pressed':String(!layout.edit),title:'Alt 4',onclick:()=>toggleLayout('edit')},icon(ICONS.panel),layout.edit?'Show edit':'Hide edit'),
    h('button',{type:'button',class:'qe-preview-toggle','aria-pressed':String(!layout.preview),title:'Alt 3',onclick:()=>toggleLayout('preview')},icon(ICONS.eye),layout.preview?'Show live preview':'Hide live preview'));
   const history=e?.history?.length>1||e&&!e.created?h('details',{class:'qe-history'},h('summary',{text:'Version history'}),
    h('ol',{},...(e.history||[]).map(v=>h('li',{},h('span',{text:'v'+v.rev+' · '+(v.action==='hide'?'delete':v.action)+' · '+(v.by||'')+' · '+fmt(v.at)}),v.rev===e.rev?h('em',{text:'current'}):h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(v.rev)},'Restore'))),
     !e.created?h('li',{},h('span',{text:'Original question'}),h('button',{type:'button',class:'qe-ghost',onclick:()=>revert(0)},'Restore original')):null)):null;
-  const actions=h('div',{class:'qe-actions'},
+  const actions=readonly?null:set?h('div',{class:'qe-actions'},
+   ...[...set.actions].reverse().map(([text,mode],i)=>h('button',{type:'button',class:i?'qe-ghost':'primary',onclick:()=>saveSet(mode)},text)),
+   h('button',{type:'button',class:'qe-ghost qe-danger',onclick:removeFromSet},icon(ICONS.trash),'Delete question')):h('div',{class:'qe-actions'},
    h('button',{type:'button',class:'primary',onclick:save},state.selected==='__new__'?'Add question':'Save changes'),
    h('button',{type:'button',class:'qe-ghost',onclick:discard},'Discard changes'),
    e&&e.rev>=1&&(e.history||[]).length?h('button',{type:'button',class:'qe-ghost',onclick:undoLast,title:'Go back to the version before the last save'},icon(ICONS.undo),'Undo last save'):null,
    state.selected!=='__new__'?h('button',{type:'button',class:'qe-ghost qe-danger',onclick:()=>hide(!e?.hidden)},icon(e?.hidden?ICONS.undo:ICONS.trash),e?.hidden?'Restore question':'Delete question'):null);
-  const content=layout.edit?h('div',{class:'qe-solo qe-solo-preview'},previewHost):layout.preview?h('div',{class:'qe-solo'},editor):h('div',{class:'qe-split'},editor,h('div',{class:'qe-side-preview'},h('p',{class:'qe-label',text:'Live preview'}),previewHost));
+  const content=readonly||layout.edit?h('div',{class:'qe-solo qe-solo-preview'},previewHost):layout.preview?h('div',{class:'qe-solo'},editor):h('div',{class:'qe-split'},editor,h('div',{class:'qe-side-preview'},h('p',{class:'qe-label',text:'Live preview'}),previewHost));
   pane.replaceChildren(...[h('div',{class:'qe-toolbar'},meta,toggle),content,history&&h('div',{class:'qe-solo'},history),actions].filter(Boolean));
  }
  function discard(){
@@ -431,13 +468,16 @@ export async function openQuestionEditor(target={}){
   if(same>=0)return d.removedChoices.some(i=>d.options[i].trim().toLowerCase()===d.options[same].trim().toLowerCase())?'One choice is the same as a deleted one. Restore the deleted one instead.':'Two choices are the same.';
   return '';
  }
+ const fieldsOf=d=>{
+  const media=d.media.map(m=>({src:m.src,place:m.place,alt:m.alt||undefined}));
+  return d.type==='short'?{type:'short',question:d.question,modelAnswer:d.modelAnswer,saqExplanation:d.saqExplanation,media}
+   :{question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,removedChoices:d.removedChoices,explanation:d.explanation,reasons:d.reasons,media};
+ };
  let saving=false;
  async function save(){
   const d=state.draft;if(!d||d.stub||saving)return;
   const problem=check(d);if(problem){say(problem,'warn');return}
-  const media=d.media.map(m=>({src:m.src,place:m.place,alt:m.alt||undefined}));
-  const fields=d.type==='short'?{type:'short',question:d.question,modelAnswer:d.modelAnswer,saqExplanation:d.saqExplanation,media}
-   :{question:d.question,options:d.options,answer:d.answer,acceptedAnswers:d.acceptedAnswers.length?d.acceptedAnswers:undefined,removedChoices:d.removedChoices,explanation:d.explanation,reasons:d.reasons,media};
+  const fields=fieldsOf(d);
   saving=true;say('Saving…');
   try{
    if(state.selected==='__new__'){
@@ -498,6 +538,13 @@ export async function openQuestionEditor(target={}){
   if(first)await selectLecture(first.id);
  }
 
+ if(set){
+  state.lecture=set.lectureId;state.kind='bitesized';paintCrumbs();
+  // A set is saved as a whole and no saved answer points into it, so its choices are really removed.
+  state.list=set.questions.map(q=>({...draftOf(q,''),id:q.id,savedOptions:[]}));
+  if(state.list.length)openInSet(0);else addToSet();
+  return dialog;
+ }
  say('Loading…');
  try{await loadRecords();say('')}
  catch(error){say(error.message,'error');pane.replaceChildren(h('div',{class:'qe-placeholder'},h('p',{text:error.status===403?'Only owners and Admins can edit questions. An owner must unlock Admin Settings first.':error.message})));return dialog}

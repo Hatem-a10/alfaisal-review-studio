@@ -20,6 +20,13 @@
 .qe-dialog .qe-close:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
 .qe-body{--qe-rails-w:0px;--qe-side-w:250px;--qe-list-w:minmax(300px,370px);display:grid;grid-template-columns:var(--qe-rails-w) var(--qe-side-w) var(--qe-list-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;transition:grid-template-columns .18s ease}
 .qe-rails{grid-column:1;grid-row:1}.qe-side{grid-column:2;grid-row:1}.qe-column{grid-column:3;grid-row:1}.qe-pane{grid-column:4;grid-row:1}
+/* A set from Creator Studio has no lists: one pane, with a numbered button for each of its questions. */
+.qe-body.qe-set{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.qe-set>.qe-pane{grid-area:1/1}
+.qe-numbers{display:flex;flex-wrap:wrap;gap:6px}
+:root .qe-dialog .qe-numbers button{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--qe-line);border-radius:9px;background:transparent;color:var(--qe-muted);font-size:.86rem;font-weight:700}
+:root .qe-dialog .qe-numbers button:hover{border-color:var(--qe-accent);color:var(--qe-ink)}
+:root .qe-dialog .qe-numbers button.is-on{border-color:var(--qe-accent);background:var(--qe-accent);color:var(--on-accent,#fff)}
 /* Folding panels: a folded list leaves a tab in one slim column on the left, the tabs stacked like the app's side-panel tabs. */
 .qe-body:is(.qe-no-side,.qe-no-list){--qe-rails-w:50px}
 .qe-body.qe-no-side{--qe-side-w:0px}
@@ -188,6 +195,7 @@ textarea.qe-input{resize:vertical;line-height:1.5}
  .qe-lectures{max-height:28vh}
  .qe-list{max-height:36vh}
  .qe-pane{overflow:visible}
+ .qe-body.qe-set{grid-template-rows:minmax(0,1fr)}.qe-set>.qe-pane{overflow:auto}
  .qe-head{grid-template-columns:minmax(0,1fr) auto}.qe-status{grid-column:1/-1;grid-row:2;justify-self:start;text-align:start}
 }
 /* Win over the app's global form and feedback styles inside the editor. */
