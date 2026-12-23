@@ -82,12 +82,11 @@ export function coursePills(course,route){
   return '<button type="button" class="ln-pill'+(course===id?' selected':'')+'" aria-pressed="'+(course===id)+'" '+target+'>'+allCourses[id].label+'</button>';
  }).join('')+'</div>';
 }
-// Questions written for the site stay out of practice (exam-engine.js), so a course has Extra Questions once others are added.
-const extraQuestions=pack=>pack.questions.filter(q=>!ExamEngine.siteWritten(q));
-export const hasTermExtras=course=>extraQuestions(window.reviewTermPack(course)).length>0;
+// Extra Questions appears once the course has questions outside its booklet.
+export const hasTermExtras=course=>window.reviewTermPack(course).questions.length>0;
 function extraPicker(course,pack){
  const saved=savedTool(course,'sets');
- return window.reviewTermExtraPicker({course,...bookletChapters(pack,extraQuestions(pack)),pills:coursePills(course,'sets'),
+ return window.reviewTermExtraPicker({course,...bookletChapters(pack,pack.questions),pills:coursePills(course,'sets'),
   resume:saved?resumePracticeSetButton(saved.key):'',info:'',launch(questions,limit){
    if(resumablePracticeSet('sets')&&!confirm('Replace your saved question set? Graded answers will stay saved.'))return;
    if(etSet)parkPracticeSet();

@@ -32,7 +32,6 @@ const reviewedBookletCopies=new Set([
  'ren-19-tbl-2-mcq-7',                      // ren-booklet-p134-q17 and p177-q6
  'ren-ajr-review-mcq-5',                    // ren-booklet-p105-q14 and p105-q16
  'ren-19-anzhelika-635612-72aa835c857c8ab5', // ren-booklet-p117-q44
- 'REN-A5-corpuscle-check-3',                // ren-booklet-p108-q4
 ]);
 
 export const isBookletQuestion=q=>Boolean(reviewedBookletCopies.has(q.id)||q.adaptedFromBookletId||q.bookletCanonicalId||

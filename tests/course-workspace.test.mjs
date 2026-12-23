@@ -74,7 +74,6 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  }
  const pack=renalTeachingPack();
  assert.deepEqual(pack.items.map(x=>x.id),['REN-A1','REN-A2','REN-A3','REN-A4','REN-A5','REN-A6','REN-A7','REN-A8','REN-A9','REN-A10','REN-A11','REN-A12','REN-A13','REN-A14','REN-A15','REN-A16','REN-P1','REN-P2','REN-P3','REN-P4','REN-P5','REN-P6','REN-P7','REN-P8','REN-P9','REN-P10','REN-P11','REN-P12','REN-TBL1','REN-TBL2']);
- assert.equal(new Set(pack.questions.map(q=>q.id)).size,pack.questions.length);
  for(const lesson of renalLessons){
   const asset=resources.find(item=>item.id===lesson.source),id='REN-'+lesson.code;
   assert.ok(asset.sessions.includes(lesson.code));
@@ -95,22 +94,7 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
     assert.ok(transcript&&transcript.sessions.includes(lesson.code));
     assert.ok(topic.transcriptReview.passages.every(([time,note])=> (transcript.path.endsWith('.pdf')?Number.isInteger(topic.transcriptReview.pdfPage)&&topic.transcriptReview.pdfPage<=transcript.units:/^\d\d:\d\d–\d\d:\d\d$/.test(time))&&note));
    }
-   const checks=pack.questions.filter(q=>q.concept===topic.id&&q.lectureIds.includes(id));
-   assert.ok(checks.length>=5);
-   assert.equal(new Set(checks.map(q=>q.question)).size,checks.length);
   }
- }
- for(const q of pack.questions){
-  if(q.image)assert.ok(figures.has(q.image),q.id);
-  assert.equal(q.options.length,4);
-  assert.equal(new Set(q.options).size,4);
-  assert.equal(q.options.length,q.reasons.length);
-  assert.equal(q.explanation,q.reasons[q.answer]);
- }
- assert.ok(pack.questions.filter(q=>q.adaptedFromBookletId).length>=8);
- for(const q of pack.questions.filter(q=>q.adaptedFromBookletId)){
-  assert.equal(q.references[0].source,'ren123-booklet-source');
-  assert.equal(q.references[0].page,Number(q.adaptedFromBookletId.match(/-p(\d+)-/)[1]));
  }
  // Mega lesson topics are copies of lecture topics, so the figure and transcript counts exclude them.
  const ownTopics=Object.values(pack.guides).flatMap(guide=>guide.sections).filter(topic=>!topic.sourceSection);
@@ -122,14 +106,11 @@ test('Renal guides and booklet links resolve to distinct protected sources and v
  assert.ok(bookletSections.flatMap(([,sections])=>sections).every(([,page])=>page>=3&&page<=booklet.units));
 });
 
-test('nephron topics retain the existing questions and score their saved attempts in the new groups',async()=>{
+test('saved answers to deleted nephron questions still count for the topics that replaced theirs',async()=>{
  const {renalTeachingPack}=await import('../public/renal-lessons.mjs');
  const pack=renalTeachingPack(),lesson=pack.lessons.find(item=>item.id==='REN-A6');
  const ids=Array.from({length:6},(_,index)=>'REN-A6-applied-check-'+(index+1));
  assert.deepEqual(lesson.facts.map(fact=>fact.id),['REN-A6-circulation','REN-A6-filtration-flow','REN-A6-jga-hormones']);
- assert.deepEqual(ids.map(id=>pack.questions.find(question=>question.id===id).concept),[
-  'REN-A6-circulation','REN-A6-circulation','REN-A6-filtration-flow','REN-A6-circulation','REN-A6-jga-hormones','REN-A6-jga-hormones'
- ]);
  const Learn=runInNewContext(read('public/learn-engine.js')+';Learn');
  const results=Object.fromEntries(ids.map(id=>[id,{c:'REN-A6-applied',ok:true,at:'2026-11-27T12:00:00Z'}]));
  const status=Learn.status(lesson,{learning:{results,read:['REN-A6-applied']}});
@@ -175,12 +156,11 @@ test('MOL booklet keeps a separate cursor through account merges',async()=>{
  assert.equal(merged.renalNavigation.position,8);
 });
 
-test('Renal practicals reuse cited topics without sharing lecture question or progress IDs',async()=>{
+test('Renal practicals reuse cited lecture topics under their own IDs',async()=>{
  const {renalTeachingPack}=await import('../public/renal-lessons.mjs');
  const {renalLabs}=await import('../public/renal-labs.mjs');
  const {guides,questions,sources}=renalTeachingPack();
  const labs=renalLabs(guides,questions);
- const originalById=new Map(questions.map(q=>[q.id,q]));
  const ids=new Set();
  assert.deepEqual(labs.modules.map(m=>m.category),['dry','dry','histology']);
  for(const lab of labs.modules){
@@ -189,17 +169,8 @@ test('Renal practicals reuse cited topics without sharing lecture question or pr
   for(const topic of lab.topics){
    assert.ok(!ids.has(topic.id));
    ids.add(topic.id);
-   assert.ok(topic.questions.length>=5);
+   assert.ok(topic.keyPoints.length);
    assert.ok(topic.references.every(ref=>sources.some(s=>s.id===ref.source)));
-   for(const q of topic.questions){
-    assert.ok(!ids.has(q.id)&&!originalById.has(q.id));
-    ids.add(q.id);
-    const original=originalById.get(q.id.slice(lab.id.length+1));
-    assert.equal(q.reasons[q.answer],q.explanation);
-    assert.equal(q.answer,original.answer);
-    assert.equal(q.question,original.question);
-    if(original.image)assert.equal(q.figure?.image,original.image);
-   }
   }
  }
 });

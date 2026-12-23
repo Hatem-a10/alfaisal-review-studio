@@ -84,7 +84,7 @@ function topicsFor(questions){
   for(const item of DATA.items.filter(x=>x.course===course)){
    const lesson=lessonById(item.id);if(!lesson)continue;
    const groups=inlineGroups(lesson).groups;
-   inlineTopicsFor(lesson).forEach((topic,index)=>rows.push({id:topic.id,lectureId:lesson.id,index,title:topic.title||topic.concept,questions:(groups[index]||[]).filter(q=>!ExamEngine.siteWritten(q))}));
+   inlineTopicsFor(lesson).forEach((topic,index)=>rows.push({id:topic.id,lectureId:lesson.id,index,title:topic.title||topic.concept,questions:groups[index]||[]}));
   }
  }
  return rows;
@@ -293,7 +293,7 @@ async function assessCoverage(button){
  const norm=q=>String(q?.question||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
  for(const topic of topics)for(const q of topic.questions){byId.set(q.id,topic.title);if(norm(q))byStem.set(norm(q),topic.title);}
  const lookup=q=>byId.get(q.id)||byStem.get(norm(q))||itemById(q.lectureIds?.[0]||q.lectureId)?.title||null;
- const rows=topicCoverage(questions,lookup,allLearningQuestions().filter(q=>!ExamEngine.siteWritten(q)));
+ const rows=topicCoverage(questions,lookup,allLearningQuestions());
  const completeness=set.coverage==='complete'||set.id==='ren-18-collection-ospe'&&set.ids.length===20?'Complete paper':set.coverage==='partial'||/recall|reconstruct|partial|incomplete/i.test((set.note||'')+' '+set.title)?'Partial recall':'Completeness unverified';
  panel.innerHTML='<p>'+completeness+'</p><ul>'+rows.map(row=>`<li>${esc(row.topic||'Topic not mapped')} · ${row.total} in this set${row.topic?' · '+row.available+' in practice'+(row.available<3?' · limited practice':''):''}</li>`).join('')+'</ul>';
 }

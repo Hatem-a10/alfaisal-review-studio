@@ -78,8 +78,8 @@ function applyTopicTakeaways(teaching, points) {
   if(!response.ok)throw Error('Could not load the lesson content.');
   return response.json();
  };
- const archivePaths=['/supplemental-objective-questions.json?v=3','/lesson-expansion-data.json?v=1','/topic-takeaways.json?v=1','/cvp-source-walkthroughs.json?v=2'];
- const activePaths=['/supplemental-objective-questions-active.json?v=1','/lesson-expansion-data-active.json?v=1','/topic-takeaways-active.json?v=1'];
+ const archivePaths=['/supplemental-objective-questions.json?v=4','/lesson-expansion-data.json?v=2','/topic-takeaways.json?v=1','/cvp-source-walkthroughs.json?v=2'];
+ const activePaths=['/supplemental-objective-questions-active.json?v=2','/lesson-expansion-data-active.json?v=1','/topic-takeaways-active.json?v=1'];
  function ensureCvpMaterials(){
   if(!needsCvp()||cvpReady)return Promise.resolve();
   if(cvpRequest)return cvpRequest;
