@@ -31,16 +31,16 @@ export const GRADIENTS=[
  {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
  {id:'rose-gold',name:'Rose gold',a:'#2c0f18',b:'#a3485a',c:'#c97a70'},
  {id:'rosewood',name:'Rosewood',a:'#2a1210',b:'#8a3a3a',c:'#c04a6a'},
+ {id:'onyx',name:'Onyx',a:'#07080b',b:'#2f343f',c:'#67738a'},
  {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
+ {id:'flamingo',name:'Flamingo',a:'#560f47',b:'#c2267f',c:'#e8629c'},
  {id:'crimson-violet',name:'Synthwave',a:'#14052e',b:'#c0193f',c:'#6a2fd6'},
- {id:'berry',name:'Berry',a:'#1d0a35',b:'#7a1d6e',c:'#d23a6e'},
- {id:'plum-peach',name:'Plum peach',a:'#33103f',b:'#7d2a8f',c:'#e0603a'},
 ];
 
 /* Accents that were retired because they looked too close to another one. A student who saved one
    keeps the accent it most resembled. */
-export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card'};
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'orchid'};
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
 export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
