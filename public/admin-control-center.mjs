@@ -59,7 +59,7 @@ async function request(path, options={}, retried=false) {
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
  if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity())return request(path,options,true);
- if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true});
+ if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true,challenge:data.challenge===true});
  return data;
 }
 /**
@@ -212,30 +212,24 @@ const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uplo
 
 let active;
 function confirmOwner(){
- return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('challenge',json(values)));
+ return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('../admin-auth',json({password:values.phrase})));
 }
-// Control Center request for other Admin tools (the question editor): an owner is asked for the Admin phrase
-// when the server requires it, then the request is sent again.
+// Control Center request for other Admin tools (the question editor, Creator Studio). An owner who has never entered
+// the Admin phrase on this account is asked for it once, then the request is sent again.
 export async function controlRequest(path,payload){
  if(payload===undefined)return request(path);
  // A FormData payload (an image upload) is sent as multipart; the browser sets its content type.
  const body=()=>typeof FormData!=='undefined'&&payload instanceof FormData?{method:'POST',body:payload}:json(payload);
  try{return await request(path,body());}
  catch(error){
-  if(error.status!==428)throw error;
+  if(!error.challenge)throw error;
   const verified=await confirmOwner();
   if(!verified)throw Object.assign(new Error('Owner confirmation is needed to save.'),{status:428});
   return request(path,body());
  }
 }
 export async function saveScheduleDefaultColors(colors){
- const options=json(colors);
- try{return await request('site/schedule-colors',options);}
- catch(error){
-  if(error.status!==428)throw error;
-  const verified=await confirmOwner();
-  return verified?request('site/schedule-colors',options):null;
- }
+ return request('site/schedule-colors',json(colors));
 }
 
 export async function openAdminCenter(){
@@ -280,14 +274,7 @@ export async function openAdminCenter(){
   panel.append(bar);
  }
  async function mutation(path,payload) {
-  const options=payload instanceof FormData?{method:'POST',body:payload}:json(payload);
-  try{return await request(path,options);}
-  catch(error){
-   if(error.status!==428||access.role!=='owner')throw error;
-   const passed=await confirmOwner();
-   if(!passed)return null;
-   return request(path,options);
-  }
+  return request(path,payload instanceof FormData?{method:'POST',body:payload}:json(payload));
  }
  let refreshList;
  async function refreshRecord(target){
@@ -903,7 +890,7 @@ export async function openAdminCenter(){
    }catch(error){status.textContent=error.message}
    finally{exportButton.disabled=false}
   });
-  panel.append(rowAction('Verify owner access',confirmOwner,{reload:false}),exportButton);
+  panel.append(exportButton);
   if(window.Clerk?.openUserProfile)panel.append(button('Manage Clerk account security',()=>{dialog.close();document.getElementById('siteAdmin')?.close();window.Clerk.openUserProfile();}));
   panel.append(tableOf(data.entries));
   appendPager(page,data.more,n=>within(()=>audit(n,version,params)));
@@ -1160,7 +1147,6 @@ export async function openAdminCenter(){
    edit.history?.[0]?.action||'edit',edit.updatedBy||'—',formatDate(edit.updatedAt),
    button('Open',()=>open({lectureId:edit.lectureId,kind:edit.kind,questionId:edit.id}))]),'No questions have been edited yet.'));
  }
- // Content controls share the same confirmation and server-side challenge flow.
  async function reports(version, params=new URLSearchParams(), page=0){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));
   if(version!==viewVersion)return;
