@@ -33,7 +33,7 @@ function wrap(W,H,x,y,reach,draw){
  }
  return s;
 }
-const put=(id,x,y,scale=1,rot=0,op)=>`<use href='#${id}' transform='translate(${x} ${y})${rot?` rotate(${r1(rot)})`:''}${scale!==1?` scale(${r1(scale*100)/100})`:''}'${op!=null?` opacity='${op}'`:''}/>`;
+const put=(id,x,y,scale=1,rot=0,op)=>`<use href='#${id}' transform='translate(${x} ${y})${rot?` rotate(${r1(rot)})`:''}${scale!==1?` scale(${Math.round(scale*1e3)/1e3})`:''}'${op!=null?` opacity='${op}'`:''}/>`;
 
 /* ---- Shared glossy pieces (defined at unit size, placed with <use>) ---- */
 const DEF={
@@ -89,8 +89,20 @@ M['sunset']=r=>{const W=320,H=220;let haze=`<defs><radialGradient id='hz'><stop 
  return svg(W,H,`<defs>${DEF.orb}${DEF.spark}${gull}</defs>`+haze+o.s+field(r,W,H,{id:'gu',n:5,gap:55,size:[.5,1],rot:[-12,12],taken:o.pts}).s+field(r,W,H,{id:'s',n:3,gap:80,size:[.35,.7]}).s)};
 M['ember']=r=>{const W=240,H=240;return svg(W,H,defs('ember','orb')+field(r,W,H,{id:'e',n:16,gap:30,size:[.4,1.2],rot:[-20,20],op:[.5,1]}).s+field(r,W,H,{id:'o',n:3,gap:80,size:[2,3]}).s)};
 const flower=(id,petals)=>`<g id='${id}'>${Array.from({length:petals},(_,i)=>`<use href='#p' transform='rotate(${i*360/petals}) translate(0 -7)'/>`).join('')}<circle r='2.6' fill='#fff' fill-opacity='.7'/></g>`;
-M['orchid']=r=>{const W=280,H=230;const f=field(r,W,H,{id:'f',n:6,gap:64,size:[1,1.7],rot:[0,72]});return svg(W,H,`<defs>${DEF.petal}${flower('f',5)}${DEF.bubble}</defs>`+f.s+field(r,W,H,{id:'b',n:6,gap:38,size:[.4,1],taken:f.pts}).s)};
-// Shooting stars falling at one angle, with faint stars behind.
+// Sweetheart: little hearts floating up past a bunch of glossy heart balloons (HEART_ART).
+const HEART='M0 34C-10 24-50 2-50-24C-50-44-35-53-23-53C-11-53-3-45 0-37C3-45 11-53 23-53C35-53 50-44 50-24C50 2 10 24 0 34Z';
+M['sweetheart']=r=>{const W=340,H=300,kinds=[['ha','#ff5c7e','#c4122f'],['hb','#ffc2d4','#f0709a'],['hc','#ff8fae','#e0315c']];
+ const defs=kinds.map(([id,a,b])=>`<linearGradient id='${id}g' x1='0' y1='0' x2='.4' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient><g id='${id}'><path transform='scale(.2)' d='${HEART}' fill='url(#${id}g)'/><path d='M-7.500-4.500C-7.500-7.500-5.500-8.600-3.800-8.700' fill='none' stroke='#fff' stroke-opacity='.8' stroke-width='1.200' stroke-linecap='round'/></g>`.replace(/(\.\d)00/g,'$1')).join('');
+ const a=field(r,W,H,{id:'ha',n:6,gap:80,size:[.7,1.7],rot:[-22,22]}),b=field(r,W,H,{id:'hb',n:7,gap:56,size:[.5,1.2],rot:[-22,22],taken:a.pts}),c=field(r,W,H,{id:'hc',n:7,gap:44,size:[.35,.9],rot:[-22,22],taken:[...a.pts,...b.pts]});
+ return svg(W,H,`<defs>${defs}${DEF.orb}${DEF.spark}</defs>`+field(r,W,H,{id:'o',n:4,gap:80,size:[1.6,3]}).s+a.s+b.s+c.s+field(r,W,H,{id:'s',n:6,gap:60,size:[.35,.8]}).s)};
+function heartArt(){const W=460,H=470,tie=[236,408];
+ const tones={r:['#ff8a9c','#e0183c','#8a0620'],p:['#ffd0de','#f7769e','#c43a6c'],c:['#ff9db4','#ee3f68','#a5153c'],b:['#fff0f4','#ffb3c9','#e67a9c']};
+ let g='';for(const [k,[a,b,c]] of Object.entries(tones))g+=`<radialGradient id='${k}' cx='.34' cy='.26' r='.85'><stop offset='0' stop-color='${a}'/><stop offset='.42' stop-color='${b}'/><stop offset='1' stop-color='${c}'/></radialGradient>`;
+ const balloon=(k,x,y,z,rot)=>`<g transform='translate(${x} ${y}) rotate(${rot}) scale(${z})'><path d='M-5 42L0 33L5 42Z' fill='${tones[k][2]}'/><path d='${HEART}' fill='url(#${k})'/><path transform='translate(0 -1) scale(.9)' d='${HEART}' fill='none' stroke='#fff' stroke-opacity='.28' stroke-width='2'/><path d='M-39-23C-39-37-30-43-21-43' fill='none' stroke='#fff' stroke-opacity='.92' stroke-width='6' stroke-linecap='round'/><circle cx='-37' cy='-11' r='3' fill='#fff' fill-opacity='.85'/><path d='M38-22C36-6 22 8 8 20' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='4' stroke-linecap='round'/></g>`;
+ const all=[['b',150,84,.78,-14],['p',318,82,.84,13],['c',234,62,.86,-2],['r',88,164,.92,-20],['c',384,168,.9,20],['b',302,184,.86,9],['p',168,182,.92,-9],['r',238,150,1.25,2]];
+ let str='',bal='';for(const [k,x,y,z,rot] of all){const t=rot*Math.PI/180,kx=x-42*z*Math.sin(t),ky=y+42*z*Math.cos(t);str+=`M${r1(kx)} ${r1(ky)}Q${r1(kx+(tie[0]-kx)*.35)} ${r1(ky+(tie[1]-ky)*.6)} ${tie.join(' ')}`;bal+=balloon(k,x,y,z,rot)}
+ return svg(W,H,`<defs>${g}</defs><path d='${str}M236 408q-10 26-4 56M236 408q12 24 6 50' fill='none' stroke='#ffe3ea' stroke-width='1.6' stroke-opacity='.85'/>${bal}<g fill='url(#r)'><path d='M236 408C218 388 196 392 200 406C202 420 222 418 236 408Z'/><path d='M236 408C254 388 276 392 272 406C270 420 250 418 236 408Z'/></g><circle cx='236' cy='408' r='6' fill='#ff8a9c'/>`);
+}
 M['indigo-fire']=r=>{const W=300,H=230;const comet=`<linearGradient id='ct' x1='1' x2='0'><stop offset='0' stop-color='#fff' stop-opacity='.75'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient><g id='cm'><path d='M0-1.6L-64 0L0 1.6Z' fill='url(#ct)'/><circle r='4' fill='url(#og)'/><circle r='1.4' fill='#fff'/></g>`;
  const c=field(r,W,H,{id:'cm',n:5,gap:70,size:[1,1.6],rot:[26,34]});
  return svg(W,H,`<defs>${DEF.orb}${DEF.spark}${comet}</defs>`+stars(r,W,H,30)+c.s+field(r,W,H,{id:'o',n:3,gap:80,size:[1.4,2.4],taken:c.pts}).s+field(r,W,H,{id:'s',n:4,gap:60,size:[.35,.7],taken:c.pts}).s)};
@@ -224,12 +236,51 @@ M['twilight']=r=>{const W=300,H=230;const moon=`<g id='mn'><circle r='16' fill='
 M['lavender']=r=>{const W=300,H=240,flake=`<g id='sf' fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round'>${[0,60,120,180,240,300].map(a=>`<g transform='rotate(${a})'><path d='M0-2V-10M0-5L-2.4-7.2M0-5L2.4-7.2M0-7.6L-1.6-9.2M0-7.6L1.6-9.2' stroke-width='.75' stroke-opacity='.8'/><path d='M0-2.9L2.5-1.45' stroke-width='.6' stroke-opacity='.6'/></g>`).join('')}<path d='M0-2.9L2.5-1.45V1.45L0 2.9L-2.5 1.45V-1.45Z' fill='#fff' fill-opacity='.25' stroke='none'/></g>`;
  const big=field(r,W,H,{id:'sf',n:4,gap:92,size:[2.2,3.3],rot:[0,60]}),sm=field(r,W,H,{id:'sf',n:8,gap:38,size:[.6,1.2],rot:[0,60],op:[.6,1],taken:big.pts});
  return svg(W,H,`<defs>${DEF.orb}${flake}</defs>`+stars(r,W,H,26)+field(r,W,H,{id:'o',n:3,gap:90,size:[2,3.2]}).s+big.s+sm.s)};
-// Rosewood: open wild roses with falling petals and leaves.
-M['rosewood']=r=>{const W=280,H=230;const rose=`<g id='ro'>${[0,72,144,216,288].map(a=>`<path transform='rotate(${a})' d='M0 0C-6-2-7.5-8-4-10.5C-2-12 2-12 4-10.5C7.5-8 6-2 0 0Z' fill='url(#rpg)' stroke='#fff' stroke-opacity='.3' stroke-width='.5'/>`).join('')}${[36,108,180,252,324].map(a=>`<path transform='rotate(${a}) scale(.55)' d='M0 0C-6-2-7.5-8-4-10.5C-2-12 2-12 4-10.5C7.5-8 6-2 0 0Z' fill='#fff' fill-opacity='.3'/>`).join('')}<circle r='2' fill='#fff' fill-opacity='.75'/></g>`;
- const petal=`<linearGradient id='rpg' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='#fff' stop-opacity='.2'/><stop offset='1' stop-color='#fff' stop-opacity='.55'/></linearGradient><path id='rp' d='M0 6C-5 4-6-3-2-7C0-8.6 2-8.6 3.6-6.6C6-3 4.6 3 0 6Z' fill='url(#rpg)'/>`;
- const ro=field(r,W,H,{id:'ro',n:4,gap:80,size:[1.3,1.9],rot:[0,72]}),lf=field(r,W,H,{id:'l',n:4,gap:50,size:[.8,1.1],rot:[-180,180],taken:ro.pts});
- return svg(W,H,`<defs>${petal}${rose}${DEF.leaf}</defs>`+lf.s+ro.s+field(r,W,H,{id:'rp',n:9,gap:28,size:[.6,1.1],rot:[-180,180],taken:[...ro.pts,...lf.pts]}).s)};
-// Spruce: little fir trees in a snowfall.
+// Amalfi: seagulls gliding over an Italian cliff town (COAST_ART), with a wooden sailing boat (BOAT_ART) rocking on the sea.
+M['amalfi']=()=>{const W=760,H=170,wing=(d,t)=>`<path d='${d}' fill='url(#gw)'/><path d='${t}' fill='#2b3442'/>`;
+ const gull=`<g id='gl'>${wing('M3-1C0-13-9-21-23-25C-17-16-12-8-7 1Z','M-23-25L-14.5-20.5L-17-16Z')}<path d='M-13 2C-7-3.500 6-4.500 13-2C16-2 17-.5 17 .5C12 4.500-5 6-13 2Z' fill='#fff'/><path d='M-12 2l-10-1.500 3 5Z' fill='#eef3f8'/><path d='M16.500-1l6.500 1.700-6.500 1Z' fill='#f29a2e'/><circle cx='13.600' cy='-.6' r='.8' fill='#1c2430'/>${wing('M5 0C9-13 19-21 35-24C27-14 15-3-4 2.500Z','M35-24L25-19.500L29-15.800Z')}</g>`.replace(/(\.\d)00/g,'$1');
+ return svg(W,H,`<defs><linearGradient id='gw' x1='0' y1='0' x2='.3' y2='1'><stop offset='0' stop-color='#a9b8c8'/><stop offset='.55' stop-color='#f3f7fb'/><stop offset='1' stop-color='#fff'/></linearGradient>${gull}</defs>`+put('gl',90,74,.8,-6)+put('gl',236,42,1.15,4)+put('gl',330,88,.55,-10)+put('gl',470,54,.9,-4)+put('gl',560,28,.5,6)+put('gl',668,80,.7,2))};
+function coastArt(r){const W=1200,H=420,sea=212;
+ const pick=a=>a[Math.floor(r()*a.length)],walls=['#f7d9a0','#f2b48a','#ef9f86','#fbeed6','#f6c667','#e98a6b','#fff4e2','#f4c3b4'];
+ const slope=x=>x<930?sea:sea-178*Math.pow((x-930)/270,.72);
+ const bush=(x,y,q,c)=>`<circle cx='${r1(x)}' cy='${r1(y)}' r='${r1(q)}' fill='${c}'/>`;
+ const house=(x,y,w,h)=>{const c=pick(walls),sh=pick(['#2f6f73','#3b6ea0','#8a4a2c']),n=w>30?3:2,rows=h>34?2:1;let o=`<path d='M${x} ${y}v-${h}h${w}v${h}Z' fill='${c}'/><path d='M${x+w-6} ${y}v-${h}h6v${h}Z' fill='#7a3b2a' fill-opacity='.22'/>`;
+  o+=r()<.62?`<path d='M${x-2} ${y-h}l4-7h${w-4}l4 7Z' fill='#c8573a'/><path d='M${x-2} ${y-h}h${w+4}v1.500h-${w+4}Z' fill='#8f3a26'/>`.replace('1.500','1.5'):`<path d='M${x-1} ${y-h-3}h${w+2}v3h-${w+2}Z' fill='#fff' fill-opacity='.85'/>`;
+  for(let a=0;a<rows;a++)for(let b=0;b<n;b++){const wx=r1(x+3+b*(w-8)/n),wy=r1(y-h+7+a*16);o+=`<path d='M${wx} ${wy+9}v-6.500a2.500 2.500 0 0 1 5 0v6.500Z' fill='${sh}'/>`.replace(/(\.\d)00/g,'$1')}
+  return o};
+ let town='',green='';
+ for(let row=0;row<6;row++){const y=sea-4-row*29;let x=950+row*row*7+row*14;while(x<W){const w=Math.round(23+r()*15),h=Math.round(27+r()*19);if(y-h>slope(x)-26){town=house(Math.round(x),Math.round(y),w,h)+town;if(r()<.55)green+=bush(x+w,y-1,4+r()*4,pick(['#2f7d4a','#3f9455','#24653f']))+bush(x+w+6,y+1,3+r()*3,pick(['#d23b86','#3f9455','#e0559a']))}x+=w+2+r()*7}}
+ let ridge=`M905 ${sea}`;for(let x=918;x<=W;x+=14)ridge+=`L${x} ${r1(slope(x)-6-r()*9)}`;
+ const cypress=(x,y,h)=>`<path d='M${x} ${y}c-${r1(h*.17)}-${r1(h*.3)}-${r1(h*.1)}-${r1(h*.75)} 0-${h}c${r1(h*.1)} ${r1(h*.25)} ${r1(h*.17)} ${r1(h*.7)} 0 ${h}Z' fill='#1f5a3a'/>`;
+ const pine=(x,y,q)=>`<path d='M${x-1.2} ${y}l1-${q*1.5}h1.2l1 ${q*1.5}Z' fill='#6b4326'/><ellipse cx='${x}' cy='${y-q*1.6}' rx='${q}' ry='${r1(q*.42)}' fill='#2c7345'/><ellipse cx='${x-2}' cy='${r1(y-q*1.75)}' rx='${r1(q*.7)}' ry='${r1(q*.26)}' fill='#4c9a5c'/>`;
+ const church=`<g transform='translate(1068 118)'><path d='M-30 0v-26h60v26Z' fill='#fbeed6'/><path d='M22 0v-26h8v26Z' fill='#7a3b2a' fill-opacity='.2'/><path d='M-17-26v-10h34v10Z' fill='#fff4e2'/><path d='M-19-36C-19-58-8-66 0-68C8-66 19-58 19-36Z' fill='url(#dm)'/><path d='M-10-37C-11-54-4-64 0-68C4-64 11-54 10-37M-19-44H19M-16-54H16' fill='none' stroke='#f6d36a' stroke-width='1.6'/><path d='M-3-68v-7h6v7Z' fill='#fff4e2'/><circle cy='-77' r='2.200' fill='#e0a92e'/><path d='M-6 0v-12a6 6 0 0 1 12 0v12Z' fill='#7a4a30'/><circle cy='-31' r='2.600' fill='#3b6ea0'/><path d='M36 0v-56h17v56Z' fill='#f6d9a6'/><path d='M34-56h21l-10.500-14Z' fill='#c8573a'/><path d='M41-38v-8a3.500 3.500 0 0 1 7 0v8Z' fill='#5a3a2a'/><path d='M36-30h17v2h-17Z' fill='#fff' fill-opacity='.8'/></g>`.replace(/(\.\d)00/g,'$1');
+ let beach='';[[948,'#e8743b'],[970,'#2f7fb8'],[992,'#e8743b'],[1016,'#f0b93a'],[1042,'#2f7fb8'],[1070,'#e8743b'],[1100,'#f0b93a'],[1130,'#2f7fb8'],[1160,'#e8743b'],[1186,'#f0b93a']].forEach(([x,c],n)=>{const y=sea+3+n%2*3;beach+=`<path d='M${x} ${y+4}v-13' stroke='#6b4326' stroke-width='1'/><path d='M${x-9} ${y-7}a9 7 0 0 1 18 0Z' fill='${c}'/><path d='M${x-3} ${y-7}q0-6 3-7q3 1 3 7Z' fill='#fff' fill-opacity='.9'/>`});
+ let waves='',glit='';for(let n=0;n<70;n++){const t=r()**1.4,y=sea+12+t*(H-sea-14),x=r()*W,l=8+t*40;waves+=`M${r1(x)} ${r1(y)}q${r1(l/4)}-${r1(1+t*4)} ${r1(l/2)} 0t${r1(l/2)} 0`}
+ for(let n=0;n<46;n++){const t=r(),y=sea+2+t*t*120,x=742+(r()-.5)*(36+t*190);glit+=`<ellipse cx='${r1(x)}' cy='${r1(y)}' rx='${r1(3+t*11)}' ry='${r1(.7+t*1.2)}' fill-opacity='${r1(.9-t*.55)}'/>`}
+ const cl=puffCloud('K',[[-40,-20,20],[-14,-34,26],[20,-28,24],[46,-15,16],[-62,-11,13],[4,-16,22]],'kw','#f3bf98');
+ return svg(W,H,`<defs>${cl}<radialGradient id='kw' cx='.4' cy='.2' r='.9'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#ffe9d2'/></radialGradient><linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1767ac'/><stop offset='.5' stop-color='#56b0e0'/><stop offset='.85' stop-color='#ffe0b0'/><stop offset='1' stop-color='#ffc98c'/></linearGradient><linearGradient id='se' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6fd0de'/><stop offset='.12' stop-color='#21a5c0'/><stop offset='.5' stop-color='#0c74a6'/><stop offset='1' stop-color='#07406f'/></linearGradient><radialGradient id='sh' cx='.86' cy='0' r='.5' gradientTransform='matrix(1 0 0 .8 0 0)'><stop offset='0' stop-color='#7ff0dc' stop-opacity='.85'/><stop offset='1' stop-color='#3fd0c8' stop-opacity='0'/></radialGradient><radialGradient id='sn'><stop offset='0' stop-color='#fff7dc'/><stop offset='.13' stop-color='#fff1c0'/><stop offset='.16' stop-color='#ffe3a0' stop-opacity='.65'/><stop offset='1' stop-color='#ffd28a' stop-opacity='0'/></radialGradient><linearGradient id='rk' x1='0' y1='0' x2='.3' y2='1'><stop offset='0' stop-color='#4c8f55'/><stop offset='.35' stop-color='#8a8a62'/><stop offset='1' stop-color='#b58c68'/></linearGradient><linearGradient id='dm' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#4fb39a'/><stop offset='.45' stop-color='#2b8f7c'/><stop offset='1' stop-color='#14574f'/></linearGradient></defs>`+
+  `<rect width='${W}' height='${sea}' fill='url(#sk)'/><circle cx='742' cy='172' r='170' fill='url(#sn)'/>`+put('K',946,92,.8)+put('K',700,66,.55,0,.85)+
+  `<path d='M430 ${sea}L500 176L548 190L612 150L668 184L706 172L770 200L820 ${sea}Z' fill='#6f9fc4' fill-opacity='.75'/><path d='M760 ${sea}L818 178L852 190L900 142L948 168L1000 120V${sea}Z' fill='#5f93a8' fill-opacity='.85'/>`+
+  `<rect y='${sea}' width='${W}' height='${H-sea}' fill='url(#se)'/><rect y='${sea}' width='${W}' height='${H-sea}' fill='url(#sh)'/><g fill='#fff3cf'>${glit}</g><path d='${waves}' fill='none' stroke='#d6f6ff' stroke-opacity='.42' stroke-width='1.5' stroke-linecap='round'/>`+
+  `<path d='${ridge}V${sea+4}H905Z' fill='url(#rk)'/><path d='M925 ${sea+2}C985 ${sea-7} 1100 ${sea-4} ${W} ${sea-4}V${sea+16}C1100 ${sea+17} 985 ${sea+15} 925 ${sea+2}Z' fill='#f6dfae'/><path d='M925 ${sea+3}C985 ${sea+16} 1100 ${sea+18} ${W} ${sea+17}' fill='none' stroke='#fff' stroke-width='2.4' stroke-opacity='.85'/>`+
+  town+church+green+cypress(1012,146,34)+cypress(1022,140,42)+cypress(1138,92,38)+cypress(1148,86,46)+pine(1172,56,17)+pine(1116,64,13)+pine(958,190,12)+beach).replace('viewBox',"preserveAspectRatio='xMaxYMid slice' viewBox");
+}
+function boatArt(){
+ let st='';for(const [a,b] of [[.2,.32],[.46,.58],[.72,.84]]){const L=t=>[126,34+t*152],R=t=>[126+t*78*(1.18-.18*t),34+t*146+4*t];const [x1,y1]=L(a),[x2,y2]=R(a),[x3,y3]=R(b),[x4,y4]=L(b);st+=`M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}L${r1(x3)} ${r1(y3)}L${r1(x4)} ${r1(y4)}Z`}
+ return svg(240,270,`<defs><linearGradient id='sl' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#f3dfbd'/></linearGradient><linearGradient id='jb' x1='1' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#e6edf2'/></linearGradient><linearGradient id='hl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#cfdce6'/></linearGradient><linearGradient id='wd' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#d98f4e'/><stop offset='1' stop-color='#8f4f22'/></linearGradient><clipPath id='sc'><path d='M126 32C172 74 198 128 206 184C178 191 150 192 126 190Z'/></clipPath></defs>
+<ellipse cx='122' cy='246' rx='104' ry='9' fill='#053a5e' fill-opacity='.45'/>
+<path d='M119 214V14h4V214Z' fill='url(#wd)'/>
+<path d='M123 14c10-4 14 4 26 0v14c-12 4-16-4-26 0Z' fill='#fff'/><path d='M123 14c3-1.200 6-1.300 8.700-1v14c-2.700-.3-5.700-.2-8.700 1Z' fill='#1f8f4a'/><path d='M140.300 15.200c2.700.2 5.700-.1 8.700-1.200v14c-3 1.100-6 1.400-8.700 1.200Z' fill='#d0312d'/>
+<path d='M126 32C172 74 198 128 206 184C178 191 150 192 126 190Z' fill='url(#sl)'/><path clip-path='url(#sc)' d='${st}' fill='#e0633a' fill-opacity='.9'/>
+<path d='M116 40C102 92 74 142 40 186C66 192 94 193 116 190Z' fill='url(#jb)'/><path d='M116 40C102 92 74 142 40 186' fill='none' stroke='#b9c7d2' stroke-width='1.200'/>
+<path d='M112 196L214 190' stroke='url(#wd)' stroke-width='4' stroke-linecap='round'/><path d='M112 197L214 191' stroke='#8f4f22' stroke-width='3' stroke-linecap='round'/>
+<path d='M12 200C56 216 182 216 232 192C222 232 190 248 122 248C60 248 26 234 12 200Z' fill='url(#hl)'/>
+<path d='M15 207C58 223 182 223 229 200L225.500 209C180 231 62 231 19.500 215Z' fill='#1a6fa8'/>
+<path d='M12 200C56 216 182 216 232 192L231 198C182 222 58 222 14.500 206Z' fill='url(#wd)'/>
+<path d='M34 233C66 248 176 249 207 231C188 243 164 248 122 248C78 248 52 243 34 233Z' fill='#c4452f'/>
+<g fill='#fff' stroke='#e0633a' stroke-width='2.500'><circle cx='72' cy='226' r='6'/><circle cx='172' cy='225' r='6'/></g>
+<path d='M10 246q10-6 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0' fill='none' stroke='#e9fbff' stroke-width='3' stroke-linecap='round' stroke-opacity='.9'/><path d='M34 256q9-4 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0' fill='none' stroke='#cdf2ff' stroke-width='2' stroke-linecap='round' stroke-opacity='.6'/>`.replace(/\n/g,'').replace(/(\.\d)00/g,'$1'));
+}
 M['spruce']=r=>{const W=280,H=230;const fir=`<g id='fi'><path d='M0-16L7-5H3.5L9 4H4.5L11 13H-11L-4.5 4H-9L-3.5-5H-7Z' fill='#fff' fill-opacity='.22'/><path d='M0-16L7-5H3.5M0-16L-7-5' stroke='#fff' stroke-opacity='.55' stroke-width='.7' fill='none' stroke-linejoin='round'/><path d='M-1.2 13h2.4v4h-2.4z' fill='#fff' fill-opacity='.3'/></g>`;
  const f=field(r,W,H,{id:'fi',n:6,gap:60,size:[1,1.8]});
  return svg(W,H,`<defs>${DEF.orb}${fir}</defs>`+f.s+stars(r,W,H,40)+field(r,W,H,{id:'o',n:3,gap:80,size:[1.6,2.6],taken:f.pts}).s)};
@@ -276,10 +327,10 @@ M['frutiger-aero']=r=>{const W=360,H=260;
    so the text-side fade (a mostly horizontal mask) stays put while the motif moves. */
 const MOTION={
  'violet-dusk':[0,-1,90],ocean:[0,-1,70],lagoon:[0,-1,60],forest:[0,1,80],'emerald-sky':[0,-1,90],sunset:[0,-1,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
- flamingo:[0,-1,40],onyx:[0,-1,60],orchid:[0,1,80],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'crimson-violet':[0,-1,70],copper:[0,-1,120],
+ flamingo:[0,-1,40],onyx:[0,-1,60],sweetheart:[0,-1,38],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'crimson-violet':[0,-1,70],copper:[0,-1,120],
  'gold-card':[0,-1,100],'slate-azure':[0,1,1],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],nebula:[0,-1,120],cherry:[0,1,70],
  'pine-amber':[0,-1,70],'frutiger-aero':[0,-1,80],
- 'royal-gold':[0,-1,100],mocha:[0,-1,70],twilight:[0,-1,120],lavender:[0,1,90],rosewood:[0,1,80],spruce:[0,1,70],honey:[0,1,100],eclipse:[0,-1,90],
+ 'royal-gold':[0,-1,100],mocha:[0,-1,70],twilight:[0,-1,120],lavender:[0,1,90],amalfi:[0,1,48],spruce:[0,1,70],honey:[0,1,100],eclipse:[0,-1,90],
 };
 
 const enc=s=>s.replace(/%/g,'%25').replace(/</g,'%3C').replace(/>/g,'%3E').replace(/#/g,'%23').replace(/"/g,"'");
@@ -288,7 +339,7 @@ const oceanUrl=redesign.match(/\.assessment-theme-1,\.stain-1\)\{--st-img:(url\(
 
 /* Each motif keeps the random seed it had when it was first drawn, so reordering the picker
    doesn't reshuffle every layout. New motifs take the next free seeds; Ocean has no generated motif. */
-const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse','gold-card','flamingo','onyx'];
+const SEED_ORDER=['violet-dusk','lagoon','forest','emerald-sky','sunset','ember','rose-gold','berry','orchid','indigo-fire','midnight-teal','cobalt-mint','plum-peach','crimson-violet','copper','olive-gold','slate-azure','graphite-rose','aurora','tropical','magenta-blue','nebula','cherry','pine-amber','steel-teal','frutiger-aero','royal-gold','mocha','twilight','lavender','rosewood','spruce','honey','eclipse','gold-card','flamingo','onyx','amalfi','sweetheart'];
 let rules='';
 for(const g of GRADIENTS){
  if(g.id!=='ocean'&&!SEED_ORDER.includes(g.id))throw new Error('missing seed for '+g.id);
@@ -302,7 +353,7 @@ for(const g of GRADIENTS){
 for(const g of GRADIENTS)if(!MOTION[g.id])throw new Error('missing motion for '+g.id);
 
 const url=s=>`url("data:image/svg+xml,${enc(s)}")`;
-const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),SYNTH_ART=url(synthArt(rng(5))),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt());
+const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),SYNTH_ART=url(synthArt(rng(5))),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt()),COAST_ART=url(coastArt(rng(64))),BOAT_ART=url(boatArt()),HEART_ART=url(heartArt());
 
 const css=`/* Accent motifs for the Home "Next assessment" card, the Learn band and the grade calculator summary (Frutiger Aero style).
    Generated by scripts/build-hero-patterns.mjs from public/accent-gradients.mjs. Do not edit by hand.
@@ -385,9 +436,28 @@ html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotligh
 html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{background:${STORM_ART} right 1% top/min(68%,540px) auto no-repeat}
 html:root[data-palette=slate-azure] body:not(.xp-exam-active) .ln-band::after{background-position:right 62px top;background-size:auto 92%}
 @keyframes pal-rain{from{transform:rotate(9deg) translate3d(0,0,0)}to{transform:rotate(9deg) translate3d(0,var(--pal-dy),0)}}
+/* Amalfi: the boat is its own layer (::after) so it can rock, and the gulls (::before) glide across the sky. */
+html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:linear-gradient(90deg,rgb(4 28 52 / .94) 0%,rgb(4 28 52 / .74) 30%,rgb(4 28 52 / .2) 50%,transparent 62%),${COAST_ART} right center/cover no-repeat,#0c74a6!important}
+html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{
+ inset:3% 0 auto 0;height:170px;opacity:1;background-repeat:repeat-x;animation-name:pal-glide;-webkit-mask-image:linear-gradient(90deg,transparent 36%,#000 48%);mask-image:linear-gradient(90deg,transparent 36%,#000 48%);will-change:auto
+}
+html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{
+ inset:auto 33% 25% auto;width:min(25%,215px);aspect-ratio:240/270;border-radius:0;box-shadow:none;background:${BOAT_ART} center/contain no-repeat;transform-origin:50% 88%;animation:pal-rock 5s ease-in-out infinite alternate
+}
+html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::before{inset:0 0 auto 0;height:80px;background-size:760px 80px;opacity:1}
+html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::after{inset:auto 38% 4% auto;width:auto;height:92%}
+@keyframes pal-glide{from{background-position:0 0}to{background-position:760px 0}}
+@keyframes pal-rock{from{transform:rotate(-2deg) translate3d(0,1px,0)}to{transform:rotate(2deg) translate3d(4px,-3px,0)}}
+/* Sweetheart: a bunch of heart balloons (::after) swaying on blush pink. */
+html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:radial-gradient(52% 78% at 76% 26%,rgb(255 214 226 / .72),transparent 70%),linear-gradient(115deg,#4d0719 0%,#a5123a 30%,#dc3f68 58%,#ee7d9b 100%)!important}
+html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.95}
+html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{
+ inset:3% 13% auto auto;height:94%;aspect-ratio:460/470;border-radius:0;box-shadow:none;background:${HEART_ART} center/contain no-repeat;transform-origin:50% 90%;animation:pal-rock 6s ease-in-out infinite alternate
+}
+html:root[data-palette=sweetheart] body:not(.xp-exam-active) .ln-band::after{inset:6% 80px auto auto;height:150%}
 /* Illustrated cards: keep the text crisp where it crosses the art. */
-html:root:is([data-palette=slate-azure],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
-html:root:is([data-palette=slate-azure],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=sweetheart],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=sweetheart],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
 /* Royal gold: navy and gold, split by a crisp gold edge so the middle never turns grey, with crisp light beams. */
 html:root[data-palette=royal-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:
@@ -406,6 +476,9 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
 html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{background:linear-gradient(180deg,rgb(255 160 140 / .1),transparent 46%)}
 /* Phones: move the art clear of the title, which spans most of the card. */
 @media (max-width:600px){
+ html:root[data-palette=sweetheart] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 3% 3% auto;height:68%}
+ html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 9% 4% auto;width:34%}
+ html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight{background-position:0 0,80% center!important}
  html:root[data-palette=slate-azure] body:not(.xp-exam-active) .home-spotlight::after{background-position:right 76px;background-size:66% auto}
  html:root[data-palette=honey] body:not(.xp-exam-active) .home-spotlight{background-size:60% auto,auto!important}
  html:root[data-palette=gold-card] body:not(.xp-exam-active) .home-spotlight{background-position:right bottom,0 0,0 0,0 0!important}
@@ -413,7 +486,7 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
  html:root[data-palette=rose-gold] body:not(.xp-exam-active) .home-spotlight{background-position:right 5% top 66%,0 0,0 0!important}
 }
 @keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--pal-dy,0),0)}}
-@media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background-size:auto,0 0,100% 24%,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) .ln-band{background-size:auto,0 0,0 0,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none}html:root:is([data-palette=amalfi],[data-palette=sweetheart]) body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background-size:auto,0 0,100% 24%,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) .ln-band{background-size:auto,0 0,0 0,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{transform:rotate(9deg)}}
 `;
 writeFileSync(new URL('public/hero-patterns.css',root),css);
 console.log('hero-patterns.css',css.length,'bytes,',GRADIENTS.length,'motifs');
