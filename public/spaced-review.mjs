@@ -1,7 +1,7 @@
 /* Spaced review (owner, 2026-12-02). A "Review" button on every subject and lecture card in Learn gathers every question
    in that nest (booklet, lecture and Anzhelika's questions) that has been answered in its lecture at least once, shows
    every one that is due, one at a time (question-flow.js), and schedules each answer with spaced-review-core.mjs.
-   A first answer in a lecture's own question set puts the question into review (owner, 2026-12-03). The schedule is kept per account in the synced study options. */
+   A first answer in a question set puts the question into review (owner, 2026-12-03), and later answers in any set move it on. The schedule is kept per account in the synced study options. */
 /* global DATA, AssessmentPlan */
 import {schedule,isDue,dueOrder,nextDue,untilText,duplicateCards} from './spaced-review-core.mjs?v=7';
 import {duplicateGroups} from './phase2-question-quality.mjs';
@@ -15,7 +15,6 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   const o=storeOptions(),removed={...o[KEY]?.removed};for(const id of gone)removed[id]=Date.now();
   saveOptions({...o,[KEY]:{v:1,cards,...(Object.keys(removed).length?{removed}:{})}},how);
  }
- function saveCard(id,card){saveCards({...cardsOf(),[id]:card})}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // ---- Questions in a nest ----
  const prepared=new Set(),preparing=new Map(),perLecture=new Map();
@@ -27,14 +26,15 @@ import {bookletEntry} from './phase2-practice-core.mjs';
    .catch(err=>console.warn('Spaced review sources',err)).finally(()=>{prepared.add(c);preparing.delete(c);perLecture.clear();perMastery.clear()})),preparing.get(c)))).then(()=>paintAll());
  }
  // Which lecture each question belongs to, learned while gathering questions (for cards saved before lectures were stored).
- const lectureOf=new Map();
+ const lectureOf=new Map(),bookletIds=new Set();
  function lectureQuestions(x){
   if(perLecture.has(x.id))return perLecture.get(x.id);
   const l=typeof lessonById==='function'?lessonById(x.id):null;let list=[];
   if(l){
    let topics=[];try{topics=practiceTopics(l).flatMap(t=>t.questions||[])}catch{}
    // '__bitesized' is reserved for the bite-sized questions the owner will add; it is picked up as soon as it exists.
-   const extra=['__booklet','__instructor','__pasttbl','__bitesized'].flatMap(kind=>window.reviewLessonPracticeQuestions?.(x,kind)||[]);
+   const extra=['__booklet','__instructor','__pasttbl','__bitesized'].flatMap(kind=>{
+    const set=window.reviewLessonPracticeQuestions?.(x,kind)||[];if(kind==='__booklet')for(const q of set)bookletIds.add(q.id);return set});
    list=[...extra,...topics].filter(q=>q?.id&&typeof ExamEngine!=='undefined'&&ExamEngine.usable(q));
   }
   for(const q of list)if(!lectureOf.has(q.id))lectureOf.set(q.id,x.id);
@@ -58,14 +58,14 @@ import {bookletEntry} from './phase2-practice-core.mjs';
  // A lecture is mastered at 85% right on the questions a student can open in it, by the latest answer to each. Copies
  // and repeats of one question count once. Null until the course's questions have loaded, undefined for own uploads.
  let earned={},edition;const perMastery=new Map();
- function masteryGroups(x){
-  if(perMastery.has(x.id))return perMastery.get(x.id);
-  const at=new Map(),repeats=window.reviewLectureBookletQuestions(x).map(q=>q.lessonBookletVersions||[q]);
-  for(const g of [...repeats,...duplicateGroups(lectureQuestions(x))]){
+ function masteryGroups(x,extra=[]){
+  if(!extra.length&&perMastery.has(x.id))return perMastery.get(x.id);
+  const at=new Map(),repeats=(window.reviewLectureBookletQuestions?.(x)||[]).map(q=>q.lessonBookletVersions||[q]);
+  for(const g of [...repeats,...duplicateGroups([...lectureQuestions(x),...extra])]){
    const joined=new Set(g.flatMap(q=>at.get(q.id)||[])),all=new Map([...joined,...g].map(q=>[q.id,q]));
    const group=[...all.values()];for(const q of group)at.set(q.id,group);
   }
-  const groups=[...new Set(at.values())];perMastery.set(x.id,groups);return groups;
+  const groups=[...new Set(at.values())];if(!extra.length)perMastery.set(x.id,groups);return groups;
  }
  // Saved options are parsed from storage on every read, so one redraw of many lectures shares one read.
  let options=null;
@@ -181,45 +181,68 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   const q=b.questions[i],ok=ExamEngine.isCorrect(q,b.answers[i]);
   b.graded[i]=true;if(ok)b.right+=1;
   try{
-   const old=cardsOf()[q.id],l=old?.l||lectureOf.get(q.id);saveCard(q.id,{...schedule(old,ok),l});
+   const l=cardsOf()[q.id]?.l||lectureOf.get(q.id);grade([{q,answer:b.answers[i]}]);
    // Review shows one copy of a question, so a right answer takes every copy of it out of Wrong answers.
    if(ok){const x=DATA.items.find(item=>item.id===l),copies=x&&masteryGroups(x).find(g=>g.some(c=>c.id===q.id))||[q];window.reviewRecordWrongResults?.(copies,copies.map(c=>c.answer))}
   }catch(err){console.warn('Spaced review save',err)}
  });
- // A first answer in one of a lecture's own question sets (not a review) adds the question to review.
- // "After each" records it when it is answered; "At the end" records the set when it is submitted.
- function seed(b,indexes){
-  if(!b||b.review||!Array.isArray(b.questions))return;
-  const cards=cardsOf(),add={},now=Date.now();
-  // A copy of a question that is already in review (from another set of this lecture) does not add a second card.
-  const x=typeof DATA!=='undefined'?DATA.items?.find(item=>item.id===b.lecture):null;
-  const copies=new Map();for(const g of duplicateGroups([...b.questions,...(x?lectureQuestions(x):[])]))if(g.length>1)for(const q of g)copies.set(q.id,g);
-  const inReview=q=>(copies.get(q.id)||[q]).some(c=>cards[c.id]||add[c.id]);
-  for(const i of indexes){const q=b.questions[i];if(!q?.id||inReview(q)||!Number.isInteger(b.answers?.[i]))continue;add[q.id]={...schedule(undefined,ExamEngine.isCorrect(q,b.answers[i]),now),l:b.lecture||lectureOf.get(q.id)}}
-  if(Object.keys(add).length){saveCards({...cardsOf(),...add});
-   // Remember which answers added a card, so "Undo answer" can take back only what this set added.
-   b.seeded={...(b.seeded||{})};for(const i of indexes)if(add[b.questions[i]?.id])b.seeded[i]=true}
+ // ---- One schedule per question (jude, 2026-12-23) ----
+ // Review, a lecture's sets, Practice and Wrong answers all move the same card: right goes on to the next gap, wrong
+ // starts over. Mocks and past papers don't. Each row is {q, answer, l: the set's lecture, carried: the answer was
+ // filled in from another set, so it has counted already}. Returns what "Undo answer" needs, by question id.
+ function lectureFor(q){
+  const items=(q.lectureIds||[]).map(id=>DATA.items.find(x=>x.id===id)).filter(Boolean);
+  if(!lectureOf.has(q.id))items.forEach(lectureQuestions);
+  return lectureOf.get(q.id)||items[0]?.id;
  }
- // "Undo answer" in a set: drop the review card that answer added; answering again adds it back with the new result.
+ const rightText=q=>String(q.options?.[q.answer]??'').trim().toLowerCase();
+ function grade(rows,mirror=true){
+  const cards={...cardsOf()},gone=[],undo={},booklet=[],now=Date.now(),byLecture=new Map();
+  for(const row of rows){const l=cards[row.q.id]?.l||row.l||lectureFor(row.q);if(!byLecture.has(l))byLecture.set(l,[]);byLecture.get(l).push(row)}
+  for(const [l,list] of byLecture){
+   // shortcut: copies are only found once the course's questions have loaded; until then an answer moves its own id's card.
+   const x=DATA.items.find(item=>item.id===l),pile=new Map(x?lectureQuestions(x).map(q=>[q.id,q]):[]),groups=x?masteryGroups(x,list.map(r=>r.q)):[];
+   for(const {q,answer,l:set,carried} of list){
+    const copies=(groups.find(g=>g.some(c=>c.id===q.id))||[]).filter(c=>rightText(c)===rightText(q)),ids=[...new Set([q.id,...copies.map(c=>c.id)])];
+    const best=duplicateCards([ids],cards).keep.get(q.id),was=cards[best];
+    if(!carried||!was){
+     const card=schedule(was,ExamEngine.isCorrect(q,answer),now);
+     if(card!==was){
+      // Keep one card, under a copy that Review can show.
+      const home=[best,...ids].find(id=>pile.has(id))??best??q.id;
+      for(const id of ids)if(cards[id]&&id!==home){delete cards[id];gone.push(id)}
+      cards[home]={...card,l:was?.l||(set||pile.has(home)?l:undefined)};undo[q.id]={id:home,last:now,was:was||null};
+     }
+    }
+    // The booklet shows it as answered too. Practice can shuffle the options, so match the choice by its text.
+    const source=mirror&&!carried&&bookletIds.has(q.id)?pile.get(q.id):null,choice=source?source.options.indexOf(q.options[answer]):-1;
+    if(choice>=0)booklet.push([source,choice]);
+   }
+  }
+  if(Object.keys(undo).length)saveCards(cards,{gone});
+  if(booklet.length)window.reviewRecordBookletAnswers?.(booklet.map(r=>r[0]),booklet.map(r=>r[1]));
+  return undo;
+ }
+ // Called once for each newly graded answer in a set (wrong-bank.js). Review grades its own answers above.
+ function answered(b,indexes){
+  if(b.review)return;
+  try{
+   const rows=indexes.map(i=>({q:b.questions[i],answer:b.answers[i],l:b.lecture,carried:b.carried?.[b.questions[i].id]}));
+   b.seeded={...b.seeded,...grade(rows,!b.bookletRun&&b.concept!=='__booklet')};
+  }catch(err){console.warn('Spaced review save',err)}
+ }
+ // Answers given outside a set, such as one question opened from Wrong answers.
+ function answer(questions,answers){try{grade(questions.map((q,i)=>({q,answer:answers[i]})))}catch(err){console.warn('Spaced review save',err)}}
+ // "Undo answer" puts the card back as it was, unless the question has been answered somewhere else since.
  function unseed(b,i){
-  if(!b?.seeded?.[i])return;
-  const id=b.questions[i]?.id,cards={...cardsOf()};delete b.seeded[i];
-  if(!id||!cards[id])return;
-  delete cards[id];saveCards(cards,{gone:[id]});
+  const id=b?.questions?.[i]?.id,mark=b?.seeded?.[id];if(!mark?.id)return;
+  delete b.seeded[id];
+  const cards={...cardsOf()};if(cards[mark.id]?.last!==mark.last)return;
+  if(mark.was){cards[mark.id]={...mark.was,undone:Date.now()};saveCards(cards)}
+  else{delete cards[mark.id];saveCards(cards,{gone:[mark.id]})}
  }
- document.addEventListener('change',e=>{
-  const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
-  const b=typeof conceptBatch!=='undefined'?conceptBatch:null;if(!b||b.review||b.submitted)return;
-  if(window.reviewQuestionFlow?.reveal==='end')return;
-  try{seed(b,[Number(t.dataset.batchQuestion)])}catch(err){console.warn('Spaced review seed',err)}
- });
- document.addEventListener('click',e=>{
-  if(!e.target.closest?.('#submitConceptBatch'))return;
-  const b=typeof conceptBatch!=='undefined'?conceptBatch:null;if(!b||b.review)return;
-  setTimeout(()=>{try{if(b.submitted)seed(b,b.questions.map((q,i)=>i))}catch(err){console.warn('Spaced review seed',err)}},0);
- });
  function finished(b){if(!b?.review||b.done)return;b.done=true;render()}
  // Study stats reads the saved cards for the given lectures.
  const scheduled=items=>scopedCards(items,cardsOf());
- window.reviewSpaced={prepare,mastery,page,finished,status,paintAll,scheduled,unseed};
+ window.reviewSpaced={prepare,mastery,page,finished,status,paintAll,scheduled,answered,answer,unseed};
 })();

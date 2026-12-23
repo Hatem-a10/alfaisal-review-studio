@@ -7,16 +7,23 @@ test('a wrong answer comes back within 1–40 minutes and resets the run',()=>{
 });
 test('correct answers in a row: 3–7 days, then 7–14, then 30–45, then 60–90, then longer; the spread widens',()=>{
  for(const r of [low,high]){
-  let c=schedule(undefined,true,0,r);assert.ok(c.due>=3*DAY&&c.due<=7*DAY);
-  c=schedule(c,true,0,r);assert.ok(c.due>=7*DAY&&c.due<=14*DAY);
-  c=schedule(c,true,0,r);assert.ok(c.due>=30*DAY&&c.due<=45*DAY);
-  c=schedule(c,true,0,r);assert.ok(c.due>=60*DAY&&c.due<=90*DAY);
-  const before=c.ivl;c=schedule(c,true,0,r);assert.ok(c.ivl>=Math.max(30,before)*2-0.01&&c.ivl<=365);
+  const next=c=>schedule(c,true,c.due,r);let c=schedule(undefined,true,0,r);assert.ok(c.due>=3*DAY&&c.due<=7*DAY);
+  c=next(c);assert.ok(c.due-c.last>=7*DAY&&c.due-c.last<=14*DAY);
+  c=next(c);assert.ok(c.due-c.last>=30*DAY&&c.due-c.last<=45*DAY);
+  c=next(c);assert.ok(c.due-c.last>=60*DAY&&c.due-c.last<=90*DAY);
+  const before=c.ivl;c=next(c);assert.ok(c.ivl>=Math.max(30,before)*2-0.01&&c.ivl<=365);
  }
- const spread=n=>{let lo=null,hi=null;for(const r of [low,high]){let c;for(let i=0;i<n;i++)c=schedule(c,true,0,r);r===low?lo=c.ivl:hi=c.ivl}return hi-lo};
+ const spread=n=>{let lo=null,hi=null;for(const r of [low,high]){let c;for(let i=0;i<n;i++)c=schedule(c,true,i*DAY,r);r===low?lo=c.ivl:hi=c.ivl}return hi-lo};
  assert.ok(spread(1)<spread(2)&&spread(2)<spread(3),'randomness grows with the interval');
- const reset=schedule(schedule(schedule(undefined,true,0,mid),true,0,mid),false,0,mid);
- assert.ok(schedule(reset,true,0,mid).due<=7*DAY,'a mistake starts the run again');
+ const reset=schedule(schedule(schedule(undefined,true,0,mid),true,DAY,mid),false,DAY,mid);
+ assert.ok(schedule(reset,true,DAY,mid).due<=8*DAY,'a mistake starts the run again');
+});
+test('right twice within a day is one step; a wrong answer always counts',()=>{
+ const first=schedule(undefined,true,0,mid);
+ assert.equal(schedule(first,true,DAY-1,mid),first);
+ assert.equal(schedule(first,true,DAY,mid).streak,2);
+ const missed=schedule(first,false,MINUTE,mid);assert.equal(missed.streak,0);
+ assert.equal(schedule(missed,true,2*MINUTE,mid).streak,1);
 });
 test('due order: missed first, then oldest due; never-answered questions are not in review',()=>{
  const cards={a:{due:50,streak:2},b:{due:10,streak:1},c:{due:30,streak:0},d:{due:500,streak:1}};
@@ -24,9 +31,8 @@ test('due order: missed first, then oldest due; never-answered questions are not
  assert.equal(isDue(cards.d,100),false);assert.equal(isDue(undefined,100),false);
  assert.equal(nextDue(['a','d'],cards,100),500);
 });
-test('a first answer in a lecture set adds the question to review; review never seeds new questions',()=>{
+test('tiles count saved cards by their lecture, and every question source is gathered',()=>{
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
- assert.match(sr,/function seed\(b,indexes\)\{\n  if\(!b\|\|b\.review/);
  // Tiles count saved cards by their lecture, with no question packs to load.
  assert.match(sr,/lectures\.has\(c\.l\|\|lectureOf\.get\(id\)\)/);
  assert.doesNotMatch(sr,/Counting questions/);
@@ -94,5 +100,5 @@ test('one card per question: copies of a question under different ids are groupe
  assert.deepEqual(drop.sort(),['bank-7','booklet-1']);
  assert.equal(keep.get('booklet-1'),'var-2');assert.equal(keep.get('other'),'other');
  const sr=readFileSync(new URL('../public/spaced-review.mjs',import.meta.url),'utf8');
- assert.match(sr,/const inReview=q=>/);assert.match(sr,/backfill\(all\);dropCopies\(all\)/);
+ assert.match(sr,/backfill\(all\);dropCopies\(all\)/);
 });

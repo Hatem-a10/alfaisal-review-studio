@@ -37,7 +37,7 @@
   if(typeof etSet!=='undefined'&&b===etSet){queuePracticeDraftSave();return}
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
-  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(b.statsRecorded?.[q.id]?{l:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[q.id]?{s:b.seeded[q.id]}:{}),...(b.carried?.[q.id]?{p:1}:{}),...(b.statsRecorded?.[q.id]?{l:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
   if(!Object.keys(a).length){if(Object.keys(sets[key]?.a||{}).length){const now=Date.now();sets[key]={t:now,r:now,a};writeSets(sets)}return}
   sets[key]={t:Date.now(),a,...(sets[key]?.r?{r:sets[key].r}:{})};
   const keys=Object.keys(sets);
@@ -57,11 +57,13 @@
   // A lesson's booklet set shares answers with the Practice booklet, so answers given there show up here.
   const shared=q=>{const e=b.concept==='__booklet'?window.reviewBookletEntry?.(q):null;return e?.completed&&Number.isInteger(e.answer)?{c:e.answer}:null};
   b.questions.forEach((q,i)=>{
-   const s=Object.hasOwn(saved,q?.id)?saved[q.id]:shared(q),n=q?.options?.length||0;
+   const own=Object.hasOwn(saved,q?.id),s=own?saved[q.id]:shared(q),n=q?.options?.length||0;
    // A saved pick that was deleted since then leaves the question open to answer again.
    if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||q.removedChoices?.includes(s.c)||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
-   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.l)b.statsRecorded={...b.statsRecorded,[q.id]:true};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.l)b.statsRecorded={...b.statsRecorded,[q.id]:true};if(s.s)b.seeded={...b.seeded,[q.id]:s.s};
+   // Filled in from another set, so it has already counted in the review schedule. Copies saved before `p` have no `g` either.
+   if(!own||s.p||reveal==='now'&&!s.g)b.carried={...b.carried,[q.id]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
   });
   return b;
@@ -309,6 +311,7 @@
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
+  if(b.carried)delete b.carried[b.questions[i].id];
   clear();markWrongPracticeAnswer(b,i);rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
    window.reviewRecordWrongBatch?.(b,[i]);

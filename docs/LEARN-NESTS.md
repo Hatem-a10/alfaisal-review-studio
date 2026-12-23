@@ -60,12 +60,18 @@ through the owner's Site settings → Private material storage import, as SHA-ch
 Every subject card and lecture card in Learn has a Review tile (`public/spaced-review.mjs`). It covers the questions in
 that nest that have been answered at least once in their lecture (booklet, lecture, Anzhelika's and, once added, bite-sized
 questions via `reviewLessonPracticeQuestions(x,'__bitesized')`), with grouped lectures counting both parts. The first answer
-in a lecture's own set schedules the question (right after answering in "After each" mode, at submit in "At the end" mode). A session shows
+in a question set schedules the question (right after answering in "After each" mode, at submit in "At the end" mode). A session shows
 every due question one at a time (no cap; `question-flow.js`, answers always shown right away). Scheduling (`spaced-review-core.mjs`):
 - a wrong answer comes back in 1–40 minutes and resets the run;
 - correct answers in a row come back in 3–7 days, then 7–14 days, then 30–45 days, then 60–90 days, then 2–3.2× longer (at most a year);
 - the gaps are the same all year: an upcoming final never brings a review forward (owner, 2026-12-23);
   the random spread widens with each step so reviews don't pile up on one day.
+
+A question has one schedule, wherever it is answered (jude, 2026-12-23). Review, a lecture's sets, Practice sets and Wrong answers all
+go through `grade` in `public/spaced-review.mjs`: a right answer moves the card to the next gap even when it isn't due yet, and a
+wrong answer starts the count over. Copies of a question under other ids share the card. Right twice within a day is one step. Mocks
+and past papers don't move it. "Undo answer" puts the card back as it was. Booklet questions answered in Review or Wrong answers also
+show as answered in the booklet.
 
 The schedule is stored per question id in the synced study options (`storeOptions().spacedReview.cards`), so it follows the
 account across devices. Each card also stores its lecture id (`l`), so the tiles count straight from the saved cards without
