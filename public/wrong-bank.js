@@ -47,10 +47,6 @@ function bankQuestion(q){
  return {id,lectureIds,question,options,answer,acceptedAnswers,removedChoices,explanation:explanation||'',kind,reasons:options?.map((_,i)=>reasons?.[i]||''),
   caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource,preserveOptionOrder:selfCheck||q.preserveOptionOrder};
 }
-function wrongFacultyQuestion(q){
- return !!q.facultyGroup||[q.id,q.source].some(value=>/^ren-(?:faculty-|19-anzhelika-|ajr-review)/.test(value||''))
-  ||/[· ](?:Dr\. (?:Anzhelika|Olena|Vlad|Anik[oó]|Paul Ganguly|Atif)|Anzhelika.s Practice Questions|AJR(?:.s)? [Rr]eview)/.test(q.kind||'');
-}
 function wrongFacultyAccess(q){
  const adapted=q?.facultyBankId==='ren-ajr-review-adapted'||q?.id?.startsWith('ren-ajr-review-adapted-');
  if(q?.id?.startsWith('com19-'))return false; // the COM booklet is gone; answers saved from it stay hidden
@@ -124,9 +120,9 @@ function wrongMastered({review,missedAt}){
  return review?.level>0&&Date.parse(review.credits?.at(-1)?.[1]??review.at)>=Date.parse(missedAt);
 }
 function wrongEntriesToPractice(){return wrongEntriesInView().filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource)}
-function wrongBankPanel(){return `<section class="panel et-workspace"><h2>Practice your missed questions</h2>${etSet?.wrongReview?etSetMarkup():''}</section>`}
+function wrongBankPanel(){return `<section class="panel et-workspace"><h2>Wrong answers</h2>${etSet?.wrongReview?etSetMarkup():''}</section>`}
 const resultsWithWrongBank=etMockResults;etMockResults=function(){saveMissedExam(etExam);const missed=missedExamQuestions(etExam);return resultsWithWrongBank().replace('<div class="et-results-table">',`<div class="wrong-exam-actions"><p>${missed.length} missed questions.</p><button id="exportExamWrong" ${missed.length?'':'disabled'}>Export this exam’s wrong questions</button></div><div class="et-results-table">`)};
 const finishWithWrongBank=etFinishExam;etFinishExam=function(reason){finishWithWrongBank(reason);saveMissedExam(etExam)};
 const workspaceWithWrongBank=etPracticeWorkspace;etPracticeWorkspace=function(){const tab=`<button data-et-tab="wrong" class="${etPracticeTab==='wrong'?'selected':''}">Wrong answers · ${wrongEntriesInView().length}</button>`;if(etPracticeTab==='wrong')return `<div class="et-practice-tabs"><button data-et-tab="mock">Timed mock exam</button><button data-et-tab="sets">Concept question sets</button><button data-et-tab="original">Previous exams & TBLs · original</button>${tab}</div>${wrongBankPanel()}`;return workspaceWithWrongBank().replace('</div>',tab+'</div>')};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='exportExamWrong'&&etExam?.finishedAt)downloadJSON(wrongExport(missedExamQuestions(etExam),'Wrong answers from timed mock'),'mock-wrong-questions-'+today()+'.json');if(b.id==='exportWrongBank')downloadJSON(wrongExport(wrongEntriesInView(),'Saved wrong answers'),'wrong-answer-bank-'+today()+'.json');});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='exportExamWrong'&&etExam?.finishedAt)downloadJSON(wrongExport(missedExamQuestions(etExam),'Wrong answers from timed mock'),'mock-wrong-questions-'+today()+'.json');});
 saveMissedExam(etExam);render();
