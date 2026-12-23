@@ -4,7 +4,8 @@
 import {controlRequest} from './admin-control-center.mjs?v=22';
 
 const API='student/bite-videos',ROOT='/api/control-center/'+API;
-const FILTERS=[['all','All'],['draft','Drafts'],['pending','Waiting'],['denied','Needs changes'],['approved','Approved']];
+// id, name, hue of its icon
+const FILTERS=[['all','All posts',265],['draft','Drafts',210],['pending','Waiting',38],['denied','Needs changes',8],['approved','Approved',150]];
 const STATUS={draft:'Draft',uploading:'Upload not finished',pending:'Waiting for approval',denied:'Needs changes',approved:'Approved'};
 // The bar and errors of an upload stay with its post while the person visits other pages.
 const uploads=new Map();
@@ -21,6 +22,17 @@ export function h(tag,attrs={},...children){
  return el;
 }
 export const button=(label,onclick,cls='')=>h('button',{type:'button',class:cls,onclick},label);
+const PATHS={
+ all:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+ draft:'<path d="m5 19 1-4L16 5l3 3L9 18z"/><path d="m14 7 3 3"/>',
+ pending:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+ denied:'<path d="M5 5h14v10h-8l-4 4v-4H5z"/><path d="M12 8v3M12 12.9v.1"/>',
+ approved:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>',
+ video:'<rect x="3.5" y="6" width="12" height="12" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
+ slide:'<path d="m9 4 5 9M7 5l4-2M12 14l4-2M5 20h14M8 17h6"/><path d="M14 7a7 7 0 0 1 2 13"/>',
+ model:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>'};
+function icon(name){const el=h('span',{class:'cs-icon','aria-hidden':'true'});el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+PATHS[name]+'</svg>';return el}
+const labelled=(name,label,onclick,cls)=>{const b=button('',onclick,cls);b.append(icon(name),label);return b};
 const when=iso=>new Date(iso).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 const gigabytes=bytes=>(bytes/1e9).toFixed(bytes<1e10?1:0)+' GB';
 const nest=()=>window.reviewLearnNest;
@@ -150,7 +162,7 @@ function clock(node){const start=Date.now(),tick=()=>{const s=Math.floor((Date.n
 // ---- Dialogs ----
 function dialog(title,body,submitLabel,submit){
  const status=h('p',{role:'status',class:'cs-status'}),save=h('button',{type:'submit',class:'primary'},submitLabel);
- const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head'},h('h2',{id:'cs-dialog-title'},title),button('✕',()=>box.close(),'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',()=>box.close())));
+ const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head ln-band'},h('h2',{id:'cs-dialog-title'},title),button('✕',()=>box.close(),'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',()=>box.close())));
  form.querySelector('.cs-close').setAttribute('aria-label','Close');
  const box=h('dialog',{class:'cs-dialog','aria-labelledby':'cs-dialog-title'},form);
  form.onsubmit=async event=>{
@@ -285,9 +297,9 @@ function card(post){
  const owner=data.role==='owner',state=uploads.get(post.id),open=post.status!=='approved',sent=post.src||post.questions&&post.status!=='draft';
  return h('article',{class:'cs-post','data-post':post.id,'data-status':post.status},
   h('div',{class:'cs-by'},h('span',{class:'cs-avatar','aria-hidden':'true'},(post.by||'?')[0].toUpperCase()),h('div',{},h('strong',{},post.mine?'You':post.by),h('small',{},when(post.createdAt))),h('span',{class:'cs-chip'},state&&!state.error?'Uploading':STATUS[post.status])),
-  post.questions?h('ol',{class:'cs-set'},post.questions.slice(0,4).map(q=>h('li',{},q.prompt)),post.questions.length>4&&h('li',{class:'cs-more'},'and '+(post.questions.length-4)+' more')):post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
+  post.questions?h('div',{class:'cs-cover ln-band'},h('p',{class:'cs-kind'},icon(post.target.split(':')[0]),post.questions.length+(post.questions.length===1?' question':' questions')),h('ol',{class:'cs-set'},post.questions.slice(0,3).map(q=>h('li',{},q.prompt))),post.questions.length>3&&h('p',{class:'cs-more'},'and '+(post.questions.length-3)+' more')):post.src?player(post):h('div',{class:'cs-novideo'},state&&!state.error?'Uploading…':'No video yet'),
   state&&(state.error?h('p',{class:'cs-note',role:'alert'},state.error+' Edit the post to try again.'):h('div',{class:'cs-progress'},h('progress',{max:1,value:state.progress,'aria-label':'Upload progress'}),h('span',{},Math.round(state.progress*100)+'%'))),
-  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},post.questions?lab(post.target)+' · '+post.questions.length+(post.questions.length===1?' question':' questions'):lectureLabel(post.lectureId)),post.caption&&h('p',{class:'cs-text'},post.caption)),
+  h('div',{class:'cs-body'},h('h2',{},post.title),h('p',{class:'cs-where'},post.questions?lab(post.target):lectureLabel(post.lectureId)),post.caption&&h('p',{class:'cs-text'},post.caption)),
   post.comments.length>0&&h('ul',{class:'cs-comments','aria-label':'Messages'},post.comments.map(c=>h('li',{},h('strong',{},c.mine?'You':c.by),h('small',{},(c.owner?'Owner · ':'')+(c.denied?'Asked for changes · ':'')+when(c.at)),c.text&&h('p',{class:'cs-text'},c.text),c.voice&&h('audio',{controls:true,preload:'none',src:c.voice})))),
   h('div',{class:'cs-actions'},
    post.questions&&!(post.mine&&open)&&button('Check the questions',()=>act(()=>maker(post,true))),
@@ -302,13 +314,17 @@ function paint(background){
  // Repainting would stop a video or voice message that is playing.
  if(background&&[...host.querySelectorAll('video,audio')].some(media=>!media.paused&&!media.ended))return;
  if(!data){host.replaceChildren(h('p',{role:'status'},failure||'Loading posts…'),...(failure?[button('Retry',()=>refresh())]:[]));return}
- const posts=data.posts.filter(p=>filter==='all'||p.status===filter),owner=data.role==='owner';
+ const posts=data.posts.filter(p=>filter==='all'||p.status===filter),owner=data.role==='owner',count=id=>id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length;
  host.replaceChildren(
-  h('div',{class:'cs-head'},h('div',{},h('h1',{},'Creator Studio'),h('p',{},owner?'Review videos and lab questions, and post your own. Approved ones go live on their lecture, slide or 3D model.':'Post Bite-sized videos for a lecture and questions for the labs. An owner approves each one before students see it.')),
-   h('div',{class:'cs-actions'},button('New lab questions',()=>act(newQuestions)),button('New video',()=>composer(),'primary'))),
-  h('div',{class:'cs-bar'},h('div',{class:'cs-filters',role:'group','aria-label':'Show posts'},FILTERS.filter(([id])=>id!=='draft'||filter==='draft'||data.posts.some(p=>p.status==='draft')).map(([id,name])=>{const b=button(name+' '+(id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length),()=>{filter=id;paint()});b.setAttribute('aria-pressed',String(filter===id));return b})),
-   owner&&h('small',{},gigabytes(data.usedBytes)+' of '+gigabytes(data.limitBytes)+' used')),
-  posts.length?h('div',{class:'cs-feed'},posts.map(card)):h('p',{class:'cs-empty'},data.posts.length?'Nothing here.':'Nothing here yet. Post the first video or set of questions.'));
+  h('div',{class:'cs-hero'},
+   h('div',{class:'ln-band cs-band'},h('div',{class:'ln-band-text'},h('h1',{},'Creator Studio'),h('p',{},owner?'Review videos and lab questions, and post your own. Approved ones go live on their lecture, slide or 3D model.':'Post Bite-sized videos for a lecture and questions for the labs. An owner approves each one before students see it.')),
+    h('div',{class:'cs-actions'},labelled('slide','New lab questions',()=>act(newQuestions),'cs-glass'),labelled('video','New video',()=>composer(),'cs-solid'))),
+   h('div',{class:'cs-filters',role:'group','aria-label':'Show posts'},FILTERS.filter(([id])=>id!=='draft'||filter==='draft'||count('draft')).map(([id,name,hue])=>{
+    const face=icon(id);face.classList.add('ln-icon');
+    return h('button',{type:'button','aria-pressed':String(filter===id),style:'--ln-h:'+hue,onclick:()=>{filter=id;paint()}},face,h('b',{},String(count(id))),h('span',{},name))}))),
+  h('div',{class:'cs-bar'},h('h2',{},FILTERS.find(([id])=>id===filter)[1]),
+   owner&&h('div',{class:'cs-storage'},h('small',{},gigabytes(data.usedBytes)+' of '+gigabytes(data.limitBytes)+' used'),h('progress',{max:data.limitBytes,value:data.usedBytes,'aria-label':'Video storage used'}))),
+  posts.length?h('div',{class:'cs-feed'},posts.map(card)):h('div',{class:'cs-empty'},icon(filter==='all'?'video':filter),h('p',{},data.posts.length?'Nothing here right now.':'Nothing here yet. Post the first video or set of questions.')));
 }
 async function refresh(background){
  window.reviewBiteVideosChanged?.();
