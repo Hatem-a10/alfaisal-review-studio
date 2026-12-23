@@ -2,7 +2,7 @@
 // Replaces the Study activity page with a dashboard drawn from data the site already records, nothing estimated:
 //  - lecture records (state[id]): review passes (done), answered questions (learning.attempts, mcqs), timed sessions;
 //  - Booklet page answers and the daily required-study snapshots (storeOptions());
-//  - spaced review cards (storeOptions().spacedReview), with their exam-aware due times.
+//  - spaced review cards (storeOptions().spacedReview), with their due times.
 // Charts are plain SVG with the site's own surfaces. Every chart has a hover/focus tooltip, and every value is also in
 // the lecture table, so nothing is readable by colour or hover alone.
 import {questionHistory} from './activity-metrics.mjs';
@@ -89,8 +89,8 @@ export function gather(){
   if(!a||typeof a.correct!=='boolean'||course&&!String(id).toUpperCase().startsWith(course))continue;
   const d=dayOf(a.at);if(inP(d)){bookAnswered++;bookCorrect+=a.correct?1:0}else if(inPrev(d)){prevBookAnswered++;prevBookCorrect+=a.correct?1:0}
  }
- // Spaced review cards for these lectures, with their effective (exam-aware) due times.
- const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items,now)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
+ // Spaced review cards for these lectures, with their due times.
+ const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
  return {options,date,start,n,days,lectures,book:{answered:bookAnswered,correct:bookCorrect,prevAnswered:prevBookAnswered,prevCorrect:prevBookCorrect},cards:Object.values(cards).filter(Boolean),now};
 }
 
