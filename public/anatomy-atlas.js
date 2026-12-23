@@ -314,6 +314,7 @@ const AnatomyAtlas=(()=>{
        <button type="button" data-atlas-mode="explore" aria-pressed="true">Explore</button>
        <button type="button" data-atlas-mode="label" aria-pressed="false" disabled>Name the structure</button>
        <button type="button" data-atlas-mode="practical" aria-pressed="false" disabled>Timed practical</button>
+       <button type="button" data-atlas-mode="questions" aria-pressed="false" disabled hidden>Questions</button>
       </div>
       <div class="anatomy-progress lab3d-progress" title="Structures whose latest identification was correct · separate from MCQ mastery"><strong id="atlasKnown" aria-live="polite">—</strong><small>identified</small></div>
       <button type="button" class="atlas-search-jump" id="atlasSearchJump" aria-controls="atlasSidebar">Find a structure ↓</button>
@@ -358,12 +359,17 @@ const AnatomyAtlas=(()=>{
     </aside>
    </div>`;
  }
- function mount(id,loadViewer,heartParts=[],{host=document,part,orientation}={}){
+ // author: Creator Studio's question maker. It gets the highlighted structures; the student quizzes stay off.
+ function mount(id,loadViewer,heartParts=[],{host=document,part,orientation,author}={}){
   const shell=host.querySelector('#atlasExplorer'), get=id=>shell.querySelector('#'+id);
   const request=new AbortController(), pinned=new Set(), hiddenParts=new Set();
   const signal=request.signal, asset=models[id][5]||id;
   const status=get('atlasStatus'), list=get('atlasParts'), label=get('atlasSelected');
   let viewer, labels={}, groups=[], current=null, isolated=false, ready=false, mode='explore', run=null, timer;
+  // Questions written by creators. As soon as a model has some, they replace its automatic quizzes.
+  let written=[], matchesAny;
+  const asked=()=>written.find(q=>q.id===run?.ids[run.index]);
+  const answerOf=q=>q.answers[0]||q.parts.map(key=>labels[key]).join(', ');
   const defaultView=orientation||(id==='diaphragm'?'superior':['pharynx','renal-relations'].includes(id)?'posterior':id==='mediastinum'?'left':id==='intercostal-space'?'right':'anterior');
   const activity=get('atlasActivity');
   let insightDoc=null;
@@ -442,6 +448,7 @@ const AnatomyAtlas=(()=>{
    const side=get('atlasInsightSide');
    side.hidden=!insight;
    side.innerHTML=insight?insightHTML('',insight):'';
+   if(ready)author?.pick([...pinned],labels);
    const opacity=Number(get('atlasOpacity').value);
    const lit=get('atlasHighlight').checked?[...shown.filter(part=>part!==current),current].filter(part=>part&&!hiddenParts.has(part)):[];
    if(!isolated&&lit.length)viewer?.spotlight(lit,.2+.2*opacity);
@@ -453,8 +460,9 @@ const AnatomyAtlas=(()=>{
   }
   function pick(id){
    if(!ready||!Object.hasOwn(labels,id))return;
-   if(mode==='practical'&&run&&!run.finished){record(id);return;}
+   if((mode==='practical'||asked()?.ask==='point')&&run&&!run.finished){record(id);return;}
    if(mode!=='explore'||!visibleIds().includes(id))return;
+   if(author){if(!pinned.delete(id))pinned.add(id);current=pinned.has(id)?id:null;isolated=false;update();return;}
    // Pressing a highlighted structure again un-highlights it (owner, 2026-12-05).
    if(pinned.has(id)){pinned.delete(id);if(current===id)current=null;update();return;}
    if(id===current&&!pinned.size){current=null;update();return;}
@@ -468,8 +476,8 @@ const AnatomyAtlas=(()=>{
     const previous=latest.get(attempt.structure);
     if(!previous||Date.parse(previous.at)<=Date.parse(attempt.at))latest.set(attempt.structure,attempt);
    }
-   const known=orderedIds().filter(part=>latest.get(id+'/'+part)?.correct).length;
-   get('atlasKnown').textContent=known+' / '+orderedIds().length;
+   const all=written.length?written.map(q=>q.id):orderedIds();
+   get('atlasKnown').textContent=all.filter(part=>latest.get(id+'/'+part)?.correct).length+' / '+all.length;
   }
   function saveResults(){
    const options=storeOptions(), anatomy=options.anatomy||{}, at=new Date().toISOString();
@@ -609,7 +617,7 @@ const AnatomyAtlas=(()=>{
    if(run&&!run.finished)showTarget();
   });
   // The viewer's [ and ] keys move the highlight, which would point at the wrong answer here.
-  get('atlasStage').addEventListener('keydown',e=>{if((mode==='label'||mode==='identify'||run?.finished)&&(e.key==='['||e.key===']'))e.stopPropagation();},true);
+  get('atlasStage').addEventListener('keydown',e=>{if((mode==='label'||mode==='identify'||run?.finished||mode==='questions'&&asked()?.ask!=='point')&&(e.key==='['||e.key===']'))e.stopPropagation();},true);
   function setMode(value){
    const leavingDrill=mode==='identify';
    clearInterval(timer);run=null;mode=value;
@@ -636,11 +644,11 @@ const AnatomyAtlas=(()=>{
    if(exploring){update();if(leavingDrill)viewer?.setView(defaultView,isolated);}else{get('atlasPins').textContent='';if(mode!=='identify')paint();}
   }
   function start(ids){
-   const targetIds=ids||ExamEngine.shuffle(visibleIds()).slice(0,12);
+   const targetIds=ids||(mode==='questions'?ExamEngine.shuffle(written.map(q=>q.id)):ExamEngine.shuffle(visibleIds()).slice(0,12));
    if(!targetIds.length)return;
    const seconds=Number(get('atlasMinutes')?.value||3)*60;
    run={ids:targetIds,index:0,answers:[],deadline:mode==='practical'?Date.now()+seconds*1000:null};
-   viewer.setParts(visibleIds());
+   viewer.setParts(mode==='questions'?[...new Set([...visibleIds(),...written.flatMap(q=>q.parts)])]:visibleIds());
    present();
    if(run.deadline)timer=setInterval(tick,250);
   }
@@ -648,24 +656,33 @@ const AnatomyAtlas=(()=>{
    viewer.showAll();
    if(mode==='practical')viewer.setView(defaultView);
    if(mode==='label')showTarget();
-   else viewer.select(null);
+   else if(asked()?.ask==='shown')showPart(asked().parts,true);
+   else{viewer.setOpacity(1);viewer.select(null);}
    paint();tick();
    if(mode==='practical')get('atlasStage').querySelector('canvas')?.focus({preventScroll:true});
-   if(mode==='label')get('atlasAnswer')?.focus({preventScroll:true});
+   if(mode==='label'||mode==='questions')get('atlasAnswer')?.focus({preventScroll:true});
   }
   function bankStructure(structure,correct){
    const course=modelCourse(id);
-   const [model,,,lectures]=models[id];
+   const [model,,,lectures]=models[id], q=written.find(q=>q.id===structure);
    window.reviewRecordRecallResult?.({
     id:'atlas:'+id+':'+structure,lectureIds:lectures?lectures.split(' ').map(code=>course+'-'+code):[course+'-Anatomy'],
-    question:'Identify the structure in '+model+'.',explanation:labels[structure]+(noteFor(structure)?' · '+noteFor(structure):''),
+    question:q?q.prompt+' ('+model+')':'Identify the structure in '+model+'.',
+    explanation:q?answerOf(q)+(q.note?' · '+q.note:''):labels[structure]+(noteFor(structure)?' · '+noteFor(structure):''),
     kind:'3D Lab',reviewInSource:'anatomy',
    },correct);
   }
   function record(answer){
    if(!run||run.finished||run.answers.length>run.index)return;
    if(run.deadline&&Date.now()>=run.deadline){finish();return;}
-   const structure=run.ids[run.index];
+   const structure=run.ids[run.index], q=asked();
+   if(q){
+    const correct=answer!==null&&(q.ask==='point'?q.parts.includes(answer):!!matchesAny(answer,q.answers));
+    run.answers.push({structure,correct,answer});
+    if(answer!==null)bankStructure(structure,correct);
+    viewer.showAll();viewer.spotlight(q.parts);paint();get('atlasNext')?.focus({preventScroll:true});
+    return;
+   }
    const correct=answer!==null&&(mode==='label'?matchesLabel(answer,labels[structure]):answer===structure);
    run.answers.push({structure,correct,answer});
    if(mode==='label'){if(answer!==null)bankStructure(structure,correct);paint();get('atlasNext')?.focus({preventScroll:true});}else next();
@@ -679,7 +696,7 @@ const AnatomyAtlas=(()=>{
    if(mode==='practical')for(const row of run.answers)if(row.answer!==null)bankStructure(row.structure,row.correct);
    for(const structure of run.ids.slice(run.answers.length))run.answers.push({structure,correct:false,answer:null});
    run.correct=run.answers.filter(answer=>answer.correct).length;
-   run.saved=mode==='label'||run.correct/run.ids.length>=.15;
+   run.saved=mode!=='practical'||run.correct/run.ids.length>=.15;
    if(run.saved){saveResults();updateKnown();}
    viewer.setOpacity(1);viewer.showAll();viewer.select(null);paint();
   }
@@ -692,6 +709,7 @@ const AnatomyAtlas=(()=>{
   }
   function paint(){
    if(!run){
+    if(mode==='questions'){activity.innerHTML='<h3>Questions</h3><p>'+written.length+(written.length===1?' question':' questions')+' on this model. Some ask you to type, some to point.</p><button type="button" class="primary" data-atlas-action="start">Start</button>';return;}
     activity.innerHTML='<h3>'+ (mode==='label'?'Name the highlighted structure':'Find the named structure')+'</h3><p>Practice up to 12 structures from the enabled layers.</p>'+
      (mode==='practical'?'<label>Time limit <select id="atlasMinutes"><option>2</option><option selected>3</option><option>5</option></select> minutes</label>':'')+
      '<button type="button" class="primary" data-atlas-action="start">Start practice</button>';
@@ -700,8 +718,9 @@ const AnatomyAtlas=(()=>{
    if(run.finished){
     activity.innerHTML=scoreRing(Math.round(100*run.correct/run.ids.length),'3D identification',run.correct+' / '+run.ids.length+' correct')+
      '<p>'+(run.saved?'3D practice is tracked separately from lesson mastery.':'Below 15% · result shown for review only.')+'</p>'+
-     run.answers.map(a=>'<details class="heart-result '+(a.correct?'correct':'incorrect')+'"><summary>'+
-      (a.correct?'✓ ':'↻ ')+esc(labels[a.structure])+'</summary>'+
+     run.answers.map(a=>[a,written.find(q=>q.id===a.structure)]).map(([a,q])=>'<details class="heart-result '+(a.correct?'correct':'incorrect')+'"><summary>'+
+      (a.correct?'✓ ':'↻ ')+esc(q?q.prompt:labels[a.structure])+'</summary>'+
+      (q?'<p>Answer: '+esc(answerOf(q))+'</p>'+(q.note?'<p>'+esc(q.note)+'</p>':''):'')+
       (a.answer!==null?'<p>Your answer: '+esc(labels[a.answer]||a.answer)+'</p>':'')+
       (noteFor(a.structure)?'<p>'+esc(noteFor(a.structure))+'</p>':'')+
       '<button type="button" data-atlas-review="'+esc(a.structure)+'">Locate in model</button></details>').join('')+
@@ -709,7 +728,16 @@ const AnatomyAtlas=(()=>{
      (run.correct<run.ids.length?'<button type="button" data-atlas-action="retry">Retry missed structures</button>':'')+'</div>';
     return;
    }
-   const target=run.ids[run.index], result=run.answers[run.index], labeling=mode==='label';
+   const target=run.ids[run.index], result=run.answers[run.index], labeling=mode==='label', q=asked();
+   if(q){
+    activity.innerHTML='<div class="heart-task-heading"><span class="pill">'+(run.index+1)+' / '+run.ids.length+'</span></div><h3>'+esc(q.prompt)+'</h3>'+
+     (result?'<p class="answer-feedback '+(result.correct?'success':'retry')+'">'+(result.correct?'Correct. ':(result.answer!==null?'You '+(q.ask==='point'?'chose ':'wrote ')+esc(labels[result.answer]||result.answer)+'. ':'')+'Answer: ')+esc(answerOf(q))+(q.note?' · '+esc(q.note):'')+
+      '</p><button type="button" class="primary" id="atlasNext" data-atlas-action="next">Next</button>':
+     q.ask==='point'?'<p>Select it on the model. Drag to rotate.</p><button type="button" data-atlas-action="reveal">Show answer</button>':
+      '<form id="atlasLabelForm"><label>Your answer<input id="atlasAnswer" required autocomplete="off" maxlength="120"></label><button class="primary">Check</button> <button type="button" data-atlas-action="reveal">Show answer</button></form>')+
+     ' <button type="button" class="text-button" data-atlas-action="new">Stop</button>';
+    return;
+   }
    activity.innerHTML='<div class="heart-task-heading"><span class="pill">'+(run.index+1)+' / '+run.ids.length+'</span>'+
     (run.deadline?'<strong id="atlasClock" role="timer" aria-live="off"></strong>':'')+'</div>'+
     '<h3>'+(labeling?'Name the highlighted structure':'Find: '+esc(labels[target]))+'</h3>'+
@@ -734,9 +762,10 @@ const AnatomyAtlas=(()=>{
   }
   async function load(){
    try{
-    const [response,module,layoutResponse]=await Promise.all([
+    const [response,module,layoutResponse,lab]=await Promise.all([
      fetch(root+'structures.json?v=10',{signal}),loadViewer(),
-     isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null
+     isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null,
+     author?null:import('/lab-questions.mjs').then(async lab=>({matchesAny:lab.matchesAny,questions:await lab.labQuestions('model:'+id)})).catch(()=>null)
     ]);
     if(!response.ok)throw Error('The structure list could not be loaded.');
     const all=await response.json();
@@ -754,6 +783,10 @@ const AnatomyAtlas=(()=>{
      labels=id==='airway'?Object.fromEntries(airwayParts.map(key=>[key,available[key]])):available;
     }
     if(signal.aborted)return;
+    written=(lab?.questions||[]).filter(q=>q.parts.every(key=>Object.hasOwn(labels,key)));matchesAny=lab?.matchesAny;
+    for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.hidden=!!author||(button.dataset.atlasMode==='questions')!==!!written.length;
+    get('atlasQuick').hidden=!!author||!!written.length;
+    if(author)for(const el of shell.querySelectorAll('.atlas-modes,.lab3d-progress,#atlasPin,#atlasFull'))el.hidden=true;
     groups=groupParts(id,orderedIds());
     const preset=get('atlasPreset');
     groups.forEach(([name],index)=>preset.add(new Option(name,index)));
@@ -781,7 +814,15 @@ const AnatomyAtlas=(()=>{
     viewer=instance;enableStudy();
     if(isGit(id))fitModel();else viewer?.setView(defaultView);
     for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=!ready;
+    if(author)author.show=(question,fly)=>{
+     pinned.clear();current=null;isolated=false;
+     const parts=(question.parts||[]).filter(key=>Object.hasOwn(labels,key));
+     for(const box of boxes())if(groups[Number(box.value)][1].some(key=>parts.includes(key)))box.checked=true;
+     for(const key of parts){pinned.add(key);hiddenParts.delete(key);}
+     filter();update();if(fly)fitModel();
+    };
     current=part&&visibleIds().includes(part)?part:null;filter();update();
+    author?.ready();
    }catch(e){error(e.message);}
   }
   list.addEventListener('click',e=>{
@@ -826,7 +867,8 @@ const AnatomyAtlas=(()=>{
    const {atlasAction:action,atlasReview:review}=button.dataset;
    if(review){
     // Highlight it inside the whole model and keep the results open (owner, 2026-12-22).
-    showPart(review,true);label.textContent=labels[review];label.hidden=false;
+    const q=written.find(q=>q.id===review);
+    showPart(q?q.parts:review,true);label.textContent=q?answerOf(q):labels[review];label.hidden=false;
     get('atlasStage').scrollIntoView({block:'center'});return;
    }
    if(action==='start')start();

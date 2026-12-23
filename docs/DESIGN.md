@@ -39,7 +39,7 @@ Check every visual change in the Screenshot diff on the PR (light, dark and phon
 | 3D Anatomy Lab | Sidebar or panel grid beside the stage ("horrid") | Stage edge to edge, controls float over it on dark glass, fold-away Structures panel |
 | Question editor | Edit/Preview switch; panels that keep their width when unused | Fold-away rails (44 px), Hide edit / Hide live preview toggles, whatever is visible fills the pane |
 | Question options | Two columns | One column, question centred |
-| Microscope quiz | A card covering the structure being asked | Card docked bottom-right (bottom on narrow), view framed beside it |
+| Microscope quiz | A card covering the structure being asked | Card docked bottom-right (bottom on narrow), view framed beside it; below the slide when students point to the answer |
 | Slide names | Accession codes, "· Scan N" | Plain structure / slide names |
 | Loading | "Counting…" placeholders | Instant counts from saved data |
 | Settings | One long scroll of stacked cards with every control visible | A side list of sections, with sign out and reports under Account & help (section picker on phones), one section at a time, rows with switches (`settings-menu.js/.css`) |
