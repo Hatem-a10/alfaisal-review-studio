@@ -559,7 +559,7 @@ export function mount(host,{initialSlide,author}={}){
    // In a quiz only the structure being asked about is shown.
    element.hidden=quiz?!isSelected:label.study===false||!(showLabels||isSelected)||(!isSelected&&!label.overview&&visibleWidth>label.zoom*3.5);
    element.classList.toggle('is-selected',isSelected);
-   if(label.pointer)element.classList.toggle('has-art',isSelected);
+   if(pointerArt(label.pointer))element.classList.toggle('has-art',isSelected);
    const named=!quiz||quiz.result;
    element.querySelector('.microscope-pin-name').textContent=named?label.name:label.pointer?'':'?';
    element.classList.toggle('is-right',Boolean(quiz?.result&&quiz.result!=='wrong'));
@@ -761,7 +761,7 @@ export function mount(host,{initialSlide,author}={}){
       if(shown)viewer?.removeOverlay(shown);shown=null;
       const [spot]=question.spots;
       if(!spot||!viewer)return;
-      shown=document.createElement('div');shown.className='microscope-pin is-selected'+(question.pointer?' has-art':'');
+      shown=document.createElement('div');shown.className='microscope-pin is-selected'+(pointerArt(question.pointer)?' has-art':'');
       shown.innerHTML='<span class="microscope-pin-dot"></span>'+pointerArt(question.pointer);
       viewer.addOverlay({element:shown,location:new create.Point(spot.x/size.width,spot.y/size.width),placement:create.Placement.CENTER,checkResize:false});
       if(fly)flyTo({...quizItem(question),id:''});

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {pbkdf2Sync} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {controlRoute} from '../lib/admin-control.mjs';
+import {questionAdmin,questionStudent} from '../lib/admin-questions.mjs';
 import {biteVideoRoute,PART_BYTES,STORAGE_LIMIT} from '../lib/bite-videos.mjs';
 
 const origin='https://staging.example',phrase='test phrase used only locally',prefix='clerk:'+'a'.repeat(64)+':';
@@ -42,7 +43,7 @@ async function harness(t){
   const raw=body instanceof Uint8Array||body instanceof FormData;
   const request=new Request(origin+'/api/control-center/'+path,{method:body===undefined?'GET':'POST',body:body===undefined?undefined:raw?body:JSON.stringify(body),
    headers:{...(body===undefined?{}:{origin}),...(body===undefined||raw?{}:{'Content-Type':'application/json'}),...(body instanceof Uint8Array?{'content-length':String(body.length)}:{}),...(body instanceof FormData?{'content-length':'5000'}:{}),...headers}});
-  return controlRoute({request,env,user:actor,row:sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(actor.id),owner:actor===owner,handlers:[biteVideoRoute]});
+  return controlRoute({request,env,user:actor,row:sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(actor.id),owner:actor===owner,handlers:path.startsWith('student/')?[biteVideoRoute,questionStudent]:[questionAdmin]});
  };
  const v=(path,actor,body,headers)=>call('student/bite-videos'+(path&&'/'+path),actor,body,headers);
  assert.equal((await call('challenge',owner,{phrase})).status,200);
@@ -192,4 +193,55 @@ test('lab questions are checked field by field',async t=>{
   {target:'slide:x',width:100,height:100,questions:[{...ok,answers:['Lumen'],spots:[{x:101,y:1}],zoom:10}]}])assert.equal((await save(ok,bad)).status,400,JSON.stringify(bad).slice(0,80));
  const {id}=await h.post(creator);
  assert.equal((await save(ok,{id})).status,409,'a video post cannot become questions');
+});
+
+test('an owner corrects a creator set before approving it, and stale copies cannot overwrite the correction',async t=>{
+ const h=await harness(t),q={prompt:'What is this?',ask:'shown',answers:['Goblet cel'],parts:['liver']};
+ const set=(actor,fields)=>h.v('questions',actor,{target:'model:larynx',title:'Larynx',questions:[q],...fields});
+ const {id}=await (await set(creator,{send:true})).json(),fixed={...q,answers:['Goblet cell']};
+ const draft=await (await set(creator,{})).json();
+ assert.equal((await set(owner,{id:draft.id})).status,403,'drafts are private');
+ assert.equal((await set(owner,{id,target:'model:liver'})).status,409,'a set stays on its model');
+ const saved=await set(owner,{id,questions:[fixed]});
+ assert.equal(saved.status,200);
+ const [post]=(await h.posts(creator)).filter(p=>p.id===id);
+ assert.deepEqual([post.status,post.questions[0].answers,post.editedBy,post.mine],['pending',['Goblet cell'],'owner',true]);
+ assert.equal((await set(creator,{id,send:true})).status,409,'the creator still had the old version open');
+ assert.equal((await h.v('approve/'+id,owner,{rev:(await saved.json()).rev})).status,200);
+ // Owners can also fix a live lab set; it stays live.
+ assert.equal((await set(owner,{id,edition:1,questions:[{...fixed,note:'Mucus'}]})).status,200);
+ assert.equal((await (await h.v('questions/model:larynx',student)).json()).questions[0].note,'Mucus');
+});
+
+test('Bite-sized questions: checked, approved, then served like owner-added questions and changed in the question editor',async t=>{
+ const h=await harness(t),mcq={question:'Which nerve supplies it?',options:['Vagus','Phrenic'],answer:0,reasons:['Yes','No'],explanation:'CN X'},saq={type:'short',question:'Name two causes.',modelAnswer:'A and B'};
+ const set=(actor,fields={})=>h.v('questions',actor,{target:'lecture:GIT-A4',questions:[mcq,saq],...fields});
+ const live=async()=>(await (await h.call('student/question-edits',student)).json()).edits;
+ const editor=(action,body)=>h.call('questions/'+action,owner,{lectureId:'GIT-A4',kind:'bitesized',...body});
+ assert.equal((await set(student)).status,404);
+ for(const bad of [{target:'lecture:../x'},{questions:[{...mcq,answer:5}]},{questions:[{...mcq,options:['One']}]},{questions:[{...saq,modelAnswer:''}]}])assert.equal((await set(creator,bad)).status,400,JSON.stringify(bad));
+ const {id,rev}=await (await set(creator,{send:true})).json();
+ assert.deepEqual(await live(),[]);
+ assert.equal((await h.v('approve/'+id,owner,{rev})).status,200);
+ const shown=await live();
+ assert.deepEqual(shown.map(e=>[e.lectureId,e.kind,e.created,e.fields.question]),[['GIT-A4','bitesized',true,'Which nerve supplies it?'],['GIT-A4','bitesized',true,'Name two causes.']]);
+ assert.doesNotMatch(JSON.stringify(shown),/creator|author|history/);assert.match(shown[0].id,/^bite-[0-9a-f]{8}-[0-9a-f]{8}$/);
+ assert.equal((await set(owner,{id})).status,409,'approved ones change in the question editor');
+ // The editor sees revision 0, edits one question and deletes the other.
+ const listed=(await (await h.call('questions/list',owner)).json()).edits;
+ assert.deepEqual(listed.map(e=>[e.rev,e.history.length]),[[0,1],[0,1]]);
+ assert.equal((await editor('save',{id:shown[0].id,fields:{...mcq,question:'Which nerve?'},expectedRev:0})).status,200);
+ assert.equal((await editor('hide',{id:shown[1].id,expectedRev:0})).status,200);
+ const after=await live();
+ assert.deepEqual(after.map(e=>[e.fields.question,!!e.hidden]).sort(),[['Name two causes.',true],['Which nerve?',false]]);
+ assert.ok(after.every(e=>e.rev>shown[0].rev),'students get a new revision');
+ // Taking the set down gives the creator what students last saw, and leaves nothing behind.
+ assert.equal((await h.v('comment/'+id,owner,h.message({text:'Redo',deny:'1',rev:String(rev+1)}))).status,200);
+ assert.deepEqual(await live(),[]);
+ const [post]=await h.posts(creator);
+ assert.deepEqual(post.questions.map(q=>q.question),['Which nerve?']);assert.equal(shown[0].id.endsWith(post.questions[0].id),true,'the ID stays, so saved answers do too');
+ assert.equal((await h.v('approve/'+id,owner,{rev:post.rev})).status,200);
+ assert.deepEqual((await live()).map(e=>e.fields.question),['Which nerve?']);
+ assert.equal((await h.v('delete/'+id,owner,{})).status,200);
+ assert.deepEqual(await live(),[]);
 });

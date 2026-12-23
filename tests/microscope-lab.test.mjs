@@ -286,7 +286,9 @@ test('creator questions become quiz items, and only named pointers double as lab
  const {quizItem}=await import('../public/microscope-lab.mjs'),{matchesAny,NAME_IT,POINTERS,pointerArt}=await import('../public/lab-questions.mjs');
  const q={id:'a',prompt:NAME_IT,ask:'shown',answers:['Goblet cell','Mucous cell'],note:'',spots:[{x:5,y:6}],zoom:40,pointer:'arrow'};
  const {name,x,y,study}=quizItem(q);assert.deepEqual([name,x,y,study],['Goblet cell',5,6,true]);
- for(const {id} of POINTERS)assert.match(pointerArt(id),/^<svg/);
+ assert.deepEqual(POINTERS.map(p=>p.id),['arrow','dot','pin']);
+ for(const id of ['arrow','dot'])assert.match(pointerArt(id),/^<svg/);
+ for(const id of ['pin','circle',undefined])assert.equal(pointerArt(id),'','the lab draws its own pin');
  assert.equal(pointerArt('constructor')+pointerArt(),'');
  assert.equal(quizItem({...q,prompt:'What does this cell secrete?'}).study,false);
  assert.equal(matchesAny('mucous cells',q.answers),'exact');assert.equal(matchesAny('goblt cell',q.answers),'close');assert.equal(matchesAny('enterocyte',q.answers),false);

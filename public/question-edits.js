@@ -50,7 +50,7 @@
  function makeCreated(e,extra){
   let q=created.get(e.id);
   if(!q){q={id:e.id,lectureIds:[e.lectureId],adminAdded:true,...extra};created.set(e.id,q)}
-  if(e.fields&&(q.__qeRev||0)!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}setExtra(q,e.fields,null);q.type??='mcq';mark(q,e.rev)}
+  if(e.fields&&q.__qeRev!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}setExtra(q,e.fields,null);q.type??='mcq';mark(q,e.rev)}
   return e.fields?q:null;
  }
  // Lesson bank: patch every copy, take hidden questions out (kept for restoring) and add new lecture questions.

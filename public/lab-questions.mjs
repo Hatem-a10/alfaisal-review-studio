@@ -1,12 +1,11 @@
 // Questions written by creators and approved by an owner for one Microscope Lab slide ('slide:<id>') or 3D model
 // ('model:<id>'). Both labs use them instead of their built-in questions as soon as there is one approved set.
 export const NAME_IT='What is this structure?';
-// Pointer styles for slides. Each is drawn around 0,0, the exact spot, and leaves the tissue there uncovered or nearly so.
+// Pointer styles for slides. Each is drawn around 0,0, the exact spot.
 const ART={
  arrow:['Arrow','M-22-22L-2-2M-2-12V-2H-12'],
- circle:['Circle','M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0'],
- cross:['Crosshair','M0-19V-8M0 8V19M-19 0H-8M8 0H19'],
  dot:['Small dot','M0 0h.01'],
+ pin:['Large dot'], // The labs' own pin, already drawn there.
 };
 export const POINTERS=Object.entries(ART).map(([id,[name]])=>({id,name}));
 export function pointerArt(id){

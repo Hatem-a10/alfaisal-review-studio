@@ -7,7 +7,7 @@ The control center runs on independent Cloudflare deployments. Use synthetic acc
 | Role | Access |
 | --- | --- |
 | Owner | All sections, student account operations, grants, revision approval, site controls |
-| Creator | No Control Center. Posts Bite-sized videos and lab questions in Creator Studio, and edits or deletes their own posts until they are approved |
+| Creator | No Control Center. Posts Bite-sized videos, Bite-sized questions and lab questions in Creator Studio, and edits or deletes their own posts until they are approved |
 | Student | Own study account, approved resources and notices, own reports |
 
 Clerk verifies the session and subject. The deployment's immutable owner subject determines ownership. `REVIEW_STUDIO_CO_OWNER_IDS` (Worker secret, comma-separated account IDs) adds co-owners with the same access; each still unlocks with the Admin phrase, and no owner can edit, suspend or delete another. D1 assigns and revokes staff roles. The Admin phrase unlocks owner settings and provides a ten-minute, current-session challenge for owner writes. The challenge supports recent second-factor enforcement through `REVIEW_STUDIO_OWNER_REQUIRE_MFA=1` after the owner enrolls with Clerk. Site controls use same-origin POSTs. Changing the owner subject, the phrase verifier or MFA policy requires normal secret management outside the browser.
@@ -47,19 +47,26 @@ Edits are an overlay in D1 `control_settings` (`qedit:<question id>` and `qorder
 
 A sidebar tab under Library that only owners and creators can see (`public/creator-studio.mjs`; `lib/bite-videos.mjs` checks the role on every request and answers 404 to everyone else).
 
-- Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen on a computer, with their face in the corner if they want. There is no camera-only recording. The post waits for an owner.
+- Creators choose a course, subject and lecture, then upload an MP4, MOV or WebM file (up to 4 GB) or record the screen on a computer, with their face in a circle on it if they want. They pick the corner it starts in and can drag it on the preview while recording. There is no camera-only recording. The post waits for an owner.
 - Owners approve, deny, take down, delete and post their own videos. Owner decisions need the Admin phrase. An approval names the exact version the owner opened, so a video swapped in meanwhile is refused.
 - Either side can add written or voice messages (up to 10 MB). Students never see them, or who made the video.
 - Approved videos appear at the top of **Videos** on their lecture in Learn, under **Bite-sized videos**. A lecture with no video has no Videos button.
 
-**Lab questions** follow the same rules. **New lab questions** opens the chosen Microscope Lab slide or 3D model with a question form beside it (`public/lab-question-maker.mjs`). On a slide, each question is one pointer (arrow, circle, crosshair or small dot) and students type the answer. On a model, the creator highlights structures and picks how students answer: they see them highlighted and type, they type while the place stays hidden, or they point to it. A set can be saved as a draft, which owners do not see, then sent for approval.
+**Lab questions** follow the same rules. **New lab questions** opens the chosen Microscope Lab slide or 3D model with a question form beside it (`public/lab-question-maker.mjs`). On a slide, each question is one pointer (arrow, small dot or large dot) and students type the answer. On a model, the creator highlights structures and picks how students answer: they see them highlighted and type, they type while the place stays hidden, or they point to it. A set can be saved as a draft, which owners do not see, then sent for approval.
 
 - The first approved set for a slide or model replaces all its built-in questions, and on a slide its built-in labels too. Nothing else has to be switched. More approved sets add to it. When the last one is taken down or deleted, the built-in questions come back.
 - On a slide, "What is this structure?" questions also become its labels.
 - A slide set applies only to a scan of the same size, so a replaced scan falls back to the built-in labels.
 - The heart model keeps its own quiz and cannot take sets yet.
 
-A set is a post with `target` (`slide:<id>` or `model:<id>`) and `questions`. Labs read approved questions from `/api/control-center/student/bite-videos/questions/<target>`; if that fails, they use the built-in ones.
+**Bite-sized questions** follow the same rules. **New Bite-sized questions** picks a lecture and opens `public/bite-question-maker.mjs`: multiple choice (2 to 8 choices, a reason for each if wanted) or short answer with a model answer. Approved ones fill **Questions > Bite-sized questions** on that lecture.
+
+- They reach students through the question-edits overlay as added questions (`lib/admin-questions.mjs`), with IDs `bite-<post>-<question>`, so practice, review and the question editor treat them like owner-added ones.
+- After approval, owners change them in the question editor. Taking a set down moves those changes back into the post.
+
+**Owners can edit** any waiting or returned set themselves (**Check and edit**), then save, or save and approve. Approved lab sets can be edited too, and change for students at once. If the creator has the same set open, the older copy is refused instead of overwriting the newer one. The post shows who edited it. Only owners see how much video storage is used.
+
+A set is a post with `target` (`slide:<id>`, `model:<id>` or `lecture:<id>`) and `questions`. Labs read approved questions from `/api/control-center/student/bite-videos/questions/<target>`; if that fails, they use the built-in ones.
 
 Videos are for watching on the site only. The player has no download, picture-in-picture, casting or right-click menu, and shows the viewer's email over the picture. The server refuses a request that does not come from a video player on this site and tells browsers not to store the file. This deters copying; it cannot stop a determined person or a screen recorder (that needs paid DRM). Safari's own full screen hides the email.
 

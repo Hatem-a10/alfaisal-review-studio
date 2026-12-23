@@ -87,3 +87,8 @@ test('a course booklet gains added questions, loses deleted ones and gets them b
  api.accept({edits:[{...added,rev:2,hidden:true},{id:'GIT-print-2',lectureId:'GIT-A1',kind:'booklet',rev:2}],orders:[]});
  assert.deepEqual(ids(),['GIT-print-1','GIT-print-2']);
 });
+
+test('a creator’s short answers show as self-checks in the Bite-sized set only',()=>{
+ const practice=readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8');
+ assert.match(practice,/const selfChecks=b\.concept==='__bitesized'\?window\.reviewLessonPracticeQuestions\(x,'__bitesized',\{includeAll:true\}\)\.filter\(q=>!ExamEngine\.usable\(q\)\):\[\];/);
+});
