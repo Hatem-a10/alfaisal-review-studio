@@ -1,1 +1,1 @@
-Changed: Bite-sized, 3D Lab and Microscope Lab questions no longer go into Wrong answers, and one right answer in Review takes a question out of Wrong answers.
+Changed: Wrong answers now holds booklet questions only, from Practice and lectures. One right answer anywhere takes a question out, and the three credits and 1, 3 and 7 day waits are gone. Other questions saved there earlier are hidden, not deleted.

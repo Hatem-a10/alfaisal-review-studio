@@ -21,7 +21,7 @@ test('A5-134 daily buckets retain stable order, validity and unscheduled handlin
 function weak(source,fixture){
  let latestReads=0,wrongReads=0;
  const entries=fixture.entries.map(row=>({get question(){wrongReads++;return row.question},missedAt:row.missedAt}));
- const context=vm.createContext({LEARNING:{lessons:fixture.lessons},wrongBank:{entries},wrongDismissed:()=>false,reviewStudyItemVisible:l=>!l.hidden,inlineTopicsFor:l=>l.topics,inlineGroups:l=>({groups:l.groups}),inlineTopicScore:(l,g)=>({total:g.length,complete:g.length>0&&g.every(q=>q.ok),percent:g.length?g.filter(q=>q.ok).length/g.length*100:0}),inlineLatest:l=>{latestReads++;return new Map(l.groups.flat().map(q=>[q.id,{at:q.at,ok:q.ok}]))},storeOptions:()=>({repairs:fixture.repairs})});
+ const context=vm.createContext({LEARNING:{lessons:fixture.lessons},wrongBank:{entries},wrongDismissed:()=>false,wrongMastered:()=>false,reviewStudyItemVisible:l=>!l.hidden,inlineTopicsFor:l=>l.topics,inlineGroups:l=>({groups:l.groups}),inlineTopicScore:(l,g)=>({total:g.length,complete:g.length>0&&g.every(q=>q.ok),percent:g.length?g.filter(q=>q.ok).length/g.length*100:0}),inlineLatest:l=>{latestReads++;return new Map(l.groups.flat().map(q=>[q.id,{at:q.at,ok:q.ok}]))},storeOptions:()=>({repairs:fixture.repairs})});
  vm.runInContext(source+';this.run=weakTopics',context);return {run:context.run,counts:()=>({latestReads,wrongReads})}
 }
 test('A5-024/A5-083 weak topic snapshot and wrong-answer index preserve ordered results',()=>{

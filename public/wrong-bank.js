@@ -7,7 +7,7 @@ function writeWrongBank(next){
  catch{toast('Wrong-answer bank could not be saved on this device. Export it before closing.')}
 }
 // Grade only actual responses. A repeated event (reload, submit after feedback, or sync)
-// must not add another miss or award another correct retry.
+// must not add another miss or count another right answer.
 let lastWrongAnswerAt=0;
 function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=false}={}){
  if(!at){
@@ -19,17 +19,18 @@ function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=fa
  const revoked=new Set((wrongBank.undone||[]).filter(([,event])=>event===id).map(([questionId])=>questionId));
  let changed=false;
  questions.forEach((q,i)=>{
-  if(!q||revoked.has(q.id)||!wrongBankTakes(q))return;
+  if(!q||revoked.has(q.id))return;
   const choice=answers[i];
   if(!Number.isInteger(choice)||choice<0||choice>=q.options?.length)return;
   const question=bankQuestion(q);
   if(!ExamEngine.usable(question))return;
   const previous=entries.get(q.id),ok=ExamEngine.isCorrect(question,choice);
   if(ok){
-   if(!previous||q.keyUncertain||wrongMastered(previous)||Date.parse(at)<Date.parse(previous.missedAt))return;
+   if(!previous||wrongMastered(previous)||Date.parse(at)<Date.parse(previous.missedAt))return;
    if(StudyVault.wrongReviewHistory(previous).some(([event])=>event===id)||previous.mistakes?.some(([event])=>event===id))return;
    entries.set(q.id,StudyVault.recordWrongReview(previous,previous,[id,at]));
   }else{
+   if(exam||!wrongBankTakes(q))return;
    const mistakes=previous?.mistakes||[];
    if(mistakes.some(([event])=>event===id)||StudyVault.wrongReviewHistory(previous).some(([event])=>event===id))return;
    const sameOrNewer=!previous||!previous.missedAt||Date.parse(at)>=Date.parse(previous.missedAt);
@@ -55,20 +56,24 @@ function wrongFacultyAccess(q){
  if(q?.id?.startsWith('com19-'))return false; // the COM booklet is gone; answers saved from it stay hidden
  return !adapted||typeof mayStudyAdaptedAjr==='function'&&mayStudyAdaptedAjr();
 }
-// Bite-sized questions and lab questions (which need the slide or 3D model) stay out of Wrong answers
-// (jude, 2026-12-23). Ones saved before that are hidden, not deleted.
-function wrongBankTakes(q){return wrongFacultyAccess(q)&&!q.reviewInSource&&!q.id?.startsWith('bite-')&&q.kind!=='Bite-sized questions'}
+// Wrong answers holds booklet questions only, answered in Practice or in a lecture (jude, 2026-12-23).
+// Entries saved earlier from anywhere else are hidden, not deleted.
+function wrongBankTakes(q){
+ return wrongFacultyAccess(q)&&(/^Booklet\b|^(?:Written|OSPE) · self-check$|corrected 19th booklet$/.test(q.kind||'')||/^(?:GIT|MOL125)-print-/.test(q.id));
+}
 function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});
 }
 function recordWrongBatch(batch,indices=batch.questions.map((_,i)=>i)){
  // Booklet sets count each revealed answer toward booklet progress now, not only when the set is submitted.
- if(batch.bookletRun||batch.concept==='__booklet'){const ix=indices.filter(i=>Number.isInteger(batch.answers[i]));window.reviewRecordBookletAnswers?.(ix.map(i=>batch.questions[i]),ix.map(i=>batch.answers[i]))}
+ const booklet=batch.bookletRun||batch.concept==='__booklet';
+ if(booklet){const ix=indices.filter(i=>Number.isInteger(batch.answers[i]));window.reviewRecordBookletAnswers?.(ix.map(i=>batch.questions[i]),ix.map(i=>batch.answers[i]))}
  batch.wrongBankGraded??={};
  const pending=indices.filter(i=>Number.isInteger(batch.answers[i])&&!Object.hasOwn(batch.wrongBankGraded,batch.questions[i].id));
  if(!pending.length)return;
  const id=crypto.randomUUID(),seen=new Map(wrongBank.entries.map(entry=>[entry.question.id,entry]));
- recordWrongResults(pending.map(i=>batch.questions[i]),pending.map(i=>batch.answers[i]),{id});
+ // A few booklet questions carry another label, such as the past paper they came from.
+ recordWrongResults(pending.map(i=>booklet&&!wrongBankTakes(batch.questions[i])?{...batch.questions[i],kind:'Booklet'}:batch.questions[i]),pending.map(i=>batch.answers[i]),{id});
  for(const i of pending){
   const q=batch.questions[i],prior=seen.get(q.id);
   const previous=prior?{examId:prior.examId,missedAt:prior.missedAt,choice:prior.choice,review:prior.review}:null;
@@ -113,21 +118,13 @@ function setWrongDismissed(entries,hidden){
  return writeWrongBank({...wrongBank,dismissals:[...changes.values()]});
 }
 function wrongEntriesInView(hidden=false){return wrongBank.entries.filter(entry=>Boolean(wrongDismissed(entry))===hidden&&!wrongMastered(entry)&&wrongBankTakes(entry.question)&&globalThis.reviewStudyItemVisible?.(entry.question)!==false)}
-// One right answer in Learn's Review takes a question out. It stays under Removed, and a new miss brings it back.
-window.reviewClearWrongAnswers=ids=>{
- const right=new Set(ids),entries=wrongEntriesInView().filter(entry=>right.has(entry.question.id));
- if(entries.length)setWrongDismissed(entries,true);
-};
-function wrongReviewState(entry,now=Date.now()){
- const missed=Date.parse(entry?.missedAt),review=entry?.review;
- if(review&&Number.isFinite(Date.parse(review.at))&&Date.parse(review.at)>=missed&&Number.isInteger(review.level)&&review.level>=0&&Number.isFinite(Date.parse(review.dueAt)))return {level:Math.min(review.level,3),dueAt:review.dueAt,due:review.level<3&&Date.parse(review.dueAt)<=now};
- const dueAt=new Date(Number.isFinite(missed)?missed:now).toISOString();
- return {level:0,dueAt,due:true};
+// One right answer since the last miss, wherever it was given, takes a question out.
+function wrongMastered({review,missedAt}){
+ return review?.level>0&&Date.parse(review.credits?.at(-1)?.[1]??review.at)>=Date.parse(missedAt);
 }
-function wrongMastered(entry){return wrongReviewState(entry).level>=3}
-function dueWrongEntries(){return wrongEntriesInView().filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource&&wrongReviewState(x).due).sort((a,b)=>Date.parse(wrongReviewState(a).dueAt)-Date.parse(wrongReviewState(b).dueAt));}
+function wrongEntriesToPractice(){return wrongEntriesInView().filter(x=>!x.question.keyUncertain&&!x.question.reviewInSource)}
 function wrongBankPanel(){return `<section class="panel et-workspace"><h2>Practice your missed questions</h2>${etSet?.wrongReview?etSetMarkup():''}</section>`}
-const resultsWithWrongBank=etMockResults;etMockResults=function(){saveMissedExam(etExam);const missed=missedExamQuestions(etExam);return resultsWithWrongBank().replace('<div class="et-results-table">',`<div class="wrong-exam-actions"><p>${missed.length} missed questions${missed.length?' saved in your wrong-answer bank':''}.</p><button id="exportExamWrong" ${missed.length?'':'disabled'}>Export this exam’s wrong questions</button><button data-et-tab="wrong">Open wrong-answer bank</button></div><div class="et-results-table">`)};
+const resultsWithWrongBank=etMockResults;etMockResults=function(){saveMissedExam(etExam);const missed=missedExamQuestions(etExam);return resultsWithWrongBank().replace('<div class="et-results-table">',`<div class="wrong-exam-actions"><p>${missed.length} missed questions.</p><button id="exportExamWrong" ${missed.length?'':'disabled'}>Export this exam’s wrong questions</button></div><div class="et-results-table">`)};
 const finishWithWrongBank=etFinishExam;etFinishExam=function(reason){finishWithWrongBank(reason);saveMissedExam(etExam)};
 const workspaceWithWrongBank=etPracticeWorkspace;etPracticeWorkspace=function(){const tab=`<button data-et-tab="wrong" class="${etPracticeTab==='wrong'?'selected':''}">Wrong answers · ${wrongEntriesInView().length}</button>`;if(etPracticeTab==='wrong')return `<div class="et-practice-tabs"><button data-et-tab="mock">Timed mock exam</button><button data-et-tab="sets">Concept question sets</button><button data-et-tab="original">Previous exams & TBLs · original</button>${tab}</div>${wrongBankPanel()}`;return workspaceWithWrongBank().replace('</div>',tab+'</div>')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='exportExamWrong'&&etExam?.finishedAt)downloadJSON(wrongExport(missedExamQuestions(etExam),'Wrong answers from timed mock'),'mock-wrong-questions-'+today()+'.json');if(b.id==='exportWrongBank')downloadJSON(wrongExport(wrongEntriesInView(),'Saved wrong answers'),'wrong-answer-bank-'+today()+'.json');});
