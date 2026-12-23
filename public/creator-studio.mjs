@@ -142,9 +142,7 @@ async function withFaceCam(screen,camera,at){
  };
  const url=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/30)'],{type:'text/javascript'})),timer=new Worker(url);
  URL.revokeObjectURL(url);draw();timer.onmessage=draw;
- return {track:canvas.captureStream(30).getVideoTracks()[0],stop:()=>timer.terminate(),
-  // Puts the middle of the circle at a point of the picture, 0 to 1.
-  move(x,y){const fit=(v,size)=>Math.min(1,Math.max(0,(v*size-m)/(size-2*m)));at.x=fit(x,W);at.y=fit(y,H);draw()}};
+ return {track:canvas.captureStream(30).getVideoTracks()[0],stop:()=>timer.terminate()};
 }
 // shortcut: a recording stays in this tab's memory until it is uploaded; write it to disk if creators record for over an hour
 async function record(kind,faceCam=null){
@@ -166,7 +164,7 @@ async function record(kind,faceCam=null){
  // Stopping the share from the browser's own bar ends the recording too.
  tracks.forEach(track=>track.addEventListener('ended',stop));
  recorder.start(1000);
- return {stream,stop,result,moveFace:face?.move};
+ return {stream,stop,result};
 }
 const recordError=error=>error.name==='NotAllowedError'?'Allow the microphone, camera or screen to record.':error.name==='NotFoundError'?'No microphone or camera was found.':
  // The first time, answering the permission questions can take longer than the browser waits before the screen picker.
@@ -200,8 +198,7 @@ function lecturePicker(chosen){
  course.onchange=()=>pickSubjects();subject.onchange=()=>pickLectures();
  return h('div',{class:'cs-lecture'},label('Course',course),label('Subject',subject),label('Lecture',lecture));
 }
-// Where the face cam starts; it can be dragged anywhere while recording.
-const CORNERS={'Bottom right':{x:1,y:1},'Bottom left':{x:0,y:1},'Top right':{x:1,y:0},'Top left':{x:0,y:0}};
+const CORNERS={'Face in bottom right':{x:1,y:1},'Face in bottom left':{x:0,y:1},'Face in top right':{x:1,y:0},'Face in top left':{x:0,y:0}};
 function composer(post){
  let file=null,live=null;
  const lecture=lecturePicker(post?.lectureId),deck=h('input',{type:'file',accept:'.pptx'});
@@ -218,25 +215,19 @@ function composer(post){
  }
  picker.onchange=()=>{if(picker.files[0])choose(picker.files[0])};
  async function start(){
-  try{live=await record('screen',face.checked&&{...CORNERS[corner.value]});}catch(error){note.textContent=recordError(error);return}
+  try{live=await record('screen',face.checked&&CORNERS[corner.value]);}catch(error){note.textContent=recordError(error);return}
   const screen=h('video',{muted:true,autoplay:true,playsinline:true}),time=h('span',{class:'cs-clock'});
   screen.muted=true;screen.srcObject=live.stream;
   const stopClock=clock(time);
-  sources.hidden=true;note.textContent=live.moveFace?'Recording. Drag your face on the picture to move it.':'Recording';
-  if(live.moveFace){
-   const {moveFace}=live,drag=event=>{const box=screen.getBoundingClientRect();moveFace((event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height)};
-   screen.className='cs-drag';
-   screen.onpointerdown=event=>{event.preventDefault();screen.setPointerCapture(event.pointerId);drag(event)};
-   screen.onpointermove=event=>{if(screen.hasPointerCapture(event.pointerId))drag(event)};
-  }
+  sources.hidden=true;note.textContent='Recording';
   preview.replaceChildren(screen,h('div',{class:'cs-actions'},button('Stop recording',live.stop,'primary'),time));
   const recorded=await live.result;live=null;stopClock();sources.hidden=false;
   if(box.isConnected)choose(recorded);
  }
  const canRecord=!!(window.MediaRecorder&&navigator.mediaDevices?.getDisplayMedia),face=h('input',{type:'checkbox',onchange:()=>{corner.parentNode.hidden=!face.checked}});
- const corner=h('select',{},Object.keys(CORNERS).map(name=>h('option',{},name)));
+ const corner=h('select',{'aria-label':'Where your face goes'},Object.keys(CORNERS).map(name=>h('option',{},name)));
  const sources=h('div',{class:'cs-sources'},h('label',{class:'cs-file',for:'csFile'},post?.src?'Replace the video':'Choose a video file',picker),
-  canRecord&&button('Record screen',start),canRecord&&h('label',{class:'cs-face'},face,'Show my face'),canRecord&&h('label',{class:'cs-face',hidden:true},'Start in the',corner));
+  canRecord&&button('Record screen',start),canRecord&&h('label',{class:'cs-face'},face,'Show my face'),canRecord&&h('label',{class:'cs-face',hidden:true},corner));
  // The lecture comes first: an approved video goes straight to it.
  const chosen=lecture.querySelector('[name=lectureId]'),unlock=()=>{
   for(const el of sources.querySelectorAll('input,select,button'))el.disabled=!chosen.value;

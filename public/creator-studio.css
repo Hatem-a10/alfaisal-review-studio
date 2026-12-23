@@ -78,8 +78,6 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 :root .cs-face input{width:auto;margin:0}
 :root .cs-face select{width:auto;margin:0}
 :root .cs-face[hidden]{display:none}
-.cs-preview .cs-drag{width:auto;max-width:100%;max-height:50dvh;margin-inline:auto;cursor:grab;touch-action:none}
-.cs-drag:active{cursor:grabbing}
 .cs-file{flex:1 1 240px}
 .cs-dialog :is(input,select,textarea){width:100%;margin:0;box-sizing:border-box;font-weight:400}
 .cs-lecture{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
