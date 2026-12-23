@@ -132,6 +132,11 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-choice>.qe-input{grid-column:2;grid-row:1}
 .qe-correct{grid-column:1;grid-row:1}
 .qe-choice-side{grid-column:3;grid-row:1}
+.qe-deleted{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.qe-deleted:empty{display:none}
+.qe-deleted li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 4px 12px;border:1px dashed var(--qe-line);border-radius:10px;font-size:.86rem;color:var(--qe-muted)}
+.qe-deleted span{min-width:0;overflow-wrap:anywhere}
+.qe-deleted .qe-ghost{flex:none}
 .qe-reasons-title{margin-top:8px;font-size:.92rem}
 .qe-reasons{display:grid;gap:12px;margin:0;padding:0;list-style:none}
 .qe-reasons p{margin:0 0 5px;font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}

@@ -28,6 +28,13 @@ test('does not preserve a draft answer if the prompt, choices, or grading change
  ]) assert.deepEqual(reconcileConceptDraft(draft,batch(updated)).answers, {});
 });
 
+test('a choice deleted since then drops only the answer that picked it', () => {
+ const updated = {...item, removedChoices:[2]};
+ assert.equal(conceptQuestionsChanged([item],[updated]), true);
+ assert.deepEqual(reconcileConceptDraft(batch(item,{0:2}),batch(updated)).answers, {});
+ assert.deepEqual(reconcileConceptDraft(batch(item,{0:1}),batch(updated)).answers, {0:1});
+});
+
 test('preserves the selected answer while following required display order', () => {
  const next = batch({...item, options:['B','C','A'], answer:2, acceptedAnswers:[0], preserveOptionOrder:true});
  next.orders[0] = [0,1,2];

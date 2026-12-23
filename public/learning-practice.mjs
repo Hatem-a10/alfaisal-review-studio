@@ -160,7 +160,7 @@ function selfCheckMarkup(questions,booklet=true){
  return questions.length?`<section class="panel">${questions.map(q=>
   `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.bookletDisplayStem||q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
    ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Booklet question figure')).join('')}
-   ${q.options?.length?`<ol type="A">${q.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}
+   ${q.options?.length?`<ol type="A">${ExamEngine.choices(q).map(i=>`<li>${esc(q.options[i])}</li>`).join('')}</ol>`:''}
    <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p>${q.sourceExplanation||q.explanation||q.printedAnswer?
     '<div class="lesson-actions"><button type="button" data-lesson-self-mark="0">I got it right</button><button type="button" data-lesson-self-mark="1">I need to review it</button><span role="status" data-self-mark-feedback></span></div>':''}</details></article>`
  ).join('')}</section>`:'';

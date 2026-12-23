@@ -41,7 +41,7 @@ function retentionPanel(lesson, topic, questions) {
  const records = recallRecordsFor(lesson, topic, questions, storeOptions().retentionAttempts);
  const state = retentionForLesson(lesson, questions, records);
  const id = esc(topic.id);
- const order = state.question ? LabCore.order(state.question, 'delayed-recall-' + records.length) : [];
+ const order = state.question ? ExamEngine.choices(state.question, LabCore.order(state.question, 'delayed-recall-' + records.length)) : [];
  const question = state.question;
  return `<section class="retention-check"><h3>${esc(state.label)}</h3>
  ${question ? `<details><summary>Try a fresh question from this objective</summary>

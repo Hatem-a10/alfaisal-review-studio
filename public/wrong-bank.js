@@ -42,8 +42,8 @@ function recordWrongResults(questions,answers,{at,id=crypto.randomUUID(),exam=fa
  if(changed||exam)writeWrongBank({...wrongBank,entries:[...entries.values()],exams:exam?[...wrongBank.exams,id]:wrongBank.exams});
 }
 function bankQuestion(q){
- const {id,lectureIds,question,options,answer,acceptedAnswers,explanation,kind,reasons,caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource}=q;
- return {id,lectureIds,question,options,answer,acceptedAnswers,explanation:explanation||'',kind,reasons:options?.map((_,i)=>reasons?.[i]||''),
+ const {id,lectureIds,question,options,answer,acceptedAnswers,removedChoices,explanation,kind,reasons,caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource}=q;
+ return {id,lectureIds,question,options,answer,acceptedAnswers,removedChoices,explanation:explanation||'',kind,reasons:options?.map((_,i)=>reasons?.[i]||''),
   caseText,figures,image,imageAlt,bookletDisplayStem,references,source,sourceUrl,sourceTitle,facultyGroup,facultyBankId,facultyBankTitle,keyUncertain,selfCheck,reviewInSource,preserveOptionOrder:selfCheck||q.preserveOptionOrder};
 }
 function wrongFacultyQuestion(q){

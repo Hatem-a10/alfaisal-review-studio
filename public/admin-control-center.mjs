@@ -1184,7 +1184,7 @@ export async function openAdminCenter(){
        q=find()||window.reviewBookletAllQuestions?.(course)?.find(item=>item.id===key);
       }
       if(!q){preview.textContent='Question unavailable in the loaded courses · '+key;return}
-      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
+      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).filter((_,i)=>!q.removedChoices?.includes(i)).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
      }catch{preview.textContent='Could not open this question. Try again.'}
     }));
     controls.push(preview);
