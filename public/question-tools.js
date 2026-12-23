@@ -52,11 +52,17 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   const n=notes()[q.id]||{},id=qtEsc(q.id);
   return `<div class="q-annot" data-q-tools="${id}"><button type="button" class="q-flag" data-q-flag="${id}" aria-pressed="${n.flagged===true}">${n.flagged?'Flagged':'Flag'}</button><details class="q-note"${n.note?' data-saved':''}><summary>${n.note?'Your note':'Add note'}</summary><label>Private note<textarea data-q-note-input="${id}" rows="3" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></details>${finished&&wrong?`<button type="button" class="q-anki" data-q-anki="${id}">Copy as Anki card</button>`:''}</div>`;
  }
- // The one-question-at-a-time runner (question-flow.js) has room for two small buttons beside the question.
+ // The one-question-at-a-time runner (question-flow.js) has a small flag beside the question and a notes box under the explanation.
  globalThis.reviewQuestionHeadTools=q=>{
-  const n=notes()[q.id]||{},id=qtEsc(q.id);
-  return `<button type="button" class="q-flag" data-q-flag="${id}" data-q-icon aria-label="Flag question" title="Flag (F)" aria-pressed="${n.flagged===true}">⚑</button><details class="q-note"${n.note?' data-saved':''}><summary aria-label="Private note" title="Private note">✎</summary><div class="q-note-pop"><label>Private note<textarea data-q-note-input="${id}" rows="4" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></div></details>`;
+  return `<button type="button" class="q-flag" data-q-flag="${qtEsc(q.id)}" data-q-icon aria-label="Flag question" title="Flag (F)" aria-pressed="${notes()[q.id]?.flagged===true}">⚑</button>`;
  };
+ globalThis.reviewQuestionNoteBox=q=>`<label class="qf-note">Your notes<textarea data-q-note-auto="${qtEsc(q.id)}" rows="3" maxlength="5000" placeholder="Write your own notes on this question. They save by themselves.">${qtEsc(notes()[q.id]?.note||'')}</textarea></label>`;
+ // Saved while typing, because the set can redraw or the page can close before the box loses focus.
+ let noteTimer=0,unsaved=null;
+ function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;saveNote(id,{note:value.trim(),noteAt:new Date().toISOString()})}
+ document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
+ document.addEventListener('focusout',saveTyped);
+ addEventListener('beforeunload',saveTyped);
  const markupBeforeTools=etQuestionMarkup;
  etQuestionMarkup=function(q,i,answers,finished,prefix,...rest){
   const html=markupBeforeTools.call(this,q,i,answers,finished,prefix,...rest);
@@ -87,7 +93,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  document.addEventListener('click',async e=>{
   const b=e.target.closest?.('button');if(!b)return;
   if(b.dataset.qFlag){const now=!(b.getAttribute('aria-pressed')==='true');saveNote(b.dataset.qFlag,{flagged:now,flagAt:new Date().toISOString()});document.querySelectorAll(`[data-q-flag="${CSS.escape(b.dataset.qFlag)}"]`).forEach(x=>{x.setAttribute('aria-pressed',String(now));if(x.dataset.qIcon===undefined)x.textContent=now?'Flagged':'Flag'});return}
-  if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary'),pop=!!box?.querySelector('.q-note-pop');if(s&&!pop)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(pop){box.open=false;s?.focus()}if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
+  if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary');if(s)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
   if(b.dataset.qAnki){const q=missedCards.get(b.dataset.qAnki);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='Copied';if(typeof toast==='function')toast('Card copied. Paste the front and back into Anki.')}catch{download('anki-card.txt',QuestionToolsCore.ankiFile([q]))}return}
   if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('alfaisal-atlas-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
  });

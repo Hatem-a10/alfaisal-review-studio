@@ -318,19 +318,21 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:focus
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current{position:relative;flex:1;min-height:0;margin:0;padding:12px 2px 0;border:0;overflow:auto;overscroll-behavior:contain}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head{position:absolute;top:8px;right:0;margin:0;z-index:1}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head>.pill{display:none}
-html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head .rs-report-trigger{padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
+html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :is(.rs-report-trigger,.qe-edit-chip){margin:0;padding:4px 10px;font-size:12px;min-height:0;border-radius:999px}
 /* "Undo answer" sits beside "Report question" until the set is recorded (owner, 2026-12-06). */
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){display:flex;align-items:center;gap:8px}
 html:root body:not(.xp-exam-active) .qf-paged .qf-undo{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;min-height:0;border-radius:999px;white-space:nowrap}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:330px}
-@media(max-width:640px){html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:34px}}
+@media(max-width:640px){
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:34px}
+ /* One row on a phone: a second row would cover the question. */
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){flex-wrap:nowrap;gap:4px}
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :is(.qf-undo,.rs-report-trigger,.qe-edit-chip){padding:4px 7px;white-space:nowrap}
+}
 html:root body:not(.xp-exam-active) .qf-paged .qf-tools{margin:0;gap:6px;flex-wrap:nowrap}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools :is(.q-flag,summary){display:grid;place-items:center;width:30px;height:28px;min-width:0;min-height:0;padding:0;border:1px solid var(--rs-line,var(--line));border-radius:999px;font-size:13px;line-height:1}
-html:root body:not(.xp-exam-active) .qf-paged .qf-tools .q-note{position:relative;flex:none}
-html:root body:not(.xp-exam-active) .qf-paged .qf-tools .q-note-pop{position:absolute;right:0;top:34px;width:min(320px,80vw);padding:10px 12px 12px;border:1px solid var(--rs-line,var(--line));border-radius:14px;background:var(--rs-surface,var(--panel,#fff));box-shadow:0 12px 30px rgb(0 0 0/.22)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-guess{min-height:0;margin-top:10px;padding:6px 14px;border-radius:999px;font-size:13px}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-guess[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-guess[aria-pressed=true]::after{content:' · back tomorrow'}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{display:grid;place-items:center;width:30px;height:28px;min-width:0;min-height:0;padding:0;border:1px solid var(--rs-line,var(--line));border-radius:999px;font-size:13px;line-height:1}
+html:root body:not(.xp-exam-active) .qf-note{display:block;margin-top:14px;font-weight:600}
+html:root body:not(.xp-exam-active) .qf-note textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;resize:vertical;font-weight:400}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{margin:0 0 12px;padding-right:200px;font-size:1.15rem;line-height:1.4}
 html:root body:not(.xp-exam-active) .qf-paged .choice-selection{display:none}
 html:root body:not(.xp-exam-active) .qf-paged .answer-options{display:grid;gap:8px;margin:0}
@@ -346,7 +348,7 @@ html:root body:not(.xp-exam-active) .qf-paged .question-kind-foot{display:none}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current>.answer-feedback{grid-column:2;grid-row:1/span 30;align-self:stretch;max-height:100%;margin:0;overflow:auto;overscroll-behavior:contain}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current>.repair-note{grid-column:2}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(>.answer-feedback)>h3{padding-right:0}
- html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(:is(.rs-report-trigger,.qf-tools))>.answer-feedback{max-height:calc(100% - 38px);margin-top:38px}
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(:is(.rs-report-trigger,.qf-tools))>.answer-feedback{max-height:calc(100% - 44px);margin-top:44px}
 }
 html:root body:not(.xp-exam-active) .qf-paged .answer-feedback p{margin:6px 0}
 html:root body:not(.xp-exam-active) .qf-paged>.practice-result{flex:none;margin:8px 0 0;transform:scale(.8);transform-origin:center top;height:auto}
@@ -390,7 +392,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=wrong]{ba
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current]{height:12px;background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=right]{background:#2f9e6b}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current][data-state=wrong]{background:linear-gradient(90deg,#d0544f 0 38%,transparent 38% 62%,#d0544f 62%)}
-@media(pointer:coarse){html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools :is(.q-flag,summary){width:40px;height:36px}}
+@media(pointer:coarse){html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{width:40px;height:36px}}
 /* Footer at the bottom of the screen: keys on the left, Submit on the right. */
 html:root body:not(.xp-exam-active) .qf-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin:8px -18px 0;padding:8px 18px;border-top:1px solid var(--rs-line,var(--line))}
 html:root body:not(.xp-exam-active) .qf-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:12px;color:var(--muted)}

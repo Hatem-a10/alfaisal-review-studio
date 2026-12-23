@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {schedule} from '../public/spaced-review-core.mjs';
 import {mockMinutes} from '../public/term-practice.mjs';
 const read=name=>readFileSync(new URL('../public/'+name,import.meta.url),'utf8');
 const isCorrect=(q,v)=>v===q.answer;
@@ -29,9 +28,16 @@ test('a retry set holds only the missed and skipped questions and starts clean',
  assert.equal(next.bookletRunId,'new-run');assert.equal(next.bookletSettings.filter,'all');assert.equal(next.statsRecorded,undefined);assert.equal(next.title,'GIT booklet · retry');
 });
 
-test('a guessed answer loses its mark the next time it is graded',()=>{
- const now=Date.UTC(2026,11,22),next=schedule({streak:1,ivl:3,lapses:0,reps:1,guess:now+9e8,due:now},true,now,()=>0);
- assert.equal(next.guess,null);assert.equal(next.streak,2);
+test('a note typed under a question saves by itself, to the question it was typed on',()=>{
+ const src=read('question-tools.js'),end="addEventListener('beforeunload',saveTyped);";
+ const on={},saved=[],pending=[];
+ runInNewContext(src.slice(src.indexOf(' let noteTimer=0'),src.indexOf(end)+end.length),{Date,saveNote:(id,patch)=>saved.push([id,patch.note]),
+  document:{addEventListener:(type,f)=>{on[type]=f}},addEventListener:(type,f)=>{on[type]=f},setTimeout:f=>pending.push(f),clearTimeout:()=>{pending.length=0}});
+ const type=(qNoteAuto,value)=>on.input({target:{dataset:{qNoteAuto},value}});
+ type('q1','a');type('q1','ab ');assert.deepEqual(saved,[],'waits for a pause in typing');
+ pending[0]();assert.deepEqual(saved,[['q1','ab']]);
+ type('q1','abc');type('q2','x');assert.deepEqual(saved[1],['q1','abc'],'moving to another question keeps the first note');
+ on.beforeunload();assert.deepEqual(saved[2],['q2','x']);on.focusout();assert.equal(saved.length,3);
 });
 
 test('mock time follows 1.25 minutes a question within the allowed range',()=>{

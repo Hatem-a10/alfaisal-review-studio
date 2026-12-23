@@ -140,10 +140,8 @@
    else if(!want&&btn)btn.remove();
    const q=b.questions[i];
    if(q&&!head.querySelector(':scope>.qf-tools')&&globalThis.reviewQuestionHeadTools){const s=document.createElement('span');s.className='q-annot qf-tools';s.innerHTML=globalThis.reviewQuestionHeadTools(q);head.append(s)}
-   const feedback=el.querySelector(':scope>.answer-feedback'),guess=globalThis.reviewSpaced?.guess;
-   if(feedback&&guess&&correct(b,i)&&!q.selfCheck&&!feedback.querySelector('.qf-guess')){
-    const g=document.createElement('button');g.type='button';g.className='qf-guess';g.dataset.qfGuess=q.id;g.setAttribute('aria-pressed',String(guess(q.id)));g.title='Brings this question back tomorrow';g.textContent='I guessed this';feedback.append(g);
-   }
+   const feedback=el.querySelector(':scope>.answer-feedback');
+   if(feedback&&!feedback.querySelector('.qf-note')&&globalThis.reviewQuestionNoteBox)feedback.insertAdjacentHTML('beforeend',globalThis.reviewQuestionNoteBox(q));
   });
  }
  function undo(i){
@@ -295,6 +293,8 @@
  function finish(b,root){
   if(batch()!==b||box()!==root||b.submitted||modeOf(b)!=='now')return;
   if(!b.questions.every((q,i)=>answered(b,i)))return;
+  // Recording the set redraws it, so wait for a note being written.
+  if(document.activeElement?.matches('.qf-note textarea')){finishing=setTimeout(()=>finish(b,root),1200);return}
   if(b.review){window.reviewSpaced?.finished(b);return}
   document.getElementById('submitConceptBatch')?.click();
  }
@@ -317,7 +317,8 @@
    // The question was redrawn, so keyboard focus would fall back to the page.
    if(fresh&&(!document.activeElement||document.activeElement===document.body)){fresh.tabIndex=-1;fresh.focus({preventScroll:true})}
    if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
-   if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
+   // A question with a saved note waits, so the note can be read.
+   if(correct(b,i)&&i<b.questions.length-1&&!fresh?.querySelector('.qf-note textarea')?.value)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
   }else{
    apply();
    if(nextOpen(b,i)!==i)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);
@@ -331,10 +332,10 @@
   dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();choose(Number(event.target.dataset.questionIndex))}};
   dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();
  }
+ // Writing a note holds the question still.
+ document.addEventListener('focusin',e=>{if(e.target.closest?.('.qf-note'))clear()});
  document.addEventListener('click',e=>{
-  const guess=e.target.closest?.('[data-qf-guess]');
-  if(guess){clear();const on=guess.getAttribute('aria-pressed')!=='true';globalThis.reviewSpaced.guess(guess.dataset.qfGuess,on);guess.setAttribute('aria-pressed',String(on));return}
-  // Writing a note or flagging holds the question still.
+  // Flagging holds the question still.
   if(e.target.closest?.('.qf-tools'))clear();
   // A recorded set starts fresh next time, so its saved answers are let go.
   if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}

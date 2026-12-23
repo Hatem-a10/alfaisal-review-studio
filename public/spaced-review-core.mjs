@@ -9,7 +9,6 @@ export const MINUTE=60000,DAY=86400000;
 export function schedule(card,correct,now=Date.now(),rand=Math.random){
  const c={streak:0,ivl:0,lapses:0,reps:0,...(card||{})};
  c.reps+=1;c.last=now;
- if(c.guess)c.guess=null;
  if(!correct){c.streak=0;c.lapses+=1;c.ivl=0;c.due=now+Math.round((1+rand()*39)*MINUTE);return c}
  c.streak+=1;
  const days=c.streak===1?3+rand()*4:c.streak===2?7+rand()*7:c.streak===3?30+rand()*15:c.streak===4?60+rand()*30:Math.min(365,Math.max(30,c.ivl||30)*(2+rand()*1.2));
