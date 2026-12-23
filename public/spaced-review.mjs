@@ -180,7 +180,11 @@ import {bookletEntry} from './phase2-practice-core.mjs';
   const i=Number(t.dataset.batchQuestion);if(b.graded[i]||!Number.isInteger(b.answers[i]))return;
   const q=b.questions[i],ok=ExamEngine.isCorrect(q,b.answers[i]);
   b.graded[i]=true;if(ok)b.right+=1;
-  try{const old=cardsOf()[q.id];saveCard(q.id,{...schedule(old,ok),l:old?.l||lectureOf.get(q.id)})}catch(err){console.warn('Spaced review save',err)}
+  try{
+   const old=cardsOf()[q.id],l=old?.l||lectureOf.get(q.id);saveCard(q.id,{...schedule(old,ok),l});
+   // Review shows one copy of a question, so a right answer takes every copy of it out of Wrong answers.
+   if(ok){const x=DATA.items.find(item=>item.id===l),copies=x&&masteryGroups(x).find(g=>g.some(c=>c.id===q.id))||[q];window.reviewRecordWrongResults?.(copies,copies.map(c=>c.answer))}
+  }catch(err){console.warn('Spaced review save',err)}
  });
  // A first answer in one of a lecture's own question sets (not a review) adds the question to review.
  // "After each" records it when it is answered; "At the end" records the set when it is submitted.
