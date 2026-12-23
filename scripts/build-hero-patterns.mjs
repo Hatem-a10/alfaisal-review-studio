@@ -89,20 +89,10 @@ M['sunset']=r=>{const W=320,H=220;let haze=`<defs><radialGradient id='hz'><stop 
  return svg(W,H,`<defs>${DEF.orb}${DEF.spark}${gull}</defs>`+haze+o.s+field(r,W,H,{id:'gu',n:5,gap:55,size:[.5,1],rot:[-12,12],taken:o.pts}).s+field(r,W,H,{id:'s',n:3,gap:80,size:[.35,.7]}).s)};
 M['ember']=r=>{const W=240,H=240;return svg(W,H,defs('ember','orb')+field(r,W,H,{id:'e',n:16,gap:30,size:[.4,1.2],rot:[-20,20],op:[.5,1]}).s+field(r,W,H,{id:'o',n:3,gap:80,size:[2,3]}).s)};
 const flower=(id,petals)=>`<g id='${id}'>${Array.from({length:petals},(_,i)=>`<use href='#p' transform='rotate(${i*360/petals}) translate(0 -7)'/>`).join('')}<circle r='2.6' fill='#fff' fill-opacity='.7'/></g>`;
-// Sweetheart: little hearts floating up past a bunch of glossy heart balloons (HEART_ART).
-const HEART='M0 34C-10 24-50 2-50-24C-50-44-35-53-23-53C-11-53-3-45 0-37C3-45 11-53 23-53C35-53 50-44 50-24C50 2 10 24 0 34Z';
-M['sweetheart']=r=>{const W=340,H=300,kinds=[['ha','#ff5c7e','#c4122f'],['hb','#ffc2d4','#f0709a'],['hc','#ff8fae','#e0315c']];
- const defs=kinds.map(([id,a,b])=>`<linearGradient id='${id}g' x1='0' y1='0' x2='.4' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient><g id='${id}'><path transform='scale(.2)' d='${HEART}' fill='url(#${id}g)'/><path d='M-7.500-4.500C-7.500-7.500-5.500-8.600-3.800-8.700' fill='none' stroke='#fff' stroke-opacity='.8' stroke-width='1.200' stroke-linecap='round'/></g>`.replace(/(\.\d)00/g,'$1')).join('');
- const a=field(r,W,H,{id:'ha',n:6,gap:80,size:[.7,1.7],rot:[-22,22]}),b=field(r,W,H,{id:'hb',n:7,gap:56,size:[.5,1.2],rot:[-22,22],taken:a.pts}),c=field(r,W,H,{id:'hc',n:7,gap:44,size:[.35,.9],rot:[-22,22],taken:[...a.pts,...b.pts]});
- return svg(W,H,`<defs>${defs}${DEF.orb}${DEF.spark}</defs>`+field(r,W,H,{id:'o',n:4,gap:80,size:[1.6,3]}).s+a.s+b.s+c.s+field(r,W,H,{id:'s',n:6,gap:60,size:[.35,.8]}).s)};
-function heartArt(){const W=460,H=470,tie=[236,408];
- const tones={r:['#ff8a9c','#e0183c','#8a0620'],p:['#ffd0de','#f7769e','#c43a6c'],c:['#ff9db4','#ee3f68','#a5153c'],b:['#fff0f4','#ffb3c9','#e67a9c']};
- let g='';for(const [k,[a,b,c]] of Object.entries(tones))g+=`<radialGradient id='${k}' cx='.34' cy='.26' r='.85'><stop offset='0' stop-color='${a}'/><stop offset='.42' stop-color='${b}'/><stop offset='1' stop-color='${c}'/></radialGradient>`;
- const balloon=(k,x,y,z,rot)=>`<g transform='translate(${x} ${y}) rotate(${rot}) scale(${z})'><path d='M-5 42L0 33L5 42Z' fill='${tones[k][2]}'/><path d='${HEART}' fill='url(#${k})'/><path transform='translate(0 -1) scale(.9)' d='${HEART}' fill='none' stroke='#fff' stroke-opacity='.28' stroke-width='2'/><path d='M-39-23C-39-37-30-43-21-43' fill='none' stroke='#fff' stroke-opacity='.92' stroke-width='6' stroke-linecap='round'/><circle cx='-37' cy='-11' r='3' fill='#fff' fill-opacity='.85'/><path d='M38-22C36-6 22 8 8 20' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='4' stroke-linecap='round'/></g>`;
- const all=[['b',150,84,.78,-14],['p',318,82,.84,13],['c',234,62,.86,-2],['r',88,164,.92,-20],['c',384,168,.9,20],['b',302,184,.86,9],['p',168,182,.92,-9],['r',238,150,1.25,2]];
- let str='',bal='';for(const [k,x,y,z,rot] of all){const t=rot*Math.PI/180,kx=x-42*z*Math.sin(t),ky=y+42*z*Math.cos(t);str+=`M${r1(kx)} ${r1(ky)}Q${r1(kx+(tie[0]-kx)*.35)} ${r1(ky+(tie[1]-ky)*.6)} ${tie.join(' ')}`;bal+=balloon(k,x,y,z,rot)}
- return svg(W,H,`<defs>${g}</defs><path d='${str}M236 408q-10 26-4 56M236 408q12 24 6 50' fill='none' stroke='#ffe3ea' stroke-width='1.6' stroke-opacity='.85'/>${bal}<g fill='url(#r)'><path d='M236 408C218 388 196 392 200 406C202 420 222 418 236 408Z'/><path d='M236 408C254 388 276 392 272 406C270 420 250 418 236 408Z'/></g><circle cx='236' cy='408' r='6' fill='#ff8a9c'/>`);
-}
+// Sweetheart: plain flat hearts in thin lines, with a small filled heart between them, as simple as Ocean's waves.
+M['sweetheart']=()=>{const W=144,H=124,d='M0 34C-10 24-50 2-50-24C-50-44-35-53-23-53C-11-53-3-45 0-37C3-45 11-53 23-53C35-53 50-44 50-24C50 2 10 24 0 34Z';
+ const line=(x,y,q,a)=>`<path transform='translate(${x} ${y}) rotate(${a}) scale(${q})' d='${d}' fill='none' stroke='#fff' stroke-opacity='.34' stroke-width='${r1(2/q)}'/><path transform='translate(${x} ${y-1}) rotate(${a}) scale(${q*.62})' d='${d}' fill='none' stroke='#fff' stroke-opacity='.17' stroke-width='${r1(1.9/q)}'/>`,dot=(x,y,q,a)=>`<path transform='translate(${x} ${y}) rotate(${a}) scale(${q})' d='${d}' fill='#fff' fill-opacity='.26'/>`;
+ return svg(W,H,line(36,36,.46,-12)+line(108,98,.46,12)+dot(108,34,.16,10)+dot(36,96,.16,-10))};
 M['indigo-fire']=r=>{const W=300,H=230;const comet=`<linearGradient id='ct' x1='1' x2='0'><stop offset='0' stop-color='#fff' stop-opacity='.75'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient><g id='cm'><path d='M0-1.6L-64 0L0 1.6Z' fill='url(#ct)'/><circle r='4' fill='url(#og)'/><circle r='1.4' fill='#fff'/></g>`;
  const c=field(r,W,H,{id:'cm',n:5,gap:70,size:[1,1.6],rot:[26,34]});
  return svg(W,H,`<defs>${DEF.orb}${DEF.spark}${comet}</defs>`+stars(r,W,H,30)+c.s+field(r,W,H,{id:'o',n:3,gap:80,size:[1.4,2.4],taken:c.pts}).s+field(r,W,H,{id:'s',n:4,gap:60,size:[.35,.7],taken:c.pts}).s)};
@@ -327,7 +317,7 @@ M['frutiger-aero']=r=>{const W=360,H=260;
    so the text-side fade (a mostly horizontal mask) stays put while the motif moves. */
 const MOTION={
  'violet-dusk':[0,-1,90],ocean:[0,-1,70],lagoon:[0,-1,60],forest:[0,1,80],'emerald-sky':[0,-1,90],sunset:[0,-1,110],ember:[0,-1,40],'rose-gold':[0,-1,90],
- flamingo:[0,-1,40],onyx:[0,-1,60],sweetheart:[0,-1,38],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'crimson-violet':[0,-1,70],copper:[0,-1,120],
+ flamingo:[0,-1,40],onyx:[0,-1,60],sweetheart:[0,-1,45],'indigo-fire':[0,1,80],'cobalt-mint':[0,-1,45],'crimson-violet':[0,-1,70],copper:[0,-1,120],
  'gold-card':[0,-1,100],'slate-azure':[0,1,1],'graphite-rose':[0,-1,110],aurora:[0,-1,80],tropical:[0,-1,90],nebula:[0,-1,120],cherry:[0,1,70],
  'pine-amber':[0,-1,70],'frutiger-aero':[0,-1,80],
  'royal-gold':[0,-1,100],mocha:[0,-1,70],twilight:[0,-1,120],lavender:[0,1,90],amalfi:[0,1,48],spruce:[0,1,70],honey:[0,1,100],eclipse:[0,-1,90],
@@ -353,7 +343,7 @@ for(const g of GRADIENTS){
 for(const g of GRADIENTS)if(!MOTION[g.id])throw new Error('missing motion for '+g.id);
 
 const url=s=>`url("data:image/svg+xml,${enc(s)}")`;
-const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),SYNTH_ART=url(synthArt(rng(5))),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt()),COAST_ART=url(coastArt(rng(64))),BOAT_ART=url(boatArt()),HEART_ART=url(heartArt());
+const HONEY_ART=url(honeyArt(rng(41))),ECLIPSE_ART=url(eclipseArt(rng(77))),TROPIC_ART=url(tropicArt()),PINE_ART=url(pineArt(rng(19))),CARD_ART=url(cardArt()),ROSE_ART=url(roseArt()),SYNTH_ART=url(synthArt(rng(5))),STORM_ART=url(stormArt()),SPLASH_ART=url(splashArt()),COAST_ART=url(coastArt(rng(64))),BOAT_ART=url(boatArt());
 
 const css=`/* Accent motifs for the Home "Next assessment" card, the Learn band and the grade calculator summary (Frutiger Aero style).
    Generated by scripts/build-hero-patterns.mjs from public/accent-gradients.mjs. Do not edit by hand.
@@ -448,16 +438,9 @@ html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::before{inset:
 html:root[data-palette=amalfi] body:not(.xp-exam-active) .ln-band::after{inset:auto 38% 4% auto;width:auto;height:92%}
 @keyframes pal-glide{from{background-position:0 0}to{background-position:760px 0}}
 @keyframes pal-rock{from{transform:rotate(-2deg) translate3d(0,1px,0)}to{transform:rotate(2deg) translate3d(4px,-3px,0)}}
-/* Sweetheart: a bunch of heart balloons (::after) swaying on blush pink. */
-html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background:radial-gradient(52% 78% at 76% 26%,rgb(255 214 226 / .72),transparent 70%),linear-gradient(115deg,#4d0719 0%,#a5123a 30%,#dc3f68 58%,#ee7d9b 100%)!important}
-html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{opacity:.95}
-html:root[data-palette=sweetheart] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{
- inset:3% 13% auto auto;height:94%;aspect-ratio:460/470;border-radius:0;box-shadow:none;background:${HEART_ART} center/contain no-repeat;transform-origin:50% 90%;animation:pal-rock 6s ease-in-out infinite alternate
-}
-html:root[data-palette=sweetheart] body:not(.xp-exam-active) .ln-band::after{inset:6% 80px auto auto;height:150%}
 /* Illustrated cards: keep the text crisp where it crosses the art. */
-html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=sweetheart],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
-html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=sweetheart],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .home-spotlight :is(h2,p,.home-countdown,.home-overline,summary,time,small,text,.ss-month){text-shadow:0 1px 3px rgb(0 0 0 / .55)}
+html:root:is([data-palette=slate-azure],[data-palette=amalfi],[data-palette=honey],[data-palette=eclipse],[data-palette=royal-gold],[data-palette=tropical],[data-palette=pine-amber],[data-palette=gold-card],[data-palette=rose-gold],[data-palette=crimson-violet]) body:not(.xp-exam-active) .ln-band .tp-progress{background:rgb(0 0 0 / .42)!important}
 /* Royal gold: navy and gold, split by a crisp gold edge so the middle never turns grey, with crisp light beams. */
 html:root[data-palette=royal-gold] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){
  background:
@@ -476,7 +459,6 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
 html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{background:linear-gradient(180deg,rgb(255 160 140 / .1),transparent 46%)}
 /* Phones: move the art clear of the title, which spans most of the card. */
 @media (max-width:600px){
- html:root[data-palette=sweetheart] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 3% 3% auto;height:68%}
  html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight::after{inset:auto 9% 4% auto;width:34%}
  html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight{background-position:0 0,80% center!important}
  html:root[data-palette=amalfi] body:not(.xp-exam-active) .home-spotlight::before{height:85px;background-size:380px 85px}
@@ -487,7 +469,7 @@ html:root[data-palette=eclipse] body:not(.xp-exam-active) :is(.home-spotlight,.l
  html:root[data-palette=rose-gold] body:not(.xp-exam-active) .home-spotlight{background-position:right 5% top 66%,0 0,0 0!important}
 }
 @keyframes pal-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--pal-dy,0),0)}}
-@media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none}html:root:is([data-palette=amalfi],[data-palette=sweetheart]) body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background-size:auto,0 0,100% 24%,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) .ln-band{background-size:auto,0 0,0 0,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){html:root[data-palette] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{animation:none}html:root[data-palette=amalfi] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::after{animation:none}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero){background-size:auto,0 0,100% 24%,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) .ln-band{background-size:auto,0 0,0 0,auto!important}html:root[data-palette=slate-azure] body:not(.xp-exam-active) :is(.home-spotlight,.ln-band,.grade-hero)::before{transform:rotate(9deg)}}
 `;
 writeFileSync(new URL('public/hero-patterns.css',root),css);
 console.log('hero-patterns.css',css.length,'bytes,',GRADIENTS.length,'motifs');
