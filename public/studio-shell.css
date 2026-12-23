@@ -323,7 +323,12 @@ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :i
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){display:flex;align-items:center;gap:8px}
 html:root body:not(.xp-exam-active) .qf-paged .qf-undo{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;min-height:0;border-radius:999px;white-space:nowrap}
 html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:330px}
-@media(max-width:640px){html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:34px}}
+@media(max-width:640px){
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question:has(>.section-head .qf-undo)>h3{padding-right:0;padding-top:34px}
+ /* One row on a phone: a second row would cover the question. */
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head:has(:is(.qf-undo,.qf-tools)){flex-wrap:nowrap;gap:4px}
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question>.section-head :is(.qf-undo,.rs-report-trigger,.qe-edit-chip){padding:4px 7px;white-space:nowrap}
+}
 html:root body:not(.xp-exam-active) .qf-paged .qf-tools{margin:0;gap:6px;flex-wrap:nowrap}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .qf-tools .q-flag{display:grid;place-items:center;width:30px;height:28px;min-width:0;min-height:0;padding:0;border:1px solid var(--rs-line,var(--line));border-radius:999px;font-size:13px;line-height:1}
 html:root body:not(.xp-exam-active) .qf-note{display:block;margin-top:14px;font-weight:600}
@@ -343,7 +348,7 @@ html:root body:not(.xp-exam-active) .qf-paged .question-kind-foot{display:none}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current>.answer-feedback{grid-column:2;grid-row:1/span 30;align-self:stretch;max-height:100%;margin:0;overflow:auto;overscroll-behavior:contain}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current>.repair-note{grid-column:2}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(>.answer-feedback)>h3{padding-right:0}
- html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(:is(.rs-report-trigger,.qf-tools))>.answer-feedback{max-height:calc(100% - 38px);margin-top:38px}
+ html:root body:not(.xp-exam-active) .qf-paged>.concept-question.qf-current:has(:is(.rs-report-trigger,.qf-tools))>.answer-feedback{max-height:calc(100% - 44px);margin-top:44px}
 }
 html:root body:not(.xp-exam-active) .qf-paged .answer-feedback p{margin:6px 0}
 html:root body:not(.xp-exam-active) .qf-paged>.practice-result{flex:none;margin:8px 0 0;transform:scale(.8);transform-origin:center top;height:auto}
