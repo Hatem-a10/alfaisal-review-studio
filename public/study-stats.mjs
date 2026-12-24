@@ -173,7 +173,7 @@ function heat(g,weeks=26,streak=0){
   if(d>date)return '<i class="ss-day" data-future="1"></i>';
   const a=days[d];let level=0,text;
   if(measure==='completion'){const row=dayCompletion(d,baseline[d],a);level=row.required===null?-1:row.required===0?0:Math.min(4,Math.ceil(row.completed/row.required*4));text=row.required===null?'Schedule unknown':row.required===0?'Rest day':row.completed+' of '+row.required+' required tasks'}
-  else{const v=measure==='questions'?a?.practice||0:a?.reviews||0;level=v===0?0:v<5?1:v<15?2:v<30?3:4;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':'review passes')}
+  else{const v=measure==='questions'?a?.practice||0:a?.reviews||0;level=(measure==='questions'?[1,20,50,100]:[1,5,15,30]).filter(step=>v>=step).length;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':'review passes')}
   // A span, not a button: the site's button styles round and resize every button.
   return '<span role="button" tabindex="'+(d===date?'0':'-1')+'" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
  };
