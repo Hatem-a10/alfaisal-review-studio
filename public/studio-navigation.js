@@ -140,17 +140,13 @@
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
  function labSelectorPage(){
   const cards=[
-   {id:'anatomy',label:'3D Lab',description:'Rotate and explore anatomy models',icon:anatomy?.querySelector('svg')?.outerHTML||navGlyph('bone'),image:'/lab-previews/anatomy.jpg'},
-   {...microscope,description:'Zoom in on histology slides',image:'/lab-previews/microscope.jpg'},
+   {id:'anatomy',label:'3D Lab',description:'Rotate and explore anatomy models',icon:anatomy?.querySelector('svg')?.outerHTML||navGlyph('bone'),image:'/lab-previews/anatomy-head.webp'},
+   {...microscope,description:'Zoom in on histology slides',image:'/lab-previews/microscope-lenses.webp'},
   ];
   return '<section id="labSelector" aria-labelledby="labSelectorTitle"><h1 id="labSelectorTitle" tabindex="-1">Labs</h1>'
    +'<div class="lab-selector-grid">'+cards.map(card=>'<button type="button" class="lab-choice lab-choice-'+card.id+'" data-view="'+card.id+'">'
      +'<span class="lab-choice-preview"><img alt="" src="'+card.image+'" decoding="async"></span>'
-     +'<span class="lab-choice-copy">'+card.icon+'<strong>'+card.label+'</strong><small>'+card.description+'</small></span></button>').join('')+'</div>'
-   +'<details class="lab-photo-credits"><summary>Photo credits</summary><p>'
-   +'<a href="https://commons.wikimedia.org/wiki/File:Didactic_model_of_a_mammal_Kidney.jpg">Kidney model by the Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and '
-   +'<a href="https://commons.wikimedia.org/wiki/File:Microscope_with_multiple_lenses_focused_on_a_glass_slide.jpg">Microscope by Shixart1985</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>). '
-   +'Both photographs were resized and framed for the cards.</p></details></section>';
+     +'<span class="lab-choice-copy">'+card.icon+'<strong>'+card.label+'</strong><small>'+card.description+'</small></span></button>').join('')+'</div></section>';
  }
  const mobile=document.querySelector('.ui-mobile-nav');
  if(!mobile)return;
