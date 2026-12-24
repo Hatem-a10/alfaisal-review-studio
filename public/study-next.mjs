@@ -1,12 +1,12 @@
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {escapeHTML as esc} from './html-escape.mjs';
-/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, wrongEntriesToPractice, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
+/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, wrongEntriesToPractice, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast, navGlyph */
 import {activeBookletPaths} from './active-booklet-core.mjs';
-import {courses} from './course-registry.mjs';
+import {courses,allCourses} from './course-registry.mjs';
 import {revisionQueue,topicCoverage,practicalResumeEntries} from './study-next-core.mjs';
 
 const content=()=>document.getElementById('content');
-const label=code=>courses[code]?.label||code;
+const label=code=>allCourses[code]?.label||code;
 const localTime=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleString():'No successful sync yet';
 const itemById=id=>DATA.items.find(item=>item.id===id);
 const hiddenCourse=course=>course==='CVP'&&window.reviewCvpArchived?.()&&!window.reviewArchiveEnabled?.();
@@ -43,6 +43,8 @@ function activeAttempt(){
  if(originalRun&&!originalRun.finishedAt&&(!isAdaptedAjrSet(originalRun.setId)||canStudyAdaptedAjr())){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
  return null;
 }
+// Icon and hue per entry, the same ones the Practice hub and Labs use.
+const resumeLook={booklet:['booklet',268],mock:['timer',22],original:['exam',42],sets:['layers',212],wrong:['wrongs',330],lab:['flask',168],ospe:['stethoscope',286],lesson:['book',212]};
 function resumeCard(){
  const saved=options();
  if(saved.dashboardContinueStudying===false){content()?.querySelector('#studyNextResume')?.remove();return;}
@@ -63,9 +65,11 @@ function resumeCard(){
   return !(entry.course==='CVP'&&window.reviewCvpArchived?.());
  });
  if(!slots.length){content()?.querySelector('#studyNextResume')?.remove();return;}
- html('studyNextResume','<h2>Continue studying</h2><div class="study-next-resume">'+slots.map(e=>{
-  const position=e.detail|| (e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):Number.isInteger(e.position)?'Question '+(e.position+1)+(e.total?' of '+e.total:''):e.answered+' of '+e.total+' answered');
-  return `<button data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}"><strong>${esc(e.kind==='practice-set'?'Resume '+e.title:e.title)}</strong><span>${esc([label(e.course),position].filter(Boolean).join(' · '))}</span></button>`;
+ html('studyNextResume','<div class="ln-band"><h2>Continue studying</h2></div><div class="study-next-resume">'+slots.map(e=>{
+  const [glyph,hue]=resumeLook[e.kind==='practice-set'?e.id:e.kind==='missed'?'wrong':e.kind];
+  const position=esc(e.detail||(e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):''))||(Number.isInteger(e.position)?'Question <b>'+(e.position+1)+'</b>'+(e.total?' of '+e.total:''):'<b>'+e.answered+'</b> of '+e.total+' answered');
+  const bar=e.total?`<span class="ln-bar"><i style="width:${Math.min(100,(e.answered??e.position)/e.total*100)}%"></i></span>`:'';
+  return `<button type="button" data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}" style="--ln-h:${hue}"><span class="ln-icon">${navGlyph(glyph).replace(' class="nav-icon"','')}</span><span class="ln-main"><strong>${esc(e.title)}</strong><span class="ln-metric">${bar}<small>${[esc(label(e.course)),position].filter(Boolean).join(' · ')}</small></span></span><span class="ln-chev" aria-hidden="true">›</span></button>`;
  }).join('')+'</div>');
 }
 async function openTopic(id,index){

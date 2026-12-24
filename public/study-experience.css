@@ -49,9 +49,6 @@ html:root body:not(.xp-exam-active) :is(#content,#siteAdmin) :is(.ln-compact,.ho
  html:root body #content .ln-compact .ln-step{flex:0 1 auto!important;width:auto!important;margin-inline-start:auto!important}
  #content .ln-compact summary{white-space:nowrap}
  html:root body #content .home-feature-grid .home-spotlight-content h2{font-size:1.55rem!important;margin-block:6px!important}
- #content .home-feature-grid #studyNextResume{margin:0;padding:12px}
- #content .home-feature-grid #studyNextResume .study-next-resume{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
- #content .home-feature-grid #studyNextResume button{flex:0 0 85%;scroll-snap-align:start}
  html:root body:not(.xp-exam-active) #content .schedule-next>[data-next-exam]{display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-height:44px;white-space:normal;text-align:left}
  #content [data-next-exam]::after{content:'▾'}
  #content [data-next-exam][aria-expanded=true]::after{content:'▴'}
