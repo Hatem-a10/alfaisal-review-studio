@@ -84,7 +84,7 @@ html:has(#xpExam),body:has(#xpExam){overflow:hidden!important;scrollbar-width:no
 
 .study-next-panel h2 { margin-top: 0; }
 .study-next-panel li { margin-block: .4rem; }
-.study-next-actions,.study-next-resume { display: flex; flex-wrap: wrap; gap: .4rem; }
+.study-next-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .study-next-dialog { width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; }
 #studySyncDetails dt { color: var(--muted); font-size: .85em; }
 #studySyncDetails dd { margin: 0 0 .45rem; }

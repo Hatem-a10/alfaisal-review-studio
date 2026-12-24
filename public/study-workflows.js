@@ -382,7 +382,18 @@ function queuePracticeDraftSave(){
  clearTimeout(practiceDraftTimer);
  practiceDraftTimer=setTimeout(savePracticeDraft,200);
 }
+// When each kind of set was last studied, so Home's Continue studying opens the latest one on any device.
+function noteStudiedSet(){
+ if(view!=='practice'||!etSet||etSet.finished)return;
+ try{
+  const options=storeOptions(),times=options.studyNextSets||{},tool=practiceSetTool(etSet),time=v=>Date.parse(v)||0;
+  // A fresh note is enough while the same set stays the latest; don't rewrite the options on every answer.
+  if(Date.now()-time(times[tool])<60000&&Object.values(times).every(v=>time(v)<=time(times[tool])))return;
+  saveOptions({...options,studyNextSets:{...times,[tool]:new Date().toISOString()}});
+ }catch(error){console.warn('Noting the latest practice set',error)}
+}
 function savePracticeDraft(){
+ noteStudiedSet();
  clearTimeout(practiceDraftTimer);
  practiceDraftTimer=0;
  checkParkedPracticeAccount();
