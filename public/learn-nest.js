@@ -864,7 +864,7 @@
    const stable=d?m.topics.filter(t=>{try{return LabCore.mastered(d,t)}catch{return false}}).length:0;
    return card({attrs:'data-ln-practical="'+esc(m.id)+'"',hue:meta(k).hue,icon:meta(k).icon,title:m.title,metrics:stable||labQuestions(m)?[metric(stable,m.topics.length,'topics stable')]:[],count:labQuestions(m)||null,countLabel:labQuestions(m)===1?'question':'questions'});
   }).join('')).join('');
-  return head+open+'<div class="ln-subjects">'+stations+(rows||'<div class="ln-panel ln-empty-state"><p>No practicals have been added for this course yet.</p></div>')+'</div></section>';
+  return head+open+'<div class="ln-subjects">'+stations+rows+'</div></section>';
  }
  function practicalPage(id){
   const m=practicalById(id);if(!m){if(!labPack())return '<div class="ln-panel" role="status">Loading practical…</div>';mode='ospe';return ospePage(course)}
