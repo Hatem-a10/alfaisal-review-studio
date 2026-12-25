@@ -29,6 +29,6 @@ test('owners get one email after two failures in a row and one on recovery, and 
  await run(0,{root:500});await run(1);assert.deepEqual(sent,[],'one bad check is not an outage');
  await run(2,{root:500});assert.equal((await run(3,{root:500})).alerted,undefined);
  refuse=false;await run(4,{root:500});await run(5,{root:500});
- assert.deepEqual(sent,['Alfaisal Atlas is down']);
- await run(6);await run(7);assert.deepEqual(sent,['Alfaisal Atlas is down','Alfaisal Atlas is working again']);
+ assert.deepEqual(sent,['Alfaisal.Review is down']);
+ await run(6);await run(7);assert.deepEqual(sent,['Alfaisal.Review is down','Alfaisal.Review is working again']);
 });

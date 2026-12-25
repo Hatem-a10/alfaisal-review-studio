@@ -85,7 +85,7 @@ bun run prepare:model   # downloads missing FBX files into .asset-cache/fbx, ver
 bun run verify:model    # checks the GLB hash, structure IDs, source objects and geometry
 ```
 
-## Alfaisal Atlas surface cleanup (2026-12)
+## Alfaisal.Review surface cleanup (2026-12)
 
 `scripts/build-lecture-models.py nose` rewrites two dense surfaces in the shipped GLB.
 The illustrative maxillary sinus surface is welded, smoothed with Taubin smoothing and simplified to

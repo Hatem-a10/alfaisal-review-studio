@@ -20,7 +20,7 @@ function guideParagraphs(value){
  return rows.map(v=>`<p>${esc(typeof v==='string'?v:JSON.stringify(v))}</p>`).join('');
 }
 function guideList(values,cls=''){return values?.length?`<ul class="${cls}">${values.map(v=>`<li>${esc(typeof v==='string'?v:v.term?`${v.term}: ${v.definition}`:JSON.stringify(v))}</li>`).join('')}</ul>`:''}
-function figureCredit(p){const text=esc([p.credit||'Alfaisal Atlas diagram',p.license].filter(Boolean).join(', '));return p.creditUrl?`<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener noreferrer">${text}</a>`:text}
+function figureCredit(p){const text=esc([p.credit||'Alfaisal.Review diagram',p.license].filter(Boolean).join(', '));return p.creditUrl?`<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener noreferrer">${text}</a>`:text}
 function guideFigure(ref,caption){const images=ref?.image?[ref]:typeof DIAGRAMS==='undefined'?[]:DIAGRAMS[ref?.source+':'+ref?.page]||[];return images.map(p=>`<figure class="lesson-figure extracted-figure"><a href="${esc(p.image)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" ${p.width&&p.height?`width="${p.width}" height="${p.height}"`: ''} src="${esc(p.image)}" alt="${esc(p.caption||caption||'Lecture diagram')}${ref.source?' · extracted source figure':''}"></a><figcaption>${esc(p.caption||caption||'Lecture diagram')} · ${ref.source?`source ${sourceById(ref.source)?.unit==='slide'?'slide':'page'} ${ref.page}`:figureCredit(p)} · <button type="button" class="image-caption-open" data-image-src="${esc(p.image)}">Enlarge diagram</button></figcaption></figure>`).join('')}
 function objectiveCards(sections){
  return sections.flatMap((section,topic)=> (section.concepts||[]).map(concept=>({concept,section,topic})));
@@ -155,7 +155,7 @@ function lessonPrintMarkup(item,guide,exampleFor=()=>''){
   }).filter(Boolean);
   return `<article class="print-topic"><h2>${index+1}. ${esc(section.title)}</h2>${guideParagraphs(section.body||section.paragraphs)}${objectiveConcepts(section)}${list('What to remember',section.keyPoints)}${list('Compare the cases',section.comparison)}${example?block('Worked example',guideParagraphs(example)):''}${application?block('Apply it',guideParagraphs(application)):''}${list('Common exam traps',section.pitfalls)}${list('Sources',refs)}</article>`;
  }).join('');
- return `<header><p>Alfaisal Atlas · ${esc(item.id)}</p><h1>${esc(item.title)}</h1></header>${block('Overview',guideParagraphs(guide.overview))}${list('Learning objectives',guide.objectives)}${list('Source notes',guide.sourceNotes)}${sections}${list('Lecture recap',guide.summary)}`;
+ return `<header><p>Alfaisal.Review · ${esc(item.id)}</p><h1>${esc(item.title)}</h1></header>${block('Overview',guideParagraphs(guide.overview))}${list('Learning objectives',guide.objectives)}${list('Source notes',guide.sourceNotes)}${sections}${list('Lecture recap',guide.summary)}`;
 }
 document.addEventListener('click',event=>{
  if(!event.target.closest?.('[data-print-lesson]'))return;

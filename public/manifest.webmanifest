@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Alfaisal Atlas",
-  "short_name": "Atlas",
+  "name": "Alfaisal.Review",
+  "short_name": "Alfaisal.Review",
   "description": "Your personal medical study space.",
   "start_url": "/index.html",
   "scope": "/",

@@ -224,7 +224,7 @@
  const content=document.getElementById('content');let named='';
  function namePage(){
   const heading=content.querySelector('h1'),name=heading?.textContent.trim();if(!name||name===named)return;
-  document.title=name==='Home'?'Alfaisal Atlas':name+' · Alfaisal Atlas';
+  document.title=name==='Home'?'Alfaisal.Review':name+' · Alfaisal.Review';
   if(named&&document.activeElement===document.body){heading.tabIndex=-1;heading.focus({preventScroll:true})}
   named=name;
  }

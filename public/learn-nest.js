@@ -814,7 +814,7 @@
   if(kind==='videos'){
    const v=videosFor(x),short=biteVideos(x);if(!v.length&&!short.length)return head+empty('No videos have been added for this lecture yet.');
    // The site's own videos come first (jude, 2026-12-23).
-   return head+open+(short.length?'<h3 class="ln-block">Bite-sized videos</h3><div class="ln-bite-videos" data-bite-lecture="'+esc(x.id)+'">'+short.map(v=>'<figure>'+window.reviewBitePlayer(v.src,v.title,biteViewer)+'<figcaption><strong>'+esc(v.title)+'</strong>'+(v.caption?'<p>'+esc(v.caption)+'</p>':'')+'</figcaption></figure>').join('')+'</div><p class="ln-bite-note">© Alfaisal Atlas. These videos are for signed-in students here. Do not record, copy or share them.</p>'+(v.length?'<h3 class="ln-block">Lecture recordings</h3>':''):'')+(v.length?videoList(v,lectureTitle(x)):'')+'</section>';
+   return head+open+(short.length?'<h3 class="ln-block">Bite-sized videos</h3><div class="ln-bite-videos" data-bite-lecture="'+esc(x.id)+'">'+short.map(v=>'<figure>'+window.reviewBitePlayer(v.src,v.title,biteViewer)+'<figcaption><strong>'+esc(v.title)+'</strong>'+(v.caption?'<p>'+esc(v.caption)+'</p>':'')+'</figcaption></figure>').join('')+'</div><p class="ln-bite-note">© Alfaisal.Review. These videos are for signed-in students here. Do not record, copy or share them.</p>'+(v.length?'<h3 class="ln-block">Lecture recordings</h3>':''):'')+(v.length?videoList(v,lectureTitle(x)):'')+'</section>';
   }
   if(kind==='slides'){
    const sl=slidesFor(x);
