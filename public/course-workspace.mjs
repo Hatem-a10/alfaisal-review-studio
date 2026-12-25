@@ -1,6 +1,6 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, storeOptions, saveOptions, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
 import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
-import {courses,currentCourses,allCourses,termLessons,progressLectureCourses,validProgressDates} from './course-registry.mjs';
+import {courses,currentCourses,allCourses,termLessons,progressCourse,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
 import {termPage} from './term-catalog.mjs';
 import {renalTbl2EndsAt,renalTbl2Id,renalTbl2Open} from './renal-tbl2-window.mjs';
@@ -78,7 +78,7 @@ window.reviewEnsureCourses=async ids=>{
 // leave again when turned off.
 let megaPack=null,megaLoading=null,megaShown=false;
 const megaWanted=()=>!!renalTeaching&&window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&(window.reviewManagedFlags?.megaLectures===true
- ||(window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole))&&typeof storeOptions==='function'&&storeOptions()?.adminMegaLessons===true);
+ ||(window.reviewAdmin===true||window.reviewAdminRole==='owner')&&typeof storeOptions==='function'&&storeOptions()?.adminMegaLessons===true);
 function syncMegaLectures(){
  const want=megaWanted();
  if(want===megaShown)return false;
@@ -100,8 +100,8 @@ window.reviewSyncMegaLectures=()=>{if(syncMegaLectures())render()};
 window.addEventListener('mega-lessons-preference',window.reviewSyncMegaLectures);
 window.reviewCourseConfig=id=>typeof id!=='string'?undefined:Object.hasOwn(courses,id)?courses[id]:Object.hasOwn(currentCourses,id)?currentCourses[id]:undefined;
 window.reviewLessonCourseOptions=()=>[['all','All available courses'],...(enabled()?shownCourses(archiveScope()).map(id=>[id,allCourses[id]]):registryCourseEntries).map(([id,c])=>[id,c.label])];
-window.reviewProgressLectureCourse=id=>progressLectureCourses.get(id);
-window.reviewAllowsUnscheduledDates=id=>progressLectureCourses.get(id)?.unscheduled===true;
+window.reviewProgressLectureCourse=progressCourse;
+window.reviewAllowsUnscheduledDates=id=>progressCourse(id)?.unscheduled===true;
 window.reviewValidProgressDates=(dates,id)=>validProgressDates(dates,window.reviewAllowsUnscheduledDates(id));
 window.reviewCvpArchived=enabled;
 window.reviewArchiveEnabled=archiveEnabled;
@@ -208,8 +208,11 @@ function open(course,route,subject=null,keepPapers=false){
  const hash='#'+course+'/'+route;
  const next=workspaceRoute(hash);
  if(!next||next.course==='CVP'&&!archiveEnabled()||!window.REVIEW_STUDIO_FRESH_ACCOUNTS)return;
+ // Code that opens a page is a new step too, not part of the last Back.
+ window.reviewPlaces?.clear();
  if(next.view==='learning')window.reviewBrowseCourse?.(next.course,subject);
- if(location.hash!==hash)history.pushState(null,'',hash);
+ // Back and refresh return to the open subject instead of the bare course page.
+ if(location.hash!==hash)history.pushState({subject},'',hash);
  show(next,keepPapers);
  render();
 }
@@ -299,7 +302,7 @@ function restore(){
   route=null;view='dashboard';if(window.reviewManagedFlags?.archiveCvp===false)history.replaceState(null,'','#dashboard');
  }
  if(enabled()&&location.hash==='#archive'){view='dashboard';history.replaceState(null,'','#dashboard')}
- if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course);
+ if(route?.view==='learning'&&route.course)window.reviewBrowseCourse?.(route.course,history.state?.subject);
  show(route);
  if(enabled()&&!route&&view!=='dashboard'&&renalViews.includes(view))show({course:defaultWorkspaceCourse(view),view});
 }

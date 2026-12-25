@@ -27,6 +27,7 @@
  },{passive:true});
  // Only keyboard focus opens it; a mouse click inside must not keep it open once the pointer leaves.
  sidebar.addEventListener('focusin',e=>{if(!pinned&&e.target.matches(':focus-visible'))peek(true)});
+ sidebar.addEventListener('focusout',e=>{if(!pinned&&e.relatedTarget&&!sidebar.contains(e.relatedTarget)&&!e.relatedTarget.closest('#sidebarSwitch,#sidebarEdge'))peek(false)});
  // Leaving the window sends no pointermove, so close on exit too.
  document.documentElement.addEventListener('mouseleave',()=>{if(!pinned)peek(false)});
  sidebar.addEventListener('click',e=>{if(!pinned&&e.target.closest('nav button,.brand'))peek(false)});

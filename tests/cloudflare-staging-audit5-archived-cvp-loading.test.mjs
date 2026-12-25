@@ -71,7 +71,7 @@ function supplemental({fresh=true,archive=false,permitted=false}={}){
 }
 test('CVP-specific walkthrough is fetched only after explicitly authorized archive visit',async()=>{
  const a=supplemental();await a.init();
- assert.deepEqual(a.paths.sort(),['/lesson-expansion-data-active.json?v=1','/supplemental-objective-questions-active.json?v=1','/topic-takeaways-active.json?v=1'].sort());
+ assert.deepEqual(a.paths.sort(),['/lesson-expansion-data-active.json?v=1','/supplemental-objective-questions-active.json?v=2','/topic-takeaways-active.json?v=1'].sort());
  a.render();assert.ok(a.counts().normal>0);
  a.setArchive(true,false);await a.init();assert.equal(a.paths.length,3);
  a.setArchive(true,true);await a.init();assert.deepEqual(a.paths.filter(x=>x.includes('cvp-source')),[ '/cvp-source-walkthroughs.json?v=2' ]);
@@ -92,7 +92,7 @@ test('enriched search does not trigger archived bank requests before workspace p
 test('split active academic pack preserves every MOL question and restores canonical CVP order',async()=>{
  const original=JSON.parse(source('supplemental-objective-questions.json')),active=JSON.parse(source('supplemental-objective-questions-active.json'));
  const mol=original.questions.filter(q=>q.lectureIds.every(id=>id.startsWith('MOL-')));
- assert.equal(active.questions.length,624);
+ assert.equal(active.questions.length,48);
  assert.deepEqual(active.questions,mol);
  assert.deepEqual(active.mappings,Object.fromEntries(Object.entries(original.mappings).filter(([,value])=>JSON.stringify(value).includes('MOL-'))));
  assert.deepEqual(active.append,Object.fromEntries(Object.entries(original.append).filter(([id])=>/mol/i.test(id))));
@@ -110,4 +110,13 @@ test('split active academic pack preserves every MOL question and restores canon
  assert.deepEqual(learning.questions.map(q=>q.id),original.questions.map(q=>q.id));
  assert.equal(paths.filter(p=>p.includes('cvp-source')).length,1);
  assert.equal(paths.filter(p=>p.includes('supplemental-objective-questions.json')).length,1);
+});
+test('MOL question packs load only for an archived MOL or CVP course, never for current courses',()=>{
+ for(const [scope,waits] of [[null,false],['REN',false],['MOL',true],['CVP',true],[undefined,true]]){
+  const paths=[],host={innerHTML:''};let normal=0;
+  const win={REVIEW_STUDIO_FRESH_ACCOUNTS:true,reviewArchiveScope:()=>scope,addEventListener(){}};
+  const ctx=vm.createContext({window:win,view:'learning',render:()=>{normal++},document:{getElementById:()=>host,addEventListener(){}},esc:String,fetch:path=>{paths.push(path);return new Promise(()=>{})}});
+  vm.runInContext(source('supplemental-objectives.js'),ctx);ctx.render();
+  assert.equal(normal,waits?0:1,String(scope));assert.equal(paths.length,waits?3:0,String(scope));
+ }
 });

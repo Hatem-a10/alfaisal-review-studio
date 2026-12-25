@@ -1,0 +1,1 @@
+Changed: accent colours redrawn: new Honey, Eclipse, Gold card, Flamingo, Onyx, Amalfi and Sweetheart, new artwork for Lavender, Slate azure, Royal gold, Emerald, Tropical, Pine amber and Rose gold. Magenta blue, Olive gold, Berry, Plum peach, Rosewood, Orchid and Crimson violet are retired; anyone using them moves to a similar one.

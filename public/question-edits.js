@@ -1,13 +1,14 @@
 /* Admin question edits, applied for every student.
-   Owners and Admins edit questions in the question editor (admin-question-editor.mjs). The edits are an
+   Owners edit questions in the question editor (admin-question-editor.mjs). The edits are an
    overlay served by /api/control-center/student/question-edits; this script applies them in place to the
    lesson bank, booklet packs and lecture question sets. Question IDs and choice positions never change,
-   so saved answers and attempts keep pointing at the same choice. Mock exams already taken keep their
+   so saved answers and attempts keep pointing at the same choice. A deleted choice stays in place, listed in
+   removedChoices, and ExamEngine.choices leaves it out of what students see. Mock exams already taken keep their
    own copy of each question. */
 (()=>{
  'use strict';
  const endpoint='/api/control-center/student/question-edits',storeKey='review-question-edits-v1';
- const FIELDS=['question','options','answer','acceptedAnswers','explanation','reasons'];
+ const FIELDS=['question','options','answer','acceptedAnswers','removedChoices','explanation','reasons'];
  // Extra fields (SAQ answers, images): an edit that sets one overrides it; otherwise the original value stays.
  const EXTRA=['type','modelAnswer','saqExplanation','printedAnswer','sourceExplanation','media'];
  const KIND_OF={__booklet:'booklet',__instructor:'anzhelika',__pasttbl:'pasttbl',__bitesized:'bitesized'};
@@ -50,7 +51,7 @@
  function makeCreated(e,extra){
   let q=created.get(e.id);
   if(!q){q={id:e.id,lectureIds:[e.lectureId],adminAdded:true,...extra};created.set(e.id,q)}
-  if(e.fields&&(q.__qeRev||0)!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}setExtra(q,e.fields,null);mark(q,e.rev)}
+  if(e.fields&&q.__qeRev!==e.rev){for(const key of FIELDS){if(e.fields[key]===undefined)delete q[key];else q[key]=clone(e.fields[key])}setExtra(q,e.fields,null);q.type??='mcq';mark(q,e.rev)}
   return e.fields?q:null;
  }
  // Lesson bank: patch every copy, take hidden questions out (kept for restoring) and add new lecture questions.
@@ -105,6 +106,11 @@
  }
  // Raw booklet pack or slice questions, before they are turned into practice questions.
  function applyRaw(questions){return Array.isArray(questions)?questions.map(patch).filter(q=>!q||!isHidden(q.id)):questions}
+ // A whole course booklet: raw questions with their edits, plus the ones added to its lectures' Booklet sets.
+ function applyBooklet(questions,course){
+  const added=[...edits.values()].filter(e=>e.created&&e.kind==='booklet'&&!e.hidden&&e.lectureId.startsWith(course+'-'));
+  return applyRaw(questions).concat(added.map(e=>makeCreated(e,{kind:LABEL.booklet,preserveOptionOrder:true})).filter(Boolean));
+ }
  function notify(){
   for(const listener of listeners){try{listener()}catch{}}
   try{decorateAll(document.querySelector('#content'))}catch{}
@@ -126,8 +132,7 @@
  if(version)settle();else setTimeout(()=>settle(),2500);
  const first=refresh().catch(()=>{}).finally(()=>settle());
 
- const editorRoles=new Set(['owner','admin']);
- const canEdit=()=>editorRoles.has(window.reviewAdminRole);
+ const canEdit=()=>window.reviewAdminRole==='owner';
  async function openEditor(target={}){
   const editor=await import('/admin-question-editor.mjs?v=1');
   return editor.openQuestionEditor(target);
@@ -207,7 +212,7 @@
   first.then(()=>{if(lastVersion!==version)notify()});
  }
  window.reviewQuestionEdits={
-  ready,refresh,sync,patch,applyBank,applyTopics,applySet,applyRaw,canEdit,openEditor,
+  ready,refresh,sync,patch,applyBank,applyTopics,applySet,applyRaw,applyBooklet,canEdit,openEditor,
   get version(){return version},
   edit:id=>edits.get(id)||null,
   edits:()=>[...edits.values()],

@@ -1,15 +1,17 @@
 import {storageChart} from './admin-storage-chart.mjs';
 import {csvRows,parseGroupCSV} from './admin-csv.mjs';
-import {courses as courseRegistry} from './course-registry.mjs';
-const roleNames={owner:'Owner',admin:'Admin',editor:'Content Editor',moderator:'Moderator',student:'Student'};
+import {allCourses,currentCourses} from './course-registry.mjs';
+const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
- overview:'Overview', students:'Students', roles:'Staff roles', academics:'Schedule & groups',coverage:'Course coverage',
+ builder:'Course Builder',
+ overview:'Overview', students:'Students', roles:'Creators & roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
  analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
+ builder:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',
  overview:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',
  students:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M17 11a3 3 0 1 0 0-6 M22 21a6 6 0 0 0-5-6',
  roles:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
@@ -28,7 +30,7 @@ const sectionIcons={
 };
 const sectionGroups=[
  ['People','students','roles','announcements'],
- ['Courses','academics','coverage','resources'],
+ ['Courses','builder','academics','coverage','resources'],
  ['Questions & reports','questions','reports'],
  ['Insights','analytics','trends','signins'],
  ['System','site','storage','audit'],
@@ -59,7 +61,7 @@ async function request(path, options={}, retried=false) {
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
  if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity())return request(path,options,true);
- if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true});
+ if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true,challenge:data.challenge===true});
  return data;
 }
 /**
@@ -208,34 +210,28 @@ function openForm(title, fields, submitLabel='Save', submit) {
 }
 function confirm(title, wording) {return openForm(title,[node('p',wording)],'Confirm',()=>true);}
 const practiceTileLabels=[['booklet','Booklet questions'],['mock','Timed mock'],['original','Previous exams & TBLs'],['sets','Extra Questions'],['wrong','Wrong answers'],['previous','Your Attempts'],['formulas','Formulas'],['weak','Weak areas']];
-const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Offer CVP in Learn’s course checklist',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone'};
+const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uploads',reports:'Question reporting',resourceLibrary:'Shared resource library',archiveCvp:'Offer CVP in Learn’s course checklist',newUserWalkthrough:'Enable walkthrough for new users',extraProgressBars:'Show topic and review-pass progress bars on Learn cards',megaLectures:'Show Renal mega lectures (histology and embryology) to everyone',biteSizedLectures:'Show Bite-sized lectures in Learn'};
 
 let active;
 function confirmOwner(){
- return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('challenge',json(values)));
+ return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('../admin-auth',json({password:values.phrase})));
 }
-// Control Center request for other Admin tools (the question editor): an owner is asked for the Admin phrase
-// when the server requires it, then the request is sent again.
+// Control Center request for other Admin tools (the question editor, Creator Studio). An owner who has never entered
+// the Admin phrase on this account is asked for it once, then the request is sent again.
 export async function controlRequest(path,payload){
  if(payload===undefined)return request(path);
  // A FormData payload (an image upload) is sent as multipart; the browser sets its content type.
  const body=()=>typeof FormData!=='undefined'&&payload instanceof FormData?{method:'POST',body:payload}:json(payload);
  try{return await request(path,body());}
  catch(error){
-  if(error.status!==428)throw error;
+  if(!error.challenge)throw error;
   const verified=await confirmOwner();
   if(!verified)throw Object.assign(new Error('Owner confirmation is needed to save.'),{status:428});
   return request(path,body());
  }
 }
 export async function saveScheduleDefaultColors(colors){
- const options=json(colors);
- try{return await request('site/schedule-colors',options);}
- catch(error){
-  if(error.status!==428)throw error;
-  const verified=await confirmOwner();
-  return verified?request('site/schedule-colors',options):null;
- }
+ return request('site/schedule-colors',json(colors));
 }
 
 export async function openAdminCenter(){
@@ -249,7 +245,9 @@ export async function openAdminCenter(){
  const title=node('div',null,{class:'acc-title-line'});
  const environment=node('span',null,{class:'acc-environment'});
  title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}),environment);
- const close=button('',()=>dialog.close(),'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
+ const canLeave=()=>!panel.builderBusy&&(!panel.builderDirty||window.confirm('Discard unsaved course changes?'));
+ dialog.addEventListener('cancel',e=>{if(!canLeave())e.preventDefault()});
+ const close=button('',()=>{if(canLeave())dialog.close()},'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
  const navigation=node('nav',null,{'aria-label':'Administration sections'});
@@ -280,14 +278,7 @@ export async function openAdminCenter(){
   panel.append(bar);
  }
  async function mutation(path,payload) {
-  const options=payload instanceof FormData?{method:'POST',body:payload}:json(payload);
-  try{return await request(path,options);}
-  catch(error){
-   if(error.status!==428||access.role!=='owner')throw error;
-   const passed=await confirmOwner();
-   if(!passed)return null;
-   return request(path,options);
-  }
+  return request(path,payload instanceof FormData?{method:'POST',body:payload}:json(payload));
  }
  let refreshList;
  async function refreshRecord(target){
@@ -365,9 +356,9 @@ export async function openAdminCenter(){
      if(row.state){
       if(row.state!=='ready'){content.replaceChildren(node('p','No synced progress yet.'));return;}
       content.replaceChildren(node('small','Last sync '+formatDate(row.updatedAt)+' · Solved includes correct and self-checked questions. Repeated questions count once.'));
-      for(const course of ['REN','MOL','CVP']){
+      for(const course of [...Object.keys(currentCourses),'REN','MOL','CVP']){
        const line=node('div');
-       line.append(node('strong',courseRegistry[course].label),node('span','Counting…'));
+       line.append(node('strong',allCourses[course].label),node('span','Counting…'));
        rows.set(course,line);content.append(line);
       }
       return;
@@ -665,7 +656,7 @@ export async function openAdminCenter(){
     field('day','Or repeat on weekday',{choices:[['','Choose a weekday'],'Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],value:event.day}),
     field('startTime','Start in Riyadh',{type:'time',required:true,value:event.startTime}),
     field('endTime','End in Riyadh',{type:'time',required:true,value:event.endTime}),
-    field('course','Course',{choices:[['','All courses'],'CVP','MOL 114','REN 123','FND'],value:event.course}),
+    field('course','Course',{choices:[['','All courses'],...Object.entries(currentCourses).map(([id,c])=>[id,c.label]),'CVP','MOL 114','REN 123','FND'],value:event.course}),
     field('studentGroup','Class',{choices:[['','All classes'],...classes],value:event.studentGroup}),
     field('studentSection','Section',{choices:[['','All sections'],'A','B'],value:event.studentSection}),
     field('labGroup','Lab group',{value:event.labGroup,maxLength:30}),
@@ -742,12 +733,13 @@ export async function openAdminCenter(){
    return [id,phase,formatDate(revision.createdAt||revision.created_at),action];
   }),'No academic revisions yet.'));
  }
+ const resourceCourses=[...Object.keys(currentCourses),'REN','MOL','CVP'].map(id=>[id,allCourses[id].label]).concat([['OTHER','Other']]);
  function resourceForm(item){
   const replace=!!item;
   return openForm(replace?'Replace shared resource':'Upload shared resource',[
    field('file','PDF, image or Anki package',{type:'file',accept:'.pdf,.png,.webp,.jpeg,.jpg,.apkg,.colpkg',required:true}),
    field('title','Title',{required:true,value:item?.title,maxLength:180}),
-   field('course','Course',{choices:['CVP','MOL','REN','OTHER'],value:item?.course||'CVP',required:true}),
+   field('course','Course',{choices:resourceCourses,value:item?.course||Object.keys(currentCourses)[0],required:true}),
    field('lectureId','Lecture ID',{value:item?.lectureId,maxLength:80}),
    field('topic','Topic',{value:item?.topic,maxLength:100}),
   ],replace?'Replace':'Upload',(_values,form)=>{
@@ -765,7 +757,7 @@ export async function openAdminCenter(){
    await openForm('Resource link check',[node('p',check.checked+' checked. '+check.broken+' unavailable.'),table(['Resource','Status'],(check.links||[]).map(r=>[r.title||r.id,r.integrity||r.status||r.error]),'No unavailable links on this page.')],'Done',()=>true);
   },{reload:false})),searchBar([
    field('q','Search resources',{value:filters.q}),
-   field('course','Course',{value:filters.course}),
+   field('course','Course',{choices:[['','All'],...resourceCourses],value:filters.course}),
    field('status','Visibility',{choices:[['','All'],['active','Active'],['archived','Archived']],value:filters.status}),
   ],p=>within(()=>resources(p,0,version))));
   panel.append(table(['Resource','Course, lecture and topic','Size','Uploaded','Status','Action'],(data.resources||[]).map(item=>{
@@ -778,7 +770,7 @@ export async function openAdminCenter(){
      rowAction('Archive',()=>put('resources','archive',{id:item.id},'Archive this resource?','The file remains in storage and is hidden from the student library.')),
     ]),
    ));
-   return [label,[item.course,item.lectureId,item.topic].filter(Boolean).join(' / '),bytes(item.bytes||item.size),formatDate(item.uploadedAt||item.createdAt||item.created_at),item.status||item.visibility,menu];
+   return [label,[allCourses[item.course]?.label||item.course,item.lectureId,item.topic].filter(Boolean).join(' / '),bytes(item.bytes||item.size),formatDate(item.uploadedAt||item.createdAt||item.created_at),item.status||item.visibility,menu];
   }),'No shared resources match these filters.'));
   appendPager(page,(page+1)*25<data.total,n=>within(()=>resources(params,n,version)));
  }
@@ -803,7 +795,7 @@ export async function openAdminCenter(){
     const result=await request('analytics/health');
     if(version!==viewVersion)return;
     healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.clerkSession]]));
-    healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind,x.count]),'No reported error events in the last 7 days.'));
+    healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind==='sync-refused'?'sync-refused (a student’s progress is not saving)':x.kind,x.count]),'No reported error events in the last 7 days.'));
     healthDetails.append(node('p','CPU: '+result.cpu+' · '+result.limits,{class:'acc-empty'}));
     healthStatus.textContent=result.database==='reachable'&&result.storage==='reachable'?'Connectivity probes succeeded. This does not prove full service health.':'At least one read-only probe failed or was unavailable.';
    }catch(error){if(version===viewVersion)healthStatus.textContent=error.message||'Could not check health.'}
@@ -878,7 +870,7 @@ export async function openAdminCenter(){
   const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^(clerk|bauth):[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
-   field('role','Role',{choices:[['','All roles'],'owner','admin','editor','moderator'],value:params.get('role')}),
+   field('role','Role',{choices:[['','All roles'],'owner','creator','admin','editor','moderator'],value:params.get('role')}),
    field('action','Action prefix',{value:params.get('action'),maxLength:80}),
    field('from','From (UTC)',{type:'date',value:params.get('from')}),
    field('to','To (UTC)',{type:'date',value:params.get('to')}),
@@ -897,12 +889,12 @@ export async function openAdminCenter(){
     const headers=['id','created_at','role','action','actor','target'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
-    link.href=url;link.download='review-studio-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download='alfaisal-atlas-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' filtered records exported · last 90 days maximum.';
    }catch(error){status.textContent=error.message}
    finally{exportButton.disabled=false}
   });
-  panel.append(rowAction('Verify owner access',confirmOwner,{reload:false}),exportButton);
+  panel.append(exportButton);
   if(window.Clerk?.openUserProfile)panel.append(button('Manage Clerk account security',()=>{dialog.close();document.getElementById('siteAdmin')?.close();window.Clerk.openUserProfile();}));
   panel.append(tableOf(data.entries));
   appendPager(page,data.more,n=>within(()=>audit(n,version,params)));
@@ -931,7 +923,7 @@ export async function openAdminCenter(){
   }
   // Booklet hub rows hidden from students. The rest close up.
   const tiles=node('fieldset',null,{class:'acc-course-ends acc-practice-tiles'});
-  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners and admins still see them, marked, until they switch to student view.',{class:'acc-empty'}));
+  tiles.append(node('legend','Booklet hub tiles'),node('p','Ticked tiles are hidden from students. Owners still see them, marked, until they switch to student view.',{class:'acc-empty'}));
   for(const [id,label] of practiceTileLabels)tiles.append(field('hideTile:'+id,'Hide '+label,{type:'checkbox',value:data.flags.hiddenPracticeTiles?.includes(id)}));
   form.append(fold('Booklet visibility',tiles));
   let initial=formValues(form);
@@ -981,13 +973,13 @@ export async function openAdminCenter(){
    if(!rows.length)return;
    const csv=csvRows(rows,['id','completedAt','provider','status','components','verificationRef']);
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-   a.href=url;a.download='review-studio-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   a.href=url;a.download='alfaisal-atlas-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
   panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
  }
  async function coverage(version){
-  const course=field('course','Course',{choices:['REN','MOL','CVP'].map(id=>[id,courseRegistry[id].label]),value:'REN'});
+  const course=field('course','Course',{choices:[...Object.keys(currentCourses),'REN','MOL','CVP'].map(id=>[id,allCourses[id].label]),value:Object.keys(currentCourses)[0]});
   const gaps=field('gaps','Show gaps only',{type:'checkbox'});
   const results=node('div',null,{'aria-live':'polite'});
   const note=node('p','Coverage counts mapped materials and usable topic questions. Reviewed answers count booklet MCQs marked as reviewed.');
@@ -1088,34 +1080,35 @@ export async function openAdminCenter(){
    activity.append(rates);
    panel.append(activity);
   }
-  if(['owner','admin'].includes(access.role)){
-   const columns=node('div',null,{class:'acc-overview-columns'});
-   if(info){
-    const sharing=node('div',null,{class:'acc-sharing'});
-    sharing.append(node('h4','Shared study activity'),node('p','Study counts are reported automatically for all students.'));
-    for(const [label,value] of [['Accounts reporting',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
-     const row=node('div');
-     row.append(node('span',label),node('strong',value??'Suppressed'));
-     sharing.append(row);
-    }
-    columns.append(sharing);
+  const columns=node('div',null,{class:'acc-overview-columns'});
+  if(info){
+   const sharing=node('div',null,{class:'acc-sharing'});
+   sharing.append(node('h4','Shared study activity'),node('p','Study counts are reported automatically for all students.'));
+   for(const [label,value] of [['Accounts reporting',info.sharing],['Completed reviews',info.completedReviews],['Practice answers',info.answeredQuestions]]){
+    const row=node('div');
+    row.append(node('span',label),node('strong',value??'Suppressed'));
+    sharing.append(row);
    }
-   columns.append(studyPreferences());
-   panel.append(columns);
-  }else{
-   panel.append(node('p','Choose a tool to get started.'));
-
+   columns.append(sharing);
   }
+  columns.append(studyPreferences());
+  panel.append(columns);
  }
  async function within(work){
   status.textContent='Loading…';
   try{await work();status.textContent='';}
   catch(error){status.textContent=error.message;}
  }
- const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
+ const views={overview,builder:async v=>{
+  const {mountEditor}=await import('./subject-editor.mjs');
+  const list=await request('academics/builder');
+  if(v===viewVersion)mountEditor(panel,controlRequest,list.courses);
+ }, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
   academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
   analytics,trends,signins,storage,audit:v=>audit(0,v),site};
  async function load(section){
+  if(!canLeave()){picker.value=selected;return}
+  panel.builderDirty=false;
   clearTimeout(studentRefreshTimer);
   refreshList=null;
   if(selected!==section){main.scrollTop=0;if(viewVersion)main.focus({preventScroll:true});}
@@ -1137,7 +1130,7 @@ export async function openAdminCenter(){
  }
  addSection('overview',navigation,picker);
  for(const [label,...members] of sectionGroups){
-  const allowed=members.filter(section=>access.sections.includes(section));
+  const allowed=members.filter(section=>access.sections.includes(section)||section==='builder'&&access.builder);
   if(!allowed.length)continue;
   if(allowed.length===1){addSection(allowed[0],navigation,picker);continue;}
   const group=node('details',null,{class:'acc-group',name:'admin-navigation'});
@@ -1164,7 +1157,6 @@ export async function openAdminCenter(){
    edit.history?.[0]?.action||'edit',edit.updatedBy||'—',formatDate(edit.updatedAt),
    button('Open',()=>open({lectureId:edit.lectureId,kind:edit.kind,questionId:edit.id}))]),'No questions have been edited yet.'));
  }
- // Content controls share the same confirmation and server-side challenge flow.
  async function reports(version, params=new URLSearchParams(), page=0){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));
   if(version!==viewVersion)return;
@@ -1202,16 +1194,16 @@ export async function openAdminCenter(){
        q=find()||window.reviewBookletAllQuestions?.(course)?.find(item=>item.id===key);
       }
       if(!q){preview.textContent='Question unavailable in the loaded courses · '+key;return}
-      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
+      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).filter((_,i)=>!q.removedChoices?.includes(i)).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
      }catch{preview.textContent='Could not open this question. Try again.'}
     }));
     controls.push(preview);
    }
-   if(access.role!=='editor')controls.push(rowAction('Update status',()=>openForm('Moderate report',[
+   controls.push(rowAction('Update status',()=>openForm('Moderate report',[
     field('status','Status',{choices:['open','investigating','resolved','rejected'],value:report.status}),
     field('note','Review note',{type:'textarea',value:report.reviewNote,maxLength:1200}),
    ],'Save status',values=>mutation('reports/update',{reportId:id,...values}))));
-   if(access.role!=='moderator'&&report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
+   if(report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
     field('question','Proposed question wording',{type:'textarea',maxLength:2000}),
     field('explanation','Corrected explanation',{type:'textarea',maxLength:3000}),
     field('answer','Proposed answer option (requires reviewed release)',{choices:[['','Keep answer'],['0','A'],['1','B'],['2','C'],['3','D'],['4','E']]}),
@@ -1221,7 +1213,7 @@ export async function openAdminCenter(){
     if(values.answer!=='')patch.answer=Number(values.answer);
     return mutation('reports/propose',{reportId:id,patch,source:values.source});
    })));
-   if(['owner','admin'].includes(access.role)&&report.revisionStatus==='proposed')controls.push(
+   if(report.revisionStatus==='proposed')controls.push(
     rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
     rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
    );
@@ -1273,7 +1265,7 @@ export async function openAdminCenter(){
     const headers=['id','questionId','category','kind','status','details','createdAt','updatedAt','reviewNote','revisionStatus'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-    a.href=url;a.download='review-studio-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    a.href=url;a.download='alfaisal-atlas-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' reports exported. Reporter identities excluded.';
    }catch(error){status.textContent=error.message}
    finally{exportCsv.disabled=false}

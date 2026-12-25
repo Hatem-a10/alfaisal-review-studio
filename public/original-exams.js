@@ -9,6 +9,7 @@ function saveOriginalRun(){if(originalRun)originalRun.updatedAt=new Date().toISO
 // Validate saved IDs before the private assessment pack is fetched.
 function deferredOriginalQuestion(setId,id){
  if(typeof setId!=='string'||typeof id!=='string')return false;
+ if(/^sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16}$/.test(setId))return id.startsWith(setId+'-')&&/^[a-f0-9]{16}$/.test(id.slice(setId.length+1));
  if(/^(?:git113-x|mol125-m)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  if(setId==='ren-19-anzhelika-practice')return /^ren-19-anzhelika-\d+-[a-f0-9]{16}$/.test(id);
  if(/^ren-(?:14|16|17|18)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs)-[1-9]\d*$/.test(id.slice(setId.length+1));
@@ -84,26 +85,25 @@ function originalOptionRationales(q,{inline=false}={}){
 }
 function originalQuestionMarkup(q,i,sourceLookup,reveal=false){const run=originalRun,done=!!run.finishedAt||reveal,answer=Object.hasOwn(q,'receiptSelected')?q.receiptSelected:run.answers[q.id],source=sourceLookup?sourceLookup.get(q.source):ORIGINAL_EXAMS.sources.find(s=>s.id===q.source);let html=`<article class="original-question" data-question-id="${esc(q.id)}"${window.reviewReportAttrs?.(q,{paper:originalRun.setId})||''} data-question-context="${run.finishedAt||done?'review':'practice'}" id="original-question-${i}"><div class="section-head"><span class="pill">${i+1}${q.repeatLabel?"":" · Original "+esc(q.number)}</span><span class="question-kind">${q.type==='mcq'?(q.repeatLabel||q.question.trimEnd().endsWith('*')?'Adapted MCQ':'Original MCQ'):'Short answer · self-check'}</span></div>${repeatBadge(q)}${q.caseText?`<div class="original-case"><b>Original case context</b><p>${esc(q.caseText)}</p></div>`:''}<h3>${esc(q.question)}</h3>${q.figures.map(raw=>originalFigureMarkup({...raw,image:done&&raw.revealedImage?raw.revealedImage:raw.image},source?.web)).join('')}${q.options.length?`<div class="answer-options">${q.options.map((o,j)=>`<label class="answer-option ${done&&Number.isInteger(q.answer)?ExamEngine.isCorrect(q,j)?'correct':j===answer?'incorrect':'':''}"><input type="radio" name="original-answer-${i}" data-original-answer="${esc(q.id)}" value="${j}" ${answer===j?'checked':''} ${done?'disabled':''}><span class="option-letter">${esc(q.letters[j])}</span><span>${esc(originalOptionLabel(q,o))}</span></label>`).join('')}</div>`:`<label>Your answer<textarea data-original-written="${esc(q.id)}" ${done?'readonly':''} rows="3">${esc(typeof answer==='string'?answer:'')}</textarea></label>`}${done?`<div class="answer-feedback ${ExamEngine.isCorrect(q,answer)?'success':Number.isInteger(q.answer)&&Number.isInteger(answer)?'retry':'ungraded'}"><b>${Number.isInteger(q.answer)?!Number.isInteger(answer)?'Unanswered · not graded':ExamEngine.isCorrect(q,answer)?(q.editorialKey?'Matches the reviewed key':q.repeatLabel||source?.web?'Correct':q.sourceIssue?.includes('printed key is incorrect')?'Matches the reviewed key':'Matches the printed key'):(q.editorialKey?'Does not match the reviewed key':q.repeatLabel||source?.web?'Incorrect':q.sourceIssue?.includes('printed key is incorrect')?'Does not match the reviewed key':'Does not match the printed key'):'Self-check · no usable letter key'}</b>${q.sourceIssue?`<p class="notice">${esc(q.sourceIssue)}</p>`:''}${q.sourceIssue?.includes('printed key is incorrect')&&Number.isInteger(q.answer)?`<p><b>Reviewed answer:</b> ${esc(q.letters[q.answer])} · ${esc(originalOptionLabel(q,q.options[q.answer]))}</p>`:''}<p><b>${source?.web?"Instructor’s answer":q.repeatLabel||!q.printedAnswer&&q.reviewedAnswer?"Reviewed answer":"Printed answer"}:</b> ${esc(q.printedAnswer||q.reviewedAnswer||'No answer was supplied.')}</p>${q.sourceExplanation?`<p><b>${q.repeatLabel?"Explanation":"Source explanation"}:</b> ${esc(q.sourceExplanation)}</p>`:''}${originalOptionRationales(q,{inline:true})}${(q.reviewFigures||[]).map(f=>originalFigureMarkup(f,source?.web)).join('')}${q.reviewedExplanation?`<div class="reviewed-note"><b>Reviewed study note · separate from the original</b><p>${esc(q.reviewedExplanation)}</p>${q.printedAnswer&&q.reviewedAnswer?`<p><b>Reviewed answer:</b> ${esc(q.reviewedAnswer)}</p>`:''}</div>`:''}</div>`:''}${q.sourceRefs?(done?`<p class="source-links">Past-paper references: ${esc(q.sourceRefs)}</p>`:""):done&&source?.web&&source.url?`<div class="source-links"><a class="material-action" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.linkLabel||'Original question')} · Question ${q.page}${q.endPage>q.page?'–'+q.endPage:''} ↗</a></div>`:""}</article>`;return decorateOptions(html,q)}
 const assessmentLoads=new Map(),assessmentRequests=new Map();
-let paperMode='each',paperFeedbackRun=null,paperLastAnswer=null;
-const paperChecked=new Map();
+let paperMode='each',paperLastAnswer=null;
 try{if(localStorage.getItem('review-paper-answers')==='end')paperMode='end'}catch{}
 function paperAfterEach(){return paperMode==='each'}
 function paperAnswerChecked(id){
- return paperAfterEach()&&paperFeedbackRun===originalRun?.startedAt&&paperChecked.has(id)&&paperChecked.get(id)===originalRun.answers[id];
+ // Kept on the saved run, so a reload does not reopen checked answers.
+ return paperAfterEach()&&Object.hasOwn(originalRun?.checked||{},id)&&originalRun.checked[id]===originalRun.answers[id];
 }
 function rememberPaperAnswer(id){if(originalRun&&!originalRun.finishedAt)paperLastAnswer={run:originalRun.startedAt,id,value:originalRun.answers[id]}}
 function paperWasLast(id){return !!id&&paperLastAnswer?.run===originalRun?.startedAt&&paperLastAnswer?.id===id&&paperLastAnswer.value===originalRun.answers[id]}
 function undoPaperAnswer(id){
  if(!id||!originalRun||originalRun.finishedAt||!Object.hasOwn(originalRun.answers,id))return false;
- const wasLast=paperWasLast(id);delete originalRun.answers[id];paperChecked.delete(id);if(wasLast)paperLastAnswer=null;
+ const wasLast=paperWasLast(id);delete originalRun.answers[id];if(originalRun.checked)delete originalRun.checked[id];if(wasLast)paperLastAnswer=null;
  originalAnswerCount(originalRun,true);saveOriginalRun();return true;
 }
 function checkPaperAnswer(question){
  if(!paperAfterEach()||!question||originalRun.finishedAt||paperAnswerChecked(question.id))return false;
  const answer=originalRun.answers[question.id];
  if(question.options.length?(!Number.isInteger(answer)||answer<0||answer>=question.options.length):!String(answer??'').trim())return false;
- if(paperFeedbackRun!==originalRun.startedAt){paperFeedbackRun=originalRun.startedAt;paperChecked.clear()}
- paperChecked.set(question.id,answer);rememberPaperAnswer(question.id);
+ originalRun.checked={...originalRun.checked,[question.id]:answer};saveOriginalRun();rememberPaperAnswer(question.id);
  return true;
 }
 function paperAnswerTiming(){
@@ -118,7 +118,7 @@ document.addEventListener('click',event=>{
  try{localStorage.setItem('review-paper-answers',paperMode)}catch{}
  render();document.querySelector('[data-paper-answer-mode="'+mode+'"]')?.focus({preventScroll:true});
 });
-function mayStudyAdaptedAjr(){return !window.reviewStudentView&&['owner','admin'].includes(window.reviewAdminRole)}
+function mayStudyAdaptedAjr(){return !window.reviewStudentView&&window.reviewAdminRole==='owner'}
 let renalStaffAssessmentRequest;
 function loadRenalStaffAssessments(config){
  if(!mayStudyAdaptedAjr()||!config.extraAssessmentPath)return;
@@ -152,14 +152,15 @@ function loadCourseAssessments(course){
  // missing or broken the main assessments still load.
  const extra=config.extraAssessmentPath?fetch('/api/site-assets/'+config.extraAssessmentPath+'?audience=student',{cache:'no-store'}).then(r=>r.ok?r.json():null)
   .then(more=>more?.version===1&&['sets','questions','sources'].every(k=>Array.isArray(more[k]))?more:null).catch(()=>null):null;
- const request=fetch('/api/site-assets/'+config.assessmentPath+(course==='MOL'?'?v=7':'?v=6')).then(response=>{
+ const request=fetch(config.builder?'/api/control-center/student/subjects/'+course+'/papers':'/api/site-assets/'+config.assessmentPath+(course==='MOL'?'?v=7':'?v=6')).then(response=>{
   // A missing file cannot fix itself, so it is not retried or reloaded automatically.
   if(response.status===404||response.status===401||response.status===403)throw Object.assign(Error('Assessments are not available ('+response.status+').'),{permanent:true});
   if(!response.ok)throw Error('Assessments could not load.');
   return response.json();
  }).then(async data=>{
+  if(config.builder&&data.sets?.length===0){assessmentLoads.set(course,'ready');return}
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
-  if(course==='GIT'||course==='MOL125'){
+  if(config.builder||course==='GIT'||course==='MOL125'){
    const byId=new Map(data.questions.map(q=>[q.id,q]));
    for(const set of data.sets){
     if(set.course!==course||!set.pastAssessment||!set.ids?.length||
@@ -210,7 +211,7 @@ function availableOriginalRun(){
  const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun?.setId);
  if(!originalRun||!set||originalSetHidden(set))return false;
  const scope=globalThis.reviewCourseScope;
- if(['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
+ if(globalThis.reviewCourseConfig?.(scope)?.builder||globalThis.reviewCourseConfig?.(set.course)?.builder||['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
  if(scope==='CVP')return globalThis.reviewArchivedStudyItem?.(set)===true;
  return !globalThis.reviewArchivedStudyItem?.(set);
 }
@@ -240,12 +241,12 @@ function instructorViewer(set,run,questions,grade){
  const index=question?run.ids.indexOf(question.id):-1,flagged=!!run.xp?.flags?.[index];
  const timing=done?'':paperAnswerTiming();
  const shared=window.reviewQuestionFlow;
- const toolbar=shown.length?shared?.paperToolbar({questions:shown,answers:run.answers,position,finished:done,
+ const toolbar=shown.length?shared?.paperToolbar({questions:shown,answers:run.answers,position,finished:done,flagged:shown.map(q=>!!run.xp?.flags?.[run.ids.indexOf(q.id)]),
   checked:paperAnswerChecked,jump:instructorJumpDraft?.run===run.startedAt?instructorJumpDraft.value:position+1,controls:timing}):'';
  const undo=question&&!done&&Object.hasOwn(run.answers,question.id)?`<button type="button" class="qf-undo" data-paper-undo aria-label="Undo answer to question ${position+1}" title="Clear your answer (U)">${shared?.undoMarkup||'Undo answer'}</button>`:'';
  const questionMarkup=question?originalQuestionMarkup(question,index).replace('<div class="section-head">','<div class="section-head">'+undo).replace('class="original-question"','class="original-question concept-question qf-current" tabindex="-1"').replace(/class="original-question-figure"/g,'class="original-question-figure question-image-wrap"'):'<p>No questions match this review filter.</p>';
  const tools=done?'':`<button type="button" data-instructor-first>First unanswered</button>
-   ${question?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'Unflag':'Flag'} question</button>`:''}
+   ${question?`<button type="button" data-instructor-flag="${index}" aria-pressed="${flagged}">${flagged?'⚑ Flagged':'Flag question'}</button>`:''}
    ${question&&paperAfterEach()&&!paperAnswerChecked(question.id)&&(!question.options.length||Object.hasOwn(run.answers,question.id))?'<button type="button" data-paper-check>Check answer</button>':''}`;
  return `<section class="original-run instructor-viewer"><div class="paper-session-bar">
    <div class="paper-launch-slot"><!--paper-launch--></div>
@@ -282,7 +283,7 @@ document.addEventListener('keydown',event=>{
  const {key}=event,k=key.toLowerCase(),id=paperCurrentId(page),choices=paperChoices(page);
  if(key==='ArrowUp'||key==='ArrowDown'){
   if(!choices.length)return;
-  const step=key==='ArrowUp'?-1:1,selected=choices.indexOf(paperHighlighted),from=selected>=0?selected:choices.findIndex(choice=>choice.checked);
+  const step=key==='ArrowUp'?-1:1,selected=choices.indexOf(paperHighlighted),from=selected>=0?selected:choices.includes(event.target)?choices.indexOf(event.target):choices.findIndex(choice=>choice.checked);
   clearPaperHighlight();paperHighlighted=choices[from<0?(step>0?0:choices.length-1):(from+step+choices.length)%choices.length];
   paperHighlighted.closest('.answer-option')?.classList.add('qf-hl');event.preventDefault();return;
  }
@@ -295,6 +296,7 @@ document.addEventListener('keydown',event=>{
  if(k==='u'||key==='ArrowLeft'&&paperWasLast(id)){
   if(undoPaperAnswer(id)){event.preventDefault();paperRefresh();return}if(k==='u')return;
  }
+ if(key===' '&&!paperHighlighted&&event.target.matches?.('[data-original-answer]:enabled:not(:checked)'))return;
  if(key==='ArrowRight'||key==='Enter'||key===' '){
   if(paperHighlighted&&choices.includes(paperHighlighted)&&!paperHighlighted.checked){event.preventDefault();const input=paperHighlighted;clearPaperHighlight();input.click();return}
   if(checkPaperAnswer(originalQuestionById(id))){event.preventDefault();paperRefresh();return}
@@ -354,7 +356,7 @@ function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
  if(course&&!assessmentLoads.has(course))loadCourseAssessments(course);
  const status=assessmentLoads.get(course);
- if((course==='GIT'||course==='MOL125')&&status!=='ready'){
+ if((globalThis.reviewCourseConfig?.(course)?.builder||course==='GIT'||course==='MOL125')&&status!=='ready'){
   if(status==='loading')return '<p role="status">Loading assessments…</p>';
   return '<p role="status">Assessments are unavailable. <button data-retry-assessments="'+course+'">Try again</button></p>';
  }
@@ -384,7 +386,7 @@ function originalWorkspace(){
 etPracticeWorkspace=function(){return `<div class="et-practice-tabs"><button data-et-tab="mock" class="${etPracticeTab==='mock'?'selected':''}">Timed mock exam ${etExam&&!etExam.finishedAt?'· running':''}</button><button data-et-tab="sets" class="${etPracticeTab==='sets'?'selected':''}">Concept question sets</button><button data-et-tab="original" class="${etPracticeTab==='original'?'selected':''}">Previous exams & TBLs · original</button></div>${etPracticeTab==='original'?originalWorkspace():etPracticeTab==='mock'?etMockPanel():etPracticeTab==='sets'?etConceptPanel():''}`};
 const practiceBeforeOriginals=practice;practice=function(){return etPracticeTab==='original'?intro('Original papers · your uploads','Previous exams & TBLs','Practice the supplied wording and figures, then compare the printed keys with clearly labeled review notes.')+etPracticeWorkspace():practiceBeforeOriginals()};
 const renderBeforeOriginals=render;render=function(){renderBeforeOriginals();const extras=document.querySelector('#navExtras');if(extras&&['library','lectures','weakness','methods','sources'].includes(view))extras.open=true;document.querySelectorAll('nav button[data-view="practice"]').forEach(b=>b.classList.toggle('active',view==='practice'&&(b.hasAttribute('data-original-mode')?etPracticeTab==='original':etPracticeTab!=='original')))};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.strikeQ){e.preventDefault();handleChoiceElimination(b);return}if(b.hasAttribute('data-original-mode')){etPracticeTab='original';go('practice')}else if(b.dataset.view==='practice'){etPracticeTab=etPracticeEntryTab();go('practice')}if(b.dataset.originalJump!==undefined){document.querySelector('#original-question-'+Number(b.dataset.originalJump))?.scrollIntoView({block:'start',behavior:'instant'});return}if(b.dataset.retryAssessments){const course=b.dataset.retryAssessments;assessmentLoads.delete(course);loadCourseAssessments(course);render();return}if(b.id==='retryMolAssessments'){loadMolAssessments();render();return;}if(b.dataset.originalStart){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===b.dataset.originalStart);if(set&&!originalSetHidden(set)&&(!globalThis.reviewArchivedStudyItem?.(set)||globalThis.reviewCourseScope==='CVP')){openOriginalPaper(set,b.hasAttribute('data-launch-paper'))}}if(b.id==='originalClose'){instructorJumpDraft=null;originalBrowseOnly=true;render()}if(b.hasAttribute('data-reload-original')){location.reload();return}if(b.id==='originalSubmit'&&originalRun){if(originalGrade(originalRun).total!==originalRun.ids.length){toast('Load all original questions before submitting.');return}originalRun.finishedAt=new Date().toISOString();instructorPosition=0;instructorJumpDraft=null;saveOriginalRun();render();toast(instructorSet(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId))?'Practice answers revealed':'Answers revealed · assessment results are separate from lesson progress')}if(b.id==='originalRetry'&&originalRun){instructorPosition=0;instructorJumpDraft=null;if(originalRun.finishedAt)window.reviewRecordOriginalAttempt?.(originalRun);originalRun=newOriginalRun(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId)||originalRun);saveOriginalRun();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.strikeQ){e.preventDefault();handleChoiceElimination(b);return}if(b.hasAttribute('data-original-mode')){etPracticeTab='original';go('practice')}else if(b.dataset.view==='practice'){etPracticeTab=etPracticeEntryTab();go('practice')}if(b.dataset.originalJump!==undefined){document.querySelector('#original-question-'+Number(b.dataset.originalJump))?.scrollIntoView({block:'start',behavior:'instant'});return}if(b.dataset.retryAssessments){const course=b.dataset.retryAssessments;assessmentLoads.delete(course);loadCourseAssessments(course);render();return}if(b.id==='retryMolAssessments'){loadMolAssessments();render();return;}if(b.dataset.originalStart){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===b.dataset.originalStart);if(set&&!originalSetHidden(set)&&(!globalThis.reviewArchivedStudyItem?.(set)||globalThis.reviewCourseScope==='CVP')){openOriginalPaper(set,b.hasAttribute('data-launch-paper'))}}if(b.id==='originalClose'){instructorJumpDraft=null;originalBrowseOnly=true;render()}if(b.hasAttribute('data-reload-original')){location.reload();return}if(b.id==='originalSubmit'&&originalRun){if(originalGrade(originalRun).total!==originalRun.ids.length){toast('Load all original questions before submitting.');return}const blank=originalRun.ids.length-originalAnswerCount(originalRun);if(blank>0&&!confirm(`Finish with ${blank} unanswered question${blank===1?'':'s'}?`))return;originalRun.finishedAt=new Date().toISOString();instructorPosition=0;instructorJumpDraft=null;saveOriginalRun();render();toast(instructorSet(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId))?'Practice answers revealed':'Answers revealed · assessment results are separate from lesson progress')}if(b.id==='originalRetry'&&originalRun){instructorPosition=0;instructorJumpDraft=null;if(originalRun.finishedAt)window.reviewRecordOriginalAttempt?.(originalRun);originalRun=newOriginalRun(ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId)||originalRun);saveOriginalRun();render()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.originalAnswer&&originalRun&&!originalRun.finishedAt){originalTrackAnswer(originalRun,t.dataset.originalAnswer,+t.value);saveOriginalRun();const count=document.querySelector('#originalAnswered');if(count)count.textContent=originalAnswerCount(originalRun)+' / '+originalRun.ids.length+' responses saved on this device.'}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.originalWritten&&originalRun&&!originalRun.finishedAt){originalTrackAnswer(originalRun,t.dataset.originalWritten,t.value.slice(0,5000));saveOriginalRun()}});
 // Classic practice confirms a chosen option immediately in After each mode, just like Booklet.

@@ -393,7 +393,7 @@
   return picker('sets');
  };
  window.reviewTermPicker=term=>{
-  if(bookletScope!==term.course||!termBooklet()?.items){
+  if(bookletScope!==term.course||termBooklet()?.questions!==term.questions){
    bookletScope=term.course;
    picks.booklet={...fresh(),lectureQuestions:term.questions};
   }
@@ -414,6 +414,7 @@
  // Opening a tool fresh from the hub starts at step 1 again.
  const resetBeforePicker=resetPracticeSetView;
  resetPracticeSetView=function(tool){resetBeforePicker(tool);if(tool==='sets'){picks.sets=fresh();Object.assign(practiceFilters,{difficulty:'',objective:'',unseen:false,figure:false})}if(tool==='booklet'){picks.booklet=fresh();bookletScope=window.reviewBookletScope||null}};
+ window.reviewPickerStep=(mode,step)=>Object.hasOwn(picks,mode)?step?picks[mode].step=step:picks[mode].step:null;
  const modeHere=()=>view==='practice'&&document.querySelector('#content .tp-picker')?.dataset.tpMode;
  document.addEventListener('toggle',e=>{
   const id=e.target.dataset?.tpFaculty;

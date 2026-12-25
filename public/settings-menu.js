@@ -12,11 +12,12 @@
   {id:'reading',label:'Reading',hint:'Text size, spacing and motion',icon:'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-5a2 2 0 0 0-2 2 M13 20a2 2 0 0 1 2-2h5V5'},
   {id:'study',label:'Profile & schedule',hint:'Group, lab and English classes',icon:'M4 6h16v14H4z M8 3v5 M16 3v5 M4 11h16'},
   {id:'sync',label:'Sync & storage',hint:'Cloud backup and downloads',icon:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z M12 12v6 M9.5 15.5 12 18l2.5-2.5'},
+  {id:'account',label:'Account & help',hint:'Sign out and report a problem',icon:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0'},
   {id:'advanced',label:'Advanced',hint:'Repair tools',icon:'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M16 5v4 M10 15v4'},
   {id:'admin',label:'Admin',hint:'Control Center',icon:'M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10z M9 12l2 2 4-4'},
  ];
  const ids=new Set(PANES.map(p=>p.id));
- const canSeeAdmin=()=>window.reviewAdminRole==='owner'||window.reviewAdminRole==='admin'||
+ const canSeeAdmin=()=>window.reviewAdminRole==='owner'||
   window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true;
  const isAdminPanel=el=>el.matches('.admin-tools,[data-study-readiness]');
  // Where each panel belongs. Anything not listed lands in Advanced.
@@ -26,11 +27,12 @@
   if(el.matches('.reading-settings'))return 'reading';
   if(el.matches('#studentGroupSettings,.sm-planning'))return 'study';
   if(el.matches('.settings-sync,#offlineCourseManager'))return 'sync';
+  if(el.matches('#managedAccountPrivacy,[data-rs-technical],[data-rs-report-history]'))return 'account';
   if(/cloud storage/i.test(el.querySelector('h2,h3')?.textContent||''))return 'sync';
   return 'advanced';
  };
  // Panels are ordered inside a pane by this list, then by arrival.
- const ORDER=['.sm-theme','.hub-appearance','#dashboardContinueStudying','#studentGroupSettings','.sm-planning','.settings-sync','#offlineCourseManager'];
+ const ORDER=['.sm-theme','.hub-appearance','#dashboardContinueStudying','#studentGroupSettings','.sm-planning','.settings-sync','#offlineCourseManager','#managedAccountPrivacy','[data-rs-technical]'];
  const rank=el=>{const i=ORDER.findIndex(s=>el.matches(s)||el.querySelector(s));return i<0?ORDER.length:i};
 
  const head=frame.querySelector(':scope>.section-head');

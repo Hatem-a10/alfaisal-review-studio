@@ -139,28 +139,14 @@ window.reviewEnsurePracticeSources=course=>{
  return Promise.all(waits.filter(Boolean));
 };
 
-let displayedSelfChecks=new Map();
-document.addEventListener('click',event=>{
- const button=event.target.closest?.('#content [data-lesson-self-mark]');
- if(!button)return;
- const question=displayedSelfChecks.get(button.closest('[data-question-id]')?.dataset.questionId);
- if(!question)return;
- const feedback=button.closest('details').querySelector('[data-self-mark-feedback]');
- if(feedback.textContent)return;
- const checked=window.reviewSelfCheckQuestion?.({...question,explanation:question.sourceExplanation||question.explanation||question.printedAnswer},
-  question.lectureIds,'Lesson · self-check');
- if(!checked)return;
- window.reviewRecordWrongResults?.([checked],[Number(button.dataset.lessonSelfMark)]);
- feedback.textContent='Self-check recorded.';
-});
+window.reviewPracticeSourcesReady=course=>packs.has(course)&&(course!=='REN'||instructorBank());
+
 function selfCheckMarkup(questions,booklet=true){
- displayedSelfChecks=new Map(questions.map(q=>[q.id,q]));
  return questions.length?`<section class="panel">${questions.map(q=>
   `<article class="concept-question" data-question-id="${esc(q.id)}" data-question-context="practice"><h4>${esc(q.bookletDisplayStem||q.question)}</h4>${q.caseText?`<p style="white-space:pre-wrap">${esc(q.caseText)}</p>`:''}
    ${(q.figures||[]).map(f=>practiceSourceFigure(f,'Booklet question figure')).join('')}
-   ${q.options?.length?`<ol type="A">${q.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`:''}
-   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p>${q.sourceExplanation||q.explanation||q.printedAnswer?
-    '<div class="lesson-actions"><button type="button" data-lesson-self-mark="0">I got it right</button><button type="button" data-lesson-self-mark="1">I need to review it</button><span role="status" data-self-mark-feedback></span></div>':''}</details></article>`
+   ${q.options?.length?`<ol type="A">${ExamEngine.choices(q).map(i=>`<li>${esc(q.options[i])}</li>`).join('')}</ol>`:''}
+   <details class="qe-saq-answer"><summary>${q.modelAnswer?'Reveal model answer':'Reveal source answer'}</summary><p style="white-space:pre-wrap">${esc(q.sourceExplanation||q.explanation||q.printedAnswer||'No answer was supplied in the booklet.')}</p></details></article>`
  ).join('')}</section>`:'';
 }
 if(!document.getElementById('learningPracticeStyles')){const link=document.createElement('link');link.id='learningPracticeStyles';link.rel='stylesheet';link.href='/learning-practice.css?v=146';document.head.append(link)}
@@ -170,7 +156,7 @@ function selfRecall(topics){return `<section class="panel practice-recall"><h2>E
 export function markup(x,l,s){
  const topics=practiceTopics(l),all=[...new Map(topics.flatMap(t=>t.questions).map(q=>[q.id,q])).values()];
  const shortCheck=hasMolCoreCheck(x.id);
- if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':'__all');
+ if(!conceptBatch||conceptBatch.lecture!==x.id)conceptBatch=makeConceptBatch(x,l,shortCheck?'__core':all.length?'__all':'__booklet');
  let b=conceptBatch;
  const source=SOURCE_KINDS.includes(b.concept);
  const key=source?sourceKey(x,b.concept):'';
@@ -186,7 +172,7 @@ export function markup(x,l,s){
  }
  if(!b.submitted) b.draftSnapshot=true;
  const bite=(window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true})||[]).length||b.concept==='__bitesized';
- const choices=[...(shortCheck?['__core']:[]),'__all',...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
+ const choices=[...(shortCheck?['__core']:[]),...(all.length?['__all']:[]),...(PAST_TBL[x.id]?['__pasttbl']:['__booklet']),...(physiology(x)?['__instructor']:[]),...(bite?['__bitesized']:[])];
  const nav=`<section class="panel practice-library"><div class="section-head"><h2>Practice & recall</h2></div><div class="segmented"><button data-practice-mode="questions" class="${mode==='questions'?'selected':''}">Question sets</button><button data-practice-mode="recall" class="${mode==='recall'?'selected':''}">Recall activities</button></div>${mode==='questions'?`<label>Question set<select id="batchConcept">${choices.map(kind=>`<option value="${kind}" ${b.concept===kind?'selected':''}>${labels[kind]}</option>`).join('')}</select></label>`:''}</section>`;
  if(mode==='recall'){
   let curated=curatedRecall(x,l,s);
@@ -196,7 +182,8 @@ export function markup(x,l,s){
  if(source&&requests.has(key))return nav+'<section class="panel"><p role="status">Loading questions…</p></section>';
  if(source&&failed.has(key))return nav+'<section class="panel"><p role="status">Questions could not load.</p><button data-retry-lesson-source>Retry</button></section>';
  const correct=b.questions.filter((q,i)=>ExamEngine.isCorrect(q,b.answers[i])).length,answered=Object.keys(b.answers).length;
- const selfChecks=[]; // written questions are no longer offered in a lecture's booklet set
+ // Written questions are no longer offered in a lecture's booklet set; a creator's Bite-sized ones are.
+ const selfChecks=b.concept==='__bitesized'?window.reviewLessonPracticeQuestions(x,'__bitesized',{includeAll:true}).filter(q=>!ExamEngine.usable(q)):[];
  const heading=labels[b.concept]||topics.find(t=>t.id===b.concept)?.title||labels.__all;
  const coreNav=shortCheck&&['__core','__all'].includes(b.concept)?`<button type="button" data-mol-check="${b.concept==='__core'?'__all':'__core'}">${b.concept==='__core'?'Open full lecture bank':'Back to core check'}</button>`:'';
 

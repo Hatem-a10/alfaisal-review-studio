@@ -12,7 +12,7 @@ preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);
 await import("./mobile-dock.js?v=1498");
-await import("./studio-navigation.js?v=1510");
+await import("./studio-navigation.js?v=1511");
 await import("./sidebar-resize.js?v=1");
 await import("./sidebar-autofold.js?v=3");
 await import("./doc-panel.js?v=7");
@@ -51,6 +51,8 @@ function themes(){
  };
  applyTheme();
 }
+const SEARCH_PAGES=[['dashboard','Home'],['learning','Learn'],['practice','Practice'],['calendar','Schedule'],['countdowns','Upcoming dates','countdown exam dates'],['grades','Grade Calculator','marks gpa'],['activity','Statistics','progress streak accuracy'],['library','Library','files slides'],['anatomy','3D Anatomy Lab','model atlas'],['microscope','Microscope Lab','histology slides'],['anki','Anki','flashcards decks']]
+ .map(([page,title,keywords])=>({id:'page-'+page,page,title,context:'',keywords}));
 async function readingData({enrich=false}={}){
  const selected=window.reviewArchiveScope?.();
  if(selected===null){
@@ -62,7 +64,21 @@ async function readingData({enrich=false}={}){
    id:item.id,lecture:item.id,course:item.course,title:item.title,
    context:window.reviewCourseConfig(item.course).label+' · '+item.code,archiveLink:true
   }));
-  return {lectures:[...current,...archived],objectives:[],questions:[],materials:[]};
+  const found={lectures:[...current,...archived],objectives:[],questions:[],materials:[],pages:SEARCH_PAGES};
+  if(!enrich)return found;
+  const ids=current.map(c=>c.id);
+  await Promise.allSettled(ids.map(id=>window.reviewEnsureCourses([id])));
+  const {loadTermBooklet}=await import('./term-practice.mjs');
+  for(const pack of ids.map(id=>window.reviewTermPack(id)).filter(Boolean)){
+   const items=new Map(pack.items.filter(x=>window.reviewLessonVisible?.(x.id)!==false).map(x=>[x.id,x])),course=pack.items[0]?.course;
+   const context=id=>window.reviewCourseConfig(course).label+' · '+items.get(id).code+' · '+items.get(id).title;
+   for(const lesson of pack.lessons)if(items.has(lesson.id))lesson.facts.forEach((fact,i)=>found.objectives.push({id:lesson.id+':'+i,lecture:lesson.id,course,topic:i,title:fact.concept,context:context(lesson.id),keywords:fact.answer+' '+fact.teach}));
+   for(const source of pack.sources)if(libraryDocumentURL(source))found.materials.push({id:source.id,course,title:source.displayName||source.name,context:window.reviewCourseConfig(course).label+' · '+source.kind});
+   // The printed booklet is a private file; without it the rest of the search still works.
+   const {questions}=await loadTermBooklet(course).catch(()=>({questions:[]}));
+   for(const q of questions){const lecture=q.lectureIds?.find(id=>items.has(id));if(lecture)found.questions.push({id:q.id,lecture,course,title:q.question||q.stem,context:context(lecture)})}
+  }
+  return found;
  }
  const archived=item=>selected!==undefined ? !window.reviewStudyItemVisible(item) : window.reviewArchivedStudyItem?.(item)===true||window.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&window.reviewViewingArchive?.()!==true&&item?.course==='CVP';
  // Inside the archive, keep full-text search scoped to the selected course.
@@ -82,6 +98,7 @@ async function readingData({enrich=false}={}){
  };
 }
 function jump(item){
+ if(item.page)return go(item.page);
  if(item.courseLink)return window.reviewOpenCourse(item.course,'learning');
  if(item.archiveLink){
   const course=item.course;
@@ -99,6 +116,10 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
+if(window.reviewSubjectBuilder){
+ try{await (await import('./subject-runtime.mjs')).installSubjects()}
+ catch{console.warn('Staging courses could not load. Reload to try again.')}
+}
 await import('./phase2-runtime.mjs?v=1511');
 
 await import("./phase3-runtime.mjs?v=4");

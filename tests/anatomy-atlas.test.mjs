@@ -70,6 +70,9 @@ test('vertebra labels accept numbers or anatomical names without accepting the w
  assert.ok(atlas.matchesLabel('T4',labels.ribcage['fourth-thoracic-vertebra']));
  assert.ok(atlas.matchesLabel('Fourth thoracic vertebra',labels.ribcage['fourth-thoracic-vertebra']));
  assert.equal(atlas.matchesLabel('T5',labels.ribcage['fourth-thoracic-vertebra']),false);
+ // One typing slip counts; a different structure does not.
+ for(const [typed,label] of [['portal vien','Portal vein'],['Left renal artry','Left renal artery'],['duodenumm','Duodenum']])assert.ok(atlas.matchesLabel(typed,label),typed);
+ for(const [typed,label] of [['External iliac artery','Internal iliac artery'],['Left kidney','Right kidney'],['Ilium','Ileum'],['L1 vertebra','L2 vertebra'],['vein','Portal vein'],['',  'Portal vein']])assert.ok(!atlas.matchesLabel(typed,label),typed);
 });
 
 test('nephron layers: two groups, convoluted tubules shown under every layer (owner, 2026-12-06)',()=>{

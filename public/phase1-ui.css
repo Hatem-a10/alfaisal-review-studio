@@ -153,8 +153,10 @@ html[data-theme=light] :is(.muted,.section-sub,.source-note){color:var(--muted)}
  html[data-ui=modern] .lesson-catalog .catalog-list button :is(strong,span,small){position:static!important;display:block;line-height:1.45;white-space:normal;overflow-wrap:anywhere;margin:0}
 }
 #phase1SearchButton{width:46px;height:44px;display:grid;place-items:center;margin-right:auto;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);flex:none}
-#hubTopBody #phase1SearchButton{position:sticky;left:0;z-index:1;margin:0 4px 0 0;height:36px;touch-action:manipulation}
-@media(max-width:760px){#hubTopBody #phase1SearchButton{height:44px}}
+#hubTopControls #phase1SearchButton{margin:0 6px 0 0;touch-action:manipulation}
+#phase1Search .search-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#phase1Search .search-filters select{width:100%;min-width:0}
+@media(max-width:760px){#phase1Search{margin-top:max(8px,env(safe-area-inset-top))}}
 #phase1Search{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}
 #phase1SearchInput{width:100%;margin:8px 0 12px;font-size:16px}
 #phase1SearchResults{max-height:55dvh;overflow:auto;display:grid;gap:7px}

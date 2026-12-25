@@ -62,3 +62,30 @@ test('the nephron tubule runs through every named segment in order',()=>{
  assert.equal(labels['ascending-limb'],'Thick ascending limb of the loop of Henle');
  assert.equal(labels['collecting-duct'],'Cortical collecting duct');
 });
+
+test('Name the structure highlights inside the whole model by default, with the tested part alone as the other view',()=>{
+ assert.match(atlas,/data-quiz-view="whole" aria-pressed="true"/);
+ assert.match(atlas,/let wholeModel=true;/);
+ assert.match(atlas,/showPart\(run\.ids\[run\.index\],wholeModel\)/);
+ assert.match(atlas,/if\(inModel\)\{viewer\.spotlight\(part\);fitModel\(\);\}/);
+ assert.match(atlas,/drill\.context=true;/);
+ assert.match(viewer,/setQuiz,spotlight,/);
+ // Both views end solid again, and the viewer's candidate keys cannot move the highlight off the tested structure.
+ assert.match(atlas,/viewer\.setOpacity\(1\);viewer\.showAll\(\);viewer\.select\(null\);paint\(\);/);
+ assert.match(atlas,/\(mode==='label'\|\|mode==='identify'\|\|run\?\.finished\|\|mode==='questions'&&asked\(\)\?\.ask!=='point'\)&&\(e\.key==='\['\|\|e\.key==='\]'\)/);
+ // Locate in model highlights in place; it never isolates the piece.
+ const locate=atlas.slice(atlas.indexOf('if(review){'),atlas.indexOf("if(action==='start')"));
+ assert.match(locate,/showPart\(q\?q\.parts:review,true\)/);assert.doesNotMatch(locate,/isolate/);
+ // The Structures list highlights too: choosing a row leaves Isolate.
+ assert.match(atlas,/if\(isolated&&mode==='explore'\)\{isolated=false;/);
+ assert.match(atlas,/if\(!isolated&&lit\.length\)viewer\?\.spotlight\(lit,/);
+ assert.match(lab,/if\(b\.dataset\.heartStructure\)\{isolating=false;/);
+});
+
+test('questions written by creators replace the automatic quizzes of that model',()=>{
+ assert.match(atlas,/labQuestions\('model:'\+id\)/);
+ assert.match(atlas,/button\.hidden=!!author\|\|\(button\.dataset\.atlasMode==='questions'\)!==!!written\.length/);
+ assert.match(atlas,/get\('atlasQuick'\)\.hidden=!!author\|\|!!written\.length/);
+ // A set that names a structure this model lacks must not break the lab.
+ assert.match(atlas,/written=\(lab\?\.questions\|\|\[\]\)\.filter\(q=>q\.parts\.every\(key=>Object\.hasOwn\(labels,key\)\)\)/);
+});

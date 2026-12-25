@@ -89,7 +89,8 @@ async function capture(outDir){
    await context.addInitScript(MANAGED);
    const tab=await context.newPage();await tab.clock.setFixedTime(FIXED_TIME);
    await tab.goto(origin+'/#dashboard');await tab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
-   await tab.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},mode.theme);
+   const setTheme=()=>tab.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},mode.theme);
+   await setTheme();
    for(const view of PAGES){
     if(view==='assessments'){
      // Private exam originals are deliberately not used by the screenshot fixture.
@@ -101,7 +102,10 @@ async function capture(outDir){
      });
      await tab.locator('.assessment-library .assessment-paper-card').first().waitFor({state:'visible'});
     }else await tab.evaluate(v=>{location.hash=v;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},view);
-    await tab.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
+    // The staging pages never go fully quiet, so this only waits for the first burst of requests.
+    await tab.waitForLoadState('networkidle',{timeout:2000}).catch(()=>{});
+    // The first progress sync can put the saved theme back.
+    await setTheme();
     await tab.evaluate(()=>document.fonts?.ready);await delay(1200);
     if(view==='learning'&&await tab.locator('.ln-pills button').count()<2)throw Error('Learn is missing the course switch for the current term.');
     if(['library','git/library','mol125/library'].includes(view)){

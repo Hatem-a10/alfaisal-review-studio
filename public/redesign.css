@@ -180,7 +180,7 @@ html:root body:not(.xp-exam-active){
   & :is(.assessment-theme-7,.stain-7){--st-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='200' viewBox='0 0 240 200'%3E%3Cg fill='%23fff' fill-opacity='.22'%3E%3Ccircle cx='194' cy='52' r='5.0'/%3E%3Ccircle cx='114' cy='128' r='12.0'/%3E%3Ccircle cx='45' cy='69' r='5.0'/%3E%3Ccircle cx='205' cy='4' r='5.0'/%3E%3Ccircle cx='9' cy='3' r='3.0'/%3E%3Ccircle cx='187' cy='129' r='9.0'/%3E%3Ccircle cx='48' cy='131' r='7.0'/%3E%3Ccircle cx='62' cy='114' r='3.0'/%3E%3Ccircle cx='168' cy='166' r='7.0'/%3E%3Ccircle cx='168' cy='126' r='9.0'/%3E%3Ccircle cx='213' cy='100' r='9.0'/%3E%3Ccircle cx='78' cy='176' r='4.0'/%3E%3Ccircle cx='58' cy='87' r='4.0'/%3E%3Ccircle cx='213' cy='180' r='12.0'/%3E%3Ccircle cx='162' cy='35' r='7.0'/%3E%3Ccircle cx='88' cy='13' r='4.0'/%3E%3Ccircle cx='3' cy='18' r='12.0'/%3E%3Ccircle cx='189' cy='65' r='7.0'/%3E%3Ccircle cx='41' cy='14' r='3.0'/%3E%3Ccircle cx='170' cy='97' r='9.0'/%3E%3Ccircle cx='171' cy='72' r='9.0'/%3E%3Ccircle cx='62' cy='177' r='5.0'/%3E%3Ccircle cx='11' cy='117' r='4.0'/%3E%3Ccircle cx='40' cy='68' r='7.0'/%3E%3Ccircle cx='0' cy='67' r='5.0'/%3E%3Ccircle cx='84' cy='140' r='5.0'/%3E%3C/g%3E%3C/svg%3E")}
 
   & .home-spotlight :is(h1,h2,h3,p,strong,span,.home-countdown){color:#fff}
-  & .home-spotlight :is(.home-overline,small,p){color:rgb(255 255 255 / .78)}
+  & .home-spotlight :is(.home-overline,small,p){color:#fff}
   & .home-spotlight .home-countdown{font-family:var(--rs-display);font-weight:800;letter-spacing:-.035em}
   & .home-spotlight .home-overline-dot{background:var(--rs-eosin-soft);box-shadow:0 0 0 4px rgb(246 217 227 / .18)}
   & .home-spotlight .home-orbit{opacity:0}
@@ -494,24 +494,24 @@ html:root body:not(.xp-exam-active) #siteAdmin .site-settings-close:hover{backgr
 /* Header controls: one 40px row, matching corners; search and theme are equal square icons. */
 html:root body:not(.xp-exam-active) #hubTopBody{align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody :is(.datecontrol,.appearance-controls){display:flex;align-items:center;gap:8px;margin:0}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line)!important;border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface)!important;color:var(--rs-ink)!important;box-shadow:none!important;transform:none!important;line-height:1}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle) :is(svg,span){width:19px;height:19px;margin:0!important;display:block;font-size:19px;line-height:19px}
-html:root body:not(.xp-exam-active) #hubTopBody :is(#phase1SearchButton,#themeToggle):hover{border-color:var(--ax-b)!important;color:var(--ax-b)!important}
-/* Crown (owners and admins): gold = admin view, neutral outline = student view. View-only switch. */
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle){display:grid!important;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line)!important;border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface)!important;color:var(--rs-ink)!important;box-shadow:none!important;transform:none!important;line-height:1}
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle) :is(svg,span){width:19px;height:19px;margin:0!important;display:block;font-size:19px;line-height:19px}
+html:root body:not(.xp-exam-active) #hubTopControls :is(#phase1SearchButton,#themeToggle):hover{border-color:var(--ax-b)!important;color:var(--ax-b)!important}
+/* Crown (owners): gold = admin view, neutral outline = student view. View-only switch. */
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle{display:grid;place-items:center;width:40px!important;height:40px!important;min-width:40px;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--rs-line);border-radius:var(--rs-r-ctl,10px)!important;background:var(--rs-surface);color:var(--rs-ink);box-shadow:none!important;transform:none!important;line-height:1;flex:none;position:sticky;left:0;z-index:2;touch-action:manipulation}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[hidden]{display:none}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle svg{width:19px;height:19px;display:block}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#bd8420;border-color:color-mix(in oklab,#bd8420 55%,var(--rs-line));--crown-fill:color-mix(in oklab,#bd8420 35%,transparent)}
 html[data-theme=amoled]:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle[aria-pressed=false]{color:#f1c75b;border-color:color-mix(in oklab,#f1c75b 50%,var(--rs-line));--crown-fill:color-mix(in oklab,#f1c75b 30%,transparent)}
 html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:hover{border-color:var(--ax-b)}
-html:root body:not(.xp-exam-active) #hubTopBody #studentViewToggle:not([hidden])+#phase1SearchButton{left:48px}
 /* Student view hides admin and owner controls that are not driven by the role event. */
-html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,.microscope-label-tools [data-editor],[data-study-readiness]){display:none!important}
+html.review-student-view body:not(.xp-exam-active) :is(#siteAdmin .admin-tools,.qe-edit-chip,[data-study-readiness]){display:none!important}
 html:root body:not(.xp-exam-active) #hubTopBody :is(input[type=date],#today,.hub-time-chip){height:40px!important;min-height:40px!important;box-sizing:border-box;border-radius:var(--rs-r-ctl,10px)!important;margin:0!important;display:inline-flex;align-items:center}
 html:root body:not(.xp-exam-active) #hubTopBody{padding-block:4px;gap:8px}
 html:root body:not(.xp-exam-active) #hubTopBody .appearance-controls:empty{display:none}
 html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{height:auto!important;min-height:48px;padding-block:4px!important;box-sizing:border-box;align-items:center}
-html:root body:not(.xp-exam-active) #hubTopControls{align-items:center}
+html:root body:not(.xp-exam-active) #hubTopControls{display:flex;align-items:center}
+@media(max-width:760px){html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{top:calc(100% + 6px);right:0;max-width:calc(100vw - 24px)!important;margin:0!important;padding:8px!important;border:1px solid var(--rs-line)!important;border-radius:14px!important;background:var(--rs-surface)!important;box-shadow:0 14px 34px -18px rgb(0 0 0/.5)!important;z-index:30}}
 html:root body:not(.xp-exam-active) #hubTopControls>.hub-top-body{margin-block:-6px}
 
 /* Corners: three sizes only. Cards and panels 18px, blocks inside them 12px, controls 10px.
@@ -558,20 +558,20 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list{display:flex;flex-wrap:wrap;gap:6px}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button{min-height:36px;text-align:start}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-structure-list button[aria-pressed=true]{background:var(--rs-grad-tint);border-color:var(--accent-border)}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor{display:grid;gap:8px;margin-top:12px;padding:10px;border:1px dashed var(--rs-line);border-radius:10px}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor p{margin:0}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-editor form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage .navigator{background:#fff!important}
-:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) :is(.microscope-tools [role=group],.microscope-structures,.microscope-editor,.microscope-editor form,.microscope-tools button)[hidden]{display:none!important}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) :is(.microscope-tools [role=group],.microscope-structures,.microscope-tools button)[hidden]{display:none!important}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected{z-index:2}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-name:empty{display:none}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-stage{position:relative}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-right .microscope-pin-dot{background:#15803d;box-shadow:0 0 0 3px #fff,0 0 0 5px #15803d}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-wrong .microscope-pin-dot{background:#b91c1c;box-shadow:0 0 0 3px #fff,0 0 0 5px #b91c1c}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-selected:not(.is-right,.is-wrong) .microscope-pin-dot{animation:microscope-pulse 1.4s ease-out infinite}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card{position:absolute;z-index:5;right:12px;bottom:12px;width:min(17.5rem,calc(100% - 16px));display:grid;gap:.6rem;margin:0;padding:.85rem .95rem;border:1px solid var(--accent-border,var(--rs-line));border-radius:14px;background:var(--rs-surface,#fff);color:var(--text,inherit);box-shadow:0 12px 32px rgba(0,0,0,.32)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-docked{left:8px;right:8px;bottom:8px;width:auto;padding:.6rem .7rem;gap:.4rem}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-view{position:absolute;inset:0;zoom:calc(1/var(--studio-zoom,1))}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card.is-center{right:auto;bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card p{margin:0}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-prompt{font-weight:600;overflow-wrap:anywhere}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-step{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card label{display:grid;gap:.4rem;font-weight:600}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card input{width:100%;min-height:40px;font:inherit;font-weight:400}
@@ -581,6 +581,16 @@ html:root body:not(.xp-exam-active) .booklet-option-reasons>summary{font-size:1.
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-feedback.is-right strong{color:#16a34a}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-feedback.is-wrong strong{color:#dc2626}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-score{font-size:1.05rem}
+:where(body:not(.xp-exam-active)) .pointer-art{display:block;width:48px;height:48px;max-width:none;overflow:visible;fill:none;stroke:#111827;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:where(body:not(.xp-exam-active)) .pointer-art path:first-child{stroke:#fff;stroke-width:6}
+:where(body:not(.xp-exam-active)) .pointer-art.is-dot path{stroke-width:7}
+:where(body:not(.xp-exam-active)) .pointer-art.is-dot path:first-child{stroke-width:11}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin .pointer-art{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.has-art .pointer-art{display:block}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.has-art .microscope-pin-dot{display:none}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.has-art .microscope-pin-name{left:30px}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-right .pointer-art path:last-child{stroke:#15803d}
+:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin.is-wrong .pointer-art path:last-child{stroke:#b91c1c}
 @keyframes microscope-pulse{0%{box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}70%{box-shadow:0 0 0 3px #fff,0 0 0 16px rgba(217,72,15,0)}100%{box-shadow:0 0 0 3px #fff,0 0 0 5px #d9480f}}
 @media(prefers-reduced-motion:reduce){:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-pin-dot{animation:none!important}:where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-quiz-card{transition:none}}
 :where(body:not(.xp-exam-active)) :is(#microscopeWorkspace,.lesson-microscope) .microscope-card-cover img[data-cover]:not([data-ready]){background:linear-gradient(90deg,#f1f2f4,#f8f9fa,#f1f2f4)}
@@ -903,6 +913,13 @@ html:root body:not(.xp-exam-active) #content .document-library :is([data-documen
 /* Completed practice attempts */
 body:not(.xp-exam-active) .attempt-history article{border-top:1px solid var(--line);padding-block:16px}
 body:not(.xp-exam-active) .attempt-history article:last-child{padding-bottom:0}
+body:not(.xp-exam-active) .attempt-mark{display:inline-block;margin:0 0 0 10px;font-size:.82rem;font-weight:700;color:var(--muted)}
+body:not(.xp-exam-active) .attempt-mark[data-mark=right]{color:#1f7f45}
+body:not(.xp-exam-active) .attempt-mark[data-mark=wrong]{color:#b62929}
+html[data-theme=amoled] body:not(.xp-exam-active) .attempt-mark[data-mark=right]{color:#6fd396}
+html[data-theme=amoled] body:not(.xp-exam-active) .attempt-mark[data-mark=wrong]{color:#ff8c8c}
+body:not(.xp-exam-active) .attempt-history li{margin-bottom:18px}
+body:not(.xp-exam-active) .attempt-history li p{margin:4px 0}
 body:not(.xp-exam-active) .attempt-history article h2{font-size:1rem;margin:0}
 body:not(.xp-exam-active) .attempt-history [data-attempt-star]{font-size:1.35rem;line-height:1}
 body:not(.xp-exam-active) .attempt-history [data-attempt-star][aria-pressed=true]{color:var(--accent);border-color:var(--accent-border)}
@@ -1048,27 +1065,28 @@ html:root body:not(.xp-exam-active){
  --focus-ring:var(--rs-focus);
 }
 html:root body:not(.xp-exam-active) #content {
- & .studio-page-heading{margin-block:4px var(--rs-gap);gap:8px 12px}
+ /* The global `header` rules pin the top bar and set its height; a page title scrolls with its page. */
+ & .studio-page-heading{position:static!important;height:auto;min-height:0;margin-block:4px var(--rs-gap);gap:8px 12px}
  & :is(.studio-page-heading,.document-library-heading) h1{font-size:var(--rs-title-size);letter-spacing:-.03em;text-wrap:balance}
  & .studio-page-heading p{line-height:1.45;font-size:.92rem}
  & .studio-state{line-height:1.45;overflow-wrap:anywhere}
  & .studio-state[data-state=empty]{border-style:dashed}
  & .studio-state button{min-height:var(--study-control-min)}
- & #studyNextResume.panel{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;
-  margin:0 0 var(--rs-gap);padding:0!important;background:none;box-shadow:none;border:0
+ /* Learn's band and row on one line; the band moves on top once the row no longer fits beside it. */
+ & #studyNextResume.panel{display:flex;flex-wrap:wrap;margin:0 0 var(--rs-gap);padding:0!important;overflow:hidden}
+ & #studyNextResume .ln-band{flex:1 1 340px;padding:14px 20px;box-shadow:inset 0 0 0 100vmax rgb(8 11 30/.28)}
+ & #studyNextResume h2{font-size:1.25rem}
+ & #studyNextResume button{
+  flex:999 1 420px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;
+  min-height:80px;padding:13px 16px;border:0;border-radius:0!important;background:none;color:var(--rs-ink);text-align:start;box-shadow:none
  }
- & #studyNextResume h2{font-size:1rem;margin:0;color:var(--rs-ink-2)}
- & #studyNextResume .study-next-resume{flex:1 1 22rem;gap:8px}
- & #studyNextResume .study-next-resume button{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center;
-  color:var(--rs-ink);background:var(--rs-surface);padding:11px 14px;line-height:1.35;
-  border:1px solid var(--rs-line-strong);min-height:58px;text-align:start;overflow-wrap:anywhere
- }
- & #studyNextResume .study-next-resume button:first-child{background:var(--rs-accent-tint);border-color:var(--accent-border)}
- & #studyNextResume .study-next-resume button::after{content:'›';grid-column:2;grid-row:1/3;align-self:center;font-size:1.35rem}
- & #studyNextResume .study-next-resume button span{font-size:.84rem;color:var(--rs-ink-2);grid-column:1}
- & #studyNextResume .study-next-resume button:hover{border-color:var(--rs-focus)}
+ & #studyNextResume button:hover{background:color-mix(in srgb,hsl(var(--ln-h) 70% 56%) 10%,var(--rs-surface))}
+ & #studyNextResume button:focus-visible{outline-offset:-3px!important}
+ & #studyNextResume .ln-main{gap:6px}
+ & #studyNextResume .ln-main>strong{font-size:1.04rem}
+ & #studyNextResume .ln-bar{height:5px;background:var(--rs-line)}
+ & #studyNextResume .ln-icon{width:42px;height:42px;border-radius:10px;box-shadow:none}
+ & #studyNextResume .ln-icon svg{width:23px;height:23px;filter:none}
  & .ln-browser .ln-band{box-shadow:inset 0 0 0 100vmax rgb(8 11 30/.28)}
  & .ln-browser .ln-band .ln-pills{background:rgb(0 0 0/.28)}
  & .ln-browser .ln-band .ln-pills button:not(.selected,[aria-pressed=true]){color:white}
@@ -1082,11 +1100,6 @@ html:root body:not(.xp-exam-active) #content {
 @media(max-width:760px){
  html:root body:not(.xp-exam-active) #content .studio-page-heading .studio-page-actions{margin-inline-start:0}
  html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding-inline:14px}
- html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume{
-  flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;scroll-padding-inline:4px;overscroll-behavior-inline:contain
- }
- html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume button{flex:0 0 85%;scroll-snap-align:start}
- html:root body:not(.xp-exam-active) #content #studyNextResume .study-next-resume button:only-child{flex-basis:100%}
  html:root body:not(.xp-exam-active) #content :is(button,summary,input,select,textarea,a,[tabindex]):focus-visible{
   scroll-margin-block:64px calc(100px + env(safe-area-inset-bottom,0px))
  }
@@ -1137,7 +1150,7 @@ html:root body:not(.xp-exam-active) #content {
  html:root body:not(.xp-exam-active) #content .library-search button{min-height:44px}
 }
 @media(prefers-reduced-motion:no-preference){
- html:root body:not(.xp-exam-active) #content :is(.ln-subject,.ln-review-btn,.material-actions a,.home-agenda-row,.study-next-resume button){
+ html:root body:not(.xp-exam-active) #content :is(.ln-subject,.ln-review-btn,.material-actions a,.home-agenda-row,#studyNextResume button){
   transition:background-color 140ms ease,border-color 140ms ease
  }
 }

@@ -1,42 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from "node:fs";
-import {renalTeachingPack,renalLessons,validateRenalLessons} from '../public/renal-lessons.mjs';
-import {anatomyChecks} from '../public/renal-anatomy-checks.mjs';
-import {renalPhysiology} from '../public/renal-physiology.mjs';
+import {renalTeachingPack} from '../public/renal-lessons.mjs';
 
-test('every current Renal practice check has a unique ID, checked answer, and four useful option rationales',()=>{
- const pack=renalTeachingPack();
- assert.equal(renalLessons.length,28);
- assert.equal(renalPhysiology.length,4);
- // 438 lecture and TBL checks, plus the histology (A9) and embryology (A14) closing topics' 12 checks.
- assert.equal(pack.questions.length,501);
- assert.equal(new Set(pack.questions.map(question=>question.id)).size,501);
- for(const q of pack.questions){
-  assert.equal(q.options.length,4,q.id);
-  assert.equal(q.reasons.length,q.options.length,q.id);
-  assert.ok(q.options.every(option=>typeof option==='string'&&option.trim()),q.id);
-  assert.ok(q.reasons.every(reason=>typeof reason==='string'&&reason.trim().length>=8),q.id);
-  assert.ok(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length,q.id);
-  assert.equal(q.reasons[q.answer],q.explanation,q.id);
- }
-});
-
-test('slit diaphragm feedback distinguishes podocyte processes from the nephrin diaphragm itself',()=>{
- const questions=renalTeachingPack().questions;
- const q=questions.find(question=>question.question.startsWith('Between which structures do the glomerular filtration slit diaphragms form?'));
- assert.ok(q);
- assert.match(q.explanation,/Nephrin-containing/);
- assert.match(q.options[q.answer],/podocyte/);
- assert.ok(q.reasons.every(Boolean));
-});
-
-test('the validator fails closed for incomplete distractor explanations',()=>{
- const changed=structuredClone(renalLessons);
- changed[0].topics[0].checks[0][2][1]='';
- assert.throws(()=>validateRenalLessons(changed),/option-specific explanations/);
- assert.ok(anatomyChecks['A1-aorta'].some(row=>row.some(value=>typeof value==='string'&&value.includes('ren-booklet-p93'))));
-});
 test('Renal teaching concepts cover every objective and identify lecturer-confirmed scope',()=>{
  const {guides,sources}=renalTeachingPack();
  const knownSources=new Set(sources.map(source=>source.id));
@@ -67,7 +33,7 @@ test('Renal teaching concepts cover every objective and identify lecturer-confir
 });
 
 
-test('Renal TBL 1 is a standalone lesson with a figured topic and ten or more checks for each supplied objective',()=>{
+test('Renal TBL 1 is a standalone lesson with a figured topic for each supplied objective',()=>{
  const pack=renalTeachingPack(),guide=pack.guides['REN-TBL1'],p1=pack.guides['REN-P1'];
  assert.equal(guide.underDevelopment,false);
  assert.equal(guide.objectives.length,8);
@@ -76,30 +42,21 @@ test('Renal TBL 1 is a standalone lesson with a figured topic and ten or more ch
  for(const [index,section] of guide.sections.entries()){
   assert.equal(section.concepts[0].objective,guide.objectives[index]);
   assert.ok(section.figure.image&&section.body.length>=3);
-  const questions=pack.questions.filter(q=>q.concept===section.id);
-  assert.ok(questions.length>=10);
-  assert.equal(new Set(questions.map(q=>q.question)).size,questions.length);
-  assert.ok(questions.every(q=>q.references.length&&q.lectureIds[0]==='REN-TBL1'));
  }
  assert.deepEqual(Object.entries(pack.guides).filter(([,item])=>item.underDevelopment).map(([id])=>id),[]);
 });
 
-test('Renal embryology uses a single slide source and has five cited checks per topic',()=>{
- const {items,sources,guides,questions}=renalTeachingPack();
+test('Renal embryology uses a single slide source',()=>{
+ const {items,sources,guides}=renalTeachingPack();
  const ids=['REN-A8','REN-A10','REN-A14'];
  const deck=sources.filter(source=>source.id==='ren123-urinary-system-embryology');
  assert.equal(deck.length,1);
  assert.deepEqual(deck[0].lectureIds,ids);
  assert.ok(ids.every(id=>items.find(item=>item.id===id)?.group==='Embryology'));
  for(const id of ids){
-  // A14 ends with the embryology closing topic (six checks across A8, A10 and A14).
+  // A14 ends with the embryology closing topic (across A8, A10 and A14).
   assert.equal(guides[id].sections.length,id==='REN-A8'?2:3);
   assert.ok(guides[id].sections.some(section=>section.figure));
-  for(const topic of guides[id].sections){
-   const checks=questions.filter(q=>q.concept===topic.id);
-   assert.equal(checks.length,topic.id==='REN-A14-origins'?6:5);
-   assert.ok(checks.every(q=>q.references.every(r=>r.source===deck[0].id&&r.page>=1&&r.page<=64)));
-  }
  }
 });
 

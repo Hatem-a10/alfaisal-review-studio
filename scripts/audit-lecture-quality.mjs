@@ -153,7 +153,7 @@ export function lectureAudit(){
    assert.ok(Number.isInteger(min)&&min>=2&&Number.isInteger(aim)&&aim>=min,item.id);
    const bank=[...byId.values()].filter(q=>q.lectureIds?.includes(item.id)).map(q=>q.objectiveByLecture?.[item.id]?{...q,objectiveId:q.objectiveByLecture[item.id]}:q);
    const grouped=group(topics,bank,checks);
-   const coreBank=[...coreById.values()].filter(q=>q.lectureIds?.includes(item.id)&&q.id!=='CVP-P14:w3-renal-signals-q2').map(q=>q.objectiveByLecture?.[item.id]?{...q,objectiveId:q.objectiveByLecture[item.id]}:q);
+   const coreBank=[...coreById.values()].filter(q=>q.lectureIds?.includes(item.id)).map(q=>q.objectiveByLecture?.[item.id]?{...q,objectiveId:q.objectiveByLecture[item.id]}:q);
    const coreGrouped=group(topics,coreBank,checks);
    for(const id of targets.visualTopics||[])assert.ok(topics.some(t=>t.id===id),'unknown visual topic '+id);
    const questions=auditQuestions(bank,inventory);

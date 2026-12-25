@@ -76,3 +76,38 @@ test('an edited booklet SAQ keeps its own type',async()=>{
  const {bank,api}=await boot(data);api.sync();
  assert.equal(bank[3].question,'Edited SAQ');assert.equal(bank[3].type,'saq');assert.equal(bank[3].printedAnswer,'X');
 });
+
+test('a course booklet gains added questions, loses deleted ones and gets them back when restored',async()=>{
+ const added={id:'admin-GIT-A1-1',lectureId:'GIT-A1',kind:'booklet',rev:1,created:true,fields};
+ const other={...added,id:'admin-MOL125-1-1',lectureId:'MOL125-1'};
+ const {api}=await boot({edits:[added,other,{id:'GIT-print-2',lectureId:'GIT-A1',kind:'booklet',rev:1,hidden:true}],orders:[]});
+ const booklet=[q('GIT-print-1','GIT-A1'),q('GIT-print-2','GIT-A1')],ids=()=>api.applyBooklet(booklet,'GIT').map(x=>x.id);
+ assert.deepEqual(ids(),['GIT-print-1','admin-GIT-A1-1']);
+ assert.equal(api.applyBooklet(booklet,'GIT')[1].type,'mcq');
+ api.accept({edits:[{...added,rev:2,hidden:true},{id:'GIT-print-2',lectureId:'GIT-A1',kind:'booklet',rev:2}],orders:[]});
+ assert.deepEqual(ids(),['GIT-print-1','GIT-print-2']);
+});
+
+test('a creator’s short answers show as self-checks in the Bite-sized set only',()=>{
+ const practice=readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8');
+ assert.match(practice,/const selfChecks=b\.concept==='__bitesized'\?window\.reviewLessonPracticeQuestions\(x,'__bitesized',\{includeAll:true\}\)\.filter\(q=>!ExamEngine\.usable\(q\)\):\[\];/);
+});
+
+test('a deleted choice leaves what students see, keeps stored positions and comes back on restore',async()=>{
+ const engine=vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+';ExamEngine');
+ const plain=value=>JSON.parse(JSON.stringify(value));
+ const cut={...fields,answer:2,options:['A','B','C','D'],reasons:['no a','no b','yes','no d'],removedChoices:[1]};
+ const {bank,api}=await boot({edits:[{id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',rev:1,fields:cut}],orders:[]});
+ api.sync();
+ const question=bank[0];
+ assert.equal(question.options[2],'C','saved answers still point to the same choice');
+ assert.deepEqual(plain(engine.choices(question)),[0,2,3]);
+ assert.deepEqual(plain(engine.choices(question,[3,1,0,2])),[3,0,2],'a saved shuffled order keeps its other choices');
+ // A mock keeps its own copy, without the deleted choice or its reason.
+ const [copy]=engine.create([question],1,10).questions;
+ assert.deepEqual([...copy.options].sort(),['A','C','D']);assert.equal(copy.options[copy.answer],'C');
+ assert.equal(copy.reasons[copy.answer],'yes');assert.ok(!copy.reasons.includes('no b'));
+ assert.deepEqual(plain(engine.choices(copy)),[0,1,2]);assert.ok(engine.usable(copy));
+ api.accept({edits:[],orders:[]});
+ assert.deepEqual(plain(engine.choices(bank[0])),[0,1,2,3]);
+});

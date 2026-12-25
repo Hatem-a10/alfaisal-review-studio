@@ -58,8 +58,6 @@ test('course pack scripts and depth replay stay course-scoped', () => {
   assert.ok(index.indexOf('data-src="course-packs.js') > index.indexOf('data-src="cvp19-entry.js'), 'loader wraps render last');
   const depth = read('lesson-depth-runtime.js');
   const entries = {'LESSON_DEPTH.lessons': {entries: [[0, 'MOL-20', {}]]}};
-  assert.doesNotMatch(depthReplay('MOL', depth, entries), /drill-CVP-A6/, 'MOL replay leaves CVP edits alone');
-  assert.match(depthReplay('CVP', depth, entries), /drill-CVP-A6/);
   assert.match(depthReplay('MOL', depth, entries), /MOL-1:guide-7/);
   assert.doesNotMatch(depthReplay('CVP', depth, entries), /MOL-1:guide-7/);
   assert.doesNotMatch(depthReplay('MOL', depth, entries), /CVP-P22:2/);

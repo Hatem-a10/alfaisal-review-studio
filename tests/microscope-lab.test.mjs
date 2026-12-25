@@ -214,7 +214,7 @@ test('displayed slide names drop the accession code and scan number',async()=>{
 });
 
 test('quiz answers forgive case, articles, plurals, small typos and accept bracketed alternatives',async()=>{
- const {checkAnswer}=await import('../public/microscope-lab.mjs');
+ const {checkAnswer}=await import('../public/lab-questions.mjs');
  assert.equal(checkAnswer('glomerulus','Glomerulus (renal corpuscle)'),'exact');
  assert.equal(checkAnswer('Renal Corpuscle','Glomerulus (renal corpuscle)'),'exact');
  assert.equal(checkAnswer('the glomeruli','Glomerulus (renal corpuscle)'),'close');
@@ -232,7 +232,7 @@ test('quiz answers forgive case, articles, plurals, small typos and accept brack
 });
 
 test('every shipped label name accepts its own name and the quiz asks each label once',async()=>{
- const {checkAnswer,quizOrder}=await import('../public/microscope-lab.mjs');
+ const {checkAnswer}=await import('../public/lab-questions.mjs'),{quizOrder}=await import('../public/microscope-lab.mjs');
  const {readFile}=await import('node:fs/promises');
  const doc=JSON.parse(await readFile(new URL('../public/microscope-labels.json',import.meta.url)));
  for(const {labels} of Object.values(doc.slides))for(const label of labels)assert.equal(checkAnswer(label.name,label.name),'exact',label.name);
@@ -280,4 +280,16 @@ test('GIT microscope inventory contains only its catalog and contiguous whole-sl
  assert.equal(catalogs,1);
  assert.equal(scans.size,19);
  for(const [id,parts] of scans)assert.deepEqual(parts.sort((a,b)=>a-b),Array.from({length:parts.length},(_,i)=>i+1),id);
+});
+
+test('creator questions become quiz items, and only named pointers double as labels',async()=>{
+ const {quizItem}=await import('../public/microscope-lab.mjs'),{matchesAny,NAME_IT,POINTERS,pointerArt}=await import('../public/lab-questions.mjs');
+ const q={id:'a',prompt:NAME_IT,ask:'shown',answers:['Goblet cell','Mucous cell'],note:'',spots:[{x:5,y:6}],zoom:40,pointer:'arrow'};
+ const {name,x,y,study}=quizItem(q);assert.deepEqual([name,x,y,study],['Goblet cell',5,6,true]);
+ assert.deepEqual(POINTERS.map(p=>p.id),['arrow','dot','pin']);
+ for(const id of ['arrow','dot'])assert.match(pointerArt(id),/^<svg/);
+ for(const id of ['pin','circle',undefined])assert.equal(pointerArt(id),'','the lab draws its own pin');
+ assert.equal(pointerArt('constructor')+pointerArt(),'');
+ assert.equal(quizItem({...q,prompt:'What does this cell secrete?'}).study,false);
+ assert.equal(matchesAny('mucous cells',q.answers),'exact');assert.equal(matchesAny('goblt cell',q.answers),'close');assert.equal(matchesAny('enterocyte',q.answers),false);
 });

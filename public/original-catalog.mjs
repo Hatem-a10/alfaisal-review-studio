@@ -20,6 +20,8 @@ export function catalogKind(set){
 export function isBookletSet(set){return /^cvp19-(?!tbl)/.test(set.id||'')||/corrected\s+booklet/i.test(set.title||'')||set.source==='cvp19-corrected'}
 export function catalogCourse(set){
  if(Object.hasOwn(currentCourses,set.course)||Object.hasOwn(courses,set.course))return set.course;
+ const builder=/^sb-([A-Z][A-Z0-9]{1,9})-[a-f0-9]{16}$/.exec(set.id);
+ if(builder)return builder[1];
  // History can be restored before the private course bank is loaded.
  if(/^git113-x\d{3}$/.test(set.id))return 'GIT';
  if(/^mol125-m\d{3}$/.test(set.id))return 'MOL125';
@@ -71,6 +73,7 @@ function paperCard(set) {
  const renamed=settings.examNames?.[set.id];
  const displayTitle=renamed?title:title.replace(/^\d+(?:st|nd|rd|th) batch\s*[·:–-]\s*/i,'')||title;
  const progress=paperProgress(set,run),kind=catalogKind(set);
+ const grade=progress.state==='finished'&&typeof originalGrade==='function'?originalGrade(run):null,percent=grade?.answered?' · '+Math.round(100*grade.correct/grade.answered)+'%':'';
  const action=progress.state==='finished'?'View results':progress.state==='active'?'Resume practice':set.adapted?'Open mock':'Practice';
  const examplify=run?.xp?.presentation==='examplify'?'Resume Examplify':'Examplify';
  const identity=kind==='other'?displayTitle:batch;
@@ -85,7 +88,7 @@ function paperCard(set) {
     <div class="assessment-paper-title"><h3>${esc(identity)}</h3><p>${esc(subtitle)}</p></div>
    </div>
    <div class="assessment-paper-meta"><span><b>${questionCount}</b> question${questionCount===1?'':'s'}</span>
-    ${progress.state==='finished'?'<span class="assessment-completed">Completed</span>':progress.state==='active'?'<span class="assessment-in-progress">In progress</span>':''}</div>
+    ${progress.state==='finished'?'<span class="assessment-completed">Completed'+percent+'</span>':progress.state==='active'?'<span class="assessment-in-progress">In progress</span>':''}</div>
    ${progress.state==='active'?`<div class="assessment-progress"><span class="ln-bar" role="progressbar" aria-label="Saved responses" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.answered}"><i style="width:${progress.total?100*progress.answered/progress.total:0}%"></i></span><small>${progress.answered} of ${progress.total} saved</small></div>`:''}
   </div>
   <div class="assessment-paper-actions">

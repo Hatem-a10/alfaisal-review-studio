@@ -16,13 +16,11 @@ test('Renal histology and embryology lectures stand alone, with no combined less
  assert.equal(pack.items.some(item=>item.megaParts),false);
 });
 
-test('each discipline closes its last lecture with a cross-lecture Bite-sized topic and six checks',()=>{
+test('each discipline closes its last lecture with a cross-lecture Bite-sized topic',()=>{
  for(const [id,key] of [['REN-A9','pathway'],['REN-A14','origins']]){
-  const guide=pack.guides[id],topic=guide.sections.at(-1),checks=pack.questions.filter(q=>q.concept===topic.id);
+  const guide=pack.guides[id],topic=guide.sections.at(-1);
   assert.equal(topic.id,id+'-'+key);
   assert.ok(guide.objectives.includes(topic.concepts[0].objective));
-  assert.equal(checks.length,6);
-  assert.ok(checks.every(q=>q.lectureIds.length===1&&q.lectureIds[0]===id&&q.references.length&&q.options.length===4&&q.reasons[q.answer]===q.explanation));
   assert.ok(pack.lessons.find(lesson=>lesson.id===id).facts.some(fact=>fact.id===topic.id));
   assert.ok(withObjectiveFigures(id,[topic])[0].concepts[0].figure,id+' closing topic has its image');
  }

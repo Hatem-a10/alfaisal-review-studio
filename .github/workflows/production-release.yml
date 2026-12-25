@@ -144,6 +144,9 @@ jobs:
       - name: Dry run
         run: npx --no-install wrangler deploy --dry-run --config "$CONFIG"
 
+      - name: Check the live database has every table
+        run: node scripts/check-production-tables.mjs --config "$CONFIG"
+
       - name: Check every private asset is in production storage
         # Missing course files are copied from the staging bucket when the production environment has a
         # production-bucket-only R2 token (R2_SYNC_*). Without it the release stops and lists them.
@@ -198,7 +201,7 @@ jobs:
             ACTIVE=$(node -e 'try{const s=require(process.argv[1]);const v=(s.versions||[]).find(v=>v.percentage===100);console.log(v?v.version_id:"none")}catch{console.log("unknown")}' "$RUNNER_TEMP/after.json")
             ROOT=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SITE/?release=$GITHUB_RUN_ID-$i")
             SIGNIN=$(curl -s -o /dev/null -w '%{http_code}' -L "$SITE/auth/sign-in?release=$GITHUB_RUN_ID-$i")
-            DISPLAY=$(curl -fsS --max-time 15 -D - -o /dev/null "$SITE/auth/config?release=$GITHUB_RUN_ID-$i" | tr -d '\r' | awk 'tolower($1)=="x-review-studio-version:"{print $2}' || true)
+            DISPLAY=$(curl -fsS --max-time 15 -D - -o /dev/null "$SITE/auth/config?check=database&release=$GITHUB_RUN_ID-$i" | tr -d '\r' | awk 'tolower($1)=="x-review-studio-version:"{print $2}' || true)
             echo "attempt $i: active=$ACTIVE root=$ROOT sign-in=$SIGNIN"
             if [ "$ACTIVE" = "$VID" ] && [[ "$ROOT" == 303\ */auth/sign-in* ]] && [ "$SIGNIN" = "200" ] && [ "$DISPLAY" = "$SITE_VERSION" ]; then echo "Live and healthy at $DISPLAY"; exit 0; fi
             sleep 10

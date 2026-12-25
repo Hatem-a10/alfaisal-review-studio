@@ -1,12 +1,12 @@
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {escapeHTML as esc} from './html-escape.mjs';
-/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast */
+/* global resumablePracticeSet, practiceSetCourse, resumePracticeSet, render, view, go, DATA, LEARNING, ORIGINAL_EXAMS, lessonId, guideTopic, guideTopicLesson, cardIndex, learnTab, etExam, originalRun, etPracticeTab, originalQuestionById, visibleOriginalRun, wrongEntriesToPractice, lessonById, inlineTopicsFor, inlineGroups, allLearningQuestions, TEACHING, storeOptions, saveOptions, today, AssessmentPlan, syncMeta, storageOK, openEdit, settings, toast, navGlyph */
 import {activeBookletPaths} from './active-booklet-core.mjs';
-import {courses} from './course-registry.mjs';
-import {revisionQueue,topicCoverage,practicalResumeEntries} from './study-next-core.mjs';
+import {courses,allCourses} from './course-registry.mjs';
+import {revisionQueue,topicCoverage,practicalResumeEntries,latestResume} from './study-next-core.mjs';
 
 const content=()=>document.getElementById('content');
-const label=code=>courses[code]?.label||code;
+const label=code=>allCourses[code]?.label||code;
 const localTime=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleString():'No successful sync yet';
 const itemById=id=>DATA.items.find(item=>item.id===id);
 const hiddenCourse=course=>course==='CVP'&&window.reviewCvpArchived?.()&&!window.reviewArchiveEnabled?.();
@@ -38,33 +38,39 @@ window.reviewNoteBookletPosition=(course,q,index)=>{
  const current=options().studyNextBooklet;
  if(current?.id!==q.id)saveOption('studyNextBooklet',{course,id:q.id,index,page:q.page,at:new Date().toISOString()});
 };
-function activeAttempt(){
- if(etExam&&!etExam.finishedAt&&!etExam.cancelled)return {kind:'mock',id:etExam.id,course:etExam.questions?.[0]?.lectureIds?.[0]?.split('-')[0],title:'Timed mock',position:etExam.xp?.current,total:etExam.questions?.length,answered:Object.keys(etExam.answers||{}).length,at:etExam.startedAt};
- if(originalRun&&!originalRun.finishedAt&&(!isAdaptedAjrSet(originalRun.setId)||canStudyAdaptedAjr())){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);return {kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.startedAt};}
- return null;
+function activeAttempts(){
+ const rows=[];
+ if(etExam&&!etExam.finishedAt&&!etExam.cancelled)rows.push({kind:'mock',id:etExam.id,course:etExam.questions?.[0]?.lectureIds?.[0]?.split('-')[0],title:'Timed mock',position:etExam.xp?.current,total:etExam.questions?.length,answered:Object.keys(etExam.answers||{}).length,at:Math.max(etExam.startedAt||0,...Object.values(etExam.xp?.answeredAt||{}).map(at=>Date.parse(at)||0))});
+ if(originalRun&&!originalRun.finishedAt&&(!isAdaptedAjrSet(originalRun.setId)||canStudyAdaptedAjr())){const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun.setId);rows.push({kind:'original',id:originalRun.setId,course:set?.course||originalRun.setId?.match(/^(ren|mol|cvp)/i)?.[1]?.toUpperCase(),title:set?.title||'Previous assessment',position:originalRun.xp?.current,total:originalRun.ids?.length,answered:Object.keys(originalRun.answers||{}).length,at:originalRun.updatedAt||originalRun.startedAt});}
+ return rows;
 }
+// Icon and hue per entry, the same ones the Practice hub and Labs use.
+const resumeLook={booklet:['booklet',268],mock:['timer',22],original:['exam',42],sets:['layers',212],wrong:['wrongs',330],lab:['flask',168],ospe:['stethoscope',286],lesson:['book',212]};
 function resumeCard(){
  const saved=options();
  if(saved.dashboardContinueStudying===false){content()?.querySelector('#studyNextResume')?.remove();return;}
- const entries=[activeAttempt(),...practicalResumeEntries(saved.practical)];
+ const entries=[...activeAttempts(),...practicalResumeEntries(saved.practical)];
  for(const [tool,title] of [['booklet','Booklet questions'],['sets','Extra Questions'],['wrong','Wrong answers']]){
   const set=resumablePracticeSet(tool);if(!set)continue;
-  entries.push({kind:'practice-set',id:tool,course:practiceSetCourse(set),title,position:set.qfAt||0,total:set.questions.length});
+  entries.push({kind:'practice-set',id:tool,course:practiceSetCourse(set),title,position:set.qfAt||0,total:set.questions.length,at:saved.studyNextSets?.[tool]});
  }
  const booklet=saved.studyNextBooklet;
- if(booklet&&!entries.some(e=>e?.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
+ if(booklet&&!entries.some(e=>e.kind==='practice-set'&&e.id==='booklet'))entries.push({...booklet,kind:'booklet',title:'Booklet',position:booklet.index});
+ const missed=!entries.some(e=>e.id==='wrong')&&typeof wrongEntriesToPractice==='function'?wrongEntriesToPractice().length:0;
+ if(missed)entries.push({kind:'missed',title:'Retry '+missed+' missed question'+(missed===1?'':'s'),detail:'Wrong answers'});
  const lesson=saved.studyNextLesson;
- if(lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
+ if(window.reviewManagedFlags?.biteSizedLectures===true&&lesson&&itemById(lesson.id))entries.push({...lesson,kind:'lesson',course:itemById(lesson.id).course,title:itemById(lesson.id).title});
  const slots=entries.filter(entry=>{
-  if(!entry||hiddenCourse(entry.course))return false;
+  if(hiddenCourse(entry.course))return false;
   if(window.reviewArchiveScope?.()===null)return !entry.course||window.reviewShownCourses().includes(entry.course);
   return !(entry.course==='CVP'&&window.reviewCvpArchived?.());
  });
  if(!slots.length){content()?.querySelector('#studyNextResume')?.remove();return;}
- html('studyNextResume','<h2>Continue studying</h2><div class="study-next-resume">'+slots.map(e=>{
-  const position=e.detail|| (e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):Number.isInteger(e.position)?'Question '+(e.position+1)+(e.total?' of '+e.total:''):e.answered+' of '+e.total+' answered');
-  return `<button data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}"><strong>${esc(e.kind==='practice-set'?'Resume '+e.title:e.title)}</strong><span>${esc([label(e.course),position].filter(Boolean).join(' · '))}</span></button>`;
- }).join('')+'</div>');
+ // Only the latest one, so the card picks up where the student left off (jude, 2026-12-24).
+ const e=latestResume(slots),[glyph,hue]=resumeLook[e.kind==='practice-set'?e.id:e.kind==='missed'?'wrong':e.kind];
+ const position=esc(e.detail||(e.kind==='lesson'?'Topic '+(e.position+1)+(e.topicTitle?' · '+e.topicTitle:''):''))||(Number.isInteger(e.position)?'Question <b>'+(e.position+1)+'</b>'+(e.total?' of '+e.total:''):'<b>'+e.answered+'</b> of '+e.total+' answered');
+ const bar=e.total?`<span class="ln-bar"><i style="width:${Math.min(100,(e.answered??e.position)/e.total*100)}%"></i></span>`:'';
+ html('studyNextResume',`<div class="ln-band"><h2>Continue studying</h2></div><button type="button" data-study-resume="${e.kind}" data-resume-course="${esc(e.course||'')}" data-resume-id="${esc(e.id||'')}" style="--ln-h:${hue}"><span class="ln-icon">${navGlyph(glyph).replace(' class="nav-icon"','')}</span><span class="ln-main"><strong>${esc(e.title)}</strong><span class="ln-metric">${bar}<small>${[esc(label(e.course)),position].filter(Boolean).join(' · ')}</small></span></span><span class="ln-chev" aria-hidden="true">›</span></button>`);
 }
 async function openTopic(id,index){
  const course=itemById(id)?.course;
@@ -117,7 +123,7 @@ function paintRevision(){
 }
 function practiceAlternate(question){
  const dialog=document.createElement('dialog');dialog.className='study-next-dialog';
- dialog.innerHTML=`<form method="dialog"><h2>Practice this concept</h2><p>${esc(question.question)}</p>${question.options.map((option,index)=>`<label class="answer-option"><input type="radio" name="revisionChoice" value="${index}"> ${esc(option)}</label>`).join('')}<button type="button" data-check>Check answer</button> <button>Close</button><p role="status"></p></form>`;
+ dialog.innerHTML=`<form method="dialog"><h2>Practice this concept</h2><p>${esc(question.question)}</p>${ExamEngine.choices(question).map(index=>`<label class="answer-option"><input type="radio" name="revisionChoice" value="${index}"> ${esc(question.options[index])}</label>`).join('')}<button type="button" data-check>Check answer</button> <button>Close</button><p role="status"></p></form>`;
  dialog.querySelector('[data-check]').onclick=()=>{
   const choice=dialog.querySelector('input:checked');
   dialog.querySelector('[role=status]').textContent=choice?(Number(choice.value)===question.answer?'Correct. ':'Correct answer: '+question.options[question.answer]+'. ')+(question.explanation||''):'Choose an answer.';
@@ -262,13 +268,14 @@ const actionHandlers={
    return go(kind==='lab'?'labs':'ospe');
   }
   if(kind==='practice-set')return resumePracticeSet(button.dataset.resumeId);
+  if(kind==='missed')return window.reviewOpenPracticeWrong();
   if(kind==='lesson'&&saved.studyNextLesson)return openTopic(saved.studyNextLesson.id,saved.studyNextLesson.position);
   if(kind==='booklet'&&saved.studyNextBooklet){
    window.reviewRequestedBookletResume=saved.studyNextBooklet;
    if(window.REVIEW_STUDIO_FRESH_ACCOUNTS)return window.reviewOpenCourse?.(saved.studyNextBooklet.course,'booklet');
    return go('booklet');
   }
-  const attempt=activeAttempt();if(attempt){originalBrowseOnly=false;etMockLanding=false;etPracticeTab=attempt.kind==='original'?'original':'mock';if(attempt.course&&window.reviewOpenCourse)return window.reviewOpenCourse(attempt.course,'practice');go('practice');}
+  const attempt=activeAttempts().find(row=>row.kind===kind);if(attempt){originalBrowseOnly=false;etMockLanding=false;etPracticeTab=attempt.kind==='original'?'original':'mock';if(attempt.course&&window.reviewOpenCourse)return window.reviewOpenCourse(attempt.course,'practice');go('practice');}
  },
 };
 document.addEventListener('click',e=>{

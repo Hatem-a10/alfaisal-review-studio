@@ -47,26 +47,26 @@ test('owner sees a gold (admin view) crown left of search by default',()=>{
 });
 
 test('clicking the crown switches to student view, persists it, and back again',()=>{
- const {ctx,events,store,classes}=harness({role:'admin'});
+ const {ctx,events,store,classes}=harness({role:'owner'});
  ctx.crown().listeners.click();
  assert.equal(store.get('review-student-view'),'1');
  assert.equal(ctx.window.reviewAdminRole,'student');
  assert.equal(ctx.window.reviewAdmin,false);
- assert.equal(ctx.window.reviewStaffRole,'admin','real role is kept for the crown');
+ assert.equal(ctx.window.reviewStaffRole,'owner','real role is kept for the crown');
  assert.equal(ctx.crown().hidden,false,'crown stays visible so they can switch back');
  assert.equal(ctx.crown().attrs['aria-pressed'],'true');
  assert.ok(classes.has('review-student-view'));
  assert.deepEqual({...events.at(-1).detail},{admin:false,role:'student',studentView:true});
  ctx.crown().listeners.click();
  assert.equal(store.has('review-student-view'),false);
- assert.equal(ctx.window.reviewAdminRole,'admin');
+ assert.equal(ctx.window.reviewAdminRole,'owner');
 });
 
-test('a saved student view applies on load; students and editors never get a crown',()=>{
+test('a saved student view applies on load; students and creators never get a crown',()=>{
  const owner=harness({role:'owner',unlocked:true,stored:'1'});
  assert.equal(owner.ctx.window.reviewAdmin,false);
  assert.equal(owner.ctx.window.reviewAdminRole,'student');
- for(const role of ['student','editor','moderator']){
+ for(const role of ['student','creator']){
   const {ctx}=harness({role,stored:'1'});
   assert.equal(ctx.crown(),null,role+' has no crown');
   assert.equal(ctx.window.reviewAdminRole,role,'a stray saved flag changes nothing for '+role);

@@ -1,4 +1,5 @@
 import {escapeHTML as escape} from './html-escape.mjs';
+import {NAME_IT,labQuestions,matchesAny,pointerArt} from './lab-questions.mjs';
 
 const archivePath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
 const digestivePath='/api/site-assets/materials/git113/microscope/catalog-v1.json';
@@ -78,6 +79,10 @@ export function marginMask(pixels,width,height,radius=2){
  const grown=pass(pass(mask,0),0);
  return grown;
 }
+// A creator's question in the shape the quiz uses; only "What is this structure?" questions double as labels.
+export function quizItem(q){
+ return {...q,name:q.answers[0]||'',x:q.spots[0].x,y:q.spots[0].y,reviewed:true,study:q.prompt===NAME_IT};
+}
 function catalog(path){
  if(!libraries.has(path)){
   libraries.set(path,fetch(path).then(response=>{
@@ -88,11 +93,22 @@ function catalog(path){
  return libraries.get(path);
 }
 
+// Every slide a creator can write questions for.
+export async function slideChoices(){
+ const found=(await Promise.all([digestivePath,archivePath].map(path=>catalog(path).catch(()=>[])))).flat();
+ if(!found.length)throw Error('The slide library could not load.');
+ const seen=new Map();
+ return libraryGroups(found).flatMap(group=>group.slides).filter(slide=>!isLabelScan(slide)).map(slide=>{
+  const name=displayName(slide),count=(seen.get(name)||0)+1;seen.set(name,count);
+  return {id:slide.id,course:slide.course||'REN',name:count>1?name+' ('+count+')':name};
+ });
+}
+
 // A lesson shortcut puts its own specimens first without removing the other GIT stations.
 export function courseSlides(groups,course,from){
  const scoped=libraryGroups(groups).map(group=>({...group,slides:group.slides.filter(slide=>
   (slide.course||'REN')===course)})).filter(group=>group.slides.length);
- if(course==='GIT'&&from)scoped.sort((a,b)=>Number(b.lectureId===from)-Number(a.lectureId===from));
+ if(from)scoped.sort((a,b)=>Number(b.lectureId===from)-Number(a.lectureId===from));
  return scoped;
 }
 function renderer(){
@@ -245,7 +261,8 @@ async function readRange(url,offset,length,signal){
 }
 
 function slideReader(slide){
- const valid=url=>slide.course==='GIT'
+ const valid=url=>slide.id?.startsWith('sb-')
+  ?/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.tile$/.test(url):slide.course==='GIT'
   ?/^[/]api[/]site-assets[/]materials[/]git113[/]microscope[/]git-[a-z0-9-]+[.]rslide$/.test(url)
   :/^[/]api[/]site-assets[/]materials[/]ren123[/]microscope[/][a-z0-9-]+[.]rslide$/.test(url);
  if(valid(slide.url))return (offset,length,signal)=>readRange(slide.url,offset,length,signal);
@@ -344,40 +361,6 @@ export function stripEdgeInk(pixels,width,height){
  return pixels;
 }
 
-// Quiz answers: case, punctuation, a leading article and a trailing plural "s" are ignored, small typos
-// are forgiven, and either half of "A (B)" or "A / B" is accepted, as is the name without the bracket.
-const normalAnswer=text=>String(text||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'')
- .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'').split(' ').map(word=>word.length>3?word.replace(/(es|s)$/,''):word).join(' ');
-export function answerCandidates(name){
- const out=new Set([name]);
- const plain=name.replace(/\s*\([^)]*\)\s*/g,' ').trim();
- out.add(plain);
- // "Interlobular (cortical radiate) vessel" also accepts "cortical radiate vessel".
- out.add(name.replace(/\S+\s*\(([^)]+)\)/,'$1'));
- for(const [,inner] of name.matchAll(/\(([^)]+)\)/g))if(!/^(several|many|one|two)$/i.test(inner.trim()))out.add(inner);
- for(const text of [...out])if(text.includes('/'))for(const part of text.split('/'))out.add(part);
- return [...out].map(normalAnswer).filter(Boolean);
-}
-function distance(a,b){
- let row=Array.from({length:b.length+1},(_,i)=>i);
- for(let i=1;i<=a.length;i++){
-  const next=[i];
-  for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
-  row=next;
- }
- return row[b.length];
-}
-// Returns 'exact', 'close' (a small typo) or false.
-export function checkAnswer(answer,name){
- const given=normalAnswer(answer);
- if(!given)return false;
- let close=false;
- for(const candidate of answerCandidates(name)){
-  if(given===candidate)return 'exact';
-  if(candidate.length>=5&&distance(given,candidate)<=Math.max(1,Math.floor(candidate.length/7)))close=true;
- }
- return close?'close':false;
-}
 export function quizOrder(labels,random=Math.random){
  const order=[...labels];
  for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -437,7 +420,7 @@ async function coverFor(scans,title,detail){
  try{const saved=sessionStorage.getItem(storageKey);if(saved?.startsWith('data:image/jpeg')){coverCache.set(key,Promise.resolve(saved));return saved}}catch{}
  const result=(async()=>{
   // GIT has a single tissue scan per specimen. Its accession is printed below the preview.
-  if(scans[0].course==='GIT')return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
+  if(scans[0].course==='GIT'||scans[0].id.startsWith('sb-'))return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
   const sources=await Promise.all(scans.map(slide=>sharedSlide(slide).then(source=>({slide,source})).catch(()=>null)));
   const usable=sources.filter(Boolean);
   // A square-ish Scan 1 is the photographed paper label. Wide scans show the glass slide and tissue.
@@ -492,12 +475,22 @@ async function coverFor(scans,title,detail){
  return url;
 }
 
-export function mount(host,{initialSlide}={}){
- const course=initialSlide?null:globalThis.reviewArchiveScope?.()||'GIT';
+// author: Creator Studio's question maker. It gets the clicked places and draws its own pointers; labels and quiz stay off.
+export function mount(host,{initialSlide,author}={}){
+ const selectedCourse=window.reviewScopeLesson?.split('-')[0]||globalThis.reviewLearnCourse?.();
+ const custom=globalThis.reviewCourseConfig?.(selectedCourse);
+ const groupsForCourse=custom?.builder?custom.lectures.map(l=>{
+  const lectureId=selectedCourse+'-'+l.id.toUpperCase();
+  return {lectureId,title:l.code+' · '+l.title,slides:custom.labs.filter(s=>s.lectureId===lectureId&&s.type==='slide')};
+ }).filter(g=>g.slides.length):[];
+ const course=initialSlide?null:groupsForCourse.length?selectedCourse:globalThis.reviewArchiveScope?.()||'GIT';
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
- const from=course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
+ const from=groupsForCourse.length?window.reviewScopeLesson:course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
- let viewer=null,generation=0;
+ let viewer=null,generation=0,shownSlide=null,reopen=null;
+ // Back and Forward move between the slide library and the slides opened from it.
+ const places=initialSlide?null:window.reviewPlaces;
+ places?.add('microscope',{read:()=>reopen&&{slide:host.dataset.picker==='on'?null:shownSlide},write:at=>reopen?.(at)});
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
  host.classList.toggle('git-scope',digestive);
@@ -511,7 +504,6 @@ export function mount(host,{initialSlide}={}){
     <div role="group" aria-label="Labels" class="microscope-label-tools" hidden>
      <button type="button" data-labels aria-pressed="true">Labels</button>
      <button type="button" data-quiz aria-pressed="false">Quiz me</button>
-     <button type="button" data-editor aria-pressed="false" hidden>Label editor</button>
     </div>
     <div role="group" aria-label="Magnification">
      <button type="button" data-mag="out" aria-label="Zoom out" disabled>−</button>
@@ -526,27 +518,20 @@ export function mount(host,{initialSlide}={}){
     <p class="microscope-label-note" data-label-note></p>
     <div class="microscope-structure-list" data-structure-list></div>
     <div class="microscope-insight" data-structure-insight aria-live="polite" hidden></div>
-    <div class="microscope-editor" data-editor-panel hidden>
-     <p>Click the slide to place a label, name it, then copy the labels for this slide.</p>
-     <form data-editor-form hidden><label>Label name <input data-editor-name maxlength="80" required></label>
-      <button type="submit">Add label</button><button type="button" data-editor-cancel>Cancel</button></form>
-     <button type="button" data-editor-copy>Copy labels for this slide</button>
-    </div>
    </section>
   </section>
   <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
-   <div data-slide-library role="group" aria-label="${digestive?'GIT':'REN'} microscope slides"><p>Opening the slide library…</p></div>
+   <div data-slide-library role="group" aria-label="${escape(course||(digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
  if(from)host.querySelector('[data-reopen-specimen-lesson]').addEventListener('click',()=>window.reviewReopenLecture(from),{signal:controller.signal});
  const stage=host.querySelector('[data-slide-stage]'),status=host.querySelector('[data-slide-status]'),title=host.querySelector('[data-slide-title]'),list=host.querySelector('[data-slide-library]');
  const controls=[...host.querySelectorAll('[data-mag]')];
- const labelTools=host.querySelector('.microscope-label-tools'),labelsButton=host.querySelector('[data-labels]'),quizButton=host.querySelector('[data-quiz]'),editorButton=host.querySelector('[data-editor]');
+ const labelTools=host.querySelector('.microscope-label-tools'),labelsButton=host.querySelector('[data-labels]'),quizButton=host.querySelector('[data-quiz]');
  const structures=host.querySelector('[data-structures]'),structureList=host.querySelector('[data-structure-list]'),labelNote=host.querySelector('[data-label-note]');
  const insightBox=host.querySelector('[data-structure-insight]');
  let insightMap=null;
  if(!digestive)insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
- const editorPanel=host.querySelector('[data-editor-panel]'),editorForm=host.querySelector('[data-editor-form]'),editorName=host.querySelector('[data-editor-name]');
  if(!initialSlide){
   const [slidesButton,sideButton,fullButton]=['slides','side','full'].map(key=>host.querySelector('[data-scope-'+key+']'));
   const fold=(key,button,open)=>{host.dataset[key]=open?'open':'closed';button.setAttribute('aria-expanded',String(open))};
@@ -559,7 +544,7 @@ export function mount(host,{initialSlide}={}){
   };
   fit();addEventListener('resize',fit,{signal:controller.signal});
   try{if(localStorage.getItem('scope-side')==='closed')fold('side',sideButton,false)}catch{}
-  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus()};
+  slidesButton.onclick=()=>{if(host.classList.contains('scope-full'))full(false);host.dataset.picker='on';fold('slides',slidesButton,true);host.querySelector('#scopeLibrary h2').focus();places?.track()};
   sideButton.onclick=()=>{const open=host.dataset.side!=='open';fold('side',sideButton,open);try{localStorage.setItem('scope-side',open?'open':'closed')}catch{}};
   const full=on=>{host.classList.toggle('scope-full',on);document.body.classList.toggle('lab3d-full-on',on);fullButton.setAttribute('aria-pressed',String(on));fullButton.textContent=on?'Exit full screen':'Full screen';if(!on)fit()};
   fullButton.onclick=()=>full(!host.classList.contains('scope-full'));
@@ -569,23 +554,21 @@ export function mount(host,{initialSlide}={}){
   host.sideToggle=sideButton;
  }
  let sharedSlides=new Map();
- let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,editing=false,pending=null,selected=null,quizCard=null;
+ let releaseImage,fitSlide,pins=[],slideInfo=null,showLabels=true,quiz=null,selected=null,quizCard=null;
  const reset=()=>{viewer?.destroy();viewer=null;fitSlide=null;releaseImage?.();releaseImage=null;stage.replaceChildren();for(const button of controls)button.disabled=true;
-  pins=[];slideInfo=null;selected=null;pending=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
-  structures.hidden=true;if(host.sideToggle)host.sideToggle.hidden=true;labelTools.hidden=true;editorForm.hidden=true};
- // Staff see the label editor. It only builds JSON in this browser; nothing is saved to the server.
- fetch('/api/control-center/access',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null)
-  .then(access=>{if(access?.role&&!controller.signal.aborted)editorButton.hidden=false}).catch(()=>{});
+  pins=[];slideInfo=null;selected=null;quiz=null;quizCard=null;quizButton.setAttribute('aria-pressed','false');
+  structures.hidden=true;if(host.sideToggle)host.sideToggle.hidden=true;labelTools.hidden=true};
  function refreshPins(){
   if(!viewer||!slideInfo)return;
   const visibleWidth=viewer.viewport.getBounds(true).width*slideInfo.width;
   for(const pin of pins){
    const {label,element}=pin,isSelected=selected===label.id;
    // In a quiz only the structure being asked about is shown.
-   element.hidden=quiz?!isSelected:!(showLabels||isSelected||editing)||(!isSelected&&!label.overview&&visibleWidth>label.zoom*3.5);
+   element.hidden=quiz?!isSelected:label.study===false||!(showLabels||isSelected)||(!isSelected&&!label.overview&&visibleWidth>label.zoom*3.5);
    element.classList.toggle('is-selected',isSelected);
+   if(pointerArt(label.pointer))element.classList.toggle('has-art',isSelected);
    const named=!quiz||quiz.result;
-   element.querySelector('.microscope-pin-name').textContent=named?label.name:'?';
+   element.querySelector('.microscope-pin-name').textContent=named?label.name:label.pointer?'':'?';
    element.classList.toggle('is-right',Boolean(quiz?.result&&quiz.result!=='wrong'));
    element.classList.toggle('is-wrong',quiz?.result==='wrong');
    element.setAttribute('aria-label',named?label.name:'Structure to name');
@@ -601,7 +584,7 @@ export function mount(host,{initialSlide}={}){
   const viewport=viewer?.viewport;
   if(!viewport)return;
   selected=label.id;
-  const W=stage.clientWidth,H=stage.clientHeight;
+  const W=viewer.element.clientWidth,H=viewer.element.clientHeight;
   // In a quiz the answer card covers part of the stage, so the structure is framed in the free area
   // beside it (or above it on narrow screens) instead of the centre (owner, 2026-12-07).
   let free={x:0,y:0,w:W,h:H};
@@ -617,16 +600,14 @@ export function mount(host,{initialSlide}={}){
  }
  function renderStructures(){
   const items=slideInfo.labels;
-  structures.hidden=!items.length&&!editing;
+  structures.hidden=!items.length&&!quiz;
   if(host.sideToggle)host.sideToggle.hidden=structures.hidden;
-  labelTools.hidden=!items.length&&editorButton.hidden;
-  labelsButton.hidden=quizButton.hidden=!items.length;
+  labelTools.hidden=!slideInfo.quiz.length;labelsButton.hidden=!items.length;
   const reviewed=items.length&&items.every(label=>label.reviewed);
   labelNote.textContent=reviewed?'':'Draft labels, not yet checked by faculty. Compare with your lab guide.';
   labelNote.hidden=reviewed||!items.length;
   structureList.innerHTML=quiz?'<p class="muted" data-quiz-progress></p>'
    :items.map(label=>'<button type="button" data-label="'+escape(label.id)+'" aria-pressed="false">'+escape(label.name)+'</button>').join('');
-  editorPanel.hidden=!editing;
   updateQuizProgress();
   refreshPins();
  }
@@ -635,7 +616,7 @@ export function mount(host,{initialSlide}={}){
   const progress=structureList.querySelector('[data-quiz-progress]');
   if(!progress||!quiz)return;
   const done=quiz.index+(quiz.result?1:0);
-  progress.textContent=quiz.index>=quiz.order.length?'Quiz finished.':`Structure ${quiz.index+1} of ${quiz.order.length} · ${quiz.correct} of ${done} right so far.`;
+  progress.textContent=quiz.index>=quiz.order.length?'Quiz finished.':`${quiz.order[0].prompt?'Question':'Structure'} ${quiz.index+1} of ${quiz.order.length} · ${quiz.correct} of ${done} right so far.`;
  }
  // The card keeps a fixed corner so it never moves over the structure: bottom right, docked along the
  // bottom on narrow stages, and centred for the final score.
@@ -657,20 +638,21 @@ export function mount(host,{initialSlide}={}){
    };
    stage.append(quizCard);
   }
-  const label=quiz.order[quiz.index],total=quiz.order.length;
+  const label=quiz.order[quiz.index],total=quiz.order.length,unit=label?.prompt?'Question':'Structure';
   if(!label){
-   quizCard.innerHTML=`<p class="microscope-quiz-step">Quiz finished</p><p class="microscope-quiz-score"><strong>${quiz.correct} of ${total}</strong> named correctly.</p>
+   quizCard.innerHTML=`<p class="microscope-quiz-step">Quiz finished</p><p class="microscope-quiz-score"><strong>${quiz.correct} of ${total}</strong> ${quiz.order[0].prompt?'right':'named correctly'}.</p>
     <div class="microscope-quiz-actions"><button type="submit" class="primary">Try again</button><button type="button" data-quiz-action="exit">Done</button></div>`;
   }else if(!quiz.result){
-   quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
-    <label>What is this structure?<input data-quiz-answer autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer"></label>
+   quizCard.innerHTML=`<p class="microscope-quiz-step">${unit} ${quiz.index+1} of ${total}</p>
+    <label>${escape(label.prompt||NAME_IT)}<input data-quiz-answer autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Type your answer"></label>
     <div class="microscope-quiz-actions"><button type="submit" class="primary">Check</button><button type="button" data-quiz-action="reveal">Show answer</button></div>`;
   }else{
-   const right=quiz.result!=='wrong',last=quiz.index+1>=total;
-   quizCard.innerHTML=`<p class="microscope-quiz-step">Structure ${quiz.index+1} of ${total}</p>
-    <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.answer?'Not quite.':'Answer')}</strong>
-    ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}It is <b>${escape(label.name)}</b>.</span>`}</p>
-    ${insightFor(insightMap,label)?`<p class="microscope-quiz-why"><b>Why it matters:</b> ${escape(insightFor(insightMap,label)[1])}</p>`:''}
+   const right=quiz.result!=='wrong',last=quiz.index+1>=total,why=label.note||insightFor(insightMap,label)?.[1];
+   quizCard.innerHTML=`<p class="microscope-quiz-step">${unit} ${quiz.index+1} of ${total}</p>
+    ${label.prompt?`<p class="microscope-quiz-prompt">${escape(label.prompt)}</p>`:''}
+    <p class="microscope-quiz-feedback ${right?'is-right':'is-wrong'}" role="status"><strong>${right?(quiz.result==='close'?'Correct, check the spelling.':'Correct!'):(quiz.tried?'Not quite.':'Answer')}</strong>
+    ${right&&quiz.result==='exact'?'':`<span>${quiz.answer&&!right?`You wrote “${escape(quiz.answer)}”. `:''}${label.prompt?'Answer:':'It is'} <b>${escape(label.name)}</b>.</span>`}</p>
+    ${why?`<p class="microscope-quiz-why">${label.note?'':'<b>Why it matters:</b> '}${escape(why)}</p>`:''}
     <div class="microscope-quiz-actions"><button type="submit" class="primary">${last?'See score':'Next'}</button></div>`;
   }
   updateQuizProgress();
@@ -688,18 +670,19 @@ export function mount(host,{initialSlide}={}){
   if(!label||quiz.result)return;
   const answer=reveal?'':quizCard.querySelector('[data-quiz-answer]')?.value.trim()||'';
   if(!reveal&&!answer){quizCard.querySelector('[data-quiz-answer]')?.focus();return}
-  const result=reveal?false:checkAnswer(answer,label.name);
-  quiz.answer=answer;quiz.result=result||'wrong';
+  const result=reveal?false:matchesAny(answer,label.answers||[label.name]);
+  quiz.answer=answer;quiz.tried=!reveal;quiz.result=result||'wrong';
   if(result)quiz.correct++;
   if(!reveal&&label.reviewed!==false){
    const slide=sharedSlides.get(slideInfo.id);
    if(slide)window.reviewRecordRecallResult?.({
     id:'microscope:'+slideInfo.id+':'+label.id,lectureIds:[slide.lectureId||(slide.course==='CVP'?'CVP-Microscope':'REN-Microscope')],
-    question:'Identify the highlighted structure on '+displayName(slide)+'.',explanation:label.name,
+    question:label.prompt?label.prompt+' ('+displayName(slide)+')':'Identify the highlighted structure on '+displayName(slide)+'.',
+    explanation:[label.name,label.note].filter(Boolean).join('. ')||'See this slide in the Microscope Lab.',
     kind:'Microscope Lab',reviewInSource:'microscope',
    },!!result);
   }
-  refreshPins();renderQuizCard();
+  renderQuizCard();refreshPins();
  }
  function nextQuestion(){
   if(!quiz)return;
@@ -707,8 +690,8 @@ export function mount(host,{initialSlide}={}){
   quiz.index++;askQuestion();
  }
  function startQuiz(){
-  if(!slideInfo?.labels.length)return;
-  quiz={order:quizOrder(slideInfo.labels),index:0,correct:0,result:null,answer:''};
+  if(!slideInfo?.quiz.length)return;
+  quiz={order:quizOrder(slideInfo.quiz),index:0,correct:0,result:null,answer:''};
   quizButton.setAttribute('aria-pressed','true');
   renderStructures();askQuestion();
  }
@@ -721,7 +704,7 @@ export function mount(host,{initialSlide}={}){
  function addPin(create,label){
   const element=document.createElement('button');
   element.type='button';element.className='microscope-pin';element.tabIndex=-1;
-  element.innerHTML='<span class="microscope-pin-dot" aria-hidden="true"></span><span class="microscope-pin-name"></span>';
+  element.innerHTML='<span class="microscope-pin-dot" aria-hidden="true"></span>'+pointerArt(label.pointer)+'<span class="microscope-pin-name"></span>';
   viewer.addOverlay({element,location:new create.Point(label.x/slideInfo.width,label.y/slideInfo.width),placement:create.Placement.CENTER,checkResize:false});
   new create.MouseTracker({element,clickHandler:event=>{
    event.preventDefaultAction=true;
@@ -739,7 +722,9 @@ export function mount(host,{initialSlide}={}){
    if(tileSource.type==='image')releaseImage=()=>URL.revokeObjectURL(tileSource.url);
    const {frame:readFrame,...sourceOptions}=tileSource;
    const framePromise=readFrame?.();
-   viewer=create({element:stage,tileSources:sourceOptions,drawer:'canvas',showNavigationControl:false,showNavigator:true,
+   // The viewer needs its own box at zoom 1: it mixes screen and layout pixels, so inside the page zoom clicks land off target.
+   const view=document.createElement('div');view.className='microscope-view';stage.append(view);
+   viewer=create({element:view,tileSources:sourceOptions,drawer:'canvas',showNavigationControl:false,showNavigator:true,
     minZoomImageRatio:1,visibilityRatio:1,maxZoomPixelRatio:2,minPixelRatio:1,constrainDuringPan:true,animationTime:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35,
     maxImageCacheCount:120,imageLoaderLimit:5,gestureSettingsTouch:{pinchToZoom:true},navigatorBackground:'#fff'});
    const updateZoomOut=()=>{
@@ -763,23 +748,50 @@ export function mount(host,{initialSlide}={}){
     };
     fitSlide=()=>{floor();viewport.fitBounds(bounds,true);viewport.applyConstraints(true)};
     fitSlide();
-    viewer.addHandler('resize',()=>{floor();viewport.applyConstraints(true);updateZoomOut()});
+    viewer.addHandler('resize',()=>{
+     // A whole slide stays whole when the stage changes size. The viewer moves the view itself right after this event.
+     const whole=viewport.getZoom()<=viewport.minZoomLevel*1.001;
+     requestAnimationFrame(()=>{
+      if(revision!==generation||!viewer)return;
+      if(whole)fitSlide();else{floor();viewport.applyConstraints(true)}
+      updateZoomOut();
+     });
+    });
     status.innerHTML='<span data-zoom-hint>Drag to move. Pinch or use + and − to zoom.</span>';
     for(const button of controls)button.disabled=false;
     updateZoomOut();
-    const doc=slideId?await labels(digestive):null;
-    if(revision!==generation||!viewer)return;
-    if(digestive)insightMap=doc?.insights||null;
-    slideInfo={id:slideId,width:sourceOptions.width,height:sourceOptions.height,labels:slideLabels(doc,slideId,sourceOptions.width,sourceOptions.height)};
-    for(const label of slideInfo.labels)addPin(create,label);
+    const size={width:sourceOptions.width,height:sourceOptions.height};
+    if(author){
+     slideInfo={id:slideId,...size,labels:[],quiz:[]};
+     let shown=null;
+     author.show=(question,fly)=>{
+      if(shown)viewer?.removeOverlay(shown);shown=null;
+      const [spot]=question.spots;
+      if(!spot||!viewer)return;
+      shown=document.createElement('div');shown.className='microscope-pin is-selected'+(pointerArt(question.pointer)?' has-art':'');
+      shown.innerHTML='<span class="microscope-pin-dot"></span>'+pointerArt(question.pointer);
+      viewer.addOverlay({element:shown,location:new create.Point(spot.x/size.width,spot.y/size.width),placement:create.Placement.CENTER,checkResize:false});
+      if(fly)flyTo({...quizItem(question),id:''});
+     };
+    }else{
+     const [doc,written]=slideId?await Promise.all([labels(digestive),labQuestions('slide:'+slideId)]):[];
+     if(revision!==generation||!viewer)return;
+     // Approved questions replace every built-in label and question of this slide.
+     const own=(written||[]).filter(q=>q.answers.length&&q.width===size.width&&q.height===size.height).map(quizItem);
+     if(digestive)insightMap=doc?.insights||null;
+     const all=own.length?own:slideLabels(doc,slideId,size.width,size.height);
+     slideInfo={id:slideId,...size,labels:all.filter(label=>label.study!==false),quiz:all};
+     for(const label of all)addPin(create,label);
+    }
     viewer.addHandler('animation',refreshPins);viewer.addHandler('animation-finish',refreshPins);
-    viewer.addHandler('canvas-click',event=>{
-     if(!editing||!event.quick)return;
+    if(author)viewer.addHandler('canvas-click',event=>{
+     if(!event.quick)return;
      event.preventDefaultAction=true;
      const point=viewer.viewport.viewerElementToImageCoordinates(event.position);
-     pending={x:Math.round(point.x),y:Math.round(point.y),zoom:Math.round(viewer.viewport.getBounds(true).width*slideInfo.width/2)};
-     editorForm.hidden=false;editorName.value='';editorName.focus();
+     if(point.x<0||point.y<0||point.x>size.width||point.y>size.height)return;
+     author.pick({x:Math.round(point.x),y:Math.round(point.y),zoom:Math.round(viewer.viewport.getBounds(true).width*size.width)});
     });
+    author?.ready(size);
     renderStructures();
    });
    viewer.addOnceHandler('open-failed',()=>{status.textContent='This slide could not open. Select it again to retry.'});
@@ -787,7 +799,7 @@ export function mount(host,{initialSlide}={}){
   }catch(error){if(revision===generation)status.textContent=error.message}
  }
  function loadLibrary(){
-  catalog(digestive?digestivePath:archivePath).then(groups=>{
+  (groupsForCourse.length&&!initialSlide?Promise.resolve(groupsForCourse):catalog(digestive?digestivePath:archivePath)).then(groups=>{
    if(controller.signal.aborted)return;
    groups=initialSlide?libraryGroups(groups):courseSlides(groups,course,from);
    if(!groups.length)throw Error('No microscope slides available for this course.');
@@ -799,6 +811,10 @@ export function mount(host,{initialSlide}={}){
     return;
    }
    list.innerHTML=groups.map(microscopeCards).join('');
+   reopen=at=>{
+    if(!at.slide&&host.dataset.picker!=='on')host.querySelector('[data-scope-slides]').click();
+    else if(at.slide&&(at.slide!==shownSlide||host.dataset.picker==='on'))[...list.querySelectorAll('[data-slide]')].find(b=>b.dataset.slide===at.slide)?.click();
+   };
    const specimens=new Map();
    for(const slide of groups.flatMap(group=>group.slides)){const key=slide.sourceSlide||slide.id;if(!specimens.has(key))specimens.set(key,[]);specimens.get(key).push(slide)}
    const draw=image=>{
@@ -822,10 +838,11 @@ export function mount(host,{initialSlide}={}){
     const slide=groups.flatMap(group=>group.slides).find(item=>item.id===button?.dataset.slide);
     if(!slide||isLabelScan(slide))return;
     for(const node of list.querySelectorAll('[data-slide]'))node.setAttribute('aria-pressed',String(node===button));
-    host.closeSlides?.();
+    host.closeSlides?.();shownSlide=slide.id;places?.track();
     if(!event.auto)host.scrollIntoView({block:'start'});
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
    };
+   places?.apply();places?.track();
   }).catch(error=>{
    if(controller.signal.aborted)return;
    const target=initialSlide?status:list;
@@ -841,29 +858,6 @@ export function mount(host,{initialSlide}={}){
  };
  labelsButton.onclick=()=>{showLabels=!showLabels;labelsButton.setAttribute('aria-pressed',String(showLabels));refreshPins()};
  quizButton.onclick=()=>quiz?endQuiz():startQuiz();
- editorButton.onclick=()=>{
-  editing=!editing;editorButton.setAttribute('aria-pressed',String(editing));
-  if(!editing){editorForm.hidden=true;pending=null}
-  if(slideInfo)renderStructures();
- };
- host.querySelector('[data-editor-cancel]').onclick=()=>{editorForm.hidden=true;pending=null};
- editorForm.onsubmit=event=>{
-  event.preventDefault();
-  const name=editorName.value.trim();
-  if(!pending||!name||!slideInfo||!viewer)return;
-  const base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'label';
-  let id=base,n=2;while(slideInfo.labels.some(label=>label.id===id))id=base+'-'+n++;
-  const label={id,name,...pending,reviewed:false};
-  slideInfo.labels.push(label);addPin(globalThis.OpenSeadragon,label);
-  pending=null;editorForm.hidden=true;selected=id;renderStructures();
-  status.textContent='Added “'+name+'”. Copy the labels when you finish this slide.';
- };
- host.querySelector('[data-editor-copy]').onclick=async()=>{
-  if(!slideInfo)return;
-  const text=JSON.stringify({[slideInfo.id]:{width:slideInfo.width,height:slideInfo.height,labels:slideInfo.labels.map(({id,name,x,y,zoom,reviewed})=>({id,name,x,y,zoom,...(reviewed?{reviewed}:{})}))}},null,1);
-  try{await navigator.clipboard.writeText(text);status.textContent='Labels for this slide copied.'}
-  catch{status.textContent='Copy failed. Allow clipboard access and try again.'}
- };
  for(const button of controls)button.onclick=()=>{
   const viewport=viewer?.viewport;
   if(!viewport)return;

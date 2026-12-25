@@ -30,7 +30,7 @@ export async function installOffline(){
  if(!('serviceWorker' in navigator))return;
  const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&new URL(location.href).searchParams.get('offline-test')==='1';
  if(!local){try{const response=await fetch('/site-release.json',{cache:'no-store'}),release=await response.json();if(!offlineReleaseEligible(release))return}catch{return}}
- const registration=await navigator.serviceWorker.register('/review-sw.js',{type:'module'});
+ const registration=await navigator.serviceWorker.register('/review-sw.js');
  const accountKey='alfaisal-review-studio-v1-account',logoutKey='review-studio-managed-signed-out';
  const readKey=()=>{try{return localStorage.getItem(logoutKey)==='1'?null:localStorage.getItem(accountKey)}catch{return null}};
  const bind=createAccountBinder({

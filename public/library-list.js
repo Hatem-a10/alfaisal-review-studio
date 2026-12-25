@@ -1,7 +1,7 @@
 'use strict';
 
 function canViewRawTranscripts(){
- return !globalThis.reviewStudentView&&(globalThis.reviewAdmin||['owner','admin'].includes(globalThis.reviewAdminRole));
+ return !globalThis.reviewStudentView&&(globalThis.reviewAdmin||globalThis.reviewAdminRole==='owner');
 }
 function rawTranscriptFile(value){return /\.txt(?:$|[?#])/i.test(value||'')}
 
@@ -9,7 +9,7 @@ function libraryDocumentURL(source, page = 1, lookup) {
  if (!source) return null;
  const target = sourceTarget({source: source.id, page},lookup);
  if(!canViewRawTranscripts()&&(rawTranscriptFile(source.name)||rawTranscriptFile(target?.url)))return null;
- if (!target || !/^(?:\/api\/(?:materials|study-assets)\/[\w-]+(?:[?#]|$)|\/(?:api\/site-assets\/)?(?:materials|study_material)\/|https:\/\/)/.test(target.url)) return null;
+ if (!target || !/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.pdf$/.test(target.url)&& !/^(?:\/api\/(?:materials|study-assets)\/[\w-]+(?:[?#]|$)|\/(?:api\/site-assets\/)?(?:materials|study_material)\/|https:\/\/)/.test(target.url)) return null;
  if (!/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(target.url) && !/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(source.name)) return null;
  return sourcePageURL(target);
 }
@@ -78,7 +78,9 @@ function libraryMaterials(item, lesson, sources) {
  // Hide an alternate copy only when its preferred transcript is available for this lesson.
  const transcriptIds=new Set(selections.transcript.map(({source})=>source.id));
  selections.transcript=selections.transcript.filter(({source})=>!transcriptIds.has(source.supersededBy));
- for (const list of Object.values(selections)) list.sort((a,b) => b.rank - a.rank);
+ // A lecture in two files starts with its first half.
+ const later=({source})=>Number(/\b(?:part\s*2|continued|transcript\s*(?:·\s*)?B)\b/i.test(source.displayName||source.name));
+ for (const list of Object.values(selections)) list.sort((a,b) => b.rank - a.rank || later(a) - later(b));
  return selections;
 }
 
@@ -228,6 +230,7 @@ function libraryLectureLists() {
  const term=globalThis.reviewTermPack?.(scope);
  const search=(staff&&!term)||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const disciplines=[
+  ...(globalThis.reviewCourseConfig?.(scope)?.builder?[[scope+'-',globalThis.reviewCourseConfig(scope).label,'molecular']]:[]),
   ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
   ['MOL125-','Molecular Medicine','molecular'],
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],
@@ -243,6 +246,7 @@ function libraryLectureLists() {
     const url=libraryDocumentURL(source,page,snapshot.lookup);
     return `<a class="material-action" data-doc="${esc(url)}" data-doc-label="${esc(label)}" data-doc-title="${esc(source.displayName||source.name)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(source.name)}">${esc(caption)}</a>`;
    };
+   if(term&&!staff&&label==='Transcription'&&list.length>1)return '<div>'+list.map((entry,i)=>link(entry,label+' '+(i+1))).join(' ')+'</div>';
    return '<div>'+link(list[0],showDocumentTitle?(list[0].source.displayName||list[0].source.name):label)+(staff&&list.length>1?`<details class="material-alternates"><summary>More ${label.toLowerCase()} (${list.length-1})</summary>${list.slice(1).map(entry=>link(entry,entry.source.displayName||entry.source.name)).join('')}</details>`:'')+'</div>';
   };
   const lectures=rows.map(item=>{
@@ -258,7 +262,7 @@ function libraryLectureLists() {
  });
 
  const links={batch:[],course:[],external:[]};
- const categories=['Finals','Midterms','TBLs','Booklet','Practice questions','Lab materials','Practical exams','Annotations','Guides','Summaries'];
+ const categories=['Finals','Midterms','TBLs','Booklet','Lab materials','Practical exams','Annotations','Guides','Summaries'];
  const termGroups=categories.map((name,i)=>['term-'+i,name==='Booklet'?'Booklets':name]);
  const bookletId=termGroups[categories.indexOf('Booklet')][0];
  if(term)for(const [id] of termGroups)links[id]=[];
@@ -266,8 +270,8 @@ function libraryLectureLists() {
  for(const source of sources){
   if(covered.has(source.id))continue;
   if(term&&(!term.sources.includes(source)||search.some(word=>!source.name.toLowerCase().includes(word))))continue;
-  // Per-lecture question PDFs repeat the Practice tab, and unreviewed collections are not study material.
-  if(term&&(source.kind==='Practice questions'||/unreviewed/i.test(source.displayName||source.name)))continue;
+  // Unreviewed collections are not study material.
+  if(term&&/unreviewed/i.test(source.displayName||source.name))continue;
   const url=libraryDocumentURL(source,1,snapshot.lookup),label=source.displayName||source.name;
   if(seen.has(url))continue;
   seen.add(url);
@@ -285,7 +289,7 @@ function libraryLectureLists() {
   const latest=label=>Number(label.match(/\b(\d+)(?:th|st|nd|rd)\b/i)?.[1]||(/2026/.test(label)?18:0));
   for(const [i,[id]] of termGroups.entries())links[id].sort((a,b)=>(i<4?latest(b.label)-latest(a.label):0)||a.label.localeCompare(b.label,'en',{numeric:true}));
  }
- const otherSections=term?[...termGroups.filter(([,name])=>name!=='Practice questions'),['batch','Other course materials']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
+ const otherSections=term?[...termGroups,['batch','Other course materials']]:staff?[['batch','Batch resources'],['course','Course handouts'],['external','Textbooks & external resources']]:[];
  const shared=!term&&globalThis.REVIEW_STUDIO_FRESH_ACCOUNTS===true&&globalThis.reviewManagedFlags?.resourceLibrary!==false;
  const sections=[
   ...lectureGroups,
@@ -303,9 +307,10 @@ function libraryLectureLists() {
  const categoriesMenu=additional.length?`<nav class="library-category-links" aria-label="Other library categories">${additional.map(({id,label})=>`<button type="button" data-library-category="${id}"><strong>${esc(label)}</strong><span aria-hidden="true">›</span></button>`).join('')}</nav>`:'';
  const controls=term&&!search.length?`<div class="term-library-tools">${jump}
   ${additional.length?`<label>Resources <select data-library-resource><option value="">Choose material</option>${additional.map(({id,label})=>`<option value="${id}">${esc(label)}</option>`).join('')}</select></label>`:''}
-  ${booklet}</div>`:jump+categoriesMenu;
+  ${booklet}</div>`:jump+(search.length?'':categoriesMenu);
+ // While searching, matching files are listed in place instead of behind their category.
  return status+controls
-  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
+  +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(search.length?additional.map(section=>section.body).join(''):'')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
 }
 
 globalThis.window?.addEventListener('review-admin-role',()=>{if(view==='library')render()});

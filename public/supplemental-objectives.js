@@ -70,14 +70,16 @@ function applyTopicTakeaways(teaching, points) {
  }
  const views = new Set(['learning','practice','original-exams','wrong-bank']);
  const needsCvp=()=>window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true||window.reviewViewingArchive?.()===true&&window.reviewArchiveEnabled?.()===true;
+ // These packs only add to MOL and CVP lectures. undefined means no course archive, so every course is mixed.
+ const wanted=()=>[undefined,'MOL','CVP'].includes(window.reviewArchiveScope?.());
  const priorRender = render;
  const load=async path=>{
   const response=await fetch(path,{credentials:'same-origin'});
   if(!response.ok)throw Error('Could not load the lesson content.');
   return response.json();
  };
- const archivePaths=['/supplemental-objective-questions.json?v=3','/lesson-expansion-data.json?v=1','/topic-takeaways.json?v=1','/cvp-source-walkthroughs.json?v=2'];
- const activePaths=['/supplemental-objective-questions-active.json?v=1','/lesson-expansion-data-active.json?v=1','/topic-takeaways-active.json?v=1'];
+ const archivePaths=['/supplemental-objective-questions.json?v=4','/lesson-expansion-data.json?v=2','/topic-takeaways.json?v=1','/cvp-source-walkthroughs.json?v=2'];
+ const activePaths=['/supplemental-objective-questions-active.json?v=2','/lesson-expansion-data-active.json?v=1','/topic-takeaways-active.json?v=1'];
  function ensureCvpMaterials(){
   if(!needsCvp()||cvpReady)return Promise.resolve();
   if(cvpRequest)return cvpRequest;
@@ -107,7 +109,7 @@ function applyTopicTakeaways(teaching, points) {
   return request.then(ensureCvpMaterials);
  };
  render=function(){
-  if(!views.has(view)||ready&&(!needsCvp()||cvpReady))return priorRender();
+  if(!views.has(view)||!wanted()||ready&&(!needsCvp()||cvpReady))return priorRender();
   const content=document.getElementById('content');
   if(error){content.innerHTML='<div class="panel notice" role="status">'+esc(error)+' <button id="retryObjectivePack">Retry</button></div>';return}
   content.innerHTML='<div class="panel notice" role="status">Loading your question bank…</div>';

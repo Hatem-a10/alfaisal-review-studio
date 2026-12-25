@@ -53,10 +53,10 @@ function tissueOf(id){
  ].find(([re])=>re.test(id));
  return t?TISSUE[t[1]]:null;
 }
-export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,modelLabel='heart'}={}){
+export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,fitImported=false,modelLabel='heart'}={}){
  let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
- try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},setParts(){}}}
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},spotlight(){},setParts(){}}}
  renderer.domElement.setAttribute('aria-label','Interactive '+modelLabel+'. Drag to rotate, pinch to zoom. Arrow keys rotate; plus and minus zoom; Enter selects the highlighted candidate.');renderer.domElement.tabIndex=0;
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=12;controls.enablePan=true;// Lighting (owner, 2026-12-05: models looked washed out): a soft studio environment for form and sheen, a warm key,
  // a cool fill and a rim light, with neutral tone mapping so colours keep their saturation.
@@ -82,7 +82,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
  function hover(){hoverFrame=0;const e=hoverAt;if(!e||disposed||!nameOf)return;const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(meshes.filter(m=>m.visible&&m.material.opacity>.2),false)[0],name=hit?nameOf(hit.object.userData.structure):'';if(!name)return hideTip();const zoom=stage.currentCSSZoom||1,s=stage.getBoundingClientRect(),x=(e.clientX-s.left)/zoom,y=(e.clientY-s.top)/zoom;tip.textContent=name;tip.hidden=false;renderer.domElement.style.cursor='pointer';const w=tip.offsetWidth,W=s.width/zoom;tip.style.left=Math.max(6,Math.min(x+14,W-w-6))+'px';tip.style.top=Math.max(6,y-34)+'px'}
  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons){hideTip();return}hoverAt={clientX:e.clientX,clientY:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(hover)});
  renderer.domElement.addEventListener('pointerleave',()=>{hoverAt=null;hideTip()});renderer.domElement.addEventListener('pointerdown',hideTip);
- renderer.domElement.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home','[',']','Enter'].includes(e.key))e.preventDefault();if(e.key==='Home')setView('anterior');else if(e.key==='+'||e.key==='-'){camera.position.sub(controls.target).multiplyScalar(e.key==='+'?.9:1.1).add(controls.target);controls.update()}else if(e.key.startsWith('Arrow')){const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=(e.key==='ArrowLeft'?-.16:e.key==='ArrowRight'?.16:0);s.phi=Math.max(.1,Math.min(Math.PI-.1,s.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0)));camera.position.copy(new THREE.Vector3().setFromSpherical(s).add(controls.target));controls.update()}else if(e.key==='['||e.key===']'){const candidates=meshes.filter(m=>m.visible);keyboardIndex=(keyboardIndex+(e.key===']'?1:-1)+candidates.length)%candidates.length;select(candidates[keyboardIndex]?.userData.structure)}else if(e.key==='Enter'){const chosen=meshes.find(m=>m.visible&&m.userData.structure===selected)||meshes.find(m=>m.visible);if(chosen)onPick?.(chosen.userData.structure)};render()});
+ renderer.domElement.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home','[',']','Enter'].includes(e.key))e.preventDefault();if(e.key==='Home')setView('anterior');else if(e.key==='+'||e.key==='-'){camera.position.sub(controls.target).multiplyScalar(e.key==='+'?.9:1.1).add(controls.target);controls.update()}else if(e.key.startsWith('Arrow')){const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));s.theta+=(e.key==='ArrowLeft'?-.16:e.key==='ArrowRight'?.16:0);s.phi=Math.max(.1,Math.min(Math.PI-.1,s.phi+(e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0)));camera.position.copy(new THREE.Vector3().setFromSpherical(s).add(controls.target));controls.update()}else if(e.key==='['||e.key===']'){const candidates=meshes.filter(m=>m.visible);keyboardIndex=(keyboardIndex+(e.key===']'?1:-1)+candidates.length)%candidates.length;const id=candidates[keyboardIndex]?.userData.structure;if(spotFade)spotlight(id,spotFade);else select(id)}else if(e.key==='Enter'){const chosen=meshes.find(m=>m.visible&&m.userData.structure===selected)||meshes.find(m=>m.visible);if(chosen)onPick?.(chosen.userData.structure)};render()});
  // Highlighting (owner, 2026-12-05: highlighted parts did not stand out): the chosen structures keep their full colour,
  // glow softly in it and get a gold outline; everything else is muted (greyed and darkened) so the choice reads at
  // a glance from any angle. With nothing highlighted every structure shows its own colour again.
@@ -114,10 +114,25 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
  }
  function showAll(){for(const m of meshes)m.visible=!parts||parts.has(m.userData.structure);render()}
  function setParts(ids){parts=ids?new Set(ids):null;keyboardIndex=0;showAll()}
- function setOpacity(value){for(const m of meshes){const adjustable=modelLabel!=='heart'||/atrium|wall/.test(m.userData.structure),opacity=adjustable?value:1;m.material.transparent=opacity<1;m.material.opacity=opacity;m.material.depthWrite=opacity>=1}render()}
+ function setOpacity(value){spotFade=0;for(const m of meshes){const adjustable=modelLabel!=='heart'||/atrium|wall/.test(m.userData.structure),opacity=adjustable?value:1;m.material.transparent=opacity<1;m.material.opacity=opacity;m.material.depthWrite=opacity>=1;drawLast(m,false)}render()}
  function isolate(ids){const subset=new Set(Array.isArray(ids)?ids:[ids]);for(const mesh of meshes)mesh.visible=subset.has(mesh.userData.structure)&&(!parts||parts.has(mesh.userData.structure));render()}
  function setView(view,visibleOnly=false){const positions={anterior:[0,.1,6.5],posterior:[0,.1,-6.5],left:[6.5,.1,0],right:[-6.5,.1,0],superior:[0,6.5,.01]};programmatic=true;const bounds=new THREE.Box3();for(const m of meshes)if(visibleOnly?m.visible:!parts||parts.has(m.userData.structure))bounds.expandByObject(m);const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());const fit=Math.max(modelLabel==='heart'?2.4:.16,size.length()*1.45,Math.max(size.x,size.z)*1.3/Math.min(1,camera.aspect));controls.minDistance=modelLabel==='heart'?2:Math.min(2,fit*.30);controls.maxDistance=Math.max(12,fit*2);camera.position.set(...(positions[view]||positions.anterior)).normalize().multiplyScalar(fit).add(center);controls.target.copy(center);controls.update();programmatic=false;onViewChange?.(view);render()}
  function setQuiz(id,highlight){quizTarget=id;showAll();setOpacity(id==='ventricular-wall'?1:.17);if(id.includes('atrium'))for(const m of meshes)if(m.userData.structure.includes('atrium')){m.material.opacity=.85;m.material.transparent=true;m.material.depthWrite=false}if(highlight)for(const m of meshes)if(m.userData.structure===id){m.material.opacity=1;m.material.transparent=false;m.material.depthWrite=true}select(highlight?id:null)}
+ // Highlight inside the whole model: the rest keeps its colours but is see-through. The targets are drawn after it, nearly
+ // solid, then their gold outline, so a deep structure stands out and what lies in front of it still shows faintly.
+ // setOpacity puts the draw order back.
+ let spotFade=0;
+ function drawLast(mesh,on){mesh.renderOrder=on?1:0;const outline=mesh.userData.outline;if(outline){outline.renderOrder=on?2:-1;outline.material.transparent=on}}
+ function spotlight(ids,fade=.4){
+  ids=[ids].flat();showAll();setOpacity(fade);select(ids.at(-1),ids);spotFade=fade;
+  for(const m of meshes){
+   const id=m.userData.structure;
+   // The renal columns sheet lies behind the pyramids and calyces, so it stays behind them.
+   if(ids.includes(id)){const sheet=id==='medullary-background';m.material.opacity=sheet?1:.75;m.material.transparent=!sheet;m.material.depthWrite=true;if(!sheet)drawLast(m,true)}
+   else m.material.color.copy(m.userData.base).lerp(muted,.35);
+  }
+  render();
+ }
  async function loadComponent({url,key,scale=1,offset=[0,0,0],omit=[]}){
   const response=await fetch(url,{credentials:'same-origin',signal});
   if(!response.ok)throw Error(response.status===401?'Sign in to load your private model.':'The model could not be loaded. Retry to reload it.');
@@ -166,10 +181,16 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
   if(disposed||signal?.aborted){for(const mesh of meshes){mesh.geometry.dispose();mesh.material.dispose();}}
   else{
    const box=new THREE.Box3().setFromObject(model);
+   if(fitImported){
+    const size=box.getSize(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z);
+    if(!Number.isFinite(span)||span<=0)throw Error('The uploaded model has no visible geometry.');
+    model.scale.setScalar(3.2/span);
+    box.setFromObject(model);
+   }
    model.position.sub(box.getCenter(new THREE.Vector3()));
    scene.add(model);showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }
  }catch(e){if(!signal?.aborted)onError?.(e.message);}
 
- return {select,setView,showAll,setOpacity,isolate,setQuiz,setParts,dispose(){disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}};
+ return {select,setView,showAll,setOpacity,isolate,setQuiz,spotlight,setParts,dispose(){disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}};
 }

@@ -5,7 +5,7 @@
  const railIcon=path=>'<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
  const homeIcon=railIcon('<path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 21v-6a2 2 0 0 1 4 0v6"/>');
  const otherIcon=navGlyph('more');
- const canOpenMore=()=>!window.reviewStudentView&&(['owner','admin'].includes(window.reviewAdminRole)||
+ const canOpenMore=()=>!window.reviewStudentView&&(window.reviewAdminRole==='owner'||
   window.REVIEW_STUDIO_FRESH_ACCOUNTS!==true&&window.reviewAdmin===true);
  window.reviewCanOpenStudyPlan=canOpenMore;
  const planRoute=v=>v==='planner'||v==='lectures';
@@ -33,6 +33,11 @@
  const library=routeButton(nav,'library');
  library.id='sidebarLibrary';library.type='button';library.innerHTML=navGlyph('library')+'<span>Library</span>';
  library.setAttribute('aria-label','Library');library.title='Library';
+ // Creator Studio exists only for owners and creators (owner, 2026-12-22).
+ const creator=document.createElement('button');creator.type='button';creator.id='sidebarCreator';creator.dataset.view='creator';creator.hidden=true;
+ creator.innerHTML=railIcon('<path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM16 10.5l6-3v9l-6-3M9 9.5v5M6.5 12h5"/>')+'<span>Creator</span>';
+ creator.title='Creator Studio';
+ const canCreate=()=>['owner','creator'].includes(window.reviewAdminRole);
  const secondary=[...nav.querySelectorAll(':scope > button[data-view]')].filter(b=>!mobileRoutes.includes(b.dataset.view)&&!nestedTools.has(b.dataset.view)).map(toolFrom);
  const desktop=desktopRoutes.map(([id,label,icon])=>{
   const button=routeButton(nav,id)||document.createElement('button');
@@ -41,7 +46,7 @@
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  });
- nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,library,other);
+ nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,library,creator,other);
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
  function selectOther(v){selected=v;try{localStorage.setItem('studio-other-tab',v)}catch{}}
@@ -49,6 +54,7 @@
   if(planRoute(v)&&!canOpenMore())return previousGo('dashboard');
   if(v==='lectures'){openTrackerTab();v='planner'}
   if(v==='studyhub')v='activity';
+  if(v==='creator'&&!canCreate())return previousGo('dashboard');
   if(v==='other'){if(!canOpenMore()||!selected)return;v=selected}
   const result=previousGo(v);
   if(view===v&&ids.has(v)&&v!=='lab-selector'&&canOpenMore()&&!labRoutes.has(v)){
@@ -82,24 +88,32 @@
    }
   }
   const desktopCurrent=(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
-  const mobileTarget=labRoutes.has(view)?'lab-selector':primaryView;
-  const mobileCurrent=routeButton(mobileNav||document,mobileTarget);
+  // The dock has no Learn or Upcoming dates tab: those pages belong to Home and Schedule.
+  const mobileTarget=labRoutes.has(view)?'lab-selector':({learning:'dashboard',countdowns:'calendar'})[primaryView]||primaryView;
+  const mobileCurrent=(mobileNav||document).querySelector('button[data-view="'+mobileTarget+'"]:not([hidden])');
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));
  };
  const before=render;render=function(...args){let result;
-  if(planRoute(view)&&!canOpenMore()){view='dashboard';history.replaceState(null,'','#dashboard')}
+  if(planRoute(view)&&!canOpenMore()||view==='creator'&&!canCreate()){view='dashboard';history.replaceState(null,'','#dashboard')}
   const active=document.querySelector('#microscopeWorkspace');
   if(view==='microscope'){
    if(!active){
     const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
-    import('./microscope-lab.mjs?v=16').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
+    import('./microscope-lab.mjs?v=19').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
   }else{
    // A slide viewer that fails to close must not keep the next screen (Home, from the profile) from opening.
    const cleanup=microscopeCleanup;microscopeCleanup=null;try{cleanup?.()}catch(error){console.warn('Microscope Lab cleanup failed',error)}
-   if(view==='lab-selector'){
+   if(view==='creator'){
+    if(!document.querySelector('#creatorStudio')){
+     const host=document.createElement('section');host.id='creatorStudio';host.textContent='Opening Creator Studio…';
+     document.getElementById('content').replaceChildren(host);
+     if(!document.querySelector('link[href="/creator-studio.css"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/creator-studio.css';document.head.append(link)}
+     import('./creator-studio.mjs').then(module=>{if(host.isConnected)module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Creator Studio could not load. Reopen it to retry.'});
+    }
+   }else if(view==='lab-selector'){
     const content=document.getElementById('content');
     if(!content.querySelector('#labSelector')){
      content.innerHTML=labSelectorPage();
@@ -115,6 +129,7 @@
   const legacy=otherRoute||hash;
   if(planRoute(legacy)&&!canOpenMore()){view='dashboard';history.replaceState(null,'','#dashboard');render();return}
   if(otherRoute==='library')return go('library');
+  if(hash==='creator'&&canCreate()){if(view!=='creator'){view='creator';render()}return}
   if(otherRoute&&!canOpenMore()&&!labRoutes.has(otherRoute)&&otherRoute!=='lab-selector')return;
   if(legacy==='lectures'){openTrackerTab();selectOther('planner');view='planner';history.replaceState(null,'','#other/planner');render();return}
   const id=legacy==='studyhub'?'activity':['microscope','lab-selector'].includes(legacy)?legacy:otherRoute;
@@ -125,17 +140,13 @@
  for(const e of ['popstate','hashchange'])window.addEventListener(e,restore);restore();
  function labSelectorPage(){
   const cards=[
-   {id:'anatomy',label:'3D Lab',description:'Rotate and explore anatomy models',icon:anatomy?.querySelector('svg')?.outerHTML||navGlyph('bone'),image:'/lab-previews/anatomy.jpg'},
-   {...microscope,description:'Zoom in on histology slides',image:'/lab-previews/microscope.jpg'},
+   {id:'anatomy',label:'3D Lab',description:'Rotate and explore anatomy models',icon:anatomy?.querySelector('svg')?.outerHTML||navGlyph('bone'),image:'/lab-previews/anatomy-head.webp'},
+   {...microscope,description:'Zoom in on histology slides',image:'/lab-previews/microscope-lenses.webp'},
   ];
   return '<section id="labSelector" aria-labelledby="labSelectorTitle"><h1 id="labSelectorTitle" tabindex="-1">Labs</h1>'
    +'<div class="lab-selector-grid">'+cards.map(card=>'<button type="button" class="lab-choice lab-choice-'+card.id+'" data-view="'+card.id+'">'
      +'<span class="lab-choice-preview"><img alt="" src="'+card.image+'" decoding="async"></span>'
-     +'<span class="lab-choice-copy">'+card.icon+'<strong>'+card.label+'</strong><small>'+card.description+'</small></span></button>').join('')+'</div>'
-   +'<details class="lab-photo-credits"><summary>Photo credits</summary><p>'
-   +'<a href="https://commons.wikimedia.org/wiki/File:Didactic_model_of_a_mammal_Kidney.jpg">Kidney model by the Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and '
-   +'<a href="https://commons.wikimedia.org/wiki/File:Microscope_with_multiple_lenses_focused_on_a_glass_slide.jpg">Microscope by Shixart1985</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>). '
-   +'Both photographs were resized and framed for the cards.</p></details></section>';
+     +'<span class="lab-choice-copy">'+card.icon+'<strong>'+card.label+'</strong><small>'+card.description+'</small></span></button>').join('')+'</div></section>';
  }
  const mobile=document.querySelector('.ui-mobile-nav');
  if(!mobile)return;
@@ -148,7 +159,8 @@
  more.innerHTML=otherIcon+'<span>More</span>';more.hidden=true;
  mobile.classList.add('simple-mobile-nav');const mobileLabs=labs.cloneNode(true);mobileLabs.id='mobileLabSelectorNav';
  const mobileLibrary=library.cloneNode(true);mobileLibrary.id='mobileLibrary';
- mobile.replaceChildren(...shortcuts,mobileLabs,mobileLibrary,more);
+ const mobileCreator=creator.cloneNode(true);mobileCreator.id='mobileCreator';
+ mobile.replaceChildren(...shortcuts,mobileLabs,mobileLibrary,more);mobileLibrary.after(mobileCreator);
  if(sync){
   sync.classList.add('sidebar-touch-settings');sync.removeAttribute('data-mobile-extra');
   sync.setAttribute('aria-label','Settings');sync.title='Settings';sync.hidden=false;
@@ -166,6 +178,8 @@
     {id:'anki',label:'Anki',icon:navGlyph('cards')},
    ]],
    ['Plan',[{id:'planner',label:'My Study Plan',icon:navGlyph('planner')}]],
+   // The sidebar has its own Creator button; an owner's phone dock has no room for one (jude, 2026-12-23).
+   ...(canCreate()&&more.offsetParent?[['Create',[{id:'creator',label:'Creator Studio',icon:creator.querySelector('svg').outerHTML}]]]:[]),
    ['Statistics',[{id:'activity',label:'Statistics',icon:navGlyph('activity')},{id:'grades',label:'Grade Calculator',icon:navGlyph('calculator')}]],
   ];
   // OSPE and Labs live in Learn; the booklet itself lives in the Booklet hub.
@@ -183,9 +197,36 @@
  grid.addEventListener('click',e=>{if(e.target.closest('button'))menu.close();},true);
  function updateMore(){
   other.hidden=more.hidden=!canOpenMore();
+  // An owner's phone dock already has More, which lists Creator Studio.
+  creator.hidden=!canCreate();mobileCreator.hidden=!canCreate()||canOpenMore();
+  if(!canCreate()&&view==='creator')go('dashboard');
   if(other.hidden&&menu.open)menu.close();
   window.mountOtherTools();
  }
- window.addEventListener('review-admin-role',()=>{updateMore();if(canOpenMore())restore();if(planRoute(view)||view==='calendar'||view==='dashboard')render()});
+ // The posts, and the number waiting: posts to review for an owner, unread replies for a creator.
+ window.reviewCreatorPosts=async()=>{
+  const response=await fetch('/api/control-center/student/bite-videos/posts',{cache:'no-store',credentials:'same-origin'}),value=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(value.error||'Posts could not load. Try again.');
+  for(const button of [creator,mobileCreator]){
+   button.querySelector('.creator-count')?.remove();
+   if(value.waiting)button.insertAdjacentHTML('beforeend','<b class="creator-count">'+Number(value.waiting)+'<span class="sr-only"> waiting</span></b>');
+  }
+  return value;
+ };
+ let creatorChecked=0;
+ window.addEventListener('review-admin-role',()=>{
+  if(!canCreate()||Date.now()-creatorChecked<60000)return;
+  creatorChecked=Date.now();window.reviewCreatorPosts().catch(()=>{});
+ });
+ window.addEventListener('review-admin-role',()=>{updateMore();if(canCreate()&&location.hash==='#creator')restore();if(canOpenMore())restore();if(planRoute(view)||view==='calendar'||view==='dashboard')render()});
  updateMore();
+ // Tabs, history and screen readers name a page by its heading. Focus moves there only when the redraw dropped it.
+ const content=document.getElementById('content');let named='';
+ function namePage(){
+  const heading=content.querySelector('h1'),name=heading?.textContent.trim();if(!name||name===named)return;
+  document.title=name==='Home'?'Alfaisal Atlas':name+' · Alfaisal Atlas';
+  if(named&&document.activeElement===document.body){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  named=name;
+ }
+ new MutationObserver(namePage).observe(content,{childList:true});namePage();
 })();

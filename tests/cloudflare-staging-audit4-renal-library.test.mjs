@@ -46,7 +46,7 @@ test('Renal document rows show the original files under their scheduled sessions
   sourceTarget:({source,page})=>({url:sources.find(row=>row.id===source)?.url||'',page}),
   sourcePageURL:({url})=>url,
  };
- const render=(category,role='admin')=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
+ const render=(category,role='owner')=>runInNewContext(source+'\nrenalLibraryReady=true;libraryLectureLists()',{
   ...context,reviewAdminRole:role,history:{state:{libraryCategory:category}},
  });
  const student=render('','student');

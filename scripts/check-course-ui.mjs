@@ -75,8 +75,18 @@ export async function checkCourseUI(page,label){
   if(pack.sources.some(s=>s.kind==='Lecture transcript'))await visible('.material-actions [data-doc-label="Transcription"]');
   await fits();
   await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
+  // Backing out to the course lands on Home's Learn section; the browser's Back returns to the subject.
+  const subject=await page.evaluate(()=>window.reviewLearnNest.subject);
+  await click('[data-ln-up="subject"]:visible');
+  await click('.ln-crumbs [data-ln-up="course"]');
+  await visible('[data-ln-where="home"] .ln-pill.selected[data-ln-course="'+course+'"]');
+  await page.goBack();
+  await content.locator('.ln-crumbs [aria-current=page]').getByText(subject,{exact:true}).waitFor({state:'visible'});
+  await page.evaluate(id=>window.reviewReopenLecture(id),pack.items[0].id);
   await visible('[data-ln-nest="questions"]');
   await click('[data-ln-nest="questions"]');
+  // Bite-sized questions waits here for its first set.
+  await visible('[data-ln-nest="bquestions"].ln-empty-nest');
   await fits();
   // The lecture's booklet opens as a question set inside Learn, and its answers count in Practice's booklet.
   await click('[data-ln-nest="booklet"]');
@@ -91,7 +101,10 @@ export async function checkCourseUI(page,label){
   await visible('.practice-hub [data-practice-tile=booklet] .ln-bar');
   await visible('.practice-hub .ln-band');
   if(Object.keys(currentCourses).length>1)await visible('.ln-pill.selected[data-term-switch="'+course+'"]');
-  for(const tool of ['booklet','sets','wrong','mock','original','previous']){
+  // Extra Questions appears once a subject has questions beyond its booklet.
+  const extras=await page.evaluate(c=>window.reviewTermPack(c).questions.length>0,course);
+  await count('.practice-hub [data-practice-tile=sets]',extras?1:0);
+  for(const tool of ['booklet','wrong','mock','original','previous']){
    await visible('.practice-hub [data-practice-tile='+tool+'] .bk-card');
   }
   await fits();
@@ -122,28 +135,30 @@ export async function checkCourseUI(page,label){
   await click('#etParkSet');
   await click('[data-practice-home]');
 
-  await click('[data-term-tool=sets]');
-  await visible('.tp-picker .tp-row.tp-on .ln-icon');
-  await click('[data-tp-all-subjects=clear]');
-  assert.ok(await content.locator('[data-tp-next]').isDisabled(),'Empty selection should disable Next');
-  await click('[data-tp-all-subjects=all]');
-  await count('[data-tp-subject]',new Set(pack.items.map(x=>x.group)).size);
-  await visible('[data-tp-reveal=now]');
-  await click('[data-tp-reveal=end]');
-  await visible('[data-tp-reveal=end][aria-checked=true]');
-  await fits();
-  await click('[data-tp-next]');
-  await visible('[data-tp-start]');
-  await count('[data-tp-lecture]',pack.items.length);
-  await click('[data-tp-all]');
-  await click('.tp-row');
-  await count('[data-tp-lecture]:checked',1);
-  await click('[data-tp-start]');
-  await visible('#etParkSet');
-  assert.equal(await page.evaluate(()=>etSet.practiceCourse),course);
-  await click('#etParkSet');
-  await click('[data-practice-home]');
-  await visible('[data-practice-tile=sets] [data-resume-practice-set]');
+  if(extras){
+   await click('[data-term-tool=sets]');
+   await visible('.tp-picker .tp-row.tp-on .ln-icon');
+   await click('[data-tp-all-subjects=clear]');
+   assert.ok(await content.locator('[data-tp-next]').isDisabled(),'Empty selection should disable Next');
+   await click('[data-tp-all-subjects=all]');
+   await count('[data-tp-subject]',new Set(pack.items.map(x=>x.group)).size);
+   await visible('[data-tp-reveal=now]');
+   await click('[data-tp-reveal=end]');
+   await visible('[data-tp-reveal=end][aria-checked=true]');
+   await fits();
+   await click('[data-tp-next]');
+   await visible('[data-tp-start]');
+   await count('[data-tp-lecture]',pack.items.length);
+   await click('[data-tp-all]');
+   await click('.tp-row');
+   await count('[data-tp-lecture]:checked',1);
+   await click('[data-tp-start]');
+   await visible('#etParkSet');
+   assert.equal(await page.evaluate(()=>etSet.practiceCourse),course);
+   await click('#etParkSet');
+   await click('[data-practice-home]');
+   await visible('[data-practice-tile=sets] [data-resume-practice-set]');
+  }
 
   await click('[data-term-tool=original]');
   await visible('.assessment-paper-card');

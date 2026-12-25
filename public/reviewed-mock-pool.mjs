@@ -15,7 +15,7 @@ export function bookletMockQuestions(pack,course,items,withContext){
   rows.push({
    id:q.id,lectureIds:mapped.length?mapped:[course+'-Booklet'],kind:q.reviewed?'Past paper · reviewed booklet':'Past paper · booklet source key',
    source:course+' booklet',page:q.page,question:[contextual.caseText,q.question].filter(Boolean).join('\n\n'),
-   ...(q.previousQuestion?{originalStem:q.previousQuestion}:{}),options:q.options,answer:q.answer,acceptedAnswers:q.acceptedAnswers,explanation:q.explanation||'',
+   ...(q.previousQuestion?{originalStem:q.previousQuestion}:{}),options:q.options,answer:q.answer,acceptedAnswers:q.acceptedAnswers,removedChoices:q.removedChoices,explanation:q.explanation||'',
    reasons:q.reasons?.length===q.options.length?q.reasons:q.options.map(()=>''),preserveOptionOrder:true,
    ...(figure?{image:figure.image,imageAlt:figure.alt||'Booklet question figure'}:{})
   });

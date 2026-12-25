@@ -4,18 +4,18 @@
    Every b reads at least 4.5:1 and every c at least 3:1 against white text. */
 
 export const GRADIENTS=[
+ {id:'atlas',name:'Atlas',a:'#101d2e',b:'#2f5878',c:'#4b8b94'},
  {id:'violet-dusk',name:'Violet dusk',a:'#24135e',b:'#5a3bd6',c:'#c42f8f'},
- {id:'lavender',name:'Lavender',a:'#1f1a4a',b:'#5f4fb0',c:'#8a68c8'},
- {id:'orchid',name:'Orchid',a:'#2a0f52',b:'#9a32c8',c:'#c2508a'},
+ {id:'lavender',name:'Lavender',a:'#1b1a4e',b:'#5b52b8',c:'#5b93d2'},
  {id:'twilight',name:'Twilight',a:'#0f1838',b:'#3b3f8f',c:'#a0507f'},
  {id:'indigo-fire',name:'Indigo fire',a:'#140f4a',b:'#3f37c9',c:'#e0425a'},
  {id:'nebula',name:'Nebula',a:'#0a0a3a',b:'#4a2fe0',c:'#1d96d3'},
- {id:'magenta-blue',name:'Magenta blue',a:'#2a0a4a',b:'#c21f9c',c:'#2f5fe0'},
  {id:'ocean',name:'Ocean',a:'#071f4a',b:'#1859c4',c:'#0b8aa6'},
+ {id:'amalfi',name:'Amalfi',a:'#06283f',b:'#0a6a9c',c:'#dd5f36'},
  {id:'cobalt-mint',name:'Cobalt mint',a:'#0a1a4a',b:'#2f4fe0',c:'#0f9a5f'},
  {id:'slate-azure',name:'Slate azure',a:'#0f1a2a',b:'#36507a',c:'#1f86c9'},
  {id:'royal-gold',name:'Royal gold',a:'#0b1640',b:'#263f8f',c:'#a8770f'},
- {id:'emerald-sky',name:'Emerald sky',a:'#06322a',b:'#0e8065',c:'#2468c9'},
+ {id:'emerald-sky',name:'Emerald',a:'#02180f',b:'#04694a',c:'#12a06a'},
  {id:'aurora',name:'Aurora',a:'#062a3a',b:'#0e8173',c:'#7a3fe0'},
  {id:'lagoon',name:'Lagoon',a:'#032b33',b:'#0d7a8a',c:'#2e9b64'},
  {id:'tropical',name:'Tropical',a:'#05303a',b:'#0a7e8d',c:'#e04a6a'},
@@ -23,23 +23,24 @@ export const GRADIENTS=[
  {id:'forest',name:'Forest',a:'#0b2a1a',b:'#1f7a4a',c:'#5f8f1f'},
  {id:'spruce',name:'Spruce',a:'#06231f',b:'#1a5c55',c:'#3f6f9f'},
  {id:'pine-amber',name:'Pine amber',a:'#08261c',b:'#16704f',c:'#c9741a'},
- {id:'olive-gold',name:'Olive gold',a:'#1f2408',b:'#5f7a14',c:'#b0861a'},
+ {id:'gold-card',name:'Gold card',a:'#1f1705',b:'#6e5614',c:'#ad8a2c'},
+ {id:'honey',name:'Honey',a:'#2b1503',b:'#8f5208',c:'#c4820e'},
  {id:'copper',name:'Copper patina',a:'#2e1306',b:'#a3461a',c:'#138a7a'},
  {id:'mocha',name:'Mocha',a:'#1e120c',b:'#6e4430',c:'#a8662e'},
+ {id:'eclipse',name:'Eclipse',a:'#050203',b:'#7d0d18',c:'#c21a22'},
  {id:'ember',name:'Ember',a:'#2e0606',b:'#a8201a',c:'#b8800f'},
  {id:'sunset',name:'Sunset',a:'#4a0f2b',b:'#c2245a',c:'#e0631b'},
- {id:'rose-gold',name:'Rose gold',a:'#3a1424',b:'#a8456a',c:'#a87a2a'},
- {id:'rosewood',name:'Rosewood',a:'#2a1210',b:'#8a3a3a',c:'#c04a6a'},
+ {id:'rose-gold',name:'Rose gold',a:'#2c0f18',b:'#a3485a',c:'#c97a70'},
+ {id:'onyx',name:'Onyx',a:'#07080b',b:'#2f343f',c:'#67738a'},
  {id:'graphite-rose',name:'Graphite rose',a:'#16161c',b:'#4a4a5e',c:'#c23a6a'},
+ {id:'sweetheart',name:'Sweetheart',a:'#4d0719',b:'#c9193f',c:'#ec5f86'},
  {id:'cherry',name:'Cherry',a:'#3a0614',b:'#b0103a',c:'#e03a8a'},
- {id:'crimson-violet',name:'Crimson violet',a:'#3a0716',b:'#c0193f',c:'#6a2fd6'},
- {id:'berry',name:'Berry',a:'#3a0a3d',b:'#9c1f8c',c:'#e0346a'},
- {id:'plum-peach',name:'Plum peach',a:'#33103f',b:'#7d2a8f',c:'#e0603a'},
+ {id:'flamingo',name:'Flamingo',a:'#560f47',b:'#c2267f',c:'#e8629c'},
 ];
 
 /* Accents that were retired because they looked too close to another one. A student who saved one
-   keeps the accent it most resembled. */
-export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure'};
+   keeps the accent it most resembled. Synthwave (crimson-violet) made room for Atlas, the default. */
+export const RETIRED_GRADIENTS={'midnight-teal':'cobalt-mint','steel-teal':'slate-azure','magenta-blue':'violet-dusk','olive-gold':'gold-card','berry':'flamingo','plum-peach':'sweetheart','orchid':'sweetheart','rosewood':'rose-gold','crimson-violet':'atlas'};
 
 const byId=new Map(GRADIENTS.map(g=>[g.id,g]));
 export const gradientById=id=>byId.get(id)||byId.get(RETIRED_GRADIENTS[id])||null;
@@ -83,4 +84,4 @@ export function chosenGradient(settings){
 
 
 // Assessment colors use the same collection as the appearance picker.
-export const ASSESSMENT_GRADIENTS=['violet-dusk','ocean','sunset','lagoon','copper','emerald-sky','orchid','ember'];
+export const ASSESSMENT_GRADIENTS=['violet-dusk','ocean','sunset','lagoon','copper','emerald-sky','sweetheart','ember'];

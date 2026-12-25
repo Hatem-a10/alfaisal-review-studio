@@ -1,4 +1,4 @@
-import {termPractice,installTermPractice,coursePills} from './term-practice.mjs';
+import {termPractice,installTermPractice,coursePills,hasTermExtras} from './term-practice.mjs';
 import {canStudyAdaptedAjr,isAdaptedAjrSet} from './renal-assessment-access.mjs';
 import {sourcePracticeQuestion} from './learning-practice-sources.mjs';
 import {originalAttemptId,recentAttempts} from './attempt-history.mjs';
@@ -200,7 +200,7 @@ function repeatedSourceMarkup(q,pdf){
  }).join('')}</ul>`;
 }
 function filters(d){const mol=bookletCourse()==='MOL',subjects=mol?[...(activeBooklets.MOL?.chapters||[]).map(chapter=>'MOL '+chapter.number),'Written cases','Lab']:['Physiology','Anatomy','Histology','Embryology'];return `<div class="booklet-filters"><div class="booklet-modes">${[['bookletIncludeMCQ','Include MCQs',d.bookletIncludeMCQ!==false],['bookletIncludeSAQ','Include SAQs',d.bookletIncludeSAQ!==false],...(mol?[]:[['bookletIncludeOSPE','Include OSPE',d.bookletIncludeOSPE!==false]]),['bookletRandom','Random order',!!d.bookletRandom]].map(([key,label,on])=>`<label><input type="checkbox" data-booklet-mode="${key}" ${on?'checked':''}><span>${label}</span></label>`).join('')}</div><label>Show <select id="p2filter">${[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']].map(([v,l])=>`<option value="${v}" ${d.filter===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Subject <select id="bookletDiscipline">${['all',...subjects].map(v=>`<option value="${v}" ${(d.bookletDiscipline||'all')===v?'selected':''}>${v==='all'?'All subjects':v}</option>`).join('')}</select></label></div>`}
-const termCourse=course=>course==='GIT'||course==='MOL125';
+const termCourse=course=>course==='GIT'||course==='MOL125'||!!globalThis.reviewCourseConfig?.(course)?.builder;
 const visibleAttemptCourse=course=>termCourse(course)||termCourse(window.reviewCourseScope)?course===window.reviewCourseScope:course!=='CVP'||window.reviewCourseScope==='CVP'||!window.reviewCvpArchived?.();
 function attemptRows(options){
  const rows=[],known=new Set();
@@ -252,12 +252,15 @@ function attemptAnswerReview(row){
  return '<ol>'+qs.map((q,i)=>{
   const choice=receipt?q.selected:row.run.answers?.[row.mock?i:q.id],selected=Number.isInteger(choice)?q.options?.[choice]:choice;
   const key=receipt?q.key:q.answer,accepted=receipt?q.acceptedKeys:q.acceptedAnswers;
-  let notes='';
+  let notes='',source=null;
   if(mol&&typeof originalOptionRationales==='function'){
-   const source=receipt?originalQuestionForRun(row.run.questionSnapshots?.[q.id]||sources.get(q.id),row.run):q;
+   source=receipt?originalQuestionForRun(row.run.questionSnapshots?.[q.id]||sources.get(q.id),row.run):q;
    if(source&&source.options.length===q.options?.length&&source.options.every((text,index)=>text===q.options[index]))notes=originalOptionRationales(source);
   }
-  return '<li><strong>'+escapeHTML(q.question)+'</strong><p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(Number.isInteger(key)?'<p>Correct answer · '+escapeHTML((accepted||[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+notes+'</li>';
+  const graded=Number.isInteger(key),right=graded&&Number.isInteger(choice)&&(accepted?.length?accepted:[key]).includes(choice);
+  const mark=!graded?'':right?'<span class="attempt-mark" data-mark="right">✓ Correct</span>':Number.isInteger(choice)?'<span class="attempt-mark" data-mark="wrong">✕ Wrong</span>':'<span class="attempt-mark">Unanswered</span>';
+  const reason=q.explanation||source?.explanation||'';
+  return '<li><strong>'+escapeHTML(q.question)+'</strong>'+mark+'<p>Your answer · '+escapeHTML(selected||'Unanswered')+'</p>'+(graded&&!right?'<p>Correct answer · '+escapeHTML((accepted?.length?accepted:[key]).map(i=>q.options[i]).join(' / '))+'</p>':'')+(reason?'<details><summary>Explanation</summary><p>'+escapeHTML(reason)+'</p></details>':'')+notes+'</li>';
  }).join('')+'</ol>';
 }
 let attemptQuery='',attemptAll=false,attemptResult='';
@@ -268,11 +271,14 @@ function previousMarkup(){
   const text=[row.title,row.kind,row.run.setId,row.run.course,row.run.questions?.[0]?.lectureIds?.[0],date.toLocaleDateString(),String(row.at).slice(0,10)].join(' ').toLowerCase();
   return text.includes(attemptQuery.toLowerCase())&&(!attemptResult||(attemptResult==='star'?options.attemptStars?.[row.id]?.starred:grade&&grade.correct<(row.mock?grade.total:grade.answered)));
  }).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)):recentAttempts(all,options.attemptStars);
- return `<section class="panel attempt-history"><p class="muted">${attemptAll?rows.length+' matching saved attempts':'Your five most recent attempts and any older attempts you’ve starred.'}</p>
+ const scores=all.filter(row=>row.mock&&!row.run.excludedLowScore).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).map(row=>ExamEngine.grade(row.run)).filter(g=>g.total).slice(-8).map(g=>Math.round(100*g.correct/g.total));
+ const trend=scores.length>1?`<p class="attempt-trend">Mock scores, oldest to newest: ${scores.map((n,i)=>i===scores.length-1?`<b>${n}%</b>`:n+'%').join(' · ')}</p>`:'';
+ return `<section class="panel attempt-history">${trend}<p class="muted">${attemptAll?rows.length+' matching saved attempts':'Your five most recent attempts and any older attempts you’ve starred.'}</p>
  <form id="attemptFind" class="workflow-actions"><input name="term" value="${escapeHTML(attemptQuery)}" placeholder="Course, paper or date" aria-label="Search all attempts"><select name="result" aria-label="Result"><option value="">Any result</option><option value="miss" ${attemptResult==='miss'?'selected':''}>With mistakes</option><option value="star" ${attemptResult==='star'?'selected':''}>Starred</option></select><button>Browse all (${all.length})</button>${attemptAll?'<button type="button" id="attemptRecent">Recent</button>':''}</form>${rows.map(row=>{
   const starred=options.attemptStars?.[row.id]?.starred===true,id=escapeHTML(row.id),show=attemptDetails===row.id;
   const grade=row.mock?ExamEngine.grade(row.run):row.grade;
-  const result=grade?.keyed===0?'Self-check':row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+(row.mock?grade.total:grade.answered)+' correct':row.run.ids.length+' questions';
+  const of=grade&&(row.mock?grade.total:grade.answered);
+  const result=grade?.keyed===0?'Self-check':row.run.excludedLowScore?'Below 15% · excluded from scores':grade?grade.correct+' / '+of+' correct'+(of?' · '+Math.round(100*grade.correct/of)+'%':''):row.run.ids.length+' questions';
   return `<article><div class="section-head"><h2>${escapeHTML(row.title)}</h2><button type="button" data-attempt-star="${id}" aria-pressed="${starred}" aria-label="${starred?'Unstar':'Star'} attempt">${starred?'★':'☆'}</button></div><p class="muted">${escapeHTML(row.kind)} · ${escapeHTML(new Date(row.at).toLocaleString())} · ${result}</p><div class="attempt-history-actions"><button type="button" data-attempt-review="${id}" aria-expanded="${show}">${show?'Close review':'Review answers'}</button> ${row.mock?`<button type="button" data-attempt-retry="${id}">Retry same questions</button> <button type="button" data-p2-export="${escapeHTML(row.mock.id)}">Export saved mock</button> <button type="button" data-p2-delete="${escapeHTML(row.mock.id)}">Delete saved mock</button>`:''}</div>${show?attemptAnswerReview(row):''}</article>`;
  }).join('')||'<p>No completed attempts yet.</p>'}${attemptAll?'':etHistoryMarkup(new Set(rows.filter(row=>row.mock).map(row=>row.run.id)))}</section>`;
 }
@@ -299,13 +305,14 @@ const practiceHues={booklet:268,mock:22,original:42,sets:212,wrong:330,previous:
 const practiceTools=new Map(practiceCards.map(tool=>[tool[0],tool]));
 // Owners can hide any Booklet hub tile for students (Control Center > Site settings). Owners and
 // admins in admin view still see hidden tiles, marked, so they can check them; student view hides them.
-const staffView=()=>window.reviewAdmin===true||['owner','admin'].includes(window.reviewAdminRole);
+const staffView=()=>window.reviewAdmin===true||window.reviewAdminRole==='owner';
 export function practiceTileHidden(id,flags=window.reviewManagedFlags){
  return Array.isArray(flags?.hiddenPracticeTiles)&&flags.hiddenPracticeTiles.includes(id);
 }
 function toolAvailable(id){
  if(practiceTileHidden(id)&&!staffView())return false;
- if(id==='weak')return (window.reviewAdmin===true||window.reviewAdminRole==='admin')&&storeOptions()?.adminWeakAreas===true;
+ if(id==='weak')return window.reviewAdmin===true&&storeOptions()?.adminWeakAreas===true;
+ if(id==='sets'&&window.reviewTermPack?.(window.reviewCourseScope))return hasTermExtras(window.reviewCourseScope);
  if(id==='formulas')return window.reviewCourseScope!=='REN'&&(!window.reviewCvpArchived?.()||window.reviewCourseScope==='CVP');
  return true;
 }
@@ -461,13 +468,15 @@ export function install(){if(installed)return;installed=true;
  document.addEventListener('click',e=>{if(e.target.id==='attemptRecent'){attemptQuery=attemptResult='';attemptAll=false;attemptDetails=null;render()}});
  window.reviewRenalPracticeQuestions=renalPracticeQuestions;window.reviewRenalPracticeLoadStatus=()=>bookletStatus('REN');window.reviewLoadMockBooklet=loadActiveBooklet;window.reviewMockBookletStatus=bookletStatus;window.reviewMockBookletQuestions=reviewedMockQuestions;installFormulas();
  window.reviewResetPracticePage=()=>{selected='main';};
+ window.reviewPracticePage=page=>page?selected=page:selected;
  window.reviewBookletOpenAttrs=bookletOpenAttrs;window.reviewBookletSettings=bookletSettings;window.reviewSaveBookletSettings=saveBookletSettings;
+ window.reviewOldBookletNotes=()=>read().bookletAnnotations;
  window.reviewBookletFilter=filter=>{
   if(filter==='all')return ()=>true;
   const {booklet={},bookletAnnotations}=read();
   if(filter==='answered')return q=>!!bookletEntry(q,booklet)?.completed;
   const wrongIds=bookletWrongIds();
-  return q=>bookletFilterMatches(q,filter,booklet,bookletAnnotations,wrongIds);
+  return q=>bookletFilterMatches(q,filter,booklet,globalThis.reviewQuestionNotes?.()||bookletAnnotations,wrongIds);
  };
  installTermPractice();
  practice=function(){
@@ -508,7 +517,7 @@ export function install(){if(installed)return;installed=true;
    case 'formulas':resetFormulaView();break;
   }
  },true);
- loadCapabilities();window.addEventListener('review-admin-role',e=>{if(typeof e.detail?.admin==='boolean'){admin=e.detail.admin||e.detail.role==='admin';if(selected==='weak'&&!toolAvailable('weak'))selected='main';if(view==='practice')render()}});window.addEventListener('review-practice-tiles',()=>{if(selected!=='main'&&!toolAvailable(selected))selected='main';if(view==='practice')render()});window.addEventListener('weak-areas-preference',()=>{if(view==='practice'||view==='weakness')render()});window.addEventListener('focus',()=>{if(admin===null)loadCapabilities()});window.Phase2Practice={booklet:()=>'<div class="phase2-booklet"><div class="booklet-toolbar">'+practiceBack()+(window.reviewCourseSelector?.('booklet')||'')+'</div>'+bookMarkup()+'</div>',startRetry(snapshot){selected='main';window.Phase2Exam.start(snapshot.questions,snapshot.questions.length,snapshot.minutes||60,{scope:'Retry · '+(snapshot.scope||'Mock'),accurate:snapshot.accurate,selectedLessons:snapshot.selectedLessons,parentMockId:snapshot.parentMockId||snapshot.id},true)},startWeighted(pool){if(!toolAvailable('weak'))return;const course=etMockScope;pool=pool.filter(q=>q.lectureIds?.length&&q.lectureIds.every(id=>id.startsWith(course+'-')));selected='main';const count=Math.min(100,pool.length);if(!count){toast('No eligible questions found.');return}window.Phase2Exam.start(pool.slice(0,count),count,Math.max(1,count),{scope:'Weak areas'})},cancelMock(exam){try{const d=read(),parent=exam.parentMockId||exam.id;if(!(d.mocks||[]).some(m=>m.id===parent&&(m.attempts||[m.snapshot]).some(a=>a?.id===exam.id)))return true;const cancelled={...exam,answers:{},flags:{},xp:{},finishedAt:new Date().toISOString(),reason:'cancelled',excludedLowScore:true,cancelled:true,trackerRecorded:true};delete cancelled.receipt;d.mocks=updateSnapshot(d.mocks,cancelled,true).list;return write(d,false)}catch{return false}},recordMock(exam){if(admin===null)loadCapabilities();try{const d=read(),result=updateSnapshot(d.mocks,exam,true);d.mocks=result.list;const ok=write(d);if(!ok)toast('Full mock snapshot was not saved. Export this exam before starting another.');return ok}catch(e){toast('Could not save mock snapshot: '+e.message);return false}},deduplicateQuestions};
+ loadCapabilities();window.addEventListener('review-admin-role',e=>{if(typeof e.detail?.admin==='boolean'){admin=e.detail.admin;if(selected==='weak'&&!toolAvailable('weak'))selected='main';if(view==='practice')render()}});window.addEventListener('review-practice-tiles',()=>{if(selected!=='main'&&!toolAvailable(selected))selected='main';if(view==='practice')render()});window.addEventListener('weak-areas-preference',()=>{if(view==='practice'||view==='weakness')render()});window.addEventListener('focus',()=>{if(admin===null)loadCapabilities()});window.Phase2Practice={booklet:()=>'<div class="phase2-booklet"><div class="booklet-toolbar">'+practiceBack()+(window.reviewCourseSelector?.('booklet')||'')+'</div>'+bookMarkup()+'</div>',startRetry(snapshot){selected='main';window.Phase2Exam.start(snapshot.questions,snapshot.questions.length,snapshot.minutes||60,{scope:'Retry · '+(snapshot.scope||'Mock'),accurate:snapshot.accurate,selectedLessons:snapshot.selectedLessons,parentMockId:snapshot.parentMockId||snapshot.id},true)},startWeighted(pool){if(!toolAvailable('weak'))return;const course=etMockScope;pool=pool.filter(q=>q.lectureIds?.length&&q.lectureIds.every(id=>id.startsWith(course+'-')));selected='main';const count=Math.min(100,pool.length);if(!count){toast('No eligible questions found.');return}window.Phase2Exam.start(pool.slice(0,count),count,Math.max(1,count),{scope:'Weak areas'})},cancelMock(exam){try{const d=read(),parent=exam.parentMockId||exam.id;if(!(d.mocks||[]).some(m=>m.id===parent&&(m.attempts||[m.snapshot]).some(a=>a?.id===exam.id)))return true;const cancelled={...exam,answers:{},flags:{},xp:{},finishedAt:new Date().toISOString(),reason:'cancelled',excludedLowScore:true,cancelled:true,trackerRecorded:true};delete cancelled.receipt;d.mocks=updateSnapshot(d.mocks,cancelled,true).list;return write(d,false)}catch{return false}},recordMock(exam){if(admin===null)loadCapabilities();try{const d=read(),result=updateSnapshot(d.mocks,exam,true);d.mocks=result.list;const ok=write(d);if(!ok)toast('Full mock snapshot was not saved. Export this exam before starting another.');return ok}catch(e){toast('Could not save mock snapshot: '+e.message);return false}},deduplicateQuestions};
  document.addEventListener('click',async event=>{
   const button=event.target.closest('[data-attempt-star],[data-attempt-review],[data-attempt-retry]');
   if(!button)return;

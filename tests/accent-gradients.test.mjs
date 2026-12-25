@@ -27,8 +27,8 @@ test('saved settings resolve to a gradient; legacy colours map to the nearest on
  assert.match(read('public/app.js'),/accentPalette:typeof s\?\.accentPalette==='string'&&\/\^\[a-z0-9-\]\{1,32\}\$\/\.test/);
 });
 
-test('the picker fills whole rows of 8 and retired accents still resolve to a look-alike',()=>{
- assert.equal((GRADIENTS.length+1)%8,0,'Auto plus every gradient fills rows of 8');
+test('the picker fills whole rows of 11 and retired accents still resolve to a look-alike',()=>{
+ assert.equal((GRADIENTS.length+1)%11,0,'Auto plus every gradient fills rows of 11');
  for(const [old,kept] of Object.entries(RETIRED_GRADIENTS)){
   assert.equal(GRADIENTS.some(g=>g.id===old),false,old+' is retired');
   assert.equal(gradientById(old).id,kept);
@@ -44,4 +44,14 @@ test('sync details and the damaged-data export live in Site settings',()=>{
  assert.match(s,/tools\.innerHTML='<summary>Recovery tools<\/summary>'/);
  assert.match(s,/summary\?\.addEventListener\('click',e=>\{e\.preventDefault\(\);open\.click\(\)\}\)/);
  assert.match(read('public/study-next.mjs'),/document\.querySelector\('\.sync-widget-body'\)/);
+});
+
+test('an account with no saved accent starts on Atlas; saved choices, Auto included, are kept',()=>{
+ const line=read('public/app.js').split('\n').find(l=>l.startsWith('function cleanSettings('));
+ const clean=new Function('return '+line)(),pick=s=>{const {accentAuto,accentPalette,accent}=clean(s);return [accentAuto,accentPalette,accent]};
+ const atlas=gradientById('atlas');
+ for(const fresh of [undefined,{},{theme:'light'}])assert.deepEqual(pick(fresh),[false,'atlas',atlas.b]);
+ assert.deepEqual(pick({accentAuto:true}),[true,'','#5b4bd0']);
+ assert.deepEqual(pick({accent:'#5b4bd0'}),[true,'','#5b4bd0']);
+ assert.deepEqual(pick({accentAuto:false,accentPalette:'ocean',accent:'#1859c4'}),[false,'ocean','#1859c4']);
 });

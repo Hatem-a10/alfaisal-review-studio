@@ -293,9 +293,13 @@ try{
    await filterDialog.getByLabel('MCQ',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
+   const flagButton=viewer.locator('.qf-current .q-flag');
+   await flagButton.click();
+   await viewer.locator('.qf-seg[aria-current][data-flag]').waitFor({state:'attached'});
    await viewer.getByRole('button',{name:'Choose question'}).click();
    const grid=page.getByRole('dialog',{name:'Choose question'});
    assert.equal(await grid.locator('[data-question-index]').count(),3);
+   assert.equal(await grid.locator('[data-question-index][data-flag]').count(),1);
    await grid.locator('[data-question-index="0"]').click();
    assert.equal(await viewer.locator('.qf-seg').count(),3);
    assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);
@@ -411,7 +415,10 @@ try{
    await restoreBookletFixture.dispose();
 
    const previousHistory=await page.evaluate(()=>{
+    // A progress sync reloads the saved history, which would drop this in-memory fixture.
     const prior=etHistory;
+    window.savedHydrate=hydrateAnswerLists;
+    hydrateAnswerLists=()=>{};
     etHistory=[{id:'summary-fixture',scope:'Older synthetic mock',finishedAt:'2026-11-30T09:00:00Z',correct:3,total:4}];
     return prior;
    });
@@ -421,10 +428,10 @@ try{
    await page.getByRole('heading',{name:'Your Attempts',exact:true}).waitFor({state:'visible'});
    await page.getByText('Additional mock summaries', {exact:false}).click();
    await page.getByText('Older synthetic mock',{exact:false}).waitFor({state:'visible'});
-   await page.evaluate(history=>{etHistory=history},previousHistory);
+   await page.evaluate(history=>{hydrateAnswerLists=window.savedHydrate;etHistory=history},previousHistory);
    assert.equal(await page.locator('#mainSidebar nav [data-view="countdowns"]').count(),0);
    const previousRole=await page.evaluate(()=>{
-    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    const previous=window.reviewAdminRole;window.reviewAdminRole='owner';
     window.dispatchEvent(new Event('review-admin-role'));return previous;
    });
    await openMore();
@@ -466,7 +473,7 @@ try{
     await page.waitForFunction(()=>location.hash==='#dashboard');
    }
    assert.equal(await page.getByRole('heading',{name:'My Study Plan',exact:true}).count(),0);
-   const planRole=await page.evaluate(()=>{const prior=window.reviewAdminRole;window.reviewAdminRole='admin';window.dispatchEvent(new Event('review-admin-role'));go('calendar');return prior});
+   const planRole=await page.evaluate(()=>{const prior=window.reviewAdminRole;window.reviewAdminRole='owner';window.dispatchEvent(new Event('review-admin-role'));go('calendar');return prior});
    await page.getByRole('button',{name:'Open My Study Plan',exact:true}).click();
    await page.getByRole('heading',{name:'My Study Plan',exact:true}).waitFor({state:'visible'});
    const plan=page.locator('#content .plan-checklist');
@@ -483,7 +490,7 @@ try{
    assert.equal(await categories.count(),0,'Students see the main lecture documents only');
    assert.equal(await page.locator('.material-alternates,.coverage-panel').count(),0);
    const libraryRole=await page.evaluate(()=>{
-    const previous=window.reviewAdminRole;window.reviewAdminRole='admin';
+    const previous=window.reviewAdminRole;window.reviewAdminRole='owner';
     window.dispatchEvent(new Event('review-admin-role'));return previous;
    });
    await categories.locator('button').first().click();
@@ -570,7 +577,9 @@ try{
     await checkLabViewport();
     await page.setViewportSize(viewport);
    }
-   assert.equal(await preview.evaluate(node=>getComputedStyle(node).filter),'grayscale(1)');
+   // The closing sidebar can leave the pointer over a card, which colours it.
+   if(engine===chromium)await page.mouse.move(900,25);
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lab-choice-anatomy .lab-choice-preview')).filter==='grayscale(1)');
    if(engine===chromium){
     await anatomyChoice.hover();
     await page.waitForFunction(()=>{
@@ -710,11 +719,11 @@ try{
    {
     const tbl=await page.evaluate(async()=>{
      try{const m=await import('/renal-lessons.mjs');const pack=m.renalTeachingPack();
-      return {items:pack.items.length,tbl:pack.items.some(x=>x.id==='REN-TBL1'),guide:!!pack.guides['REN-TBL1'],questions:pack.questions.filter(q=>q.lectureIds?.includes('REN-TBL1')).length,error:''};
+      return {items:pack.items.length,tbl:pack.items.some(x=>x.id==='REN-TBL1'),guide:!!pack.guides['REN-TBL1'],error:''};
      }catch(error){return {error:String(error?.stack||error)}}
     });
     console.log('INFO',label,'Renal pack',JSON.stringify(tbl));
-    assert.equal(tbl.error,'','Renal lesson modules threw');assert.ok(tbl.tbl&&tbl.guide&&tbl.questions>0,'REN-TBL1 missing from the Renal pack');
+    assert.equal(tbl.error,'','Renal lesson modules threw');assert.ok(tbl.tbl&&tbl.guide,'REN-TBL1 missing from the Renal pack');
    }
    await page.evaluate(async()=>{
     await window.reviewEnsureCourses?.(['MOL']);
@@ -724,7 +733,13 @@ try{
    const molTopic=await page.evaluate(()=>window.reviewLearnNest.subjectOf(DATA.items.find(item=>item.id==='MOL-1')));
    await page.locator('button[data-ln-subject]').filter({hasText:molTopic}).click();
    await page.locator('button[data-ln-lecture="MOL-1"]').click();
-   // The bite-sized lecture (lesson pages) is its own nest after Presentation (owner, 2026-12-05).
+   // Bite-sized lectures are hidden until the owner turns them on, and lesson links open the lecture's page (2026-12-22).
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('button[data-ln-nest="summary"]').count(),0);
+   await page.evaluate(()=>window.chooseLesson('MOL-1','lesson'));
+   await page.locator('button[data-ln-nest="questions"]').waitFor();
+   assert.equal(await page.locator('#content .guide-section').count(),0);
+   await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,biteSizedLectures:true};render()});
    await page.locator('button[data-ln-nest="summary"]').click();
    const lessonLocation=page.url();
    await page.locator('[data-studio-retry=lesson-pages]').click();

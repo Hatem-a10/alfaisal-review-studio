@@ -20,6 +20,13 @@
 .qe-dialog .qe-close:hover{color:var(--qe-ink);border-color:var(--qe-accent)}
 .qe-body{--qe-rails-w:0px;--qe-side-w:250px;--qe-list-w:minmax(300px,370px);display:grid;grid-template-columns:var(--qe-rails-w) var(--qe-side-w) var(--qe-list-w) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;transition:grid-template-columns .18s ease}
 .qe-rails{grid-column:1;grid-row:1}.qe-side{grid-column:2;grid-row:1}.qe-column{grid-column:3;grid-row:1}.qe-pane{grid-column:4;grid-row:1}
+/* A set from Creator Studio has no lists: one pane, with a numbered button for each of its questions. */
+.qe-body.qe-set{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.qe-set>.qe-pane{grid-area:1/1}
+.qe-numbers{display:flex;flex-wrap:wrap;gap:6px}
+:root .qe-dialog .qe-numbers button{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--qe-line);border-radius:9px;background:transparent;color:var(--qe-muted);font-size:.86rem;font-weight:700}
+:root .qe-dialog .qe-numbers button:hover{border-color:var(--qe-accent);color:var(--qe-ink)}
+:root .qe-dialog .qe-numbers button.is-on{border-color:var(--qe-accent);background:var(--qe-accent);color:var(--on-accent,#fff)}
 /* Folding panels: a folded list leaves a tab in one slim column on the left, the tabs stacked like the app's side-panel tabs. */
 .qe-body:is(.qe-no-side,.qe-no-list){--qe-rails-w:50px}
 .qe-body.qe-no-side{--qe-side-w:0px}
@@ -41,6 +48,8 @@
 .qe-dialog .qe-head-toggle[aria-pressed=true]{border-color:var(--qe-accent);color:var(--qe-accent);background:var(--qe-soft)}
 .qe-head-title{display:flex;align-items:center;gap:12px;min-width:0}
 .qe-head-title>div{min-width:0}
+.qe-head-title .qe-head-toggle{flex:none}
+.qe-head-actions{display:flex;align-items:center;gap:10px}
 .qe-side,.qe-column{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--qe-line);background:var(--qe-raise)}
 .qe-column{background:color-mix(in srgb,var(--qe-ink) 2%,var(--qe-bg))}
 .qe-side{padding:12px 12px 0;gap:10px}
@@ -67,8 +76,8 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-list-head{display:grid;gap:10px;padding:10px 14px 12px;border-bottom:1px solid var(--qe-line)}
 .qe-tools{display:flex;flex-wrap:wrap;gap:8px}
 .qe-tools select{flex:1 1 130px;min-width:0}
-.qe-tools select[hidden]{display:none}
-.qe-add{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 12px;border:1px solid var(--qe-accent);border-radius:10px;background:var(--qe-soft);color:inherit;font-weight:600;font-size:.85rem;white-space:nowrap}
+.qe-tools select[hidden],.qe-check[hidden]{display:none}
+.qe-add{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--qe-accent);border-radius:10px;background:var(--qe-soft);color:inherit;font-weight:600;font-size:.85rem;white-space:nowrap}
 .qe-dialog .qe-add:hover{background:var(--qe-accent);color:var(--on-accent,#fff)}
 .qe-search{position:relative}
 .qe-search .qe-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--qe-muted)}
@@ -127,15 +136,18 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 .qe-correct:hover .qe-letter{border-color:var(--qe-ok);color:var(--qe-ok)}
 .qe-correct:has(input:focus-visible) .qe-letter{outline:2px solid var(--qe-accent);outline-offset:2px}
 .qe-choice.is-correct .qe-letter{border-color:var(--qe-ok);background:var(--qe-ok);color:#fff}
-.qe-choice-fields{display:contents}
-.qe-choice-fields>.qe-input{grid-column:2;grid-row:1}
-.qe-choice-fields>details{grid-column:2/4;grid-row:2;min-width:0;margin-top:-4px}
+.qe-choice>.qe-input{grid-column:2;grid-row:1}
 .qe-correct{grid-column:1;grid-row:1}
 .qe-choice-side{grid-column:3;grid-row:1}
-.qe-choice-fields .qe-input{background:var(--qe-bg)}
-.qe-choice-fields summary{width:max-content;font-size:.76rem;color:var(--qe-muted);cursor:pointer;padding:2px 2px}
-.qe-choice-fields summary:hover{color:var(--qe-ink)}
-.qe-choice-fields details textarea{margin-top:4px;font-size:.86rem}
+.qe-deleted{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.qe-deleted:empty{display:none}
+.qe-deleted li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 4px 12px;border:1px dashed var(--qe-line);border-radius:10px;font-size:.86rem;color:var(--qe-muted)}
+.qe-deleted span{min-width:0;overflow-wrap:anywhere}
+.qe-deleted .qe-ghost{flex:none}
+.qe-reasons-title{margin-top:8px;font-size:.92rem}
+.qe-reasons{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.qe-reasons p{margin:0 0 5px;font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+.qe-reasons .qe-key{margin-left:8px}
 .qe-choice-side{display:flex;align-items:center;gap:6px;min-height:38px}
 .qe-key{padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--qe-ok) 18%,transparent);font-size:.72rem;font-weight:700;color:var(--qe-ok)}
 .qe-also{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--qe-muted);white-space:nowrap;cursor:pointer}
@@ -183,6 +195,7 @@ textarea.qe-input{resize:vertical;line-height:1.5}
  .qe-lectures{max-height:28vh}
  .qe-list{max-height:36vh}
  .qe-pane{overflow:visible}
+ .qe-body.qe-set{grid-template-rows:minmax(0,1fr)}.qe-set>.qe-pane{overflow:auto}
  .qe-head{grid-template-columns:minmax(0,1fr) auto}.qe-status{grid-column:1/-1;grid-row:2;justify-self:start;text-align:start}
 }
 /* Win over the app's global form and feedback styles inside the editor. */
@@ -240,7 +253,7 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 :root .qe-dialog .qe-danger{color:#e05a5a!important}
 :root .qe-dialog .qe-actions .qe-danger:hover{border-color:#e05a5a}
 :root .qe-dialog .qe-input{background:var(--qe-field);border-color:var(--qe-line)}
-:root .qe-dialog .qe-choice-fields .qe-input{background:var(--qe-bg)}
+:root .qe-dialog .qe-choice .qe-input{background:var(--qe-bg)}
 :root .qe-dialog .qe-input:focus{border-color:var(--qe-accent)}
 /* Text boxes grow with their text so explanations are never cut off. */
 .qe-dialog textarea.qe-input{field-sizing:content;min-height:3.4em;max-height:24em}

@@ -277,10 +277,12 @@ const StudyVault=(()=>{
  }
  // Review cards from two devices: each question keeps its latest answer, and a card undone after that answer stays removed.
  function mergeSpaced(older,recent){
+  // An undone answer puts back an older card, so its own time decides.
+  const when=c=>Math.max(c.last||0,c.undone||0);
   const cards={...older.cards},removed={...older.removed};
-  for(const [id,card] of Object.entries(recent.cards||{})){const other=cards[id];cards[id]=!other?card:(other.last||0)>(card.last||0)?{...card,...other}:{...other,...card}}
+  for(const [id,card] of Object.entries(recent.cards||{})){const other=cards[id];cards[id]=!other?card:when(other)>when(card)?{...card,...other}:{...other,...card}}
   for(const [id,at] of Object.entries(recent.removed||{}))removed[id]=Math.max(at,removed[id]||0);
-  for(const [id,at] of Object.entries(removed))if(cards[id]&&!((cards[id].last||0)>at))delete cards[id];
+  for(const [id,at] of Object.entries(removed))if(cards[id]&&!(when(cards[id])>at))delete cards[id];
   return {...older,...recent,cards,...(Object.keys(removed).length?{removed}:{})};
  }
  // Half-finished lecture sets: keep the answers from both devices, except those given before the set was finished or reset (r).
@@ -392,7 +394,7 @@ if(typeof document!=='undefined'&&typeof window!=='undefined'){
     const reset=document.createElement('button');reset.type='button';reset.textContent='Reset only this store and reload';reset.disabled=true;
     const status=document.createElement('p');status.setAttribute('role','status');
     download.onclick=()=>{
-     const url=URL.createObjectURL(new Blob([row.raw],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='review-studio-damaged-'+row.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);check.disabled=false;
+     const url=URL.createObjectURL(new Blob([row.raw],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='alfaisal-atlas-damaged-'+row.name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);check.disabled=false;
     };
     check.onchange=()=>reset.disabled=!check.checked;
     reset.onclick=async()=>{

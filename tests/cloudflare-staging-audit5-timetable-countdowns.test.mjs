@@ -11,7 +11,7 @@ function board(source,mobile,week){
  let taskCalls=0,eventReads=0;
  const events=Array.from({length:600},(_,i)=>({id:'e'+i,get date(){eventReads++;return add(start,i%7)},start:i%17===0?NaN:480+i%8*60,end:540+i%8*60,kind:'lab',title:'Event '+i,detail:'Detail '+i}));
  const rows=Array.from({length:4000},(_,i)=>({date:add(start,i%10),done:i%3===0}));
- const ctx=vm.createContext({add,innerHeight:900,campusFitChrome:400,matchMedia:()=>({matches:mobile}),scheduleMobileWeek:week,day:add(start,2),campusWeekEvents:()=>events,campusTimeBounds:()=>({min:480,max:1020}),scheduleShared:false,settings:{},campusLayout:()=>new Map(),campusTime:String,tasks:()=>{taskCalls++;return rows},campusEventTitle:e=>e,campusPersonalOverlap:()=>'',esc:String,fmt:String,campusDoctor:()=>'',campusCategoryLabel:String});
+ const ctx=vm.createContext({add,innerHeight:900,campusFitChrome:400,matchMedia:()=>({matches:mobile}),scheduleMobileWeek:week,reviewCanOpenStudyPlan:()=>true,day:add(start,2),campusWeekEvents:()=>events,campusTimeBounds:()=>({min:480,max:1020}),scheduleShared:false,settings:{},campusLayout:()=>new Map(),campusTime:String,tasks:()=>{taskCalls++;return rows},campusEventTitle:e=>e,campusPersonalOverlap:()=>'',esc:String,fmt:String,campusDoctor:()=>'',campusCategoryLabel:String});
  vm.runInContext(source+';this.run=campusBoard',ctx);
  return {run:()=>ctx.run(start),counts:()=>({taskCalls,eventReads})};
 }

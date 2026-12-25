@@ -12,7 +12,7 @@ test('Examplify hides explanations until an explicitly checked past-paper answer
  assert.match(question.slice(gate),/xp-answer-reveal/);
  const paper=read('original-exams.js'),logic=paper.slice(paper.indexOf('let paperMode='),paper.indexOf('function paperAnswerTiming('));
  const originalRun={startedAt:'attempt-1',answers:{q:0}};
- const check=runInNewContext(logic+";({checkPaperAnswer,paperAnswerChecked,paperAfterEach,enable:()=>{paperMode='each'}})",{originalRun,localStorage:{getItem:()=> 'end'}});
+ const check=runInNewContext(logic+";({checkPaperAnswer,paperAnswerChecked,paperAfterEach,enable:()=>{paperMode='each'}})",{originalRun,saveOriginalRun:()=>{},localStorage:{getItem:()=> 'end'}});
  const q={id:'q',options:['A','B']};
  assert.equal(check.checkPaperAnswer(q),false,'explicit end mode never checks a question early');
  const defaultMode=runInNewContext(logic+';paperAfterEach()',{originalRun,localStorage:{getItem:()=>null}});assert.equal(defaultMode,true,'new previous-paper sessions default to after each');
@@ -21,7 +21,8 @@ test('Examplify hides explanations until an explicitly checked past-paper answer
  assert.equal(check.checkPaperAnswer(q),true);
  assert.equal(check.paperAnswerChecked(q.id),true);
  assert.equal(check.paperAnswerChecked('another'),false);
- originalRun.startedAt='attempt-2';
+ assert.deepEqual({...originalRun.checked},{q:0},'a checked answer is saved with the attempt');
+ delete originalRun.checked;
  assert.equal(check.paperAnswerChecked(q.id),false,'feedback does not carry to another attempt');
 });
 test('optional profile preferences and profile reset preserve progress stores',()=>{const s=read('student-profile.mjs'),reset=s.slice(s.indexOf('export function groups'),s.indexOf('function appearance'));assert.match(reset,/Reset profile/);assert.match(reset,/setup\(\{reset:true,\.\.\.StudentProfile\.reviewSetupContext\(\)\}\)/);assert.match(reset,/if\(p\)\{await StudentProfile\.addSetupReviews\(p\)/);assert.match(reset,/labGroup/);assert.match(reset,/englishFrequency/);assert.doesNotMatch(reset,/localStorage\.removeItem|StudyVault|location.reload|state\s*=|planStudent|newStudentPlan/)});
@@ -33,6 +34,6 @@ test('paper undo clears the checked answer, keeps other answers and cannot modif
  const originalRun={startedAt:'run',answers:{q:0,other:1}};let saved=0;
  const api=runInNewContext(logic+';({checkPaperAnswer,undoPaperAnswer,paperWasLast,paperAnswerChecked})',{originalRun,localStorage:{getItem:()=>null},originalAnswerCount:()=>{},saveOriginalRun:()=>saved++});
  assert.equal(api.checkPaperAnswer({id:'q',options:['A','B']}),true);assert.equal(api.paperWasLast('q'),true);
- assert.equal(api.undoPaperAnswer('q'),true);assert.deepEqual(originalRun.answers,{other:1});assert.equal(api.paperAnswerChecked('q'),false);assert.equal(api.paperWasLast('q'),false);assert.equal(saved,1);
+ assert.equal(api.undoPaperAnswer('q'),true);assert.deepEqual(originalRun.answers,{other:1});assert.equal(api.paperAnswerChecked('q'),false);assert.equal(api.paperWasLast('q'),false);assert.equal(saved,2);
  originalRun.finishedAt='finished';assert.equal(api.undoPaperAnswer('other'),false);assert.deepEqual(originalRun.answers,{other:1});
 });

@@ -1,0 +1,1 @@
+Added: creators write questions for Microscope Lab slides and 3D Anatomy models in Creator Studio (place a pointer or highlight a structure; students type the answer or point to it). Once an owner approves a set, it replaces the built-in questions and labels of that slide or model.

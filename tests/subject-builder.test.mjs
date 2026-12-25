@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanSubject,baseSettings,uid,papersFor,modelLabels} from '../public/subject-schema.mjs';
+import {parseQuestions,questionText,scanFile} from '../public/subject-import.mjs';
+import {teaching} from '../public/subject-runtime.mjs';
+import {weightedMock} from '../public/term-practice.mjs';
+import {schedule,DAY} from '../public/spaced-review-core.mjs';
+const text='Page 3\n1. Choose the first.\nA. One\nB. Two\nAnswer: A\nExplanation: One comes first.';
+function sample(){
+ const l={id:uid(),group:'Examples',code:'E1',title:'Numbers',overview:'Overview',start:1,topics:[{id:uid(),title:'Counting',body:'Example',page:1}]};
+ const sets=['booklet','extra','exam','tbl','saq'].map(kind=>({kind,title:'Set '+kind,id:uid(),batch:17,lecture:l.id,verified:true,
+  questions:parseQuestions(kind==='saq'?'1. Write the first number.\nModel answer: One':text)}));
+ return {id:'BIO123',label:'Biology',title:'Biology',batch:19,hue:12,lectures:[l],labs:[],settings:baseSettings(),sets,active:true};
+}
+test('official interactive papers stay separate from the learning banks and never expose PDFs',()=>{
+ const input=sample();
+ input.sets[2].source='private.pdf';
+ const {course}=cleanSubject(input),papers=papersFor(course),pack=teaching(course);
+ assert.deepEqual(papers.sets.map(x=>x.category),['exam','tbl','saq']);
+ assert.ok(papers.sets.every(s=>s.pastAssessment&&s.ids.every(id=>papers.questions.some(q=>q.id===id&&q.source===s.id))));
+ assert.equal(papers.questions[2].printedAnswer,'One');
+ assert.equal(papers.questions[0].printedAnswer,'A');
+ assert.equal(JSON.stringify(papers).includes('.pdf'),false);
+ assert.equal(pack.booklet.length,1);assert.equal(pack.questions.length,1);
+ assert.equal(pack.questions[0].lectureIds[0],pack.lessons[0].id);
+ input.sets[2].verified=false;assert.throws(()=>cleanSubject(input),/verified/);
+ input.sets[2].verified=true;input.sets[2].title='Practice questions';assert.throws(()=>cleanSubject(input),/verified/);
+});
+test('review preserves identity across edits to explanations and rejects missing keys',()=>{
+ const q=parseQuestions(text),s=questionText(q);
+ assert.deepEqual(parseQuestions(s,q),q);
+ assert.equal(parseQuestions(s+' More.',q)[0].id,q[0].id);
+ assert.notEqual(parseQuestions(s.replace('Answer: A','Answer: B'),q)[0].id,q[0].id);
+ assert.throws(()=>parseQuestions(s.replace('Answer: A','')),/answer/);
+ assert.throws(()=>parseQuestions(s.replace('B. Two','D. Two')),/order/);
+});
+test('weights and intervals apply to new courses without changing the default schedule',()=>{
+ const c=sample();c.settings.weights=[{id:uid(),name:'Final',weight:90}];
+ assert.throws(()=>cleanSubject(c),/100%/);
+ assert.equal(schedule(null,true,0,()=>0,[6,12,24,48]).due,6*DAY);
+ const draw=weightedMock(['A','A','A','A','B','B','B'],4,[{name:'A',weight:75},{name:'B',weight:25}],q=>q);
+ assert.equal(draw.filter(x=>x==='A').length,3);
+});
+test('scanner import preserves native JPEG bytes, rejects unsupported and incomplete files',async()=>{
+ const vsi=new File([new Uint8Array([73,73,42,0])],'Example.vsi');
+ const data=new ArrayBuffer(260),v=new DataView(data);
+ const put=(i,n)=>v.setUint32(i*4,n,true);
+ [5458259,64,2,4].forEach((n,i)=>put(i,n));put(8,200);put(10,1);put(16,0x535445);put(21,2);put(23,512);put(24,512);
+ put(50,4);put(55,256);put(57,4);v.setUint32(256,0xffd8ffd9);
+ const {preview,blob}=await scanFile([vsi,new File([data],'frame_t.ets')]);
+ assert.equal(new DataView(await preview.arrayBuffer()).getUint32(0),0xffd8ffd9);
+ assert.equal((await scanFile([new File([blob],'file.rslide')])).width,512);
+ await assert.rejects(scanFile([vsi]));
+ await assert.rejects(modelLabels(new Blob([data])));
+});

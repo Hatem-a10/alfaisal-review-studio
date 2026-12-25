@@ -1,4 +1,4 @@
-// Guided practicals reuse the source-reviewed teaching checks with independent lab IDs.
+// Guided practicals reuse the lecture topics, and any lecture questions on them, with independent lab IDs.
 export function renalLabs(guides, questions) {
  const anatomy = {id:'ren-lab-wall-source',name:'posterior-wall-atf-lab.pdf',
   displayName:'Posterior abdominal wall practical · Dr. Atif',unit:'page',lectureIds:['REN-A1','REN-A2']};

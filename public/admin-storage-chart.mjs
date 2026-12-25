@@ -4,6 +4,7 @@ const categories = {
   studyAssets: ['Legacy study assets', '#21a893'],
   figures: ['Course figures', '#e97493'],
   recordings: ['Recordings', '#ec9d38'],
+  biteVideos: ['Bite-sized videos', '#d9534a'],
   courseData: ['Booklets, exams & lesson data', '#57adc3'],
   models: ['3D models', '#a76ace'],
   unlistedCourse: ['Unlisted course files', '#8d98ad'],

@@ -13,12 +13,14 @@ test('an Anki card has the stem and options on the front and the escaped answer 
  assert.equal(c.front,'Which ion crosses?<br><br>A. Na+<br>B. K+<br>C. Cl−');
  assert.equal(c.back,'<b>B. K+</b><br><br>Potassium leaks out.<br>At rest.');
  assert.doesNotMatch(c.front+c.back,/\t/);
+ const cut=core.ankiCard({...q,removedChoices:[0]});
+ assert.match(cut.front,/<br>A\. K\+<br>B\. Cl−$/);assert.match(cut.back,/^<b>A\. K\+<\/b>/);
 });
 
 test('the Anki import file declares tab separation, HTML and a deck, one note per line',()=>{
  const file=core.ankiFile([q,{...q,id:'q2',question:'a & b'}]);
  const lines=file.trim().split('\n');
- assert.deepEqual(lines.slice(0,4),['#separator:tab','#html:true','#deck:Review Studio · missed questions','#notetype:Basic']);
+ assert.deepEqual(lines.slice(0,4),['#separator:tab','#html:true','#deck:Alfaisal Atlas · missed questions','#notetype:Basic']);
  assert.equal(lines.length,6);assert.ok(lines.slice(4).every(l=>l.split('\t').length===2));
  assert.match(lines[5],/^a &amp; b/);
 });

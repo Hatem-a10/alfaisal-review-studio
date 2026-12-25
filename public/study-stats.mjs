@@ -2,7 +2,7 @@
 // Replaces the Study activity page with a dashboard drawn from data the site already records, nothing estimated:
 //  - lecture records (state[id]): review passes (done), answered questions (learning.attempts, mcqs), timed sessions;
 //  - Booklet page answers and the daily required-study snapshots (storeOptions());
-//  - spaced review cards (storeOptions().spacedReview), with their exam-aware due times.
+//  - spaced review cards (storeOptions().spacedReview), with their due times.
 // Charts are plain SVG with the site's own surfaces. Every chart has a hover/focus tooltip, and every value is also in
 // the lecture table, so nothing is readable by colour or hover alone.
 import {questionHistory} from './activity-metrics.mjs';
@@ -10,7 +10,7 @@ import {dayCompletion} from './phase2-daily.mjs';
 
 const DAY=86400000;
 const PERIODS=[['7','7 days'],['30','30 days'],['90','90 days'],['all','All time']];
-const MEASURES=[['questions','Questions answered'],['completion','Required daily study'],['reviews','Review passes'],['minutes','Minutes studied']];
+const MEASURES=[['questions','Questions answered'],['completion','Required daily study'],['reviews','Review passes']];
 let period='30',course=null,measure='questions',sort={key:'code',dir:1},picked=null,activePanel='overview';
 const PANELS=[['overview','Overview'],['performance','Performance'],['calendar','Activity'],['lectures','Lectures']];
 
@@ -25,8 +25,8 @@ const short=d=>shortDate.format(new Date(d+'T12:00:00Z'));
 const weekday=d=>shortWeekday.format(new Date(d+'T12:00:00Z'));
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const plural=(n,one,many=one+'s')=>n.toLocaleString('en-GB')+' '+(n===1?one:many);
-const minutesText=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
-const niceMax=v=>{if(v<=4)return 4;const p=10**Math.floor(Math.log10(v)),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p};
+// Steps up when the tallest bar would touch the top, so its number stays inside the chart.
+const niceMax=v=>{if(v<4)return 4;const p=10**Math.floor(Math.log10(v)),n=v/p;return (n<2?2:n<2.5?2.5:n<5?5:10)*p};
 
 // Opens on the course the student is studying; a course that is no longer offered falls back to it too.
 let courseChosen=false;
@@ -89,8 +89,8 @@ export function gather(){
   if(!a||typeof a.correct!=='boolean'||course&&!String(id).toUpperCase().startsWith(course))continue;
   const d=dayOf(a.at);if(inP(d)){bookAnswered++;bookCorrect+=a.correct?1:0}else if(inPrev(d)){prevBookAnswered++;prevBookCorrect+=a.correct?1:0}
  }
- // Spaced review cards for these lectures, with their effective (exam-aware) due times.
- const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items,now)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
+ // Spaced review cards for these lectures, with their due times.
+ const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
  return {options,date,start,n,days,lectures,book:{answered:bookAnswered,correct:bookCorrect,prevAnswered:prevBookAnswered,prevCorrect:prevBookCorrect},cards:Object.values(cards).filter(Boolean),now};
 }
 
@@ -173,7 +173,7 @@ function heat(g,weeks=26,streak=0){
   if(d>date)return '<i class="ss-day" data-future="1"></i>';
   const a=days[d];let level=0,text;
   if(measure==='completion'){const row=dayCompletion(d,baseline[d],a);level=row.required===null?-1:row.required===0?0:Math.min(4,Math.ceil(row.completed/row.required*4));text=row.required===null?'Schedule unknown':row.required===0?'Rest day':row.completed+' of '+row.required+' required tasks'}
-  else{const v=measure==='questions'?a?.practice||0:measure==='reviews'?a?.reviews||0:Math.round(a?.minutes||0);level=v===0?0:v<(measure==='minutes'?15:5)?1:v<(measure==='minutes'?45:15)?2:v<(measure==='minutes'?90:30)?3:4;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':measure==='reviews'?'review passes':'minutes')}
+  else{const v=measure==='questions'?a?.practice||0:a?.reviews||0;level=(measure==='questions'?[1,20,50,100]:[1,5,15,30]).filter(step=>v>=step).length;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':'review passes')}
   // A span, not a button: the site's button styles round and resize every button.
   return '<span role="button" tabindex="'+(d===date?'0':'-1')+'" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
  };
@@ -194,7 +194,7 @@ function dayDetail(g){
  const d=picked||g.date,a=g.days[d]||{},row=dayCompletion(d,(g.options.dailyBaselines||{})[d],g.days[d]);
  const done=t=>dayCompletion(d,{required:[t]},g.days[d]).completed===1;
  return '<div class="ss-daydetail" role="status" aria-live="polite"><h3>'+e(weekday(d)+' '+short(d))+(d===g.date?' · today':'')+'</h3><div class="ss-mini">'
-  +'<span><b>'+(a.practice||0)+'</b> questions</span><span><b>'+(a.reviews||0)+'</b> review passes</span><span><b>'+Math.round(a.minutes||0)+'</b> minutes</span>'
+  +'<span><b>'+(a.practice||0)+'</b> questions</span><span><b>'+(a.reviews||0)+'</b> review passes</span>'
   +'<span><b>'+(row.required===null?'–':row.required===0?'Rest':row.completed+'/'+row.required)+'</b> required tasks</span></div>'
   +(row.tasks?.length?'<details><summary>Daily tasks</summary><ul class="ss-tasks">'+row.tasks.map(t=>'<li data-done="'+(done(t)?1:0)+'"><span aria-hidden="true">'+(done(t)?'✓':'○')+'</span>'+e(t.title)+'<small>'+(done(t)?'Done':'Not done')+'</small></li>').join('')+'</ul></details>':'')+'</div>';
 }
@@ -206,7 +206,7 @@ function table(g){
  rows.sort((a,b)=>cmp(val[sort.key](a),val[sort.key](b))*sort.dir||cmp(String(a.x.code||a.x.id),String(b.x.code||b.x.id)));
  const th=(k,t,cls='')=>'<th scope="col" class="'+cls+'" aria-sort="'+(sort.key===k?(sort.dir>0?'ascending':'descending'):'none')+'"><button type="button" data-ss-sort="'+k+'">'+t+(sort.key===k?(sort.dir>0?' ↑':' ↓'):'')+'</button></th>';
  return '<div class="ss-table-wrap"><table class="ss-table"><thead><tr>'+th('code','Lecture')+th('subject','Subject')+th('passes','Review passes')+th('answered','Answered','ss-num')+th('accuracy','Accuracy','ss-num')+th('last','Last studied','ss-num')+'</tr></thead><tbody>'
-  +rows.map(r=>{const acc=pct(r.correct,r.answered);return '<tr><th scope="row"><b>'+e(r.x.code||'')+'</b> '+e(r.x.title||'')+'</th><td>'+e(r.subject)+'</td><td><span class="ss-passes" aria-label="'+r.passes+' of 3">'+[1,2,3].map(p=>'<i data-on="'+(p<=r.passes?1:0)+'"></i>').join('')+'</span></td><td class="ss-num">'+r.answered.toLocaleString('en-GB')+'</td><td class="ss-num">'+(acc===null?'–':'<span class="ss-acc"><i style="width:'+acc+'%"></i></span>'+acc+'%')+'</td><td class="ss-num">'+(r.last?short(dayOf(r.last)):'–')+'</td></tr>'}).join('')
+  +rows.map(r=>{const acc=pct(r.correct,r.answered);return '<tr><th scope="row"><b>'+e(r.x.code||'')+'</b> '+e(r.x.title||'')+'</th><td>'+e(r.subject)+'</td><td><span class="ss-passes" role="img" aria-label="'+r.passes+' of 3">'+[1,2,3].map(p=>'<i data-on="'+(p<=r.passes?1:0)+'"></i>').join('')+'</span></td><td class="ss-num">'+r.answered.toLocaleString('en-GB')+'</td><td class="ss-num">'+(acc===null?'–':'<span class="ss-acc"><i style="width:'+acc+'%"></i></span>'+acc+'%')+'</td><td class="ss-num">'+(r.last?short(dayOf(r.last)):'–')+'</td></tr>'}).join('')
   +'</tbody></table></div>';
 }
 
@@ -214,7 +214,7 @@ export function statsView(){
  const g=gather(),{days,date,lectures,book,cards,now,n}=g,label=n?n+' days':'period';
  const inP=d=>d<=date&&(!g.start||d>=g.start);
  const periodDays=Object.keys(days).filter(inP);
- const questions=periodDays.reduce((s,d)=>s+(days[d].practice||0),0),minutes=periodDays.reduce((s,d)=>s+(days[d].minutes||0),0),reviews=periodDays.reduce((s,d)=>s+(days[d].reviews||0),0);
+ const questions=periodDays.reduce((s,d)=>s+(days[d].practice||0),0),reviews=periodDays.reduce((s,d)=>s+(days[d].reviews||0),0);
  let prevQ=null;if(n){prevQ=0;for(let i=n;i<2*n;i++)prevQ+=days[addDays(date,-i)]?.practice||0}
  const answered=lectures.reduce((s,r)=>s+r.answered,0)+book.answered,correct=lectures.reduce((s,r)=>s+r.correct,0)+book.correct;
  const prevAnswered=lectures.reduce((s,r)=>s+r.prevAnswered,0)+book.prevAnswered,prevCorrect=lectures.reduce((s,r)=>s+r.prevCorrect,0)+book.prevCorrect;
@@ -233,17 +233,17 @@ export function statsView(){
  // Spaced review cards.
  const due=cards.filter(c=>!(c.due>now)).length,learning=cards.filter(c=>!(c.streak>0)).length,young=cards.filter(c=>c.streak>0&&(c.ivl||0)<21).length,mature=cards.filter(c=>c.streak>0&&(c.ivl||0)>=21).length;
  const forecast=Array.from({length:14},(_,i)=>{const d=addDays(date,i),v=cards.filter(c=>{const cd=dayOf(c.due);return i===0?cd<=d:cd===d}).length;return {value:v,label:i===0?'Due today (including overdue)':weekday(d)+' '+short(d),tick:i===0?'Today':short(d)}});
- const empty=!active.size&&!lessons.some(r=>r.passes)&&!answered&&!questions&&!reviews&&!minutes&&!cards.length;
+ const empty=!active.size&&!lessons.some(r=>r.passes)&&!answered&&!questions&&!reviews&&!cards.length;
  const courses=courseList();
 
  return '<div class="ss-root ss-workspace" data-empty="'+empty+'" data-active-panel="'+activePanel+'"><header class="ss-head"><div><h1>Statistics</h1></div>'
   +'<div class="ss-filters" role="group" aria-label="Filters"><div class="ss-seg-control" role="radiogroup" aria-label="Period">'+PERIODS.map(([v,t])=>'<button type="button" role="radio" aria-checked="'+(period===v)+'" data-ss-period="'+v+'">'+t+'</button>').join('')+'</div>'
-  +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
+  +(courses.length>1?'<label class="ss-select"><span>Course</span><select id="ssCourse"><option value="">All courses</option>'+courses.map(c=>'<option value="'+e(c)+'"'+(course===c?' selected':'')+'>'+e(globalThis.reviewCourseConfig?.(c)?.label||c)+'</option>').join('')+'</select></label>':'')+'</div></header>'
   +'<div class="ss-compact-tabs" role="group" aria-label="Statistics sections">'+PANELS.map(([id,label])=>'<button type="button" data-ss-panel="'+id+'" aria-pressed="'+(activePanel===id)+'">'+label+'</button>').join('')+'</div>'
   +'<section class="ss-tiles">'
-  +(empty?'<div class="ss-card ss-welcome"><h2>Nothing recorded yet</h2><p>Answer a few questions to see accuracy, study time and your streak here.</p><button type="button" data-view="practice">Start practice</button></div>':tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
+  +(empty?'<div class="ss-card ss-welcome"><h2>Nothing recorded yet</h2><p>Answer a few questions to see your accuracy and streak here.</p><button type="button" data-view="practice">Start practice</button></div>':tile('Questions answered',questions.toLocaleString('en-GB'),n?'in the last '+e(label):'all time',delta(questions,prevQ,'',label)+sparkline(daily.map(r=>r.value)))
   +tile('Accuracy',acc===null?'–':acc+'%',answered?plural(correct,'correct answer')+' of '+answered.toLocaleString('en-GB'):'No answers yet',prevAcc===null||acc===null?'':delta(acc,prevAcc,' pts',label))
-  +tile('Study time',minutesText(minutes),plural(reviews,'review pass','review passes')+' completed')
+  +tile('Review passes',reviews.toLocaleString('en-GB'),n?'in the last '+e(label):'all time')
   +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day')))
   +'</section>'
   +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">'+(empty?'Your daily totals will appear after your first session.':'No questions answered in this period.')+'</p>')+'</section>'
@@ -257,7 +257,7 @@ export function statsView(){
   +'</div>'
   +'<section class="ss-card ss-calendar"><div class="ss-card-head ss-cal-head"><h2>Activity calendar</h2><span class="ss-best">Longest streak <b>'+plural(best,'day')+'</b></span><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
   +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>'
-  +'<section class="ss-card ss-lectures"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers and time from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>'
+  +'<section class="ss-card ss-lectures"><div class="ss-card-head"><h2>Lectures</h2><span>'+(n?'answers from the last '+e(label):'all time')+'</span></div>'+table(g)+'</section>'
   +'</div>';
 }
 
@@ -289,6 +289,8 @@ export function homeCalendar(months){
 
 // ---- Events (installed once) ----
 let installed=false;
+const heatStrip=()=>document.querySelector('#content .ss-workspace .ss-heat');
+const showLatest=()=>{const heat=heatStrip();if(heat)heat.scrollLeft=heat.scrollWidth};
 export function install(){
  if(installed)return;installed=true;
  try{const saved=JSON.parse(localStorage.getItem('study-stats-view')||'null');if(saved){if(PERIODS.some(p=>p[0]===saved.period))period=saved.period;if(MEASURES.some(m=>m[0]===saved.measure))measure=saved.measure}}catch{}
@@ -325,13 +327,13 @@ export function install(){
   if(!live())return;const b=ev.target.closest('button,[data-ss-day]');if(!b)return;
   if(b.dataset.ssPanel&&PANELS.some(([id])=>id===b.dataset.ssPanel)){
    activePanel=b.dataset.ssPanel;const workspace=b.closest('.ss-workspace');if(!workspace)return;
-   workspace.dataset.activePanel=activePanel;workspace.querySelectorAll('[data-ss-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ssPanel===activePanel)));
+   workspace.dataset.activePanel=activePanel;workspace.querySelectorAll('[data-ss-panel]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ssPanel===activePanel)));showLatest();
   }else if(b.dataset.ssPeriod){period=b.dataset.ssPeriod;save();render()}
   else if(b.dataset.ssSort){const k=b.dataset.ssSort;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:['code','subject'].includes(k)?1:-1};render()}
   else if(b.dataset.ssDay&&b.closest('.ss-home')){picked=b.dataset.ssDay;activePanel='calendar';go('activity')}
   else if(b.dataset.ssDay){
    const date=b.dataset.ssDay,keyboard=ev.detail===0;
-   picked=date===picked?null:date;render();
+   picked=date===picked?null:date;const left=heatStrip()?.scrollLeft;render();if(left!==undefined)requestAnimationFrame(()=>{const heat=heatStrip();if(heat)heat.scrollLeft=left});
    if(keyboard){
     const day=[...document.querySelectorAll('.ss-heat [data-ss-day]')].find(el=>el.dataset.ssDay===date);
     if(day){const active=day.closest('.ss-heat').querySelector('[tabindex="0"]');if(active)active.tabIndex=-1;day.tabIndex=0;day.focus({preventScroll:true});}
@@ -346,6 +348,9 @@ export function install(){
  document.addEventListener('pointermove',ev=>{const t=ev.target.closest?.('.ss-root .ss-hit');if(t)showTip(t,ev.clientX,ev.clientY);else hideTip()},{passive:true});
  document.addEventListener('focusin',ev=>{const t=ev.target.closest?.('.ss-root .ss-hit');if(t)showTip(t);else hideTip()});
  document.addEventListener('pointerleave',hideTip);
+ // The calendar is wider than a phone; start it at this month, not the oldest one.
+ const content=document.getElementById('content');
+ if(content)new MutationObserver(showLatest).observe(content,{childList:true});
 }
 window.reviewStudyStats={view:statsView,install,home:homeCalendar};
 // Refresh the Home calendar when the stats module arrives after the first paint.

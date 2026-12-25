@@ -19,6 +19,12 @@ test('sets identity from a live session, strips forged headers, flags the owner'
  const student = await authenticateBetterAuth(req(), env, fake(live('stu1')));
  assert.equal(student.request.headers.get('x-review-studio-owner'), null);
 });
+test('co-owners are matched by exact account ID only', async () => {
+ const flag = async (ids, id) => (await authenticateBetterAuth(req(), {...env, REVIEW_STUDIO_CO_OWNER_IDS: ids}, fake(live(id)))).request.headers.get('x-review-studio-owner');
+ assert.equal(await flag('co1, co2', 'co2'), '1');
+ assert.equal(await flag('co1, co2', 'owner1'), '1');
+ for (const [ids, id] of [['co1, co2', 'co'], ['', 'stu1'], [',', 'stu1'], ['a@b.co', 'stu1']]) assert.equal(await flag(ids, id), null);
+});
 test('signed out, expired, cross-site write and bad config all fail closed', async () => {
  const out = await authenticateBetterAuth(req({headers: {'oai-authenticated-user-id': 'evil'}}), env, fake(null));
  assert.equal(out.user, undefined); assert.equal(out.request.headers.get('oai-authenticated-user-id'), null);
@@ -86,6 +92,6 @@ test('control center sign-ins section is wired for owners and the UI', async () 
 test('owner-only account delete requires the typed confirmation', async () => {
   const {readFile} = await import('node:fs/promises');
   const server = await readFile(new URL('../lib/admin-control.mjs', import.meta.url), 'utf8');
-  assert.match(server, /\['suspend','revoke','delete'\]/);
+  assert.match(server, /role!=='owner'/);
   assert.match(server, /action==='delete' && data\.confirm==='DELETE ACCOUNT'/);
 });

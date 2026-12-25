@@ -6,7 +6,7 @@ import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
 import {allowSignInRequest,clearOldSignInCounts,authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
-import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
+import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,ownerReverify} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {renalExtraAssessmentPath,studentRenalAssessments} from '../public/renal-assessment-access.mjs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
@@ -19,7 +19,7 @@ import {readPrivateMedia,PRIVATE_MEDIA} from '../lib/private-media';
 import {readClientError} from '../lib/client-error.mjs';
 import {accountKey,stampOfflineAccount} from '../lib/offline-account.mjs';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
-import {withStaticCache,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
+import {withStaticCache,moduleStandIn,isStaticFile,productionDatabaseCheck} from '../lib/static-cache.mjs';
 
 // A5-043: only Control Center requests load their academic/content/resource
 // handler modules; ordinary student boot, assets and progress routes avoid eagerly
@@ -37,6 +37,7 @@ async function controlHandlers(student:boolean,section:string){
  }
  // Edited questions are read by every signed-in student at startup; only that handler is loaded for them.
  if(section==='question-edits'||section==='question-image')return [(await import('../lib/admin-questions.mjs')).questionStudent];
+ if(section==='bite-videos')return [(await import('../lib/bite-videos.mjs')).biteVideoRoute];
  const [academic,content,resource]=await Promise.all([
   import('../lib/admin-academics.mjs'),
   import('../lib/admin-content.mjs'),
@@ -52,7 +53,10 @@ const stagingWorker = {
   // unless REVIEW_STUDIO_RETENTION_DELETE=1 is set.
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
+  // Staging watches the live site every five minutes; the daily run below does the storage work.
+  if(controller.cron==='*/5 * * * *'){if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
   if(env.DB)ctx.waitUntil(clearOldSignInCounts(env.DB,controller.scheduledTime));
+  if(env.DB)ctx.waitUntil((async()=>{const {sweepVideos}=await import('../lib/bite-videos.mjs');await sweepVideos(env.DB,env.BUCKET)})());
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
@@ -87,7 +91,9 @@ const stagingWorker = {
    if(['/staging/signin','/signin-with-chatgpt','/staging/signout','/signout-with-chatgpt'].includes(originalPath))return Response.redirect(new URL(originalPath.includes('signout')?'/auth/sign-out':'/auth/sign-in',incoming.url),303);
    if(incoming.method==='GET'){
     try{
-     if(originalPath==='/auth/config')return Response.json({...managedPublicConfig(config),registrationClosed:policy?.restricted===true},{headers:{'Cache-Control':'no-store','X-Review-Studio-Version':release.displayVersion}});
+     // `check=database` lets the uptime check and the release see a database outage. It answers yes or no and nothing else.
+     const database=originalPath==='/auth/config'&&new URL(incoming.url).searchParams.get('check')==='database'?{database:await env.DB.prepare('SELECT 1 FROM review_accounts LIMIT 1').first().then(()=>true,()=>false)}:null;
+     if(originalPath==='/auth/config')return Response.json({...managedPublicConfig(config),registrationClosed:policy?.restricted===true,...database},{status:database?.database===false?503:200,headers:{'Cache-Control':'no-store','X-Review-Studio-Version':release.displayVersion}});
      if(originalPath==='/auth/privacy')return privacyPage();
      if(['/auth/sign-in','/auth/sign-up','/auth/sign-out'].includes(originalPath))return managedPage(config,originalPath.split('/').at(-1));
     }catch{return new Response('Managed authentication configuration unavailable',{status:503,headers:{'Cache-Control':'no-store'}})}
@@ -135,14 +141,14 @@ const stagingWorker = {
     }catch{return adminResponse({error:'Account database unavailable.'},503);}
    }
    if(renalExtras&&new URL(request.url).searchParams.get('adapted')==='1'&&auth.user){
-    try{includeAdaptedAjr=['owner','admin'].includes(await adminRole(env.DB,auth.user,row,owner))}
+    try{includeAdaptedAjr=await adminRole(env.DB,auth.user,row,owner)==='owner'}
     catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
    }
    if(rawTranscript){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
     let role;
     try{role=await adminRole(env.DB,auth.user,row,owner)}catch{return adminResponse({error:'Administrator access could not be verified.'},503);}
-    if(role!=='owner'&&role!=='admin')return adminResponse({error:'Administrator access required.'},403);
+    if(role!=='owner')return adminResponse({error:'Administrator access required.'},403);
     if(!['GET','HEAD'].includes(request.method))return adminResponse({error:'Method not allowed.'},405);
     const assetPath=path.replace(/^api\/site-assets\//,'').replace(/\/+$/,'');
     const response=await serveAsset(request,courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),assetPath,request.method==='HEAD');
@@ -163,6 +169,12 @@ const stagingWorker = {
       if(!result.ok)throw Error('Booklet unavailable');
       return result.json();
      }
+     const early:Record<string,string>={GIT:'materials/git113/18/practice-git.json',MOL125:'materials/mol125/18/practice-mol125.json'};
+     if(early[course]){
+      const pack=await readCourseJson(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),early[course]);
+      if(!pack)throw Error('Booklet unavailable');
+      return pack;
+     }
      return courseSlices(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined)).booklet(course);
     };
     const response=await controlRoute({request,env:config,user:auth.user,row,owner,path:'/'+canonical,handlers,loadBooklet});
@@ -170,16 +182,8 @@ const stagingWorker = {
     if(response?.ok&&download)ctx.waitUntil(countControlEvent(env.DB,'resource-open:'+download[1]).catch(()=>{}));
     return response;
    }
-   if(canonical==='api/lecture-changelog'&&request.method==='GET'&&auth.user&&row&&!owner){
-    try{
-     if(await adminRole(env.DB,auth.user,row,false)==='admin'){
-      const {default:log}=await import('../lib/lecture-changelog-runtime.json');
-      return adminResponse(log);
-     }
-    }catch{return adminResponse({error:'Lecture change log unavailable.'},503);}
-    // D1 roles decide here; the older route behind this would still accept a legacy R2 admin marker.
-    return adminResponse({error:'Admin authorization required.'},403);
-   }
+   // The older route behind this would still accept a legacy R2 admin marker.
+   if(canonical==='api/lecture-changelog'&&request.method==='GET'&&auth.user&&!owner)return adminResponse({error:'Admin authorization required.'},403);
    if(canonical==='auth/admin/accounts'){
     if(!auth.user)return adminResponse({error:'Sign in required.'},401);
     return owner&&row?.admin_panel_unlocked===1
@@ -197,15 +201,18 @@ const stagingWorker = {
      if(canonical==='api/academic-config')return adminResponse({error:'Publish an academic revision in the Admin Control Center.'},owner?409:403);
      if(canonical==='api/shared-decks'||canonical.startsWith('api/admin-assets/')){
       if(!owner||row?.admin_panel_unlocked!==1)return adminResponse({error:'Owner authorization required.'},403);
-      if(!await verifiedAdminChallenge(env.DB,auth.user,config))return adminResponse({error:'Confirm the Admin phrase in the Admin Control Center first.'},428);
+      const stale=ownerReverify(config,auth.user);
+      if(stale)return stale;
       legacyAudit=auditWriter(env.DB,auth.user,'owner');
       await legacyAudit.mutate([],'legacy.write-requested',canonical);
      }
      const sync=canonical==='api/progress';
      const upload=/^api\/(materials|decks|shared-decks)$/.test(canonical)&&request.method==='POST';
      if(sync||upload)observe=response=>{
-      if(response.status>=500||(upload&&response.status>=400)){
-       ctx.waitUntil(countControlEvent(env.DB,sync?'sync-failed':'upload-failed').catch(()=>{}));
+      // 400 and 413 on a save mean this student's progress is turned away every time until someone looks.
+      const refused=sync&&request.method!=='GET'&&[400,413].includes(response.status);
+      if(refused||response.status>=500||(upload&&response.status>=400)){
+       ctx.waitUntil(countControlEvent(env.DB,refused?'sync-refused':sync?'sync-failed':'upload-failed').catch(()=>{}));
       }
      };
     }catch{return adminResponse({error:'Site controls are unavailable.'},503);}
@@ -247,15 +254,16 @@ const stagingWorker = {
   if(PRIVATE_MEDIA.some(a=>a.path===path)&&!request.headers.has('oai-authenticated-user-id'))return new Response('Sign in required',{status:401});
   const media=await readPrivateMedia(request,env.BUCKET);if(media)return media;
   // Post-build bundles/styles are not in vinext's build-time route snapshot.
-  const assetResponse=!path.startsWith('api/')&&['GET','HEAD'].includes(request.method)?await env.ASSETS.fetch(request):null;
-  const response=assetResponse&&assetResponse.status!==404?withStaticCache('/'+path,assetResponse):await handler.fetch(request,env,ctx);
+  const assetResponse=!path.startsWith('api/')&&['GET','HEAD'].includes(request.method)?await moduleStandIn('/'+path,await env.ASSETS.fetch(request),(name:string)=>env.ASSETS.fetch(new URL(name,request.url))):null;
+  const response=assetResponse?.headers.has('X-Review-Stand-In')?assetResponse:assetResponse&&assetResponse.status!==404?withStaticCache('/'+path,assetResponse):await handler.fetch(request,env,ctx);
   observe?.(response);
   if(legacyAudit)await legacyAudit.mutate([],response.ok?'legacy.write-completed':'legacy.write-failed',path);
   if(response.headers.get('content-type')?.includes('text/html')&&['','index.html'].includes(path)){
    const headers=new Headers(response.headers);headers.delete('content-length');headers.set('Cache-Control','no-store');headers.set('X-Review-Studio-Environment',environment);
+   headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Content-Security-Policy',"frame-ancestors 'self'");
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
    const key=auth.user?.id?await accountKey(auth.user.id):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(production?'':';window.reviewSubjectBuilder=true')+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;
@@ -269,15 +277,16 @@ const productionDatabase=productionDatabaseCheck(isProductionDatabase);
 
 // Parsed private files are kept per Worker instance by SHA, so slices for other lectures reuse one read.
 let sliceService:ReturnType<typeof createSliceService>|undefined;
+async function readCourseJson(storage:ReturnType<typeof courseStorage>,path:string){
+ const asset=assetFor(path);if(!asset)return null;
+ const obj=await storage.get(dataKey(asset.sha));if(!obj)return null;
+ if(obj.size!==asset.size)throw Error('Asset integrity check failed');
+ return JSON.parse(await new Response(obj.body).text());
+}
 function courseSlices(storage:ReturnType<typeof courseStorage>){
  return sliceService??=createSliceService({
   shaOf:(path:string)=>assetFor(path)?.sha,
-  readJson:async(path:string)=>{
-   const asset=assetFor(path);if(!asset)return null;
-   const obj=await storage.get(dataKey(asset.sha));if(!obj)return null;
-   if(obj.size!==asset.size)throw Error('Asset integrity check failed');
-   return JSON.parse(await new Response(obj.body).text());
-  },
+  readJson:(path:string)=>readCourseJson(storage,path),
  });
 }
 async function questionSlice(request:Request,storage:ReturnType<typeof courseStorage>){

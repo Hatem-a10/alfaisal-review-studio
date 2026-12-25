@@ -59,10 +59,18 @@ function openPracticeDestination(tab,course){
  }finally{enteringPracticeDestination=false;}
 }
 window.reviewOpenPracticeHome=()=>openPracticeDestination('start');
-window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong');
+window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong',globalThis.reviewCourseScope||window.reviewLearnCourse?.());
 window.reviewOpenPracticeSet=openPracticeDestination;
 const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
-const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();
+window.reviewPlaces?.add('practice',{
+ read:()=>({tab:etPracticeTab,page:window.reviewPracticePage?.()||'main',step:window.reviewPickerStep?.(etPracticeTab)||null,run:!!etSet}),
+ write(at){
+  // Leaving a running set keeps it for Resume.
+  if(!at.run&&etSet){parkPracticeSet();etSet=null;savePracticeDraft()}
+  etPracticeTab=at.tab;window.reviewPracticePage?.(at.page);if(at.step)window.reviewPickerStep?.(at.tab,at.step);
+ }
+});
+const before=render;render=function(...args){if(document.documentElement.dataset.boot==='loading'&&!window.reviewBootRender)return before.apply(this,args);capture();window.reviewPlaces?.apply();
  if(view==='practice'&&etPracticeTab==='mock')etUseAvailableMockScope();
  if(view==='practice'&&etPracticeTab==='mock'&&etMockScope==='CVP'&&!mockBanksLoaded&&!mockBanksFailed){
   window.reviewPreparingMockSources=true;
@@ -90,7 +98,7 @@ const before=render;render=function(...args){if(document.documentElement.dataset
   }
   return;
  }
- if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();}return value};
+ if(view==='booklet'){const y=scrollY;document.body.classList.remove('schedule-expanded');document.getElementById('content').innerHTML=window.Phase2Practice.booklet();document.querySelectorAll('nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='practice'));requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));return}const value=before.apply(this,args);window.reviewPlaces?.track();if(view==='activity'){const tabs=document.getElementById('otherToolsTabs');let html;try{html=studyStats.view()}catch(error){console.warn('Study stats',error);html=activityView()}document.getElementById('content').innerHTML=html;if(tabs)tabs.remove();}return value};
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-studio-retry=practice]')){practiceFailed=false;practiceRetries++;render();return;}
  if(!event.target.closest('#retryMockSources'))return;

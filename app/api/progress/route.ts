@@ -1,5 +1,5 @@
 import {readBounded,RequestTooLarge} from '../../../lib/bounded-request';
-import {progressLectureCourses,validProgressDates} from '../../../public/course-registry.mjs';
+import {progressCourse,progressLectureCourses,validProgressDates} from '../../../public/course-registry.mjs';
 import {ProgressDelta} from '../../../lib/progress-delta';
 import { env } from 'cloudflare:workers';
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function PUT(request:Request){
  if(!env.DB)return json({error:'Cloud saving is unavailable.'},503);
  let raw:string;try{raw=new TextDecoder().decode(await readBounded(request,12000000))}catch(e){return json({error:e instanceof RequestTooLarge?'Progress backup is too large.':'Could not read progress data.'},e instanceof RequestTooLarge?413:400)}
  let data;try{data=JSON.parse(raw)}catch{return json({error:'Invalid JSON.'},400)}
- if(!Number.isSafeInteger(data?.revision)||data.revision<0||data.snapshot?.app!=='alfaisal-review-studio'||data.snapshot?.version!==2||!data.snapshot.records||Array.isArray(data.snapshot.records)||typeof data.snapshot.records!=='object'||Object.keys(data.snapshot.records).length>progressLectureCourses.size )return json({error:'Invalid progress format.',issue:{area:'backup'}},400);
+ if(!Number.isSafeInteger(data?.revision)||data.revision<0||data.snapshot?.app!=='alfaisal-review-studio'||data.snapshot?.version!==2||!data.snapshot.records||Array.isArray(data.snapshot.records)||typeof data.snapshot.records!=='object'||Object.keys(data.snapshot.records).length>progressLectureCourses.size+200)return json({error:'Invalid progress format.',issue:{area:'backup'}},400);
  const issue:ValidationIssue={area:'backup'};
  if(!validSnapshot(data.snapshot,issue))return json({error:'Invalid progress format.',issue},400);
  return writeSnapshot(id,data.revision,data.snapshot,undefined,true);
@@ -59,6 +59,18 @@ async function encodeLargeSnapshot(content:string,size:number,compress:boolean){
  }
  return {body:content,metadata:{},type:'application/json'};
 }
+// The first save of each day first copies the state it is about to replace, so an owner can restore any of the last
+// seven study days. Weekday keys overwrite themselves, and the backup cleaner only deletes random (UUID) keys.
+async function keepDailyCopy(id:string,revision:number,at:string){
+ if(!env.BUCKET||revision===0)return;
+ try{
+  const row=await env.DB.prepare('SELECT snapshot FROM study_snapshots WHERE user_id = ? AND revision = ? AND updated_at < ?').bind(id,revision,at.slice(0,10)).first<{snapshot:string}>();if(!row?.snapshot)return;
+  const target='progress/'+id+'/daily-'+new Date(at).getUTCDay(),pointer=row.snapshot.startsWith('{"r2Snapshot":')?JSON.parse(row.snapshot).r2Snapshot:null;
+  if(pointer){if(!validPointer(pointer,id))return;const stored=await env.BUCKET.get(pointer);if(stored)await env.BUCKET.put(target,stored.body,{httpMetadata:stored.httpMetadata});return}
+  const zipped=await new Response(new Response(row.snapshot).body!.pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  await env.BUCKET.put(target,zipped,{httpMetadata:{contentType:'application/gzip'}});
+ }catch(e){console.error('daily progress copy failed',e instanceof Error?e.message:'')} // never blocks the student's save
+}
 async function writeSnapshot(id:string,revision:number,data:SnapshotWire,prior?:SnapshotWire,validated=false){
  // A5-241: PUT and PATCH already validated the body. Recheck only if the
  // receipt-recovery merge changes its structure before persistence.
@@ -74,6 +86,7 @@ async function writeSnapshot(id:string,revision:number,data:SnapshotWire,prior?:
  if(size>12000000)return json({error:'Combined progress backup is too large.'},413);
  let snapshot=content,r2Key:string|null=null;
  try{if(size>1500000){if(!env.BUCKET)return json({error:'Large snapshot storage is unavailable.'},503);r2Key='progress/'+id+'/'+crypto.randomUUID();const encoded=await encodeLargeSnapshot(content,size,(env as unknown as Record<string,unknown>).REVIEW_STUDIO_GZIP_SNAPSHOTS==='1');await env.BUCKET.put(r2Key,encoded.body,{httpMetadata:{contentType:encoded.type}});snapshot=JSON.stringify({r2Snapshot:r2Key,...encoded.metadata})}}catch{return json({error:'Cloud file saving failed. Your device copy is retained.'},503)}
+ await keepDailyCopy(id,revision,at);
  let result;
  try{
   if(revision===0)result=await env.DB.prepare('INSERT INTO study_snapshots (user_id, revision, snapshot, updated_at) VALUES (?, 1, ?, ?) ON CONFLICT(user_id) DO NOTHING').bind(id,snapshot,at).run();
@@ -139,7 +152,7 @@ function validSnapshot(s: SnapshotWire, issue:ValidationIssue={area:'backup'}): 
  const stamp=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
  const date=(v:unknown)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&stamp(v)&&new Date(v).toISOString().slice(0,10)===v;
  for(const [id,record] of Object.entries(s.records)){
-  const course=progressLectureCourses.get(id);
+  const course=progressCourse(id);
   issue.area='lesson progress';
   if(!course)return false;
   issue.recordId=id;

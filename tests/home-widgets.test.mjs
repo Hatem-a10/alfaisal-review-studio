@@ -67,24 +67,44 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(app,/globalThis\.reviewEnglishEnd=englishEnd;/);
  assert.match(core,/english:englishOpen/);
  assert.match(core,/\.concat\(englishOpen\(start,settings\)\)/);
- assert.match(hub,/\['REN','CVP','MOL'\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
+ assert.match(hub,/\['REN','CVP','MOL',[^\]]*\)\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Bite-sized lecture, Questions, Presentation, Videos; TBLs have no Presentation',()=>{
+test('lecture nests: Questions, Presentation, and Videos once there is one, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
  const code=nest.slice(nest.indexOf('const NEST_ORDER='),nest.indexOf(';',nest.indexOf('const nestOrder='))+1);
- const order=runInNewContext(code+';nestOrder',{window:{reviewTermPack:c=>c==='GIT'||c==='MOL125'}});
+ const window={reviewTermPack:c=>c==='GIT'||c==='MOL125'};
+ let recordings=['r'];
+ const {order,post}=runInNewContext(code+';({order:nestOrder,post:list=>{biteList=list}})',{window,videosFor:()=>recordings});
+ assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['questions','slides','videos']);
+ assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['questions','videos']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['questions','slides','videos']);
+ window.reviewManagedFlags={biteSizedLectures:true};
  assert.deepEqual([...order({course:'REN',id:'REN-A1'})],['summary','questions','slides','videos']);
  assert.deepEqual([...order({course:'REN',id:'REN-TBL2'})],['summary','questions','videos']);
- for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides']);
+ for(const course of ['GIT','MOL125'])assert.deepEqual([...order({course})],['summary','questions','slides','videos']);
+ recordings=[];
+ assert.deepEqual([...order({course:'GIT'})],['summary','questions','slides'],'no video, no Videos');
+ post([{lectureId:'GIT-P1'}]);
+ assert.deepEqual([...order({course:'GIT',id:'GIT-P2'})],['summary','questions','slides']);
+ assert.deepEqual([...order({course:'GIT',id:'GIT-P1'})],['summary','questions','slides','videos']);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
  assert.match(nest,/slides:\{title:'Presentation',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
- assert.match(nest,/const BITE=\{videos:'bvideos',questions:'bquestions'\};/);
- assert.match(nest,/NESTS\.bvideos=\{title:'Bite-sized videos'/);
  assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
  // Practicals keep their own names.
  assert.match(nest,/const PRACTICAL_TITLES=\{summary:'Lesson',slides:'PowerPoint',videos:'Videos',booklet:'Questions'\};/);
+});
+test('a Bite-sized questions tile replaces Lecture questions, which stay only where real questions remain',()=>{
+ const start=nest.indexOf(' const hasLectureQuestions=');
+ const code=nest.slice(start,nest.indexOf(':[k]);',start)+6);
+ const topics={'MOL-1':[{questions:[{}]}]};
+ const sets=runInNewContext(code+';questionSets',{window:{reviewTermPack:c=>c==='GIT'},isTbl:x=>/TBL/.test(x.id),PAST_TBL:new Set(['REN-TBL2']),
+  QUESTION_SETS:['booklet','lectureq','anzhelika'],hasAnzhelika:x=>x.id==='REN-P1',lessonById:id=>({id}),practiceTopics:l=>topics[l.id]||[{questions:[]}]});
+ assert.deepEqual([...sets({course:'REN',id:'REN-P1'})],['booklet','bquestions','anzhelika']);
+ assert.deepEqual([...sets({course:'REN',id:'REN-TBL2'})],['pasttbl','bquestions']);
+ assert.deepEqual([...sets({course:'GIT',id:'GIT-A1'})],['bquestions']);
+ assert.deepEqual([...sets({course:'MOL',id:'MOL-1'})],['booklet','lectureq','bquestions']);
 });
 test('lecture recordings from the batch channel are well-formed YouTube IDs on known lectures',()=>{
  const block=nest.match(/const RECORDINGS=\{([\s\S]*?)\n \};/)[1];

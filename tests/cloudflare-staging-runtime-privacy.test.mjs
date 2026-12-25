@@ -8,13 +8,15 @@ import {allowProductionWrite} from '../lib/production-access.mjs';
 test('telemetry strips arbitrary exception text, stack, URLs, identity and extra fields',()=>{
  const privateValue='student@example.test secret answer';
  const value=safeClientError({kind:privateValue,message:privateValue,stack:privateValue,source:privateValue,view:privateValue,version:privateValue,line:4,col:2,account:privateValue});
- assert.deepEqual(value,{kind:'Unknown',line:4,col:2,version:''});
- assert.deepEqual(safeClientError({kind:'TypeError',version:'v1.77',line:-1,col:Infinity}),{kind:'TypeError',version:'v1.77',line:0,col:0});
+ assert.deepEqual(value,{kind:'Unknown',file:'',line:4,col:2,version:''});
+ assert.deepEqual(safeClientError({kind:'TypeError',version:'v1.77',line:-1,col:Infinity}),{kind:'TypeError',version:'v1.77',file:'',line:0,col:0});
  assert.equal(safeClientError(null),null);
+ assert.equal(safeClientError({file:'app-0123456789abcdef.js'}).file,'app-0123456789abcdef.js');
+ for(const file of ['https://a.test/x.js','x.js?token=1','student name','../x.js'])assert.equal(safeClientError({file}).file,'');
 });
 test('error intake accepts valid bounded JSON and rejects oversized, malformed or non-object reports',async()=>{
  const request=body=>new Request('https://test.invalid/api/client-error',{method:'POST',body});
- assert.deepEqual(await readClientError(request('{"kind":"ReferenceError","line":2}')),{kind:'ReferenceError',line:2,col:0,version:''});
+ assert.deepEqual(await readClientError(request('{"kind":"ReferenceError","line":2}')),{kind:'ReferenceError',file:'',line:2,col:0,version:''});
  assert.equal(await readClientError(request('x'.repeat(4001))),null);
  assert.equal(await readClientError(request('{"message":"'+ 'é'.repeat(2100)+'"}')),null);
  assert.equal(await readClientError(request('not JSON')),null);

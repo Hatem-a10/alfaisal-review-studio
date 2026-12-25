@@ -41,7 +41,7 @@ test('Batch 19 transcripts are course-scoped and supplied transcripts retain pri
  const existing={id:'supplied-ren',name:'supplied.pdf',course:'REN',kind:'Lecture transcript',lectureId:'REN-A7',url:'/api/site-assets/materials/supplied.pdf'};
  const context=vm.createContext({
   LEARNING:{sources:[existing],lessons:[]},
-  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,reviewAdminRole:'admin',
+  uploads:[{...existing,id:'personal-ren',url:'/api/materials/personal-ren'}],view:'learning',AbortSignal,reviewAdminRole:'owner',
   render:()=>resolveRendered(),fetch:async()=>({ok:true,json:async()=>rows}),
   sourcePageURL:target=>target.url,
  });
