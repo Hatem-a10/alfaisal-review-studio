@@ -18,7 +18,7 @@ const PlanningToolsCore=(()=>{
   */
  function ics(events,now=new Date()){
   const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alfaisal Atlas//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Alfaisal Atlas','X-WR-TIMEZONE:Asia/Riyadh'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Alfaisal.Review//Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Alfaisal.Review','X-WR-TIMEZONE:Asia/Riyadh'];
   for(const e of events){
    if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')||!e.title)continue;
    lines.push('BEGIN:VEVENT','UID:'+String(e.uid).replace(/[^\w.@:-]/g,'-')+'@alfaisal.review','DTSTAMP:'+stamp);
@@ -84,7 +84,7 @@ if(typeof document!=='undefined'&&typeof calendar==='function'){
  document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;
   if(b.id==='calendarExportOpen'){calendarDialog();return}
-  if(b.hasAttribute('data-cal-download')){const d=b.closest('dialog'),choice=Object.fromEntries([...d.querySelectorAll('[data-cal]')].map(i=>[i.dataset.cal,i.checked]));const events=calendarEvents(choice);if(!events.length){toast('Nothing to add with these choices.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([PlanningToolsCore.ics(events)],{type:'text/calendar;charset=utf-8'}));a.download='alfaisal-atlas-schedule.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);d.close();toast(`${events.length} events in your calendar file`);return}
+  if(b.hasAttribute('data-cal-download')){const d=b.closest('dialog'),choice=Object.fromEntries([...d.querySelectorAll('[data-cal]')].map(i=>[i.dataset.cal,i.checked]));const events=calendarEvents(choice);if(!events.length){toast('Nothing to add with these choices.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([PlanningToolsCore.ics(events)],{type:'text/calendar;charset=utf-8'}));a.download='alfaisal-review-schedule.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);d.close();toast(`${events.length} events in your calendar file`);return}
   if(b.id==='etSubmitSet')setTimeout(()=>{if(!etSet?.finished)return;const g=ExamEngine.grade(etSet);navigator.vibrate?.(g.correct===g.total?[18]:[12,70,12])},0);
  });
 }

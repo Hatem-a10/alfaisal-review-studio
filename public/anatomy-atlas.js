@@ -274,8 +274,8 @@ const AnatomyAtlas=(()=>{
   if(imported.has(id))return '<p>'+esc(imported.get(id).credit)+'</p>';
   const [title,,,,,shared]=models[id];
   const asset=shared||id, official=asset==='ribcage';
-  const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Alfaisal Atlas teaching schematic. Geometry and proportions are illustrative.':
-   asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Alfaisal Atlas schematics.':
+  const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Alfaisal.Review teaching schematic. Geometry and proportions are illustrative.':
+   asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Alfaisal.Review schematics.':
    id==='renal-posterior-wall'||id==='renal-complete'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
    isRenal(id)||isGit(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':

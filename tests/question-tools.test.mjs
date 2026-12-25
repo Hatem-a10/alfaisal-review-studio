@@ -20,7 +20,7 @@ test('an Anki card has the stem and options on the front and the escaped answer 
 test('the Anki import file declares tab separation, HTML and a deck, one note per line',()=>{
  const file=core.ankiFile([q,{...q,id:'q2',question:'a & b'}]);
  const lines=file.trim().split('\n');
- assert.deepEqual(lines.slice(0,4),['#separator:tab','#html:true','#deck:Alfaisal Atlas · missed questions','#notetype:Basic']);
+ assert.deepEqual(lines.slice(0,4),['#separator:tab','#html:true','#deck:Alfaisal.Review · missed questions','#notetype:Basic']);
  assert.equal(lines.length,6);assert.ok(lines.slice(4).every(l=>l.split('\t').length===2));
  assert.match(lines[5],/^a &amp; b/);
 });

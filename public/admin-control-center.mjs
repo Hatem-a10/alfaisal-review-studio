@@ -553,7 +553,7 @@ export async function openAdminCenter(){
    const options=access.role==='owner'||person.role==='student'?[rowAction('Storage totals',()=>showStudentStorage(person),{reload:false})]:[];
    if(access.role==='owner'&&canManageStudent(person)){
     options.push(
-     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Alfaisal Atlas.')),
+     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Alfaisal.Review.')),
      rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Delete account',()=>put('students','delete',{id:person.id,confirm:'DELETE ACCOUNT'},'Delete this account permanently?','The sign-in, profile, study progress, progress backups and uploaded files are erased and cannot be recovered. The person can sign up again with an empty account.')),
      rowAction('Revoke sessions',async()=>{
@@ -889,7 +889,7 @@ export async function openAdminCenter(){
     const headers=['id','created_at','role','action','actor','target'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
-    link.href=url;link.download='alfaisal-atlas-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download='alfaisal-review-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' filtered records exported · last 90 days maximum.';
    }catch(error){status.textContent=error.message}
    finally{exportButton.disabled=false}
@@ -973,7 +973,7 @@ export async function openAdminCenter(){
    if(!rows.length)return;
    const csv=csvRows(rows,['id','completedAt','provider','status','components','verificationRef']);
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-   a.href=url;a.download='alfaisal-atlas-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   a.href=url;a.download='alfaisal-review-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
   panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
@@ -1025,7 +1025,7 @@ export async function openAdminCenter(){
    onlyGaps.disabled=true;
    try{
     const readCoverage=window.reviewLearnNest?.coverage;
-    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Alfaisal Atlas and try again.');
+    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Alfaisal.Review and try again.');
     const {reviewedAnswerCoverage}=await import('./admin-course-coverage.mjs');
     const [inventory,answers]=await Promise.all([readCoverage(id),reviewedAnswerCoverage(id)]);
     if(!current())return;
@@ -1265,7 +1265,7 @@ export async function openAdminCenter(){
     const headers=['id','questionId','category','kind','status','details','createdAt','updatedAt','reviewNote','revisionStatus'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-    a.href=url;a.download='alfaisal-atlas-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    a.href=url;a.download='alfaisal-review-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' reports exported. Reporter identities excluded.';
    }catch(error){status.textContent=error.message}
    finally{exportCsv.disabled=false}
