@@ -19,6 +19,7 @@ for(const access of ['restricted','open']){
  const worker=new Miniflare({
   host:'127.0.0.1',port:0,
   workers:[{name:'candidate',modules:scripts.map(path=>({type:'ESModule',path:resolve(modulesRoot,path)})),modulesRoot,compatibilityDate:'2026-05-15',compatibilityFlags:['nodejs_compat'],
+   serviceBindings:{ASSETS:request=>new Response(new URL(request.url).pathname)},
    bindings:{...bindings,REVIEW_STUDIO_ACCESS:access},d1Databases:{DB:'candidate-check'},r2Buckets:{BUCKET:'candidate-check'}}],
  });
  try{
@@ -37,6 +38,12 @@ for(const access of ['restricted','open']){
    assert.equal(response.headers.get('location'),origin+'/auth/sign-in');
    assert.equal(await response.text(),'');
   }
+  for(const method of ['GET','HEAD']){
+   const icon=await worker.dispatchFetch(origin+'/favicon.svg',{method});
+   assert.equal(icon.status,200);
+   if(method==='GET')assert.equal(await icon.text(),'/favicon.svg');
+  }
+  assert.equal((await worker.dispatchFetch(origin+'/site-build-info.json')).status,401);
   const session=await worker.dispatchFetch(origin+'/auth/session');
   assert.deepEqual(await session.json(),{authenticated:false});
   const capabilities=await worker.dispatchFetch(origin+'/api/capabilities');

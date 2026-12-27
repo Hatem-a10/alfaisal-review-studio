@@ -60,25 +60,52 @@ async function request(path, options={}, retried=false) {
  if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson'))return response;
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
- if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity())return request(path,options,true);
+ if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity(globalThis.Clerk,data.emailChallenge))return request(path,options,true);
  if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true,challenge:data.challenge===true});
  return data;
 }
-/**
- * Fresh first-factor verification without signing out: Clerk session reverification
- * with an email code. The server still requires a verification from the last 10 minutes;
- * this only changes how the owner provides it. Resolves true once the session token
- * carries the new verification.
- */
-export async function reverifyIdentity(clerk=globalThis.Clerk){
- const session=clerk?.session,emailAddressId=clerk?.user?.primaryEmailAddressId,email=clerk?.user?.primaryEmailAddress?.emailAddress||'your email';
- if(!session?.startVerification||!emailAddressId)return false;
- const send=async()=>{await session.startVerification({level:'first_factor'});await session.prepareFirstFactorVerification({strategy:'email_code',emailAddressId});};
- try{await send();}catch{return false;}
+// Use the same sign-in flow as the public page. Never replay a pending write
+// if the account changed or the sign-in cookie was not accepted.
+export async function betterAuthChallenge({email,id},fetcher=fetch){
+ if(!email||!id)throw Error('Sign in again to verify your account.');
+ const call=async(path,body)=>{
+  const response=await fetcher('/api/auth/'+path,{cache:'no-store',credentials:'same-origin',...(body?json(body):{})});
+  if(!response.ok)throw Error(response.status===429?'Too many attempts. Wait ten minutes before trying again.':
+   path==='sign-in/email-otp'?'Check the code or request a new one.':'Could not verify your account. Try again.');
+  return response.json();
+ };
+ const check=async()=>{
+  const {user}=await call('get-session');
+  if(user?.id!==id||user.email!==email)throw Error('The signed-in account changed. Reload before saving.');
+ };
+ await check();
+ return {
+  send:()=>call('email-otp/send-verification-otp',{email,type:'sign-in'}),
+  async verify(code){
+   await check();
+   const {user}=await call('sign-in/email-otp',{email,otp:code});
+   if(user?.id!==id)throw Error('Account mismatch. Reload before saving.');
+   await check();
+  }
+ };
+}
+export async function reverifyIdentity(clerk=globalThis.Clerk,challenge){
+ const session=clerk?.session,emailAddressId=clerk?.user?.primaryEmailAddressId,email=challenge?.email||clerk?.user?.primaryEmailAddress?.emailAddress||'your email';
+ const better=challenge?await betterAuthChallenge(challenge):null;
+ if(!better&&(!session?.startVerification||!emailAddressId))return false;
+ const send=better?better.send:async()=>{await session.startVerification({level:'first_factor'});await session.prepareFirstFactorVerification({strategy:'email_code',emailAddressId});};
+ await send();
  const code=field('code','Verification code',{required:true,maxLength:8});
- const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6,8}';
- const resend=button('Send a new code',async event=>{event.currentTarget.disabled=true;try{await send();}finally{event.currentTarget.disabled=false;}},'acc-link');
- const result=await openForm('Confirm it’s you',[node('p','Enter the code sent to '+email+'. You stay signed in.'),code,resend],'Verify',async values=>{
+ const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern=better?'[0-9]{6}':'[0-9]{6,8}';
+ const notice=node('p','Enter the code sent to '+email+'. You stay signed in.',{role:'status'});
+ const resend=button('Send a new code',async event=>{
+  const target=event.currentTarget;target.disabled=true;
+  try{await send();notice.textContent='A new code was sent to '+email+'.';input.value='';input.focus();}
+  catch(error){notice.textContent=error.message;}
+  finally{target.disabled=false;}
+ },'acc-link');
+ const result=await openForm('Confirm it’s you',[notice,code,resend],'Verify',async values=>{
+  if(better){await better.verify(String(values.code||'').trim());return true;}
   const attempt=await session.attemptFirstFactorVerification({strategy:'email_code',code:String(values.code||'').trim()});
   if(attempt?.status!=='complete')throw new Error('That code did not complete verification. Check it and try again.');
   await session.getToken({skipCache:true});
