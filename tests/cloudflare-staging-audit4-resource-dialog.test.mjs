@@ -39,8 +39,8 @@ test('an empty page with a positive remaining total stops repeated no-progress p
 test('failed sign-out shows a safe retry and retains the offline lock',async()=>{
  const mount={replaceChildren(){},append(...children){this.children=children}};
  const document={body:{dataset:{authPage:'sign-out'}},getElementById:()=>mount,createElement:()=>({dataset:{},setAttribute(){}}),head:{append(node){node.onload()}}};
- let calls=0,lock;const Clerk={async load(){},async signOut(){calls++;if(calls===1)throw Error('private provider detail')}};
- await runInNewContext(source,{document,setTimeout,clearTimeout,window:{Clerk},fetch:async()=>response({frontendAPI:'https://clerk.example'}),localStorage:{setItem(k,v){lock=v}}});
+ let calls=0,lock;
+ await runInNewContext(source,{document,setTimeout,clearTimeout,location:{replace(url){assert.equal(url,'/auth/sign-in')}},fetch:async url=>{if(url==='/auth/config')return response({provider:'better-auth'});assert.equal(url,'/api/auth/sign-out');if(++calls===1)throw Error('private provider detail');return response({})},localStorage:{setItem(k,v){lock=v}}});
  const [button,status]=mount.children;await button.onclick();assert.equal(button.disabled,false);assert.equal(lock,'1');assert.match(status.textContent,/try again/);assert.doesNotMatch(status.textContent,/private provider/);
  await button.onclick();assert.equal(calls,2);
 });

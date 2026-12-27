@@ -6,7 +6,7 @@ import {controlRoute} from '../lib/admin-control.mjs';
 import {questionAdmin,questionStudent} from '../lib/admin-questions.mjs';
 import {sweepVideos,biteVideoRoute,PART_BYTES,STORAGE_LIMIT} from '../lib/bite-videos.mjs';
 
-const origin='https://staging.example',prefix='clerk:'+'a'.repeat(64)+':';
+const origin='https://staging.example',prefix='bauth:'+'a'.repeat(64)+':';
 const person=name=>({id:prefix+name,sessionId:name+'-session'});
 const owner=person('user_owner'),creator=person('user_creator'),other=person('user_other'),student=person('user_student');
 const mp4=(size,fill=1)=>{const b=new Uint8Array(size).fill(fill);b.set([0,0,0,24,102,116,121,112]);return b};
@@ -34,7 +34,7 @@ async function harness(t){
   all:async()=>({results:sqlite.prepare(sql).all(...params)}),run:async()=>({meta:sqlite.prepare(sql).run(...params)})});
  const DB={prepare:stmt,batch:async list=>{const out=[];sqlite.exec('BEGIN');for(const s of list)out.push(await (/^SELECT\b/i.test(s.sql.trim())?s.all():s.run()));sqlite.exec('COMMIT');return out}};
  const BUCKET=bucket();
- const env={DB,BUCKET,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_CLERK_OWNER_SUB:'user_owner'};
+ const env={DB,BUCKET,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_OWNER_USER_ID:'user_owner'};
  for(const p of [owner,creator,other,student])sqlite.prepare('INSERT INTO review_accounts(id,email,created_at,last_seen_at,profile_json) VALUES (?,?,?,?,?)').run(p.id,p.id.slice(-8)+'@example.test','2026-12-01','2026-12-01',JSON.stringify({name:p.id.split('_')[1]}));
  sqlite.prepare('UPDATE review_accounts SET admin_panel_unlocked=1 WHERE id=?').run(owner.id);
  const call=(path,actor,body,headers={})=>{

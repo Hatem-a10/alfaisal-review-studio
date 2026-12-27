@@ -44,7 +44,7 @@ test('the production database is checked until it verifies once, then remembered
 
 test('the worker applies these only after sign-in, and signed-out requests are refused on staging and production',()=>{
  const w=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8');
- assert.ok(w.indexOf('authenticateManaged(incoming,config)')<w.indexOf("withStaticCache('/'+path"));
+ assert.ok(w.indexOf('authenticateBetterAuth(incoming,config,')<w.indexOf("withStaticCache('/'+path"));
  assert.match(w,/if\(!request\.headers\.has\('oai-authenticated-user-id'\)&&\(production\|\|path!=='site-build-info\.json'\)\)return new Response\('Sign in required'/);
  assert.match(w,/if\(auth\.user&&!isStaticFile\(path,request\.method,assetFor\)\)/);
  assert.match(w,/productionDatabase\(env\.DB\)/);
@@ -54,7 +54,7 @@ test('the worker applies these only after sign-in, and signed-out requests are r
 test('only static files use the light sign-in check, and the signed-in page carries the account key',()=>{
  const w=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8'),html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  assert.match(w,/const staticRequest=isStaticFile\(authPath\.replace\(\/\^\\\/\/,''\),incoming\.method,assetFor\);/);
- assert.match(w,/authenticateManaged\(incoming,config,\{\},\{light:staticRequest\}\)/);
+ assert.match(w,/authenticateBetterAuth\(incoming,config,\{\},\{light:staticRequest\}\)/);
  assert.match(w,/window\.REVIEW_STUDIO_ACCOUNT_KEY=/);
  assert.match(html,/const pageAccount=locked\?null:window\.REVIEW_STUDIO_ACCOUNT_KEY;\n\s+if\(validAccount\(pageAccount\)\)verifiedAccount=pageAccount;\n\s+else try\{/);
 });

@@ -60,7 +60,7 @@ async function request(path, options={}, retried=false) {
  if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson'))return response;
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
- if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity(globalThis.Clerk,data.emailChallenge))return request(path,options,true);
+ if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity(data.emailChallenge))return request(path,options,true);
  if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true,challenge:data.challenge===true});
  return data;
 }
@@ -89,14 +89,15 @@ export async function betterAuthChallenge({email,id},fetcher=fetch){
   }
  };
 }
-export async function reverifyIdentity(clerk=globalThis.Clerk,challenge){
- const session=clerk?.session,emailAddressId=clerk?.user?.primaryEmailAddressId,email=challenge?.email||clerk?.user?.primaryEmailAddress?.emailAddress||'your email';
- const better=challenge?await betterAuthChallenge(challenge):null;
- if(!better&&(!session?.startVerification||!emailAddressId))return false;
- const send=better?better.send:async()=>{await session.startVerification({level:'first_factor'});await session.prepareFirstFactorVerification({strategy:'email_code',emailAddressId});};
+export async function reverifyIdentity(challenge){
+ if(!challenge)return false;
+ const email=challenge.email||'your email';
+ const better=await betterAuthChallenge(challenge);
+ if(!better)return false;
+ const send=better.send;
  await send();
  const code=field('code','Verification code',{required:true,maxLength:8});
- const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern=better?'[0-9]{6}':'[0-9]{6,8}';
+ const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6}';
  const notice=node('p','Enter the code sent to '+email+'. You stay signed in.',{role:'status'});
  const resend=button('Send a new code',async event=>{
   const target=event.currentTarget;target.disabled=true;
@@ -105,10 +106,7 @@ export async function reverifyIdentity(clerk=globalThis.Clerk,challenge){
   finally{target.disabled=false;}
  },'acc-link');
  const result=await openForm('Confirm it’s you',[notice,code,resend],'Verify',async values=>{
-  if(better){await better.verify(String(values.code||'').trim());return true;}
-  const attempt=await session.attemptFirstFactorVerification({strategy:'email_code',code:String(values.code||'').trim()});
-  if(attempt?.status!=='complete')throw new Error('That code did not complete verification. Check it and try again.');
-  await session.getToken({skipCache:true});
+  await better.verify(String(values.code||'').trim());
   return true;
  });
  return result===true;
@@ -821,7 +819,7 @@ export async function openAdminCenter(){
    try{
     const result=await request('analytics/health');
     if(version!==viewVersion)return;
-    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.clerkSession]]));
+    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.authSession]]));
     healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind==='sync-refused'?'sync-refused (a student’s progress is not saving)':x.kind,x.count]),'No reported error events in the last 7 days.'));
     healthDetails.append(node('p','CPU: '+result.cpu+' · '+result.limits,{class:'acc-empty'}));
     healthStatus.textContent=result.database==='reachable'&&result.storage==='reachable'?'Connectivity probes succeeded. This does not prove full service health.':'At least one read-only probe failed or was unavailable.';
@@ -894,7 +892,7 @@ export async function openAdminCenter(){
   const base=Object.fromEntries(params);
   const data=await request('audit'+query({...base,page}));
   if(version!==viewVersion)return;
-  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^(clerk|bauth):[a-f0-9]{64}:/,'')]));
+  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^bauth:[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
    field('role','Role',{choices:[['','All roles'],'owner','creator','admin','editor','moderator'],value:params.get('role')}),
@@ -922,7 +920,6 @@ export async function openAdminCenter(){
    finally{exportButton.disabled=false}
   });
   panel.append(exportButton);
-  if(window.Clerk?.openUserProfile)panel.append(button('Manage Clerk account security',()=>{dialog.close();document.getElementById('siteAdmin')?.close();window.Clerk.openUserProfile();}));
   panel.append(tableOf(data.entries));
   appendPager(page,data.more,n=>within(()=>audit(n,version,params)));
  }

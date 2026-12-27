@@ -19,14 +19,10 @@ test('managed auth mounting failure provides safe retry and sign-in recovery',as
   getElementById(id){assert.equal(id,'managedAuthMount');return mount},
   head:{append(node){node.onload()}},
  };
- const Clerk={
-  async load(){},
-  mountSignIn(){throw Error('private provider error detail')},
- };
  await runInNewContext(script,{
   document,setTimeout,clearTimeout,
-  window:{Clerk,location:{reload(){reloads++}}},
-  fetch:async()=>({ok:true,json:async()=>({frontendAPI:'https://clerk.example.test'})}),
+  window:{location:{reload(){reloads++}}},
+  fetch:async()=>{throw Error('private provider error detail')},
  });
  assert.equal(mount.children[0].role,'status');
  assert.match(mount.children[0].textContent,/Sign-in did not load/);

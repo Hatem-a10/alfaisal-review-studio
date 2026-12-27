@@ -6,8 +6,8 @@ Read this file before any repository change. Apply the user's task and permissio
 
 | Target | Source and operation |
 | --- | --- |
-| [Production](https://alfaisal.review/) | Cloudflare Worker `review-studio-production`, separate production D1 and private R2, Clerk Production. Exact reviewed source and runtime configuration require explicit owner approval. |
-| [Staging](https://review-studio-staging-20261117.hatema2169.workers.dev/) | `cloudflare-staging` feeds this Worker only. It has its own D1 and private R2 plus Clerk Development. Use synthetic accounts and records. |
+| [Production](https://alfaisal.review/) | Cloudflare Worker `review-studio-production`, separate production D1 and private R2, Better Auth. Exact reviewed source and runtime configuration require explicit owner approval. |
+| [Staging](https://review-studio-staging-20261117.hatema2169.workers.dev/) | `cloudflare-staging` feeds this Worker only. It has its own D1 and private R2 plus Better Auth. Use synthetic accounts and records. |
 | Release references | `production-preparation` holds reviewed preparation history. `main` is the repository default but contains legacy source and production operations workflows, not the active application development branch. `legacy/chatgpt-sites` is the frozen original reference. Branch tips do not prove what is deployed. |
 | Original ChatGPT Site | Separate legacy hosting, auth and data. Preserve it. Its tools and version numbers apply only to explicitly authorized legacy releases. |
 
@@ -19,7 +19,7 @@ For every production update, advance the last live site version by exactly 0.01.
 
 ## Account and data invariants
 
-- Clerk verifies sessions server-side. Account ownership uses the issuer and immutable Clerk subject, with verified primary email. The configured owner subject controls ownership. D1 stores the Creator role and app records. The Admin phrase and recent first-factor proof protect sensitive owner writes. Email, name and a browser flag never confer a role. See [Admin Control Center](docs/cloudflare/ADMIN-CONTROL.md).
+- Better Auth verifies sessions server-side. Account ownership uses the app origin and immutable Better Auth user ID. The configured owner subject controls ownership. D1 stores the Creator role and app records. The Admin phrase and recent first-factor proof protect sensitive owner writes. Email, name and a browser flag never confer a role. See [Admin Control Center](docs/cloudflare/ADMIN-CONTROL.md).
 - Preserve per-account D1/R2 keys, the revision and conflict checks, the three individual review-pass timestamps, saved answers, mock attempts and scoring, account settings, Anki IDs and intervals, and private materials. Online startup verifies identity before restoring personal state. Keep authenticated APIs out of shared offline caches.
 - Keep UI and academic behavior outside the task stable. Reuse existing modules and supported entry points. Run focused checks for routine updates. Run the complete suite at 0.05 version milestones (v1.80, v1.85, v1.90) or when the owner explicitly requests it. Release checks include lint, the appropriate builds, privacy checks and relevant browser tests. Separate test evidence from unverified claims.
 

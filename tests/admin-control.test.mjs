@@ -7,7 +7,7 @@ import {adminWriteGate,controlRoute} from '../lib/admin-control.mjs';
 import {managedAccountRoute} from '../lib/managed-accounts.mjs';
 
 const origin='https://staging.example';
-const prefix='clerk:'+'a'.repeat(64)+':';
+const prefix='bauth:'+'a'.repeat(64)+':';
 const owner={id:prefix+'user_owner',sessionId:'owner-session'};
 const editor={id:prefix+'user_editor',sessionId:'editor-session'};
 const student={id:prefix+'user_student',sessionId:'student-session'};
@@ -36,7 +36,7 @@ function harness() {
  }};
  const salt=Buffer.alloc(16,1);
  const digest=pbkdf2Sync(phrase,salt,100000,32,'sha256').toString('hex');
- const env={DB,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_CLERK_OWNER_SUB:'user_owner',
+ const env={DB,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_OWNER_USER_ID:'user_owner',
   REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+digest};
  for(const [account,email,profile] of [[owner,'owner@example.test',{}],[editor,'editor@example.test',{}],
   [student,'student@example.test',{name:'Student Example',studentGroup:'M2',studentSection:'A',labGroup:'2.1'}],[moderator,'mod@example.test',{}]]){
@@ -52,7 +52,7 @@ function harness() {
    headers:{...(data===undefined?{}:data instanceof FormData?{origin}:{origin,'Content-Type':'application/json'}),...options.headers},
    body:data===undefined?undefined:data instanceof FormData?data:JSON.stringify(data),
   });
-  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,clerk:options.clerk,loadBooklet:options.loadBooklet});
+  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,providerApi:options.providerApi,loadBooklet:options.loadBooklet});
  };
  return {env,sqlite,call};
 }
@@ -123,18 +123,18 @@ test('production owner step-up requires recent first-factor reauthentication, no
  assert.equal((await h.call('students/suspend',recent,{id:student.id,suspended:true})).status,200);
 });
 
-test('session revocation uses the target’s immutable Clerk subject and never accepts a cross-account session',async t=>{
+test('session revocation uses the target’s immutable Better Auth subject and never accepts a cross-account session',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  const revoked=[];
- const clerk={getSessionList:async options=>{
+ const providerApi={getSessionList:async options=>{
   assert.equal(options.userId,'user_student');
   return {data:[{id:'sess_fixture',userId:'user_student'}]};
  },revokeSession:async id=>revoked.push(id)};
- const success=await h.call('students/revoke',owner,{id:student.id},{clerk});
+ const success=await h.call('students/revoke',owner,{id:student.id},{providerApi});
  assert.equal((await success.json()).revoked,1);
  assert.deepEqual(revoked,['sess_fixture']);
- clerk.getSessionList=async()=>({data:[{id:'sess_wrong',userId:'user_editor'}]});
- assert.equal((await h.call('students/revoke',owner,{id:student.id},{clerk})).status,502);
+ providerApi.getSessionList=async()=>({data:[{id:'sess_wrong',userId:'user_editor'}]});
+ assert.equal((await h.call('students/revoke',owner,{id:student.id},{providerApi})).status,502);
  assert.deepEqual(revoked,['sess_fixture']);
  assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.sessions-revoke-failed'").get());
 });
@@ -190,8 +190,8 @@ test('study totals are always accepted only for authenticated accounts and store
 
 test('student details are owner-only and return a scoped avatar and minimal session history',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- const clerk={
-  users:{getUser:async id=>({id,hasImage:true,imageUrl:'https://img.clerk.com/example'})},
+ const providerApi={
+  users:{getUser:async id=>({id,externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]})},
   sessions:{getSessionList:async ({userId,limit})=>{
    assert.equal(userId,'user_student');
    assert.equal(limit,10);
@@ -200,21 +200,21 @@ test('student details are owner-only and return a scoped avatar and minimal sess
   }},
  };
  const route='students/details?id='+encodeURIComponent(student.id);
- assert.equal((await h.call(route,student,undefined,{clerk})).status,403);
- assert.equal((await h.call(route,editor,undefined,{clerk})).status,403);
- const data=await (await h.call(route,owner,undefined,{clerk})).json();
- assert.equal(data.photo,'https://img.clerk.com/example');
+ assert.equal((await h.call(route,student,undefined,{providerApi})).status,403);
+ assert.equal((await h.call(route,editor,undefined,{providerApi})).status,403);
+ const data=await (await h.call(route,owner,undefined,{providerApi})).json();
+ assert.equal(data.photo,'https://lh3.googleusercontent.com/example');
  assert.equal(data.activeMinutes,null);
  assert.deepEqual(data.sessions,[{createdAt:10,lastActiveAt:20,browser:'Safari',device:'Tablet'}]);
  assert.doesNotMatch(JSON.stringify(data),/private-session|192\.0\.2\.10|Private city/);
  assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.details-viewed' AND target=?").get(student.id));
- clerk.sessions.getSessionList=async()=>({data:[{userId:'user_editor'}]});
- assert.equal((await (await h.call(route,owner,undefined,{clerk})).json()).sessions,null);
+ providerApi.sessions.getSessionList=async()=>({data:[{userId:'user_editor'}]});
+ assert.equal((await (await h.call(route,owner,undefined,{providerApi})).json()).sessions,null);
 });
 
 test('profile revisions preserve previous names and photos only for the verified owner',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- const clerk={users:{getUser:async id=>({id})},sessions:{getSessionList:async()=>({data:[]})}};
+ const providerApi={users:{getUser:async id=>({id})},sessions:{getSessionList:async()=>({data:[]})}};
  const photo='data:image/jpeg;base64,/9j/2Q==';
  const row=()=>h.sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(student.id);
  const save=profile=>managedAccountRoute(new Request(origin+'/auth/account',{
@@ -226,16 +226,16 @@ test('profile revisions preserve previous names and photos only for the verified
  assert.equal((await save(profile)).status,200);
  assert.equal((await save({...profile,profilePhoto:'data:text/html;base64,AA=='})).status,400);
  assert.equal((await save({...profile,name:'Second Name',profilePhoto:''})).status,200);
- assert.equal((await h.call(details(student),student,undefined,{clerk})).status,403);
- assert.equal((await h.call(details(student),editor,undefined,{clerk})).status,403);
- const history=(await (await h.call(details(student),owner,undefined,{clerk})).json()).revisions;
+ assert.equal((await h.call(details(student),student,undefined,{providerApi})).status,403);
+ assert.equal((await h.call(details(student),editor,undefined,{providerApi})).status,403);
+ const history=(await (await h.call(details(student),owner,undefined,{providerApi})).json()).revisions;
  assert.equal(history.length,2);
  assert.deepEqual(history[0].changes,[
   {field:'name',previous:'Updated Student',current:'Second Name'},
   {field:'profilePhoto',previous:photo,current:''},
  ]);
  assert.ok(history.every(revision=>revision.kind==='profile'&&Number.isFinite(Date.parse(revision.at))));
- assert.deepEqual((await (await h.call(details(editor),owner,undefined,{clerk})).json()).revisions,[]);
+ assert.deepEqual((await (await h.call(details(editor),owner,undefined,{providerApi})).json()).revisions,[]);
  const update=h.sqlite.prepare("UPDATE review_accounts SET profile_json=json_set(profile_json,'$.name',?) WHERE id=?");
  for(let n=0;n<35;n++)update.run('History '+n,student.id);
  assert.equal(h.sqlite.prepare('SELECT count(*) AS count FROM review_profile_history WHERE account_id=?').get(student.id).count,30);
@@ -351,7 +351,7 @@ test('owner system health is read-only, probes real bindings, and never exposes 
  const seen=[];h.env.BUCKET={async list(options){seen.push(options);return {objects:[],truncated:false}}};
  const result=await h.call('analytics/health',owner),body=await result.json();
  assert.equal(result.status,200);assert.equal(body.database,'reachable');assert.equal(body.storage,'reachable');
- assert.equal(body.clerkSession,'verified for this request');
+ assert.equal(body.authSession,'verified for this request');
  assert.equal(body.cpu,'not instrumented');assert.deepEqual(seen,[{prefix:'__health_probe_read_only__/',limit:1}]);
  assert.doesNotMatch(JSON.stringify(body),/owner@example\.test|user_student|phrase/);
  assert.equal((await h.call('analytics/health',student)).status,403);
@@ -494,17 +494,17 @@ test('activity counts distinct foreground intervals, sorts recent users first, a
  assert.doesNotMatch(JSON.stringify(trends),/student@example|AppleWebKit|user_student/);
 });
 
-test('the Students directory loads scoped Clerk photos in one owner request',async t=>{
+test('the Students directory loads scoped Better Auth photos in one owner request',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  let calls=0;
- const clerk={users:{getUserList:async ({userId,limit})=>{
+ const providerApi={users:{getUserList:async ({userId,limit})=>{
   calls++;
   assert.deepEqual(userId,['user_student']);
   assert.equal(limit,1);
-  return {data:[{id:'user_student',hasImage:true,imageUrl:'https://img.clerk.com/example',externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]},
-   {id:'user_unrelated',hasImage:true,imageUrl:'https://img.clerk.com/unrelated'}]};
+  return {data:[{id:'user_student',hasImage:true,imageUrl:'https://lh3.googleusercontent.com/example',externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]},
+   {id:'user_unrelated',hasImage:true,imageUrl:'https://lh3.googleusercontent.com/unrelated'}]};
  }}};
- const request=await h.call('students/list?q=student',owner,undefined,{clerk});
+ const request=await h.call('students/list?q=student',owner,undefined,{providerApi});
  assert.equal(request.status,200);
  assert.equal((await request.json()).students[0].photo,'https://lh3.googleusercontent.com/example');
  assert.equal(calls,1);

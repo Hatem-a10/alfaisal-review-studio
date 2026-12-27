@@ -16,7 +16,7 @@ function env(){
 
 test('the probe names what is wrong, and an older live version without the database answer still counts as healthy',async()=>{
  assert.equal(await probe(site()),'');
- assert.equal(await probe(async url=>new URL(url).pathname==='/auth/config'?Response.json({provider:'clerk'}):site()(url)),'');
+ assert.equal(await probe(async url=>new URL(url).pathname==='/auth/config'?Response.json({provider:'better-auth'}):site()(url)),'');
  assert.match(await probe(site({config:503,database:false})),/database/);
  assert.match(await probe(site({root:500})),/500/);
  assert.match(await probe(async()=>{throw Error('dns')}),/could not be reached/);

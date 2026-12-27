@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {listProgressBackups,restoreProgressBackup} from '../lib/progress-restore.mjs';
 
-const id='clerk:'+'a'.repeat(64)+':user_student',old='11111111-1111-4111-8111-111111111111',cur='22222222-2222-4222-8222-222222222222';
+const id='bauth:'+'a'.repeat(64)+':user_student',old='11111111-1111-4111-8111-111111111111',cur='22222222-2222-4222-8222-222222222222';
 const snap=(answers,at)=>({app:'alfaisal-review-studio',version:2,records:{},extras:{version:1,stores:{practice:{at,value:{set:{answers}}}}}});
 function harness(){
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(readFileSync('drizzle/0000_huge_gladiator.sql','utf8'));

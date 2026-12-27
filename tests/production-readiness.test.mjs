@@ -8,7 +8,7 @@ import {candidateConfig,restrictedCandidate} from '../scripts/prepare-production
 const env={
  REVIEW_STUDIO_DEPLOYMENT:'production',
  REVIEW_STUDIO_ACCESS:'restricted',
- REVIEW_STUDIO_CLERK_OWNER_SUB:'user_Owner',
+ REVIEW_STUDIO_AUTH_PROVIDER:'better-auth', REVIEW_STUDIO_OWNER_USER_ID:'user_Owner',
  REVIEW_STUDIO_OWNER_REAUTH:'1',
  REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+'a'.repeat(32)+'$'+'b'.repeat(64),
 };
@@ -23,7 +23,7 @@ test('restricted production grants access only to verified immutable subjects an
  assert.equal(mayUseProduction(policy,{subject:'user_Different',email:'owner@example.org',role:'owner'}),false);
  assert.equal(mayUseProduction(policy,null),false);
  for(const values of [{REVIEW_STUDIO_ACCESS:''},{REVIEW_STUDIO_OWNER_REAUTH:'0'},
-  {REVIEW_STUDIO_REVIEWER_SUBS:'["name@example.org"]'},{REVIEW_STUDIO_CLERK_OWNER_SUB:''},{REVIEW_STUDIO_PANEL_PASSWORD_HASH:''}]){
+  {REVIEW_STUDIO_REVIEWER_SUBS:'["name@example.org"]'},{REVIEW_STUDIO_AUTH_PROVIDER:'unsupported'},{REVIEW_STUDIO_PANEL_PASSWORD_HASH:''}]){
   assert.equal(productionPolicy({...env,...values}),null);
  }
  assert.equal(mayUseProduction(productionPolicy({...env,REVIEW_STUDIO_ACCESS:'open'}),{subject:'user_Different'}),true);
@@ -85,8 +85,8 @@ test('production write caps are scoped to the verified account and reset without
  assert.equal(await allowProductionWrite(binding,'student-a','api/decks','POST',now+86400000),true);
 });
 
-test('Better Auth production needs no Clerk owner subject, and restricted mode still fails closed',()=>{
- const better={...env,REVIEW_STUDIO_AUTH_PROVIDER:'better-auth',REVIEW_STUDIO_CLERK_OWNER_SUB:''};
+test('Better Auth production needs no initial owner ID, and restricted mode still fails closed',()=>{
+ const better={...env,REVIEW_STUDIO_OWNER_USER_ID:''};
  assert.equal(productionPolicy({...better,REVIEW_STUDIO_ACCESS:'open'}).restricted,false);
  assert.equal(mayUseProduction(productionPolicy(better),{subject:'anyone'}),false);
  assert.equal(mayUseProduction(productionPolicy({...better,REVIEW_STUDIO_OWNER_USER_ID:'abc'}),{subject:'abc'}),true);

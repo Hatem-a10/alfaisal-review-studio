@@ -16,7 +16,7 @@ function fixture(){
 }
 const post=(data)=>({request:new Request('https://studio.test/api/control-center/questions/x',{method:'POST'}),data});
 const get=()=>({request:new Request('https://studio.test/api/control-center/questions/list')});
-const user={id:'clerk:x:user_1'},row={profile_json:JSON.stringify({name:'Jude'})};
+const user={id:'bauth:x:user_1'},row={profile_json:JSON.stringify({name:'Jude'})};
 const fields={question:'Which segment reabsorbs most sodium?',options:['Proximal tubule','Loop of Henle','Collecting duct','Distal tubule'],answer:0,explanation:'About two thirds is reabsorbed proximally.',reasons:['Yes','No','No','No']};
 const call=(f,role,action,req)=>questionAdmin({...req,env:f.env,user,row,role,section:'questions',action,mutate:f.mutate});
 
