@@ -84,3 +84,10 @@ test('production write caps are scoped to the verified account and reset without
  assert.equal(await allowProductionWrite(binding,'student-b','api/materials','POST',now),true);
  assert.equal(await allowProductionWrite(binding,'student-a','api/decks','POST',now+86400000),true);
 });
+
+test('Better Auth production needs no Clerk owner subject, and restricted mode still fails closed',()=>{
+ const better={...env,REVIEW_STUDIO_AUTH_PROVIDER:'better-auth',REVIEW_STUDIO_CLERK_OWNER_SUB:''};
+ assert.equal(productionPolicy({...better,REVIEW_STUDIO_ACCESS:'open'}).restricted,false);
+ assert.equal(mayUseProduction(productionPolicy(better),{subject:'anyone'}),false);
+ assert.equal(mayUseProduction(productionPolicy({...better,REVIEW_STUDIO_OWNER_USER_ID:'abc'}),{subject:'abc'}),true);
+});

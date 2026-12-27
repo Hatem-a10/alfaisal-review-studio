@@ -4,17 +4,13 @@ import {resolve} from 'node:path';
 import {Miniflare} from 'miniflare';
 
 const origin='https://review.example.test';
-const issuer='https://clerk.example.test';
 const bindings={
  REVIEW_STUDIO_DEPLOYMENT:'production',
- REVIEW_STUDIO_AUTH_PROVIDER:'clerk',
+ REVIEW_STUDIO_AUTH_PROVIDER:'better-auth',
  REVIEW_STUDIO_ORIGIN:origin,
- CLERK_ISSUER:issuer,
- CLERK_PUBLISHABLE_KEY:'pk_live_'+Buffer.from('clerk.example.test$').toString('base64'),
- CLERK_SECRET_KEY:'sk_live_synthetic_fixture',
+ BETTER_AUTH_SECRET:'synthetic-fixture-secret-0123456789abcdef',
  REVIEW_STUDIO_ACCESS:'restricted',
  REVIEW_STUDIO_OWNER_REAUTH:'1',
- REVIEW_STUDIO_CLERK_OWNER_SUB:'user_ProductionFixture',
  REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+'0'.repeat(32)+'$'+'0'.repeat(64),
 };
 const modulesRoot=resolve('dist/server');
