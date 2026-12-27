@@ -1,1 +1,1 @@
-Owners can verify a Better Auth sign-in by email and continue saving without leaving the Control Center.
+Fixed the missing sign-in logo and enabled owners to verify by email without losing unsaved Control Center edits.
