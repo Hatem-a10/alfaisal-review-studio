@@ -4,7 +4,7 @@ function fixture(override={}){
  const calls=[];
  const fetcher=async(url,init)=>{const u=new URL(url);assert.equal(u.origin,stagingOrigin);assert.equal(init.redirect,'manual');assert.equal(init.method,'GET');calls.push(u.pathname);
  if(Object.hasOwn(override,u.pathname))return override[u.pathname]();
- if(u.pathname==='/staging/health')return Response.json({environment:'staging',authentication:'clerk',database:true,storage:true});
+ if(u.pathname==='/staging/health')return Response.json({environment:'staging',authentication:'better-auth',database:true,storage:true});
  if(u.pathname==='/site-build-info.json')return Response.json(expected);
  if(u.pathname==='/auth/session')return Response.json({authenticated:false});
  if(u.pathname==='/')return new Response(null,{status:303,headers:{location:stagingOrigin+'/auth/sign-in'}});

@@ -15,8 +15,8 @@ A merged PR or passing GitHub Actions run is not evidence of deployment. Staging
 
 ## Environments and first steps
 
-- [Production](https://alfaisal.review/) runs independently on Cloudflare Workers with Clerk.
-- [Staging](https://review-studio-staging-20261117.hatema2169.workers.dev/) uses separate Clerk Development, D1 and R2 resources.
+- [Production](https://alfaisal.review/) runs independently on Cloudflare Workers with Better Auth.
+- [Staging](https://review-studio-staging-20261117.hatema2169.workers.dev/) uses separate Better Auth, D1 and R2 resources.
 - Before editing, read [AGENTS.md](AGENTS.md). Start from `cloudflare-staging` and follow the [reviewed Cloudflare release workflow](docs/cloudflare/PRODUCTION-READINESS.md).
 - For academic work consult the [Lesson Content Standards](docs/LESSON-CONTENT-STANDARDS.md).
 

@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
 import {managedDashboardLanding} from '../lib/managed-login-landing.mjs';
 const origin='https://alfaisal.review';
 test('old encoded dashboard landing redirects to the root without losing the query',()=>{
  for(const method of ['GET','HEAD']){
-  const response=managedDashboardLanding(new Request(origin+'/%23dashboard?__clerk_handshake=synthetic',{method}));
-  assert.equal(response.status,303);assert.equal(response.headers.get('Location'),origin+'/?__clerk_handshake=synthetic');assert.equal(response.headers.get('Cache-Control'),'no-store');
+  const response=managedDashboardLanding(new Request(origin+'/%23dashboard?return_hint=synthetic',{method}));
+  assert.equal(response.status,303);assert.equal(response.headers.get('Location'),origin+'/?return_hint=synthetic');assert.equal(response.headers.get('Cache-Control'),'no-store');
  }
 });
 test('normal routes, arbitrary encoded paths, writes and redirect-like parameters cannot change the destination',()=>{
@@ -16,18 +15,12 @@ test('normal routes, arbitrary encoded paths, writes and redirect-like parameter
  const response=managedDashboardLanding(new Request(origin+'/%23dashboard?redirect_url=https://example.org'));
  assert.equal(new URL(response.headers.get('Location')).origin,origin);assert.equal(new URL(response.headers.get('Location')).pathname,'/');
 });
-test('actual Clerk mount options use a fragment-free absolute root after both sign-in and sign-up',async()=>{
- const source=readFileSync(new URL('../public/managed-auth-client.js',import.meta.url),'utf8');
- for(const mode of ['sign-in','sign-up']){
-  let mounted;
-  const mount={replaceChildren(){}},Clerk={load:async()=>{},mountSignIn:(el,opts)=>{mounted={mode:'sign-in',opts}},mountSignUp:(el,opts)=>{mounted={mode:'sign-up',opts}}};
-  const ctx={URL,setTimeout,clearTimeout,window:{Clerk,location:{origin}},fetch:async()=>({ok:true,json:async()=>({frontendAPI:'https://clerk.example',publishableKey:'test'})}),document:{body:{dataset:{authPage:mode}},getElementById:()=>mount,createElement:()=>({dataset:{}}),head:{append:s=>s.onload()}}};
-  await runInNewContext(source,ctx);
-  assert.equal(mounted.mode,mode);assert.equal(mounted.opts.forceRedirectUrl,origin+'/');assert.equal(mounted.opts.routing,'hash');
- }
+test('social and email sign-ins return to the root',()=>{
+ const source=readFileSync(new URL('../public/better-auth-forms.mjs',import.meta.url),'utf8');
+ assert.ok(source.includes("callbackURL: '/'"));assert.ok(source.includes("location.replace('/')"));
 });
-test('worker repairs the legacy path before Clerk can handle it as a server route',()=>{
+test('worker repairs the legacy path before authentication can handle it as a server route',()=>{
  const source=readFileSync(new URL('../worker/staging.ts',import.meta.url),'utf8');
  assert.ok(source.indexOf('managedDashboardLanding(incoming)')>0);
- assert.ok(source.indexOf('managedDashboardLanding(incoming)')<source.indexOf('await authenticateManaged(incoming,config'));
+ assert.ok(source.indexOf('managedDashboardLanding(incoming)')<source.indexOf('await authenticateBetterAuth(incoming,config'));
 });

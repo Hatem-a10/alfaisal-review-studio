@@ -6,19 +6,16 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('a stale owner sign-in is refreshed in place with an emailed code, then retried once',()=>{
  const s=read('public/admin-control-center.mjs');
- assert.match(s,/if\(!response\.ok&&data\.reauthenticate===true&&!retried&&await reverifyIdentity\(globalThis.Clerk,data.emailChallenge\)\)return request\(path,options,true\)/);
- assert.match(s,/session\.startVerification\(\{level:'first_factor'\}\)/);
- assert.match(s,/session\.prepareFirstFactorVerification\(\{strategy:'email_code',emailAddressId\}\)/);
- assert.match(s,/session\.attemptFirstFactorVerification\(\{strategy:'email_code',code:/);
- assert.match(s,/attempt\?\.status!=='complete'/);
- assert.match(s,/session\.getToken\(\{skipCache:true\}\)/);
+ assert.match(s,/if\(!response\.ok&&data\.reauthenticate===true&&!retried&&await reverifyIdentity\(data.emailChallenge\)\)return request\(path,options,true\)/);
+ assert.ok(s.includes('await betterAuthChallenge(challenge)'));
+ assert.ok(s.includes('await better.verify('));
 });
 
 test('the server still requires a recent first-factor verification for owner step-up',()=>{
  const s=read('lib/admin-control.mjs');
  assert.match(s,/if\(env\.REVIEW_STUDIO_OWNER_REAUTH==='1'\)return user\.recentReauth===true;/);
  assert.match(s,/reauthenticate:true\},428\)/);
- assert.match(read('lib/managed-auth.mjs'),/age>=0&&age<10/);
+ assert.match(read('lib/better-auth.mjs'),/age >= 0 && age < 600000/);
 });
 
 test('signed-out sync no longer opens the ChatGPT sign-in dialog',()=>{
