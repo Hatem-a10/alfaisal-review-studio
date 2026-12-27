@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readdirSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {Miniflare} from 'miniflare';
 
@@ -37,6 +37,12 @@ for(const access of ['restricted','open']){
    assert.equal(response.status,303,path);
    assert.equal(response.headers.get('location'),origin+'/auth/sign-in');
    assert.equal(await response.text(),'');
+  }
+  // Check every local resource the sign-in stylesheet actually loads before a session exists.
+  const css=readFileSync('public/managed-auth.css','utf8');
+  for(const [,asset] of css.matchAll(/url\(['"]?(\/[^'")]+)['"]?\)/g)){
+   assert.ok(readFileSync('dist/client'+asset).length,asset);
+   assert.equal(await (await worker.dispatchFetch(origin+asset)).text(),asset);
   }
   for(const method of ['GET','HEAD']){
    const icon=await worker.dispatchFetch(origin+'/favicon.svg',{method});
