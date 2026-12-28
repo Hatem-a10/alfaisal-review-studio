@@ -653,3 +653,15 @@ test('course builder is staging owner only, protects drafts, files and revision 
  assert.equal((await h.call(route,owner)).status,404);
  assert.equal((await (await h.call('access',owner)).json()).builder,undefined);
 });
+test('staging operations protected',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ h.env.BUCKET={get:async()=>null};
+ const path='analytics/operations';
+ for(const user of [student,moderator,editor])assert.equal((await h.call(path,user)).status,403);
+ assert.equal((await h.call('student/performance',student,{timings:{ready:906,email:123}},{headers:{'cf-ipcountry':'SA','user-agent':'iPhone'}})).status,202);
+ const r=await h.call(path,owner);
+ assert.equal(r.status,200);
+ assert.deepEqual((await r.json()).timings,[{name:'ready',device:'iPhone',region:'SA',ms:906,samples:1}]);
+ h.env.REVIEW_STUDIO_DEPLOYMENT='production';
+ assert.equal((await h.call(path,owner)).status,404);
+});
