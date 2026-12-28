@@ -4,7 +4,15 @@ import {polishExam} from './ui-hotfix.mjs?v=2';
 import {matchDecks} from './phase3-crosslinks.mjs';
 import {createLectureChangeDetector} from './phase3-lecture-change.mjs';
 import {installOffline} from './phase3-offline.mjs';
-import {mountRenalHistologyPractice} from './renal-histology-practice.mjs';
+let histology;
+function mountRenalHistologyPractice(host){
+ if(!host)return;
+ const selected=lessonId;
+ histology??=import('./renal-histology-practice.mjs');
+ histology.then(module=>{
+  if(host.isConnected&&view==='learning'&&lessonId===selected&&learnTab==='lesson'&&!document.querySelector('#xpExam'))module.mountRenalHistologyPractice(host);
+ }).catch(()=>{histology=null;});
+}
 import {createNavigationMetrics} from './phase3-navigation-metrics.mjs';
 import {createLongTaskMetrics} from './phase3-longtask-metrics.mjs';
 import {createApiTimingMetrics} from './phase3-api-metrics.mjs';

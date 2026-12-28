@@ -163,7 +163,15 @@
   window.addEventListener('online',()=>status(true));
   window.addEventListener('focus',()=>status());
   window.addEventListener('review-profile-changed',()=>window.reviewStudioReloadAcademicSchedule?.());
-  window.addEventListener('studio-ready',()=>{applyStatus();status();shareStudyCounts();});
+  window.addEventListener('studio-ready',()=>{applyStatus();status();shareStudyCounts();
+   if(window.reviewSubjectBuilder){
+    const submit=timings=>fetch(api+'performance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({touch:navigator.maxTouchPoints>1,timings}),keepalive:true}).catch(()=>{});
+    submit({ready:performance.now(),paint:performance.getEntriesByName?.('first-contentful-paint')?.[0]?.startTime});
+    window.addEventListener('pagehide',()=>{
+     const entries={...window.reviewNavigationPerformance?.(),...window.reviewApiPerformance?.()};
+     submit(Object.fromEntries(Object.entries(entries).map(([key,value])=>[key,value.p95Ms])));
+    },{once:true});
+   }});
   document.addEventListener('click',event=>{if(event.target.closest('#openManagedResources'))showResources();});
   status();
  }
