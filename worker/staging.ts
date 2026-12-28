@@ -53,7 +53,9 @@ const stagingWorker = {
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
   // Staging watches the live site every five minutes; the daily run below does the storage work.
-  if(controller.cron==='*/5 * * * *'){if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
+  if(controller.cron==='*/5 * * * *'){
+   if(environment==='staging'&&'VAULT' in env)ctx.waitUntil(import('../lib/operations.mjs').then(m=>m.monitor(env,controller.scheduledTime)));
+   if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
   if(env.DB)ctx.waitUntil(clearOldSignInCounts(env.DB,controller.scheduledTime));
   if(env.DB)ctx.waitUntil((async()=>{const {sweepVideos}=await import('../lib/bite-videos.mjs');await sweepVideos(env.DB,env.BUCKET)})());
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
@@ -83,7 +85,7 @@ const stagingWorker = {
   if(managed&&authPath.startsWith('/api/auth/')){
    if(policy?.restricted&&authPath.startsWith('/api/auth/sign-up'))return adminResponse({error:'Registration is closed.'},404);
    const origin=betterAuthConfig(config)?.origin;if(!origin||origin!==new URL(incoming.url).origin||(!['GET','HEAD'].includes(incoming.method)&&incoming.headers.get('origin')!==origin))return adminResponse({error:'Forbidden.'},403);
-   try{const limited=await allowSignInRequest(incoming,env.DB);if(limited)return limited;const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
+   try{const limited=await allowSignInRequest(incoming,env.DB);if(limited)return limited;const r=await createAuth(config,origin).handler(incoming);if(!production&&r.status>=400)ctx.waitUntil(countControlEvent(env.DB,'auth-failed').catch(()=>{}));const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{if(!production)ctx.waitUntil(countControlEvent(env.DB,'auth-failed').catch(()=>{}));return adminResponse({error:'Authentication unavailable.'},503)}
   }
   if(managed){
    if(['GET','HEAD'].includes(incoming.method)&&['/favicon.svg','/fonts/schibsted-grotesk-latin-wght-normal.woff2','/fonts/LICENSE-schibsted-grotesk.txt','/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
@@ -101,7 +103,7 @@ const stagingWorker = {
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
   const auth:Authenticated=managed?await authenticateBetterAuth(incoming,config,{},{light:staticRequest}):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
-  const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(value=>value!==null)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
+  const finish=async(response:Response)=>{if(!production&&response.status>=500)ctx.waitUntil(countControlEvent(env.DB,'server-error').catch(()=>{}));response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(value=>value!==null)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
    if(!await productionDatabase(env.DB))return finish(adminResponse({error:'Production database verification unavailable.'},503));

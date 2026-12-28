@@ -4,7 +4,7 @@ import {allCourses,currentCourses} from './course-registry.mjs';
 const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
- builder:'Course Builder',
+ operations:'Operations',builder:'Course Builder',
  overview:'Overview', students:'Students', roles:'Creators & roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
  analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
@@ -33,7 +33,7 @@ const sectionGroups=[
  ['Courses','builder','academics','coverage','resources'],
  ['Questions & reports','questions','reports'],
  ['Insights','analytics','trends','signins'],
- ['System','site','storage','audit'],
+ ['System','operations','site','storage','audit'],
 ];
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
@@ -1123,7 +1123,10 @@ export async function openAdminCenter(){
   try{await work();status.textContent='';}
   catch(error){status.textContent=error.message;}
  }
- const views={overview,builder:async v=>{
+ const views={overview,operations:async v=>{
+  const {renderOperations}=await import('./admin-operations.mjs');
+  if(v===viewVersion)await renderOperations({panel,node,button,table,cards,fold,formatDate,bytes,request,load,current:()=>v===viewVersion});
+ },builder:async v=>{
   const {mountEditor}=await import('./subject-editor.mjs');
   const list=await request('academics/builder');
   if(v===viewVersion)mountEditor(panel,controlRequest,list.courses);
@@ -1154,7 +1157,7 @@ export async function openAdminCenter(){
  }
  addSection('overview',navigation,picker);
  for(const [label,...members] of sectionGroups){
-  const allowed=members.filter(section=>access.sections.includes(section)||section==='builder'&&access.builder);
+  const allowed=members.filter(section=>access.sections.includes(section)||['operations','builder'].includes(section)&&access.builder);
   if(!allowed.length)continue;
   if(allowed.length===1){addSection(allowed[0],navigation,picker);continue;}
   const group=node('details',null,{class:'acc-group',name:'admin-navigation'});

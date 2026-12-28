@@ -8,9 +8,13 @@ import {Miniflare} from 'miniflare';
 const schema=[
  'drizzle/0000_huge_gladiator.sql','drizzle/0001_purple_norman_osborn.sql','staging/schema.sql',
  'staging/managed-accounts.sql','staging/admin-control.sql','staging/admin-academics.sql','staging/admin-content.sql',
- 'staging/admin-resources.sql','production/identity.sql',
+ 'staging/admin-resources.sql','production/identity.sql','drizzle/0003_better_auth.sql','staging/profile-history.sql',
 ];
 const tables={
+ user:['id','name','email','email_verified','created_at','updated_at'],
+ account:['id','provider_id','account_id','user_id','created_at','updated_at'],
+ control_students:['account_id','role'],
+ control_settings:['key','value'],
  review_accounts:['id','email','created_at','last_seen_at'],
  study_snapshots:['user_id','revision','snapshot','updated_at'],
  study_materials:['id','user_id','name','lecture_id','mime','bytes','page_count','created_at'],
@@ -30,7 +34,7 @@ function localWorker(){
 async function applySchema(db){
  for(const file of schema){
   const sql=(await readFile(new URL('../'+file,import.meta.url),'utf8')).replace(/^\s*--.*$/gm,'');
-  const statements=sql.split(';').map(s=>s.trim()).filter(Boolean);
+  const statements=sql.split(/;(?!\s*END;)/i).map(s=>s.trim()).filter(Boolean);
   if(statements.length)await db.batch(statements.map(s=>db.prepare(s)));
  }
 }
@@ -78,6 +82,10 @@ try{
  const progressKey='progress/drill-student/drill-snapshot';
  const materialKey='materials/drill-student/drill-file/original';
  await db.batch(statements(db,{
+  user:[{id:'drill-owner',name:'Synthetic',email:'owner@example.test',email_verified:1,created_at:1,updated_at:1}],
+  account:[{id:'oauth-link',provider_id:'google',account_id:'synthetic',user_id:'drill-owner',created_at:1,updated_at:1}],
+  control_students:[{account_id:'drill-owner',role:'editor'}],
+  control_settings:[{key:'staff-admin:drill-owner',value:'creator'}],
   review_accounts:[{id:'drill-student',email:'student@example.test',created_at:now,last_seen_at:now}],
   study_snapshots:[{user_id:'drill-student',revision:7,snapshot:JSON.stringify({r2Snapshot:progressKey}),updated_at:now}],
   study_materials:[{id:'drill-file',user_id:'drill-student',name:'synthetic.txt',lecture_id:'CVP-P1',mime:'text/plain',

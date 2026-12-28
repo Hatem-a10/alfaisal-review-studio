@@ -1,3 +1,4 @@
+import {bundleHomeHelpers} from './home-budget.mjs';
 import {buildSync} from 'esbuild';
 import {checkStartupBudget,measureEntry} from './performance-budget.mjs';
 import {deferSourceReading} from './source-demand.mjs';
@@ -76,9 +77,10 @@ function prepareHomeModules(dir,html){
  }
  const runtime=path.join(dir,'phase1-runtime.mjs');
  if(!existsSync(runtime))return html;
+ bundleHomeHelpers(dir);
  const entry=readFileSync(path.join(dir,'startup-ready.js'),'utf8').match(/import\(["'](\/phase1-runtime\.mjs[^"']*)/)[1];
  const sources=[...readFileSync(runtime,'utf8').matchAll(/import\(["']\.\/([\w-]+\.(?:mjs|js)(?:\?v=\d+)?)["']\)/g)]
-  .map(m=>'/'+m[1]).filter(url=>!url.startsWith('/grade-solver'));
+  .map(m=>'/'+m[1]).filter(url=>!url.startsWith('/grade-solver')&&!url.startsWith('/term-practice'));
  const required=[entry,...sources.filter(s=>/^\/(phase[23]-runtime|course-workspace)/.test(s))];
  const earlier=sources.filter(s=>!required.includes(s));
  for(const url of [entry,...sources])if(!existsSync(path.join(dir,url.split('?')[0])))throw Error('Missing startup module '+url);

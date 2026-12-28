@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {buildLearningPayload,finalizeLearningPayload} from './learning-payload.mjs';
+import {homeBudget} from './home-budget.mjs';
 import {optimizeClientScripts} from './client-scripts.mjs';
 import {optimizeClientStyles} from './client-styles.mjs';
 import {writeOfflineAssets} from './offline-assets.mjs';
@@ -33,7 +34,7 @@ if (production && (cfg.name !== 'review-studio-production' ||
 }
 buildLearningPayload();
 const result=spawnSync(process.execPath,['node_modules/vinext/dist/cli.js','build'],{stdio:'inherit',env:{...process.env,REVIEW_STUDIO_TARGET:production ? 'cloudflare-production' : 'staging'}});if(result.status!==0)process.exit(result.status||1);
-finalizeLearningPayload();const scripts=optimizeClientScripts(root);optimizeClientStyles(root);writeOfflineAssets(root);
+finalizeLearningPayload();const scripts=optimizeClientScripts(root);optimizeClientStyles(root);scripts.home=homeBudget('dist/client');writeOfflineAssets(root);
 // Sites proof receipts refer to another bucket; never use them to prune staging assets.
 writeFileSync('dist/client/site-build-info.json',JSON.stringify({environment,sourceCommit,sourceClean,releases,siteVersion:release.siteVersion,displayVersion:release.displayVersion,migrated:false,privateMedia:{offloaded:false},startup:scripts,builtAt:new Date().toISOString()}));
 // Keep public curriculum in the independent build, not in the old Sites bucket.
