@@ -14,7 +14,7 @@ export const PACK_COURSES = ['MOL', 'CVP'];
 
 // Whole scripts that only touch one course (verified: no other script references their globals).
 export const COURSE_SCRIPTS = {
-  MOL: ['final-mock-data.js', 'mol-metabolism-data.js', 'mol-metabolism-core.js', 'mol-metabolism-runtime.js'],
+  MOL: ['mol-metabolism-data.js', 'mol-metabolism-core.js', 'mol-metabolism-runtime.js'],
   CVP: ['cvp-week2-data.js', 'cvp-week2-lessons.js', 'cvp-week2-expanded.js', 'cvp-working-set.js', 'cvp-week3-data.js',
     'cvp-week3-labels.js', 'cvp-week3-lessons.js', 'cvp-transcript-sources.js', 'cvp-transcript-anatomy.js',
     'cvp-transcript-physiology.js', 'cvp-pulmonary-anatomy-data.js', 'cvp-pulmonary-physiology-data.js',
