@@ -33,7 +33,7 @@ function harness({networkLatency=3}={}){
   return new Response('js:'+path,{status:200,headers:{'Content-Type':'application/javascript','Content-Length':String(('js:'+path).length)}});
  };
  const self={location:{origin:'https://studio.test'},addEventListener:(event,fn)=>handlers.set(event,fn)};
- const context=vm.createContext({self,caches,fetch:network,Request,Response,Headers,URL,Map,Set,Promise,Number,Array,Object,...policy});
+ const context=vm.createContext({self,caches,fetch:network,Request,Response,Headers,URL,Map,Set,Promise,setTimeout,clearTimeout,Number,Array,Object,...policy});
  vm.runInContext(plain,context);
  const fetchOne=async path=>{
   let reply=null;handlers.get('fetch')({request:new Request('https://studio.test'+path),clientId:'synthetic-device',respondWith:p=>{reply=p}});
@@ -53,8 +53,8 @@ test('A5-201 real service-worker cache-first route avoids repeat network request
 test('A5-201 cache-first behavior cannot accidentally intercept unauthorized account-specific resources',async()=>{
  const h=harness({networkLatency:0});
  assert.equal(await h.fetchOne('/api/progress'),null,'private sync API must bypass offline SW');
- assert.equal(await h.fetchOne('/api/site-assets/materials/private.pdf'),null,'unbound private resource must not access network/cache');
- assert.equal(h.counts.network,0);
+ assert.equal((await h.fetchOne('/api/site-assets/materials/private.pdf')).status,200,'an unbound private resource passes straight to the network');
+ assert.equal(h.counts.network,1);assert.equal(h.counts.cacheRead+h.counts.cacheWrite,0);
  assert.equal(h.stores.size,0);
 });
 test('A5-201 multiple simultaneous cold immutable requests use the existing single-flight and preserve bytes',async()=>{

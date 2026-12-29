@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 const {siteVersion}=JSON.parse(readFileSync('public/site-release.json','utf8'));
 const targeted=[
  'asset-manifest-integrity','admin-academics','admin-content','booklet-context','cloudflare-staging-audit3-cloud-integrity',
- 'cloudflare-staging-audit5-progress-validation','cloudflare-staging-auth','course-workspace',
+ 'cloudflare-staging-audit5-progress-validation','course-workspace',
  'managed-startup-session','ospe','phase2-practice','registered-course-progress','study-next',
 ];
 const full=siteVersion%5===0||process.argv.includes('--full');

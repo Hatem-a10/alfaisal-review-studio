@@ -1,8 +1,8 @@
+import {boundedForm,RequestTooLarge} from '../../../lib/bounded-request';
 import {hasAnkiCollection} from '../../../lib/personal-upload';
 import {env} from 'cloudflare:workers';
 import {sameOrigin} from '../../../lib/academic-config.mjs';
 import {requestOwner} from '../../../lib/owner-access';
-import {hasAdminRole} from '../../../lib/admin-auth-core.mjs';
 export const dynamic='force-dynamic';
 const json=(v:unknown,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
 const prefix='shared-anki/v1/';
@@ -16,14 +16,9 @@ export async function POST(request:Request){
  if(!sameOrigin(request))return json({error:'Invalid origin.'},403);
  if(!env.BUCKET)return json({error:'Shared decks unavailable.'},503);
  try {
-  if(!await requestOwner(request)&&!await hasAdminRole(env.BUCKET,user))return json({error:'Admin authorization required.'},403);
+  if(!await requestOwner(request))return json({error:'Admin authorization required.'},403);
   if(Number(request.headers.get('content-length'))>22000000)return json({error:'Deck limit is 20 MiB.'},413);
-  const contentType=request.headers.get('content-type')||'';if(!/^multipart\/form-data;\s*boundary=/i.test(contentType))return json({error:'Invalid upload.'},400);
-  let form:FormData;try{
-   const reader=request.body?.getReader();if(!reader)return json({error:'Invalid upload.'},400);
-   const parts:ArrayBuffer[]=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>22000000){await reader.cancel();return json({error:'Deck limit is 20 MiB.'},413)}parts.push(Uint8Array.from(value).buffer)}
-   form=await new Response(new Blob(parts),{headers:{'Content-Type':contentType}}).formData();
-  }catch{return json({error:'Invalid upload.'},400)}
+  let form:FormData;try{form=await boundedForm(request,22000000)}catch(e){return e instanceof RequestTooLarge?json({error:'Deck limit is 20 MiB.'},413):json({error:'Invalid upload.'},400)}
   const file=form.get('file'),cards=Number(form.get('cards'));
   if(!(file instanceof File)||file.size<1||file.size>20971520||!/^.{1,240}\.(apkg|colpkg)$/i.test(file.name)||!Number.isSafeInteger(cards)||cards<1||cards>100000)return json({error:'Invalid Anki package.'},400);
   if(!await hasAnkiCollection(file))return json({error:'Invalid Anki package: collection archive not found.'},400);

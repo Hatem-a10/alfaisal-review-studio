@@ -35,7 +35,7 @@ test('A5-235 admin changelog response bytes and headers match Response.json exac
  assert.equal(response.status,baseline.status);
  assert.equal(response.headers.get('cache-control'),'no-store');
  assert.match(changelog,/const serializedChangelog=JSON\.stringify\(log\)/);
- assert.match(changelog,/if\(!await requestOwner\(request\)&&!await hasAdminRole\(env.BUCKET,id\)\)/);
+ assert.match(changelog,/if\(!await requestOwner\(request\)\)/);
  assert.match(changelog,/return new Response\(serializedChangelog,\{headers:jsonHeaders\}\)/);
 });
 test('A5-235 static response schema serialization runs once but each GET uses independent body and headers',async()=>{

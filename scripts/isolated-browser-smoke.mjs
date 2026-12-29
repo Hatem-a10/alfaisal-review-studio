@@ -1,33 +1,16 @@
 import assert from 'node:assert/strict';
-import {spawn,spawnSync} from 'node:child_process';
-import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {pbkdf2Sync,randomBytes,randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
+import {startLocalStaging} from './local-staging.mjs';
 const courseUI=process.argv.includes('--course-ui');
 const require=createRequire(import.meta.url);
 const {chromium,webkit}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
 // WCAG 2 A/AA scan with axe-core (baseline: 0 violations). Set REVIEW_AXE_SOURCE to axe.min.js; skipped when absent locally.
 const axeSource=process.env.REVIEW_AXE_SOURCE?readFileSync(process.env.REVIEW_AXE_SOURCE,'utf8'):null;
 const axeViews=['dashboard','learning','practice','calendar','planner','countdowns','library','anki','sources'];
-const temp=mkdtempSync(join(tmpdir(),'review-browser-')),config=resolve('dist/server/browser-fixture.json');
-const base=JSON.parse(readFileSync('dist/server/wrangler.json','utf8'));
-if(base.vars?.REVIEW_STUDIO_DEPLOYMENT!=='staging')throw Error('Build staging first; never use a production candidate.');
-const secret=randomBytes(32).toString('hex'),password=randomBytes(16).toString('hex'),salt=randomBytes(16);
-const hash='pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+pbkdf2Sync(password,salt,100000,32,'sha256').toString('hex');
-const accounts=['one','two'].map(n=>({id:'staging-'+n,email:n+'@example.test',name:'Synthetic '+n,passwordHash:hash}));
-const cfg={...base,name:'review-studio-browser-fixture',workers_dev:false,preview_urls:false,routes:[],vars:{REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_STAGING_SESSION_SECRET:secret,REVIEW_STUDIO_STAGING_ACCOUNTS:JSON.stringify(accounts)},d1_databases:[{binding:'DB',database_name:'browser-synthetic',database_id:randomUUID()}],r2_buckets:[{binding:'BUCKET',bucket_name:'browser-synthetic'}]};
-delete cfg.account_id;delete cfg.observability;delete cfg.services;writeFileSync(config,JSON.stringify(cfg),{mode:0o600});
-const wrangler=resolve('node_modules/wrangler/bin/wrangler.js'),origin='https://localhost:8787',local=['--config',config,'--local','--persist-to',temp];
-let server;
+const staging=await startLocalStaging(courseUI?'course':'browser',courseUI?8788:8787),{origin}=staging;
 try{
- for(const file of ['drizzle/0000_huge_gladiator.sql','drizzle/0001_purple_norman_osborn.sql','staging/schema.sql','staging/managed-accounts.sql','staging/admin-control.sql','staging/profile-history.sql','staging/admin-content.sql','staging/admin-academics.sql','staging/admin-resources.sql']){
-  const result=spawnSync(process.execPath,[wrangler,'d1','execute','DB',...local,'--file',file],{stdio:'inherit',env:{...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:''}});
-  if(result.status!==0)throw Error('Local synthetic schema failed: '+file);
- }
- server=spawn(process.execPath,[wrangler,'dev',...local,'--ip','127.0.0.1','--port','8787','--local-protocol','https','--inspector-port','0'],{stdio:'inherit',env:{...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:''}});
  for(const [label,engine,viewport] of [['desktop Chromium',chromium,{width:1440,height:1000}],['mobile WebKit',webkit,{width:390,height:844}]]){
   if(process.argv.includes('--local-load')&&engine!==chromium)continue;
   const browser=await engine.launch({headless:true});
@@ -35,19 +18,14 @@ try{
    const context=await browser.newContext({viewport,hasTouch:engine===webkit,ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
    // Browser only communicates with the isolated local origin.
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-   let ready=false;
-   for(let i=0;i<60;i++){try{const health=await context.request.get(origin+'/staging/health',{timeout:2000});if(health.ok()&&(await health.json()).authentication==='synthetic-signed-session'){ready=true;break}}catch{}await delay(1000)}
-   assert.ok(ready,'Local staging Worker did not start.');
+   await staging.ready(context);
    const anonymous=await context.request.get(origin+'/api/progress',{headers:{'oai-authenticated-user-id':'forged'}});assert.equal(anonymous.status(),401);
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
    let timetableRequests=0;
    if(!courseUI)await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
    let lessonPageRequests=0;
    if(!courseUI)await page.route(url=>url.pathname==='/lesson-study-pages.mjs'&&url.searchParams.has('view'),route=>++lessonPageRequests===1?route.fulfill({status:503}):route.continue());
-   await page.goto(origin+'/');await page.waitForURL('**/staging/signin**');
-   await page.getByLabel('Email').fill(accounts[engine===chromium?0:1].email);await page.getByLabel('Password').fill(password);
-   await page.getByRole('button',{name:/sign in/i}).click();
-   await page.waitForURL(url=>url.origin===origin&&['/','/index.html'].includes(url.pathname),{timeout:30000,waitUntil:'domcontentloaded'});
+   await staging.signUp(page,engine===chromium?'one':'two');
    const session=await context.request.get(origin+'/staging/session');assert.equal((await session.json()).authenticated,true);
    await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});await page.locator('#content').waitFor({state:'visible'});
    assert.ok((await page.locator('#content').innerText()).trim().length>0,'Dashboard is empty.');
@@ -223,11 +201,13 @@ try{
    await page.locator('#content [data-practice-home]').click();
    await page.getByRole('heading',{name:'Assessments',exact:true}).waitFor({state:'visible'});
    assert.equal(await page.locator('#content [data-practice-tile]').first().getAttribute('data-practice-tile'),'booklet');
+   // New accounts show only the current courses; this student also keeps Renal on Home.
+   await page.evaluate(()=>window.reviewShowCourse('REN',true));
    const restoreBookletFixture=await page.evaluateHandle(()=>{
     const keys=['reviewLoadLectureBooklets','reviewBookletLessonPlacement','reviewBookletAllQuestions','reviewLectureBookletQuestions','reviewLessonPracticeQuestions','syntheticBookletMcqs','reviewBookletSettings','reviewSaveBookletSettings'];
     const prior=Object.fromEntries(keys.map(key=>[key,window[key]]));
     window.reviewLoadLectureBooklets=()=>({status:'ready'});
-    const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)).id;
+    const lecture=DATA.items.find(x=>x.course===(window.reviewBookletScope||window.reviewCourseScope)&&!/-Booklet$/.test(x.id)&&window.reviewStudyItemVisible?.(x)!==false&&window.reviewLessonVisible?.(x.id)!==false).id;
     const sample=[
      {id:'synthetic-mcq',type:'mcq',lectureIds:[lecture],explanation:'Sample explanation',reasons:['Correct','Incorrect'],question:'Synthetic multiple choice',image:'/favicon.svg',options:['First choice','Second choice'],answer:0,preserveOptionOrder:true},
      {id:'synthetic-saq',type:'saq',question:'Synthetic written question',explanation:'Sample written answer'},
@@ -254,7 +234,7 @@ try{
    };
    await page.locator('#content [data-practice-fresh="booklet"]').click();
    assert.equal(await page.locator('#content [data-booklet-filters], #content [data-tp-setting]').count(),0);
-   const bulkSubjects=page.locator('.tp-foot .tp-left [data-tp-all-subjects]');assert.equal(await bulkSubjects.count(),1);
+   const bulkSubjects=page.locator('.tp-foot .tp-left [data-tp-all-subjects]');await bulkSubjects.waitFor();assert.equal(await bulkSubjects.count(),1);
    await bulkSubjects.click();assert.equal(await page.locator('[data-tp-next]').isDisabled(),true);
    await bulkSubjects.click();assert.equal(await page.locator('[data-tp-next]').isDisabled(),false);
    await startBooklet();
@@ -311,7 +291,7 @@ try{
    {page.once('dialog',dialog=>dialog.accept());await page.locator('#etCancelSet').click();}
 
    await page.evaluate(()=>{
-    const sample=window.syntheticBookletMcqs?.[0]||window.reviewLectureBookletQuestions(DATA.items.find(x=>x.course===(window.reviewBookletScope||'CVP')&&!/-Booklet$/.test(x.id)))[0];
+    const sample=window.syntheticBookletMcqs?.[0]||window.reviewLectureBookletQuestions(DATA.items.find(x=>x.course===(window.reviewBookletScope||window.reviewCourseScope)&&!/-Booklet$/.test(x.id)&&window.reviewStudyItemVisible?.(x)!==false&&window.reviewLessonVisible?.(x.id)!==false))[0];
     window.syntheticBookletMcqs=Array.from({length:240},(_,i)=>({...sample,id:'large-synthetic-'+i,question:'Synthetic booklet question '+(i+1)}));
     window.reviewBookletSettings=()=>({filter:'all'});
    });
@@ -343,7 +323,7 @@ try{
    try{
     await bookletTab.goto(origin+'/#practice');
     await bookletTab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
-    await bookletTab.evaluate(()=>{etPracticeTab='start';go('practice')});
+    await bookletTab.evaluate(()=>{etPracticeTab='start';window.reviewOpenCourse('REN','practice')});
     const secondResume=bookletTab.locator('#content [data-resume-practice-set=booklet]');
     await secondResume.waitFor({state:'visible'});
     await viewer.locator('.qf-current [data-batch-question]').first().evaluate(input=>input.click());
@@ -456,7 +436,7 @@ try{
    await page.getByRole('heading',{name:'Upcoming dates',exact:true}).waitFor({state:'visible'});
    await page.locator('.custom-event-editor summary').click();
    await page.locator('#eventName').fill('Synthetic custom TBL');
-   await page.locator('#eventCourse').selectOption('REN');
+   await page.locator('#eventCourse').selectOption('GIT');
    await page.locator('#eventType').selectOption('TBL');
    await page.locator('#eventDate').fill('2099-12-15');
    await page.locator('#addCountdown').click();
@@ -487,7 +467,7 @@ try{
    assert.equal(await plan.getByRole('button',{name:/Overdue/}).getAttribute('aria-pressed'),'true');
    await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},planRole);
    await page.locator('.home-spotlight').waitFor({state:'visible'});
-   await page.evaluate(()=>go('library'));
+   await page.evaluate(()=>window.reviewOpenCourse('REN','library'));
    await page.getByRole('heading',{name:'Library',exact:true}).waitFor({state:'visible'});
    const categories=page.getByRole('navigation',{name:'Other library categories'});
    const lectureDocuments=page.locator('.document-library > .document-discipline');
@@ -508,8 +488,7 @@ try{
    await page.evaluate(role=>{window.reviewAdminRole=role;window.dispatchEvent(new Event('review-admin-role'))},libraryRole);
    await categories.waitFor({state:'hidden'});
    const savedArchiveConfig=await page.evaluate(()=>({flags:window.reviewManagedFlags,fresh:window.REVIEW_STUDIO_FRESH_ACCOUNTS}));
-   // The local synthetic provider uses legacy mode by default. Exercise the managed course gate in this fixture.
-   await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};go('dashboard')});
+   await page.evaluate(()=>{window.reviewShowCourse('REN',false);window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:false};go('dashboard')});
    const learnPills=()=>page.locator('#content .ln-pill[data-ln-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.lnCourse));
    await page.locator('#content .ln-pill[data-ln-course="GIT"]').waitFor();
    await page.locator('#content .ln-pill[data-ln-course="MOL125"]').click();
@@ -910,7 +889,4 @@ try{
    await context.close();
   }finally{await browser.close()}
  }
-}finally{
- if(server){server.kill('SIGTERM');await Promise.race([new Promise(r=>server.once('exit',r)),delay(5000)]);if(server.exitCode===null)server.kill('SIGKILL')}
- rmSync(config,{force:true});rmSync(temp,{recursive:true,force:true});
-}
+}finally{await staging.stop()}

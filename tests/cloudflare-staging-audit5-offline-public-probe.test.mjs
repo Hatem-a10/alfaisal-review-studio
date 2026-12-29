@@ -16,7 +16,7 @@ function fixture({online=true,hasCore=true}={}){
  const caches={open:async name=>{if(name!==policy.RELEASE_CACHE+':core')privateLookups++;return cache},keys:async()=>[],match:async()=>null};
  const self={location:{origin:'https://staging.example'},navigator:{onLine:online},addEventListener:(name,handler)=>listeners.set(name,handler)};
  const fetch=async()=>{networkCalls++;throw Error('synthetic offline network unavailable')};
- const env=vm.createContext({self,caches,fetch,Response,Request,Headers,URL,Map,Set,Promise,...policy});
+ const env=vm.createContext({self,caches,fetch,Response,Request,Headers,URL,Map,Set,Promise,setTimeout,clearTimeout,...policy});
  vm.runInContext(compiled,env);
  async function get(path){
   let pending;
@@ -42,10 +42,10 @@ test('A5-209 cache misses retain prior network/fallback path, and account-privat
  const missed=await offline.get('/api/lesson-data');
  assert.equal(missed.status,503);assert.equal(offline.reads().networkCalls,1);
  const privateResponse=await offline.get('/api/site-assets/materials/synthetic.pdf');
- assert.equal(privateResponse,null,'unbound private path must not be fulfilled or fetched');
+ assert.equal(privateResponse.status,503,'an unbound private path only reaches the network, never a saved private copy');
  assert.equal(offline.reads().privateLookups,0);
  const denied=await offline.get('/api/progress');assert.equal(denied,null);
- assert.equal(offline.reads().networkCalls,1);
+ assert.equal(offline.reads().networkCalls,2);
 });
 test('A5-209 only checks offline state for public core resources, not navigation or private',()=>{
  const code=source.slice(source.indexOf("const cache=await caches.open"),source.indexOf("let denied=false"));

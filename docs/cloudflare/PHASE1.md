@@ -16,9 +16,9 @@ Existing APIs cover revision/CAS/PATCH progress sync, personal materials, decks,
 
 Sites injects oai-authenticated-user-* headers at its own boundary. That boundary and its /signin-with-chatgpt service are not portable. An independent Worker must strip client-supplied versions of these headers before dispatch; it may re-add them only after verifying an independent session.
 
-Staging uses exactly two synthetic accounts (staging-admin and staging-student, @example.test). Salted PBKDF2 passwords are randomly generated; sessions are HMAC-signed, HttpOnly/Secure/SameSite=Lax cookies, expiring after8hours. Login has same-origin checks, bounded requests, D1-backed throttling, timing normalization and local redirect checks. Current hosted Workers limit PBKDF2 to100000 iterations even though installed local workerd accepts310000; staging uses100000, with long random test passwords. Production admin authentication code was not altered. The administrator is authorized by a synthetic owner account hash, never the production owner secret. Header spoofing, cookie tampering and cross-account access are tested.
+Staging signs in with Better Auth, the same as the live site. The first two synthetic password accounts were removed in December 2026.
 
-Secrets: REVIEW_STUDIO_STAGING_ACCOUNTS, REVIEW_STUDIO_STAGING_SESSION_SECRET, REVIEW_STUDIO_OWNER_ACCOUNT_KEY. No production secret was copied. Generate locally with scripts/create-staging-secrets.mjs; output remains in ignored .sites-runtime/staging and .dev.vars. Upload only to the named staging Worker using Wrangler secret bulk. Do not paste credentials into GitHub or chat. This is test authentication, not a student-account migration solution.
+Sign-in secrets are listed in PRODUCTION-READINESS.md. No production secret was copied.
 
 Phase 2 supersedes the original migration proposal: all users register new verified Clerk identities and start with empty personal records. Do not build identity mapping, historical imports, account linking or progress reconciliation with the original Site.
 

@@ -12,14 +12,6 @@ export async function withinPersonalQuota(db:D1Database,user:string,bytes:number
  const row=await db.prepare('SELECT COALESCE(SUM(bytes),0) AS bytes FROM study_materials WHERE user_id=?').bind(user).first<{bytes:number}>();
  return Number(row?.bytes||0)+bytes<=limit;
 }
-export async function fileDigest(file:File){
- // Workers expose a streaming digest, avoiding a second 50 MB allocation. Local tests use Web Crypto.
- const DigestStream=(crypto as Crypto & {DigestStream?:new(algorithm:string)=>WritableStream<Uint8Array> & {digest:Promise<ArrayBuffer>}}).DigestStream;
- let digest:ArrayBuffer;
- if(DigestStream){const stream=new DigestStream('SHA-256');await file.stream().pipeTo(stream);digest=await stream.digest}
- else digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
- return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
 export async function hasZipHeader(file:File){
  const bytes=new Uint8Array(await file.slice(0,4).arrayBuffer());
  return bytes.length===4&&bytes[0]===0x50&&bytes[1]===0x4b&&bytes[2]===0x03&&bytes[3]===0x04;
@@ -31,7 +23,8 @@ export async function hasPdfHeader(file:File){
 
 // Structural ZIP validation, not a claim that a compressed database has valid card rows.
 // Central directory is bounded, then the recognized collection's local header is checked.
-export async function hasAnkiCollection(file:File):Promise<boolean>{
+type SlicedFile={size:number;slice(start:number,end?:number):{arrayBuffer():Promise<ArrayBuffer>}};
+export async function hasAnkiCollection(file:SlicedFile):Promise<boolean>{
  if(file.size<22||file.size>50000000)return false;
  const tailStart=Math.max(0,file.size-65557),tail=new Uint8Array(await file.slice(tailStart).arrayBuffer()),v=new DataView(tail.buffer);
  let e=-1;for(let i=tail.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===tail.length){e=i;break}

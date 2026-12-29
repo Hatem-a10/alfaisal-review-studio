@@ -8,14 +8,14 @@ import {stampOfflineAccount,OFFLINE_ACCOUNT_HEADER} from '../lib/offline-account
 const a='a'.repeat(64),b='b'.repeat(64),origin='https://studio.example',asset=origin+'/api/site-assets/test',figure=origin+'/api/mock-figure/test?figure=8';
 const code=readFileSync(new URL('../public/review-sw.js',import.meta.url),'utf8').split('\n').slice(1).join('\n');
 const tagged=(key,body='asset')=>new Response(body,{headers:{[OFFLINE_ACCOUNT_HEADER]:key}});
-function harness(network,putHook=async()=>{}){
+function harness(network,putHook=async()=>{},page){
  const listeners={},data=new Map(),key=r=>typeof r==='string'?r:r.url;
  function cache(name){
   if(!data.has(name))data.set(name,new Map());const entries=data.get(name);
   return {async put(request,response){await putHook();entries.set(key(request),response)},async match(request){return entries.get(key(request))?.clone()},async keys(){return [...entries.keys()]},async delete(request){return entries.delete(key(request))}};
  }
  const caches={async open(name){return cache(name)},async keys(){return [...data.keys()]},async delete(name){return data.delete(name)},async match(request,{cacheName}){return data.get(cacheName)?.get(key(request))?.clone()}};
- runInNewContext(code,{...policy,self:{location:{origin},addEventListener(type,fn){listeners[type]=fn}},caches,fetch:network,Request,Response,URL,Map,Set});
+ runInNewContext(code,{...policy,self:{location:{origin},addEventListener(type,fn){listeners[type]=fn},clients:{async get(id){return page&&{postMessage:message=>page(message,account=>bind(account,id))}}}},caches,fetch:network,setTimeout,clearTimeout,Request,Response,URL,Map,Set});
  const bind=(account,id='client')=>listeners.message({source:{id},data:{type:'ACCOUNT',key:account},ports:[]});
  function request(url=asset,id='client'){let result;listeners.fetch({request:new Request(url),clientId:id,respondWith(p){result=p},waitUntil(p){saves.push(p)}});return result}
  const saves=[],saved=()=>Promise.all(saves.splice(0));
@@ -80,4 +80,16 @@ test('network started before clear cannot repopulate the account cache afterward
  let release,started;const download=new Promise(r=>release=r),downloading=new Promise(r=>started=r);
  const h=harness(async request=>{if(typeof request==='string')return Response.json({accountKey:a});started();return download});
  h.bind(a);const pending=h.request();await downloading;assert.equal((await h.clear()).cleared,true);release(tagged(a));assert.equal((await pending).status,200);assert.equal(h.data.has(policy.privateCacheName(a)),false);
+});
+test('after the browser restarts an idle service worker, the open page names its account and saved files still open offline',async()=>{
+ let asked=0,signedIn=a;const h=harness(async()=>{throw Error('offline')},undefined,(message,bind)=>{assert.equal(message.type,'ACCOUNT?');asked++;bind(signedIn)});
+ h.seed(asset,tagged(a,'saved deck'));h.seed(asset,tagged(b,'other student'),b);
+ const replies=await Promise.all([h.request(),h.request()]);
+ for(const reply of replies)assert.equal(await reply.text(),'saved deck');
+ assert.equal(asked,1);assert.equal(await (await h.request()).text(),'saved deck');assert.equal(asked,1);
+ h.bind(null);signedIn=null;assert.equal((await h.request()).status,503);assert.equal((await h.clear()).cleared,false);
+});
+test('a restarted service worker still clears downloads for the account its page names',async()=>{
+ const h=harness(async()=>tagged(a),undefined,(message,bind)=>bind(a));h.seed(asset,tagged(a));
+ assert.equal((await h.clear()).cleared,true);assert.equal(h.data.has(policy.privateCacheName(a)),false);
 });
