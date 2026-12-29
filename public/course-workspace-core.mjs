@@ -13,7 +13,7 @@ export function workspaceRoute(hash){
  if(rest.length||!entry)return null;
  const [course,config]=entry;
  if(Object.hasOwn(currentCourses,course)){
-  return ['learning','practice','library','booklet'].includes(view)?{course,view}:null;
+  return ['learning','practice','library','booklet'].includes(view)||view==='ospe'&&!config.noOspe?{course,view}:null;
  }
  if(view==='microscope')return course==='REN'?{course,view}:null;
  if(view==='anatomy')return ['REN','CVP'].includes(course)?{course,view}:null;
