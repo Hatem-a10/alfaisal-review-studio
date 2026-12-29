@@ -1,3 +1,4 @@
+import {subjectReadiness} from './subject-readiness.mjs';
 import {cleanSubject,baseSettings,uid,types,levels,validCode} from './subject-schema.mjs';
 import {extractPaper,parseQuestions,questionText,modelPreview,scanFile} from './subject-import.mjs';
 
@@ -18,8 +19,8 @@ const hint=s=>node('small',s);
 const fresh=()=>({id:'',title:'',label:'',batch:19,hue:168,icon:'book',lectures:[],sets:[],labs:[],settings:baseSettings(),active:false});
 
 export function mountEditor(panel,request,catalog){
- const pages=['Course manager','Lecture editor','Assessments','Lab manager','Academic settings'];
- let c=fresh(),revision='',undo=false,tab=0,lecture=0,set=0;
+ const pages=['Course manager','Lecture editor','Assessments','Lab manager','Academic settings','Release checks'];
+ let revisions=[],c=fresh(),revision='',undo=false,tab=0,lecture=0,set=0;
  const status=node('p','','sb-message'),root=group('sb');
  status.setAttribute('role','status');
  panel.replaceChildren(root,status);
@@ -71,7 +72,7 @@ export function mountEditor(panel,request,catalog){
  const lectureOptions=()=>c.lectures.map(l=>[l.id,l.code+' · '+(l.title||'Untitled')]);
  const link=o=>field(o,'lecture','Linked lecture','select',lectureOptions());
  function open(result){
-  c=result.course;revision=result.revision;undo=result.undo;lecture=set=0;
+  revisions=result.history||[];c=result.course;revision=result.revision;undo=result.undo;lecture=set=0;
   drafts.clear();panel.builderDirty=false;
   draw();
  }
@@ -96,8 +97,8 @@ export function mountEditor(panel,request,catalog){
   checkId();
   const form=new FormData();form.set('revision',revision);
   if(restore){
-   if(!window.confirm('Restore the previous staging revision, including its visibility? Unsaved changes will be lost.'))return;
-   form.set('undo','1');
+   if(!window.confirm('Restore this staging revision, including its visibility? Unsaved changes will be lost.'))return;
+   form.set('undo',restore===true?'1':restore);
   }else{
    if(drafts.size)throw Error('Review and apply all edited questions in Assessments before saving.');
    const {course}=cleanSubject(c);
@@ -115,7 +116,38 @@ export function mountEditor(panel,request,catalog){
   const tabs=group('sb-tabs',...pages.map((name,i)=>{
    const n=button(name,()=>{tab=i;draw()});n.setAttribute('aria-pressed',String(i===tab));return n;
   }));
-  root.replaceChildren(bar,tabs,[manager,lessons,papers,labs,academic][tab]());
+  root.replaceChildren(bar,tabs,[manager,lessons,papers,labs,academic,checklist][tab]());
+ }
+ function checklist(){
+  const checks=group('sb-preview');
+  function inspect(){
+   checks.replaceChildren();
+   if(drafts.size)throw Error('Apply question edits before checking the course.');
+   const r=subjectReadiness(c);
+   checks.append(node('p',r.lectures+' lectures · '+r.questions+' questions · '+r.official+' official questions · '+r.labs+' lab items · '+r.files+' linked files'));
+   for(const issue of [...r.issues,...r.warnings])checks.append(node('p',issue));
+   return r;
+  }
+  const verify=button('Run release checks',async()=>{
+   const report=inspect();
+   if(!revision||panel.builderDirty)throw Error('Save your staging draft before checking stored files.');
+   const audit=await request(endpoint()+'&check=1');
+   if(audit.revision!==revision)throw Error('The saved course changed. Reload and check again.');
+   checks.append(node('p',audit.checked+' stored files checked · '+(audit.bytes/1e6).toFixed(1)+' MB · '+audit.missing+' missing or empty'));
+   const remaining=report.issues.length+audit.missing;
+   message(remaining?remaining+' blocking issues.':report.warnings.length?'Review the warnings before publishing.':'Automated checks passed. Complete the device checks before release.',!!remaining);
+  },true);
+  const history=group('sb-preview');
+  for(const entry of revisions){
+   history.append(button('Restore '+(entry.at?new Date(entry.at).toLocaleString():entry.id.slice(0,8))+' · '+(entry.active?'Visible':'Draft'),()=>save(entry.id)));
+  }
+  const manual=group('sb-preview');
+  for(const text of ['Compare lecture and question totals with the course outline.','Open the first and last slide of each deck.','Confirm each official paper opens in Practice and Examplify.','Check microscope zoom and labels on phone and iPad.','Check 3D colors, lighting and structure selection on both devices.','Test offline access, saved answers and resume after signing in again.']){
+   const label=node('label'),input=node('input');input.type='checkbox';label.append(input,document.createTextNode(' '+text));manual.append(label);
+  }
+  return group('sb-preview',card('Production readiness',verify,checks),
+   card('Manual review',hint('Use Student mode on staging. Checkmarks reset when you leave this tab.'),manual),
+   card('Course history',hint('Restore a saved revision of this course on staging. A live release still requires separate approval.'),history));
  }
  function manager(){
   const code=field(c,'id','Course code'),input=code.lastChild;
@@ -197,7 +229,16 @@ export function mountEditor(panel,request,catalog){
   function show(blob,caption,store){
    const img=node('img'),url=URL.createObjectURL(blob);
    img.alt=caption;img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
-   preview.replaceChildren(img,hint(caption),button('Attach to lecture',async()=>{
+   const frame=group('sb-frame',img),scale=hint('100%');
+   let zoom=100;
+   function resize(width){
+    if(width!==undefined){frame.style.width=width;zoom=100}
+    img.style.width=zoom+'%';scale.textContent=zoom+'%';
+   }
+   const sizes=row(button('Phone',()=>resize('390px')),button('iPad',()=>resize('820px')),
+    button('Fit',()=>resize('100%')),button('−',()=>{zoom=Math.max(100,zoom-50);resize()}),
+    scale,button('+',()=>{zoom=Math.min(400,zoom+50);resize()}));
+   preview.replaceChildren(sizes,frame,hint(caption),button('Attach to lecture',async()=>{
     if(!item.title.trim()||item.type==='model'&&!item.credit.trim())throw Error('Enter a title and include the source and license for models.');
     await store();c.labs.push(item);dirty();draw();
    },true));
@@ -221,7 +262,7 @@ export function mountEditor(panel,request,catalog){
    try{
     const {image,labels}=await modelPreview(file,stage);
     item.type='model';
-    show(image,labels.length+' structures · '+labels.slice(0,4).join(', '),async()=>{
+    show(image,(file.size/1e6).toFixed(1)+' MB · '+labels.length+' structures · '+labels.slice(0,4).join(', '),async()=>{
      message('Uploading model…');Object.assign(item,{labels,file:await upload(file,'glb'),preview:await upload(image,'png')});
     });
    }finally{stage.hidden=true}

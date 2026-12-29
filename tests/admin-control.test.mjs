@@ -641,6 +641,13 @@ test('course builder is staging owner only, protects drafts, files and revision 
  assert.equal((await save()).status,409);
  const second=await (await save(first.revision)).json();
  assert.ok(second.undo);
+ assert.equal(second.history[0].id,first.revision);
+ const audit=await (await h.call(route+'&check=1',owner)).json();
+ assert.equal(audit.checked,1);
+ assert.equal(audit.missing,0);
+ const invalid=new FormData();
+ invalid.set('revision',second.revision);invalid.set('undo','not-a-revision');
+ assert.equal((await h.call(route,owner,invalid)).status,404);
  const r=await h.call(view+'/'+key,student,undefined,{headers:{range:'bytes=1-3'}});
  assert.equal(r.status,206);assert.equal(await r.text(),'PDF');
  assert.match(r.headers.get('cache-control'),/no-store/);

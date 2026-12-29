@@ -1,4 +1,4 @@
-import {RELEASE_CACHE,cacheKind,validAccount,privateCacheName,privateCacheNames,obsoleteCoreCache,fitsCache,offlinePrecacheWidth,prioritizeOfflineAssets,courseCacheName,offlineCoursePath,offlineCourseIds,MAX_CACHE_BYTES} from './phase3-cache-policy.mjs';
+import {builderId,builderRoot,subjectFiles,subjectPath,savedRange,RELEASE_CACHE,cacheKind,validAccount,privateCacheName,privateCacheNames,obsoleteCoreCache,fitsCache,offlinePrecacheWidth,prioritizeOfflineAssets,courseCacheName,offlineCoursePath,offlineCourseIds,MAX_CACHE_BYTES} from './phase3-cache-policy.mjs';
 const courseJobs=new Map();
 const CORE=RELEASE_CACHE+':core',clientsByAccount=new Map(),accountEpoch=new Map(),privateWrites=new Map(),clearing=new Map(),staticFlights=new Map();
 const epoch=account=>accountEpoch.get(account)||0;
@@ -43,6 +43,37 @@ self.addEventListener('activate',event=>{event.waitUntil((async()=>{
  if(self.registration?.navigationPreload)await self.registration.navigationPreload.enable().catch(()=>{});
  await self.clients.claim();
 })())});
+async function saveSubject(course,account,name,guard){
+ const cache=await caches.open(name),base=builderRoot+'/'+course;
+ let saved=0,bytes=0,excluded=0,failed=0;
+ const copy=async(path,required=false)=>{
+  if(!guard())throw Error('Account changed.');
+  const prior=required?null:await cache.match(path);
+  const response=prior?.headers.get(accountHeader)===account?prior:await fetch(path,{cache:'no-store',credentials:'same-origin'});
+  if(!guard()||response.headers.get(accountHeader)!==account||!response.ok)throw Error('This subject is unavailable. Refresh your courses.');
+  const size=Number(response.headers.get('content-length'))|| (required?(await response.clone().arrayBuffer()).byteLength:0);
+  if(!size||size>MAX_CACHE_BYTES||bytes+size>100000000){
+   if(!prior)await response.body?.cancel();
+   if(required)throw Error('The subject question pack exceeds the offline limit.');
+   excluded++;return;
+  }
+  if(response!==prior&&!await store(cache,path,response,false,guard))throw Error('Unable to save this subject. Check device storage.');
+  bytes+=size;saved++;
+  return response;
+ };
+ const list=await copy(builderRoot,true);
+ if(!(await list.json()).courses.some(c=>c.id===course))throw Error('Subject no longer available.');
+ const config=await (await copy(base,true)).json();
+ if(config.id!==course)throw Error('Invalid subject.');
+ await copy(base+'/papers',true);
+ const files=subjectFiles(config);
+ excluded+=config.labs.filter(l=>l.type==='slide').length+Math.max(0,files.length-297);
+ for(const path of files.slice(0,297)){
+  try{await copy(path)}catch(error){if(!guard())throw error;failed++}
+ }
+ if(!guard())throw Error('Account changed.');
+ return {saved,bytes,failed,excluded};
+}
 async function courseOfflineAction(event,account,course,action){
  const id=event.source.id,started=epoch(account),guard=()=>clientsByAccount.get(id)===account&&!clearing.has(account)&&epoch(account)===started;
  const name=courseCacheName(account,course),key=account+':'+course;
@@ -62,13 +93,14 @@ async function courseOfflineAction(event,account,course,action){
  const task=(async()=>{
   const identity=await fetch('/api/account-key',{cache:'no-store',credentials:'same-origin'});
   if(!identity.ok||(await identity.json()).accountKey!==account||!guard())throw Error('Sign in again before downloading.');
+  if(builderId(course))return saveSubject(course,account,name,guard);
   const manifestResponse=await fetch('/offline-courses.json',{cache:'no-store',credentials:'same-origin'});
   if(!manifestResponse.ok)throw Error('Course list unavailable.');
   const manifest=await manifestResponse.json(),rows=manifest.courses?.[course];
   if(!Array.isArray(rows)||rows.length>300||rows.some(r=>!offlineCoursePath(course,r.path)||!Number.isSafeInteger(r.size)||r.size<=0||r.size>MAX_CACHE_BYTES||!/^[0-9a-f]{64}$/.test(r.sha))||rows.reduce((n,r)=>n+r.size,0)>100000000)throw Error('Invalid course download manifest.');
   const cache=await caches.open(name);let saved=0,bytes=0,failed=0;
   const core=await caches.open(CORE);
-  const allowed=course==='REN'?/^\/renal-[a-z0-9-]+\.mjs$/:/^\/(?:mol-[a-z0-9-]+\.mjs|_studio\/course-MOL-[a-f0-9]{16}\.js)$/;
+  const allowed=course==='CVP'?/^\/(?:cvp(?:19)?-[a-z0-9-]+\.mjs|_studio\/course-CVP-[a-f0-9]{16}\.js)$/:course==='REN'?/^\/renal-[a-z0-9-]+\.mjs$/:course==='MOL'?/^\/(?:mol-[a-z0-9-]+\.mjs|_studio\/course-MOL-[a-f0-9]{16}\.js)$/:/^(?!)$/;
   for(const path of manifest.modules?.[course]||[]){
    if(!guard())throw Error('Account changed.');
    if(typeof path!=='string'||!allowed.test(path))throw Error('Invalid course module.');
@@ -95,7 +127,7 @@ async function courseOfflineAction(event,account,course,action){
 self.addEventListener('message',event=>{
  const id=event.source?.id,data=event.data;
  if(data?.type==='ACCOUNT'&&id){if(validAccount(data.key))clientsByAccount.set(id,data.key);else clientsByAccount.delete(id);event.ports[0]?.postMessage({bound:validAccount(data.key)})}
- if(data?.type==='OFFLINE_COURSE'&&id&&offlineCourseIds.includes(data.course)&&['status','download','remove'].includes(data.action))event.waitUntil((async()=>{try{const account=clientsByAccount.get(id);if(!account)throw Error('No verified account is bound.');const result=await courseOfflineAction(event,account,data.course,data.action);event.ports[0]?.postMessage({ok:true,...result})}catch(error){event.ports[0]?.postMessage({ok:false,error:error.message||'Offline course operation failed.'})}})());
+ if(data?.type==='OFFLINE_COURSE'&&id&&(offlineCourseIds.includes(data.course)||builderId(data.course))&&['status','download','remove'].includes(data.action))event.waitUntil((async()=>{try{const account=clientsByAccount.get(id);if(!account)throw Error('No verified account is bound.');const result=await courseOfflineAction(event,account,data.course,data.action);event.ports[0]?.postMessage({ok:true,...result})}catch(error){event.ports[0]?.postMessage({ok:false,error:error.message||'Offline course operation failed.'})}})());
  if(data?.type==='CLEAR_OFFLINE'&&id)event.waitUntil((async()=>{
   const account=clientsByAccount.get(id);if(!account){event.ports[0]?.postMessage({cleared:false,error:'No verified account is bound.'});return}
   try{await clearPrivate(account);event.ports[0]?.postMessage({cleared:true})}catch{event.ports[0]?.postMessage({cleared:false,error:'Offline files could not be cleared. Retry.'})}
@@ -121,6 +153,7 @@ self.addEventListener('fetch',event=>{
   // Save a copy while the page already reads the reply. A failed or partial save never affects what the page gets.
   // PDFs are read in parts, so a copy would fetch the whole deck again. Downloaded courses keep theirs.
   const keep=response=>{
+   if(subjectPath(url.pathname)&&url.pathname!==builderRoot)return;
    if(!cache||response.status!==200||/\.pdf$/i.test(url.pathname)||Number(response.headers.get('content-length'))>MAX_CACHE_BYTES)return;
    const copy=response.clone();
    event.waitUntil((kind==='private'?storePrivate(account,cache,request,copy,guard):store(cache,request,copy)).catch(()=>{}).finally(()=>{copy.body?.cancel().catch(()=>{})}));
@@ -155,13 +188,17 @@ self.addEventListener('fetch',event=>{
     return unavailable('Account changed or the download could not be verified. Retry after signing in.');
    }
    if(response.status===304&&saved)return saved;
+   if(kind==='private'&&response.status===404&&subjectPath(url.pathname)&&guard()){
+    const id=url.pathname.split('/')[5];
+    if(builderId(id))await caches.delete(courseCacheName(account,id));
+   }
    keep(response);
    return response;
   }catch{
    if(kind==='private'){
     if(!denied&&clientsByAccount.get(event.clientId)===account){
      const saved=guard()?await findPrivate(account,request).catch(()=>null):null;
-     if(saved&&guard())return saved;
+     if(saved&&guard())return savedRange(saved,request.headers.get('range'));
     }
    }else{
     const saved=await cache?.match(request,{ignoreSearch:kind!=='private'}).catch(()=>null);if(saved)return saved;
