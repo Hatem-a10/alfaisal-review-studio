@@ -2,7 +2,7 @@
 /* Question tools shared by every practice screen:
    - a personal flag and note on any question outside an active timed exam (synced with study options);
    - time spent on each question after a mock;
-   - copying a missed question as an Anki card, or downloading a set's misses as an Anki import file;
+   - copying an answered question with its answer and explanation (pastes into Anki too), or downloading a set's misses as an Anki import file;
    - a "?" overlay listing the keyboard shortcuts that work on the current screen. */
 const QuestionToolsCore=(()=>{
  const text=v=>String(v??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/[ \t]+/g,' ').trim();
@@ -23,7 +23,7 @@ const QuestionToolsCore=(()=>{
   const rows=questions.map(ankiCard).filter(c=>c.front&&c.back).map(c=>c.front+'\t'+c.back);
   return ['#separator:tab','#html:true','#deck:'+deck.replace(/[\t\r\n]/g,' '),'#notetype:Basic',...rows].join('\n')+'\n';
  }
- function ankiPlain(q){const c=ankiCard(q);return text(c.front.replace(/<br>/g,'\n'))+'\n\n'+text(c.back.replace(/<br>/g,'\n'))}
+ function ankiPlain(q){const c=ankiCard(q);return text(c.front.replace(/<br>/g,'\n'))+(c.back?'\n\nAnswer: '+text(c.back.replace(/<br>/g,'\n')):'')}
  /** Seconds per question with the set's average, and the questions that were slow and wrong. */
  function timing(exam,isCorrect){
   const ms=exam?.xp?.activeMs||{},rows=(exam?.questions||[]).map((q,i)=>({i,ms:Math.max(0,Number(ms[i])||0),ok:isCorrect(q,exam.answers?.[i]),answered:Number.isInteger(exam.answers?.[i])}));
@@ -49,16 +49,17 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  function saveNote(id,patch){const o=storeOptions();o.questionNotes=QuestionToolsCore.mergeNotes(o.questionNotes,{[id]:patch});saveOptions(o)}
  globalThis.reviewQuestionNotes=notes;
  const qtEsc=v=>typeof esc==='function'?esc(v):String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
- const missedCards=new Map();
- function tools(q,finished,wrong){
+ const answered=new Map();
+ const copyButton=q=>{answered.set(q.id,q);return `<button type="button" class="q-copy" data-q-copy="${qtEsc(q.id)}">Copy question</button>`};
+ function tools(q,finished){
   const n=notes()[q.id]||{},id=qtEsc(q.id);
-  return `<div class="q-annot" data-q-tools="${id}"><button type="button" class="q-flag" data-q-flag="${id}" aria-pressed="${n.flagged===true}">${n.flagged?'Flagged':'Flag'}</button><details class="q-note"${n.note?' data-saved':''}><summary>${n.note?'Your note':'Add note'}</summary><label>Private note<textarea data-q-note-input="${id}" rows="3" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></details>${finished&&wrong?`<button type="button" class="q-anki" data-q-anki="${id}">Copy as Anki card</button>`:''}</div>`;
+  return `<div class="q-annot" data-q-tools="${id}"><button type="button" class="q-flag" data-q-flag="${id}" aria-pressed="${n.flagged===true}">${n.flagged?'Flagged':'Flag'}</button><details class="q-note"${n.note?' data-saved':''}><summary>${n.note?'Your note':'Add note'}</summary><label>Private note<textarea data-q-note-input="${id}" rows="3" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></details>${finished?copyButton(q):''}</div>`;
  }
  // The one-question-at-a-time runner (question-flow.js) has a small flag beside the question and a notes box under the explanation.
  globalThis.reviewQuestionHeadTools=q=>{
   return `<button type="button" class="q-flag" data-q-flag="${qtEsc(q.id)}" data-q-icon aria-label="Flag question" title="Flag (F)" aria-pressed="${notes()[q.id]?.flagged===true}">⚑</button>`;
  };
- globalThis.reviewQuestionNoteBox=q=>`<label class="qf-note">Your notes<textarea data-q-note-auto="${qtEsc(q.id)}" rows="3" maxlength="5000" placeholder="Write your own notes on this question. They save by themselves.">${qtEsc(notes()[q.id]?.note||'')}</textarea></label>`;
+ globalThis.reviewQuestionNoteBox=q=>`${copyButton(q)}<label class="qf-note">Your notes<textarea data-q-note-auto="${qtEsc(q.id)}" rows="3" maxlength="5000" placeholder="Write your own notes on this question. They save by themselves.">${qtEsc(notes()[q.id]?.note||'')}</textarea></label>`;
  // Saved while typing, because the set can redraw or the page can close before the box loses focus.
  let noteTimer=0,unsaved=null;
  function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;saveNote(id,{note:value.trim(),noteAt:new Date().toISOString()})}
@@ -70,8 +71,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   const html=markupBeforeTools.call(this,q,i,answers,finished,prefix,...rest);
   if(!html||prefix==='mock'&&!finished)return html;
   try{
-  const wrong=finished&&!ExamEngine.isCorrect(q,answers?.[i]);if(wrong)missedCards.set(q.id,q);
-  let out=html.replace('</article>',tools(q,finished,wrong)+'</article>');
+  let out=html.replace('</article>',tools(q,finished)+'</article>');
   const ms=prefix==='mockresult'?Number(etExam?.xp?.activeMs?.[i])||0:0;
   if(ms>0)out=out.replace(/(<div class="section-head"><span class="pill">[^<]*<\/span>)/,`$1<span class="pill q-time" title="Active time on this question">${QuestionToolsCore.seconds(ms)}</span>`);
   return out;
@@ -96,14 +96,14 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   const b=e.target.closest?.('button');if(!b)return;
   if(b.dataset.qFlag){const now=!(b.getAttribute('aria-pressed')==='true');saveNote(b.dataset.qFlag,{flagged:now,flagAt:new Date().toISOString()});document.querySelectorAll(`[data-q-flag="${CSS.escape(b.dataset.qFlag)}"]`).forEach(x=>{x.setAttribute('aria-pressed',String(now));if(x.dataset.qIcon===undefined)x.textContent=now?'Flagged':'Flag'});return}
   if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary');if(s)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
-  if(b.dataset.qAnki){const q=missedCards.get(b.dataset.qAnki);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='Copied';if(typeof toast==='function')toast('Card copied. Paste the front and back into Anki.')}catch{download('anki-card.txt',QuestionToolsCore.ankiFile([q]))}return}
+  if(b.dataset.qCopy){const q=answered.get(b.dataset.qCopy);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='✓ Copied';setTimeout(()=>{b.textContent='Copy question'},1600)}catch{toast('Could not copy. Your browser blocked the clipboard.')}return}
   if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('alfaisal-review-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
  });
 
  /* Keyboard shortcuts overlay. */
  const SHORTCUTS=[
-  ['Everywhere',[['?','Show this list'],['⌘K / Ctrl+K','Search lectures, objectives and questions'],['Esc','Close a dialog']]],
-  ['Practice sets and mocks',[['← / →  or  Enter','Previous / next question'],['F','Flag the question']],v=>v==='practice'],
+  ['Everywhere',[['?','Show this list'],['/  or  ⌘K / Ctrl+K','Search lectures, objectives and questions'],['Esc','Close a dialog']]],
+  ['Practice sets and mocks',[['A–E  or  1–8','Choose an answer'],['← / →  or  Enter','Previous / next question'],['F','Flag the question']],v=>v==='practice'],
   ['Booklet',[['A–E  or  1–5','Choose an answer'],['↑ / ↓','Move between answers'],['Enter  or  →','Check, then next question'],['←','Previous question']],v=>v==='booklet'],
   ['Lessons on a phone',[['Swipe left / right','Next / previous topic']],v=>v==='learning'],
   ['Enlarged figures',[['+ / −','Zoom in / out'],['Home','Fit to screen']]],

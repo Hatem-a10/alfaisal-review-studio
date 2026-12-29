@@ -111,7 +111,7 @@ export function openProfilePhotoDialog({photo='',save,remove}={}){
  }
  function close(){el.close()}
 
- el.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);el.remove();if(dialog===el)dialog=null});
+ el.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);window.reviewDropDialog(el);if(dialog===el)dialog=null});
  el.addEventListener('click',e=>{
   if(e.target===el){close();return}
   const b=e.target.closest('[data-pp]');if(!b||b.disabled)return;

@@ -197,7 +197,7 @@ document.addEventListener('click',event=>{
   const old=conceptBatch,next=makeConceptBatch(x,l,kind);
   if(old?.lecture===x.id&&!old.submitted){
    if(Object.keys(old.answers).some(i=>!next.questions.some(q=>q.id===old.questions[Number(i)]?.id))&&
-    !window.confirm('Switch sets? Answers to questions outside the new set will be cleared.'))return;
+    !window.reviewConfirmed(button,'Switch sets? Answers to questions outside the new set will be cleared.','Switch'))return;
    reconcileConceptDraft(old,next);
   }
   conceptBatch=next;render();return;

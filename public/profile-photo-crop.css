@@ -21,7 +21,7 @@
 
 /* The crop window matches the sidebar avatar: a square with rounded corners. */
 :root .pp-crop .pp-frame{position:absolute;inset:9%;border-radius:23%;box-shadow:0 0 0 999px rgb(8 10 14 / .62);outline:2px solid rgb(255 255 255 / .92);outline-offset:-1px;pointer-events:none}
-:root .pp-crop .pp-frame i{position:absolute;inset:0;opacity:0;transition:opacity .15s;border-color:rgb(255 255 255 / .45);border-style:solid;border-width:0}
+:root .pp-crop .pp-frame i{position:absolute;inset:0;opacity:0;transition:opacity var(--mo-fast) var(--mo-ease);border-color:rgb(255 255 255 / .45);border-style:solid;border-width:0}
 :root .pp-crop .pp-frame i:first-child{left:33.333%;right:33.333%;border-left-width:1px;border-right-width:1px}
 :root .pp-crop .pp-frame i:last-child{top:33.333%;bottom:33.333%;border-top-width:1px;border-bottom-width:1px}
 :root .pp-crop .pp-dragging .pp-frame i{opacity:1}

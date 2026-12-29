@@ -137,7 +137,7 @@ test('MOL booklet leaves out OSPE and recovers when only the saved OSPE option w
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),[mcq.id]);
 });
 
-test('starting a Booklet set asks before replacing an unfinished one with answers',()=>{
+test('starting a Booklet set asks before replacing an unfinished one with answers',async()=>{
  const {ctx,click}=harness();
  const item={id:'MOL-1',course:'MOL',code:'1',title:'Molecular',group:'Molecular biology'},mcq={...q('mol-mcq',[item.id]),type:'mcq'};
  ctx.DATA.items=[item];ctx.mode='booklet';ctx.reviewBookletScope='MOL';
@@ -145,10 +145,10 @@ test('starting a Booklet set asks before replacing an unfinished one with answer
  ctx.reviewLectureBookletQuestions=()=>[mcq];ctx.reviewLessonPracticeQuestions=()=>[];
  const prior={questions:[mcq,mcq],answers:{0:1}};let asked='';
  ctx.resumablePracticeSet=tool=>tool==='booklet'?prior:null;
- ctx.confirm=message=>{asked=message;return false};
- ctx.reviewBookletPractice();click({tpNext:''});click({tpStart:''});
+ ctx.reviewAsk=async message=>{asked=message;return false};
+ ctx.reviewBookletPractice();click({tpNext:''});click({tpStart:''});await Promise.resolve();
  assert.match(asked,/1 of 2 answered/);assert.equal(ctx.etSet,null);
- ctx.confirm=()=>true;click({tpStart:''});
+ ctx.reviewAsk=async()=>true;click({tpStart:''});await new Promise(setImmediate);
  assert.deepEqual(Array.from(ctx.etSet.questions,x=>x.id),[mcq.id]);
 });
 

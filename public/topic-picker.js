@@ -164,14 +164,14 @@
   if(sample.length<20)sample.push(...ExamEngine.shuffle(pool.filter(q=>!unseen(q))).slice(0,20-sample.length));
   launchBooklet(sample,[...new Set(sample.flatMap(q=>q.lectureIds))],window.reviewCourseConfig(course).label+' · Mixed practice','all');
  };
- function launchBooklet(pool,lectures,title,filter){
+ async function launchBooklet(pool,lectures,title,filter){
   pool=unique(pool);
   const settings=bookletNow();if(filter)settings.filter=filter;
   const questions=matching(pool,settings);
   if(!questions.length){toast('No booklet questions are available for this selection.');return}
   // A new run replaces the unfinished one, and its answers live only in that run.
   const prior=typeof resumablePracticeSet==='function'?resumablePracticeSet('booklet'):null,done=prior?Object.keys(prior.answers||{}).length:0;
-  if(done&&!confirm('Start a new Booklet set? Your unfinished set ('+done+' of '+prior.questions.length+' answered) will be replaced. Choose Cancel and use Resume to keep it.'))return;
+  if(done&&!await window.reviewAsk('Start a new Booklet set? Your unfinished set ('+done+' of '+prior.questions.length+' answered) will be replaced. Choose Cancel and use Resume to keep it.','Start new set'))return;
   parkedPracticeSets.delete('booklet');
   etSet={questions:settings.bookletRandom?ExamEngine.shuffle(questions):questions,answers:{},finished:false,picked:true,bookletRun:true,bookletRunId:crypto.randomUUID(),
    ...(termBooklet()?{termRun:'booklet',practiceCourse:bookletScope}:{}),
@@ -238,7 +238,7 @@
    requestAnimationFrame(()=>document.querySelector('#content [data-booklet-filters]')?.focus());
   });
   dialog.querySelector('[data-filter-cancel]').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
+  dialog.addEventListener('close',()=>{window.reviewDropDialog(dialog);if(trigger.isConnected)trigger.focus()},{once:true});
   poolCount();document.body.append(dialog);dialog.showModal();
  }
  // Start a new set with MCQs. A resumed set keeps the types stored with that set.

@@ -40,7 +40,7 @@ test('an incomplete set asks before submission and names the unanswered count',(
  let confirmed=false;
  const messages=[];
  const canSubmit=vm.runInNewContext('('+script.slice(start,end).trim()+')',{
-  window:{confirm:message=>{messages.push(message);return confirmed}},
+  window:{reviewConfirmed:(button,message)=>{messages.push(message);return confirmed}},
  });
  const questions=Array.from({length:3},()=>({options:['A','B']}));
  assert.equal(canSubmit(questions,[0,1,0]),true);

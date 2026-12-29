@@ -38,6 +38,7 @@ function resources(course,pack){
 export async function checkCourseUI(page,label){
  page.setDefaultTimeout(10000);
  page.on('dialog',d=>d.accept());
+ await page.evaluate(()=>{window.reviewAsk=async()=>true});
  const content=page.locator('#content');
  const visible=selector=>content.locator(selector).first().waitFor({state:'visible'});
  const click=selector=>content.locator(selector).first().click();

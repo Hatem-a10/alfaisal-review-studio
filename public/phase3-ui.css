@@ -90,7 +90,7 @@
 .phase3-context-links a:hover,.phase3-context-links button:hover{background:var(--accent-selected);border-color:var(--accent)}
 
 /* Compact feedback states: transitions never animate dimensions or page position. */
-:is(.phase3-dropdown,.phase3-modal,.phase3-sidebar,.phase3-tabs,.phase3-completion){--phase3-motion:160ms ease-out}
+:is(.phase3-dropdown,.phase3-modal,.phase3-sidebar,.phase3-tabs,.phase3-completion){--phase3-motion:var(--mo-fast) var(--mo-ease)}
 .phase3-modal[hidden]{display:none!important}
 .phase3-modal,.phase3-sidebar,.phase3-tabs :is(button,[role=tab]),.phase3-completion{
   transition:opacity var(--phase3-motion),transform var(--phase3-motion),background-color var(--phase3-motion),border-color var(--phase3-motion),color var(--phase3-motion);
