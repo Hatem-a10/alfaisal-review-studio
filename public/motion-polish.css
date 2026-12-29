@@ -107,3 +107,9 @@ html:root body #content[data-loading-view=practice] :is(.studio-state[data-state
  html:root body :is(#content,#mainSidebar,dialog,#toast) :is(button,a,summary,.mcq-option-row,.answer-option,.load-lines,.studio-state p),
  html:root body #content .answer-option::after{animation:none!important;transition:none!important}
 }
+
+/* Course downloads have a separate loader from the per-page loading message. */
+html:root body:not(.xp-exam-active) #content .course-load-skeleton>div{animation:none;background:var(--rs-line)}
+html:root #content[data-loading-view=learning] .course-load-skeleton>.course-load-row{height:60px;width:100%}
+html:root #content[data-loading-view=practice] .course-load-skeleton>.course-load-row{height:44px;width:100%}
+html:root #content[data-loading-view=library] .course-load-skeleton>.course-load-row{height:34px;width:100%;background:linear-gradient(to right,var(--rs-line) 0 63%,transparent 63% 68%,var(--rs-line) 68% 82%,transparent 82% 85%,var(--rs-line) 85%)}

@@ -100,7 +100,7 @@ export function installSearch({read,open,blocked,host=document.querySelector('he
  }
  const actions=document.createElement('div');
  actions.className='search-recovery';
- status.after(actions);
+ if(status.after)status.after(actions);else dialog.append(actions);
  function action(label,run){
   const button=document.createElement('button');
   button.type='button';button.textContent=label;button.hidden=true;
@@ -109,7 +109,7 @@ export function installSearch({read,open,blocked,host=document.querySelector('he
   return button;
  }
  function reset(fields){
-  for(const field of fields)field.value='all';
+  for(const field of fields)if(field)field.value='all';
   refresh();void enrich(request);
  }
  const resetAll=action('Reset filters',()=>reset([kind,course]));
@@ -119,9 +119,10 @@ export function installSearch({read,open,blocked,host=document.querySelector('he
  const retry=action('Retry search',()=>{void loadIndex()});
  function paint(){
   const empty=!loading&&!results.length&&!!input.value.trim();
-  resetAll.hidden=kind.value==='all'&&course.value==='all';
-  allCourses.hidden=!empty||course.value==='all';
-  allTypes.hidden=!empty||kind.value==='all';
+  const anyType=!kind||kind.value==='all',anyCourse=!course||course.value==='all';
+  resetAll.hidden=anyType&&anyCourse;
+  allCourses.hidden=!empty||anyCourse;
+  allTypes.hidden=!empty||anyType;
   clearWords.hidden=!empty;
   retry.hidden=!failed||loading;
   if(paintedResults!==results){list.replaceChildren();results.forEach((item,i)=>{const row=document.createElement('button');row.type='button';row.tabIndex=-1;row.id='phase1-result-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===selected));const kind=document.createElement('small');kind.textContent=item.kind+(item.context?' · '+item.context:'');const title=document.createElement('span');title.textContent=item.title;row.append(kind,title);list.append(row)});paintedResults=results;highlight()}else if(paintedSelected!==selected){list.children[paintedSelected]?.setAttribute('aria-selected','false');list.children[selected]?.setAttribute('aria-selected','true')}paintedSelected=selected;input.setAttribute('aria-expanded',String(results.length>0));if(results.length){input.setAttribute('aria-activedescendant','phase1-result-'+selected);list.children[selected]?.scrollIntoView({block:'nearest'})}else input.removeAttribute('aria-activedescendant');status.textContent=failed?'Some results are unavailable.':loading?'Loading additional search results…':input.value.trim()?results.length?`${results.length} results${results.length===40?' · refine your search':''}`:`Nothing found for “${input.value.trim()}”. Try one shorter word${(kind?.value||'all')==='all'&&(course?.value||'all')==='all'?', or a lecture code such as A4':', or set Type and Course back to all'}.`:'Type to search.'}

@@ -153,7 +153,12 @@
 
  // Store only navigation state in memory. Never capture question inputs or notes.
  const positions=new Map(),anchorSelector='[data-ln-lecture],[data-ln-subject],[data-library-category],a.material-action,[data-question-id],[data-plan-tab]';
- const key=()=>JSON.stringify([location.hash,history.state?.place,history.state?.libraryCategory,history.state?.subject]);
+ function key(){
+  const state=history.state,at=state?.place?.at;
+  // A breadcrumb may carry the last lecture in state even on the subject list.
+  if(state?.place?.view==='learning'&&at?.mode==='browse')return JSON.stringify(['browse',at.course,at.subject]);
+  return JSON.stringify([location.hash,state?.place,state?.libraryCategory||null,state?.subject]);
+ }
  const identity=el=>['data-ln-lecture','data-ln-subject','data-library-category','href','data-question-id','data-plan-tab']
   .map(name=>el.getAttribute(name)).join('|');
  let returning=null;
@@ -163,6 +168,9 @@
   if(inExam()||document.querySelector('dialog[open]')||!e.target.closest('button,a,[role=button]'))return;
   if(!content.contains(e.target)&&!e.target.closest('#mainSidebar,.ui-mobile-nav'))return;
   if(e.target.closest('.answer-options,.qf-bar,.q-annot,.copy-options'))return;
+  if(e.target.closest('[data-ln-up],[data-ln-review-back],[data-library-category=""]')){
+   requestAnimationFrame(()=>{if(!returning)beginReturn()});
+  }
   const anchor=e.target.closest(anchorSelector);
   const item=anchor?identity(anchor):null;
   const folds=[...content.querySelectorAll('details')].map(d=>[d.querySelector('summary')?.textContent.trim(),d.open]);
@@ -171,14 +179,18 @@
   positions.set(key(),position);
   if(positions.size>40)positions.delete(positions.keys().next().value);
  },true);
- addEventListener('popstate',()=>{
+ addEventListener('popstate',beginReturn,true);
+ function beginReturn(){
   returning=inExam()?null:positions.get(key());
   if(!returning)return;
-  if(returning.search!==null&&typeof sourceSearch==='string')sourceSearch=returning.search;
+  if(returning.search!==null&&typeof sourceSearch==='string'&&sourceSearch!==returning.search){
+   sourceSearch=returning.search;
+   if(view==='library'&&document.getElementById('materialSearch'))requestAnimationFrame(()=>{if(returning&&view==='library')render()});
+  }
   const target=returning;
   setTimeout(()=>{if(returning===target)cancelReturn()},1800);
   requestAnimationFrame(restorePosition);
- },true);
+ }
  function restorePosition(){
   if(!returning||inExam())return;
   const {folds,item,y,offset}=returning;
@@ -196,7 +208,10 @@
  function updateTop(){
   topButton.hidden=scrollY<Math.max(innerHeight,650)||inExam()||!!document.querySelector('dialog[open],.qf-current,.lab3d-full,.scope-full,.jump-first-wrong');
  }
- addEventListener('scroll',updateTop,{passive:true});
+ let scrollFrame=0;
+ addEventListener('scroll',()=>{
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;updateTop()});
+ },{passive:true});
  topButton.onclick=()=>{
   cancelReturn();scrollTo({top:0,behavior:'instant'});
   const title=content.querySelector('h1,h2');
