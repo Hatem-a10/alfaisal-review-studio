@@ -26,9 +26,9 @@ add('REN teaching',renal.questions);
 const labs=JSON.parse(read('public/lab-curriculum.json')).modules.filter(m=>m.course==='MOL');
 add('MOL labs',labs.flatMap(m=>m.topics.flatMap(t=>t.questions||[])));
 add('REN labs',renalLabs(renal.guides,renal.questions).modules.flatMap(m=>m.topics.flatMap(t=>t.questions||[])));
-const originals=runInNewContext(read('public/original-data.js')+';'+read('public/final-mock-data.js')+';ORIGINAL_EXAMS');
+const originals=runInNewContext(read('public/original-data.js')+';ORIGINAL_EXAMS');
 const format=runInNewContext(read('public/original-question-format.js')+';OriginalQuestionFormat');
-const ids=new Set(originals.sets.filter(s=>/^(?:mol-exam-|mol-academic-aid)/i.test(s.id)).flatMap(s=>s.ids));
+const ids=new Set(originals.sets.filter(s=>/^mol-exam-/i.test(s.id)).flatMap(s=>s.ids));
 add('Public active originals (all stored)',originals.questions.filter(active).map(q=>format.prepare(q)));
 add('Public active originals (catalog subset)',originals.questions.filter(q=>ids.has(q.id)).map(q=>format.prepare(q)));
 function privateFile(path,label){

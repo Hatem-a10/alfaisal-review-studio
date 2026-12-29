@@ -333,13 +333,6 @@ const OriginalQuestionFormat=(()=>{
     "The fused purine is attached to ribose without phosphate.",
     "The 2′ hydroxyl identifies ribose instead of deoxyribose.",
     "A pyrimidine has a single ring rather than the two shown."
-  ],
-  "original-mol-academic-aid-mock-2026-23": [
-    "B is the already protonated amino group and E is a hydrogen on the central carbon. Neither identifies the carboxylate buffer.",
-    "The source explanation identifies C as the carboxylate. It can bind a proton to form COOH at low pH.",
-    "This is the printed answer, but A is an unspecified side chain and B is already protonated. The supplied explanation disagrees.",
-    "The amino group is mainly NH₃⁺ in acidic solution, so it cannot readily accept another proton.",
-    "The side chain is unspecified and cannot be assumed to contain an acidic buffering group."
   ]
 };
  const molNotes=new Map();

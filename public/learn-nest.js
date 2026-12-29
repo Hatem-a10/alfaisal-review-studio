@@ -96,7 +96,7 @@
   dialog.querySelector('button').onclick=()=>dialog.close();
   const returnToLesson=()=>{
    window.removeEventListener('popstate',closeOnNavigation);
-   window.reviewDropDialog(dialog);
+   dialog.remove();
    if(view!=='learning')return;
    if(trigger.isConnected)trigger.focus({preventScroll:true});
    else document.querySelector('[data-lesson-visual="'+CSS.escape(trigger.dataset.lessonVisual)+'"]')?.focus({preventScroll:true});

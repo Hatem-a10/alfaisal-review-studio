@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import * as policy from '../public/phase3-cache-policy.mjs';
 import {createAccountBinder} from '../public/phase3-offline.mjs';
 import {stampOfflineAccount,OFFLINE_ACCOUNT_HEADER} from '../lib/offline-account.mjs';
-const a='a'.repeat(64),b='b'.repeat(64),origin='https://studio.example',asset=origin+'/api/site-assets/test',figure=origin+'/api/mock-figure/test?figure=8';
+const a='a'.repeat(64),b='b'.repeat(64),origin='https://studio.example',asset=origin+'/api/site-assets/test',figure=origin+'/api/study-assets/test';
 const code=readFileSync(new URL('../public/review-sw.js',import.meta.url),'utf8').split('\n').slice(1).join('\n');
 const tagged=(key,body='asset')=>new Response(body,{headers:{[OFFLINE_ACCOUNT_HEADER]:key}});
 function harness(network,putHook=async()=>{},page){
@@ -62,9 +62,8 @@ test('the page gets a file as it arrives instead of waiting for the saved copy',
  const reader=(await h.request()).body.getReader();assert.equal(new TextDecoder().decode((await reader.read()).value),'first');
  finish();await h.saved();assert.equal(h.data.get(policy.privateCacheName(a)).size,1);
 });
-test('offline fallback rejects another account tag and unverified legacy user-specific figures',async()=>{
+test('offline fallback rejects another account tag',async()=>{
  const h=harness(async()=>{throw Error('offline')});h.bind(a);
- h.seed(figure,new Response('old figure'));assert.equal((await h.request(figure)).status,503);
  h.seed(figure,tagged(b));assert.equal((await h.request(figure)).status,503);
  h.seed(figure,tagged(a,'correct'));assert.equal(await (await h.request(figure)).text(),'correct');
  h.seed(asset,new Response('legacy shared'));assert.equal(await (await h.request()).text(),'legacy shared');
