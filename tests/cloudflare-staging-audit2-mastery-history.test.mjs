@@ -35,3 +35,14 @@ test('draft failure produces explicit feedback and retry',()=>{
  assert.match(warning,/saving failed/);
  assert.match(inline,/id="retryInlineDraft"/);
 });
+
+test('leaving without a mock does not dirty progress or overwrite another tab’s exam',()=>{
+ let leave,saves=0;
+ const context={window:{addEventListener:(_,fn)=>{leave=fn}},etExam:null,etSaveExam:()=>saves++};
+ runInNewContext(exam.match(/window\.addEventListener\('beforeunload',.*?\);paintProfile/)[0].split(';paintProfile')[0],context);
+ leave();
+ assert.equal(saves,0);
+ context.etExam={answers:[1]};
+ leave();
+ assert.equal(saves,1);
+});
