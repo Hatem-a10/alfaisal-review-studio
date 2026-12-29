@@ -53,3 +53,15 @@ test('scanner import preserves native JPEG bytes, rejects unsupported and incomp
  await assert.rejects(scanFile([vsi]));
  await assert.rejects(modelLabels(new Blob([data])));
 });
+
+test('release report distinguishes official counts, incomplete coverage and duplicate questions',async()=>{
+ const {subjectReadiness}=await import('../public/subject-readiness.mjs');
+ const c=sample();
+ c.lectures[0].code='E2';
+ const report=subjectReadiness(c);
+ assert.equal(report.questions,5);assert.equal(report.official,3);
+ assert.ok(report.warnings.some(s=>s.includes('E1')));
+ assert.ok(report.warnings.some(s=>s.includes('slides')));
+ c.sets[2].title='Practice questions.pdf';
+ assert.throws(()=>subjectReadiness(c),/official/);
+});

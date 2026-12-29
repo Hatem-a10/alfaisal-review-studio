@@ -260,6 +260,25 @@ async function readRange(url,offset,length,signal){
  return result;
 }
 
+// Keep only a small, per-open-slide cache. Never persist microscope bytes or
+// share them between students. Adjacent pans often request the same tile.
+export function reusableRanges(read,limit=4194304){
+ const entries=new Map();let used=0;
+ return async(offset,length,signal)=>{
+  if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+  const key=offset+':'+length;
+  const hit=entries.get(key);
+  if(hit){entries.delete(key);entries.set(key,hit);return hit.slice(0)}
+  const data=await read(offset,length,signal);
+  if(!signal?.aborted&&length<=limit&&length===data.byteLength&&!entries.has(key)){
+   while(used+length>limit){
+    const first=entries.keys().next().value;used-=entries.get(first).byteLength;entries.delete(first);
+   }
+   entries.set(key,data.slice(0));used+=length;
+  }
+  return data;
+ };
+}
 function slideReader(slide){
  const valid=url=>slide.id?.startsWith('sb-')
   ?/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.tile$/.test(url):slide.course==='GIT'
@@ -283,7 +302,7 @@ function slideReader(slide){
 }
 
 export async function sharedSlide(slide){
- return slideSource(slideReader(slide),slide.size);
+ return slideSource(reusableRanges(slideReader(slide),globalThis.navigator?.deviceMemory<=4?2097152:4194304),slide.size);
 }
 
 // The catalog locates one low-power tile inside each original scan. Browsing the
