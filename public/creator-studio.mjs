@@ -246,7 +246,7 @@ function clock(node,elapsed){const tick=()=>{const s=Math.floor(elapsed());node.
 // ---- Dialogs ----
 // loses: says whether closing now would lose something the person made.
 function dialog(title,body,submitLabel,submit,loses=()=>false){
- const leave=()=>{if(!loses()||confirm('Close without sending? The video you made here will be lost.'))box.close()};
+ const leave=async()=>{if(!loses()||await window.reviewAsk('Close without sending? The video you made here will be lost.','Close'))box.close()};
  const status=h('p',{role:'status',class:'cs-status'}),save=h('button',{type:'submit',class:'primary'},submitLabel);
  const form=h('form',{method:'dialog'},h('div',{class:'cs-dialog-head ln-band'},h('h2',{id:'cs-dialog-title'},title),button('✕',leave,'cs-close')),body,status,h('div',{class:'cs-actions'},save,button('Cancel',leave)));
  form.querySelector('.cs-close').setAttribute('aria-label','Close');
@@ -256,7 +256,7 @@ function dialog(title,body,submitLabel,submit,loses=()=>false){
   save.disabled=true;status.textContent='Saving…';
   try{await submit(form,box);box.close();}catch(error){status.textContent=error.message;if(error.status===409)refresh();}finally{save.disabled=false;}
  };
- box.onclose=()=>box.remove();box.oncancel=event=>{event.preventDefault();leave()};
+ box.onclose=()=>window.reviewDropDialog(box);box.oncancel=event=>{event.preventDefault();leave()};
  document.body.append(box);box.showModal();
  return {box,status};
 }
@@ -504,7 +504,7 @@ function paint(background){
  if(!host?.isConnected)return;
  // Repainting would stop a video or voice message that is playing.
  if(background&&[...host.querySelectorAll('video,audio')].some(media=>!media.paused&&!media.ended))return;
- if(!data){host.replaceChildren(h('p',{role:'status'},failure||'Loading posts…'),...(failure?[button('Retry',()=>refresh())]:[]));return}
+ if(!data){host.replaceChildren(h('p',{role:'status',class:failure?'':'load-lines'},failure||'Loading posts…'),...(failure?[button('Retry',()=>refresh())]:[]));return}
  const posts=data.posts.filter(p=>filter==='all'||p.status===filter),owner=data.role==='owner',count=id=>id==='all'?data.posts.length:data.posts.filter(p=>p.status===id).length;
  host.replaceChildren(
   h('div',{class:'cs-hero'},

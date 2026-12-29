@@ -62,7 +62,7 @@ html:root body:not(.xp-exam-active) #content .assessment-library .assessment-typ
  min-width:0;min-height:56px;padding:9px 11px;display:grid;
  grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;
  background:var(--rs-surface);color:var(--rs-ink);border:1px solid var(--rs-line);
- border-radius:11px;box-shadow:none;white-space:normal;transition:background .15s,border-color .15s,box-shadow .15s;
+ border-radius:11px;box-shadow:none;white-space:normal;transition:background var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease);
 }
 html:root body:not(.xp-exam-active) #content .assessment-library .assessment-type-grid button:is(:hover,[aria-pressed=true]){
  border-color:var(--paper-line);background:var(--paper-fill);
@@ -108,7 +108,7 @@ html:root body:not(.xp-exam-active) #content .assessment-library .assessment-pap
  position:relative;display:flex;flex-direction:column;min-width:0;
  border:1px solid var(--paper-line);border-radius:14px;padding:15px;gap:14px;
  background:var(--paper-fill);box-shadow:0 2px 0 color-mix(in srgb,var(--paper-line) 40%,transparent);
- transition:border-color .15s,box-shadow .15s,background .15s;
+ transition:border-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease),background var(--mo-fast) var(--mo-ease);
 }
 html:root body:not(.xp-exam-active) #content .assessment-library .assessment-paper-card:is(:hover,:focus-within){
  border-color:var(--paper-color);box-shadow:0 0 14px var(--paper-glow),0 2px 0 var(--paper-line);

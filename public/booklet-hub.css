@@ -29,7 +29,7 @@ html:root body:not(.xp-exam-active) #content .tp-professor-sources{display:grid;
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:not(:has(.ln-count)){grid-template-columns:auto minmax(0,1fr) auto}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-row:has(.tp-input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
-html:root body:not(.xp-exam-active) #content .tp-picker .tp-tick{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--rs-line,#c9ced6);border-radius:8px;color:transparent;transition:background-color .15s,border-color .15s,color .15s}
+html:root body:not(.xp-exam-active) #content .tp-picker .tp-tick{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--rs-line,#c9ced6);border-radius:8px;color:transparent;transition:background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-on{border-color:hsl(var(--ln-h) 70% 56%/.75);background:color-mix(in srgb,hsl(var(--ln-h) 70% 56%) 9%,var(--rs-surface,#fff))}
 html:root body:not(.xp-exam-active) #content .tp-picker .tp-on .tp-tick{border-color:hsl(var(--ln-h) 70% 52%);background:hsl(var(--ln-h) 70% 52%);color:#fff}
 html[data-theme=amoled] body:not(.xp-exam-active) #content .tp-picker .tp-on{background:color-mix(in srgb,hsl(var(--ln-h) 100% 60%) 10%,var(--rs-surface,#0b0b10))}
@@ -100,7 +100,7 @@ html:root body:not(.xp-exam-active) #content .mock-setup .ms-field input{width:1
 html:root body:not(.xp-exam-active) #content .mock-setup .ms-field small{font-size:.88rem;color:var(--rs-muted,var(--muted))}
 html:root body:not(.xp-exam-active) #content .mock-setup .ms-group{display:grid;gap:10px}
 html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0}
-html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{display:flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:10px 14px!important;max-width:none;border:1px solid var(--rs-line,var(--line))!important;border-radius:var(--rs-r-ctl,12px);background:var(--rs-surface,transparent)!important;font-weight:600;cursor:pointer;transition:border-color .15s,background-color .15s}
+html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label,html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip{display:flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:10px 14px!important;max-width:none;border:1px solid var(--rs-line,var(--line))!important;border-radius:var(--rs-r-ctl,12px);background:var(--rs-surface,transparent)!important;font-weight:600;cursor:pointer;transition:border-color var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .mock-setup .mock-mode-row>label:has(input:checked),html:root body:not(.xp-exam-active) #content .mock-setup .ms-chip:has(input:checked){border-color:color-mix(in srgb,var(--accent) 65%,transparent)!important;background:var(--rs-accent-tint,transparent)!important}
 html:root body:not(.xp-exam-active) #content .mock-setup :is(.mock-mode-row,.mock-source-toggles) input{flex:none;width:18px!important;height:18px!important;margin:0!important;accent-color:var(--accent)}
 html:root body:not(.xp-exam-active) #content .mock-setup .mock-source-toggles{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}
@@ -255,7 +255,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) #content .wrong-bank-list{
  & .ln-block{padding:12px 6px 6px}
  & .wa-lecture{border-bottom:1px solid var(--rs-line)}
  & .wa-lecture:last-child{border-bottom:0}
- & .ln-chev{transition:transform .15s}
+ & .ln-chev{transition:transform var(--mo-fast) var(--mo-ease)}
  & [aria-expanded=true] .ln-chev{transform:rotate(90deg)}
  & .wa-questions{margin:0 0 14px;border:1px solid var(--rs-line);border-radius:12px;background:var(--rs-canvas)}
  & .wa-question{padding:0 16px;border-bottom:1px solid var(--rs-line);overflow-wrap:anywhere}

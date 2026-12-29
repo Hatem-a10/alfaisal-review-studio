@@ -1,15 +1,63 @@
-/* Small motion and reach rules from the UI/UX tips: pulse to confirm, dialogs that expand in, dimmed stage, bigger targets, instant feedback (< 400 ms). */
+/* Shared motion (docs/DESIGN.md, "Motion"). Other stylesheets use these four values for every transition. */
+:root{--mo-fast:150ms;--mo-mid:200ms;--mo-slow:300ms;--mo-ease:cubic-bezier(.16,1,.3,1)}
 @media (prefers-reduced-motion:no-preference){
-@keyframes mp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,#28a76d 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
-@keyframes mp-pop{from{opacity:0;transform:translateY(8px) scale(.97);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes mp-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes mp-fade{from{opacity:0}to{opacity:1}}
-body:not(.xp-exam-active) .answer-option.correct{animation:mp-pulse .5s ease-out 1}
-dialog[open]{animation:mp-pop .22s cubic-bezier(.2,.8,.2,1)}
-dialog[open]::backdrop{animation:mp-fade .22s ease-out}
-body:not(.xp-exam-active) :is(button,[role=button],summary){transition:transform .12s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
-body:not(.xp-exam-active) :is(button,[role=button]):not(:disabled):active{transform:scale(.97)}
+@keyframes mp-wait{from{opacity:1}to{opacity:.5}}
+@keyframes mp-toast{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+dialog[open]{animation:mp-pop var(--mo-mid) var(--mo-ease)}
+dialog[open]::backdrop{animation:mp-fade var(--mo-mid) var(--mo-ease)}
+/* A closing dialog stays drawn for one short fade. Browsers without this just close it. */
+@supports (transition-behavior:allow-discrete){
+dialog,dialog::backdrop{transition:opacity var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease),overlay var(--mo-fast) allow-discrete,display var(--mo-fast) allow-discrete}
+dialog:not([open]){opacity:0;transform:scale(.98);pointer-events:none}
+dialog:not([open])::backdrop{opacity:0}
 }
+body:not(.xp-exam-active) :is(button,[role=button],summary){transition:transform var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease)}
+body:not(.xp-exam-active) :is(button,[role=button]):not(:disabled):active{transform:scale(.97)}
+/* Learn and Practice rows: `scale` and `translate` leave the rows' own transform rules alone. */
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject{transition:scale var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease)}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject:active{scale:.99}
+body:not(.xp-exam-active) .ln-chev{transition:translate var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease)}
+body:not(.xp-exam-active) .ln-subject:is(:hover,:focus-visible) .ln-chev{translate:3px 0}
+.ln-bar>i{transform-origin:left}
+.home-agenda-v2 .home-agenda-more summary span:last-child{transition:rotate var(--mo-mid) var(--mo-ease)}
+#hubTopControls .top-chevron{transition:transform var(--mo-mid) var(--mo-ease)}
+html #toast.show{animation:mp-toast var(--mo-mid) var(--mo-ease)}
+}
+#content img[data-shown=wait]{opacity:0}
 /* Fitts: touch screens get a 44 px hit area on small icon and close buttons. */
 @media (pointer:coarse){
 dialog :is([aria-label*=lose i],[data-close],.close,[class*=close]):is(button,[role=button]){min-width:44px;min-height:44px}
 }
+
+/* Messages. They open in the browser's top layer, so its default box is undone here. */
+#toast[popover]{inset:auto auto 24px 50%;margin:0;border:0;overflow:visible}
+#toast:is([data-icon=done],[data-icon=alert])::before{content:"✓";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#28a76d;color:#fff;font-size:12px;font-weight:700}
+#toast[data-icon=alert]::before{content:"!";background:#e69a65;color:#1b2b22}
+@media (max-width:760px){#toast[popover]{bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
+
+/* Confirm box and field errors. */
+:root{--study-error:#902d31}
+html[data-theme=amoled]{--study-error:#ffadb0}
+html:root .ask-dialog{width:min(440px,calc(100vw - 32px));padding:24px}
+.ask-dialog h2{margin:0;font-size:1.15rem;line-height:1.35;text-wrap:balance}
+.ask-dialog p{margin:10px 0 0;color:var(--rs-muted);line-height:1.5}
+.ask-dialog .dialog-actions{justify-content:flex-end;margin-top:22px}
+.field-error{display:block;margin:6px 0 0;color:var(--study-error);font-size:.85rem;font-weight:600;line-height:1.4}
+html:root body :is(input,select,textarea)[aria-invalid=true]{border-color:var(--study-error)}
+
+/* The top bar turns solid once the page moves under it. */
+html[data-ui=modern] main>header::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--rs-canvas);border-bottom:1px solid var(--rs-line);opacity:0;pointer-events:none;transition:opacity var(--mo-fast) var(--mo-ease)}
+html[data-ui=modern][data-scrolled] main>header::before{opacity:1}
+
+/* Loading outline: the words stay for screen readers. It waits 200 ms, so quick loads never flash it. */
+html:root body #content :is(.studio-state[data-state=loading] p,.load-lines){font-size:0;height:116px;max-width:620px;margin:0;border-radius:8px;
+ background:linear-gradient(var(--rs-line),var(--rs-line)) 0 0/45% 22px,linear-gradient(var(--rs-line),var(--rs-line)) 0 44px/100% 14px,linear-gradient(var(--rs-line),var(--rs-line)) 0 72px/92% 14px,linear-gradient(var(--rs-line),var(--rs-line)) 0 100px/68% 14px;background-repeat:no-repeat;
+ animation:mp-fade var(--mo-mid) 200ms backwards,mp-wait 900ms 400ms ease-in-out infinite alternate}
+html:root body #content .studio-state[data-state=loading]{border-inline-start-width:1px}
+
+::highlight(search-match){background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--rs-ink)}
+html:root body:not(.xp-exam-active) .answer-feedback .q-copy{min-height:34px;margin-top:10px;padding:6px 12px;font-size:13px}
+html[data-reading-motion=reduce] ::backdrop{animation:none!important;transition:none!important}
+html[data-theme=amoled] ::highlight(search-match){background:color-mix(in srgb,var(--accent) 48%,transparent)}

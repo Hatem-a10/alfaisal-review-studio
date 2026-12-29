@@ -1,0 +1,1 @@
+Added: small, quick motion across the site, copy buttons on answered questions, a search that remembers and highlights your words, and site-styled confirm boxes; messages now show above dialogs, Back closes an open dialog, and the top bar is solid when you scroll.

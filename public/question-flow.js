@@ -335,7 +335,7 @@
   dialog.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose question</h2><p>✓ Answered'+(items.some(x=>x.flag)?' · ⚑ Flagged':'')+'</p><div class="jump-grid">'+items.map((x,i)=>
    '<button type="button" data-question-index="'+i+'" '+(x.flag?'data-flag ':'')+(i===at?'aria-current="step"':'')+'>'+(i+1)+(x.done||x.flag?'<br>':'')+(x.done?'✓':'')+(x.flag?' ⚑':'')+'</button>').join('')+'</div>';
   dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();choose(Number(event.target.dataset.questionIndex))}};
-  dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();
+  dialog.onclose=()=>window.reviewDropDialog(dialog);document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();
  }
  // Writing a note holds the question still.
  document.addEventListener('focusin',e=>{if(e.target.closest?.('.qf-note'))clear()});

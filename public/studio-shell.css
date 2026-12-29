@@ -7,7 +7,7 @@
  /* The edge replaces the « button; the ☰ button stays while the sidebar is hidden. */
  /* The sidebar button (sidebar-resize.js) replaces the old « and ☰ buttons; the edge still drags. */
  html[data-ui=modern] body #sidebarToggle{display:none!important}
- body:not(.xp-exam-active) .sidebar-switch{position:fixed;top:14px;z-index:96;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none;cursor:pointer;transition:left .2s ease,background-color .15s,color .15s}
+ body:not(.xp-exam-active) .sidebar-switch{position:fixed;top:14px;z-index:96;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none;cursor:pointer;transition:left var(--mo-mid) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)}
  body:not(.xp-exam-active) .sidebar-switch:hover{background:var(--light,rgb(127 127 127/.12));color:var(--text,inherit)}
  body:not(.xp-exam-active) .sidebar-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
  body:not(.xp-exam-active) .sidebar-switch svg{display:block;width:20px;height:20px;shape-rendering:geometricPrecision}
@@ -15,8 +15,8 @@
  html[data-ui=modern] body:not(.xp-exam-active)[data-sidebar-stage=expanded]>#mainSidebar>:is(.profile-brand,.student,nav){zoom:var(--rs-sidebar-scale,1)}
  body:not(.xp-exam-active) .sidebar-edge{position:fixed;top:0;bottom:0;z-index:95;width:12px;cursor:col-resize;touch-action:none;outline:none;display:block}
  body:not(.xp-exam-active) .sidebar-edge[data-stage=collapsed]{width:10px;cursor:e-resize}
- body:not(.xp-exam-active) .sidebar-edge-line{position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s .08s}
- body:not(.xp-exam-active) .sidebar-edge-grip{position:absolute;top:50%;left:2px;width:8px;height:44px;margin-top:-22px;border-radius:6px;background:var(--rs-surface,#fff);border:1px solid var(--rs-line-strong,#ccc);box-shadow:var(--rs-shadow-pop,0 6px 18px rgb(0 0 0/.2));opacity:0;transition:opacity .15s .08s}
+ body:not(.xp-exam-active) .sidebar-edge-line{position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity var(--mo-fast) var(--mo-ease) .08s}
+ body:not(.xp-exam-active) .sidebar-edge-grip{position:absolute;top:50%;left:2px;width:8px;height:44px;margin-top:-22px;border-radius:6px;background:var(--rs-surface,#fff);border:1px solid var(--rs-line-strong,#ccc);box-shadow:var(--rs-shadow-pop,0 6px 18px rgb(0 0 0/.2));opacity:0;transition:opacity var(--mo-fast) var(--mo-ease) .08s}
  body:not(.xp-exam-active) .sidebar-edge:is(:hover,:focus-visible) :is(.sidebar-edge-line,.sidebar-edge-grip),body.sidebar-resizing .sidebar-edge :is(.sidebar-edge-line,.sidebar-edge-grip){opacity:1;transition-delay:0s}
  body:not(.xp-exam-active) .sidebar-edge:focus-visible .sidebar-edge-grip{box-shadow:var(--rs-ring)}
  body.sidebar-resizing,body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
@@ -38,12 +38,12 @@ body:not(.xp-exam-active) .ln-pills button:focus-visible{outline:3px solid #fff;
 /* The selected pill fills the track edge to edge: no padding or gap, the rim is an inset shadow the pill covers, and the pills share the track's full radius.
    No backdrop-filter: blurring over the drifting hero pattern made Safari repaint the track in patches whenever a hover changed it. */
 html:root body:not(.xp-exam-active) #content .ln-band .ln-pills{gap:0;padding:0;border:0;border-radius:999px;background:rgb(255 255 255/.16);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.26),0 6px 18px -10px rgb(0 0 0/.45)}
-html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;color:rgb(255 255 255/.86);font-weight:650;letter-spacing:.005em;transition:background-color .18s,color .18s,box-shadow .18s}
+html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;color:rgb(255 255 255/.86);font-weight:650;letter-spacing:.005em;transition:background-color var(--mo-mid) var(--mo-ease),color var(--mo-mid) var(--mo-ease),box-shadow var(--mo-mid) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:not(.selected):hover{background:rgb(255 255 255/.14);color:#fff}
 html:root body:not(.xp-exam-active) #content .ln-band .ln-pills button:is(.selected,[aria-pressed=true]){border-color:transparent;background:#fff;color:color-mix(in srgb,var(--accent,#5b4bd0) 62%,#120c2c);box-shadow:0 1px 3px rgb(0 0 0/.2)}
 /* The same switch in the Learn page heading sits on the page canvas, so it uses theme ink instead of white text (MOL was white on a light page). */
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills{gap:0;padding:0;border:0;border-radius:999px;background:var(--rs-sunken);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--rs-line)}
-html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;background:transparent;color:var(--rs-ink-2);font-weight:650;transition:background-color .18s,color .18s}
+html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button{padding:6px 20px;border:1px solid transparent;border-radius:999px!important;background:transparent;color:var(--rs-ink-2);font-weight:650;transition:background-color var(--mo-mid) var(--mo-ease),color var(--mo-mid) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:not(.selected):hover{background:color-mix(in srgb,var(--rs-ink) 7%,transparent);color:var(--rs-ink)}
 html:root body:not(.xp-exam-active) #content .studio-page-heading .ln-pills button:is(.selected,[aria-pressed=true]){background:var(--rs-grad);color:var(--on-accent,#fff);box-shadow:0 1px 3px rgb(0 0 0/.18)}
 /* While the pill slides (learn-nest.js playGlide), the moving copy is the only filled pill. */
@@ -52,7 +52,7 @@ html:root body:not(.xp-exam-active) #content .ln-pills.is-gliding>button.selecte
 html:root body:not(.xp-exam-active) #content .ln-pills>.ln-pill-glide{position:absolute;inset:0;border-radius:inherit;background:none;box-shadow:none;pointer-events:none}
 html:root body:not(.xp-exam-active) #content .ln-pills>.ln-pill-glide>button{transition:none}
 body:not(.xp-exam-active) .ln-subjects{display:grid;gap:10px;padding:14px}
-body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color .15s,transform .15s,box-shadow .15s}
+body:not(.xp-exam-active) .ln-subject{--ln-tint:hsl(var(--ln-h) 70% 56%);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:18px;width:100%;padding:18px 20px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff);color:var(--rs-ink,#111);text-align:left;cursor:pointer;box-shadow:var(--rs-shadow,none);transition:border-color var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease)}
 body:not(.xp-exam-active) .ln-subject:hover{border-color:color-mix(in srgb,var(--ln-tint) 55%,var(--rs-line,#ddd));background:color-mix(in srgb,var(--ln-tint) 9%,var(--rs-surface,#fff));transform:translateY(-1px);box-shadow:var(--rs-shadow-pop,0 10px 24px -12px rgb(0 0 0/.3))}
 body:not(.xp-exam-active) .ln-subject:focus-visible,body:not(.xp-exam-active) .ln-crumbs button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* Light: the original tinted tile. Dark: neon outline tiles with no fill and a saturated, softly glowing icon. */
@@ -149,7 +149,7 @@ body.ln-lab-nest:not(.xp-exam-active) .lab-layout{grid-template-columns:minmax(0
 .doc-panel[hidden],.doc-panel-tab[hidden]{display:none!important}
 .doc-panel[data-dropping]{opacity:.55}
 .doc-panel-edge{position:absolute;top:0;bottom:0;left:-6px;z-index:1;width:12px;cursor:col-resize;touch-action:none;outline:none}
-.doc-panel-edge span{position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s .08s}
+.doc-panel-edge span{position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity var(--mo-fast) var(--mo-ease) .08s}
 .doc-panel-edge:is(:hover,:focus-visible) span,body.doc-panel-resizing .doc-panel-edge span{opacity:1;transition-delay:0s}
 body.doc-panel-resizing,body.doc-panel-resizing *{cursor:col-resize!important;user-select:none!important}
 body.doc-panel-resizing .doc-panel-frame{pointer-events:none}
@@ -391,7 +391,7 @@ html:root body:not(.xp-exam-active) .qf-count{flex:none;font-variant-numeric:tab
 html:root body:not(.xp-exam-active) .qf-count strong{font-size:1.15rem}
 html:root body:not(.xp-exam-active) .qf-count span{margin-left:3px;font-size:13px;color:var(--muted)}
 html:root body:not(.xp-exam-active) .qf-track{display:flex;align-items:center;gap:3px;flex:1;min-width:0;height:20px;overflow-x:auto;scrollbar-width:thin}
-html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg{flex:1;min-width:3px;height:6px;min-height:0;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--muted) 28%,transparent);box-shadow:none;cursor:pointer;transition:height .12s}
+html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg{flex:1;min-width:3px;height:6px;min-height:0;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--muted) 28%,transparent);box-shadow:none;cursor:pointer;transition:height var(--mo-fast) var(--mo-ease)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg:hover{height:10px}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[data-state=done]{background:color-mix(in srgb,var(--accent) 55%,transparent)}
 html:root[data-ui=modern] body:not(.xp-exam-active) .qf-seg[aria-current]{height:12px;background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -434,7 +434,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-paged .answer-option{pad
 /* Mega lessons: the lesson card, then a drop-down with the lectures it combines (owner, 2026-12-07). */
 /* Spaced review: a Review tile beside every subject and lecture card (spaced-review.mjs). */
 body:not(.xp-exam-active) .ln-card-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
-html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{display:grid;place-content:center;justify-items:center;gap:3px;width:108px;min-width:0;min-height:0;padding:10px 8px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rs-line,#e3e6eb));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:none;color:var(--rs-ink,inherit);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn{display:grid;place-content:center;justify-items:center;gap:3px;width:108px;min-width:0;min-height:0;padding:10px 8px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rs-line,#e3e6eb));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:none;color:var(--rs-ink,inherit);font-size:13px;font-weight:700;cursor:pointer;transition:background var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease)}
 html[data-ui=modern] body:not(.xp-exam-active) .ln-review-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
 body:not(.xp-exam-active) .ln-review-btn svg{color:var(--accent)}
 body:not(.xp-exam-active) .ln-review-n{min-width:24px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-size:12px;line-height:1.5;text-align:center}
@@ -472,7 +472,7 @@ html:root body:not(.xp-exam-active) .qf-seg[data-flag]::after{content:"";positio
 .doc-panel.is-lower{border-top:1px solid var(--rs-line,#e3e6eb)}
 .doc-panel-split{display:none;position:absolute;top:-6px;left:0;right:0;z-index:2;height:12px;cursor:row-resize;touch-action:none;outline:none}
 .doc-panel.is-lower:not(.is-full) .doc-panel-split{display:block}
-.doc-panel-split span{position:absolute;left:0;right:0;top:5px;height:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity .15s .08s}
+.doc-panel-split span{position:absolute;left:0;right:0;top:5px;height:2px;border-radius:2px;background:var(--accent);opacity:0;transition:opacity var(--mo-fast) var(--mo-ease) .08s}
 .doc-panel-split:is(:hover,:focus-visible) span,body.doc-panel-splitting .doc-panel-split span{opacity:1;transition-delay:0s}
 body.doc-panel-splitting,body.doc-panel-splitting *{cursor:row-resize!important;user-select:none!important}
 body.doc-panel-splitting .doc-panel-frame{pointer-events:none}
@@ -661,7 +661,7 @@ body:not(.xp-exam-active) .ss-passes i{width:9px;height:9px;border-radius:50%;ba
 body:not(.xp-exam-active) .ss-passes i[data-on="1"]{background:var(--ss-1);box-shadow:none}
 body:not(.xp-exam-active) .ss-acc{display:inline-block;width:54px;height:6px;margin-right:8px;border-radius:3px;background:var(--ss-empty);vertical-align:middle;overflow:hidden}
 body:not(.xp-exam-active) .ss-acc i{display:block;height:100%;background:var(--ss-1)}
-.ss-tip{position:fixed;z-index:200;pointer-events:none;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:9px;background:var(--rs-raised,#13161b);border:1px solid var(--rs-line-strong,#2e343d);box-shadow:var(--rs-shadow-pop,0 12px 32px -12px #000);color:var(--rs-muted,#949dac);font-size:12px;opacity:0;transition:opacity .08s;max-width:260px}
+.ss-tip{position:fixed;z-index:200;pointer-events:none;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:9px;background:var(--rs-raised,#13161b);border:1px solid var(--rs-line-strong,#2e343d);box-shadow:var(--rs-shadow-pop,0 12px 32px -12px #000);color:var(--rs-muted,#949dac);font-size:12px;opacity:0;transition:opacity var(--mo-fast) var(--mo-ease);max-width:260px}
 .ss-tip[data-show="1"]{opacity:1}
 .ss-tip strong{color:var(--rs-ink,#eef1f5);font-size:14px}
 @media(max-width:1100px){body:not(.xp-exam-active) .ss-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.xp-exam-active) .ss-heat-row{grid-template-columns:minmax(0,1fr)}}
@@ -780,7 +780,7 @@ html:root body:not(.xp-exam-active) .original-run:has(>.ex-batch) .ex-batch.qf-p
  html[data-ui=modern] body.sidebar-autofold:not(.sidebar-peek-pinned):not(.xp-exam-active)[data-sidebar-stage]>main{margin-left:0!important;width:100%!important}
  body.sidebar-autofold:not(.sidebar-peek)>#mainSidebar{transform:translateX(-100%)!important;opacity:0;pointer-events:none;box-shadow:none}
  body.sidebar-autofold.sidebar-peek>#mainSidebar{transform:none!important;opacity:1}
- body.sidebar-autofold>#mainSidebar{transition:transform .17s ease-out,opacity .15s ease-out}
+ body.sidebar-autofold>#mainSidebar{transition:transform var(--mo-mid) var(--mo-ease),opacity var(--mo-fast) var(--mo-ease)}
  body.sidebar-autofold:not(.sidebar-peek-pinned).sidebar-peek>#mainSidebar{animation:sidebar-appear .17s ease-out}
  body.sidebar-autofold.sidebar-peek:not(.sidebar-peek-pinned)>#mainSidebar{box-shadow:0 0 44px rgb(0 0 0/.35)}
  body.sidebar-autofold:not(.sidebar-peek)>.sidebar-edge{display:none}
@@ -810,7 +810,7 @@ html:root body .sidebar-switch .sidebar-pin-icon,
 html:root body.sidebar-peek .sidebar-switch .sidebar-switch-icon{display:none}
 html:root body.sidebar-peek .sidebar-switch .sidebar-pin-icon{display:block}
 html:root body.sidebar-peek-pinned .sidebar-switch{color:var(--accent-text,var(--accent));background:var(--rs-accent-tint)}
-html:root body.sidebar-autofold .sidebar-switch{transition:background-color .15s,color .15s}
+html:root body.sidebar-autofold .sidebar-switch{transition:background-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)}
 html:root body.sidebar-autofold > #mainSidebar{padding-top:52px}
 
 /* Touch layouts share the phone's destinations and More menu. The desktop
@@ -872,13 +872,13 @@ html[data-ui=modern] #labSelector .lab-choice{
  position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;
  border:1px solid var(--rs-line-strong);border-radius:14px;box-shadow:none;
  background:var(--rs-surface);color:var(--rs-ink);
- transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease;
+ transition:transform var(--mo-mid) var(--mo-ease),border-color var(--mo-mid) var(--mo-ease),box-shadow var(--mo-mid) var(--mo-ease),opacity var(--mo-mid) var(--mo-ease);
 }
 html[data-ui=modern] #labSelector .lab-choice-microscope{--lab-color:var(--pal-c,var(--accent));--lab-backdrop:#583347}
 #labSelector .lab-choice-preview{
  position:absolute;inset:0;z-index:-2;display:block;overflow:hidden;
  background:radial-gradient(ellipse at center,var(--lab-backdrop),#14131a 85%);
- filter:grayscale(1);opacity:.64;transition:filter .22s ease,opacity .22s ease;
+ filter:grayscale(1);opacity:.64;transition:filter var(--mo-mid) var(--mo-ease),opacity var(--mo-mid) var(--mo-ease);
 }
 #labSelector .lab-choice-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
 #labSelector .lab-choice-anatomy img{object-position:50% 15%}

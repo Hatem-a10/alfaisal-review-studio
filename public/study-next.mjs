@@ -128,7 +128,7 @@ function practiceAlternate(question){
   const choice=dialog.querySelector('input:checked');
   dialog.querySelector('[role=status]').textContent=choice?(Number(choice.value)===question.answer?'Correct. ':'Correct answer: '+question.options[question.answer]+'. ')+(question.explanation||''):'Choose an answer.';
  };
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ dialog.addEventListener('close',()=>window.reviewDropDialog(dialog),{once:true});document.body.append(dialog);dialog.showModal();
 }
 function addRevision(){
  const list=options().requiredPlannerTasks||[];
@@ -201,7 +201,7 @@ function notebookEditor(context){
  }
  d.append(title,label,status,makeButton('Save note',()=>commit()),makeButton('Cancel',()=>d.close()));
  if(original&&!original.deleted)d.append(makeButton('Delete note',()=>{const warning=document.createElement('p');warning.textContent='Delete this note across synced devices?';const yes=makeButton('Confirm delete',()=>commit(true));d.append(warning,yes);yes.focus();}));
- d.addEventListener('close',()=>{d.remove();if(notebookDialog===d)notebookDialog=null},{once:true});document.body.append(d);d.showModal();area.focus();
+ d.addEventListener('close',()=>{window.reviewDropDialog(d);if(notebookDialog===d)notebookDialog=null},{once:true});document.body.append(d);d.showModal();area.focus();
 }
 function openNotebook(){
  if(notebookDialog?.open)return;
@@ -220,7 +220,7 @@ function openNotebook(){
    article.append(heading,text,edit,jump);list.append(article);
   }
  }
- search.addEventListener('input',fill);d.append(title,label,list,close);d.addEventListener('close',()=>{d.remove();if(notebookDialog===d)notebookDialog=null},{once:true});document.body.append(d);d.showModal();fill();
+ search.addEventListener('input',fill);d.append(title,label,list,close);d.addEventListener('close',()=>{window.reviewDropDialog(d);if(notebookDialog===d)notebookDialog=null},{once:true});document.body.append(d);d.showModal();fill();
 }
 window.addEventListener('review-profile-changed',()=>notebookDialog?.close());
 function paint(){
@@ -366,7 +366,7 @@ async function readinessPreview(){
   if(route==='practice')etPracticeTab='original';
   window.reviewOpenCourse?.(course,route);
  });
- picker.onchange=run;dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ picker.onchange=run;dialog.addEventListener('close',()=>window.reviewDropDialog(dialog),{once:true});
  document.body.append(dialog);dialog.showModal();run();
 }
 actionHandlers.readiness=readinessPreview;

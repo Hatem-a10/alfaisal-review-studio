@@ -302,7 +302,7 @@ html:root body:not(.xp-exam-active) #content .schedule-page.schedule-v2 .wk-ev {
   text-align:start;
   font:inherit;
   transform:none;
-  transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease;
+  transition:border-color var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease);
   cursor:pointer;
   z-index:1;
 }

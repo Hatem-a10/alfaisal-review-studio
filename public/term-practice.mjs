@@ -103,8 +103,8 @@ export const hasTermExtras=course=>window.reviewTermPack(course).questions.lengt
 function extraPicker(course,pack){
  const saved=savedTool(course,'sets');
  return window.reviewTermExtraPicker({course,...bookletChapters(pack,pack.questions),pills:coursePills(course,'sets'),
-  resume:saved?resumePracticeSetButton(saved.key):'',info:'',launch(questions,limit){
-   if(resumablePracticeSet('sets')&&!confirm('Replace your saved question set? Graded answers will stay saved.'))return;
+  resume:saved?resumePracticeSetButton(saved.key):'',info:'',async launch(questions,limit){
+   if(resumablePracticeSet('sets')&&!await window.reviewAsk('Replace your saved question set? Graded answers will stay saved.','Replace'))return;
    if(etSet)parkPracticeSet();
    parkedPracticeSets.delete('sets');
    etSet={questions:ExamEngine.shuffle([...questions]).slice(0,limit),answers:{},finished:false,practiceCourse:course,termRun:'sets',

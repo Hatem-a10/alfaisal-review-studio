@@ -71,7 +71,7 @@ html:root body:not(.xp-exam-active){
   & #mainSidebar :is(small,.muted){color:var(--rs-muted)}
   & #mainSidebar nav :is(button,summary){
     background:transparent;border:1px solid transparent;border-radius:var(--rs-r-md);
-    color:var(--rs-ink-2);font-weight:600;box-shadow:none;transition:background-color .15s,color .15s
+    color:var(--rs-ink-2);font-weight:600;box-shadow:none;transition:background-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)
   }
   & #mainSidebar nav :is(button,summary):hover{background:var(--rs-sunken);color:var(--rs-ink)}
   & #mainSidebar nav button.active{
@@ -185,7 +185,7 @@ html:root body:not(.xp-exam-active){
   & .home-spotlight .home-overline-dot{background:var(--rs-eosin-soft);box-shadow:0 0 0 4px rgb(246 217 227 / .18)}
   & .home-spotlight .home-orbit{opacity:0}
   & .home-spotlight :is(a,button){background:#fff;color:var(--rs-hema-deep);border:0;border-radius:var(--rs-r-sm);font-weight:700}
-  & .home-shortcut{background:var(--rs-surface);border:1px solid var(--rs-line);border-radius:var(--rs-r-lg);box-shadow:var(--rs-shadow);transition:border-color .15s}
+  & .home-shortcut{background:var(--rs-surface);border:1px solid var(--rs-line);border-radius:var(--rs-r-lg);box-shadow:var(--rs-shadow);transition:border-color var(--mo-fast) var(--mo-ease)}
   & .home-shortcut:hover{border-color:var(--rs-line-strong)}
   & .home-shortcut strong{font-family:var(--rs-display);font-weight:700}
   & .home-short-icon{border-radius:var(--rs-r-md)}
@@ -367,9 +367,9 @@ body:not(.xp-exam-active) #studentWelcomeTour small{display:block;margin-top:12p
 body:not(.xp-exam-active) .practice-start{display:grid;container-type:inline-size;gap:clamp(18px,2.6vw,28px)}
 body:not(.xp-exam-active) .practice-start h1{margin:6px 0 0;font-size:clamp(2rem,3.6vw,2.9rem);letter-spacing:-.02em}
 body:not(.xp-exam-active) .practice-start-actions{--pt-gap:16px;--pt-cols:3;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--pt-gap)}
-body:not(.xp-exam-active) .practice-start .practice-tool-card{flex:0 0 calc((100% - (var(--pt-cols) - 1) * var(--pt-gap)) / var(--pt-cols));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-width:0;min-height:0;margin:0;padding:clamp(24px,3vw,34px) clamp(16px,2vw,24px) clamp(22px,2.6vw,28px);text-align:center;color:var(--rs-ink,var(--text));background:var(--rs-surface,var(--white));border:1px solid var(--rs-line,var(--line));border-radius:var(--rs-r-sec,18px);box-shadow:var(--rs-shadow);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+body:not(.xp-exam-active) .practice-start .practice-tool-card{flex:0 0 calc((100% - (var(--pt-cols) - 1) * var(--pt-gap)) / var(--pt-cols));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-width:0;min-height:0;margin:0;padding:clamp(24px,3vw,34px) clamp(16px,2vw,24px) clamp(22px,2.6vw,28px);text-align:center;color:var(--rs-ink,var(--text));background:var(--rs-surface,var(--white));border:1px solid var(--rs-line,var(--line));border-radius:var(--rs-r-sec,18px);box-shadow:var(--rs-shadow);cursor:pointer;transition:border-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease)}
 body:not(.xp-exam-active) .practice-start .practice-tool-card>span:not([class]){display:flex;flex-direction:column;align-items:center}
-body:not(.xp-exam-active) .practice-card-icon{display:grid;place-items:center;flex:none;width:clamp(64px,7vw,84px);aspect-ratio:1;margin-bottom:clamp(14px,1.8vw,20px);border-radius:24%;background:var(--rs-accent-tint,var(--accent-selected));color:var(--accent-text,var(--accent));transition:background-color .16s ease,color .16s ease}
+body:not(.xp-exam-active) .practice-card-icon{display:grid;place-items:center;flex:none;width:clamp(64px,7vw,84px);aspect-ratio:1;margin-bottom:clamp(14px,1.8vw,20px);border-radius:24%;background:var(--rs-accent-tint,var(--accent-selected));color:var(--accent-text,var(--accent));transition:background-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)}
 body:not(.xp-exam-active) .practice-card-icon svg{width:52%;height:52%;margin:0;stroke-width:1.7}
 body:not(.xp-exam-active) .practice-tool-card strong{display:block;margin:0 0 6px;font-weight:700;line-height:1.2;text-wrap:balance}
 body:not(.xp-exam-active) .practice-tool-card small{display:block;max-width:30ch;font-size:.88rem;line-height:1.45;color:var(--rs-muted,var(--muted));text-wrap:pretty}
@@ -414,7 +414,7 @@ html:root body:not(.xp-exam-active) #content .home-shortcut{border-radius:var(--
 /* Accent icon tiles */
 html:root body:not(.xp-exam-active) :is(.practice-card-icon,.home-short-icon){background:var(--rs-accent-tint)!important;color:var(--accent-text,var(--accent))!important;box-shadow:none}
 html:root body:not(.xp-exam-active) .practice-start .practice-tool-card:is(:hover,:focus-visible) .practice-card-icon{background:var(--rs-grad)!important;color:#fff!important;transform:scale(1.06)}
-html:root body:not(.xp-exam-active) .practice-card-icon{transition:transform .16s ease}
+html:root body:not(.xp-exam-active) .practice-card-icon{transition:transform var(--mo-fast) var(--mo-ease)}
 /* Home shortcut tiles: light keeps the original tinted tile; dark is a neon outline with no fill. */
 html:root[data-theme=amoled] body:not(.xp-exam-active) .home-short-icon{border:1.5px solid;--neon-glow:color-mix(in srgb,var(--accent) 50%,transparent);background:transparent!important;border-color:color-mix(in srgb,var(--accent) 85%,#fff 15%);color:color-mix(in srgb,var(--accent) 82%,#fff)!important;box-shadow:0 0 10px -3px var(--neon-glow),inset 0 0 10px -4px var(--neon-glow)}
 html:root[data-theme=amoled] body:not(.xp-exam-active) .home-short-icon svg{filter:saturate(1.8) drop-shadow(0 0 3px var(--neon-glow))}
@@ -921,7 +921,7 @@ body:not(.xp-exam-active) .attempt-history-actions{display:flex;align-items:cent
 /* Option letters (A–E) sit in a filled badge in the student's accent colour. --on-accent is the
    contrast-checked text colour for that accent. Once a question is graded the key turns green,
    a wrong pick turns red, and the other locked options fall back to a soft tint. */
-html:root body:not(.xp-exam-active) .answer-option :is(.option-letter,.booklet-option-letter){display:inline-grid;place-items:center;flex:none;align-self:center;inline-size:1.95em;block-size:1.95em;width:1.95em;height:1.95em;min-width:0;padding:0;margin:0;border:0;border-radius:var(--rs-r-sm,7px);background:var(--accent);color:var(--on-accent,#fff);font-family:var(--rs-display);font-size:.82em;font-weight:750;line-height:1;text-align:center;transition:background-color .15s ease,color .15s ease}
+html:root body:not(.xp-exam-active) .answer-option :is(.option-letter,.booklet-option-letter){display:inline-grid;place-items:center;flex:none;align-self:center;inline-size:1.95em;block-size:1.95em;width:1.95em;height:1.95em;min-width:0;padding:0;margin:0;border:0;border-radius:var(--rs-r-sm,7px);background:var(--accent);color:var(--on-accent,#fff);font-family:var(--rs-display);font-size:.82em;font-weight:750;line-height:1;text-align:center;transition:background-color var(--mo-fast) var(--mo-ease),color var(--mo-fast) var(--mo-ease)}
 html:root body:not(.xp-exam-active) .booklet-answers .answer-option .booklet-option-letter{font-size:.8rem}
 html:root body:not(.xp-exam-active) .answer-option:has(input:disabled):not(.correct,.incorrect) :is(.option-letter,.booklet-option-letter){background:var(--rs-accent-tint);color:var(--accent-text,var(--accent))}
 html:root body:not(.xp-exam-active) .answer-option.correct :is(.option-letter,.booklet-option-letter){background:#28a76d;color:#fff}
@@ -1025,9 +1025,9 @@ html:root body:not(.xp-exam-active) #content .practice-start .practice-start-act
  html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-tool-card strong{font-size:1rem}
 }
 /* Practice hub polish: accent glow, gradient icon tile with a soft highlight, one-line description, lift on hover. */
-html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card{position:relative;overflow:hidden;isolation:isolate;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card::before{content:"";position:absolute;inset:-30% -10% auto;height:75%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ax-b,var(--accent)) 16%,transparent),transparent);opacity:.8;transition:opacity .18s ease,transform .18s ease;pointer-events:none}
-html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-card-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--ax-b,var(--accent)) 20%,var(--rs-surface)),color-mix(in srgb,var(--ax-c,var(--accent)) 14%,var(--rs-surface)))!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.10),0 10px 24px -14px color-mix(in srgb,var(--ax-b,var(--accent)) 70%,transparent)!important;transition:transform .18s ease}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card{position:relative;overflow:hidden;isolation:isolate;transition:transform var(--mo-mid) var(--mo-ease),box-shadow var(--mo-mid) var(--mo-ease),border-color var(--mo-mid) var(--mo-ease)}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card::before{content:"";position:absolute;inset:-30% -10% auto;height:75%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ax-b,var(--accent)) 16%,transparent),transparent);opacity:.8;transition:opacity var(--mo-mid) var(--mo-ease),transform var(--mo-mid) var(--mo-ease);pointer-events:none}
+html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-card-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--ax-b,var(--accent)) 20%,var(--rs-surface)),color-mix(in srgb,var(--ax-c,var(--accent)) 14%,var(--rs-surface)))!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.10),0 10px 24px -14px color-mix(in srgb,var(--ax-b,var(--accent)) 70%,transparent)!important;transition:transform var(--mo-mid) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions .practice-tool-card small{display:block;max-width:32ch;margin:calc(-1 * clamp(8px,1vw,14px)) auto 0;font-size:clamp(.82rem,1vw,.95rem);font-weight:500;line-height:1.4;color:var(--rs-muted,var(--muted));text-align:center}
 html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 18px 40px -22px color-mix(in srgb,var(--ax-b,var(--accent)) 60%,transparent)}
 html:root body:not(.xp-exam-active) #content .practice-start .practice-start-actions>.practice-tool-card:is(:hover,:focus-visible)::before{opacity:1;transform:scale(1.15)}
@@ -1144,7 +1144,7 @@ html:root body:not(.xp-exam-active) #content {
 }
 @media(prefers-reduced-motion:no-preference){
  html:root body:not(.xp-exam-active) #content :is(.ln-subject,.ln-review-btn,.material-actions a,.home-agenda-row,#studyNextResume button){
-  transition:background-color 140ms ease,border-color 140ms ease
+  transition:background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease)
  }
 }
 @media(prefers-reduced-motion:reduce){

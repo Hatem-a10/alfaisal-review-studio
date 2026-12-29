@@ -37,7 +37,8 @@ try{
   await check('circuit and answer survive refresh',"document.querySelector('[data-ospe-answer]').value==='Saved response'");
   await evaluate("document.querySelector('[data-ospe-finish]').click();true");
   await check('finish opens self marking',"!!document.querySelector('.ospe-rubric')&&document.querySelector('[data-ospe-save]').disabled");
-  await evaluate("window.confirm=()=>true;document.querySelector('[data-ospe-cancel]').click();document.querySelector('[data-ospe-start]').click();document.querySelector('[data-ospe-finish]').click();true");
+  await evaluate("window.reviewAsk=async()=>true;document.querySelector('[data-ospe-cancel]').click();true");
+  await evaluate("document.querySelector('[data-ospe-start]').click();document.querySelector('[data-ospe-finish]').click();true");
   const markAll=async(value)=>{const count=await evaluate("document.querySelectorAll('[data-ospe-review]').length-2");for(let i=0;i<count;i++)await evaluate("document.querySelector('[data-ospe-review=\""+i+"\"]').click();for(let p=0;p<2;p++)document.querySelector('[data-ospe-mark][data-part=\"'+p+'\"][data-value=\""+value+"\"]').click();true")};
   await markAll(1);await check('fully marked review can save',"!document.querySelector('[data-ospe-save]').disabled");
   await evaluate("document.querySelector('[data-ospe-save]').click();window.__ospeSaved=storeOptions().practical.attempts.filter(a=>a.kind==='ospe').length;true");
