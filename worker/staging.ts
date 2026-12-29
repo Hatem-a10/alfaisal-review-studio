@@ -200,7 +200,7 @@ const stagingWorker = {
      await legacyAudit.mutate([],'legacy.write-requested',canonical);
     }
     const sync=canonical==='api/progress';
-    const upload=/^api\/(materials|decks|shared-decks)$/.test(canonical)&&request.method==='POST';
+    const upload=/^api\/(decks|shared-decks)$/.test(canonical)&&request.method==='POST';
     if(sync||upload)observe=response=>{
      // 400 and 413 on a save mean this student's progress is turned away every time until someone looks.
      const refused=sync&&request.method!=='GET'&&[400,413].includes(response.status);

@@ -14,4 +14,4 @@ Accurate CVP draws from the corrected 19th booklet, eligible prior CVP papers an
 
 A lecture marked covered has at least one eligible question mapped to it in the audited pool. This is not a guarantee that any particular generated mock includes that lecture, nor a clinical validation of the mapping. Accurate selection also applies category targets, image requirements, mandatory repeat families and duplicate checks. No questions were invented or added to fill these gaps.
 
-To repeat the audit in the initialized local application, run `await (await import('/phase2-practice-audit.mjs')).auditCoverage()`. Account-specific uploaded questions may change the ordinary pool.
+The script behind this one-time audit was removed in December 2026; it is in Git history as `public/phase2-practice-audit.mjs`.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {bookletRepeatCount,groupBookletRepeats,groupBookletVariants} from '../public/booklet-repeats.mjs';
 import {bookletAnnotation,bookletEntry,bookletGroupEntry,previousBooklet,resolveBookletNavigation,selectBooklet} from '../public/phase2-practice-core.mjs';
-import {bookletCheckResult,bookletRepeatBadge,bookletVersionPicker} from '../public/phase2-practice.mjs';
+import {bookletCheckResult} from '../public/phase2-practice.mjs';
 
 const stem='Which response is most likely to occur when the pressure in the renal artery rises suddenly during the initial phase of this described laboratory experiment?';
 const first={id:'first',type:'mcq',page:2,number:5,group:'P1',discipline:'Physiology',
@@ -22,9 +22,6 @@ test('repeat groups retain source appearances, use one study card and show the t
  assert.equal(question.id,'first');
  assert.deepEqual(question.sourceLocations.map(loc=>loc.page),[2,6,13]);
  assert.equal(bookletRepeatCount(question),3);
- assert.match(bookletRepeatBadge(question),/title="Appears 3 times in the source booklet">×3</);
- assert.equal(bookletRepeatBadge(copy),'');
- assert.match(bookletRepeatBadge(groupBookletRepeats({questions:[first]}).questions[0]),/×2/);
  assert.equal(groupBookletRepeats(pack),grouped);
  assert.deepEqual(pack,before);
 });
@@ -84,11 +81,6 @@ test('a reviewed Renal family uses Main while preserving every variant and its i
  assert.equal(state.bookletViewId,'first');
  assert.deepEqual(selectBooklet([group,next],state).list,[group]);
  assert.deepEqual(selectBooklet([group,next],{...state,filter:'flagged',bookletAnnotations:{copy:{flagged:true,flagAt:'2026-12-01'}}}).list,[group]);
- const html=bookletVersionPicker(group,alternative,'/source.pdf',entries);
- assert.match(html,/<summary[^>]+Question versions[^>]*>.*×3/);
- assert.match(html,/data-booklet-version="first" aria-pressed="false">Main/);
- assert.match(html,/data-booklet-version="copy" aria-pressed="true">Alternative 1 · p\. 13 · Correct/);
- assert.match(html,/href="\/source\.pdf#page=13"/);
  assert.equal(source.length,3);
  assert.equal(source[0].figures[0].image,'/alternative.jpg');
 });

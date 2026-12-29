@@ -3,10 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {courses,currentCourses,courseOrder,allCourses} from '../public/course-registry.mjs';
-import {renalSessions,workspaceRoute,isCvpStudyItem} from '../public/course-workspace-core.mjs';
+import {workspaceRoute,isCvpStudyItem} from '../public/course-workspace-core.mjs';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
-const timetable=JSON.parse(read('public/group-timetables.json'));
 
 test('every registered course has a place in teaching order, and nothing else does',()=>{
  assert.deepEqual([...courseOrder].sort(),Object.keys({...courses,...currentCourses}).sort());
@@ -38,17 +37,6 @@ test('archived and current workspace bookmarks use distinct routes',()=>{
  assert.deepEqual(workspaceRoute('#mol/practice'),{course:'MOL',view:'practice'});
  assert.deepEqual(workspaceRoute('#mol/booklet'),{course:'MOL',view:'booklet'});
  for(const hash of ['#archive/planner','#archive/countdowns','#renal/grades','#archive/learning/stale'])assert.equal(workspaceRoute(hash),null);
-});
-
-test('Renal workspace uses distinct, exact official sessions for the student group',()=>{
- const assigned=event=>event.studentGroups.includes('M1')&&(!event.studentSection||event.studentSection==='A');
- const lectures=renalSessions(timetable.events,assigned,['anatomy','physiology']);
- const labs=renalSessions(timetable.events,assigned,['lab']);
- assert.ok(lectures.length>5&&labs.length>0);
- assert.ok(lectures.some(event=>event.title==='A1'&&event.detail.includes('Posterior abdominal wall')));
- assert.ok(labs.every(event=>event.studentSection!=='B'));
- assert.ok([...lectures,...labs].every(event=>event.course==='REN'&&event.cell&&timetable.events.includes(event)));
- assert.equal(new Set(lectures.map(event=>event.title+'|'+event.detail)).size,lectures.length);
 });
 
 test('question pack data are outside the startup initializer and awaited on entry to practice',()=>{
@@ -133,7 +121,6 @@ test('Renal and CVP booklet positions merge independently with stable answer IDs
  assert.deepEqual(merged.renalNavigation,older.renalNavigation);
  assert.deepEqual(Object.keys(merged.booklet),['cvp19','ren-booklet-p6-q11']);
 });
-
 
 test('archive filtering recognizes CVP lecture, exam and material associations',()=>{
  for(const item of [

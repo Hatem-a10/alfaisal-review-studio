@@ -8,18 +8,6 @@ export async function reservePersonalUpload(db:D1Database,row:PersonalUpload,lim
  ON CONFLICT(id) DO NOTHING`).bind(row.id,row.user,row.name,row.lectureId,row.mime,row.bytes,row.pageCount,row.createdAt,row.user,limit-row.bytes).run();
  return Number(result.meta.changes)>0;
 }
-export async function withinPersonalQuota(db:D1Database,user:string,bytes:number,limit=PERSONAL_UPLOAD_LIMIT){
- const row=await db.prepare('SELECT COALESCE(SUM(bytes),0) AS bytes FROM study_materials WHERE user_id=?').bind(user).first<{bytes:number}>();
- return Number(row?.bytes||0)+bytes<=limit;
-}
-export async function hasZipHeader(file:File){
- const bytes=new Uint8Array(await file.slice(0,4).arrayBuffer());
- return bytes.length===4&&bytes[0]===0x50&&bytes[1]===0x4b&&bytes[2]===0x03&&bytes[3]===0x04;
-}
-export async function hasPdfHeader(file:File){
- const bytes=new Uint8Array(await file.slice(0,1024).arrayBuffer());
- return new TextDecoder().decode(bytes).includes('%PDF-');
-}
 
 // Structural ZIP validation, not a claim that a compressed database has valid card rows.
 // Central directory is bounded, then the recognized collection's local header is checked.

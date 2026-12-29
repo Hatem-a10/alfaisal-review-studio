@@ -82,7 +82,6 @@ function applyRenalScheduleAssessments(timetable){
   DATA.events.push({id:row.id,date:row.date,title,course,type,detail,source});
  }
 }
-function englishScheduleEvents(start){return GroupSchedules.english(start,settings)}
 function campusWeekEvents(start,shared=scheduleShared){return GroupSchedules.selected(start,settings,officialGroupSchedule,CAMPUS_SCHEDULE.events,shared)}
 let campusWeekSnapshot=null;
 function campusScheduleWeeks(){const base=CAMPUS_SCHEDULE.weeks,official=officialGroupSchedule?.weeks||[];if(campusWeekSnapshot&&campusWeekSnapshot.base===base&&campusWeekSnapshot.official===official)return campusWeekSnapshot.weeks.slice();const weeks=[...base,...official].sort((a,b)=>a.start.localeCompare(b.start));campusWeekSnapshot={base,official,weeks};return weeks.slice()}

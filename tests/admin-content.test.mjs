@@ -32,23 +32,20 @@ test('technical reports use the dedicated category and never accept fake questio
  assert.equal((await contentStudent({request:request('/api/control-center/student/technical-report','POST',{questionId:'CVP-Q1',kind:'technical',details:'App issue'}),env,user,row,path:'/api/control-center/student/technical-report'})).status,400);
  assert.equal((await contentStudent({request:request('/api/control-center/student/technical-report','POST',{questionId:'site-technical',kind:'technical',details:'Settings page failed to save'}),env,user,row,path:'/api/control-center/student/technical-report'})).status,201);
  const report=raw.prepare('SELECT id,category,kind,question_id FROM review_question_reports').get();assert.deepEqual({...report},{id:report.id,category:'technical',kind:'technical',question_id:'site-technical'});
- const forbidden=await callAdmin({request:request('/api/control-center/reports/propose','POST',{}),env,user:{id:'owner-1'},row:{},role:'owner'},'reports','propose',{reportId:report.id,source:'App logs',patch:{explanation:'This is not a question.'}});assert.equal(forbidden.status,400);
 });
 
-test('only an owner can triage, propose and approve; approval does not change live scoring',async()=>{
+test('only an owner can triage; an earlier approved correction stays readable to the owner, not to students',async()=>{
  const {db,raw}=await fixture(),env={DB:db},student={id:'student-1'};
  await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'CVP-Q7',kind:'incorrect-explanation',details:'Explanation reverses the pressure gradient.'}),env,user:student,row:{},path:'/api/control-center/student/reports'});
  const reportId=raw.prepare('SELECT id FROM review_question_reports').get().id;
  const context={request:request('/api/control-center/reports/update','POST',{}),env,user:{id:'owner-1'},row:{},role:'owner'};
  assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','list',{})).status,403);
- assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','propose',{reportId,source:'x',patch:{explanation:'y'}})).status,403);
  assert.equal((await callAdmin(context,'reports','update',{reportId,status:'investigating'})).status,200);
- assert.equal((await callAdmin(context,'reports','propose',{reportId,source:'Lecture P6, slide 14',patch:{explanation:'Pressure moves down its gradient.'}})).status,200);
- assert.equal((await callAdmin({...context,user:{id:'creator-1'},role:'creator'},'reports','approve',{reportId})).status,403);
- const approved=await callAdmin({...context,user:{id:'owner-1'},role:'owner'},'reports','approve',{reportId});assert.equal(approved.status,200);assert.equal((await approved.json()).liveScoringChanged,false);
- assert.equal((await callAdmin({...context,user:{id:'owner-1'},role:'owner'},'reports','approve',{reportId})).status,409);
- const errata=await contentStudent({request:request('/api/control-center/student/errata'),env,user:student,row:{},path:'/api/control-center/student/errata'});assert.deepEqual((await errata.json()).errata[0].patch,{explanation:'Pressure moves down its gradient.'});
- const auditCount=raw.prepare('SELECT count(*) AS n FROM audit').get().n;assert.ok(auditCount>=3);
+ raw.prepare("UPDATE review_question_reports SET patch_json=?,source_reference=?,revision_status='approved' WHERE id=?").run('{"explanation":"Pressure moves down its gradient."}','Lecture P6, slide 14',reportId);
+ const [report]=(await (await callAdmin(context,'reports','list',{})).json()).reports;
+ assert.deepEqual([report.revisionStatus,report.revision.patch.explanation,report.revision.source],['approved','Pressure moves down its gradient.','Lecture P6, slide 14']);
+ assert.equal((await callAdmin(context,'reports','approve',{reportId})).status,400);
+ assert.equal(await contentStudent({request:request('/api/control-center/student/errata'),env,user:student,row:{},path:'/api/control-center/student/errata'}),null);
 });
 
 test('report listings paginate, filter and name the reporter to the owner',async()=>{
@@ -76,7 +73,6 @@ test('announcements validate targets, schedule visibility, and never cross class
  const draft=await callAdmin(context,'announcements','save',{id,title:'M1 update',body:'Accidental draft edit',audience:'class',targetClass:'M1',startsAt:now,expiresAt:later});assert.equal(draft.status,409);assert.equal(raw.prepare('SELECT status FROM review_announcements').get().status,'published');
 });
 
-
 test('default report pagination does not collapse to one result and irrelevant announcements do not consume student limit',async()=>{
  const {db,raw}=await fixture(),env={DB:db},user={id:'student-1'},row={profile_json:JSON.stringify({studentGroup:'M1',studentSection:'A',labGroup:'1.6'})};
  for(let i=0;i<2;i++)assert.equal((await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'REN-Q'+i,kind:'other',details:'Synthetic review'}),env,user,row,path:'/api/control-center/student/reports'})).status,201);
@@ -87,29 +83,9 @@ test('default report pagination does not collapse to one result and irrelevant a
  const notices=await contentStudent({request:request('/api/control-center/student/announcements'),env,user,row,path:'/api/control-center/student/announcements'});
  assert.deepEqual((await notices.json()).announcements.map(a=>a.id),['visible']);
 });
-test('proposal validation rejects nonexistent selected options and duplicates after cleanup',async()=>{
+test('announcements reject POST and malformed profile JSON does not crash notices',async()=>{
  const {db}=await fixture(),env={DB:db},user={id:'student-1'};
- const created=await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'REN-Q1',kind:'other',details:'Synthetic review'}),env,user,path:'/api/control-center/student/reports'});const {id:reportId}=await created.json();
- for(const patch of [{options:['a','b','c','d'],answer:4},{options:['a','A','c','d']},{question:'\u0001'}]){
-  const r=await callAdmin({request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'owner'},role:'owner'},'reports','propose',{reportId,source:'Synthetic source',patch});
-  assert.equal(r.status,400);
- }
-});
-test('review-only endpoints reject POST and malformed profile JSON does not crash notices',async()=>{
- const {db}=await fixture(),env={DB:db},user={id:'student-1'};
- for(const name of ['announcements','errata']){const path='/api/control-center/student/'+name;assert.equal((await contentStudent({request:request(path,'POST',{}),env,user,path})).status,405)}
- const path='/api/control-center/student/announcements';assert.equal((await contentStudent({request:request(path),env,user,row:{profile_json:'null'},path})).status,200);
-});
-test('a proposal replaced between approval read and write cannot be approved by the stale owner request',async()=>{
- const {db,raw}=await fixture(),env={DB:db},user={id:'student-1'};
- const created=await contentStudent({request:request('/api/control-center/student/reports','POST',{questionId:'REN-Q1',kind:'other',details:'Synthetic review'}),env,user,path:'/api/control-center/student/reports'});const {id:reportId}=await created.json();
- const context={request:request('/api/control-center/admin/reports/propose','POST',{}),env,user:{id:'owner'},role:'owner'};
- assert.equal((await callAdmin(context,'reports','propose',{reportId,source:'Synthetic source',patch:{question:'First proposal'}})).status,200);
- const r=await contentAdmin({request:request('/api/control-center/admin/reports/approve','POST',{}),env,user:{id:'owner'},role:'owner',section:'reports',action:'approve',data:{reportId},mutate:async statements=>{
-  raw.prepare('UPDATE review_question_reports SET patch_json=? WHERE id=?').run(JSON.stringify({question:'Different proposal'}),reportId);
-  return db.batch(statements);
- }});
- assert.equal(r.status,409);assert.equal(raw.prepare('SELECT count(*) AS n FROM review_question_revisions').get().n,0);
+ const path='/api/control-center/student/announcements';assert.equal((await contentStudent({request:request(path,'POST',{}),env,user,path})).status,405);assert.equal((await contentStudent({request:request(path),env,user,row:{profile_json:'null'},path})).status,200);
 });
 
 test('the report list filters by exact category',async()=>{

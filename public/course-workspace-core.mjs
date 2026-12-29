@@ -20,17 +20,6 @@ export function workspaceRoute(hash){
  if(archiveViews.includes(view)&&!(view==='ospe'&&config.noOspe)||view==='dashboard'&&course==='REN')return {course,view};
  return null;
 }
-export function renalSessions(events, matches, kinds){
- const seen=new Set();
- if(!Array.isArray(events)||!Array.isArray(kinds)||typeof matches!=='function')return [];
- return events.filter(event=>{
-  if(!event||event.course!=='REN'||typeof event.title!=='string'||!event.title.trim()||!kinds.includes(event.kind)||!matches(event))return false;
-  const key=JSON.stringify([event.title,event.detail||'']);
-  if(seen.has(key))return false;
-  seen.add(key);
-  return true;
- });
-}
 
 
 export function isCvpStudyItem(item){

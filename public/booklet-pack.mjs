@@ -21,7 +21,6 @@ async function withAdminEdits(pack){
  await edits.ready;return {...pack,questions:edits.applyRaw(pack.questions)};
 }
 const loaders={MOL:reviewedBookletLoader('MOL'),REN:reviewedBookletLoader('REN')},packs=new Map();
-export const hasBookletPack=course=>Object.hasOwn(loaders,course);
 // A failed load is forgotten, so the next request retries it.
 export function loadBookletPack(course){
  if(!loaders[course])return Promise.reject(Error('No booklet for '+course));

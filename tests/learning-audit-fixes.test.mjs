@@ -83,23 +83,6 @@ test('lecture rows keep original slide and transcription actions and omit text r
  assert.equal(match('Unrecognized document.pdf'),undefined);
 });
 
-test('upload queue distinguishes saved, pending and failed files and estimates remaining time', () => {
- const source = load('learning.js').split('function materialQueueMarkup()')[1].split('function updateMaterialQueue')[0];
- const html = vm.runInNewContext('(function materialQueueMarkup()'+source+')()', {
-  esc:String, materialQueueStarted:Date.now()-10000, materialQueue:[
-   {name:'deck.pdf',lecture:'CVP A10',state:'Saved'},
-   {name:'notes.pdf',lecture:'CVP A11',state:'Failed',error:'Storage unavailable'},
-   {name:'lecture.pptx',lecture:'CVP A12',state:'Uploading',phase:'Reading slide 3 of 5'},
-   {name:'transcript.pdf',lecture:'CVP A13',state:'Queued'},
-  ],
- });
- assert.match(html,/1 of 4 saved/);
- assert.match(html,/value="2" max="4"/);
- assert.match(html,/CVP A12 · Reading slide 3 of 5 · about/);
- assert.match(html,/Storage unavailable/);
- assert.match(html,/Queued/);
-});
-
 test('adding a question keeps existing draft answers and option order by question ID', () => {
  const source = load('inline-topics.js').split('function inlineSession(l)')[1].split('function inlineLatest')[0];
  const result = vm.runInNewContext('(function inlineSession(l)'+source+')({id:"L"})', {
@@ -322,4 +305,17 @@ test('extra lecture practice preserves core order and excludes optional variants
  }
  assert.equal(added,152);
  assert.equal(held,39);
+});
+
+test('an earlier upload still opens, and only its approved questions join the practice bank', async () => {
+ const source = load('learning.js'), start = source.indexOf('function validUploadQuestion(');
+ const good = {id:'q1',status:'approved',question:'Stem',options:['A','B'],answer:1,explanation:'Because',reasons:['no','yes'],lectureId:'REN-A1',topic:'t',page:3};
+ const context = {
+  uploadBodies:{}, DATA:{items:[{id:'REN-A1'}]}, Learn:{definitions:()=>[]}, ensureMaterialMetadata:async()=>({lectureId:'REN-A1'}),
+  StudyVault:{read:()=>({items:{doc:{candidates:[good,{...good,id:'q2',status:'pending'},{...good,id:'q3',answer:9}]}}})},
+  fetch:async()=>({ok:true,json:async()=>({pages:[{page:1,text:'Text'}],pack:null})}),
+ };
+ const body = await vm.runInNewContext(source.slice(start, source.indexOf('uploadBodies[id]=b;return b}', start)) + 'uploadBodies[id]=b;return b};loadUploadBody("doc")', context);
+ assert.equal(body.pages.length, 1);
+ assert.deepEqual([...body.questions].map(q => [q.id, q.concept, q.references[0].page]), [['reviewed-upload-q1', 't', 3]]);
 });

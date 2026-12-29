@@ -65,3 +65,37 @@ test('release report distinguishes official counts, incomplete coverage and dupl
  c.sets[2].title='Practice questions.pdf';
  assert.throws(()=>subjectReadiness(c),/official/);
 });
+
+test('a save removes revisions past the last ten and files no kept revision uses, never a recent upload',async()=>{
+ const {manageSubjects}=await import('../lib/subject-store.mjs');
+ const old=new Date(Date.now()-3*86400000),objects=new Map();let row=null;
+ const put=(key,value,uploaded=old)=>objects.set(key,{value,uploaded});
+ const env={
+  DB:{prepare:sql=>({bind:(...p)=>({first:async()=>row&&{value:row},run(){
+   if(sql.startsWith('UPDATE')){if(row!==p[2])return {meta:{changes:0}};row=p[0]}else row=p[1];
+   return {meta:{changes:1}};
+  }})})},
+  BUCKET:{
+   async get(key){const o=objects.get(key);return o&&{json:async()=>JSON.parse(o.value)}},
+   async head(key){return objects.has(key)?{size:1}:null},
+   async put(key,value){put(key,value)},
+   async delete(keys){for(const key of keys)objects.delete(key)},
+   async list({prefix,cursor}){const keys=[...objects.keys()].filter(k=>k.startsWith(prefix)).sort(),at=Number(cursor||0);
+    return {objects:keys.slice(at,at+5).map(key=>({key,uploaded:objects.get(key).uploaded})),truncated:at+5<keys.length,cursor:String(at+5)}},
+  },
+ };
+ const files='builder/BIO123/files/',pdf=n=>String(n).padStart(32,'0')+'.pdf';
+ put(files+pdf(98),'%PDF-');put(files+pdf(99),'%PDF-',new Date());
+ put('builder/BIO1234/files/'+pdf(1),'%PDF-');
+ const course=sample();course.active=false;
+ for(let n=0;n<13;n++){
+  put(files+pdf(n),'%PDF-');course.lectures[0].slides=pdf(n);
+  const form=new FormData();form.set('course',JSON.stringify(course));form.set('revision',row?JSON.parse(row).revision:'');
+  const response=await manageSubjects({env,request:new Request('https://x.test/',{method:'POST',body:form}),mutate:async statements=>statements.map(s=>s.run())},new URLSearchParams({id:'BIO123'}));
+  assert.equal(response.status,200,await response.clone().text());
+ }
+ const {revision,history}=JSON.parse(row),keys=[...objects.keys()];
+ assert.deepEqual(keys.filter(k=>k.startsWith('builder/BIO123/')&&!k.includes('/files/')).map(k=>k.slice(15)).sort(),[revision,...history.map(h=>h.id)].sort());
+ assert.deepEqual(keys.filter(k=>k.startsWith(files)).map(k=>k.slice(files.length)).sort(),[...Array.from({length:11},(_,i)=>pdf(i+2)),pdf(99)].sort());
+ assert.ok(objects.has('builder/BIO1234/files/'+pdf(1)),'another course is never touched');
+});

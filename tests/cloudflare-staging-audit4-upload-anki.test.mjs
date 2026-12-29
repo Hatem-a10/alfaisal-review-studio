@@ -23,15 +23,6 @@ test('image-only Anki conditionals render their contents and absent prototype na
  const card={fields:{Image:'<img src="diagram.png">'},deck:'Test',model:'Basic',template:{name:'Basic',qfmt:'{{#Image}}{{Image}}{{/Image}}{{constructor}}',afmt:'{{Image}}'}};
  const html=E.template(card,false);assert.match(html,/<img/);assert.doesNotMatch(html,/function Object|native code/);
 });
-test('attachment upload preserves actual presentation order and accounts for omitted figures',()=>{
- const read=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
- assert.match(read('upload-review.js'),/ppt\/_rels\/presentation\.xml\.rels/);
- assert.match(read('upload-review.js'),/getElementsByTagNameNS\('\*','sldId'\)/);
- assert.match(read('upload-review.js'),/omittedFigures\+\+/);
- assert.match(read('learning.js'),/form.set\('attachKnown','1'\)/);
- assert.match(read('upload-review.js'),/form.set\('attachKnown','1'\)/);
- assert.match(read('learning.js'),/finally\{await pdf.destroy\(\)\}/);
-});
 test('download and refresh operations retain the account that initiated them',()=>{
  const source=readFileSync(new URL('../public/anki.js',import.meta.url),'utf8');
  assert.match(source,/run!==ankiLoadGeneration\|\|ankiAccount\(\)!==account/);

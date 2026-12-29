@@ -66,4 +66,3 @@ export function renalMegaPack(pack) {
  return out;
 }
 
-export const renalMegaLectureIds = megaLectures.map(entry => entry.id);

@@ -1230,20 +1230,6 @@ export async function openAdminCenter(){
     field('status','Status',{choices:['open','investigating','resolved','rejected'],value:report.status}),
     field('note','Review note',{type:'textarea',value:report.reviewNote,maxLength:1200}),
    ],'Save status',values=>mutation('reports/update',{reportId:id,...values}))));
-   if(report.category!=='technical')controls.push(rowAction('Propose correction',()=>openForm('Propose correction',[
-    field('question','Proposed question wording',{type:'textarea',maxLength:2000}),
-    field('explanation','Corrected explanation',{type:'textarea',maxLength:3000}),
-    field('answer','Proposed answer option (requires reviewed release)',{choices:[['','Keep answer'],['0','A'],['1','B'],['2','C'],['3','D'],['4','E']]}),
-    field('source','Verified source and page',{required:true,maxLength:400}),
-   ],'Submit proposal',values=>{
-    const patch=Object.fromEntries(Object.entries({question:values.question,explanation:values.explanation}).filter(([,value])=>value.trim()));
-    if(values.answer!=='')patch.answer=Number(values.answer);
-    return mutation('reports/propose',{reportId:id,patch,source:values.source});
-   })));
-   if(report.revisionStatus==='proposed')controls.push(
-    rowAction('Approve',()=>put('reports','approve',{reportId:id},'Publish this correction?','Review the proposal and source before approving.')),
-    rowAction('Reject',()=>put('reports','reject',{reportId:id},'Reject this proposal?','The original question remains available for study.')),
-   );
    const item=node('details',null,{class:'acc-report',name:'acc-reports','data-record':id});
    const head=node('div',null,{class:'acc-report-head'});
    const category=(report.category||report.kind||'Other').replaceAll('-',' ');

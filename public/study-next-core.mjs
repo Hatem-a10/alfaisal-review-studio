@@ -1,32 +1,5 @@
 const dateOffset=(date,days)=>new Date(Date.parse(date+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
 
-export function catchupPreview(tasks,{date,minutes,events=[],targets=new Map()}){
- const estimates=[25,20,15];
- const due=tasks.filter(task=>task.date&&task.date<=date&&!task.done);
- const later=new Map(tasks.filter(task=>task.date>date&&!task.done).map(task=>[task.date,0]));
- for(const task of tasks)if(task.date>date&&!task.done)later.set(task.date,later.get(task.date)+estimates[task.p]);
- const pending=due.sort((a,b)=>a.p-b.p||String(targets.get(a.x.id)||'9999').localeCompare(targets.get(b.x.id)||'9999')||a.date.localeCompare(b.date));
- const selected=[],moved=[],unplaced=[],blocked=new Set(),schedule=new Map(tasks.map(t=>[t.x.id+':'+t.p,t.date]));
- let used=0;
- for(const task of pending){
-  const {x,p}=task,estimate=estimates[p];
-  if(blocked.has(x.id)){unplaced.push(task);continue;}
-  if(used+estimate<=minutes&&!moved.some(m=>m.id===x.id)){selected.push({...task,estimate});used+=estimate;continue;}
-  const previous=schedule.get(x.id+':'+(p-1)),next=schedule.get(x.id+':'+(p+1)),deadline=targets.get(x.id);
-  let destination;
-  for(let offset=1;offset<=14;offset++){
-   const day=dateOffset(date,offset);
-   if(previous&&day<previous||next&&day>next||deadline&&day>=deadline)continue;
-   if(events.some(e=>e.date===day&&/final|exam|break|holiday/i.test(e.kind+' '+e.type)))continue;
-   if((later.get(day)||0)+estimate<=Math.min(90,Math.max(25,minutes))){destination=day;break;}
-  }
-  if(!destination){unplaced.push(task);blocked.add(x.id);continue;}
-  moved.push({id:x.id,title:x.title,pass:p,from:task.date,to:destination});
-  schedule.set(x.id+':'+p,destination);
-  later.set(destination,(later.get(destination)||0)+estimate);
- }
- return {selected,moved,unplaced,used};
-}
 
 const stem=q=>String(q?.question||q?.stem||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
 const usable=q=>Number.isInteger(q?.answer)&&q.answer>=0&&q.answer<q.options?.length;
@@ -116,16 +89,3 @@ export function latestResume(entries){
  return entries.reduce((latest,entry)=>time(entry)>time(latest)?entry:latest);
 }
 
-export function nextClass(events,{date,minute}){
- const eligible=new Set(['anatomy','physiology','mol','lab','assessment','english']);
- const seen=new Set();
- const rows=(events||[]).filter(e=>{
-  if(!e||!eligible.has(e.kind)||typeof e.date!=='string'||!Number.isInteger(e.start)||!Number.isInteger(e.end)||e.start<0||e.end>1440||e.start>=e.end||e.date<date||e.date===date&&e.end<=minute)return false;
-  const key=e.id||[e.date,e.start,e.end,e.title].join('|');if(seen.has(key))return false;seen.add(key);return true;
- }).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start||a.end-b.end);
- const current=rows.filter(e=>e.date===date&&e.start<=minute);
- const next=rows.find(e=>e.date>date||e.start>minute)||null;
- const focus=current.length?current:next?[next]:[];
- const overlaps=rows.filter(e=>focus.some(f=>e!==f&&e.date===f.date&&e.start<f.end&&e.end>f.start));
- return {current,next,overlaps};
-}

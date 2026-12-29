@@ -6,10 +6,9 @@ import {catalogCourse,catalogKind} from './original-catalog.mjs?v=12';
 import {escapeHTML as escapeHTML} from './html-escape.mjs';
 import {bookletAnnotation,bookletCheckResult,mergeBookletAnnotations} from './phase2-practice-core.mjs';
 import {bookletMockQuestions} from './reviewed-mock-pool.mjs';
-import {bookletRepeatCount,groupBookletRepeats} from './booklet-repeats.mjs';
+import {groupBookletRepeats} from './booklet-repeats.mjs';
 import {loadBookletPack,reviewedBookletLoader} from './booklet-pack.mjs';
 export {reviewedBookletLoader};
-import {bookletDisplayStem} from './active-booklet-core.mjs';
 import {bookletSections} from './renal-study.mjs';
 import {withQuestionContext,load as loadCvpBooklet} from './cvp19-booklet.mjs';
 import {formulaPage,installFormulas,resetFormulaView} from './formulas-practice.mjs?v=2';
@@ -17,7 +16,6 @@ import {bookletEntry,bookletGroupEntry,bookletFilterMatches,bookletTypeAllowed,r
 export {bookletCheckResult,recordBookletAnswers,deduplicateQuestions,analytics,rankWeakQuestions,updateSnapshot,coverageAudit,selectBooklet,advanceBooklet,previousBooklet,enforceHistoryLimit,randomizeBooklet} from './phase2-practice-core.mjs';
 export {loadActiveBooklet};
 const clone=x=>JSON.parse(JSON.stringify(x));
-export function bookletAnswerDetails(q,state){if(!state.completed||q.type!=='mcq'||!Array.isArray(q.options))return '';const accepted=(q.acceptedAnswers||[q.answer]).filter(i=>Number.isInteger(i)&&i>=0&&i<q.options.length);if(!accepted.length)return '';const answers=accepted.map(i=>`${String.fromCharCode(65+i)}. ${escapeHTML(q.options[i])}`).join(' / '),label=q.answer===null?'Accepted source alternatives (self-check):':'Correct answer:';const reasons=Array.isArray(q.reasons)&&q.reasons.some(Boolean)?`<details class="booklet-option-reasons"><summary>Why each option fits or fails</summary>${q.options.map((o,i)=>`<p><b>${String.fromCharCode(65+i)}. ${escapeHTML(o)}</b><br>${escapeHTML(q.reasons[i]||'')}</p>`).join('')}</details>`:'';return `<p><strong>${label} ${answers}</strong></p>${reasons}`}
 const bookletCourse=()=>globalThis.reviewBookletCourse?.()||'CVP';
 const isRenalBooklet=()=>bookletCourse()==='REN';
 const activeBookletLoaders={MOL:()=>loadBookletPack('MOL'),REN:()=>loadBookletPack('REN')};
@@ -99,12 +97,9 @@ function load(){
   if(view==='booklet'&&bookletCourse()==='CVP'||onHub())render();
  });
 }
-let bookletVersion=null;
 function current(d){
  const x=selectBooklet(bookletPack().questions,d),group=x.question;
- const version=group&&group.id===bookletVersion?.groupId
-  ?group.bookletVersions?.find(q=>q.id===bookletVersion.id):null;
- const question=version||group?.bookletVersions?.[0]||group;
+ const question=group?.bookletVersions?.[0]||group;
  return {
   a:x.list,group,q:question?withQuestionContext(question,rawBookletPack()):null,
   position:group?Math.max(0,x.list.findIndex(q=>q.id===group.id)):x.position,
@@ -174,30 +169,6 @@ if(resume?.course===bookletCourse()){
  }
 }
 return progressMarkup(pack,d.booklet);
-}
-export function bookletRepeatBadge(q){
- const count=bookletRepeatCount(q);
- return count>1?` <span class="booklet-repeat" title="Appears ${count} times in the source booklet">×${count}</span>`:'';
-}
-const bookletVersionLabel=index=>index<=0?'Main':'Alternative '+index;
-export function bookletVersionPicker(group,current,pdf,entries={}){
- const badge=bookletRepeatBadge(group);
- if(!badge)return '';
- const versions=group.bookletVersions;
- return `<details class="booklet-versions"><summary aria-label="${versions?'Question versions':'Source appearances'}, ${bookletRepeatCount(group)} appearances">${badge}</summary>
-  <div class="booklet-versions-content">${versions?`<ul aria-label="Question versions">${versions.map((version,i)=>{
-   const status=bookletEntry(version,entries);
-   const label=status?.correct===true?' · Correct':status?.correct===false?' · Mistake':status?.completed?' · Self-checked':'';
-   return `<li><button type="button" data-booklet-version="${escapeHTML(version.id)}" aria-pressed="${current.id===version.id}">${bookletVersionLabel(i)} · p. ${Number(version.page)}${label}</button></li>`;
-  }).join('')}</ul>`:''}${repeatedSourceMarkup(group,pdf)}</div></details>`;
-}
-function repeatedSourceMarkup(q,pdf){
- const locations=q.sourceLocations||[];
- if(locations.length<2)return '';
- return `<ul aria-label="Source appearances">${locations.map(loc=>{
-  const label=[loc.section,loc.number!=null?'Q'+loc.number:'','p. '+loc.page].filter(Boolean).map(escapeHTML).join(' · ');
-  return `<li>${pdf?`<a href="${pdf}#page=${Number(loc.page)}" target="_blank" rel="noopener">${label}</a>`:label}</li>`;
- }).join('')}</ul>`;
 }
 function filters(d){const mol=bookletCourse()==='MOL',subjects=mol?[...(activeBooklets.MOL?.chapters||[]).map(chapter=>'MOL '+chapter.number),'Written cases','Lab']:['Physiology','Anatomy','Histology','Embryology'];return `<div class="booklet-filters"><div class="booklet-modes">${[['bookletIncludeMCQ','Include MCQs',d.bookletIncludeMCQ!==false],['bookletIncludeSAQ','Include SAQs',d.bookletIncludeSAQ!==false],...(mol?[]:[['bookletIncludeOSPE','Include OSPE',d.bookletIncludeOSPE!==false]]),['bookletRandom','Random order',!!d.bookletRandom]].map(([key,label,on])=>`<label><input type="checkbox" data-booklet-mode="${key}" ${on?'checked':''}><span>${label}</span></label>`).join('')}</div><label>Show <select id="p2filter">${[['all','All questions'],['unanswered','Unanswered'],['wrong','Wrong'],['completed','Completed'],['flagged','Flagged'],['noted','With personal notes']].map(([v,l])=>`<option value="${v}" ${d.filter===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Subject <select id="bookletDiscipline">${['all',...subjects].map(v=>`<option value="${v}" ${(d.bookletDiscipline||'all')===v?'selected':''}>${v==='all'?'All subjects':v}</option>`).join('')}</select></label></div>`}
 const termCourse=course=>course==='GIT'||course==='MOL125'||!!globalThis.reviewCourseConfig?.(course)?.builder;
@@ -421,44 +392,6 @@ function revealBookletTarget(element){
  const delta=bookletScrollOffset(element.getBoundingClientRect(),top+14,bottom-14);
  if(delta)window.scrollBy({top:delta,behavior:'instant'});
 }
-function handleBookletKey(event){
- const key=event.key;
- if(view!=='booklet'||bookletProgressCourse===bookletCourse()||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||
-    event.target.closest?.('textarea,select,[contenteditable=true],input:not([name=p2answer])')||document.querySelector('dialog[open]'))return;
- const vertical=key==='ArrowUp'||key==='ArrowDown';
- if(event.repeat&&!vertical)return;
- if(key==='ArrowDown'&&!event.repeat){
-  const reasons=document.querySelector('.booklet-question .booklet-option-reasons:not([open])');
-  const page=document.scrollingElement;
-  if(reasons&&page&&Math.ceil(page.scrollTop+page.clientHeight)>=page.scrollHeight-2){
-   event.preventDefault();
-   reasons.open=true;
-   const summary=reasons.querySelector('summary');
-   summary?.focus({preventScroll:true});
-   revealBookletTarget(summary);
-   return;
-  }
- }
- if(vertical||/^[a-e1-5]$/i.test(key)){
-  const choices=[...document.querySelectorAll('.booklet-answers input:not(:disabled)')];
-  if(!choices.length)return;
-  const selected=choices.findIndex(choice=>choice.checked),direction=key==='ArrowUp'?-1:1;
-  const index=vertical?(selected<0?(direction===1?0:choices.length-1):(selected+direction+choices.length)%choices.length)
-   :/^[1-5]$/.test(key)?Number(key)-1:key.toUpperCase().charCodeAt(0)-65;
-  const choice=choices[index];
-  if(!choice)return;
-  event.preventDefault();
-  choice.click();
-  choice.focus({preventScroll:true});
-  revealBookletTarget(choice.closest('label'));
-  return;
- }
- if(key==='Enter'&&event.target.closest?.('button,a,summary'))return;
- const checking=key==='Enter'||key==='ArrowRight'&&document.querySelector('input[name=p2answer]:checked');
- const action=key==='ArrowLeft'?document.getElementById('p2prev')
-  :key==='Enter'||key==='ArrowRight'?(checking?document.getElementById('p2check'):null)||document.getElementById('p2next'):null;
- if(action&&!action.disabled){event.preventDefault();action.click()}
-}
 
 export function install(){if(installed)return;installed=true;
  document.addEventListener('submit',e=>{
@@ -576,14 +509,7 @@ export function install(){if(installed)return;installed=true;
   target?.focus({preventScroll:true});
   return;
  }
- const d=readBooklet(),{group,q}=current(d);if(!q)return;d.booklet??={};
- if(b.dataset.bookletVersion){
-  if(!group.bookletVersions?.some(version=>version.id===b.dataset.bookletVersion))return;
-  bookletVersion={groupId:group.id,id:b.dataset.bookletVersion};
-  render();
-  const stem=document.getElementById('bookletStem');stem?.focus({preventScroll:true});revealBookletTarget(stem);
-  return;
- }
+ const d=readBooklet(),{q}=current(d);if(!q)return;d.booklet??={};
  if(b.id==='p2flag'||b.id==='p2saveNote'){
   const old=bookletAnnotation(q,d.bookletAnnotations),at=new Date().toISOString();
   const note=document.querySelector('#p2note')?.value;
@@ -602,7 +528,6 @@ export function install(){if(installed)return;installed=true;
   const prompt=window.reviewSelfCheckQuestion({...q,explanation:q.sourceExplanation||q.explanation||q.printedAnswer},lectureIds,'Booklet · self-check');
   window.reviewRecordWrongResults?.([prompt],[checked.correct?0:1],{at:checked.at});
  }
- if(['p2prev','p2next','p2resume'].includes(b.id))bookletVersion=null;
  render();
  const next=b.id==='p2check'?document.querySelector('.booklet-question .answer-feedback'):document.getElementById('bookletStem');
  if(next){
