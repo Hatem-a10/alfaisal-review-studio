@@ -6,13 +6,11 @@
 //
 // capture needs `npm run build:staging` first. The diff never fails the run: it writes
 // <out-dir>/report.md and report.json, plus a diff image for every page that changed.
-import {spawn,spawnSync} from 'node:child_process';
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,readdirSync,existsSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {createRequire} from 'node:module';
-import {pbkdf2Sync,randomBytes,randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
+import {startLocalStaging} from './local-staging.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.REVIEW_BROWSER_MODULE||'playwright');
@@ -28,49 +26,23 @@ export const MODES=[
  {name:'ipad-portrait-dark',viewport:{width:820,height:1180},theme:'amoled',touch:true},
 ];
 // A documented Renal weekday, so schedules and countdowns don't change with the runner's clock.
-const MANAGED='window.REVIEW_STUDIO_FRESH_ACCOUNTS=true';
 const FIXED_TIME=new Date('2026-11-30T10:15:00+03:00');
 // A page counts as changed when more than this share of its pixels differ.
 export const CHANGED_RATIO=0.002;
 
 async function capture(outDir){
  mkdirSync(outDir,{recursive:true});
- const base=JSON.parse(readFileSync('dist/server/wrangler.json','utf8'));
- if(base.vars?.REVIEW_STUDIO_DEPLOYMENT!=='staging')throw Error('Build staging first; never use a production candidate.');
- const temp=mkdtempSync(join(tmpdir(),'review-shots-')),config=resolve('dist/server/screenshot-fixture.json');
- const secret=randomBytes(32).toString('hex'),password=randomBytes(16).toString('hex'),salt=randomBytes(16);
- const hash='pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+pbkdf2Sync(password,salt,100000,32,'sha256').toString('hex');
- const accounts=['one','two'].map(n=>({id:'staging-'+n,email:n+'@example.test',name:'Synthetic '+n,passwordHash:hash}));
- const cfg={...base,name:'review-studio-screenshot-fixture',workers_dev:false,preview_urls:false,routes:[],
-  vars:{REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_STAGING_SESSION_SECRET:secret,REVIEW_STUDIO_STAGING_ACCOUNTS:JSON.stringify(accounts)},
-  d1_databases:[{binding:'DB',database_name:'screenshot-synthetic',database_id:randomUUID()}],r2_buckets:[{binding:'BUCKET',bucket_name:'screenshot-synthetic'}]};
- delete cfg.account_id;delete cfg.observability;delete cfg.services;
- writeFileSync(config,JSON.stringify(cfg),{mode:0o600});
- const wrangler=resolve('node_modules/wrangler/bin/wrangler.js'),port=process.env.SCREENSHOT_PORT||'8797',origin='https://localhost:'+port;
- const local=['--config',config,'--local','--persist-to',temp],env={...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:''};
- let server,browser;const shots=[];
+ const staging=await startLocalStaging('screenshot',process.env.SCREENSHOT_PORT||8797),{origin}=staging;
+ let browser;const shots=[];
  try{
-  const schema=['drizzle/0000_huge_gladiator.sql','drizzle/0001_purple_norman_osborn.sql',...['schema','managed-accounts','admin-control','profile-history','admin-content','admin-academics','admin-resources'].map(f=>'staging/'+f+'.sql')];
-  for(const file of schema){
-   const result=spawnSync(process.execPath,[wrangler,'d1','execute','DB',...local,'--file',file],{stdio:'ignore',env});
-   if(result.status!==0)throw Error('Local synthetic schema failed: '+file);
-  }
-  server=spawn(process.execPath,[wrangler,'dev',...local,'--ip','127.0.0.1','--port',port,'--local-protocol','https','--inspector-port','0'],{stdio:'ignore',env});
   browser=await chromium.launch({headless:true});
   // One signed-in session with a finished profile, reused by every mode.
   const setup=await browser.newContext({ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.43'}});
-  // Real staging and production serve managed accounts, which turn on the current-term (GIT 113, MOL 125) UI.
-  await setup.addInitScript(MANAGED);
   await setup.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-  let ready=false;
-  for(let i=0;i<90&&!ready;i++){try{const h=await setup.request.get(origin+'/staging/health',{timeout:2000});ready=h.ok()&&(await h.json()).authentication==='synthetic-signed-session'}catch{}if(!ready)await delay(1000)}
-  if(!ready)throw Error('Local staging Worker did not start.');
+  await staging.ready(setup);
   const page=await setup.newPage();
   await page.clock.setFixedTime(FIXED_TIME);
-  await page.goto(origin+'/');await page.waitForURL('**/staging/signin**');
-  await page.getByLabel('Email').fill(accounts[0].email);await page.getByLabel('Password').fill(password);
-  await page.getByRole('button',{name:/sign in/i}).click();
-  await page.waitForURL(url=>url.origin===origin&&['/','/index.html'].includes(url.pathname),{timeout:30000,waitUntil:'domcontentloaded'});
+  await staging.signUp(page,'one');
   await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});
   const welcome=page.locator('#studentProfileSetup');
   if(await welcome.waitFor({state:'visible',timeout:20000}).then(()=>true,()=>false)){
@@ -86,7 +58,6 @@ async function capture(outDir){
    const context=await browser.newContext({viewport:mode.viewport,isMobile:!!mode.mobile,hasTouch:!!(mode.mobile||mode.touch),deviceScaleFactor:1,
     reducedMotion:'reduce',ignoreHTTPSErrors:true,serviceWorkers:'block',storageState:state,extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.43'}});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-   await context.addInitScript(MANAGED);
    const tab=await context.newPage();await tab.clock.setFixedTime(FIXED_TIME);
    await tab.goto(origin+'/#dashboard');await tab.locator('html[data-boot="ready"]').waitFor({timeout:60000});
    const setTheme=()=>tab.evaluate(t=>{if((document.documentElement.dataset.theme==='amoled')!==(t==='amoled'))document.querySelector('#themeToggle')?.click()},mode.theme);
@@ -146,8 +117,7 @@ async function capture(outDir){
   console.log('Captured',shots.length,'screenshots in',outDir);
  }finally{
   if(browser)await browser.close().catch(()=>{});
-  if(server){server.kill('SIGTERM');await Promise.race([new Promise(r=>server.once('exit',r)),delay(5000)]);if(server.exitCode===null)server.kill('SIGKILL')}
-  rmSync(config,{force:true});rmSync(temp,{recursive:true,force:true});
+  await staging.stop();
  }
 }
 

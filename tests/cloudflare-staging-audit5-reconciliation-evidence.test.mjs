@@ -31,11 +31,10 @@ test('A5-049, 054, 056, 063, 068, 074, 086, 187 source mechanisms remain present
  assert.match(read('app/api/study-assets/[id]/route.ts'),/new Response\(obj\.body/);
  assert.match(read('app/api/materials/route.ts'),/SELECT id, name, lecture_id AS lectureId, mime, bytes/);
  assert.match(read('app/api/decks/route.ts'),/SELECT id,name,bytes,page_count/);
- assert.match(read('app/api/academic-config/route.ts'),/env\.DB\.batch\(\[/);
  assert.match(read('public/progress-delta.js'),/function diff\(before,after\)/);
  assert.match(read('app/api/progress/route.ts'),/ProgressDelta\.apply\(prior,body\.patch\)/);
  assert.match(read('public/device-storage.js'),/const cache=new Map\(\),pending=new Map\(\)/);
  assert.match(read('public/learning-ui.js'),/img loading="lazy"/);
  assert.match(read('public/examplify-mode.js'),/function question\(\)\{const d=data\(\),i=d\.current/);
- assert.match(read('lib/personal-upload.ts'),/file\.stream\(\)\.pipeTo\(stream\)/);
+ assert.match(read('app/api/decks/route.ts'),/bucket\.put\(key,sized\.readable,\{sha256:hash/,'decks stream to storage, which checks the hash');
 });

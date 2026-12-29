@@ -13,12 +13,12 @@ test('change notes group by kind and keep internal notes apart',()=>{
 
 test('screenshot diff is local, synthetic, informational and limited to UI changes',()=>{
  const wf=readFileSync(new URL('../.github/workflows/screenshot-diff.yml',import.meta.url),'utf8');
- const script=readFileSync(new URL('../scripts/screenshot-pages.mjs',import.meta.url),'utf8');
+ const script=readFileSync(new URL('../scripts/screenshot-pages.mjs',import.meta.url),'utf8'),local=readFileSync(new URL('../scripts/local-staging.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(wf,/secrets\.|environment:|CLOUDFLARE_API_TOKEN|wrangler (deploy|versions|preview)/,'no hosting credentials or deploys');
  assert.match(wf,/paths:\n\s+- 'public\/\*\*'/,'runs only for UI-affecting paths');
  assert.match(wf,/cancel-in-progress: true/);
  assert.doesNotMatch(script,/process\.exit(Code)?\s*=?\s*\(?1/,'a visual change never fails the run');
- assert.match(script,/REVIEW_STUDIO_DEPLOYMENT!=='staging'/,'refuses a production build');
- assert.match(script,/CLOUDFLARE_API_TOKEN:''/,'local Worker gets no Cloudflare credentials');
+ assert.match(local,/REVIEW_STUDIO_DEPLOYMENT!=='staging'/,'refuses a production build');
+ assert.match(local,/CLOUDFLARE_API_TOKEN:''/,'local Worker gets no Cloudflare credentials');
  assert.match(wf,/<!-- screenshot-diff -->/,'one PR comment, updated in place');
 });

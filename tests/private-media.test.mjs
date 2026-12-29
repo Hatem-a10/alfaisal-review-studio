@@ -8,10 +8,10 @@ import ts from 'typescript';
 const body='private model bytes',sha=createHash('sha256').update(body).digest('hex');
 const manifest=[{path:'anatomy-models/ribcage.glb.gz',size:body.length,sha,type:'application/gzip'}];
 const origin='https://studio.example';
-const auth={'oai-authenticated-user-id':'owner'};
+const auth={'oai-authenticated-user-id':'owner','x-review-studio-managed':'1','x-review-studio-owner':'1'};
 
 function setup(){
- const files=new Map(),env={REVIEW_STUDIO_OWNER_ACCOUNT_KEY:createHash('sha256').update('review-studio:owner').digest('hex'),BUCKET:{
+ const files=new Map(),env={BUCKET:{
   async put(key,bytes,metadata){files.set(key,{key,body:bytes,size:bytes.byteLength,arrayBuffer:async()=>bytes,...metadata});},
   async get(key){return files.get(key);},
   async head(key){const row=files.get(key);return row&&{size:row.size,customMetadata:row.customMetadata};},

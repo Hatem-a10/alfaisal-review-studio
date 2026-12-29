@@ -1,9 +1,19 @@
 import {builderId,builderRoot,subjectFiles,subjectPath,savedRange,RELEASE_CACHE,cacheKind,validAccount,privateCacheName,privateCacheNames,obsoleteCoreCache,fitsCache,offlinePrecacheWidth,prioritizeOfflineAssets,courseCacheName,offlineCoursePath,offlineCourseIds,MAX_CACHE_BYTES} from './phase3-cache-policy.mjs';
 const courseJobs=new Map();
-const CORE=RELEASE_CACHE+':core',clientsByAccount=new Map(),accountEpoch=new Map(),privateWrites=new Map(),clearing=new Map(),staticFlights=new Map();
+const CORE=RELEASE_CACHE+':core',clientsByAccount=new Map(),accountEpoch=new Map(),privateWrites=new Map(),clearing=new Map(),staticFlights=new Map(),asking=new Map();
 const epoch=account=>accountEpoch.get(account)||0;
 const accountHeader='X-Review-Cache-Account';
+// Browsers stop an idle service worker, which empties clientsByAccount. The open page then says again who is signed in.
+function askAccount(id){
+ if(!asking.has(id)){
+  let answer;const task=new Promise(resolve=>{answer=resolve});task.answer=answer;asking.set(id,task);
+  const timer=setTimeout(answer,3000);task.then(()=>{clearTimeout(timer);asking.delete(id)});
+  Promise.resolve(self.clients?.get(id)).then(client=>client?client.postMessage({type:'ACCOUNT?'}):answer()).catch(()=>answer());
+ }
+ return asking.get(id).then(()=>clientsByAccount.get(id));
+}
 const unavailable=(message,status=409)=>new Response(message,{status,headers:{'Content-Type':'text/plain','Cache-Control':'no-store'}});
+const notSaved=()=>unavailable('This item is not downloaded for offline use.',503);
 const store=async(cache,request,response,limited=false,guard=()=>true)=>{
  if(!response.ok||response.redirected||response.headers?.has?.('X-Review-Stand-In')||response.type==='opaque'||!await fitsCache(response)||!guard())return false;
  try{await cache.put(request,response.clone());const keys=limited?await cache.keys():[];if(limited&&keys.length>240)for(const key of keys.slice(0,keys.length-240))await cache.delete(key);return true}catch{return false}
@@ -126,10 +136,10 @@ async function courseOfflineAction(event,account,course,action){
 }
 self.addEventListener('message',event=>{
  const id=event.source?.id,data=event.data;
- if(data?.type==='ACCOUNT'&&id){if(validAccount(data.key))clientsByAccount.set(id,data.key);else clientsByAccount.delete(id);event.ports[0]?.postMessage({bound:validAccount(data.key)})}
- if(data?.type==='OFFLINE_COURSE'&&id&&(offlineCourseIds.includes(data.course)||builderId(data.course))&&['status','download','remove'].includes(data.action))event.waitUntil((async()=>{try{const account=clientsByAccount.get(id);if(!account)throw Error('No verified account is bound.');const result=await courseOfflineAction(event,account,data.course,data.action);event.ports[0]?.postMessage({ok:true,...result})}catch(error){event.ports[0]?.postMessage({ok:false,error:error.message||'Offline course operation failed.'})}})());
+ if(data?.type==='ACCOUNT'&&id){if(validAccount(data.key))clientsByAccount.set(id,data.key);else clientsByAccount.delete(id);asking.get(id)?.answer();event.ports[0]?.postMessage({bound:validAccount(data.key)})}
+ if(data?.type==='OFFLINE_COURSE'&&id&&(offlineCourseIds.includes(data.course)||builderId(data.course))&&['status','download','remove'].includes(data.action))event.waitUntil((async()=>{try{const account=clientsByAccount.get(id)||await askAccount(id);if(!account)throw Error('No verified account is bound.');const result=await courseOfflineAction(event,account,data.course,data.action);event.ports[0]?.postMessage({ok:true,...result})}catch(error){event.ports[0]?.postMessage({ok:false,error:error.message||'Offline course operation failed.'})}})());
  if(data?.type==='CLEAR_OFFLINE'&&id)event.waitUntil((async()=>{
-  const account=clientsByAccount.get(id);if(!account){event.ports[0]?.postMessage({cleared:false,error:'No verified account is bound.'});return}
+  const account=clientsByAccount.get(id)||await askAccount(id);if(!account){event.ports[0]?.postMessage({cleared:false,error:'No verified account is bound.'});return}
   try{await clearPrivate(account);event.ports[0]?.postMessage({cleared:true})}catch{event.ports[0]?.postMessage({cleared:false,error:'Offline files could not be cleared. Retry.'})}
  })());
 });
@@ -137,7 +147,17 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('authorization'))return;
  const kind=cacheKind(url.pathname);if(!kind)return;
- const account=clientsByAccount.get(event.clientId);if(kind==='private'&&!account)return;
+ const account=clientsByAccount.get(event.clientId);
+ if(kind==='private'&&!account){
+  if(!event.clientId)return;
+  const asked=askAccount(event.clientId);
+  // Online nothing changes: the network answers. Without it, use the copy saved for the account the page names.
+  event.respondWith(fetch(request).catch(async()=>{
+   const owner=await asked,saved=owner&&!clearing.has(owner)?await findPrivate(owner,request).catch(()=>null):null;
+   return saved&&clientsByAccount.get(event.clientId)===owner&&!clearing.has(owner)?savedRange(saved,request.headers.get('range')):notSaved();
+  }));
+  return;
+ }
  const startedEpoch=epoch(account),guard=()=>clientsByAccount.get(event.clientId)===account&&!clearing.has(account)&&epoch(account)===startedEpoch;
  event.respondWith((async()=>{
   const cache=await caches.open(kind==='private'?privateCacheName(account):CORE).catch(()=>null);
@@ -204,7 +224,7 @@ self.addEventListener('fetch',event=>{
     const saved=await cache?.match(request,{ignoreSearch:kind!=='private'}).catch(()=>null);if(saved)return saved;
     if(kind==='navigation'){const shell=await cache?.match('/index.html').catch(()=>null)||await cache?.match('/').catch(()=>null);if(shell)return shell}
    }
-   return new Response('This item is not downloaded for offline use.',{status:503,headers:{'Content-Type':'text/plain','Cache-Control':'no-store'}});
+   return notSaved();
   }
  })());
 });

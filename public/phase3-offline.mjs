@@ -42,6 +42,7 @@ export async function installOffline(){
  });
  await navigator.serviceWorker.ready;
  navigator.serviceWorker.addEventListener('controllerchange',bind);
+ navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='ACCOUNT?')bind()});
  window.addEventListener('focus',bind);window.addEventListener('online',bind);window.addEventListener('offline',bind);window.addEventListener('studio-ready',bind);
  window.addEventListener('storage',event=>{if(event.key===accountKey||event.key===logoutKey||event.key===null)bind()});
  await bind();
