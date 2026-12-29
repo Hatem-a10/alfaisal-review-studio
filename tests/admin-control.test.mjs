@@ -7,7 +7,7 @@ import {adminWriteGate,controlRoute} from '../lib/admin-control.mjs';
 import {managedAccountRoute} from '../lib/managed-accounts.mjs';
 
 const origin='https://staging.example';
-const prefix='clerk:'+'a'.repeat(64)+':';
+const prefix='bauth:'+'a'.repeat(64)+':';
 const owner={id:prefix+'user_owner',sessionId:'owner-session'};
 const editor={id:prefix+'user_editor',sessionId:'editor-session'};
 const student={id:prefix+'user_student',sessionId:'student-session'};
@@ -36,7 +36,7 @@ function harness() {
  }};
  const salt=Buffer.alloc(16,1);
  const digest=pbkdf2Sync(phrase,salt,100000,32,'sha256').toString('hex');
- const env={DB,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_CLERK_OWNER_SUB:'user_owner',
+ const env={DB,REVIEW_STUDIO_DEPLOYMENT:'staging',REVIEW_STUDIO_OWNER_USER_ID:'user_owner',
   REVIEW_STUDIO_PANEL_PASSWORD_HASH:'pbkdf2-sha256$100000$'+salt.toString('hex')+'$'+digest};
  for(const [account,email,profile] of [[owner,'owner@example.test',{}],[editor,'editor@example.test',{}],
   [student,'student@example.test',{name:'Student Example',studentGroup:'M2',studentSection:'A',labGroup:'2.1'}],[moderator,'mod@example.test',{}]]){
@@ -49,12 +49,12 @@ function harness() {
  const call=(path, actor, data, options={})=>{
   const request=new Request(origin+'/api/control-center/'+path,{
    method:data===undefined?'GET':'POST',
-   headers:{...(data===undefined?{}:{origin,'Content-Type':'application/json'}),...options.headers},
-   body:data===undefined?undefined:JSON.stringify(data),
+   headers:{...(data===undefined?{}:data instanceof FormData?{origin}:{origin,'Content-Type':'application/json'}),...options.headers},
+   body:data===undefined?undefined:data instanceof FormData?data:JSON.stringify(data),
   });
-  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,clerk:options.clerk,loadBooklet:options.loadBooklet});
+  return controlRoute({request,env,user:actor,row:actor&&account(actor.id),owner:actor?.id===owner.id,handlers:options.handlers,providerApi:options.providerApi,loadBooklet:options.loadBooklet});
  };
- return {env,sqlite,call,challenge:()=>call('challenge',owner,{phrase})};
+ return {env,sqlite,call};
 }
 
 test('anonymous and forged roles cannot read student records, and old Editor, Moderator and Admin grants give nothing',async t=>{
@@ -69,17 +69,19 @@ test('anonymous and forged roles cannot read student records, and old Editor, Mo
  assert.equal((await h.call('storage/summary',editor)).status,403);
  assert.equal((await h.call('resources/list',moderator)).status,403);
  assert.equal((await h.call('roles/set',editor,{id:student.id,role:'creator'})).status,403);
- assert.equal((await h.call('challenge',student,{phrase})).status,403);
- assert.equal((await h.call('challenge',moderator,{phrase})).status,403);
  assert.equal((await h.call('students',owner,undefined)).status,200);
 });
 
-test('owner changes need the verified session challenge, respect origin, protect the owner and audit suspension and grant changes',async t=>{
+test('owner changes need an unlocked account once, in any session, respect origin, protect the owner and audit suspension and grant changes',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true})).status,428);
- assert.equal((await h.call('challenge',owner,{phrase},{headers:{origin:'https://other.example'}})).status,403);
- assert.equal((await h.challenge()).status,200);
- assert.equal((await h.call('students/suspend',{...owner,sessionId:'new-session'},{id:student.id,suspended:true})).status,428);
+ const unlock=password=>managedAccountRoute(new Request(origin+'/api/admin-auth',{method:'POST',headers:{origin,'Content-Type':'application/json','x-review-studio-owner':'1'},body:JSON.stringify({password})}),h.env,owner,h.sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(owner.id));
+ h.sqlite.prepare('UPDATE review_accounts SET admin_panel_unlocked=0 WHERE id=?').run(owner.id);
+ assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true})).status,403);
+ assert.equal((await unlock('wrong')).status,403);
+ assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true})).status,403);
+ assert.equal((await unlock(phrase)).status,200);
+ assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true},{headers:{origin:'https://other.example'}})).status,403);
+ assert.equal((await h.call('students/suspend',{...owner,sessionId:'new-session'},{id:student.id,suspended:true})).status,200);
  assert.equal((await h.call('roles/set',owner,{id:owner.id,role:'student'})).status,403);
  assert.equal((await h.call('students/suspend',owner,{id:owner.id,suspended:true})).status,403);
  assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true})).status,200);
@@ -97,8 +99,6 @@ test('owner changes need the verified session challenge, respect origin, protect
 
 test('a creator has no Control Center section, and the owner can take the role back',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- assert.equal((await h.call('roles/set',owner,{id:editor.id,role:'creator'})).status,428);
- assert.equal((await h.challenge()).status,200);
  assert.equal((await h.call('roles/set',owner,{id:editor.id,role:'creator'})).status,200);
  const access=await (await h.call('access',editor)).json();
  assert.equal(access.role,'creator');
@@ -116,27 +116,25 @@ test('a creator has no Control Center section, and the owner can take the role b
 test('production owner step-up requires recent first-factor reauthentication, not MFA at sign-in',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  h.env.REVIEW_STUDIO_OWNER_REAUTH='1';
- assert.equal((await h.call('challenge',owner,{phrase})).status,428);
- assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='security.reauth-required'").get());
  const recent={...owner,recentReauth:true};
- assert.equal((await h.call('challenge',recent,{phrase})).status,200);
- assert.equal((await h.call('students/suspend',owner,{id:student.id,suspended:true})).status,428);
+ const stale=await h.call('students/suspend',owner,{id:student.id,suspended:true});
+ assert.equal(stale.status,428);
+ assert.equal((await stale.json()).reauthenticate,true);
  assert.equal((await h.call('students/suspend',recent,{id:student.id,suspended:true})).status,200);
 });
 
-test('session revocation uses the target’s immutable Clerk subject and never accepts a cross-account session',async t=>{
+test('session revocation uses the target’s immutable Better Auth subject and never accepts a cross-account session',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- await h.challenge();
  const revoked=[];
- const clerk={getSessionList:async options=>{
+ const providerApi={getSessionList:async options=>{
   assert.equal(options.userId,'user_student');
   return {data:[{id:'sess_fixture',userId:'user_student'}]};
  },revokeSession:async id=>revoked.push(id)};
- const success=await h.call('students/revoke',owner,{id:student.id},{clerk});
+ const success=await h.call('students/revoke',owner,{id:student.id},{providerApi});
  assert.equal((await success.json()).revoked,1);
  assert.deepEqual(revoked,['sess_fixture']);
- clerk.getSessionList=async()=>({data:[{id:'sess_wrong',userId:'user_editor'}]});
- assert.equal((await h.call('students/revoke',owner,{id:student.id},{clerk})).status,502);
+ providerApi.getSessionList=async()=>({data:[{id:'sess_wrong',userId:'user_editor'}]});
+ assert.equal((await h.call('students/revoke',owner,{id:student.id},{providerApi})).status,502);
  assert.deepEqual(revoked,['sess_fixture']);
  assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.sessions-revoke-failed'").get());
 });
@@ -144,7 +142,6 @@ test('session revocation uses the target’s immutable Clerk subject and never a
 test('onboarding reset and academic correction are account-bound and never change existing progress',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  h.sqlite.prepare('INSERT INTO study_snapshots VALUES (?,?,?,?)').run(student.id,9,'{"private":"progress"}','2026-11-22');
- await h.challenge();
  const invalid={id:student.id,studentGroup:'M1',studentSection:'A',labGroup:'2.1'};
  assert.equal((await h.call('students/assignment',owner,invalid)).status,400);
  assert.equal((await h.call('students/assignment',owner,{...invalid,labGroup:'1.6'})).status,200);
@@ -163,7 +160,6 @@ test('onboarding reset and academic correction are account-bound and never chang
 test('maintenance gates only bounded operations and analytics suppresses small consent groups',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  h.sqlite.prepare('UPDATE review_accounts SET analytics_opt_in=1,analytics_json=? WHERE id=?').run('{"answeredQuestions":99,"completedReviews":8}',student.id);
- await h.challenge();
  const data=await (await h.call('analytics',owner)).json();
  assert.equal(data.summary.answeredQuestions,null);
  assert.equal(data.summary.completedReviews,null);
@@ -194,8 +190,8 @@ test('study totals are always accepted only for authenticated accounts and store
 
 test('student details are owner-only and return a scoped avatar and minimal session history',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- const clerk={
-  users:{getUser:async id=>({id,hasImage:true,imageUrl:'https://img.clerk.com/example'})},
+ const providerApi={
+  users:{getUser:async id=>({id,externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]})},
   sessions:{getSessionList:async ({userId,limit})=>{
    assert.equal(userId,'user_student');
    assert.equal(limit,10);
@@ -204,21 +200,21 @@ test('student details are owner-only and return a scoped avatar and minimal sess
   }},
  };
  const route='students/details?id='+encodeURIComponent(student.id);
- assert.equal((await h.call(route,student,undefined,{clerk})).status,403);
- assert.equal((await h.call(route,editor,undefined,{clerk})).status,403);
- const data=await (await h.call(route,owner,undefined,{clerk})).json();
- assert.equal(data.photo,'https://img.clerk.com/example');
+ assert.equal((await h.call(route,student,undefined,{providerApi})).status,403);
+ assert.equal((await h.call(route,editor,undefined,{providerApi})).status,403);
+ const data=await (await h.call(route,owner,undefined,{providerApi})).json();
+ assert.equal(data.photo,'https://lh3.googleusercontent.com/example');
  assert.equal(data.activeMinutes,null);
  assert.deepEqual(data.sessions,[{createdAt:10,lastActiveAt:20,browser:'Safari',device:'Tablet'}]);
  assert.doesNotMatch(JSON.stringify(data),/private-session|192\.0\.2\.10|Private city/);
  assert.ok(h.sqlite.prepare("SELECT id FROM control_audit WHERE action='student.details-viewed' AND target=?").get(student.id));
- clerk.sessions.getSessionList=async()=>({data:[{userId:'user_editor'}]});
- assert.equal((await (await h.call(route,owner,undefined,{clerk})).json()).sessions,null);
+ providerApi.sessions.getSessionList=async()=>({data:[{userId:'user_editor'}]});
+ assert.equal((await (await h.call(route,owner,undefined,{providerApi})).json()).sessions,null);
 });
 
 test('profile revisions preserve previous names and photos only for the verified owner',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
- const clerk={users:{getUser:async id=>({id})},sessions:{getSessionList:async()=>({data:[]})}};
+ const providerApi={users:{getUser:async id=>({id})},sessions:{getSessionList:async()=>({data:[]})}};
  const photo='data:image/jpeg;base64,/9j/2Q==';
  const row=()=>h.sqlite.prepare('SELECT * FROM review_accounts WHERE id=?').get(student.id);
  const save=profile=>managedAccountRoute(new Request(origin+'/auth/account',{
@@ -230,16 +226,16 @@ test('profile revisions preserve previous names and photos only for the verified
  assert.equal((await save(profile)).status,200);
  assert.equal((await save({...profile,profilePhoto:'data:text/html;base64,AA=='})).status,400);
  assert.equal((await save({...profile,name:'Second Name',profilePhoto:''})).status,200);
- assert.equal((await h.call(details(student),student,undefined,{clerk})).status,403);
- assert.equal((await h.call(details(student),editor,undefined,{clerk})).status,403);
- const history=(await (await h.call(details(student),owner,undefined,{clerk})).json()).revisions;
+ assert.equal((await h.call(details(student),student,undefined,{providerApi})).status,403);
+ assert.equal((await h.call(details(student),editor,undefined,{providerApi})).status,403);
+ const history=(await (await h.call(details(student),owner,undefined,{providerApi})).json()).revisions;
  assert.equal(history.length,2);
  assert.deepEqual(history[0].changes,[
   {field:'name',previous:'Updated Student',current:'Second Name'},
   {field:'profilePhoto',previous:photo,current:''},
  ]);
  assert.ok(history.every(revision=>revision.kind==='profile'&&Number.isFinite(Date.parse(revision.at))));
- assert.deepEqual((await (await h.call(details(editor),owner,undefined,{clerk})).json()).revisions,[]);
+ assert.deepEqual((await (await h.call(details(editor),owner,undefined,{providerApi})).json()).revisions,[]);
  const update=h.sqlite.prepare("UPDATE review_accounts SET profile_json=json_set(profile_json,'$.name',?) WHERE id=?");
  for(let n=0;n<35;n++)update.run('History '+n,student.id);
  assert.equal(h.sqlite.prepare('SELECT count(*) AS count FROM review_profile_history WHERE account_id=?').get(student.id).count,30);
@@ -249,8 +245,6 @@ test('profile corrections are validated, audited and reversible without changing
  const h=harness();t.after(()=>h.sqlite.close());
  const before=h.sqlite.prepare('SELECT profile_json FROM review_accounts WHERE id=?').get(student.id);
  const profile={id:student.id,name:'Corrected Student',studentNumber:'90001',studentGroup:'M2',studentSection:'A',labGroup:'2.1',englishFrequency:3,englishStartTime:'17:00'};
- assert.equal((await h.call('students/profile',owner,profile)).status,428);
- await h.challenge();
  assert.equal((await h.call('students/profile',owner,{...profile,labGroup:'99.9'})).status,400);
  assert.equal((await h.call('students/profile',owner,{...profile,id:owner.id})).status,403);
  assert.equal((await h.call('students/profile',owner,profile)).status,200);
@@ -288,7 +282,6 @@ test('the owner can disable and re-enable the course archive without rewriting p
  const fields={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:''};
  const profile=h.sqlite.prepare('SELECT profile_json FROM review_accounts WHERE id=?').get(student.id);
  assert.equal((await h.call('site/save',student,{...fields,archiveCvp:false})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,archiveCvp:false})).status,200);
  assert.equal((await (await h.call('student/status',student)).json()).flags.archiveCvp,false);
  assert.equal((await h.call('site/save',owner,fields)).status,200);
@@ -304,7 +297,6 @@ test('the owner can set, keep and clear course end dates, and students receive t
  const ends=async()=>(await (await h.call('student/status',student)).json()).flags.courseEnds;
  assert.deepEqual(await ends(),{});
  assert.equal((await h.call('site/save',student,{...fields,courseEnds:{CVP:'2026-11-20'}})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,courseEnds:{CVP:'2026-11-20',MOL:''}})).status,200);
  assert.deepEqual(await ends(),{CVP:'2026-11-20'});
  assert.equal((await h.call('site/save',owner,fields)).status,200);
@@ -359,7 +351,7 @@ test('owner system health is read-only, probes real bindings, and never exposes 
  const seen=[];h.env.BUCKET={async list(options){seen.push(options);return {objects:[],truncated:false}}};
  const result=await h.call('analytics/health',owner),body=await result.json();
  assert.equal(result.status,200);assert.equal(body.database,'reachable');assert.equal(body.storage,'reachable');
- assert.equal(body.clerkSession,'verified for this request');
+ assert.equal(body.authSession,'verified for this request');
  assert.equal(body.cpu,'not instrumented');assert.deepEqual(seen,[{prefix:'__health_probe_read_only__/',limit:1}]);
  assert.doesNotMatch(JSON.stringify(body),/owner@example\.test|user_student|phrase/);
  assert.equal((await h.call('analytics/health',student)).status,403);
@@ -368,7 +360,7 @@ test('owner system health is read-only, probes real bindings, and never exposes 
 });
 
 test('group CSV preview is non-mutating; apply requires a matching review and rejects protected or changed accounts',async t=>{
- const h=harness();t.after(()=>h.sqlite.close());await h.challenge();
+ const h=harness();t.after(()=>h.sqlite.close());
  const rows=[{email:'student@example.test',studentGroup:'M1',studentSection:'A',labGroup:''}];
  const before=h.sqlite.prepare('SELECT assignment FROM control_students WHERE account_id=?').get(student.id);
  const preview=await h.call('students/group-import-preview',owner,{rows});assert.equal(preview.status,200);const p=await preview.json();assert.equal(p.valid,true);assert.equal(p.changes,1);assert.deepEqual(h.sqlite.prepare('SELECT assignment FROM control_students WHERE account_id=?').get(student.id),before);
@@ -386,7 +378,6 @@ test('the new-user walkthrough defaults off and only the owner can enable it',as
  const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.newUserWalkthrough;
  assert.equal(await enabled(),false);
  assert.equal((await h.call('site/save',student,{...fields,newUserWalkthrough:true})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,newUserWalkthrough:true})).status,200);
  assert.equal(await enabled(),true);
  assert.equal((await h.call('site/save',owner,fields)).status,200);
@@ -401,7 +392,6 @@ test('the extra Learn progress bars default off and only the owner can turn them
  const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.extraProgressBars;
  assert.equal(await enabled(),false);
  assert.equal((await h.call('site/save',student,{...fields,extraProgressBars:true})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,extraProgressBars:'yes'})).status,400);
  assert.equal((await h.call('site/save',owner,{...fields,extraProgressBars:true})).status,200);
  assert.equal(await enabled(),true);
@@ -417,7 +407,6 @@ test('mega lectures for everyone default off and only the owner can turn them on
  const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.megaLectures;
  assert.equal(await enabled(),false);
  assert.equal((await h.call('site/save',student,{...fields,megaLectures:true})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,megaLectures:'yes'})).status,400);
  assert.equal((await h.call('site/save',owner,{...fields,megaLectures:true})).status,200);
  assert.equal(await enabled(),true);
@@ -433,7 +422,6 @@ test('Bite-sized lectures default off and only the owner can turn them on',async
  const enabled=async()=>(await (await h.call('student/status',student)).json()).flags.biteSizedLectures;
  assert.equal(await enabled(),false);
  assert.equal((await h.call('site/save',student,{...fields,biteSizedLectures:true})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,biteSizedLectures:'yes'})).status,400);
  assert.equal((await h.call('site/save',owner,{...fields,biteSizedLectures:true})).status,200);
  assert.equal(await enabled(),true);
@@ -447,7 +435,6 @@ test('hidden Practice hub tiles default to none, are owner-only and validated',a
  const hidden=async()=>(await (await h.call('student/status',student)).json()).flags.hiddenPracticeTiles;
  assert.deepEqual(await hidden(),[]);
  assert.equal((await h.call('site/save',student,{...fields,hiddenPracticeTiles:['previous']})).status,403);
- await h.challenge();
  assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:['nope']})).status,400);
  assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:'previous'})).status,400);
  assert.equal((await h.call('site/save',owner,{...fields,hiddenPracticeTiles:['previous','mock','previous']})).status,200);
@@ -463,8 +450,6 @@ test('schedule defaults are validated, owner-only and independent of other site 
  const colors=Object.fromEntries(['anatomy','physiology','mol','lab','assessment','break','other','english'].map(kind=>[kind,'#aabbcc']));
  assert.equal((await h.call('site/schedule-colors',student,colors)).status,403);
  assert.equal((await h.call('site/schedule-colors',editor,colors)).status,403);
- assert.equal((await h.call('site/schedule-colors',owner,colors)).status,428);
- assert.equal((await h.challenge()).status,200);
  assert.equal((await h.call('site/schedule-colors',owner,{...colors,lab:'red'})).status,400);
  assert.deepEqual(await (await h.call('site/schedule-colors',owner,colors)).json(),{colors});
  const flags={readOnly:false,sharedUploads:true,reports:true,resourceLibrary:true,maintenance:'Test notice'};
@@ -509,17 +494,17 @@ test('activity counts distinct foreground intervals, sorts recent users first, a
  assert.doesNotMatch(JSON.stringify(trends),/student@example|AppleWebKit|user_student/);
 });
 
-test('the Students directory loads scoped Clerk photos in one owner request',async t=>{
+test('the Students directory loads scoped Better Auth photos in one owner request',async t=>{
  const h=harness();t.after(()=>h.sqlite.close());
  let calls=0;
- const clerk={users:{getUserList:async ({userId,limit})=>{
+ const providerApi={users:{getUserList:async ({userId,limit})=>{
   calls++;
   assert.deepEqual(userId,['user_student']);
   assert.equal(limit,1);
-  return {data:[{id:'user_student',hasImage:true,imageUrl:'https://img.clerk.com/example',externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]},
-   {id:'user_unrelated',hasImage:true,imageUrl:'https://img.clerk.com/unrelated'}]};
+  return {data:[{id:'user_student',hasImage:true,imageUrl:'https://lh3.googleusercontent.com/example',externalAccounts:[{provider:'google',verification:{status:'verified'},imageUrl:'https://lh3.googleusercontent.com/example'}]},
+   {id:'user_unrelated',hasImage:true,imageUrl:'https://lh3.googleusercontent.com/unrelated'}]};
  }}};
- const request=await h.call('students/list?q=student',owner,undefined,{clerk});
+ const request=await h.call('students/list?q=student',owner,undefined,{providerApi});
  assert.equal(request.status,200);
  assert.equal((await request.json()).students[0].photo,'https://lh3.googleusercontent.com/example');
  assert.equal(calls,1);
@@ -553,7 +538,6 @@ test('booklet progress is scoped, audited and returns only totals from synced da
  const loadBooklet=async course=>course==='CVP'?JSON.parse(readFileSync('public/cvp19-booklet.json','utf8')):pack;
  const get=()=>h.call(route,owner,undefined,{loadBooklet});
  for(const actor of [student,editor,moderator])assert.equal((await h.call(route,actor)).status,403);
- await h.challenge();
  await h.call('roles/set',owner,{id:editor.id,role:'creator'});
  assert.equal((await h.call(route,editor)).status,403);
  assert.deepEqual(await (await get()).json(),{state:'empty'});
@@ -606,7 +590,6 @@ test('deleting an account removes every stored file and row of that student only
  h.env.BUCKET={list:async({prefix,limit})=>({objects:[...keys].filter(k=>k.startsWith(prefix)).slice(0,limit).map(key=>({key}))}),
   delete:async list=>{assert.ok(list.length<=1000);if(broken&&keys.size<1000)throw Error('storage down');list.forEach(k=>keys.delete(k))}};
  const remove=()=>h.call('students/delete',owner,{id:student.id,confirm:'DELETE ACCOUNT'});
- await h.challenge();
  const failed=await remove().catch(()=>({status:500}));
  assert.ok(failed.status>=500);
  assert.equal(h.sqlite.prepare('SELECT disabled FROM review_accounts WHERE id=?').get(student.id).disabled,1,'access is cut before files go');
@@ -619,4 +602,73 @@ test('deleting an account removes every stored file and row of that student only
  }
  assert.deepEqual(h.sqlite.prepare("SELECT key FROM control_settings WHERE key LIKE 'staff-admin:%'").all().map(r=>r.key),['staff-admin:'+moderator.id]);
  assert.equal(h.sqlite.prepare('SELECT count(*) AS n FROM user').get().n,0);
+});
+
+test('course builder is staging owner only, protects drafts, files and revision history',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ const {baseSettings,uid}=await import('../public/subject-schema.mjs');
+ const files=new Map();
+ h.env.BUCKET={
+  put:async(k,v)=>files.set(k,new Blob([v])),head:async k=>files.get(k),
+  get:async(k,{range}={})=>{
+   const f=files.get(k);
+   return {size:f.size,json:async()=>JSON.parse(await f.text()),body:range?f.slice(range.offset,range.offset+range.length):f};
+  }
+ };
+ const route='academics/builder?id=BIO123',view='student/subjects/BIO123';
+ assert.equal((await h.call('access',owner)).status,200);
+ assert.equal((await h.call(route,student)).status,403);
+ assert.equal((await h.call(view)).status,401);
+ assert.equal((await h.call('academics/builder?id=GIT',owner)).status,400);
+ const upload=new FormData();
+ upload.set('file',new Blob(['%PDF-1.4 synthetic']),'deck.pdf');
+ const {key}=await (await h.call(route+'&file=pdf',owner,upload)).json();
+ assert.match(key,/^[a-f0-9]{32}\.pdf$/);
+ const lecture={id:uid(),code:'A1',group:'Anatomy',title:'Lesson',overview:'Overview',slides:key,start:1,topics:[]};
+ const course={id:'BIO123',label:'Biology',title:'Biology',icon:'book',batch:19,hue:180,lectures:[lecture],settings:baseSettings(),sets:[],labs:[]};
+ const save=async(rev='',undo=false)=>{
+  const form=new FormData();
+  form.set('revision',rev);form.set('course',JSON.stringify(course));
+  if(undo)form.set('undo','1');
+  return h.call(route,owner,form);
+ };
+ const first=await (await save()).json();
+ assert.ok(first.revision);
+ assert.equal((await h.call(view,student)).status,404);
+ assert.equal((await h.call(view+'/'+key,student)).status,404);
+ assert.deepEqual((await (await h.call('student/subjects',student)).json()).courses,[]);
+ course.active=true;
+ assert.equal((await save()).status,409);
+ const second=await (await save(first.revision)).json();
+ assert.ok(second.undo);
+ assert.equal(second.history[0].id,first.revision);
+ const audit=await (await h.call(route+'&check=1',owner)).json();
+ assert.equal(audit.checked,1);
+ assert.equal(audit.missing,0);
+ const invalid=new FormData();
+ invalid.set('revision',second.revision);invalid.set('undo','not-a-revision');
+ assert.equal((await h.call(route,owner,invalid)).status,404);
+ const r=await h.call(view+'/'+key,student,undefined,{headers:{range:'bytes=1-3'}});
+ assert.equal(r.status,206);assert.equal(await r.text(),'PDF');
+ assert.match(r.headers.get('cache-control'),/no-store/);
+ assert.equal((await h.call(view+'/unknown',student)).status,404);
+ assert.equal((await h.call(view,student)).status,200);
+ assert.equal((await save(second.revision,true)).status,200);
+ assert.equal((await h.call(view,student)).status,404);
+ h.env.REVIEW_STUDIO_DEPLOYMENT='production';
+ assert.equal((await h.call(view,student)).status,404);
+ assert.equal((await h.call(route,owner)).status,404);
+ assert.equal((await (await h.call('access',owner)).json()).builder,undefined);
+});
+test('staging operations protected',async t=>{
+ const h=harness();t.after(()=>h.sqlite.close());
+ h.env.BUCKET={get:async()=>null};
+ const path='analytics/operations';
+ for(const user of [student,moderator,editor])assert.equal((await h.call(path,user)).status,403);
+ assert.equal((await h.call('student/performance',student,{timings:{ready:906,email:123}},{headers:{'cf-ipcountry':'SA','user-agent':'iPhone'}})).status,202);
+ const r=await h.call(path,owner);
+ assert.equal(r.status,200);
+ assert.deepEqual((await r.json()).timings,[{name:'ready',device:'iPhone',region:'SA',ms:906,samples:1}]);
+ h.env.REVIEW_STUDIO_DEPLOYMENT='production';
+ assert.equal((await h.call(path,owner)).status,404);
 });

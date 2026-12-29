@@ -1,3 +1,4 @@
+import * as regional from './regional-media.mjs';
 import {SITE_ASSETS} from './site-assets-manifest';
 import EARLY_STUDY_ASSETS from './early-study-assets.json';
 import RENAL_LESSON_FIGURES from './renal-lesson-figures.json';
@@ -16,6 +17,7 @@ export function dataKey(sha:string){return 'site-assets/data/'+sha}
 export function proofKey(sha:string){return 'site-assets/verified/'+sha}
 export const migrated=true;
 type CourseStorage = { head(key:string):Promise<{size:number}|null>; get(key:string,options?:{range:{offset:number;length:number}}):Promise<{size:number;body:ReadableStream}|null> };
+const illustrations=regional.regionalMedia();
 const STATIC_CONTENT_TYPES:Readonly<Record<string,string>>=Object.freeze({pdf:'application/pdf',png:'image/png',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',m4a:'audio/mp4',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',json:'application/json',txt:'text/plain; charset=utf-8'});
 export function contentType(path:string){const e=path.slice(path.lastIndexOf('.')+1).toLowerCase();return STATIC_CONTENT_TYPES[e]||'application/octet-stream'}
 export async function serveAsset(request:Request,bucket:CourseStorage,path:string,headOnly=false){
@@ -35,9 +37,18 @@ export async function serveAsset(request:Request,bucket:CourseStorage,path:strin
   if(request.headers.get('if-none-match')===tag){headers.delete('Content-Length');return new Response(null,{status:304,headers})}
   if(status===206)headers.set('Content-Range',`bytes ${start}-${end}/${size}`);
   if(headOnly)return new Response(null,{status,headers});
+  const key=illustrations.key(asset,start,end);
+  const saved=key&&illustrations.get(key);
+  if(saved)return new Response(saved,{status,headers});
   const obj=await bucket.get(dataKey(asset.sha),status===206?{range:{offset:start,length:end-start+1}}:undefined);
   if(!obj)return error('Not found',404);
   if(obj.size!==size)return error('Asset integrity check failed',503);
+  if(key){
+   const data=await new Response(obj.body).arrayBuffer();
+   if(data.byteLength!==end-start+1)return error('Incomplete image',503);
+   illustrations.put(key,data);
+   return new Response(data,{status,headers});
+  }
   return new Response(obj.body,{status,headers})
  }catch{return error('Asset storage unavailable; retry.',503)}
 }

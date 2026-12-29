@@ -1,0 +1,1 @@
+Changed: A question now has one review schedule wherever you answer it. A right answer in Practice, a lecture, Review or Wrong answers moves it to the next gap, and a wrong answer starts the count over. Right answers within a day of each other count as one step.

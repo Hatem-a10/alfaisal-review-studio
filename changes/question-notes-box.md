@@ -1,0 +1,1 @@
+Changed: after you answer a question, a "Your notes" box sits under the explanation, saves as you type and shows again whenever that question comes back. It replaces the "I guessed this" and Private note buttons, and notes you already saved are in it.

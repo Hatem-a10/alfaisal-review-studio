@@ -86,15 +86,15 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
  function srTaught(){const t=srToday();return new Set((DATA.items||[]).filter(x=>globalThis.reviewStudyItemVisible?.(x)!==false&&(!(x.dates||[]).length||(x.dates[0]||'')<=t)).map(x=>x.id))}
  function srPlan(minutes){
   const focus=srFocus();
-  return {focus,picks:SmartReviewCore.build({pool:srPool(),records:state,now:Date.now(),count:minutes,dueMisses:typeof dueWrongEntries==='function'?dueWrongEntries():[],focusLectures:focus?.event.lectureIds||[],taught:srTaught()})};
+  return {focus,picks:SmartReviewCore.build({pool:srPool(),records:state,now:Date.now(),count:minutes,dueMisses:typeof wrongEntriesToPractice==='function'?wrongEntriesToPractice():[],focusLectures:focus?.event.lectureIds||[],taught:srTaught()})};
  }
- const SR_LABELS={missed:n=>n===1?'missed question due again':'missed questions due again',weak:()=>'from weak objectives',lecture:()=>'from lectures you haven’t practised lately',new:n=>n===1?'new question':'new questions',mix:()=>'mixed review'};
+ const SR_LABELS={missed:n=>n===1?'missed question':'missed questions',weak:()=>'from weak objectives',lecture:()=>'from lectures you haven’t practised lately',new:n=>n===1?'new question':'new questions',mix:()=>'mixed review'};
  function srFlagged(){const n=globalThis.reviewQuestionNotes?.()||{},ids=Object.keys(n).filter(id=>n[id].flagged);if(!ids.length)return [];const pool=new Map(srPool().map(q=>[q.id,q]));return ids.map(id=>pool.get(id)).filter(Boolean)}
  function srBuilder(){
   const {focus,picks}=srPlan(srMinutes),c=SmartReviewCore.counts(picks),flagged=srFlagged();
   const parts=Object.entries(c).filter(([,n])=>n).map(([k,n])=>`<li><strong>${n}</strong> ${SR_LABELS[k](n)}</li>`).join('');
   return `<section class="panel smart-review" aria-label="Smart Review">
-  <p class="section-sub">One mixed set picked for you: questions you missed come back after 1, 3 and 7 days, then weak objectives, lectures you haven’t practised lately, and a few new questions.</p>
+  <p class="section-sub">One mixed set picked for you: questions you missed, then weak objectives, lectures you haven’t practised lately, and a few new questions.</p>
   <div class="sr-sizes" role="group" aria-label="How long do you have?">${SR_SIZES.map(([m,l])=>`<button type="button" data-sr-size="${m}" aria-pressed="${m===srMinutes}">${l}</button>`).join('')}</div>
   ${focus?`<p class="sr-focus">Leaning towards <strong>${esc(focus.event.title||focus.event.kind||'your next assessment')}</strong> · ${focus.days===0?'today':focus.days===1?'tomorrow':'in '+focus.days+' days'}</p>`:''}
   ${picks.length?`<ul class="sr-mix">${parts}</ul><button type="button" class="primary" data-sr-start>Start ${picks.length} questions</button>`:'<p class="notice">Nothing to review yet. Answer a few lesson checks or practice questions first.</p>'}${flagged.length?`<p class="sr-flagged">You have flagged ${flagged.length} question${flagged.length===1?'':'s'}. <button type="button" data-sr-flagged>Practice flagged</button></p>`:''}</section>`;
@@ -104,7 +104,7 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
   const byObjective=new Map();s.questions.forEach((q,i)=>{const o=q.objectiveId||q.concept;if(!o)return;const v=byObjective.get(o)||{q,ok:0,n:0};v.n++;if(ExamEngine.isCorrect(q,s.answers[i]))v.ok++;byObjective.set(o,v)});
   const weakest=[...byObjective.values()].filter(v=>v.ok<v.n).sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
   const lecture=weakest?.q.lectureIds?.[0],item=lecture&&DATA.items.find(x=>x.id===lecture);
-  const queue=wrong.length?`${wrong.length} question${wrong.length===1?'':'s'} you missed were added to Wrong answers.`:'All correct. These come back later to check they stick.';
+  const queue=wrong.length?`${wrong.length} question${wrong.length===1?'':'s'} to go over again.`:'All correct. These come back later to check they stick.';
   return `<section class="panel sr-summary" aria-label="Smart Review summary"><p><strong>${grade.correct} / ${grade.total} correct.</strong> ${queue}</p>${item?`<p>Weakest here: <strong>${esc(item.title)}</strong> <button type="button" data-sr-lesson="${esc(item.id)}">Review lesson</button></p>`:''}<button type="button" class="primary" data-sr-again>New Smart Review</button></section>`;
  }
  const srBase=etPracticeWorkspace;
@@ -120,7 +120,7 @@ if(typeof document!=='undefined'&&typeof etPracticeWorkspace==='function'){
   if(b.hasAttribute('data-sr-start')||b.hasAttribute('data-sr-again')){
    if(b.hasAttribute('data-sr-again')){etSet=null;render();return}
    const {picks}=srPlan(srMinutes);if(!picks.length)return;
-   const bank=new Map((typeof dueWrongEntries==='function'?dueWrongEntries():[]).map(x=>[x.question.id,x.missedAt]));
+   const bank=new Map((typeof wrongEntriesToPractice==='function'?wrongEntriesToPractice():[]).map(x=>[x.question.id,x.missedAt]));
    const misses=Object.fromEntries(picks.filter(p=>bank.has(p.question.id)).map(p=>[p.question.id,bank.get(p.question.id)]));
    etSet={questions:picks.map(p=>etShuffleQuestion(p.question)),answers:{},finished:false,smartReview:{minutes:srMinutes,startedAt:new Date().toISOString()},wrongReview:Object.keys(misses).length>0,wrongReviewMisses:misses};
    etPracticeTab='smart';if(typeof savePracticeDraft==='function')savePracticeDraft();render();return}

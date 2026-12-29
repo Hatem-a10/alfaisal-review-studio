@@ -104,7 +104,7 @@ export const molTeaching = {
       "width": 900,
       "height": 560,
       "caption": "Locate the last primer gap and the parental end that telomerase extends.",
-      "credit": "Alfaisal Atlas teaching diagram"
+      "credit": "Alfaisal.Review teaching diagram"
     },
     "heading": "What the enzyme actually copies",
     "detail": "Telomerase is a reverse transcriptase. It aligns its internal RNA with the chromosome’s projecting 3′ end, adds DNA repeats and repositions to add more. Primase and DNA polymerase can now make more of the complementary strand. Active telomerase supports long-term division in germ cells and many cancers. It does not correct mismatched bases along the chromosome."
@@ -1058,7 +1058,7 @@ export const molTeaching = {
       "width": 900,
       "height": 470,
       "caption": "Locate the hydroxylation step before helix stabilization and extracellular cross-linking.",
-      "credit": "Alfaisal Atlas teaching diagram"
+      "credit": "Alfaisal.Review teaching diagram"
     },
     "heading": "Separate three causes of fragile collagen",
     "detail": "A glycine substitution changes packing of the triple helix. Vitamin C deficiency impairs intracellular hydroxylation of selected proline and lysine residues. Copper-dependent lysyl oxidase works later, outside the cell, to initiate covalent cross-link formation. Bleeding gums and poor wound healing suggest the hydroxylation problem. Vitamin C also helps reduce iron to the ferrous form, facilitating absorption of nonheme iron.",
@@ -1090,7 +1090,7 @@ export const molTeaching = {
       "width": 900,
       "height": 500,
       "caption": "Separate the retinal-dependent light response from retinoic acid signaling and vitamin D action.",
-      "credit": "Alfaisal Atlas teaching diagram"
+      "credit": "Alfaisal.Review teaching diagram"
     },
     "heading": "Match a vitamin A form to its job",
     "detail": "Retinol is the alcohol form and retinyl esters are storage forms. In rods, 11-cis-retinal binds opsin to form rhodopsin. Light converts retinal toward the all-trans form and initiates a signal. Retinoic acid instead regulates transcription and epithelial differentiation. Deficiency can first impair dark adaptation and later damage ocular surfaces. Excess preformed vitamin A can cause toxicity, and systemic retinoids such as isotretinoin are teratogenic.",
@@ -1106,7 +1106,7 @@ export const molTeaching = {
       "width": 900,
       "height": 480,
       "caption": "Compare the targets side by side. Vitamin E protects lipids while vitamin K enables calcium binding by clotting proteins.",
-      "credit": "Alfaisal Atlas teaching diagram"
+      "credit": "Alfaisal.Review teaching diagram"
     },
     "heading": "Use the organ and the biochemical target",
     "detail": "UVB acts on 7-dehydrocholesterol in skin. The liver makes calcidiol, then renal 1α-hydroxylase produces calcitriol under regulation including PTH. Poor mineralization causes rickets in growing children and osteomalacia in adults. Vitamin K instead enables γ-carboxylation of factors II, VII, IX and X and proteins C and S. A prolonged prothrombin time and normal-looking connective tissue direct attention toward clotting-factor activation.",

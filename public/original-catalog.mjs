@@ -20,6 +20,8 @@ export function catalogKind(set){
 export function isBookletSet(set){return /^cvp19-(?!tbl)/.test(set.id||'')||/corrected\s+booklet/i.test(set.title||'')||set.source==='cvp19-corrected'}
 export function catalogCourse(set){
  if(Object.hasOwn(currentCourses,set.course)||Object.hasOwn(courses,set.course))return set.course;
+ const builder=/^sb-([A-Z][A-Z0-9]{1,9})-[a-f0-9]{16}$/.exec(set.id);
+ if(builder)return builder[1];
  // History can be restored before the private course bank is loaded.
  if(/^git113-x\d{3}$/.test(set.id))return 'GIT';
  if(/^mol125-m\d{3}$/.test(set.id))return 'MOL125';

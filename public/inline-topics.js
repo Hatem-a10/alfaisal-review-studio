@@ -211,7 +211,7 @@ function inlineSession(l) {
     && order.every(n=>Number.isInteger(n)&&n>=0&&n<order.length);
   if (!valid) return (q.preserveOptionOrder?q.options.map((_,n)=>n):ExamEngine.shuffle(q.options.map((_,n)=>n)));
   const answer = draft.answers?.[index];
-  if (Number.isInteger(answer) && answer >= 0 && answer < order.length) {
+  if (Number.isInteger(answer) && answer >= 0 && answer < order.length && !q.removedChoices?.includes(answer)) {
    answers[i] = answer;
    if (draft.graded?.[index]) graded[i] = true;
   }

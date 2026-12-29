@@ -1,7 +1,7 @@
 // Images and page links for every Bite-sized lecture objective.
 // Figures fill only sections or concept cards that have no figure of their own.
 // Slide crops come from the supplied course decks (source + page); OpenStax figures
-// are CC BY 4.0 with credit; the rest are Alfaisal Atlas diagrams in public/lesson-figures.
+// are CC BY 4.0 with credit; the rest are Alfaisal.Review diagrams in public/lesson-figures.
 
 // Objective index -> teaching section ids, for MOL lectures (Renal concepts carry
 // their own objective).
@@ -30,7 +30,7 @@ export const objectiveFigures={
 "width": 900,
 "height": 560,
 "caption": "Telomerase extends the 3′ overhang using its own RNA template",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-4:guide-7": {
 "image": "/lesson-figures/os-transcription.webp",
@@ -54,7 +54,7 @@ export const objectiveFigures={
 "width": 900,
 "height": 470,
 "caption": "Alternative splicing versus RNA editing",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-6:guide-4": {
 "image": "/lesson-figures/mol-6-trna-anticodon.webp",
@@ -232,140 +232,140 @@ export const objectiveFigures={
 "width": 900,
 "height": 520,
 "caption": "Glycogen synthesis from UDP-glucose and branching",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-20:mobilization": {
 "image": "/lesson-figures/mol-20-glycogen-breakdown.svg",
 "width": 900,
 "height": 500,
 "caption": "Glycogen breakdown by phosphorylase and the debranching enzyme",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-20:regulation": {
 "image": "/lesson-figures/mol-20-glycogen-regulation.svg",
 "width": 900,
 "height": 480,
 "caption": "Hormonal control of glycogen synthase and phosphorylase",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-20:disease": {
 "image": "/lesson-figures/mol-20-gsd.svg",
 "width": 900,
 "height": 520,
 "caption": "Glycogen storage diseases located by enzyme and tissue",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-21:oxidative": {
 "image": "/lesson-figures/mol-21-ppp-oxidative.svg",
 "width": 900,
 "height": 590,
 "caption": "The oxidative phase of the pentose phosphate pathway",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-21:rearrangement": {
 "image": "/lesson-figures/mol-21-ppp-modes.svg",
 "width": 900,
 "height": 480,
 "caption": "The non-oxidative phase matches NADPH, ribose and ATP needs",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-21:red-cells": {
 "image": "/lesson-figures/mol-21-g6pd.svg",
 "width": 900,
 "height": 500,
 "caption": "G6PD deficiency and oxidant injury in red cells",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-22:formation": {
 "image": "/lesson-figures/mol-22-ros-formation.svg",
 "width": 900,
 "height": 460,
 "caption": "Formation of reactive oxygen species",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-22:defense": {
 "image": "/lesson-figures/mol-22-glutathione.svg",
 "width": 900,
 "height": 470,
 "caption": "Glutathione and the antioxidant enzymes",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-22:injury": {
 "image": "/lesson-figures/mol-22-respiratory-burst.svg",
 "width": 900,
 "height": 500,
 "caption": "The phagocyte respiratory burst",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-23:fructose": {
 "image": "/lesson-figures/mol-23-fructose.svg",
 "width": 900,
 "height": 470,
 "caption": "Fructose metabolism and its enzyme defects",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-23:galactose": {
 "image": "/lesson-figures/mol-23-galactose.svg",
 "width": 900,
 "height": 480,
 "caption": "Galactose metabolism and its enzyme defects",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-23:other-sugars": {
 "image": "/lesson-figures/mol-23-polyol.svg",
 "width": 900,
 "height": 440,
 "caption": "The polyol (sorbitol) pathway",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-24:oxidation": {
 "image": "/lesson-figures/mol-24-ethanol-oxidation.svg",
 "width": 900,
 "height": 470,
 "caption": "Ethanol oxidation to acetate",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-24:redox": {
 "image": "/lesson-figures/mol-24-nadh-effects.svg",
 "width": 900,
 "height": 500,
 "caption": "Effects of a high NADH/NAD⁺ ratio in the liver",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-25:energy-vitamins": {
 "image": "/lesson-figures/mol-25-energy-cofactors.svg",
 "width": 900,
 "height": 520,
 "caption": "B vitamins as energy-metabolism cofactors",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-25:amino-and-one-carbon": {
 "image": "/lesson-figures/mol-25-one-carbon.svg",
 "width": 900,
 "height": 520,
 "caption": "Folate, B₁₂ and one-carbon transfer",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-25:vitamin-c": {
 "image": "/lesson-figures/mol-25-vitamin-c.svg",
 "width": 900,
 "height": 470,
 "caption": "Vitamin C in collagen hydroxylation",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-26:a-d": {
 "image": "/lesson-figures/mol-26-vitamins-a-d.svg",
 "width": 900,
 "height": 500,
 "caption": "Roles of vitamins A and D",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-26:e-k": {
 "image": "/lesson-figures/mol-26-vitamins-e-k.svg",
 "width": 900,
 "height": 480,
 "caption": "Roles of vitamins E and K",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "MOL-28:carbon-review": {
 "image": "/lesson-figures/os-absorptive-state.webp",
@@ -390,7 +390,7 @@ export const objectiveFigures={
 "width": 900,
 "height": 470,
 "caption": "NADH for energy, NADPH for synthesis and defence",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A6#Locate cortex, medulla and their vascular landmarks": {
 "image": "/lesson-figures/os-kidney-internal.webp",
@@ -433,7 +433,7 @@ export const objectiveFigures={
 "width": 900,
 "height": 540,
 "caption": "Pronephros, mesonephros and metanephros",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A9#Explain how umbrella cells accommodate distension": {
 "image": "/lesson-figures/os-bladder-urothelium.webp",
@@ -449,28 +449,28 @@ export const objectiveFigures={
 "width": 900,
 "height": 600,
 "caption": "Renal ascent and changing arterial supply",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A10#Distinguish cystic disease, hydronephrosis and Wilms tumour": {
 "image": "/lesson-figures/ren-a10-renal-differential.svg",
 "width": 900,
 "height": 520,
 "caption": "Agenesis, cystic disease, hydronephrosis and Wilms tumour compared",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A14#Locate the remnant from bladder apex to umbilicus": {
 "image": "/lesson-figures/ren-a14-urachal.svg",
 "width": 900,
 "height": 540,
 "caption": "Urachal anomalies from bladder apex to umbilicus",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P5#Interpret TF/P as concentration rather than amount": {
 "image": "/lesson-figures/ren-p5-tf-p.svg",
 "width": 900,
 "height": 560,
 "caption": "TF/P ratios along the proximal tubule",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P5#Separate routes through and between cells": {
 "image": "/lesson-figures/os-pct-transport.webp",
@@ -495,14 +495,14 @@ export const objectiveFigures={
 "width": 900,
 "height": 520,
 "caption": "Early distal tubule versus late distal nephron",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P6#Principal-cell sodium entry and potassium exit": {
 "image": "/lesson-figures/ren-aldosterone-cells.svg",
 "width": 900,
 "height": 540,
 "caption": "Principal and intercalated cell transport",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P7#The descending limb loses water": {
 "image": "/lesson-figures/os-countercurrent.webp",
@@ -518,35 +518,35 @@ export const objectiveFigures={
 "width": 900,
 "height": 540,
 "caption": "Loop diuretics block NKCC2 in the thick ascending limb",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P8#Aldosterone links sodium retention to acid secretion": {
 "image": "/lesson-figures/ren-aldosterone-cells.svg",
 "width": 900,
 "height": 540,
 "caption": "Aldosterone actions on principal and intercalated cells",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A9#Lining at every level, from Bowman capsule to the urethral outlet": {
 "image": "/lesson-figures/ren-histo-lining-pathway.svg",
 "width": 900,
 "height": 670,
 "caption": "Epithelial lining from Bowman capsule to the urethral outlet",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-A14#From embryonic origin to adult structure and anomaly": {
 "image": "/lesson-figures/ren-embryo-origins.svg",
 "width": 900,
 "height": 600,
 "caption": "Embryonic sources, adult structures and the anomalies that follow",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 },
 "REN-P8#Calculate osmolar and free water clearance": {
 "image": "/lesson-figures/ren-p8-free-water.svg",
 "width": 900,
 "height": 520,
 "caption": "Osmolar and free water clearance",
-"credit": "Alfaisal Atlas teaching diagram"
+"credit": "Alfaisal.Review teaching diagram"
 }
 };
 

@@ -2,7 +2,7 @@
 // Replaces the Study activity page with a dashboard drawn from data the site already records, nothing estimated:
 //  - lecture records (state[id]): review passes (done), answered questions (learning.attempts, mcqs), timed sessions;
 //  - Booklet page answers and the daily required-study snapshots (storeOptions());
-//  - spaced review cards (storeOptions().spacedReview), with their exam-aware due times.
+//  - spaced review cards (storeOptions().spacedReview), with their due times.
 // Charts are plain SVG with the site's own surfaces. Every chart has a hover/focus tooltip, and every value is also in
 // the lecture table, so nothing is readable by colour or hover alone.
 import {questionHistory} from './activity-metrics.mjs';
@@ -89,8 +89,8 @@ export function gather(){
   if(!a||typeof a.correct!=='boolean'||course&&!String(id).toUpperCase().startsWith(course))continue;
   const d=dayOf(a.at);if(inP(d)){bookAnswered++;bookCorrect+=a.correct?1:0}else if(inPrev(d)){prevBookAnswered++;prevBookCorrect+=a.correct?1:0}
  }
- // Spaced review cards for these lectures, with their effective (exam-aware) due times.
- const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items,now)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
+ // Spaced review cards for these lectures, with their due times.
+ const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
  return {options,date,start,n,days,lectures,book:{answered:bookAnswered,correct:bookCorrect,prevAnswered:prevBookAnswered,prevCorrect:prevBookCorrect},cards:Object.values(cards).filter(Boolean),now};
 }
 
@@ -173,7 +173,7 @@ function heat(g,weeks=26,streak=0){
   if(d>date)return '<i class="ss-day" data-future="1"></i>';
   const a=days[d];let level=0,text;
   if(measure==='completion'){const row=dayCompletion(d,baseline[d],a);level=row.required===null?-1:row.required===0?0:Math.min(4,Math.ceil(row.completed/row.required*4));text=row.required===null?'Schedule unknown':row.required===0?'Rest day':row.completed+' of '+row.required+' required tasks'}
-  else{const v=measure==='questions'?a?.practice||0:a?.reviews||0;level=v===0?0:v<5?1:v<15?2:v<30?3:4;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':'review passes')}
+  else{const v=measure==='questions'?a?.practice||0:a?.reviews||0;level=(measure==='questions'?[1,20,50,100]:[1,5,15,30]).filter(step=>v>=step).length;text=v.toLocaleString('en-GB')+' '+(measure==='questions'?'questions':'review passes')}
   // A span, not a button: the site's button styles round and resize every button.
   return '<span role="button" tabindex="'+(d===date?'0':'-1')+'" class="ss-day ss-hit" data-ss-day="'+d+'" data-level="'+level+'"'+(d===date?' aria-current="date"':'')+(d===picked?' aria-pressed="true"':'')+' data-tip="'+e(text+'\n'+weekday(d)+' '+short(d))+'" aria-label="'+e(short(d)+': '+text)+'"></span>';
  };

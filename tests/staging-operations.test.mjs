@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Miniflare} from 'miniflare';
+import {generateKeyPairSync} from 'node:crypto';
+import {advanceVault} from '../lib/staging-vault.mjs';
+import {readVault} from '../scripts/read-staging-vault.mjs';
+import {monitor,operationsSummary,recordPerformance} from '../lib/operations.mjs';
+
+test('staging snapshot resumes, decrypts, detects damage, and reports aggregates',async t=>{
+ const mf=new Miniflare({modules:true,script:'export default {}',d1Databases:['DB'],r2Buckets:['BUCKET','VAULT']});
+ t.after(()=>mf.dispose());
+ const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:3072});
+ const env={DB:await mf.getD1Database('DB'),BUCKET:await mf.getR2Bucket('BUCKET'),VAULT:await mf.getR2Bucket('VAULT'),REVIEW_STUDIO_DEPLOYMENT:'staging',VAULT_PUBLIC_KEY:publicKey.export({format:'der',type:'spki'}).toString('base64')};
+ const {DB,BUCKET,VAULT}=env;
+ await DB.exec("CREATE TABLE user(id TEXT); INSERT INTO user VALUES('fake'); CREATE TABLE control_daily(day TEXT,kind TEXT,count INTEGER,PRIMARY KEY(day,kind)); CREATE TABLE control_audit(action TEXT,created_at TEXT);");
+ await assert.rejects(advanceVault({...env,REVIEW_STUDIO_DEPLOYMENT:'production'}));
+ for(let i=0;i<51;i++)await BUCKET.put('private/'+i,'secret-'+i);
+ const now=Date.now(),day=new Date(now).toISOString().slice(0,10);
+ assert.equal((await advanceVault(env,now)).completed,null);
+ assert.equal((await advanceVault(env,now)).files,51);
+ const read=async path=>(await VAULT.get(path)).arrayBuffer();
+ const key=privateKey.export({type:'pkcs8',format:'der'}).toString('base64');
+ const db=await readVault(day,key,read,async(entry,offset,data)=>assert.equal(data.toString(),'secret-'+entry.key.split('/')[1]));
+ assert.equal(db.rows.user[0].id,'fake');
+ const bad=async path=>{const bytes=new Uint8Array(await read(path));bytes[400]^=1;return bytes};
+ await assert.rejects(readVault(day,key,bad,()=>{}));
+ await recordPerformance(DB,new Request('https://example.test',{headers:{'cf-ipcountry':'SA','user-agent':'iPhone'}}),{timings:{ready:720,'secret-id':80}});
+ const sent=[];
+ await DB.prepare("INSERT INTO control_daily VALUES(date('now'),'sync-failed',6)").run();
+ await monitor(env,now,async(_,subject)=>sent.push(subject));
+ await monitor(env,now,async(_,subject)=>sent.push(subject));
+ assert.equal(sent.length,2);
+ const report=await operationsSummary(env);
+ assert.deepEqual(report.timings,[{name:'ready',region:'SA',device:'iPhone',ms:720,samples:1}]);
+ assert.equal(report.backup.files,51);
+ assert.ok(!JSON.stringify(report).includes('private/'));
+});

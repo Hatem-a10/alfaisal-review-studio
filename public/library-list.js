@@ -9,7 +9,7 @@ function libraryDocumentURL(source, page = 1, lookup) {
  if (!source) return null;
  const target = sourceTarget({source: source.id, page},lookup);
  if(!canViewRawTranscripts()&&(rawTranscriptFile(source.name)||rawTranscriptFile(target?.url)))return null;
- if (!target || !/^(?:\/api\/(?:materials|study-assets)\/[\w-]+(?:[?#]|$)|\/(?:api\/site-assets\/)?(?:materials|study_material)\/|https:\/\/)/.test(target.url)) return null;
+ if (!target || !/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.pdf$/.test(target.url)&& !/^(?:\/api\/(?:materials|study-assets)\/[\w-]+(?:[?#]|$)|\/(?:api\/site-assets\/)?(?:materials|study_material)\/|https:\/\/)/.test(target.url)) return null;
  if (!/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(target.url) && !/\.(?:pdf|pptx?|docx|txt)(?:$|[?#])/i.test(source.name)) return null;
  return sourcePageURL(target);
 }
@@ -230,6 +230,7 @@ function libraryLectureLists() {
  const term=globalThis.reviewTermPack?.(scope);
  const search=(staff&&!term)||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const disciplines=[
+  ...(globalThis.reviewCourseConfig?.(scope)?.builder?[[scope+'-',globalThis.reviewCourseConfig(scope).label,'molecular']]:[]),
   ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
   ['MOL125-','Molecular Medicine','molecular'],
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],

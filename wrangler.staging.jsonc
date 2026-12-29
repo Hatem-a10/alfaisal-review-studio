@@ -15,6 +15,7 @@
     "html_handling": "none"
   },
   "vars": {
+    "VAULT_PUBLIC_KEY": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAxBBwrEIhhsPiocz2SukTHs60VvR88BZo9fRUJ1MQDlnleSpBaKy4mSYGpxQcDiplzYhVayrnb8tXEWFwChWBjSsNHHi3H3l8D/BN7U+xIVAALburfPgOJGoMFF005PlgW3S2INQWkb/VCYlPsD1M0b/LLOY6uvX/C0y//MdnbiZanM9GWcywsMnv9NGdX++Bhh2li74dEb7LuFSe5YBbMf9YwvwFsKb+WjYgMgX1iAiCT5INOPlYZKdRrrs4eSfC9SqvbhawVGgHHg/ooD7x2lW324h2AGXjwkYiX/MjH53k3XRjYFz9Iqhe43tbl/FYedcz1FQQTJxIWpaHuhiWocXFbFuOpWRxTSEbGKiQJyofxByAwmk8lTMxnvG/QvABlVpO5FaxJtpLiGcuwJuIykSfF+a4nDD9zNFxND7sG6FsE+6crWS+S8npL7jA/nNHj9rp8G+yaYV82eQqo9KjqotnSSv8cK7+GyHvtltdmlSNPSWtiN9FaX6s8s7J5MSDAgMBAAE=",
     "REVIEW_STUDIO_DEPLOYMENT": "staging"
   },
   "d1_databases": [
@@ -29,6 +30,10 @@
     {
       "binding": "BUCKET",
       "bucket_name": "review-studio-staging-20261117"
+    },
+    {
+      "binding": "VAULT",
+      "bucket_name": "review-studio-staging-vault"
     }
   ],
   "services": [

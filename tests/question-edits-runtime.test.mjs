@@ -92,3 +92,22 @@ test('a creator’s short answers show as self-checks in the Bite-sized set only
  const practice=readFileSync(new URL('../public/learning-practice.mjs',import.meta.url),'utf8');
  assert.match(practice,/const selfChecks=b\.concept==='__bitesized'\?window\.reviewLessonPracticeQuestions\(x,'__bitesized',\{includeAll:true\}\)\.filter\(q=>!ExamEngine\.usable\(q\)\):\[\];/);
 });
+
+test('a deleted choice leaves what students see, keeps stored positions and comes back on restore',async()=>{
+ const engine=vm.runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+';ExamEngine');
+ const plain=value=>JSON.parse(JSON.stringify(value));
+ const cut={...fields,answer:2,options:['A','B','C','D'],reasons:['no a','no b','yes','no d'],removedChoices:[1]};
+ const {bank,api}=await boot({edits:[{id:'REN-P1:q1',lectureId:'REN-P1',kind:'lectureq',rev:1,fields:cut}],orders:[]});
+ api.sync();
+ const question=bank[0];
+ assert.equal(question.options[2],'C','saved answers still point to the same choice');
+ assert.deepEqual(plain(engine.choices(question)),[0,2,3]);
+ assert.deepEqual(plain(engine.choices(question,[3,1,0,2])),[3,0,2],'a saved shuffled order keeps its other choices');
+ // A mock keeps its own copy, without the deleted choice or its reason.
+ const [copy]=engine.create([question],1,10).questions;
+ assert.deepEqual([...copy.options].sort(),['A','C','D']);assert.equal(copy.options[copy.answer],'C');
+ assert.equal(copy.reasons[copy.answer],'yes');assert.ok(!copy.reasons.includes('no b'));
+ assert.deepEqual(plain(engine.choices(copy)),[0,1,2]);assert.ok(engine.usable(copy));
+ api.accept({edits:[],orders:[]});
+ assert.deepEqual(plain(engine.choices(bank[0])),[0,1,2,3]);
+});

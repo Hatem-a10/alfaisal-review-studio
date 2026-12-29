@@ -1,6 +1,6 @@
 /* Creator Studio (public/creator-studio.mjs) */
 #creatorStudio{display:grid;gap:14px;color:var(--rs-ink);font-size:.86rem;line-height:1.45}
-@media(pointer:fine){:root #content #creatorStudio button,:root body :is(.cs-dialog,.cs-maker-bar,.cs-maker-panel,.cs-bite) button{min-height:34px;padding:0 12px;font-size:.82rem}:root body .cs-dialog :is(input:not([type=checkbox]),select){min-height:36px;padding-block:6px;font-size:.84rem}}
+@media(pointer:fine){:root #content #creatorStudio button,:root body :is(.cs-dialog,.cs-maker-bar,.cs-maker-panel) button{min-height:34px;padding:0 12px;font-size:.82rem}:root body .cs-dialog :is(input:not([type=checkbox]),select){min-height:36px;padding-block:6px;font-size:.84rem}}
 #creatorStudio :is(p,h1,h2){margin:0}
 .cs-icon{display:grid;place-items:center;flex:none}
 .cs-icon svg{width:16px;height:16px}
@@ -51,6 +51,8 @@ html:root body .cs-filters .ln-icon svg{width:15px;height:15px}
 .cs-body{display:grid;gap:2px;padding:10px 12px 0}
 :root #content #creatorStudio .cs-body h2{margin:0;font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
 .cs-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-deck{display:flex;align-items:center;gap:6px;margin-top:8px}
+.cs-deck span:nth-child(2){flex:1;font-weight:600}
 .cs-comments{display:grid;gap:10px;margin:10px 12px 0;padding:9px 11px;border-radius:9px;background:var(--rs-sunken);list-style:none;max-height:320px;overflow:auto}
 .cs-comments small{margin-left:8px}
 .cs-comments audio,.cs-voice audio{display:block;width:100%;margin-top:4px}
@@ -76,12 +78,65 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 :root .cs-face input{width:auto;margin:0}
 :root .cs-face select{width:auto;margin:0}
 :root .cs-face[hidden]{display:none}
-.cs-preview .cs-drag{width:auto;max-width:100%;max-height:50dvh;margin-inline:auto;cursor:grab;touch-action:none}
-.cs-drag:active{cursor:grabbing}
 .cs-file{flex:1 1 240px}
 .cs-dialog :is(input,select,textarea){width:100%;margin:0;box-sizing:border-box;font-weight:400}
 .cs-lecture{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .cs-preview video{display:block;width:100%;max-height:240px;margin-bottom:8px;background:#000;border-radius:8px}
+/* Recording and editing get the whole dialog; the form comes back afterwards. */
+.cs-dialog:has(.is-studio){width:min(940px,calc(100vw - 24px))}
+.cs-dialog:has(.is-studio) form>.cs-actions,.is-studio>:not(.cs-preview,.cs-note),:root .is-studio .cs-preview>button,.is-studio:has(.cs-clip:not([hidden]))>.cs-note{display:none}
+.is-studio .cs-preview video{max-height:min(56dvh,480px);margin-bottom:12px;border-radius:12px;cursor:pointer}
+.cs-clip{display:grid;gap:12px}
+.cs-clip[hidden]{display:none}
+.cs-clip-bar{position:relative;height:48px;border-radius:12px;background:linear-gradient(rgb(255 255 255/.16),transparent 60%) var(--accent);cursor:pointer;touch-action:none;user-select:none}
+.cs-clip-cut{position:absolute;inset-block:0;background:repeating-linear-gradient(135deg,var(--rs-sunken) 0 6px,var(--rs-line) 6px 8px);pointer-events:none;animation:cs-cut .18s ease-out}
+.cs-clip-cut:first-child{border-radius:12px 0 0 12px}
+.cs-clip-cut:nth-child(2){border-radius:0 12px 12px 0}
+.cs-clip-cut.is-here{box-shadow:inset 0 0 0 2px var(--accent-border,var(--accent))}
+@keyframes cs-cut{from{opacity:0}}
+.cs-clip-handle{position:absolute;inset-block:0;width:30px;pointer-events:auto;cursor:ew-resize;touch-action:none}
+.cs-clip-handle::after{content:"";position:absolute;inset-block:0;width:11px;border-radius:6px;background:linear-gradient(#0009,#0009) center/2px 16px no-repeat #fff;box-shadow:0 1px 4px #0006;transition:transform .12s ease-out}
+.cs-clip-handle:is(:hover,:active,:focus-visible)::after{transform:scaleY(1.14)}
+:root .cs-clip-handle:focus-visible{outline:0!important}
+.cs-clip-handle:focus-visible::after{outline:3px solid var(--accent-border,var(--accent));outline-offset:2px}
+.cs-clip-handle.is-to{left:100%}
+.cs-clip-handle.is-from{right:100%}
+.cs-clip-handle.is-from::after{right:0}
+.cs-clip-now{position:absolute;z-index:1;inset-block:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #0009;pointer-events:none}
+.cs-clip-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cs-clip-tools>.primary{margin-left:auto}
+.cs-clip-tools>.cs-mic+.cs-face+button{margin-right:auto}
+.cs-clip-tools>.cs-mic~.primary{margin-left:0}
+:root .cs-clip-tools .cs-face select{width:100%;max-width:200px;text-overflow:ellipsis}
+@media (min-width:760px){
+ .cs-clip-tools:has(>.cs-mic){flex-wrap:nowrap}
+ .cs-clip-tools:has(>.cs-mic)>*{flex:none}
+ .cs-clip-tools:has(>.cs-mic)>.cs-mic+.cs-face{flex:0 1 auto;min-width:0}
+}
+:root :is(.cs-clip-tools button,.cs-preview>button){display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.cs-clip-tools button:disabled{opacity:.45}
+.cs-mic{display:inline-flex;align-items:center;gap:6px;color:var(--rs-muted)}
+.cs-mic svg{width:18px;height:18px}
+.cs-mic i{width:45px;height:14px;background:linear-gradient(90deg,#30a46c calc(var(--level,0)*100%),var(--rs-line) 0);mask:repeating-linear-gradient(90deg,#000 0 5px,#0000 5px 8px)}
+.cs-mic.is-silent,:root .cs-dialog .cs-note.is-alert{color:#c0341d}
+html[data-theme=amoled] :is(.cs-mic.is-silent,.cs-dialog .cs-note.is-alert){color:#ff8f7a}
+.cs-preview>.is-alert{margin-bottom:10px!important;font-weight:600}
+:is(.cs-clip-tools,.cs-preview>button) svg{width:18px;height:18px;display:block}
+.cs-clip-play{min-width:92px}
+.cs-clip-sum{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+:root .cs-clip-undo{padding:4px 8px!important;border:0!important;background:none!important;color:var(--accent-text,var(--accent))!important;text-decoration:underline}
+:root .cs-clip-undo[hidden]{display:none}
+.is-studio .cs-note{font-size:.88rem}
+.cs-clip-tools .cs-clock{display:flex;align-items:center;gap:8px;min-width:64px}
+.cs-clip-tools .cs-clock::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rs-muted)}
+.cs-clip-tools .cs-clock.is-live::before{background:#e5484d;animation:cs-live 1.4s ease-in-out infinite}
+@keyframes cs-live{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.cs-clip-cut,.cs-clock::before{animation:none!important}}
+/* Auto trim finds this row of colours in a recording (video-clipper.mjs). Keep its size and colours. */
+.cs-marks{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;overflow:hidden;background:none;pointer-events:none}
+.cs-mark{position:absolute;left:10px;bottom:10px;display:flex;pointer-events:none}
+.cs-mark~.cs-mark{inset:10px 10px auto auto}
+.cs-mark i{width:10px;height:9px}
 .cs-status:empty,.cs-note:empty,.cs-preview:empty{display:none}
 .cs-clock{font-variant-numeric:tabular-nums;font-weight:650}
 .creator-count{margin-left:auto;min-width:20px;padding:1px 6px;box-sizing:border-box;border-radius:10px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;text-align:center}
@@ -126,16 +181,5 @@ html[data-theme=amoled] .cs-danger{color:#ff8f7a!important}
 .cs-art .pointer-art{width:30px;height:30px}
 .cs-art .is-arrow{transform:translate(7px,7px)}
 .cs-maker [hidden]{display:none!important}
-.cs-bite .cs-maker-view{padding:clamp(16px,3vw,36px)}
-.cs-bite-form{max-width:760px;margin:0 auto}
-:root .cs-maker.cs-bite :is(.cs-fields,.cs-pointers){gap:16px}
-:root .cs-maker.cs-bite .cs-pointers{gap:6px 8px}
-.cs-bite :is(textarea,input[type=text]){width:100%;margin:0;box-sizing:border-box;font-weight:400}
-.cs-choices{display:grid;gap:10px}
-.cs-choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px;border:1px solid var(--rs-line);border-radius:12px}
-.cs-choice:has([type=radio]:checked){border-color:var(--accent-border);background:var(--rs-accent-tint)}
-.cs-choice>div{display:grid;gap:6px}
-:root .cs-choice [type=radio]{width:22px;height:22px;margin:11px 2px}
 @media(max-width:860px){:root .cs-maker #atlasExplorer .heart-controls{display:none!important}.cs-maker-bar .cs-status{order:1;flex-basis:100%}.cs-maker-bar .cs-status:empty{display:none}.cs-maker[open]{grid-template:auto minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.cs-maker-view{padding:0}:root .cs-maker #atlasExplorer .atlas-viewport{height:max(240px,calc(50dvh - 150px))!important}.cs-maker-panel{border:0;border-top:1px solid var(--rs-line)}}
 @media(max-width:600px){.cs-filters{display:grid;grid-template-columns:1fr 1fr}:root #content #creatorStudio .cs-filters button{padding:8px 10px;gap:8px;line-height:1.2;box-shadow:inset -1px 1px 0 var(--rs-line)!important}:root body .cs-band .ln-band-text{flex-basis:100%}#creatorStudio .cs-band .cs-actions{width:100%}:root #content #creatorStudio .cs-band button{flex:1 1 auto;justify-content:center;padding:0 10px;white-space:nowrap}.cs-storage{grid-column:1/-1;margin:0;padding:8px 12px}}
-@media(max-width:860px){.cs-maker.cs-bite[open]{display:block;overflow:auto}.cs-bite .cs-maker-bar{position:sticky;top:0;z-index:1;background:var(--rs-surface)}}

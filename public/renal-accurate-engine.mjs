@@ -62,7 +62,7 @@ export function classifyRenalQuestion(q) {
 
 function eligible(q) {
  const stem=(q.question||'').replace(/\s+/g,' ');
- return !!stem.trim()&&q.lectureIds?.length&&q.lectureIds.every(id=>id.startsWith('REN-'))&&q.options?.length>=4&&
+ return !!stem.trim()&&q.lectureIds?.length&&q.lectureIds.every(id=>id.startsWith('REN-'))&&q.options?.length-(q.removedChoices?.length||0)>=4&&
   Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length&&!q.sourceIssue&&!q.curriculumExcluded&&
   // The supplied recalls disagree on these specific prompts. Do not promote either key.
   !(/trigone/i.test(stem)&&/embryolog|embryonic|origin|derived|develop|forms?|formation|arises?|gives rise/i.test(stem))&&

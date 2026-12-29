@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catchupPreview,revisionQueue,topicCoverage} from '../public/study-next-core.mjs';
+import {catchupPreview,revisionQueue,topicCoverage,latestResume} from '../public/study-next-core.mjs';
 import {courseInventory,unavailableAssets} from '../public/study-course-readiness.mjs';
 import {scheduleChanges} from '../lib/schedule-changes.mjs';
 
@@ -46,4 +46,11 @@ test('schedule alerts disclose only the schedule details permitted to each affec
  assert.equal(run('1.6')[0].previous.room,'R1');assert.equal(run('1.6')[0].next,null);
  assert.equal(run('1.7')[0].previous,null);assert.equal(run('1.7')[0].next.room,'R2');
  assert.deepEqual(run('1.8'),[]);
+});
+
+test('Continue studying picks the latest entry across mixed time formats',()=>{
+ const booklet={id:'booklet',at:'2026-12-24T03:00:00.000Z'},mock={id:'mock',at:Date.parse('2026-12-24T03:05:00Z')},undated={id:'sets'},missed={kind:'missed'};
+ assert.equal(latestResume([mock,booklet,undated,missed]),mock);
+ assert.equal(latestResume([undated,booklet,missed]),booklet);
+ assert.equal(latestResume([undated,missed]),undated);
 });

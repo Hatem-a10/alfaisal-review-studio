@@ -110,6 +110,12 @@ export function practicalResumeEntries(practical,now=Date.now()){
  return [...latest.values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
 }
 
+// The entry studied most recently. Entries without a time only win when nothing has one; then the first is kept.
+export function latestResume(entries){
+ const time=entry=>new Date(entry.at??0).getTime()||0;
+ return entries.reduce((latest,entry)=>time(entry)>time(latest)?entry:latest);
+}
+
 export function nextClass(events,{date,minute}){
  const eligible=new Set(['anatomy','physiology','mol','lab','assessment','english']);
  const seen=new Set();

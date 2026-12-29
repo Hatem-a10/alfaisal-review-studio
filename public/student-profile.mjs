@@ -138,7 +138,7 @@ export function setup({reset=false,items=[],reviewRecords={}}={}){
  return new Promise(resolve=>{
   const managed=window.REVIEW_STUDIO_FRESH_ACCOUNTS===true;
   const steps=[['you','You'],['class','Class'],['look','Look'],...(items.length?[['progress','Reviews']]:[])];
-  const d=shell(reset?'Reset your profile':'Welcome to Alfaisal Atlas',`
+  const d=shell(reset?'Reset your profile':'Welcome to Alfaisal.Review',`
    <form id="studentProfileForm">
     <ol class="student-steps" aria-label="Setup steps">${steps.map(([id,label],i)=>`<li data-step-dot="${i}"><span>${i+1}</span>${label}</li>`).join('')}</ol>
     <section class="student-step" data-step="you">

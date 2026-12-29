@@ -2,11 +2,8 @@
 // New course IDs stay distinct from the MOL 114 progress namespace.
 import {termLessons} from './term-lessons.mjs';
 export {termLessons};
-export const currentCourses = {
- GIT: {slug:'git',unscheduled:true, label:'GIT',title:'Gastrointestinal system',assessmentPath:'materials/git113/18/interactive-assessments.json'},
- MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 2',title:'Molecular medicine',assessmentPath:'materials/mol125/18/interactive-assessments.json'},
-};
-
+import {currentCourses} from './offline-catalog.mjs';
+export {currentCourses};
 export const courses = {
  CVP: { slug: 'cvp', label: 'CVP', title: 'Cardiovascular and pulmonary system', lectureRanges: [['A', 23], ['P', 28]], archived: true },
  MOL: { archived: true, slug: 'mol', label: 'MOL', title: 'Molecular medicine', lectureRanges: [['', 28]], noOspe: true, assessmentPath: 'materials/mol114/interactive-assessments.json', extraAssessmentPath: 'materials/mol114/interactive-assessments-finals-2.json' },

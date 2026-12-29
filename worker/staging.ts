@@ -2,11 +2,10 @@ import handler from 'vinext/server/fetch-handler';
 import release from '../public/site-release.json';
 import {allowProductionWrite,isProductionDatabase,mayUseProduction,productionPolicy} from '../lib/production-access.mjs';
 import {authenticateStaging} from '../lib/staging-auth.mjs';
-import {authenticateManaged,managedAuthConfig} from '../lib/managed-auth.mjs';
 import {allowSignInRequest,clearOldSignInCounts,authenticateBetterAuth,betterAuthConfig,createAuth} from '../lib/better-auth.mjs';
 import {managedPage,managedPublicConfig,privacyPage} from '../lib/managed-auth-pages.mjs';
 import {managedAccount,managedAccountRoute} from '../lib/managed-accounts.mjs';
-import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,verifiedAdminChallenge} from '../lib/admin-control.mjs';
+import {accountControl,adminRole,adminResponse,adminWriteGate,auditWriter,controlRoute,controls,countControlEvent,ownerReverify} from '../lib/admin-control.mjs';
 import {PUBLISHER_PACKS,servePack} from '../lib/publisher-packs';
 import {renalExtraAssessmentPath,studentRenalAssessments} from '../public/renal-assessment-access.mjs';
 import {courseStorage} from '../lib/published-course-reader.mjs';
@@ -54,8 +53,11 @@ const stagingWorker = {
   const environment=env.REVIEW_STUDIO_DEPLOYMENT as string;
   if(!['staging','production'].includes(environment)||!env.BUCKET)return;
   // Staging watches the live site every five minutes; the daily run below does the storage work.
-  if(controller.cron==='*/5 * * * *'){if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
+  if(controller.cron==='*/5 * * * *'){
+   if(environment==='staging'&&'VAULT' in env)ctx.waitUntil(import('../lib/operations.mjs').then(m=>m.monitor(env,controller.scheduledTime)));
+   if(environment==='staging')ctx.waitUntil((async()=>{const {checkUptime}=await import('../lib/uptime.mjs');const state=await checkUptime(env,controller.scheduledTime);if(state.failures)console.warn(JSON.stringify({kind:'uptime',...state}))})());return;}
   if(env.DB)ctx.waitUntil(clearOldSignInCounts(env.DB,controller.scheduledTime));
+  if(env.DB)ctx.waitUntil((async()=>{const {sweepVideos}=await import('../lib/bite-videos.mjs');await sweepVideos(env.DB,env.BUCKET)})());
   ctx.waitUntil((async()=>{if(environment==='staging'){const {checkIntegrityBatch}=await import('../lib/r2-integrity.mjs');const report=await checkIntegrityBatch(courseStorage(env.BUCKET,env.PUBLISHED_COURSE_FILES),integrityAssets(),controller.scheduledTime);console.log(JSON.stringify({kind:'r2-academic-integrity',environment,...report}))}const {reviewProgressRetention}=await import('../lib/progress-retention.mjs');const retention=await reviewProgressRetention(env.DB,env.BUCKET,controller.scheduledTime,{deleteEnabled:(env as unknown as Record<string,unknown>).REVIEW_STUDIO_RETENTION_DELETE==='1'});console.log(JSON.stringify({kind:'r2-progress-retention',environment,...retention}))})());
  },
  async fetch(incoming:Request,env:Cloudflare.Env,ctx:ExecutionContext){
@@ -63,10 +65,10 @@ const stagingWorker = {
   const production = environment === 'production';
   if (!production && environment !== 'staging') return new Response('Cloudflare configuration required',{status:503});
   const config = env as typeof env & Record<string,unknown>;
-  const betterAuth = config.REVIEW_STUDIO_AUTH_PROVIDER === 'better-auth';
-  const managed = betterAuth || config.REVIEW_STUDIO_AUTH_PROVIDER === 'clerk';
+  const managed = config.REVIEW_STUDIO_AUTH_PROVIDER === 'better-auth';
+  if (!managed && config.REVIEW_STUDIO_AUTH_PROVIDER != null) return new Response('Unsupported authentication configuration',{status:503});
   const policy=production?productionPolicy(config):null;
-  if (production && (!policy || !managed || (betterAuth?betterAuthConfig(config):managedAuthConfig(config))?.origin !== new URL(incoming.url).origin)) {
+  if (production && (!policy || !managed || betterAuthConfig(config)?.origin !== new URL(incoming.url).origin)) {
    return new Response('Managed authentication configuration unavailable',{status:503,headers:{'Cache-Control':'no-store'}});
   }
   // Cloudflare supplies this in deployed requests. Only loopback development gets a local value.
@@ -80,13 +82,13 @@ const stagingWorker = {
   catch{return adminResponse({error:'Invalid path.'},400);}
   if(policy?.restricted&&authPath==='/auth/sign-up')return adminResponse({error:'Registration is closed.'},404);
   // Better Auth's own endpoints (sign-in, sign-up, sign-out, OAuth callbacks); same-origin only, and sign-up respects the reviewer allowlist.
-  if(betterAuth&&authPath.startsWith('/api/auth/')){
+  if(managed&&authPath.startsWith('/api/auth/')){
    if(policy?.restricted&&authPath.startsWith('/api/auth/sign-up'))return adminResponse({error:'Registration is closed.'},404);
    const origin=betterAuthConfig(config)?.origin;if(!origin||origin!==new URL(incoming.url).origin||(!['GET','HEAD'].includes(incoming.method)&&incoming.headers.get('origin')!==origin))return adminResponse({error:'Forbidden.'},403);
-   try{const limited=await allowSignInRequest(incoming,env.DB);if(limited)return limited;const r=await createAuth(config,origin).handler(incoming);const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{return adminResponse({error:'Authentication unavailable.'},503)}
+   try{const limited=await allowSignInRequest(incoming,env.DB);if(limited)return limited;const r=await createAuth(config,origin).handler(incoming);if(!production&&r.status>=400)ctx.waitUntil(countControlEvent(env.DB,'auth-failed').catch(()=>{}));const h=new Headers(r.headers);h.set('Cache-Control','no-store');return new Response(r.body,{status:r.status,headers:h})}catch{if(!production)ctx.waitUntil(countControlEvent(env.DB,'auth-failed').catch(()=>{}));return adminResponse({error:'Authentication unavailable.'},503)}
   }
   if(managed){
-   if(['GET','HEAD'].includes(incoming.method)&&['/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
+   if(['GET','HEAD'].includes(incoming.method)&&['/favicon.svg','/fonts/schibsted-grotesk-latin-wght-normal.woff2','/fonts/LICENSE-schibsted-grotesk.txt','/managed-auth-client.js','/better-auth-forms.mjs','/managed-auth.css','/staging-runtime.js','/staging-ui.css'].includes(originalPath))return env.ASSETS.fetch(incoming);
    if(['/staging/signin','/signin-with-chatgpt','/staging/signout','/signout-with-chatgpt'].includes(originalPath))return Response.redirect(new URL(originalPath.includes('signout')?'/auth/sign-out':'/auth/sign-in',incoming.url),303);
    if(incoming.method==='GET'){
     try{
@@ -100,8 +102,8 @@ const stagingWorker = {
   }
   // Code, style and font files only need proof of a valid session token, not the full account lookup.
   const staticRequest=isStaticFile(authPath.replace(/^\//,''),incoming.method,assetFor);
-  const auth:Authenticated=managed?(betterAuth?await authenticateBetterAuth(incoming,config,{},{light:staticRequest}):await authenticateManaged(incoming,config,{},{light:staticRequest})):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
-  const finish=async(response:Response)=>{response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(value=>value!==null)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
+  const auth:Authenticated=managed?await authenticateBetterAuth(incoming,config,{},{light:staticRequest}):await authenticateStaging(incoming,env);if(auth.response)return auth.response;
+  const finish=async(response:Response)=>{if(!production&&response.status>=500)ctx.waitUntil(countControlEvent(env.DB,'server-error').catch(()=>{}));response=await stampOfflineAccount(response,auth.request);if(!auth.headers)return response;const headers=new Headers(response.headers);for(const cookie of (typeof auth.headers.getSetCookie==='function'?auth.headers.getSetCookie():[auth.headers.get('Set-Cookie')].filter(value=>value!==null)))headers.append('Set-Cookie',cookie);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})};
   if(production&&auth.user){
    if(!mayUseProduction(policy,auth.user))return finish(adminResponse({error:'This release is restricted to approved reviewers.'},403));
    if(!await productionDatabase(env.DB))return finish(adminResponse({error:'Production database verification unavailable.'},503));
@@ -200,7 +202,8 @@ const stagingWorker = {
      if(canonical==='api/academic-config')return adminResponse({error:'Publish an academic revision in the Admin Control Center.'},owner?409:403);
      if(canonical==='api/shared-decks'||canonical.startsWith('api/admin-assets/')){
       if(!owner||row?.admin_panel_unlocked!==1)return adminResponse({error:'Owner authorization required.'},403);
-      if(!await verifiedAdminChallenge(env.DB,auth.user,config))return adminResponse({error:'Confirm the Admin phrase in the Admin Control Center first.'},428);
+      const stale=ownerReverify(config,auth.user);
+      if(stale)return stale;
       legacyAudit=auditWriter(env.DB,auth.user,'owner');
       await legacyAudit.mutate([],'legacy.write-requested',canonical);
      }
@@ -243,9 +246,9 @@ const stagingWorker = {
   if(['','index.html'].includes(path)&&!request.headers.has('oai-authenticated-user-id'))return Response.redirect(new URL(managed?'/auth/sign-in':'/staging/signin?return_to=%2F',request.url),303);
   if(production && path==='health'){
    if(!auth.user)return adminResponse({error:'Sign in required.'},401);
-   return adminResponse({environment,authentication:'clerk',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
+   return adminResponse({environment,authentication:'better-auth',database:true,storage:!!env.BUCKET,restricted:policy?.restricted});
   }
-  if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?(betterAuth?'better-auth':'clerk'):'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
+  if(path==='staging/health'&&!production)return Response.json({environment:'staging',authentication:managed?'better-auth':'synthetic-signed-session',database:!!env.DB,storage:!!env.BUCKET},{headers:{'Cache-Control':'no-store'}});
   // Staging's deploy check reads the build stamp signed out.
   if(!request.headers.has('oai-authenticated-user-id')&&(production||path!=='site-build-info.json'))return new Response('Sign in required',{status:401,headers:{'Cache-Control':'no-store'}});
   if((request.method==='GET'||request.method==='HEAD')&&PUBLISHER_PACKS.some(a=>a.path===path)){const served=await servePack(request);if(served.status!==503)return served;const pack=PUBLISHER_PACKS.find(a=>a.path===path);if(!pack?.private||request.headers.has('oai-authenticated-user-id')){const fallback=await env.ASSETS.fetch(request);return pack?.private?fallback:withStaticCache('/'+path,fallback)}return served;}
@@ -261,7 +264,7 @@ const stagingWorker = {
    headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Content-Security-Policy',"frame-ancestors 'self'");
    // The page itself was served to a verified session, so it carries that account's key and startup skips a round trip.
    const key=auth.user?.id?await accountKey(auth.user.id):'';
-   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
+   const html=(await response.text()).replace('</head>',(managed?'<script>window.REVIEW_STUDIO_FRESH_ACCOUNTS=true'+(production?'':';window.reviewSubjectBuilder=true')+(key?';window.REVIEW_STUDIO_ACCOUNT_KEY="'+key+'"':'')+'</script><script src="/managed-auth-client.js" defer></script><script src="/admin-student-tools.js" defer></script><script src="/question-edits.js" defer></script><script src="/admin-academic-runtime.js" defer></script>':'')+'<link rel="stylesheet" href="/staging-ui.css">'+(production?'':'<script src="/staging-runtime.js" defer></script>')+'</head>');
    return new Response(html,{status:response.status,headers});
   }
   return response;

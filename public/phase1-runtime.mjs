@@ -12,7 +12,7 @@ preloadCriticalModules(document,import.meta.url,navigator.connection);
 installAdaptivePrefetch(document,navigator,import.meta.url);
 await Promise.all([import("./reading-tools.js?v=1497"),import("./lecture-updates.js?v=1498")]);
 await import("./mobile-dock.js?v=1498");
-await import("./studio-navigation.js?v=1510");
+await import("./studio-navigation.js?v=1511");
 await import("./sidebar-resize.js?v=1");
 await import("./sidebar-autofold.js?v=3");
 await import("./doc-panel.js?v=7");
@@ -116,6 +116,24 @@ installSearch({read:readingData,open:jump,blocked:()=>!!document.querySelector('
 const observer=new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.student-welcome')||n.querySelector?.('.student-welcome')))))declutter(document)});observer.observe(document.body,{childList:true,subtree:true});
 enhance();
 
+if(window.reviewSubjectBuilder){
+ // On a cold offline restart, bind the device account before loading its saved
+ // subject list. Online requests still use the authenticated Worker.
+ if(navigator.onLine===false&&navigator.serviceWorker?.controller){
+  try{
+   const key=localStorage.getItem('alfaisal-review-studio-v1-account');
+   if(localStorage.getItem('review-studio-managed-signed-out')!=='1'&&key&&key===window.REVIEW_STUDIO_ACCOUNT_KEY){
+    await new Promise(resolve=>{
+     const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();resolve()},1200);
+     channel.port1.onmessage=()=>{clearTimeout(timer);channel.port1.close();resolve()};
+     navigator.serviceWorker.controller.postMessage({type:'ACCOUNT',key},[channel.port2]);
+    });
+   }
+  }catch{/* Fall back to built-in courses. */}
+ }
+ try{await (await import('./subject-runtime.mjs')).installSubjects()}
+ catch{console.warn('Staging courses could not load. Reload to try again.')}
+}
 await import('./phase2-runtime.mjs?v=1511');
 
 await import("./phase3-runtime.mjs?v=4");

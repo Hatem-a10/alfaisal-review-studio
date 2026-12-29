@@ -2,12 +2,13 @@
    Owners edit questions in the question editor (admin-question-editor.mjs). The edits are an
    overlay served by /api/control-center/student/question-edits; this script applies them in place to the
    lesson bank, booklet packs and lecture question sets. Question IDs and choice positions never change,
-   so saved answers and attempts keep pointing at the same choice. Mock exams already taken keep their
+   so saved answers and attempts keep pointing at the same choice. A deleted choice stays in place, listed in
+   removedChoices, and ExamEngine.choices leaves it out of what students see. Mock exams already taken keep their
    own copy of each question. */
 (()=>{
  'use strict';
  const endpoint='/api/control-center/student/question-edits',storeKey='review-question-edits-v1';
- const FIELDS=['question','options','answer','acceptedAnswers','explanation','reasons'];
+ const FIELDS=['question','options','answer','acceptedAnswers','removedChoices','explanation','reasons'];
  // Extra fields (SAQ answers, images): an edit that sets one overrides it; otherwise the original value stays.
  const EXTRA=['type','modelAnswer','saqExplanation','printedAnswer','sourceExplanation','media'];
  const KIND_OF={__booklet:'booklet',__instructor:'anzhelika',__pasttbl:'pasttbl',__bitesized:'bitesized'};

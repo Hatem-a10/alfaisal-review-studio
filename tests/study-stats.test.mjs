@@ -114,3 +114,10 @@ test('Activity calendar has one tab stop, including a partial first week in a ne
   }
  }finally{globalThis.today=previous}
 });
+
+test('the calendar is strongest at 100 questions a day',()=>{
+ const saved=globalThis.state,totals={'2026-11-10':1,'2026-11-11':19,'2026-11-12':20,'2026-11-13':50,'2026-11-14':99,'2026-11-15':100};
+ globalThis.state={'REN-A1':{mcqs:Object.entries(totals).map(([d,total])=>({id:d,correct:0,total,createdAt:at(d)}))}};
+ try{const html=m.homeCalendar();assert.deepEqual(Object.keys(totals).map(d=>html.match(new RegExp('data-ss-day="'+d+'" data-level="(\\d)"'))[1]),['1','1','2','3','3','4'])}
+ finally{globalThis.state=saved}
+});

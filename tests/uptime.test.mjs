@@ -16,7 +16,7 @@ function env(){
 
 test('the probe names what is wrong, and an older live version without the database answer still counts as healthy',async()=>{
  assert.equal(await probe(site()),'');
- assert.equal(await probe(async url=>new URL(url).pathname==='/auth/config'?Response.json({provider:'clerk'}):site()(url)),'');
+ assert.equal(await probe(async url=>new URL(url).pathname==='/auth/config'?Response.json({provider:'better-auth'}):site()(url)),'');
  assert.match(await probe(site({config:503,database:false})),/database/);
  assert.match(await probe(site({root:500})),/500/);
  assert.match(await probe(async()=>{throw Error('dns')}),/could not be reached/);
@@ -29,6 +29,6 @@ test('owners get one email after two failures in a row and one on recovery, and 
  await run(0,{root:500});await run(1);assert.deepEqual(sent,[],'one bad check is not an outage');
  await run(2,{root:500});assert.equal((await run(3,{root:500})).alerted,undefined);
  refuse=false;await run(4,{root:500});await run(5,{root:500});
- assert.deepEqual(sent,['Alfaisal Atlas is down']);
- await run(6);await run(7);assert.deepEqual(sent,['Alfaisal Atlas is down','Alfaisal Atlas is working again']);
+ assert.deepEqual(sent,['Alfaisal.Review is down']);
+ await run(6);await run(7);assert.deepEqual(sent,['Alfaisal.Review is down','Alfaisal.Review is working again']);
 });

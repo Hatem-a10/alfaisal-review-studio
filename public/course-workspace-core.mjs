@@ -9,7 +9,7 @@ bySlug.set('archive',['CVP',courses.CVP]);
 export function workspaceRoute(hash){
  if(typeof hash!=='string'||!hash.trim())return null;
  const [slug,view,...rest]=hash.replace(/^#/,'').split('/');
- const entry=bySlug.get(slug);
+ const entry=bySlug.get(slug)||Object.entries(currentCourses).find(([,c])=>c.builder&&c.slug===slug);
  if(rest.length||!entry)return null;
  const [course,config]=entry;
  if(Object.hasOwn(currentCourses,course)){

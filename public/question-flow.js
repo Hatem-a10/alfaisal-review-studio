@@ -37,7 +37,7 @@
   if(typeof etSet!=='undefined'&&b===etSet){queuePracticeDraftSave();return}
   const key=setKey(b);if(!key)return;
   const sets={...savedSets()},a={};
-  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[i]?{s:1}:{}),...(b.statsRecorded?.[q.id]?{l:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
+  if(!b.submitted)b.questions.forEach((q,i)=>{if(q?.id&&answered(b,i))a[q.id]={c:b.answers[i],o:b.orders[i],...(b.seeded?.[q.id]?{s:b.seeded[q.id]}:{}),...(b.carried?.[q.id]?{p:1}:{}),...(b.statsRecorded?.[q.id]?{l:1}:{}),...(Object.hasOwn(b.wrongBankGraded||{},q.id)?{g:b.wrongBankGraded[q.id]}:{})}});
   if(!Object.keys(a).length){if(Object.keys(sets[key]?.a||{}).length){const now=Date.now();sets[key]={t:now,r:now,a};writeSets(sets)}return}
   sets[key]={t:Date.now(),a,...(sets[key]?.r?{r:sets[key].r}:{})};
   const keys=Object.keys(sets);
@@ -57,10 +57,13 @@
   // A lesson's booklet set shares answers with the Practice booklet, so answers given there show up here.
   const shared=q=>{const e=b.concept==='__booklet'?window.reviewBookletEntry?.(q):null;return e?.completed&&Number.isInteger(e.answer)?{c:e.answer}:null};
   b.questions.forEach((q,i)=>{
-   const s=Object.hasOwn(saved,q?.id)?saved[q.id]:shared(q),n=q?.options?.length||0;
-   if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||Number.isInteger(b.answers[i]))return;
+   const own=Object.hasOwn(saved,q?.id),s=own?saved[q.id]:shared(q),n=q?.options?.length||0;
+   // A saved pick that was deleted since then leaves the question open to answer again.
+   if(!s||!Number.isInteger(s.c)||s.c<0||s.c>=n||q.removedChoices?.includes(s.c)||Number.isInteger(b.answers[i]))return;
    if(isOrder(s.o,n)&&!q.preserveOptionOrder)b.orders[i]=s.o;
-   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.l)b.statsRecorded={...b.statsRecorded,[q.id]:true};if(s.s)b.seeded={...(b.seeded||{}),[i]:true};
+   b.answers[i]=s.c;if(s.g)b.wrongBankGraded={...b.wrongBankGraded,[q.id]:s.g};if(s.l)b.statsRecorded={...b.statsRecorded,[q.id]:true};if(s.s)b.seeded={...b.seeded,[q.id]:s.s};
+   // Filled in from another set, so it has already counted in the review schedule. Copies saved before `p` have no `g` either.
+   if(!own||s.p||reveal==='now'&&!s.g)b.carried={...b.carried,[q.id]:true};
    if(reveal==='now')b.qfRevealed={...(b.qfRevealed||{}),[i]:true};
   });
   return b;
@@ -81,9 +84,10 @@
   // Keep a short window of segments for large booklets. The question number jumps anywhere in the set.
   const size=b.renderOneQuestion?Math.min(21,n):n;
   const start=b.renderOneQuestion?Math.max(0,Math.min(n-size,b.qfAt-Math.floor(size/2))):0;
+  const notes=paper?null:globalThis.reviewQuestionNotes?.();
   const track=Array.from({length:size},(_,offset)=>{
-   const i=start+offset,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
-   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':' tabindex="-1"')+(state?' data-state="'+state+'"':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+'"></button>';
+   const i=start+offset,flag=paper?paper.flagged[i]:!!notes?.[b.questions[i].id]?.flagged,state=revealed(b,i)&&answered(b,i)?(correct(b,i)?'right':'wrong'):answered(b,i)?'done':'';
+   return '<button type="button" class="qf-seg" '+(paper?'data-instructor-jump':'data-qf-go')+'="'+i+'"'+(i===b.qfAt?' aria-current="step"':' tabindex="-1"')+(state?' data-state="'+state+'"':'')+(flag?' data-flag':'')+' aria-label="Question '+(i+1)+(state==='right'?', right':state==='wrong'?', wrong':state?', answered':'')+(flag?', flagged':'')+'"></button>';
   }).join('');
   return '<div class="qf-bar" role="group" aria-label="Move between questions">'
    +'<button type="button" class="qf-nav" '+(paper?'data-instructor-jump="'+(b.qfAt-1)+'"'+(b.qfAt===0?' disabled':''):'data-qf-step="-1"')+' aria-label="Previous question" title="Previous (←)">'+chevron(-1)+'</button>'
@@ -130,7 +134,7 @@
  }
  // Undo answer: shown on each answered question until the set is recorded. Spaced review grades every answer
  // at once, so it has no undo.
- const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo answer</span>';
+ const UNDO='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo<span class="qf-wide"> answer</span></span>';
  function undoButtons(b,list,offset=0){
   list.forEach((el,index)=>{
    const i=index+offset;
@@ -140,10 +144,8 @@
    else if(!want&&btn)btn.remove();
    const q=b.questions[i];
    if(q&&!head.querySelector(':scope>.qf-tools')&&globalThis.reviewQuestionHeadTools){const s=document.createElement('span');s.className='q-annot qf-tools';s.innerHTML=globalThis.reviewQuestionHeadTools(q);head.append(s)}
-   const feedback=el.querySelector(':scope>.answer-feedback'),guess=globalThis.reviewSpaced?.guess;
-   if(feedback&&guess&&correct(b,i)&&!q.selfCheck&&!feedback.querySelector('.qf-guess')){
-    const g=document.createElement('button');g.type='button';g.className='qf-guess';g.dataset.qfGuess=q.id;g.setAttribute('aria-pressed',String(guess(q.id)));g.title='Brings this question back tomorrow';g.textContent='I guessed this';feedback.append(g);
-   }
+   const feedback=el.querySelector(':scope>.answer-feedback');
+   if(feedback&&!feedback.querySelector('.qf-note')&&globalThis.reviewQuestionNoteBox)feedback.insertAdjacentHTML('beforeend',globalThis.reviewQuestionNoteBox(q));
   });
  }
  function undo(i){
@@ -295,18 +297,21 @@
  function finish(b,root){
   if(batch()!==b||box()!==root||b.submitted||modeOf(b)!=='now')return;
   if(!b.questions.every((q,i)=>answered(b,i)))return;
+  // Recording the set redraws it, so wait for a note being written.
+  if(document.activeElement?.matches('.qf-note textarea')){finishing=setTimeout(()=>finish(b,root),1200);return}
   if(b.review){window.reviewSpaced?.finished(b);return}
   document.getElementById('submitConceptBatch')?.click();
  }
  const live=document.createElement('p');live.className='sr-only';live.id='qfResult';live.setAttribute('role','status');document.body?.append?.(live);
  function announce(b,i){
-  const q=b.questions[i],keys=q.acceptedAnswers?.length?q.acceptedAnswers:[q.answer],order=b.orders?.[i]||q.options.map((_,j)=>j);
+  const q=b.questions[i],keys=q.acceptedAnswers?.length?q.acceptedAnswers:[q.answer],order=ExamEngine.choices(q,b.orders?.[i]);
   live.textContent=correct(b,i)?'Correct.':'Wrong. The answer is '+keys.map(key=>String.fromCharCode(65+Math.max(0,order.indexOf(key)))+', '+q.options[key]).join(' or ')+'.';
  }
  document.addEventListener('change',e=>{
   const t=e.target;if(t?.dataset?.batchQuestion===undefined)return;
   const b=batch(),root=box();if(!b||b.submitted||!root)return;
   const i=Number(t.dataset.batchQuestion);if(!answered(b,i))return;
+  if(b.carried)delete b.carried[b.questions[i].id];
   clear();markWrongPracticeAnswer(b,i);rememberSoon(b);b.qfLast=i;
   if(modeOf(b)==='now'){
    window.reviewRecordWrongBatch?.(b,[i]);
@@ -317,7 +322,8 @@
    // The question was redrawn, so keyboard focus would fall back to the page.
    if(fresh&&(!document.activeElement||document.activeElement===document.body)){fresh.tabIndex=-1;fresh.focus({preventScroll:true})}
    if(b.questions.every((q,k)=>answered(b,k))){clearTimeout(finishing);finishing=setTimeout(()=>finish(b,root),1200);return}
-   if(correct(b,i)&&i<b.questions.length-1)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
+   // A question with a saved note waits, so the note can be read.
+   if(correct(b,i)&&i<b.questions.length-1&&!fresh?.querySelector('.qf-note textarea')?.value)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(i+1)},900);
   }else{
    apply();
    if(nextOpen(b,i)!==i)timer=setTimeout(()=>{if(batch()===b&&b.qfAt===i)go(nextOpen(b,i))},280);
@@ -327,22 +333,22 @@
   const dialog=document.createElement('dialog');dialog.className='single-review';dialog.setAttribute('aria-label','Choose question');
   const items=Array.from({length:count},(_,i)=>({done:done(i),flag:flagged(i)}));
   dialog.innerHTML='<form method="dialog"><button>Close</button></form><h2>Choose question</h2><p>✓ Answered'+(items.some(x=>x.flag)?' · ⚑ Flagged':'')+'</p><div class="jump-grid">'+items.map((x,i)=>
-   '<button type="button" data-question-index="'+i+'" '+(i===at?'aria-current="step"':'')+'>'+(i+1)+(x.done?' ✓':'')+(x.flag?' ⚑':'')+'</button>').join('')+'</div>';
+   '<button type="button" data-question-index="'+i+'" '+(x.flag?'data-flag ':'')+(i===at?'aria-current="step"':'')+'>'+(i+1)+(x.done||x.flag?'<br>':'')+(x.done?'✓':'')+(x.flag?' ⚑':'')+'</button>').join('')+'</div>';
   dialog.onclick=event=>{if(event.target.dataset.questionIndex!==undefined){dialog.close();choose(Number(event.target.dataset.questionIndex))}};
   dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();dialog.querySelector('[aria-current]')?.focus();
  }
+ // Writing a note holds the question still.
+ document.addEventListener('focusin',e=>{if(e.target.closest?.('.qf-note'))clear()});
  document.addEventListener('click',e=>{
-  const guess=e.target.closest?.('[data-qf-guess]');
-  if(guess){clear();const on=guess.getAttribute('aria-pressed')!=='true';globalThis.reviewSpaced.guess(guess.dataset.qfGuess,on);guess.setAttribute('aria-pressed',String(on));return}
-  // Writing a note or flagging holds the question still.
-  if(e.target.closest?.('.qf-tools'))clear();
+  // Flagging holds the question still, and shows on the progress bar once it is saved.
+  if(e.target.closest?.('.qf-tools')){clear();setTimeout(apply,0)}
   // A recorded set starts fresh next time, so its saved answers are let go.
   if(e.target.closest?.('#submitConceptBatch')){const b=batch();if(b&&!b.review)setTimeout(()=>{if(b.submitted)remember(b)},0)}
   if(e.target.closest?.('[data-open-grid]')){
    const run=examRun();
    if(run){questionGrid(run.list.length,examAt.get(run.key)||0,i=>examDone(run.list[i]),i=>examFlag(run,i),examGo);return}
    const b=batch();if(!b)return;
-   clear();questionGrid(b.questions.length,b.qfAt,i=>answered(b,i),()=>false,n=>{if(batch()===b)go(n)});return;
+   clear();questionGrid(b.questions.length,b.qfAt,i=>answered(b,i),i=>!!globalThis.reviewQuestionNotes?.()[b.questions[i].id]?.flagged,n=>{if(batch()===b)go(n)});return;
   }
   if(e.target.closest?.('.lesson-booklet-versions'))clear();
   const t=e.target.closest?.('[data-qf-step],[data-qf-go],[data-qf-reveal],[data-qf-undo]');if(!t||!box())return;
@@ -490,12 +496,12 @@
  if(content)new MutationObserver(()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{apply()}catch(err){console.warn('Question flow',err)}})}).observe(content,{childList:true,subtree:true});
  window.reviewQuestionFlow={get reveal(){return reveal},set reveal(v){reveal=v==='end'?'end':'now';try{localStorage.setItem(KEY,reveal)}catch{}},apply,pauseAdvance:clear,
   undoMarkup:UNDO,
-  paperToolbar({questions,answers,position,finished,checked,jump,controls}){
+  paperToolbar({questions,answers,position,finished,checked,flagged,jump,controls}){
    const batch={questions,answers:Object.fromEntries(questions.flatMap((q,i)=>{
     const answer=answers[q.id];
     return Number.isInteger(answer)?[[i,answer]]:typeof answer==='string'&&answer.trim()?[[i,-1]]:[];
    })),qfAt:position,renderOneQuestion:true,submitted:finished,
    qfRevealed:Object.fromEntries(questions.flatMap((q,i)=>checked(q.id)?[[i,true]]:[]))};
-   return bar(batch,questions.length,{jump,controls});
+   return bar(batch,questions.length,{jump,controls,flagged});
   },keys:KEYS};
 })();

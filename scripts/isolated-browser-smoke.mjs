@@ -29,6 +29,7 @@ try{
  }
  server=spawn(process.execPath,[wrangler,'dev',...local,'--ip','127.0.0.1','--port','8787','--local-protocol','https','--inspector-port','0'],{stdio:'inherit',env:{...process.env,CLOUDFLARE_API_TOKEN:'',CLOUDFLARE_ACCOUNT_ID:''}});
  for(const [label,engine,viewport] of [['desktop Chromium',chromium,{width:1440,height:1000}],['mobile WebKit',webkit,{width:390,height:844}]]){
+  if(process.argv.includes('--local-load')&&engine!==chromium)continue;
   const browser=await engine.launch({headless:true});
   try{
    const context=await browser.newContext({viewport,hasTouch:engine===webkit,ignoreHTTPSErrors:true,serviceWorkers:'block',extraHTTPHeaders:{'CF-Connecting-IP':'192.0.2.42'}});
@@ -50,6 +51,10 @@ try{
    const session=await context.request.get(origin+'/staging/session');assert.equal((await session.json()).authenticated,true);
    await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});await page.locator('#content').waitFor({state:'visible'});
    assert.ok((await page.locator('#content').innerText()).trim().length>0,'Dashboard is empty.');
+   if(process.argv.includes('--local-load')){
+    await (await import('./local-load-check.mjs')).loadCheck(context,origin);
+    await context.close();continue;
+   }
    const rawTranscript='materials/batch19-transcripts/ren-a3-youtube-transcript.txt';
    for(const url of ['/'+rawTranscript,'/api/site-assets/'+rawTranscript]){
     const denied=await context.request.get(origin+url);
@@ -293,9 +298,13 @@ try{
    await filterDialog.getByLabel('MCQ',{exact:true}).check();
    await filterDialog.getByRole('button',{name:'Apply',exact:true}).click();
    assert.equal(await viewer.locator('.concept-question').count(),1);
+   const flagButton=viewer.locator('.qf-current .q-flag');
+   await flagButton.click();
+   await viewer.locator('.qf-seg[aria-current][data-flag]').waitFor({state:'attached'});
    await viewer.getByRole('button',{name:'Choose question'}).click();
    const grid=page.getByRole('dialog',{name:'Choose question'});
    assert.equal(await grid.locator('[data-question-index]').count(),3);
+   assert.equal(await grid.locator('[data-question-index][data-flag]').count(),1);
    await grid.locator('[data-question-index="0"]').click();
    assert.equal(await viewer.locator('.qf-seg').count(),3);
    assert.equal(await viewer.locator('.qf-current [data-batch-question]:checked').count(),1);

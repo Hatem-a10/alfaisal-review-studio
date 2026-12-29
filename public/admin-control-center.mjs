@@ -4,12 +4,14 @@ import {allCourses,currentCourses} from './course-registry.mjs';
 const roleNames={owner:'Owner',creator:'Creator',student:'Student'};
 const apiRoot = '/api/control-center/';
 const tabs = {
+ operations:'Operations',builder:'Course Builder',
  overview:'Overview', students:'Students', roles:'Creators & roles', academics:'Schedule & groups',coverage:'Course coverage',
  resources:'Resources', questions:'Question editor', reports:'Reports', announcements:'Announcements',
  analytics:'Analytics', trends:'Trends', signins:'Sign-ins', storage:'Storage & backups', audit:'Security & audit', site:'Site controls',
 };
 const classes = ['M1','M2','F1','F2'];
 const sectionIcons={
+ builder:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',
  overview:'M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z',
  students:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21a7 7 0 0 1 14 0 M17 11a3 3 0 1 0 0-6 M22 21a6 6 0 0 0-5-6',
  roles:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4',
@@ -28,10 +30,10 @@ const sectionIcons={
 };
 const sectionGroups=[
  ['People','students','roles','announcements'],
- ['Courses','academics','coverage','resources'],
+ ['Courses','builder','academics','coverage','resources'],
  ['Questions & reports','questions','reports'],
  ['Insights','analytics','trends','signins'],
- ['System','site','storage','audit'],
+ ['System','operations','site','storage','audit'],
 ];
 function sectionIcon(section){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','acc-nav-icon');
@@ -58,28 +60,53 @@ async function request(path, options={}, retried=false) {
  if(response.ok&&response.headers.get('content-type')?.includes('application/x-ndjson'))return response;
  const data=await response.json().catch(()=>({}));
  // A stale sign-in is refreshed in place with an emailed code, then the request is retried once.
- if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity())return request(path,options,true);
- if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true});
+ if(!response.ok&&data.reauthenticate===true&&!retried&&await reverifyIdentity(data.emailChallenge))return request(path,options,true);
+ if(!response.ok)throw Object.assign(new Error(data.error||'The request could not be completed.'),{status:response.status,reauthenticate:data.reauthenticate===true,challenge:data.challenge===true});
  return data;
 }
-/**
- * Fresh first-factor verification without signing out: Clerk session reverification
- * with an email code. The server still requires a verification from the last 10 minutes;
- * this only changes how the owner provides it. Resolves true once the session token
- * carries the new verification.
- */
-export async function reverifyIdentity(clerk=globalThis.Clerk){
- const session=clerk?.session,emailAddressId=clerk?.user?.primaryEmailAddressId,email=clerk?.user?.primaryEmailAddress?.emailAddress||'your email';
- if(!session?.startVerification||!emailAddressId)return false;
- const send=async()=>{await session.startVerification({level:'first_factor'});await session.prepareFirstFactorVerification({strategy:'email_code',emailAddressId});};
- try{await send();}catch{return false;}
+// Use the same sign-in flow as the public page. Never replay a pending write
+// if the account changed or the sign-in cookie was not accepted.
+export async function betterAuthChallenge({email,id},fetcher=fetch){
+ if(!email||!id)throw Error('Sign in again to verify your account.');
+ const call=async(path,body)=>{
+  const response=await fetcher('/api/auth/'+path,{cache:'no-store',credentials:'same-origin',...(body?json(body):{})});
+  if(!response.ok)throw Error(response.status===429?'Too many attempts. Wait ten minutes before trying again.':
+   path==='sign-in/email-otp'?'Check the code or request a new one.':'Could not verify your account. Try again.');
+  return response.json();
+ };
+ const check=async()=>{
+  const {user}=await call('get-session');
+  if(user?.id!==id||user.email!==email)throw Error('The signed-in account changed. Reload before saving.');
+ };
+ await check();
+ return {
+  send:()=>call('email-otp/send-verification-otp',{email,type:'sign-in'}),
+  async verify(code){
+   await check();
+   const {user}=await call('sign-in/email-otp',{email,otp:code});
+   if(user?.id!==id)throw Error('Account mismatch. Reload before saving.');
+   await check();
+  }
+ };
+}
+export async function reverifyIdentity(challenge){
+ if(!challenge)return false;
+ const email=challenge.email||'your email';
+ const better=await betterAuthChallenge(challenge);
+ if(!better)return false;
+ const send=better.send;
+ await send();
  const code=field('code','Verification code',{required:true,maxLength:8});
- const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6,8}';
- const resend=button('Send a new code',async event=>{event.currentTarget.disabled=true;try{await send();}finally{event.currentTarget.disabled=false;}},'acc-link');
- const result=await openForm('Confirm it’s you',[node('p','Enter the code sent to '+email+'. You stay signed in.'),code,resend],'Verify',async values=>{
-  const attempt=await session.attemptFirstFactorVerification({strategy:'email_code',code:String(values.code||'').trim()});
-  if(attempt?.status!=='complete')throw new Error('That code did not complete verification. Check it and try again.');
-  await session.getToken({skipCache:true});
+ const input=code.querySelector('input');input.inputMode='numeric';input.autocomplete='one-time-code';input.pattern='[0-9]{6}';
+ const notice=node('p','Enter the code sent to '+email+'. You stay signed in.',{role:'status'});
+ const resend=button('Send a new code',async event=>{
+  const target=event.currentTarget;target.disabled=true;
+  try{await send();notice.textContent='A new code was sent to '+email+'.';input.value='';input.focus();}
+  catch(error){notice.textContent=error.message;}
+  finally{target.disabled=false;}
+ },'acc-link');
+ const result=await openForm('Confirm it’s you',[notice,code,resend],'Verify',async values=>{
+  await better.verify(String(values.code||'').trim());
   return true;
  });
  return result===true;
@@ -212,30 +239,24 @@ const publicFlags = {readOnly:'Read-only maintenance',sharedUploads:'Shared uplo
 
 let active;
 function confirmOwner(){
- return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('challenge',json(values)));
+ return openForm('Confirm owner access',[field('phrase','Admin phrase',{type:'password',required:true})],'Verify',values=>request('../admin-auth',json({password:values.phrase})));
 }
-// Control Center request for other Admin tools (the question editor): an owner is asked for the Admin phrase
-// when the server requires it, then the request is sent again.
+// Control Center request for other Admin tools (the question editor, Creator Studio). An owner who has never entered
+// the Admin phrase on this account is asked for it once, then the request is sent again.
 export async function controlRequest(path,payload){
  if(payload===undefined)return request(path);
  // A FormData payload (an image upload) is sent as multipart; the browser sets its content type.
  const body=()=>typeof FormData!=='undefined'&&payload instanceof FormData?{method:'POST',body:payload}:json(payload);
  try{return await request(path,body());}
  catch(error){
-  if(error.status!==428)throw error;
+  if(!error.challenge)throw error;
   const verified=await confirmOwner();
   if(!verified)throw Object.assign(new Error('Owner confirmation is needed to save.'),{status:428});
   return request(path,body());
  }
 }
 export async function saveScheduleDefaultColors(colors){
- const options=json(colors);
- try{return await request('site/schedule-colors',options);}
- catch(error){
-  if(error.status!==428)throw error;
-  const verified=await confirmOwner();
-  return verified?request('site/schedule-colors',options):null;
- }
+ return request('site/schedule-colors',json(colors));
 }
 
 export async function openAdminCenter(){
@@ -249,7 +270,9 @@ export async function openAdminCenter(){
  const title=node('div',null,{class:'acc-title-line'});
  const environment=node('span',null,{class:'acc-environment'});
  title.append(node('h2','Admin Control Center',{id:'acc-title'}),node('p',roleNames[access.role],{class:'acc-role'}),environment);
- const close=button('',()=>dialog.close(),'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
+ const canLeave=()=>!panel.builderBusy&&(!panel.builderDirty||window.confirm('Discard unsaved course changes?'));
+ dialog.addEventListener('cancel',e=>{if(!canLeave())e.preventDefault()});
+ const close=button('',()=>{if(canLeave())dialog.close()},'acc-close');close.setAttribute('aria-label','Close Admin Control Center');close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.autofocus=true;
  header.append(title,close);
  const layout=node('div',null,{class:'acc-layout'});
  const navigation=node('nav',null,{'aria-label':'Administration sections'});
@@ -280,14 +303,7 @@ export async function openAdminCenter(){
   panel.append(bar);
  }
  async function mutation(path,payload) {
-  const options=payload instanceof FormData?{method:'POST',body:payload}:json(payload);
-  try{return await request(path,options);}
-  catch(error){
-   if(error.status!==428||access.role!=='owner')throw error;
-   const passed=await confirmOwner();
-   if(!passed)return null;
-   return request(path,options);
-  }
+  return request(path,payload instanceof FormData?{method:'POST',body:payload}:json(payload));
  }
  let refreshList;
  async function refreshRecord(target){
@@ -562,7 +578,7 @@ export async function openAdminCenter(){
    const options=access.role==='owner'||person.role==='student'?[rowAction('Storage totals',()=>showStudentStorage(person),{reload:false})]:[];
    if(access.role==='owner'&&canManageStudent(person)){
     options.push(
-     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Alfaisal Atlas.')),
+     rowAction(person.suspended?'Reactivate':'Suspend',()=>put('students','suspend',{id:person.id,suspended:!person.suspended},person.suspended?'Reactivate this student?':'Suspend this student?','This changes access to Alfaisal.Review.')),
      rowAction('Restore progress',()=>restoreProgress(person)),
      rowAction('Delete account',()=>put('students','delete',{id:person.id,confirm:'DELETE ACCOUNT'},'Delete this account permanently?','The sign-in, profile, study progress, progress backups and uploaded files are erased and cannot be recovered. The person can sign up again with an empty account.')),
      rowAction('Revoke sessions',async()=>{
@@ -803,7 +819,7 @@ export async function openAdminCenter(){
    try{
     const result=await request('analytics/health');
     if(version!==viewVersion)return;
-    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.clerkSession]]));
+    healthDetails.append(cards([['Checked',formatDate(result.checkedAt)],['Environment',result.environment],['D1',result.database],['R2',result.storage],['Sign-in',result.authSession]]));
     healthDetails.append(node('h4','Reported errors · last 7 days'),result.errorCounters===null?node('p','Error counter query unavailable.'):table(['Day','Category','Count'],result.errorCounters.map(x=>[x.day,x.kind==='sync-refused'?'sync-refused (a student’s progress is not saving)':x.kind,x.count]),'No reported error events in the last 7 days.'));
     healthDetails.append(node('p','CPU: '+result.cpu+' · '+result.limits,{class:'acc-empty'}));
     healthStatus.textContent=result.database==='reachable'&&result.storage==='reachable'?'Connectivity probes succeeded. This does not prove full service health.':'At least one read-only probe failed or was unavailable.';
@@ -876,7 +892,7 @@ export async function openAdminCenter(){
   const base=Object.fromEntries(params);
   const data=await request('audit'+query({...base,page}));
   if(version!==viewVersion)return;
-  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^(clerk|bauth):[a-f0-9]{64}:/,'')]));
+  const tableOf=rows=>table(['When','Role','Action','Actor','Target'],rows.map(x=>[formatDate(x.created_at),x.role,x.action,x.actor.split(':').at(-1),x.target.replace(/^bauth:[a-f0-9]{64}:/,'')]));
   panel.replaceChildren(searchBar([
    field('q','Search actor, action or target',{value:params.get('q'),maxLength:100}),
    field('role','Role',{choices:[['','All roles'],'owner','creator','admin','editor','moderator'],value:params.get('role')}),
@@ -898,13 +914,12 @@ export async function openAdminCenter(){
     const headers=['id','created_at','role','action','actor','target'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
-    link.href=url;link.download='alfaisal-atlas-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download='alfaisal-review-audit-'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' filtered records exported · last 90 days maximum.';
    }catch(error){status.textContent=error.message}
    finally{exportButton.disabled=false}
   });
-  panel.append(rowAction('Verify owner access',confirmOwner,{reload:false}),exportButton);
-  if(window.Clerk?.openUserProfile)panel.append(button('Manage Clerk account security',()=>{dialog.close();document.getElementById('siteAdmin')?.close();window.Clerk.openUserProfile();}));
+  panel.append(exportButton);
   panel.append(tableOf(data.entries));
   appendPager(page,data.more,n=>within(()=>audit(n,version,params)));
  }
@@ -982,7 +997,7 @@ export async function openAdminCenter(){
    if(!rows.length)return;
    const csv=csvRows(rows,['id','completedAt','provider','status','components','verificationRef']);
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-   a.href=url;a.download='alfaisal-atlas-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   a.href=url;a.download='alfaisal-review-backup-receipts-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   exportButton.disabled=!rows.length;section.append(exportButton);
   panel.append(storageChart(data.bucketStorage,data.environment),fileCard,section,details);
@@ -1034,7 +1049,7 @@ export async function openAdminCenter(){
    onlyGaps.disabled=true;
    try{
     const readCoverage=window.reviewLearnNest?.coverage;
-    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Alfaisal Atlas and try again.');
+    if(!readCoverage)throw Error('Course coverage is unavailable. Reload Alfaisal.Review and try again.');
     const {reviewedAnswerCoverage}=await import('./admin-course-coverage.mjs');
     const [inventory,answers]=await Promise.all([readCoverage(id),reviewedAnswerCoverage(id)]);
     if(!current())return;
@@ -1108,10 +1123,19 @@ export async function openAdminCenter(){
   try{await work();status.textContent='';}
   catch(error){status.textContent=error.message;}
  }
- const views={overview, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
+ const views={overview,operations:async v=>{
+  const {renderOperations}=await import('./admin-operations.mjs');
+  if(v===viewVersion)await renderOperations({panel,node,button,table,cards,fold,formatDate,bytes,request,load,current:()=>v===viewVersion});
+ },builder:async v=>{
+  const {mountEditor}=await import('./subject-editor.mjs');
+  const list=await request('academics/builder');
+  if(v===viewVersion)mountEditor(panel,controlRequest,list.courses);
+ }, students:v=>students(false,new URLSearchParams(),0,v),roles:v=>students(true,new URLSearchParams(),0,v),
   academics,coverage,resources:v=>resources(new URLSearchParams(),0,v),questions,reports:v=>reports(v),announcements:v=>announcements(v),
   analytics,trends,signins,storage,audit:v=>audit(0,v),site};
  async function load(section){
+  if(!canLeave()){picker.value=selected;return}
+  panel.builderDirty=false;
   clearTimeout(studentRefreshTimer);
   refreshList=null;
   if(selected!==section){main.scrollTop=0;if(viewVersion)main.focus({preventScroll:true});}
@@ -1133,7 +1157,7 @@ export async function openAdminCenter(){
  }
  addSection('overview',navigation,picker);
  for(const [label,...members] of sectionGroups){
-  const allowed=members.filter(section=>access.sections.includes(section));
+  const allowed=members.filter(section=>access.sections.includes(section)||['operations','builder'].includes(section)&&access.builder);
   if(!allowed.length)continue;
   if(allowed.length===1){addSection(allowed[0],navigation,picker);continue;}
   const group=node('details',null,{class:'acc-group',name:'admin-navigation'});
@@ -1160,7 +1184,6 @@ export async function openAdminCenter(){
    edit.history?.[0]?.action||'edit',edit.updatedBy||'—',formatDate(edit.updatedAt),
    button('Open',()=>open({lectureId:edit.lectureId,kind:edit.kind,questionId:edit.id}))]),'No questions have been edited yet.'));
  }
- // Content controls share the same confirmation and server-side challenge flow.
  async function reports(version, params=new URLSearchParams(), page=0){
   const data=await request('reports/list'+query({...Object.fromEntries(params),page,limit:25,offset:page*25}));
   if(version!==viewVersion)return;
@@ -1198,7 +1221,7 @@ export async function openAdminCenter(){
        q=find()||window.reviewBookletAllQuestions?.(course)?.find(item=>item.id===key);
       }
       if(!q){preview.textContent='Question unavailable in the loaded courses · '+key;return}
-      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
+      preview.replaceChildren(node('strong',q.bookletDisplayStem||q.question),...(q.options||[]).filter((_,i)=>!q.removedChoices?.includes(i)).map((text,i)=>node('p',String.fromCharCode(65+i)+' · '+text)),node('p',q.explanation||q.reviewedExplanation||''));
      }catch{preview.textContent='Could not open this question. Try again.'}
     }));
     controls.push(preview);
@@ -1269,7 +1292,7 @@ export async function openAdminCenter(){
     const headers=['id','questionId','category','kind','status','details','createdAt','updatedAt','reviewNote','revisionStatus'];
     const csv=csvRows(rows,headers);
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-    a.href=url;a.download='alfaisal-atlas-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    a.href=url;a.download='alfaisal-review-reports-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent=rows.length+' reports exported. Reporter identities excluded.';
    }catch(error){status.textContent=error.message}
    finally{exportCsv.disabled=false}
