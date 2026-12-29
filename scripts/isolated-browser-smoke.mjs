@@ -799,6 +799,8 @@ try{
    }
    const modelLink=await openVisualLesson('REN-A4','Anatomy','3D Anatomy Lab');
    await page.waitForFunction(()=>renalLibraryReady);
+   // Playwright scrolls the page itself when it retries a click on a moving target, so let the page finish fading in.
+   await page.locator('#content').evaluate(node=>Promise.allSettled(node.getAnimations().map(a=>a.finished)));
    await modelLink.evaluate(node=>node.scrollIntoView({block:'nearest'}));
    const readPosition=await page.evaluate(()=>scrollY);
    const visual=page.locator('#lessonVisualViewer');
