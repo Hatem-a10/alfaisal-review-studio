@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs';
 const src=fs.readFileSync('public/schedule-ui.js','utf8'),ctx=vm.createContext({DATA:{events:[]}});
-vm.runInContext(src.slice(src.indexOf('function campusLayout('),src.indexOf('function campusBoard('))+'\n'+src.slice(src.indexOf('function applyRenalScheduleAssessments('),src.indexOf('function englishScheduleEvents(')),ctx);
+vm.runInContext(src.slice(src.indexOf('function campusLayout('),src.indexOf('function campusBoard('))+'\n'+src.slice(src.indexOf('function applyRenalScheduleAssessments('),src.indexOf('function campusWeekEvents(')),ctx);
 const row=(id,start,end,date='2026-11-24')=>({id,start,end,date});
 test('transitively overlapping classes have consistent columns without collisions',()=>{const rows=[row('a',480,540),row('b',510,570),row('c',540,600),row('d',600,630)];const layout=ctx.campusLayout(rows);assert.equal(layout.get(rows[0]).count,2);assert.equal(layout.get(rows[2]).count,2);assert.equal(layout.get(rows[0]).lane,layout.get(rows[2]).lane);assert.notEqual(layout.get(rows[1]).lane,layout.get(rows[2]).lane);assert.equal(layout.get(rows[3]).count,1)});
 test('lane layout is independent between days and leaves inputs unchanged',()=>{const rows=[row('b',500,600),row('a',480,560),row('c',480,560,'2026-11-25')],before=JSON.stringify(rows);const layout=ctx.campusLayout(rows);assert.equal(layout.get(rows[2]).count,1);assert.equal(JSON.stringify(rows),before)});

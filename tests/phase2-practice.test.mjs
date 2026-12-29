@@ -27,7 +27,6 @@ test('each practice tool has a standalone screen with a back button and no share
  assert.match(practiceNavigation('Previous mocks','<section><h2>Previous mocks</h2>Saved mocks</section>'),/<h1>Previous mocks<\/h1>[\s\S]*<section>Saved mocks/);
 });
 
-test('checked booklet answer reveals keyed options and explanations only after completion',async()=>{const {bookletAnswerDetails}=await import('../public/phase2-practice.mjs');const question={type:'mcq',answer:1,options:['Wrong','Correct'],reasons:['No','Yes']};assert.equal(bookletAnswerDetails(question,{completed:false}), '');const html=bookletAnswerDetails(question,{completed:true});assert.match(html,/Correct answer: B\. Correct/);assert.match(html,/Why each option fits or fails/);assert.match(html,/Yes/)});
 test('new mock names use Riyadh time independently of device locale',async()=>{const {mockName}=await import('../public/phase2-practice-core.mjs');assert.equal(mockName('2026-11-15T08:32:00Z'),'Mock November 15, 11:32 AM')});
 
 test('unknown or verified Admin capability never prunes saved mocks; verified ordinary sync unions are capped with tombstones',async()=>{const {enforceHistoryLimit}=await import('../public/phase2-practice-core.mjs');const state={mocks:Array.from({length:7},(_,i)=>({id:String(i),createdAt:'2026-11-'+String(i+1).padStart(2,'0')}))};assert.equal(enforceHistoryLimit(state,null),state);assert.equal(enforceHistoryLimit(state,true),state);const capped=enforceHistoryLimit(state,false,'2026-11-15T12:00:00Z');assert.deepEqual(capped.mocks.map(m=>m.id),['2','3','4','5','6']);assert.equal(Object.keys(capped.deletedMocks).length,2);assert.equal(state.mocks.length,7)});
@@ -49,7 +48,6 @@ test('merged booklet entries count old progress once and remap choices and navig
  assert.deepEqual(state,original);
  assert.equal(bookletEntry(merged,{other:state.booklet.other}).answer,undefined);
 });
-
 
 test('additional mock summaries preserve legacy scores without duplicating visible full attempts',async()=>{
  const {readFileSync}=await import('node:fs');

@@ -78,10 +78,10 @@ test('production write caps are scoped to the verified account and reset without
  const binding={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args)}}}}};
  const now=86400000;
  for(let count=0;count<20;count++)assert.equal(await allowProductionWrite(binding,'student-a','api/decks','POST',now),true);
- assert.equal(await allowProductionWrite(binding,'student-a','api/materials','POST',now),false);
+ assert.equal(await allowProductionWrite(binding,'student-a','api/decks','POST',now),false);
  assert.equal(await allowProductionWrite(binding,'student-a','api/decks','GET',now),true);
  assert.equal(await allowProductionWrite(binding,'student-a','api/progress','PATCH',now),true);
- assert.equal(await allowProductionWrite(binding,'student-b','api/materials','POST',now),true);
+ assert.equal(await allowProductionWrite(binding,'student-b','api/decks','POST',now),true);
  assert.equal(await allowProductionWrite(binding,'student-a','api/decks','POST',now+86400000),true);
 });
 

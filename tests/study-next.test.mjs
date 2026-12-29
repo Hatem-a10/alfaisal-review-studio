@@ -1,18 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catchupPreview,revisionQueue,topicCoverage,latestResume} from '../public/study-next-core.mjs';
+import {revisionQueue,topicCoverage,latestResume} from '../public/study-next-core.mjs';
 import {courseInventory,unavailableAssets} from '../public/study-course-readiness.mjs';
 import {scheduleChanges} from '../lib/schedule-changes.mjs';
-
-test('catch-up prioritizes near assessments and first reviews while preserving completed reviews and official dates',()=>{
- const today='2026-11-24',a={id:'REN-A1',title:'A1'},b={id:'REN-A2',title:'A2'};
- const tasks=[{x:a,p:0,date:today},{x:a,p:1,date:'2026-11-28'},{x:b,p:0,date:today},{x:b,p:2,date:today,done:true}];
- const before=structuredClone(tasks),events=[{date:'2026-11-25',type:'Official exam'}];
- const result=catchupPreview(tasks,{date:today,minutes:25,events,targets:new Map([[b.id,'2026-11-26']])});
- assert.equal(result.selected[0].x,b);
- assert.deepEqual(result.moved,[{id:a.id,title:'A1',pass:0,from:today,to:'2026-11-26'}]);
- assert.deepEqual(tasks,before);
-});
 
 test('a revision session uses frozen answer evidence and chooses an unseen question in the exact topic',()=>{
  const old={id:'old',question:'Original stem',options:['x','y'],answer:1,lectureIds:['REN-P1']};

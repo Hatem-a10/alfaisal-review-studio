@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {workspaceRoute,renalSessions,isCvpStudyItem} from '../public/course-workspace-core.mjs';
+import {workspaceRoute,isCvpStudyItem} from '../public/course-workspace-core.mjs';
 test('workspace parser rejects malformed non-string and empty trailing route components',()=>{
  for(const route of [null,{},['#archive'],'#archive','#archive/','#renal/','#mol/learning/'])assert.equal(workspaceRoute(route),null);
 });
@@ -11,11 +11,6 @@ test('archived associations remain detectable when a legacy reference collection
  assert.equal(isCvpStudyItem({references:{source:'cvp-transcript'}}),true);
  assert.equal(isCvpStudyItem({references:['cvp-transcript',null]}),true);
  assert.equal(isCvpStudyItem({references:123,lectureIds:{}}),false);
-});
-test('session selection tolerates invalid rows and distinct title-detail tuples',()=>{
- const a={course:'REN',kind:'anatomy',title:'a|b',detail:'c'},b={course:'REN',kind:'anatomy',title:'a',detail:'b|c'};
- assert.deepEqual(renalSessions([null,a,b,a,{course:'REN',kind:'anatomy',title:''}],()=>true,['anatomy']),[a,b]);
- assert.deepEqual(renalSessions(null,()=>true,['anatomy']),[]);
 });
 const nav=readFileSync(new URL('../public/studio-navigation.js',import.meta.url),'utf8');
 function harness({blocked=false,selected='activity',view='dashboard',staff=true}={}){

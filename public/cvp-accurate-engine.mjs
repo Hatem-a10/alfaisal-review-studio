@@ -3,7 +3,6 @@ import {nearDuplicate} from './phase2-question-quality.mjs';
 import {classify,categories} from './exam-analysis.mjs';
 import {paperLectures} from './cvp-exam-category-map.mjs';
 export const categoryRanges=Object.fromEntries(categories.map((c,i)=>[c.id,[[7,11],[13,20],[2,6],[1,5],[3,7],[7,12],[2,6],[2,6],[18,27],[14,23],[1,5],[5,11],[1,4]][i]]));
-export const sizeRange=[20,200];
 export function allocateCategories(count){const weights=categories.map(c=>categoryRanges[c.id].reduce((a,b)=>a+b)/2),sum=weights.reduce((a,b)=>a+b);return Object.fromEntries(categories.map((c,i)=>[c.id,count*weights[i]/sum]))}
 export function subject(q){const id=q.lectureIds?.find(id=>id.startsWith('CVP-'))||'',n=Number(id.match(/\d+$/)?.[0]);if(id.includes('-P'))return n<=15?'cardiac':'pulmonary';if(!n)return null;return [3,7,10,13,17].includes(n)?'histology':[1,9,14,18,20,22,23].includes(n)?'embryology':'anatomy'}
 export const hasQuestionImage=q=>!!(q.image||q.figures?.some(f=>f.image));

@@ -1,6 +1,5 @@
 import {renalPlanPreview} from './study-next-core.mjs';
 // Pure planning helpers: callers apply the returned records only for a new account.
-export const DEFAULT_LAB_GROUPS=Object.freeze(['1.6']);
 export function riyadhDate(instant=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(instant))}
 const validDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 function add(day,n){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
@@ -55,7 +54,6 @@ export function planStudent(items,records={},instant=new Date(),selected={},cons
  }
  return {records:out,warnings,start};
 }
-export function newStudentPlan(items,records={},instant=new Date(),selected={},constraints={}){return planStudent(items,records,instant,selected,constraints).records}
 
 /* Explicit onboarding choice: leave REN unscheduled, or plan released lessons
  * against the verified group timetable. Other courses retain existing behavior. */
