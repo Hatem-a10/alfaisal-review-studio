@@ -98,7 +98,33 @@ export function installSearch({read,open,blocked,host=document.querySelector('he
   }
   CSS.highlights.set('search-match',new Highlight(...ranges));
  }
-  function paint(){if(paintedResults!==results){list.replaceChildren();results.forEach((item,i)=>{const row=document.createElement('button');row.type='button';row.tabIndex=-1;row.id='phase1-result-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===selected));const kind=document.createElement('small');kind.textContent=item.kind+(item.context?' · '+item.context:'');const title=document.createElement('span');title.textContent=item.title;row.append(kind,title);list.append(row)});paintedResults=results;highlight()}else if(paintedSelected!==selected){list.children[paintedSelected]?.setAttribute('aria-selected','false');list.children[selected]?.setAttribute('aria-selected','true')}paintedSelected=selected;input.setAttribute('aria-expanded',String(results.length>0));if(results.length){input.setAttribute('aria-activedescendant','phase1-result-'+selected);list.children[selected]?.scrollIntoView({block:'nearest'})}else input.removeAttribute('aria-activedescendant');status.textContent=failed?'Search index incomplete. Close and retry.':loading?'Loading additional search results…':input.value.trim()?results.length?`${results.length} results${results.length===40?' · refine your search':''}`:`Nothing found for “${input.value.trim()}”. Try one shorter word${(kind?.value||'all')==='all'&&(course?.value||'all')==='all'?', or a lecture code such as A4':', or set Type and Course back to all'}.`:'Type to search.'}
+ const actions=document.createElement('div');
+ actions.className='search-recovery';
+ status.after(actions);
+ function action(label,run){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;button.hidden=true;
+  button.onclick=()=>{input.focus({preventScroll:true});run()};
+  actions.append(button);
+  return button;
+ }
+ function reset(fields){
+  for(const field of fields)field.value='all';
+  refresh();void enrich(request);
+ }
+ const resetAll=action('Reset filters',()=>reset([kind,course]));
+ const allCourses=action('Search all courses',()=>reset([course]));
+ const allTypes=action('Search all types',()=>reset([kind]));
+ const clearWords=action('Clear search',()=>{input.value='';refresh()});
+ const retry=action('Retry search',()=>{void loadIndex()});
+ function paint(){
+  const empty=!loading&&!results.length&&!!input.value.trim();
+  resetAll.hidden=kind.value==='all'&&course.value==='all';
+  allCourses.hidden=!empty||course.value==='all';
+  allTypes.hidden=!empty||kind.value==='all';
+  clearWords.hidden=!empty;
+  retry.hidden=!failed||loading;
+  if(paintedResults!==results){list.replaceChildren();results.forEach((item,i)=>{const row=document.createElement('button');row.type='button';row.tabIndex=-1;row.id='phase1-result-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===selected));const kind=document.createElement('small');kind.textContent=item.kind+(item.context?' · '+item.context:'');const title=document.createElement('span');title.textContent=item.title;row.append(kind,title);list.append(row)});paintedResults=results;highlight()}else if(paintedSelected!==selected){list.children[paintedSelected]?.setAttribute('aria-selected','false');list.children[selected]?.setAttribute('aria-selected','true')}paintedSelected=selected;input.setAttribute('aria-expanded',String(results.length>0));if(results.length){input.setAttribute('aria-activedescendant','phase1-result-'+selected);list.children[selected]?.scrollIntoView({block:'nearest'})}else input.removeAttribute('aria-activedescendant');status.textContent=failed?'Some results are unavailable.':loading?'Loading additional search results…':input.value.trim()?results.length?`${results.length} results${results.length===40?' · refine your search':''}`:`Nothing found for “${input.value.trim()}”. Try one shorter word${(kind?.value||'all')==='all'&&(course?.value||'all')==='all'?', or a lecture code such as A4':', or set Type and Course back to all'}.`:'Type to search.'}
  function activate(i){if(resultQuery!==input.value||!results[i]||blocked())return;const item=results[i];dialog.close();open(item)}
  function refresh(preserve=false){const key=preserve&&resultQuery===input.value?results[selected]?.key:null,text=normalize(input.value),filterKey=JSON.stringify([text,kind?.value||'all',course?.value||'all']);if(memoIndex!==index||memoQuery!==filterKey||memoResults===null){memoIndex=index;memoQuery=filterKey;memoResults=searchIndex(filterSearchIndex(index,{kind:kind?.value||'all',course:course?.value||'all'}),input.value)}results=memoResults;resultQuery=input.value;selected=key?Math.max(0,results.findIndex(item=>item.key===key)):0;paint()}
  function flushQuery(){clearTimeout(timer);if(resultQuery!==input.value)refresh()}
@@ -111,9 +137,14 @@ export function installSearch({read,open,blocked,host=document.querySelector('he
  }
  async function show(){
   if(blocked()||dialog.open||document.querySelector('dialog[open]'))return;
+  previous=document.activeElement;input.value=recent;dialog.showModal();input.focus({preventScroll:true});input.select?.();
+  await loadIndex();
+ }
+ async function loadIndex(){
   const run=++request;
+  clearTimeout(timer);
   activeIndexAbort?.abort();
-  previous=document.activeElement;if(kind)kind.value='all';if(course)course.value='all';input.value=recent;resultQuery='';index=[];results=[];memoIndex=null;memoResults=null;memoQuery='';selected=0;loading=true;failed=false;initialReady=false;enriched=false;enriching=false;paint();dialog.showModal();input.focus({preventScroll:true});input.select?.();
+  resultQuery='';index=[];results=[];memoIndex=null;memoResults=null;memoQuery='';selected=0;loading=true;failed=false;initialReady=false;enriched=false;enriching=false;paint();
   try{
    const initial=await read();
    if(!dialog.open||run!==request)return;

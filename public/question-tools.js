@@ -39,7 +39,13 @@ const QuestionToolsCore=(()=>{
    out[id]=n}
   return out;
  }
- return {ankiCard,ankiFile,ankiPlain,timing,seconds,mergeNotes,text};
+ function copyText(q,mode){
+  if(mode==='explanation')return text(q.explanation);
+  const plain=value=>text(value.replace(/<\/?b>/g,'').replace(/<br>/g,'\n')).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const {front,back}=ankiCard(mode==='answer'?{...q,explanation:''}:q);
+  return mode==='stem'?plain(front):[plain(front),plain(back)].filter(Boolean).join('\n\n');
+ }
+ return {ankiCard,ankiFile,ankiPlain,copyText,timing,seconds,mergeNotes,text};
 })();
 globalThis.QuestionToolsCore=QuestionToolsCore;
 
@@ -50,7 +56,11 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  globalThis.reviewQuestionNotes=notes;
  const qtEsc=v=>typeof esc==='function'?esc(v):String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const answered=new Map();
- const copyButton=q=>{answered.set(q.id,q);return `<button type="button" class="q-copy" data-q-copy="${qtEsc(q.id)}">Copy question</button>`};
+ const copyButton=q=>{answered.set(q.id,q);return `<span class="copy-options"><select aria-label="What to copy">
+  <option value="all">Everything</option><option value="stem">Question only</option>
+  <option value="answer">Question and answer</option>
+  ${q.explanation?'<option value="explanation">Explanation only</option>':''}
+  </select><button type="button" class="q-copy" data-q-copy="${qtEsc(q.id)}">Copy question</button></span>`};
  function tools(q,finished){
   const n=notes()[q.id]||{},id=qtEsc(q.id);
   return `<div class="q-annot" data-q-tools="${id}"><button type="button" class="q-flag" data-q-flag="${id}" aria-pressed="${n.flagged===true}">${n.flagged?'Flagged':'Flag'}</button><details class="q-note"${n.note?' data-saved':''}><summary>${n.note?'Your note':'Add note'}</summary><label>Private note<textarea data-q-note-input="${id}" rows="3" maxlength="5000">${qtEsc(n.note||'')}</textarea></label><button type="button" data-q-note-save="${id}">Save note</button></details>${finished?copyButton(q):''}</div>`;
@@ -62,8 +72,8 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  globalThis.reviewQuestionNoteBox=q=>`${copyButton(q)}<label class="qf-note">Your notes<textarea data-q-note-auto="${qtEsc(q.id)}" rows="3" maxlength="5000" placeholder="Write your own notes on this question. They save by themselves.">${qtEsc(notes()[q.id]?.note||'')}</textarea></label>`;
  // Saved while typing, because the set can redraw or the page can close before the box loses focus.
  let noteTimer=0,unsaved=null;
- function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;saveNote(id,{note:value.trim(),noteAt:new Date().toISOString()})}
- document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
+ function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;writeNote(id,value.trim())}
+ document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};window.reviewSaveStatus?.({typing:true});clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
  document.addEventListener('focusout',saveTyped);
  addEventListener('beforeunload',saveTyped);
  const markupBeforeTools=etQuestionMarkup;
@@ -88,15 +98,68 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   return html.replace('<h3>Review every explanation</h3>',pacing+'<h3>Review every explanation</h3>'+(anki?`<div class="q-anki-row">${anki}</div>`:''));
   }catch(error){console.warn('Mock timing unavailable',error);return html}
  };
+ function flag(id,on){
+  const flagAt=new Date().toISOString();
+  saveNote(id,{flagged:on,flagAt});
+  for(const x of document.querySelectorAll(`[data-q-flag="${CSS.escape(id)}"]`)){
+   x.setAttribute('aria-pressed',String(on));
+   if(x.dataset.qIcon===undefined)x.textContent=on?'Flagged':'Flag';
+   window.reviewFlagMotion?.(x);
+  }
+  return flagAt;
+ }
+ function writeNote(id,note){
+  const old=notes()[id]?.note,noteAt=new Date().toISOString();
+  saveNote(id,{note,noteAt});
+  const key=CSS.escape(id);
+  for(const el of document.querySelectorAll(`[data-q-note-input="${key}"]`)){
+   const box=el.closest('.q-note');
+   box.querySelector('summary').textContent=note?'Your note':'Add note';
+   box.toggleAttribute('data-saved',!!note);
+  }
+  if(old&&!note)toast('Note removed',()=>{
+   const fields=document.querySelectorAll(`[data-q-note-input="${key}"],[data-q-note-auto="${key}"]`);
+   if(notes()[id]?.noteAt!==noteAt||unsaved?.id===id||Array.from(fields).some(x=>x.value.trim()))return;
+   writeNote(id,old);
+   for(const field of fields)field.value=old;
+  });
+ }
  function download(name,body){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
  function setMissed(){if(!etSet?.finished)return [];return etSet.questions.filter((q,i)=>!q.selfCheck&&Number.isInteger(etSet.answers?.[i])&&!ExamEngine.isCorrect(q,etSet.answers[i]))}
  const setBeforeAnki=etSetMarkup;
  etSetMarkup=function(){const html=setBeforeAnki.apply(this,arguments),m=setMissed();return m.length?html.replace('<button id="etResetSet">',`<button type="button" data-q-anki-file="set">Download ${m.length} missed as Anki cards</button><button id="etResetSet">`):html};
  document.addEventListener('click',async e=>{
   const b=e.target.closest?.('button');if(!b)return;
-  if(b.dataset.qFlag){const now=!(b.getAttribute('aria-pressed')==='true');saveNote(b.dataset.qFlag,{flagged:now,flagAt:new Date().toISOString()});document.querySelectorAll(`[data-q-flag="${CSS.escape(b.dataset.qFlag)}"]`).forEach(x=>{x.setAttribute('aria-pressed',String(now));if(x.dataset.qIcon===undefined)x.textContent=now?'Flagged':'Flag'});return}
-  if(b.dataset.qNoteSave){const id=b.dataset.qNoteSave,box=b.closest('.q-note'),value=box?.querySelector('textarea')?.value??'';saveNote(id,{note:value.trim().slice(0,5000),noteAt:new Date().toISOString()});const s=box?.querySelector('summary');if(s)s.textContent=value.trim()?'Your note':'Add note';box?.toggleAttribute('data-saved',!!value.trim());if(typeof toast==='function')toast(value.trim()?'Note saved':'Note removed');return}
-  if(b.dataset.qCopy){const q=answered.get(b.dataset.qCopy);if(!q)return;try{await navigator.clipboard.writeText(QuestionToolsCore.ankiPlain(q));b.textContent='✓ Copied';setTimeout(()=>{b.textContent='Copy question'},1600)}catch{toast('Could not copy. Your browser blocked the clipboard.')}return}
+  if(b.dataset.qFlag){
+   const id=b.dataset.qFlag,on=b.getAttribute('aria-pressed')!=='true';
+   const at=flag(id,on);
+   if(!on)toast('Flag removed',()=>{if(notes()[id]?.flagAt===at)flag(id,true)});
+   return;
+  }
+  if(b.dataset.qNoteSave){
+   const id=b.dataset.qNoteSave,value=b.closest('.q-note').querySelector('textarea').value.trim().slice(0,5000);
+   writeNote(id,value);
+   if(value)toast('Note updated');
+   return;
+  }
+  if(b.dataset.qCopy){
+   const q=answered.get(b.dataset.qCopy);
+   if(!q||document.body.classList.contains('xp-exam-active'))return;
+   const text=QuestionToolsCore.copyText(q,b.closest('.copy-options')?.querySelector('select')?.value);
+   try{
+    await navigator.clipboard.writeText(text);
+    b.textContent='✓ Copied';setTimeout(()=>{b.textContent='Copy question'},1600);
+   }catch{
+    if(!b.isConnected)return;
+    const d=document.createElement('dialog'),area=document.createElement('textarea'),close=document.createElement('button');
+    d.className='ask-dialog';d.setAttribute('aria-label','Copy manually');
+    area.readOnly=true;area.value=text;area.rows=8;area.setAttribute('aria-label','Selected text to copy');
+    close.type='button';close.textContent='Done';close.onclick=()=>d.close();
+    d.append('Clipboard unavailable. Copy the selected text manually.',area,close);
+    d.onclose=()=>d.remove();document.body.append(d);d.showModal();area.focus();area.select();
+   }
+   return;
+  }
   if(b.dataset.qAnkiFile){const qs=b.dataset.qAnkiFile==='mock'?etExam.questions.filter((q,i)=>Number.isInteger(etExam.answers?.[i])&&!ExamEngine.isCorrect(q,etExam.answers[i])):setMissed();if(!qs.length)return;download('alfaisal-review-missed-'+new Date().toISOString().slice(0,10)+'.txt',QuestionToolsCore.ankiFile(qs));if(typeof toast==='function')toast('In Anki: File › Import, then choose this file.');return}
  });
 

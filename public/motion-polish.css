@@ -3,7 +3,7 @@
 @media (prefers-reduced-motion:no-preference){
 @keyframes mp-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes mp-fade{from{opacity:0}to{opacity:1}}
-@keyframes mp-wait{from{opacity:1}to{opacity:.5}}
+
 @keyframes mp-toast{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 dialog[open]{animation:mp-pop var(--mo-mid) var(--mo-ease)}
 dialog[open]::backdrop{animation:mp-fade var(--mo-mid) var(--mo-ease)}
@@ -13,10 +13,10 @@ dialog,dialog::backdrop{transition:opacity var(--mo-fast) var(--mo-ease),transfo
 dialog:not([open]){opacity:0;transform:scale(.98);pointer-events:none}
 dialog:not([open])::backdrop{opacity:0}
 }
-body:not(.xp-exam-active) :is(button,[role=button],summary){transition:transform var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease),box-shadow var(--mo-fast) var(--mo-ease)}
+body:not(.xp-exam-active) :is(button,[role=button],summary){transition:transform var(--mo-fast) var(--mo-ease)}
 body:not(.xp-exam-active) :is(button,[role=button]):not(:disabled):active{transform:scale(.97)}
 /* Learn and Practice rows: `scale` and `translate` leave the rows' own transform rules alone. */
-html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject{transition:scale var(--mo-fast) var(--mo-ease),background-color var(--mo-fast) var(--mo-ease),border-color var(--mo-fast) var(--mo-ease)}
+html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject{transition:scale var(--mo-fast) var(--mo-ease)}
 html:root body:not(.xp-exam-active) #content .ln-browser .ln-subject:active{scale:.99}
 body:not(.xp-exam-active) .ln-chev{transition:translate var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease)}
 body:not(.xp-exam-active) .ln-subject:is(:hover,:focus-visible) .ln-chev{translate:3px 0}
@@ -54,10 +54,56 @@ html[data-ui=modern][data-scrolled] main>header::before{opacity:1}
 /* Loading outline: the words stay for screen readers. It waits 200 ms, so quick loads never flash it. */
 html:root body #content :is(.studio-state[data-state=loading] p,.load-lines){font-size:0;height:116px;max-width:620px;margin:0;border-radius:8px;
  background:linear-gradient(var(--rs-line),var(--rs-line)) 0 0/45% 22px,linear-gradient(var(--rs-line),var(--rs-line)) 0 44px/100% 14px,linear-gradient(var(--rs-line),var(--rs-line)) 0 72px/92% 14px,linear-gradient(var(--rs-line),var(--rs-line)) 0 100px/68% 14px;background-repeat:no-repeat;
- animation:mp-fade var(--mo-mid) 200ms backwards,mp-wait 900ms 400ms ease-in-out infinite alternate}
+ animation:mp-fade var(--mo-mid) var(--mo-ease) 200ms backwards}
 html:root body #content .studio-state[data-state=loading]{border-inline-start-width:1px}
 
 ::highlight(search-match){background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--rs-ink)}
 html:root body:not(.xp-exam-active) .answer-feedback .q-copy{min-height:34px;margin-top:10px;padding:6px 12px;font-size:13px}
 html[data-reading-motion=reduce] ::backdrop{animation:none!important;transition:none!important}
 html[data-theme=amoled] ::highlight(search-match){background:color-mix(in srgb,var(--accent) 48%,transparent)}
+
+/* Study controls. Keep the existing native focus and selected states. */
+:root .study-indicator{position:fixed;z-index:10000;background:var(--accent);transform-origin:left center;pointer-events:none;border-radius:3px}
+:root .study-save,:root .study-top{position:fixed;z-index:90;background:var(--rs-canvas);color:var(--rs-ink);border:1px solid var(--rs-line);border-radius:8px;right:16px}
+:root .study-save{top:calc(env(safe-area-inset-top,0px) + 68px);padding:6px 10px;font-size:13px;pointer-events:none}
+:root .study-save button{pointer-events:auto;margin-inline-start:8px}
+:root .study-top{width:44px;height:44px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);font-size:20px}
+:root :is(.study-save,.study-top,.search-recovery button,.study-save button)[hidden],
+:root body:is(.xp-exam-active,:has(dialog[open])) :is(.study-indicator,.study-save,.study-top){display:none!important}
+:root .search-recovery,:root .copy-options{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+:root .copy-options select{width:auto;max-width:100%;min-height:34px;font:inherit;font-size:13px}
+:root body:not(.xp-exam-active) .answer-feedback .copy-options .q-copy{margin-top:0}
+:root .ask-dialog textarea[readonly]{display:block;width:100%;margin-block:12px}
+:root .recent-materials{margin-block:12px}
+:root .recent-materials summary{cursor:pointer;font-weight:650}
+:root .recent-materials a.material-action{display:block;overflow-wrap:anywhere;margin-top:6px}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) #content :is(button.ln-subject,button[data-ln-lecture],a.material-action):not(:disabled):hover:not(:active){translate:0 -2px}
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) #content :is(button.ln-subject,button[data-ln-lecture],a.material-action){transition:translate var(--mo-mid) var(--mo-ease),scale var(--mo-fast) var(--mo-ease),transform var(--mo-fast) var(--mo-ease)}
+}
+body:not(.xp-exam-active) .mcq-option-row .answer-option{position:relative}
+body:not(.xp-exam-active) .mcq-option-row .answer-option::after{content:"";pointer-events:none;position:absolute;inset-inline:9px;top:50%;height:2px;background:currentColor;transform-origin:left;transform:scaleX(0)}
+body:not(.xp-exam-active) .mcq-option-row.option-struck .answer-option::after{transform:scaleX(1)}
+body:not(.xp-exam-active) .mcq-option-row.option-struck .answer-option>span:last-child{text-decoration:none}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .mcq-option-row :is(.option-letter,.booklet-option-letter,.choice-check),
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .mcq-option-row .answer-option::after,
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .mcq-option-row{transition:transform var(--mo-fast) var(--mo-ease),opacity var(--mo-fast) var(--mo-ease)}
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .answer-option:has(input:checked:enabled) :is(.option-letter,.booklet-option-letter){transform:scale(1.06)}
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .answer-option:has(input:enabled):not(.correct,.incorrect) .choice-check{display:inline-flex;color:currentColor;opacity:0}
+ html:not([data-reading-motion=reduce]) body:not(.xp-exam-active) .answer-option:has(input:checked:enabled):not(.correct,.incorrect) .choice-check{opacity:1;color:currentColor}
+}
+@media (any-pointer:coarse){
+ html:root body:not(.xp-exam-active) #content :is(.q-flag,.strike-option,.qf-nav,.material-action,details>summary,[data-plan-offset],.retry-image,.q-copy){min-width:44px;min-height:44px}
+ html:root body:not(.xp-exam-active) #content :is(a.material-action,details>summary){align-content:center}
+ html:root body:not(.xp-exam-active) #content .mcq-option-row:has(.strike-option){grid-template-columns:minmax(0,1fr) 44px}
+}
+html:root body #content:is([data-loading-view=learning],[data-loading-view=library]) :is(.studio-state[data-state=loading] p,.load-lines){
+ height:148px;background:repeating-linear-gradient(to bottom,var(--rs-line) 0 36px,transparent 36px 52px)}
+html:root body #content[data-loading-view=practice] :is(.studio-state[data-state=loading] p,.load-lines){
+ height:208px;background:linear-gradient(var(--rs-line),var(--rs-line)) 0 0/75% 22px no-repeat,repeating-linear-gradient(to bottom,var(--rs-line) 0 28px,transparent 28px 42px) 0 46px/100% 162px no-repeat}
+@media (prefers-reduced-motion:reduce){
+ html:root body :is(#content,#mainSidebar,dialog,#toast,main>header)::before,
+ html:root body :is(#content,#mainSidebar,dialog,#toast) :is(button,a,summary,.mcq-option-row,.answer-option,.load-lines,.studio-state p),
+ html:root body #content .answer-option::after{animation:none!important;transition:none!important}
+}

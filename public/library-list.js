@@ -221,6 +221,33 @@ const renalDocumentSessions = [
  {id:'REN-P13',title:'Micturition'},
 ];
 
+// Keep only in-memory keys. Reuse current authorized links, never replay an old URL.
+let recentMaterials=[];
+function rememberMaterial(event){
+ if(event.type==='auxclick'&&event.button!==1)return;
+ const link=event.target.closest?.('#content a.material-action[href]');
+ if(!link||typeof view==='undefined'||view!=='library')return;
+ const key=link.getAttribute('href');
+ recentMaterials=[key,...recentMaterials.filter(x=>x!==key)].slice(0,5);
+}
+globalThis.document?.addEventListener?.('click',rememberMaterial,true);
+globalThis.document?.addEventListener?.('auxclick',rememberMaterial,true);
+function recentLibrary(sections){
+ if(!recentMaterials.length)return '';
+ const template=document.createElement('template'),found=new Map();
+ for(const section of sections){
+  if(!recentMaterials.some(key=>section.body.includes(esc(key))))continue;
+  template.innerHTML=section.body;
+  for(const link of template.content.querySelectorAll('a.material-action[href]')){
+   const key=link.getAttribute('href');
+   if(!recentMaterials.includes(key))continue;
+   link.textContent=link.dataset.docTitle||link.textContent;
+   found.set(key,link.outerHTML);
+  }
+ }
+ const rows=recentMaterials.map(key=>found.get(key)).filter(Boolean);
+ return rows.length?'<details class="recent-materials"><summary>Recently opened</summary>'+rows.join('')+'</details>':'';
+}
 function libraryLectureLists() {
  const staff=canViewRawTranscripts();
  const scope=globalThis.reviewCourseScope;
@@ -309,7 +336,7 @@ function libraryLectureLists() {
   ${additional.length?`<label>Resources <select data-library-resource><option value="">Choose material</option>${additional.map(({id,label})=>`<option value="${id}">${esc(label)}</option>`).join('')}</select></label>`:''}
   ${booklet}</div>`:jump+(search.length?'':categoriesMenu);
  // While searching, matching files are listed in place instead of behind their category.
- return status+controls
+ return status+controls+(search.length?'':recentLibrary(sections))
   +primary.map(section=>section.body.replace('<section ',`<section tabindex="-1" data-library-anchor="${esc(section.id)}" `)).join('')+(search.length?additional.map(section=>section.body).join(''):'')+(!sections.length&&!status?search.length?'<p role="status">No documents match your search.</p>':'<p>No documents are available for this course yet.</p>':'');
 }
 
