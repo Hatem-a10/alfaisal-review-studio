@@ -33,7 +33,7 @@ async function storePrivate(account,cache,request,response,guard){
 async function findPrivate(account,request){
  for(const name of privateCacheNames(await caches.keys(),account)){
   const hit=await caches.match(request,{cacheName:name,ignoreSearch:false});
-  if(hit){const tagged=hit.headers.get(accountHeader);if(tagged===account||!tagged&&!new URL(request.url).pathname.startsWith('/api/mock-figure/'))return hit;}
+  if(hit){const tagged=hit.headers.get(accountHeader);if(!tagged||tagged===account)return hit;}
  }
 }
 self.addEventListener('install',event=>{event.waitUntil((async()=>{

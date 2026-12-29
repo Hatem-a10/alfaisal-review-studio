@@ -34,7 +34,6 @@ export function batchFor(set) {
  if(set.facultyGroup==='olena-vlad')return 'faculty';
  if(/shams/i.test(set.id+' '+set.title))return '19';
  if (set.category === 'topic') return 'topics';
- if (set.id === 'mol-academic-aid-mock-2026') return '19';
  return String(set.batch || set.title.match(/\b(\d+)(?:st|nd|rd|th) batch\b/i)?.[1] || 'other');
 }
 

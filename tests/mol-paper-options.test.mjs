@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 import {assessmentGroups} from '../public/original-catalog.mjs';
 const read=name=>readFileSync('public/'+name,'utf8');
 const format=runInNewContext(read('original-question-format.js')+';OriginalQuestionFormat');
-const bank=runInNewContext(read('original-data.js')+';'+read('final-mock-data.js')+';ORIGINAL_EXAMS');
+const bank=runInNewContext(read('original-data.js')+';ORIGINAL_EXAMS');
 const src=read('original-exams.js');
 const deferred=runInNewContext(src.slice(src.indexOf('function deferredOriginalQuestion'),src.indexOf('function examSetTitle'))+';deferredOriginalQuestion');
 const explain=runInNewContext(src.slice(src.indexOf('function originalOptionRationales'),src.indexOf('function originalQuestionMarkup'))+';originalOptionRationales',{OriginalQuestionFormat:format,window:{reviewCourseScope:'MOL'},esc:String,originalOptionLabel:(_,text)=>text});
@@ -19,11 +19,10 @@ function check(q){
  assert.ok(result.reasons.every(text=>markup.includes(text)),q.id);
  assert.equal(result.answer,q.answer);
 }
-test('all current MOL midterms and the Academic Aid mock show aligned explanations, including disputed figures',()=>{
- const questions=bank.questions.filter(q=>/^original-mol-(exam-|academic-aid-)/.test(q.id)).map(q=>format.prepare(q));
- assert.equal(questions.length,178);
+test('all current MOL midterms show aligned explanations, including disputed figures',()=>{
+ const questions=bank.questions.filter(q=>/^original-mol-exam-/.test(q.id)).map(q=>format.prepare(q));
+ assert.equal(questions.length,128);
  questions.forEach(check);
- assert.equal(questions.find(q=>q.id==='original-mol-academic-aid-mock-2026-23').answer,null);
 });
 test('the 19th midterm can resume before the private pack loads and rejects unrelated identifiers',()=>{
  for(const n of [1,42,49])assert.equal(deferred('mol-19-midterm','mol-19-midterm-q'+n),true);
