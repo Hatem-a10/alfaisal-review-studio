@@ -52,7 +52,13 @@ globalThis.QuestionToolsCore=QuestionToolsCore;
 if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  // Flags and notes saved by the earlier Booklet screen still count.
  const notes=()=>{if(typeof storeOptions!=='function')return {};const own=storeOptions().questionNotes||{},old=globalThis.reviewOldBookletNotes?.();return old?QuestionToolsCore.mergeNotes(old,own):own};
- function saveNote(id,patch){const o=storeOptions();o.questionNotes=QuestionToolsCore.mergeNotes(o.questionNotes,{[id]:patch});saveOptions(o)}
+ function saveNote(id,patch){
+  const old='note' in patch?notes()[id]?.note:null;
+  const o=storeOptions();
+  o.questionNotes=QuestionToolsCore.mergeNotes(o.questionNotes,{[id]:patch});
+  saveOptions(o);
+  if('note' in patch)noteFeedback(id,patch,old);
+ }
  globalThis.reviewQuestionNotes=notes;
  const qtEsc=v=>typeof esc==='function'?esc(v):String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  const answered=new Map();
@@ -72,8 +78,8 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
  globalThis.reviewQuestionNoteBox=q=>`${copyButton(q)}<label class="qf-note">Your notes<textarea data-q-note-auto="${qtEsc(q.id)}" rows="3" maxlength="5000" placeholder="Write your own notes on this question. They save by themselves.">${qtEsc(notes()[q.id]?.note||'')}</textarea></label>`;
  // Saved while typing, because the set can redraw or the page can close before the box loses focus.
  let noteTimer=0,unsaved=null;
- function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;writeNote(id,value.trim())}
- document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};window.reviewSaveStatus?.({typing:true});clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
+ function saveTyped(){clearTimeout(noteTimer);if(!unsaved)return;const {id,value}=unsaved;unsaved=null;saveNote(id,{note:value.trim(),noteAt:new Date().toISOString()})}
+ document.addEventListener('input',e=>{const id=e.target.dataset?.qNoteAuto;if(!id)return;if(unsaved&&unsaved.id!==id)saveTyped();unsaved={id,value:e.target.value};globalThis.reviewSaveStatus?.({typing:true});clearTimeout(noteTimer);noteTimer=setTimeout(saveTyped,500)});
  document.addEventListener('focusout',saveTyped);
  addEventListener('beforeunload',saveTyped);
  const markupBeforeTools=etQuestionMarkup;
@@ -108,9 +114,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   }
   return flagAt;
  }
- function writeNote(id,note){
-  const old=notes()[id]?.note,noteAt=new Date().toISOString();
-  saveNote(id,{note,noteAt});
+ function noteFeedback(id,{note,noteAt},old){
   const key=CSS.escape(id);
   for(const el of document.querySelectorAll(`[data-q-note-input="${key}"]`)){
    const box=el.closest('.q-note');
@@ -120,7 +124,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   if(old&&!note)toast('Note removed',()=>{
    const fields=document.querySelectorAll(`[data-q-note-input="${key}"],[data-q-note-auto="${key}"]`);
    if(notes()[id]?.noteAt!==noteAt||unsaved?.id===id||Array.from(fields).some(x=>x.value.trim()))return;
-   writeNote(id,old);
+   saveNote(id,{note:old,noteAt:new Date().toISOString()});
    for(const field of fields)field.value=old;
   });
  }
@@ -138,7 +142,7 @@ if(typeof document!=='undefined'&&typeof etQuestionMarkup==='function'){
   }
   if(b.dataset.qNoteSave){
    const id=b.dataset.qNoteSave,value=b.closest('.q-note').querySelector('textarea').value.trim().slice(0,5000);
-   writeNote(id,value);
+   saveNote(id,{note:value,noteAt:new Date().toISOString()});
    if(value)toast('Note updated');
    return;
   }
