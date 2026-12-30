@@ -26,13 +26,14 @@ export function inkMaterial(mesh,id,number,kind){
   detailMap:detail,modelSize:scaleOf,meshScale:{value:mesh.getWorldScale(new THREE.Vector3()).x},turn:{value:turn},number:{value:number},
   // which channel of the detail image: fibres, soft organ tissue, bone
   channel:{value:fibre?new THREE.Vector3(1,0,0):kind==='bone'?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0)},
-  depthOf:{value:fibre?.62:kind==='bone'?.34:kind==='muscle'?.3:.26},
+  // Organs, vessels and glands are smooth in life (jude, 2026-12-31): only muscle and bone carry surface detail.
+  depthOf:{value:fibre?.55:kind==='bone'?.3:kind==='muscle'?.16:0},soft:{value:kind==='bone'||kind==='painted'?0:1},
   tendon:{value:TENDON.test(id)&&kind==='muscle'?new THREE.Vector2(low+span*.02,low+span*.2):new THREE.Vector2(-1e9,-1e9+1)},
  };
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms);
   shader.vertexShader='varying vec3 vPos;varying vec3 vNor;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPos=position;vNor=normal;');
-  shader.fragmentShader=INFO+`varying vec3 vPos;varying vec3 vNor;uniform sampler2D detailMap;uniform float modelSize,meshScale,number,depthOf;uniform mat3 turn;uniform vec3 channel;uniform vec2 tendon;
+  shader.fragmentShader=INFO+`varying vec3 vPos;varying vec3 vNor;uniform sampler2D detailMap;uniform float modelSize,meshScale,number,depthOf,soft;uniform mat3 turn;uniform vec3 channel;uniform vec2 tendon;
 float tissue(vec3 q,vec3 w){return dot(channel,texture2D(detailMap,q.zy).rgb*w.x+texture2D(detailMap,q.xz).rgb*w.y+texture2D(detailMap,q.xy).rgb*w.z);}
 `+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
@@ -41,7 +42,9 @@ float tissue(vec3 q,vec3 w){return dot(channel,texture2D(detailMap,q.zy).rgb*w.x
    float sinew=1.-smoothstep(tendon.x,tendon.y,vPos.y+(fine-.5)*(tendon.y-tendon.x)*.9);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.69,.61),sinew*.85);
    diffuseColor.rgb*=1.+grain*depthOf*1.9;
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.97,.9),clamp(broad,0.,1.)*.6);`)
+   if(depthOf>0.)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.97,.9),clamp(broad,0.,1.)*.6);
+   // Tissue deepens in colour as it turns away, like an illustrator's shading.
+   {float turnAway=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb=mix(diffuseColor.rgb*1.06,diffuseColor.rgb*vec3(.74,.56,.56),soft*turnAway*turnAway);}`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float h=grain*depthOf*modelSize*.0045;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
    vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(det)*normal-g);}`)

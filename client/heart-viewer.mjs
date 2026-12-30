@@ -120,7 +120,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    const chosen=any&&highlighted.has(mesh.userData.structure),base=mesh.userData.base||mesh.material.color;
    mesh.material.color.copy(base);
    if(any&&!chosen)mesh.material.color.lerp(grey,.9).multiplyScalar(night()?.42:.95);
-   mesh.material.emissive.copy(chosen?base:new THREE.Color(0));mesh.material.emissiveIntensity=chosen?.22:0;
+   mesh.material.emissive.copy(!chosen?new THREE.Color(0):mesh.userData.tissueKind==='painted'?new THREE.Color(0x7a4a35):base);mesh.material.emissiveIntensity=chosen?.22:0;
    if(chosen)outlineFor(mesh).visible=true;else if(mesh.userData.outline)mesh.userData.outline.visible=false;
   }
   names?.mark(any?highlighted:new Set());
@@ -164,9 +164,12 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    if(omitted.has(id)){skipped.push(mesh);return;}
    mesh.userData.structure=key?key+'/'+id:id;
    mesh.material=mesh.material.clone();
+   // A model painted by its artist keeps that artist's own colours.
+   const painted=!(modelLabel==='heart'||key==='heart')&&!!mesh.geometry.attributes.color;
    const palette={tricuspid:0xd09a5c,mitral:0x8cb7bd,pulmonary:0x9c83c9,aortic:0xe8bf79,rv:0xb87783,lv:0xb87783};
    const tint=modelLabel==='heart'||key==='heart'?palette[id.split('-')[0]]:undefined;
-   if(tint!==undefined&&/leaflet|papillary|^(aortic|pulmonary)-(?!arch$|trunk$)/.test(id))mesh.material.color.set(tint);
+   if(painted){mesh.material.color.set(0xffffff);mesh.material.vertexColors=true;mesh.material.roughness=.6;mesh.material.metalness=0;mesh.userData.tissue=true}
+   else if(tint!==undefined&&/leaflet|papillary|^(aortic|pulmonary)-(?!arch$|trunk$)/.test(id))mesh.material.color.set(tint);
    // The lecture and atlas models store display (sRGB) colours where glTF expects linear ones, which made every
    // structure pale. Read them as display colours; the private heart model keeps its own colours.
    else if(!(modelLabel==='heart'||key==='heart')){
@@ -178,7 +181,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    // Structures without an atlas colour (and the private heart model) get the extra vibrancy (owner, 2026-12-05);
    // atlas colours are already final.
    if(!mesh.userData.tissue)vivid(mesh.material.color);
-   mesh.userData.base=mesh.material.color.clone();mesh.userData.tissueKind=Object.keys(TISSUE).find(name=>TISSUE[name]===tissueOf(id))||(/leaflet|chord/.test(id)?'ligament':'heart');
+   mesh.userData.base=mesh.material.color.clone();mesh.userData.tissueKind=painted?'painted':Object.keys(TISSUE).find(name=>TISSUE[name]===tissueOf(id))||(/leaflet|chord/.test(id)?'ligament':'heart');
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
   for(const mesh of skipped)mesh.removeFromParent();
@@ -204,7 +207,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    model.position.sub(box.getCenter(new THREE.Vector3()));
    const detail=await detailImage();if(disposed||signal?.aborted)return {dispose(){}};
    scene.add(model);model.updateMatrixWorld(true);modelSize=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).length();setDetail(detail,modelSize);
-   meshes.forEach((mesh,i)=>inkMaterial(mesh,mesh.userData.structure,(i+1)/255,mesh.userData.tissueKind));
+   meshes.forEach((mesh,i)=>inkMaterial(mesh,mesh.userData.structure,mesh.userData.tissueKind==='painted'&&!/arter|vein/.test(mesh.userData.structure)?1:(i+1)/255,mesh.userData.tissueKind));
    names=atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,isGhost:mesh=>lit.length?!lit.includes(mesh.userData.structure):mesh.material.opacity<.35});names.set(labels);
    showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }
