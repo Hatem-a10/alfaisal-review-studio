@@ -61,3 +61,19 @@ test('verified 17th batch paper restores 20 stations and 17 SAQs without exposin
  assert.equal(qs[19].figures[0].image,'image-53');
  assert.equal(new Set(qs.map(q=>q.id)).size,20);
 });
+
+test('printed written sections preserve imported IDs and take precedence over MCQ reconstructions',()=>{
+ const bank=fixture(['mcq','saq']);
+ const paper=bank.sets[0];
+ paper.id='git113-x011';
+ bank.questions[1].id=paper.ids[1]='git113-x011-p6-item21';
+ bank.sources.push({id:paper.id,sha256:'2443ae8f2d3ff33ef627c2745808d48be48c9da1721878868fc1dc618113341a'});
+ registerPaperSections(bank);
+ const cards=visibleCatalogSets(bank.sets,'all','GIT');
+ assert.equal(cards.find(s=>s.category==='saq').ids[0],paper.ids[1]);
+ assert.deepEqual(cards.find(s=>s.category==='exam').ids,[paper.ids[0]]);
+ const ids=['mol-16-final-p2-item1','mol-16-final-p3-item2'];
+ const mol={questions:ids.map(id=>({id,type:'short'})),sources:[],sets:[{...exam,id:'mol-16-final',course:'MOL',ids}]};
+ registerPaperSections(mol,{prepare:q=>q,finalPractice:q=>({...q,type:'mcq'})});
+ assert.deepEqual(visibleCatalogSets(mol.sets,'saq','MOL')[0].ids,[ids[0]]);
+});

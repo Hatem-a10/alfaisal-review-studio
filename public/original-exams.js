@@ -47,7 +47,7 @@ function originalQuestionForRun(q,run){
   renalPaperReview.renalPaperQuestion(formatted,renalRationaleIndex,{repair:run?.questionFormat===2&&!Object.hasOwn(run,'questionSnapshots')}):formatted;
 }
 function newOriginalRun(set){
- const questionFormat=set.course==='REN'?2:/^mol-[0-9][0-9]*-final$/.test(set.parentPaper||set.id)?3:1;
+ const questionFormat=set.parentPaper&&set.course==='MOL'&&set.category==='saq'?0:set.course==='REN'?2:/^mol-[0-9][0-9]*-final$/.test(set.parentPaper||set.id)?3:1;
  const byId=new Map(ORIGINAL_EXAMS.questions.map(q=>[q.id,q]));
  const questions=set.ids.map(id=>originalQuestionForRun(byId.get(id),{questionFormat}));
  const ids=questions.every(Boolean)?OriginalQuestionFormat.ordered(questions).map(q=>q.id):set.ids;

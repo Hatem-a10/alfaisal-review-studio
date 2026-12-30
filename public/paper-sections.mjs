@@ -80,18 +80,22 @@ const editions={
 
 // A recall without its answer choices can still belong to the printed MCQ section.
 // These are the existing bank rows that overlap a newly recovered written section.
-const writtenPages={
- x011:q=>q.page===6||q.page===7,
- x010:q=>q.page===5&&['item2','item4'].includes(q.id.split('-').at(-1)),
- x009:q=>q.page===4&&['item37','item44'].includes(q.id.split('-').at(-1)),
- m026:q=>q.page===2,
+const printedIds={
+ x011:{1:'p6-item21',5:'p6-item29',6:'p6-item30',9:'p7-item33',10:'p7-item34',11:'p7-item35'},
+ x010:{6:'p5-item2',8:'p5-item4'},
+ x009:{2:'p4-item37',9:'p4-item44'},
+ m026:{4:'p2-item10'},
 };
+// The MOL 114 practice adapter turns some written questions into MCQs.
+// Use the printed section before applying that adapter, preserving old attempt formats.
+const writtenFinal=/^mol-(?:16-final-(?:p2-item[1-5]|p3-item1)|17-final-p(?:33|34)-item[1-9]\d*|18-final-p1-item[3-6]|14-final-p2-item[1-7])$/;
 const sectionLabel={mcq:'MCQs',saq:'SAQs',ospe:'OSPE'};
 function kindOf(q,format,set){
  const type=String(q.sectionType||q.section||q.type||'').toLowerCase();
  if(/^(ospe|station|practical)\b/.test(type)||q.stationNumber||/-ospe-/.test(q.id))return 'ospe';
  if(/^saqs?\b/.test(type)||/-saq-/.test(q.id))return 'saq';
- if(format&&set.course==='MOL'){
+ if(writtenFinal.test(q.id))return 'saq';
+ if(format&&(set.course==='MOL'||set.id.startsWith('mol-exam-'))){
   const prepared=format.prepare(q);
   q=/^mol-\d+-final$/.test(set.id)?format.finalPractice(prepared):prepared;
  }
@@ -121,9 +125,15 @@ export function registerPaperSections(bank,format){
   const code=/^(?:git113-x|mol125-m)\d{3}$/.test(set.id)?set.id.slice(-4):'';
   const recovered=editions[code]&&sources.get(set.id)?.sha256===editions[code]?sections[code]:null;
   const groups={mcq:[],saq:[],ospe:[]};
+  const retained=new Map();
+  if(recovered)for(const [index,suffix] of Object.entries(printedIds[code]||{})){
+   const id=set.id+'-'+suffix;
+   if(set.ids.includes(id))retained.set(id,Number(index));
+  }
+  const oldIds=new Map([...retained].map(([id,n])=>[n,id]));
   for(const id of set.ids){
    const q=byId.get(id);
-   if(recovered&&writtenPages[code]?.(q))continue;
+   if(retained.has(id))continue;
    const kind=recovered?'mcq':kindOf(q,format,set);
    groups[kind].push(id);
   }
@@ -140,7 +150,7 @@ export function registerPaperSections(bank,format){
    const id=set.id+'-'+kind;
    if(known.has(id))continue;
    const entries=recovered?.[kind];
-   const ids=entries?entries.map((_,i)=>id+'-item'+(i+1)):groups[kind];
+   const ids=entries?entries.map((_,i)=>(kind==='saq'&&oldIds.get(i+1))||id+'-item'+(i+1)):groups[kind];
    if(!ids.length)continue;
    const selfCheckCount=entries?ids.length:ids.filter(key=>!Number.isInteger(byId.get(key).answer)).length;
    bank.sets.push({...set,id,ids,title:set.title+' · '+sectionLabel[kind],parentPaper:set.id,
@@ -225,7 +235,8 @@ async function load(bank,set){
   const questions=await readSection(set,await task.promise,async(pdf,box,labels)=>{
    const url=await crop(pdf,box,labels,lib);urls.push(url);return url;
   });
-  bank.questions.push(...questions);
+  const known=new Set(bank.questions.map(q=>q.id));
+  bank.questions.push(...questions.filter(q=>!known.has(q.id)));
   set.sectionReady=true;
  }catch(error){for(const url of urls)URL.revokeObjectURL(url);throw error}
  finally{await task.destroy()}
