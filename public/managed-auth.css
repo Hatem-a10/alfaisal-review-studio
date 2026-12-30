@@ -54,5 +54,3 @@ body[data-auth-page]{background:radial-gradient(1200px 500px at 50% -10%,color-m
 .legal nav li{margin:0}
 .legal nav a{display:inline-flex;align-items:center;min-height:44px}
 .legal-short{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px 6px;margin:20px 0}
-.legal .legal-missing{color:#ff8a8a}
-@media(prefers-color-scheme:light){.legal .legal-missing{color:#b3261e}}
