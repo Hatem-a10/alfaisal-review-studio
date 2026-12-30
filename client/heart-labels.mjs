@@ -44,8 +44,9 @@ export function atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,is
   if(!on||!edges)return;
   const {W,H,left,right}=edges,items=[],zoom=stage.querySelector('.atlas-camera'),lift=zoom&&getComputedStyle(zoom).transform!=='none'?.5:0;let sum=0;
   for(const item of rows.values()){if(!item.seen)continue;v.copy(item.anchor).project(camera);item.ax=(v.x+1)/2*width;item.ay=(1-v.y)/2*height;if(item.ax<0||item.ay<0||item.ax>width||item.ay>height)continue;items.push(item);sum+=item.ax}
-  const kept=new Set(),middle=items.length?sum/items.length:0,room=Math.min(width<560?4:99,Math.max(1,Math.floor((height-24)/ROW)-1));
-  const sides=[[],[]];for(const item of items.sort((a,b)=>b.area-a.area)){let side=item.ax<middle?0:1;if(sides[side].length>=room||sides[side].length>sides[1-side].length+3)side=1-side;if(sides[side].length<room){sides[side].push(item);kept.add(item)}}
+  // A Left or Right name never moves to the other column, where it would sit beside its twin.
+  const small=width<560,kept=new Set(),middle=items.length?sum/items.length:0,room=Math.min(small?4:99,Math.max(1,Math.floor((height-24)/ROW)-1));
+  const sides=[[],[]];for(const item of items.sort((a,b)=>b.area-a.area)){let side=item.ax<middle?0:1;if(!small&&!/^(left|right) /i.test(item.name)&&(sides[side].length>=room||sides[side].length>sides[1-side].length+3))side=1-side;if(sides[side].length<room){sides[side].push(item);kept.add(item)}}
   sides.forEach((list,side)=>{
    list.sort((a,b)=>a.ay-b.ay);const centre=height/2;
    list.forEach(item=>{item.ty=Math.max(14,Math.min(height-14,centre+(item.ay-centre)*1.18))});
@@ -54,8 +55,10 @@ export function atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,is
    for(const item of list){
     const a=Math.max(0,Math.floor((item.ty-16)/height*H)),b=Math.min(H-1,Math.ceil((item.ty+16)/height*H));let rim=side?-Infinity:Infinity;
     for(let y=a;y<=b;y++)rim=side?Math.max(rim,right[y]):Math.min(rim,left[y]);
-    rim=Number.isFinite(rim)?rim/W*width:item.ax;rim=side?Math.max(rim,item.ax)+34:Math.min(rim,item.ax)-34;
+    const body=rim/W*width;rim=Number.isFinite(rim)?body:item.ax;rim=side?Math.max(rim,item.ax)+34:Math.min(rim,item.ax)-34;
     const end=zoom&&item.ty>zoom.offsetTop-zoom.offsetHeight*lift-12&&item.ty<zoom.offsetTop+zoom.offsetHeight*(1-lift)+12?zoom.offsetLeft-6:width-10;item.tx=side?Math.min(rim,end-item.w):Math.max(rim,item.w+10);item.side=side;
+    // On a phone a long name can reach far over the model: leave it out rather than cover other structures.
+    if(small&&Number.isFinite(body)&&(side?body-item.tx:item.tx-body)>item.w*.35)kept.delete(item);
    }
   });
   for(const item of rows.values()){const show=kept.has(item);for(const el of [item.line,item.dot,item.text])el.style.display=show?'':'none';if(!show)item.x=null;else if(item.x===null){item.x=item.tx;item.y=item.ty}}
