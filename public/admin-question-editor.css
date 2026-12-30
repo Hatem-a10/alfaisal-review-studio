@@ -258,3 +258,6 @@ textarea.qe-input{resize:vertical;line-height:1.5}
 /* Text boxes grow with their text so explanations are never cut off. */
 .qe-dialog textarea.qe-input{field-sizing:content;min-height:3.4em;max-height:24em}
 .qe-dialog textarea.qe-stem-input{min-height:6em}
+
+/* Phones: the title keeps its own line instead of being squeezed beside the buttons. */
+@media(max-width:640px){.qe-head{grid-template-columns:minmax(0,1fr)}.qe-head-title{grid-column:1/-1}.qe-head-actions{justify-content:space-between}.qe-body:not(.qe-set){grid-template-rows:none;grid-auto-rows:max-content}}
