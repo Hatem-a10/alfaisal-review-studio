@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {inkMaterial,inkPass,flatInfo,setDetail} from './heart-ink.mjs';
+import {atlasLabels} from './heart-labels.mjs';
 // How far the stored colours are deepened: 1 leaves them pale, 2.2 reads them fully as display colours (too loud).
 const DEPTH=1.6;
 const SATURATION=1.5;
@@ -13,16 +15,16 @@ function vivid(color){const rgb=color.clone().convertLinearToSRGB(),chroma=Math.
 // Structures whose colour is the lesson (nephron segments, lung segments, the safe needle path) keep a distinct but
 // natural set of tones. Values are display colours; rough = surface roughness (higher is more matte).
 const TISSUE={
- artery:{c:0xdc1f2d,r:.55},vein:{c:0x2f5ea6,r:.55},pulmonaryArtery:{c:0x4a58a6,r:.55},nerve:{c:0xe9c641,r:.6},lymph:{c:0x8db54e,r:.6},
- bone:{c:0xe4d9c1,r:.88},cartilage:{c:0xbccfd6,r:.7},ligament:{c:0xd9d1bd,r:.8},muscle:{c:0xb2382f,r:.8},
- heart:{c:0x8a3530,r:.72},kidney:{c:0x7a4a33,r:.7},cortex:{c:0x7a4a33,r:.75},medulla:{c:0x553222,r:.78},capsule:{c:0xddd0c0,r:.7},
- collecting:{c:0xe6d4ae,r:.65},adrenal:{c:0xd6a13c,r:.75},bladder:{c:0xd39a85,r:.7},prostate:{c:0xc3876a,r:.75},
- seminal:{c:0xcfa27b,r:.75},rectum:{c:0xb06d61,r:.7},liver:{c:0x7a2f23,r:.65},gallbladder:{c:0x5f8c3c,r:.55},
- stomach:{c:0xd29486,r:.7},spleen:{c:0x6c2e48,r:.65},pancreas:{c:0xdcad74,r:.78},bowel:{c:0xd7a08b,r:.7},
- esophagus:{c:0xc47f72,r:.7},airway:{c:0xd8c7b0,r:.72},thyroid:{c:0xa3464c,r:.7},thymus:{c:0xddb79c,r:.78},
- gland:{c:0xcf9486,r:.75},lung:{c:0xe2a39d,r:.75},tongue:{c:0xc06a68,r:.7},mucosa:{c:0xcf8e8a,r:.7},air:{c:0x9fc2d6,r:.6},pleura:{c:0xcfd7da,r:.7},
+ artery:{c:0xa82b26,r:.6},vein:{c:0x55779f,r:.6},pulmonaryArtery:{c:0x6671a4,r:.6},nerve:{c:0xdcc062,r:.7},lymph:{c:0x9cb067,r:.7},
+ bone:{c:0xe6dbb9,r:.9,t:'bone'},cartilage:{c:0xc3d0d0,r:.75},ligament:{c:0xd8d3c3,r:.8},muscle:{c:0x8d2f27,r:.8},
+ heart:{c:0x8f3e35,r:.72},kidney:{c:0x8a4a3a,r:.68},cortex:{c:0xb87a5e,r:.75},medulla:{c:0x86382f,r:.78},capsule:{c:0xddd0c0,r:.7},
+ collecting:{c:0xe2d3ae,r:.7},adrenal:{c:0xcfa455,r:.75},bladder:{c:0xcb9a84,r:.7},prostate:{c:0xb98369,r:.75},
+ seminal:{c:0xcaa381,r:.75},rectum:{c:0xad7062,r:.7},liver:{c:0x7f3a2c,r:.6},gallbladder:{c:0x6d8a4b,r:.6},
+ stomach:{c:0xc98d7c,r:.7},spleen:{c:0x6f3547,r:.62},pancreas:{c:0xd6ae7c,r:.8},bowel:{c:0xcf9c86,r:.7},
+ esophagus:{c:0xba7d6e,r:.7},airway:{c:0xd6c9b3,r:.72},thyroid:{c:0x9b4a49,r:.7},thymus:{c:0xd8b89e,r:.78},
+ gland:{c:0xc99283,r:.75},lung:{c:0xd69f96,r:.78},tongue:{c:0xb76a63,r:.75},mucosa:{c:0xc68c84,r:.7},air:{c:0x9fc2d6,r:.6},pleura:{c:0xcfd7da,r:.7},
 };
-const LUNG_SHADES=[0xe2a39d,0xc98a86,0xedb9b0,0xd49690,0xbf7f7b,0xe8aaa0];
+const LUNG_SHADES=[0xd69f96,0xc08a82,0xe0b4a8,0xc9938a,0xb57f77,0xdba79c];
 const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'thick-descending-limb':0xf0b070,'thin-ascending-limb':0x9ad0c2,'connecting-tubule':0xc77dba,'medullary-collecting-duct':0xb8912e,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a,
  'afferent-arteriole':0xd81f2e,'efferent-arteriole':0x9c2440,'juxtaglomerular-cells':0xff6fa0,'macula-densa':0x35c6e8,'extraglomerular-mesangial-cells':0xbfc7d5};
 const ELEMENT_COLORS={carbon:0x414853,hydrogen:0xf4f6fa,nitrogen:0x325be8,oxygen:0xe62b2b,phosphorus:0xff8822,sulfur:0xf4d12b,bonds:0x9da6b4};
@@ -45,7 +47,7 @@ function tissueOf(id){
   [/mandible|(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|femur|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
   [/external-oblique|genioglossus|anal-sphincter|puborectalis|pubococcygeus|iliococcygeus|muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
   [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column|medullary-background/,'cortex'],
-  [/medullary/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
+  [/medullary|papilla|pyramid/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
   [/gallbladder|hepatic-duct|cystic-duct|bile-duct/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
   [/liver/,'liver'],[/stomach/,'stomach'],[/spleen/,'spleen'],[/pancreas/,'pancreas'],
   [/duodenum|colon|jejunum|ileum|appendix/,'bowel'],[/esophagus/,'esophagus'],[/trachea|bronch/,'airway'],[/lung|lobe/,'lung'],
@@ -53,15 +55,20 @@ function tissueOf(id){
  ].find(([re])=>re.test(id));
  return t?TISSUE[t[1]]:null;
 }
-export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,fitImported=false,modelLabel='heart'}={}){
- let disposed=false,frame=0,renderer,model,selected=null;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
+// Surface detail: photographs of real tissue, packed as red = muscle fibres, green = organ surface, blue = bone.
+async function detailImage(){
+ const texture=await new THREE.TextureLoader().loadAsync('/anatomy-models/tissue-detail.webp?v=1').catch(()=>new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1));
+ texture.wrapS=texture.wrapT=THREE.MirroredRepeatWrapping;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;return texture;
+}
+export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onViewChange,localModelURL,components,visibleIds,signal,fitImported=false,modelLabel='heart',labels=false}={}){
+ let disposed=false,frame=0,renderer,ink,names,model,selected=null,modelSize=1;const meshes=[];let parts=visibleIds?new Set(visibleIds):null;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.05,100);camera.position.set(0,.2,6.5);
- try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});const constrained=navigator.connection?.saveData||navigator.deviceMemory<=4;
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,constrained?1.25:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},spotlight(){},setParts(){}}}
+ try{renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});const constrained=navigator.connection?.saveData||navigator.deviceMemory<=4;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,constrained?1.25:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;stage.append(renderer.domElement);ink=inkPass(renderer,constrained);}catch(e){onError?.('3D rendering is unavailable on this device. You can still read all structure notes below.');return {dispose(){},select(){},setView(){},showAll(){},setOpacity(){},isolate(){},setQuiz(){},spotlight(){},setParts(){},setLabels(){}}}
  renderer.domElement.setAttribute('aria-label','Interactive '+modelLabel+'. Drag to rotate, pinch to zoom. Arrow keys rotate; plus and minus zoom; Enter selects the highlighted candidate.');renderer.domElement.tabIndex=0;
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=12;controls.enablePan=true;// Lighting (owner, 2026-12-05: models looked washed out): a soft studio environment for form and sheen, a warm key,
  // a cool fill and a rim light, with neutral tone mapping so colours keep their saturation.
- function environment(){try{scene.environment?.dispose();const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;pmrem.dispose()}catch{}}
+ function environment(){try{scene.environment?.dispose();const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;pmrem.dispose()}catch{}}
  environment();
  // A lost WebGL context (GPU reset, GPU switch, sleep) leaves an empty stage. If it is lost while the model is still
  // loading, the ready callback must not hide the error, or the page looks ready with nothing drawn (owner, 2026-12-07:
@@ -72,8 +79,11 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
  function ready(){try{onReady?.(readyIds())}catch(e){onError?.(e.message)}}
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(disposed)return;lost=true;onError?.('3D rendering was interrupted. Retry the model to continue. Your completed activity is saved.')});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{if(disposed)return;lost=false;environment();render();if(loaded)ready()});
- scene.add(new THREE.HemisphereLight(0xf4f1ea,0x1e2433,.9));const key=new THREE.DirectionalLight(0xfff4e6,2.4);key.position.set(3.5,6,5);scene.add(key);const fill=new THREE.DirectionalLight(0xbcd2ff,.8);fill.position.set(-5,1.5,2);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,1.3);rim.position.set(-2,4,-6);scene.add(rim);
- function render(){if(disposed||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(!disposed)renderer.render(scene,camera)})}
+ scene.add(new THREE.HemisphereLight(0xfffaf0,0x8a8494,1.5));const key=new THREE.DirectionalLight(0xfff6ea,1.6);key.position.set(3.5,6,5);scene.add(key);const fill=new THREE.DirectionalLight(0xdfe6f5,.5);fill.position.set(-5,1.5,2);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,.5);rim.position.set(-2,4,-6);scene.add(rim);
+ function render(){if(disposed||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(disposed)return;ink.render(scene,camera,modelSize,night());names?.follow()})}
+ // Light and dark themes share the model; only the ink, the muted tone and the page behind it change.
+ const night=()=>document.documentElement.dataset.theme!=='light';
+ const themeWatch=new MutationObserver(()=>{select(selected,lit);if(spotFade)spotlight(lit,spotFade)});themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  let programmatic=false;controls.addEventListener('change',()=>{if(!programmatic)onViewChange?.('custom');render()});const resize=new ResizeObserver(()=>{const width=Math.max(1,stage.clientWidth),height=Math.max(1,stage.clientHeight);const budget=navigator.connection?.saveData||navigator.deviceMemory<=4?1500000:4000000;
  const ratio=Math.min(window.devicePixelRatio||1,budget===1500000?1.25:1.75,Math.sqrt(budget/(width*height)));
  renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=width/height;camera.updateProjectionMatrix();render()});resize.observe(stage);
@@ -92,7 +102,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
  // Each outline has its own width uniform (set before the first draw, so the outline shows straight away).
  function outlineMaterial(width){
   const material=new THREE.MeshBasicMaterial({color:0xffc233,side:THREE.BackSide});material.userData.width=width;
-  material.onBeforeCompile=shader=>{shader.uniforms.outlineWidth=width;shader.vertexShader='uniform float outlineWidth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*outlineWidth;')};
+  material.onBeforeCompile=shader=>{shader.uniforms.outlineWidth=width;shader.vertexShader='uniform float outlineWidth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(normal)*outlineWidth;');flatInfo(shader)};
   material.customProgramCacheKey=()=>'review-outline';
   return material;
  }
@@ -103,23 +113,24 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
   const scale=mesh.getWorldScale(new THREE.Vector3()).x||1;mesh.userData.outline.material.userData.width.value=size*.009/scale;
   return mesh.userData.outline;
  }
- const muted=new THREE.Color(0x5b606b);
+ const muted=()=>new THREE.Color(night()?0x5b606b:0xcfc8bc);let lit=[];
  function select(id,highlightIds=[id]){
-  selected=id;const highlighted=new Set(highlightIds.filter(Boolean)),any=meshes.some(m=>highlighted.has(m.userData.structure));
+  selected=id;lit=highlightIds.filter(Boolean);const highlighted=new Set(lit),grey=muted(),any=meshes.some(m=>highlighted.has(m.userData.structure));
   for(const mesh of meshes){
    const chosen=any&&highlighted.has(mesh.userData.structure),base=mesh.userData.base||mesh.material.color;
    mesh.material.color.copy(base);
-   if(any&&!chosen)mesh.material.color.lerp(muted,.9).multiplyScalar(.42);
-   mesh.material.emissive.copy(chosen?base:new THREE.Color(0));mesh.material.emissiveIntensity=chosen?.45:0;
+   if(any&&!chosen)mesh.material.color.lerp(grey,.9).multiplyScalar(night()?.42:.95);
+   mesh.material.emissive.copy(chosen?base:new THREE.Color(0));mesh.material.emissiveIntensity=chosen?.22:0;
    if(chosen)outlineFor(mesh).visible=true;else if(mesh.userData.outline)mesh.userData.outline.visible=false;
   }
+  names?.mark(any?highlighted:new Set());
   render();
  }
  function showAll(){for(const m of meshes)m.visible=!parts||parts.has(m.userData.structure);render()}
  function setParts(ids){parts=ids?new Set(ids):null;keyboardIndex=0;showAll()}
  function setOpacity(value){spotFade=0;for(const m of meshes){const adjustable=modelLabel!=='heart'||/atrium|wall/.test(m.userData.structure),opacity=adjustable?value:1;m.material.transparent=opacity<1;m.material.opacity=opacity;m.material.depthWrite=opacity>=1;drawLast(m,false)}render()}
  function isolate(ids){const subset=new Set(Array.isArray(ids)?ids:[ids]);for(const mesh of meshes)mesh.visible=subset.has(mesh.userData.structure)&&(!parts||parts.has(mesh.userData.structure));render()}
- function setView(view,visibleOnly=false){const positions={anterior:[0,.1,6.5],posterior:[0,.1,-6.5],left:[6.5,.1,0],right:[-6.5,.1,0],superior:[0,6.5,.01]};programmatic=true;const bounds=new THREE.Box3();for(const m of meshes)if(visibleOnly?m.visible:!parts||parts.has(m.userData.structure))bounds.expandByObject(m);const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());const fit=Math.max(modelLabel==='heart'?2.4:.16,size.length()*1.45,Math.max(size.x,size.z)*1.3/Math.min(1,camera.aspect));controls.minDistance=modelLabel==='heart'?2:Math.min(2,fit*.30);controls.maxDistance=Math.max(12,fit*2);camera.position.set(...(positions[view]||positions.anterior)).normalize().multiplyScalar(fit).add(center);controls.target.copy(center);controls.update();programmatic=false;onViewChange?.(view);render()}
+ function setView(view,visibleOnly=false){const positions={anterior:[0,.1,6.5],posterior:[0,.1,-6.5],left:[6.5,.1,0],right:[-6.5,.1,0],superior:[0,6.5,.01]};programmatic=true;const bounds=new THREE.Box3();for(const m of meshes)if(visibleOnly?m.visible:!parts||parts.has(m.userData.structure))bounds.expandByObject(m);const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());const fit=Math.max(modelLabel==='heart'?2.4:.16,size.length()*1.45,Math.max(size.x,size.z)*1.3/Math.min(1,camera.aspect),names?.on&&stage.clientWidth>620?Math.max(size.x,size.z)*1.5/(camera.aspect*(1-330/stage.clientWidth)):0);controls.minDistance=modelLabel==='heart'?2:Math.min(2,fit*.30);controls.maxDistance=Math.max(12,fit*2);camera.position.set(...(positions[view]||positions.anterior)).normalize().multiplyScalar(fit).add(center);controls.target.copy(center);controls.update();programmatic=false;onViewChange?.(view);render()}
  function setQuiz(id,highlight){quizTarget=id;showAll();setOpacity(id==='ventricular-wall'?1:.17);if(id.includes('atrium'))for(const m of meshes)if(m.userData.structure.includes('atrium')){m.material.opacity=.85;m.material.transparent=true;m.material.depthWrite=false}if(highlight)for(const m of meshes)if(m.userData.structure===id){m.material.opacity=1;m.material.transparent=false;m.material.depthWrite=true}select(highlight?id:null)}
  // Highlight inside the whole model: the rest keeps its colours but is see-through. The targets are drawn after it, nearly
  // solid, then their gold outline, so a deep structure stands out and what lies in front of it still shows faintly.
@@ -132,7 +143,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    const id=m.userData.structure;
    // The renal columns sheet lies behind the pyramids and calyces, so it stays behind them.
    if(ids.includes(id)){const sheet=id==='medullary-background';m.material.opacity=sheet?1:.75;m.material.transparent=!sheet;m.material.depthWrite=true;if(!sheet)drawLast(m,true)}
-   else m.material.color.copy(m.userData.base).lerp(muted,.35);
+   else m.material.color.copy(m.userData.base).lerp(muted(),.35);
   }
   render();
  }
@@ -167,7 +178,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    // Structures without an atlas colour (and the private heart model) get the extra vibrancy (owner, 2026-12-05);
    // atlas colours are already final.
    if(!mesh.userData.tissue)vivid(mesh.material.color);
-   mesh.userData.base=mesh.material.color.clone();
+   mesh.userData.base=mesh.material.color.clone();mesh.userData.tissueKind=Object.keys(TISSUE).find(name=>TISSUE[name]===tissueOf(id))||(/leaflet|chord/.test(id)?'ligament':'heart');
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
   for(const mesh of skipped)mesh.removeFromParent();
@@ -191,9 +202,13 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
     box.setFromObject(model);
    }
    model.position.sub(box.getCenter(new THREE.Vector3()));
-   scene.add(model);showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
+   const detail=await detailImage();if(disposed||signal?.aborted)return {dispose(){}};
+   scene.add(model);model.updateMatrixWorld(true);modelSize=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).length();setDetail(detail,modelSize);
+   meshes.forEach((mesh,i)=>inkMaterial(mesh,mesh.userData.structure,(i+1)/255,mesh.userData.tissueKind));
+   names=atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,isGhost:mesh=>lit.length?!lit.includes(mesh.userData.structure):mesh.material.opacity<.35});names.set(labels);
+   showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }
  }catch(e){if(!signal?.aborted)onError?.(e.message);}
 
- return {select,setView,showAll,setOpacity,isolate,setQuiz,spotlight,setParts,dispose(){disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}};
+ return {select,setView,showAll,setOpacity,isolate,setQuiz,spotlight,setParts,setLabels(value){names?.set(value)},dispose(){disposed=true;themeWatch.disconnect();names?.dispose();ink?.dispose();cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);tip.remove();resize.disconnect();controls.dispose();for(const m of meshes){m.geometry.dispose();m.material.dispose()}renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}};
 }

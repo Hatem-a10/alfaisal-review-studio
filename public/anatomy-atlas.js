@@ -815,7 +815,7 @@ const AnatomyAtlas=(()=>{
       // Called again after a lost 3D context comes back: unlock the study modes and repaint the selection.
       enableStudy();if(viewer){for(const button of quizModes)button.disabled=false;update();}
      },
-     onViewChange(value){get('atlasView').value=value;}
+     labels:true,onViewChange(value){get('atlasView').value=value;}
     });
     if(signal.aborted){instance?.dispose();return;}
     viewer=instance;enableStudy();
