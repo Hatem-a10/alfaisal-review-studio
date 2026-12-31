@@ -29,3 +29,11 @@ test('slide search combines lecture and specimen and restores all cards when cle
  assert.match(status.textContent,/No slides match/);
  search('');assert.ok(!grid.hidden&&grid.children.every(c=>!c.hidden));
 });
+test('tools retain the course selected in Library and use Learn on a fresh visit',()=>{
+ const js=source('course-workspace.mjs');
+ const ctx={window:{reviewLearnCourse:()=>'GIT'},context:{course:'MOL125'},enabled:()=>false,show:()=>{ctx.context=null},legacyGo:()=>{}};
+ runInNewContext(js.slice(js.indexOf('let toolCourse;'),js.indexOf('const selectLesson=')),ctx);
+ ctx.go('creator');assert.equal(ctx.window.reviewToolCourse(),'MOL125');
+ ctx.go('grades');assert.equal(ctx.window.reviewToolCourse(),'MOL125');
+ ctx.go('dashboard');ctx.go('grades');assert.equal(ctx.window.reviewToolCourse(),'GIT');
+});

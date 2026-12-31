@@ -240,7 +240,13 @@ campusWeekEvents=function(...args){
  return enabled()?events.filter(event=>event.course!=='CVP'&&!/\bCVP\b/i.test(event.title||'')):events;
 };
 
+// Global tools clear the workspace route. Remember its course for the duration
+// of the tool visit, including a direct switch between Creator and Grades.
+let toolCourse;
+window.reviewToolCourse=()=>toolCourse||window.reviewLearnCourse?.();
 go=function(next){
+ if(next==='creator'||next==='grades')toolCourse=context?.course||toolCourse||window.reviewLearnCourse?.();
+ else toolCourse=null;
  if(!enabled()){show(null);return legacyGo(next);}
  if(next==='learning'&&currentCourses[context?.course]&&view==='learning')return render();
  if(!archiveScope()&&termViews.has(next)){

@@ -1280,3 +1280,4 @@ html[data-ui=modern] #content :is(.study-hint,.ln-metric small,.ss-card-head>spa
 #content .atlas-arrow{flex:none}
 #content .atlas-codes{min-width:0}
 #content .atlas-codes span{font-size:.82rem}
+#content .tool-summary-strip:has([role=status]){flex-wrap:wrap;gap:8px 16px;font-size:.9rem;color:var(--rs-ink)}
