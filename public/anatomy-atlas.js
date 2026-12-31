@@ -16,7 +16,7 @@ const AnatomyAtlas=(()=>{
  };
  const renalModels={
   'renal-complete':['Complete Model','Integrated renal atlas','Explore the kidneys, urinary tract, renal vessels, abdominal relations and the posterior abdominal wall together in one layered model.','A1 A2 A3 A4','#7a5a8e'],
-  'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Use the section to trace the cortex, renal columns, pyramids and calyces into the renal pelvis. This model is schematic.','A3 A4','#936087'],
+  'renal-kidney-section':['Kidney section & collecting system','Internal anatomy','Trace urine from the pyramids through the minor and major calyces into the renal pelvis, and follow the renal vessels between the pyramids.','A3 A4','#936087'],
   'renal-urinary':['Kidneys & urinary tract','Urinary anatomy','Trace both ureters from the kidneys to the bladder, then locate the urethra.','A3','#9d5869'],
   'renal-vessels':['Renal vessels & hilum','Vascular anatomy','Trace the renal, suprarenal and gonadal vessels to the aorta and inferior vena cava, and see the left renal vein pass under the superior mesenteric artery.','A1 A3 A4','#695d94'],
   'renal-relations':['Kidney relations','Regional anatomy','See what lies in front of and behind each kidney: liver, duodenum, stomach, spleen, pancreas, colon, diaphragm, psoas and the twelfth ribs.','A3','#8a6450'],
@@ -37,13 +37,13 @@ const AnatomyAtlas=(()=>{
  const isGit=id=>Object.hasOwn(gitModels,id);
  const isRenal=id=>Object.hasOwn(renalModels,id);
  // Static model files are cached for a long time, so a rebuilt mesh needs a new query version.
- const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':3,'renal-nephron':4};
+ const modelVersions={ribcage:3,mediastinum:2,nose:2,'renal-vessels':2,'renal-relations':2,'renal-posterior-wall':3,'renal-nephron':4,'renal-kidney-section':2};
  const imported=new Map();
  globalThis.reviewAtlasModel=(model,code)=>{
   imported.set(model.id,model);
   models[model.id]=[model.title,'Anatomy',model.credit,code,'#53b8df'];
  };
- const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=6';
+ const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=7';
  const galleryCourse=()=>globalThis.reviewArchiveScope?.()||(
   globalThis.reviewViewingArchive?.()?'CVP':'GIT');
  Object.assign(models,renalModels,gitModels);
@@ -88,7 +88,7 @@ const AnatomyAtlas=(()=>{
  // under every layer choice (fixedParts), so the two halves always join up.
  layers['renal-nephron']={'Renal corpuscle, arterioles & juxtaglomerular apparatus':/^glomerular|arteriole$|macula|juxtaglomerular|mesangial/, 'Loop of Henle & collecting ducts':/limb$|connecting|collecting/};
  const fixedParts={'renal-nephron':/^(proximal|distal)-tubule$/};
- layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|column/, 'Medulla':/medullary/, 'Collecting system':/calyx|pelvis|ureter/};
+ layers['renal-kidney-section']={'Capsule & cortex':/capsule|cortex|medullary-background/, 'Medulla':/pyramid/, 'Renal sinus & vessels':/sinus|artery|vein/, 'Collecting system':/calyx|pelvis|ureter/};
  layers['renal-posterior-wall']={Kidneys:/-kidney$/, Muscles:/psoas|iliacus|quadratus/, 'Spine & ribs':/rib|vertebra/, 'Pelvis & femur':/hip-bone|sacrum|femur/};
  layers['renal-lumbar-spine']={'Lumbar vertebrae':/^l\d-vertebra$/, 'Ribs & sacrum':/rib|sacrum|t12/};
  layers['renal-lower-tract']={'Urinary tract':/bladder|urethra|ureter/, 'Prostate & seminal vesicles':/prostate|seminal/, Rectum:/rectum/, 'Bony pelvis':/hip-bone|sacrum/};
@@ -201,7 +201,7 @@ const AnatomyAtlas=(()=>{
  }
  // "What it does / why it matters" notes, shared with the Microscope Lab (public/structure-insights.json).
  let insightRequest;
- const loadInsights=()=>insightRequest??=fetch('/structure-insights.json?v=1').then(r=>r.ok?r.json():null).catch(()=>null).then(doc=>{if(!doc)insightRequest=null;return doc});
+ const loadInsights=()=>insightRequest??=fetch('/structure-insights.json?v=2').then(r=>r.ok?r.json():null).catch(()=>null).then(doc=>{if(!doc)insightRequest=null;return doc});
  // Paired and numbered parts share one note: right-ureter → ureter, minor-calyx-3 → minor-calyx, upper-major-calyx → major-calyx.
  function insightIn(map,key){
   if(!map||!key)return null;
@@ -240,6 +240,12 @@ const AnatomyAtlas=(()=>{
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(isGit(id)?lessons.split(' ').map(code=>globalThis.reviewTermCode?.('GIT-'+code)||code).join(' '):lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
  }
+ // Names beside the model: on by default, remembered on this device.
+ const labelsOn=()=>{try{return localStorage.getItem('atlas-labels')!=='off'}catch{return true}};
+ function toggleLabels(button,viewer){
+  const on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',on);viewer?.setLabels(on);
+  try{localStorage.setItem('atlas-labels',on?'on':'off')}catch{}
+ }
  function exploreControls(prefix,highlight=true){
   const disabled=prefix==='atlas'?' disabled':'';
   return `<div class="heart-controls"><label>View<select id="${prefix}View">
@@ -248,6 +254,7 @@ const AnatomyAtlas=(()=>{
    <option value="right">Right lateral</option><option value="superior">Superior</option>
   </select></label><label>Wall opacity<input id="${prefix}Opacity" type="range" min="0.1" max="1" step=".05" value="1"></label>
   <label class="heart-highlight-toggle"><input id="${prefix}Highlight" type="checkbox" ${highlight?'checked':''}> Highlight selection</label>
+  <button type="button" id="${prefix}Labels" title="Show or hide the names beside the model" aria-pressed="${labelsOn()}"${disabled}>Labels</button>
   <button type="button" id="${prefix}ShowAll" title="Show all hidden structures"${disabled}>Show all</button>
   <button type="button" id="${prefix}Pin" title="Add or remove the current structure from the highlighted group"${disabled}>Add current structure</button>
   <button type="button" id="${prefix}Isolate" title="Show only the selection"${disabled}>Isolate selection</button>
@@ -274,7 +281,8 @@ const AnatomyAtlas=(()=>{
   if(imported.has(id))return '<p>'+esc(imported.get(id).credit)+'</p>';
   const [title,,,,,shared]=models[id];
   const asset=shared||id, official=asset==='ribcage';
-  const credit=['renal-nephron','renal-kidney-section','intercostal-space'].includes(asset)?'Alfaisal.Review teaching schematic. Geometry and proportions are illustrative.':
+  const credit=['renal-nephron','intercostal-space'].includes(asset)?'Alfaisal.Review teaching schematic. Geometry and proportions are illustrative.':
+   asset==='renal-kidney-section'?'“Kidney” by payoman (sketchfab.com/payoman) · CC BY 4.0. Alfaisal.Review recoloured it, smoothed the outer shell and named its parts.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Alfaisal.Review schematics.':
    id==='renal-posterior-wall'||id==='renal-complete'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
    isRenal(id)||isGit(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
@@ -282,7 +290,7 @@ const AnatomyAtlas=(()=>{
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
   return `<details class="muted lab3d-credits"><summary>${title}</summary>
-      ${id==='renal-complete'?'<p>Teaching composite of the REN gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron are schematics, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
+      ${id==='renal-complete'?'<p>Teaching composite of the REN gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron have their own scale, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
       ${isGit(id)?'<a href="'+root+'git-credits.txt" target="_blank" rel="noopener">Source and limitations ↗</a>':isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
@@ -440,7 +448,7 @@ const AnatomyAtlas=(()=>{
    pin.setAttribute('aria-pressed',String(pinned.has(current)));
    get('atlasIsolate').disabled=!ready||!shown.length;
    paintHideButton(get('atlasHide'),hiddenParts,chosen,ready);
-   get('atlasShowAll').disabled=!ready;
+   get('atlasShowAll').disabled=get('atlasLabels').disabled=!ready;
    get('atlasClear').disabled=!ready||(!pinned.size&&!isolated&&!current);
    get('atlasReset').disabled=!ready;
    get('atlasPins').textContent=pinned.size?'Selected: '+[...pinned].map(part=>labels[part]).join(', '):'';
@@ -642,7 +650,7 @@ const AnatomyAtlas=(()=>{
    quizView.hidden=mode!=='label';
    get('atlasOpacity').disabled=!exploring;
    get('atlasHighlight').disabled=!exploring;
-   for(const control of ['ShowAll','Pin','Isolate','Hide','Clear','Reset'])get('atlas'+control).disabled=!exploring;
+   for(const control of ['Labels','ShowAll','Pin','Isolate','Hide','Clear','Reset'])get('atlas'+control).disabled=!exploring;
    activity.hidden=exploring;
    if(!exploring)fold('side',sideButton,true);
    viewer?.setParts(exploring?visibleIds():orderedIds());
@@ -770,7 +778,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse,lab]=await Promise.all([
-     imported.has(id)?null:fetch(root+'structures.json?v=10',{signal}),loadViewer(),
+     imported.has(id)?null:fetch(root+'structures.json?v=11',{signal}),loadViewer(),
      isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null,
      author?null:import('/lab-questions.mjs').then(async lab=>({matchesAny:lab.matchesAny,questions:await lab.labQuestions('model:'+id)})).catch(()=>null)
     ]);
@@ -815,6 +823,7 @@ const AnatomyAtlas=(()=>{
       // Called again after a lost 3D context comes back: unlock the study modes and repaint the selection.
       enableStudy();if(viewer){for(const button of quizModes)button.disabled=false;update();}
      },
+     labels:get('atlasLabels').getAttribute('aria-pressed')==='true',
      onViewChange(value){get('atlasView').value=value;}
     });
     if(signal.aborted){instance?.dispose();return;}
@@ -897,6 +906,7 @@ const AnatomyAtlas=(()=>{
    update();viewer?.setView(defaultView);
   });
   get('atlasHighlight').addEventListener('change',update);
+  get('atlasLabels').addEventListener('click',e=>toggleLabels(e.currentTarget,viewer));
   get('atlasView').addEventListener('change',e=>viewer?.setView(e.target.value));
   get('atlasIsolate').addEventListener('click',()=>{isolated=true;update();});
   get('atlasHide').addEventListener('click',()=>{toggleHidden(hiddenParts,selection());isolated=false;update();});
@@ -904,5 +914,5 @@ const AnatomyAtlas=(()=>{
   load();
   return ()=>{clearInterval(timer);request.abort();viewer?.dispose();};
  }
- return {cover,isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,structureSearch,gestures,progress,toggleHidden,paintHideButton};
+ return {cover,isGit,isRenal,modelCourse,isComposite,galleryCourse,models,back,gallery,page,mount,drillChoices,readingText,groupParts,matchesLabel,insightIn,exploreControls,labelsOn,toggleLabels,structureSearch,gestures,progress,toggleHidden,paintHideButton};
 })();

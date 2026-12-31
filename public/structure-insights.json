@@ -313,6 +313,18 @@
   "diaphragm": [
    "The main breathing muscle. The upper part of each kidney lies against it.",
    "The kidneys move down by 2–3 cm with deep inspiration, which is why they are palpated as the patient breathes in."
+  ],
+  "renal-sinus": [
+   "The space inside the kidney behind the hilum. It holds the renal pelvis, the calyces, the renal vessels and fat.",
+   "Its fat looks bright on ultrasound. Dark fluid splitting that fat is a sign of hydronephrosis."
+  ],
+  "renal-artery": [
+   "Brings blood from the aorta. At the hilum it divides into segmental arteries, then interlobar arteries that run between the pyramids.",
+   "Its segmental branches are end arteries, so a blocked branch causes a wedge-shaped renal infarct."
+  ],
+  "renal-vein": [
+   "Collects blood from the interlobar veins and drains to the inferior vena cava. It lies in front of the artery at the hilum.",
+   "Renal cell carcinoma can grow along it into the inferior vena cava. Nephrotic syndrome raises the risk of thrombosis here."
   ]
  },
  "microscope": {

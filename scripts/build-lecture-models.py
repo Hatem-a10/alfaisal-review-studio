@@ -269,13 +269,14 @@ def fit(parts, size=3.0):
 def read_accessor(doc, binary, idx):
     a = doc['accessors'][idx]
     b = doc['bufferViews'][a['bufferView']]
-    dtype = np.dtype({5126: '<f4', 5125: '<u4', 5123: '<u2', 5121: 'u1'}[a['componentType']])
+    dtype = np.dtype({5126: '<f4', 5125: '<u4', 5123: '<u2', 5122: '<i2', 5121: 'u1'}[a['componentType']])
     count = {'VEC3': 3, 'SCALAR': 1}[a['type']]
     offset = b.get('byteOffset', 0) + a.get('byteOffset', 0)
     stride = b.get('byteStride', dtype.itemsize * count)
     rows = np.lib.stride_tricks.as_strided(np.frombuffer(binary, dtype='u1', offset=offset),
                                            shape=(a['count'], dtype.itemsize * count), strides=(stride, 1))
-    return np.ascontiguousarray(rows).view(dtype).reshape(-1, count)
+    values = np.ascontiguousarray(rows).view(dtype).reshape(-1, count)
+    return values / np.iinfo(dtype).max if a.get('normalized') else values
 
 
 def thumbnail(raw, key, yaw=-.30, pitch=.14, only=None):
@@ -900,10 +901,187 @@ def renal_nephron(_src=None):
     write('renal-nephron', fit(parts), SCHEMATIC_CREDIT, labels, dict(yaw=0, pitch=0))
 
 
+PAYOMAN_KIDNEY_SHA256 = 'f9af7f50a5cd8412c80dd574b7af143f3d593002dd3b020aa01f8c0027abd3e1'
+
+
+def loop_subdivide(xyz, faces, label):
+    """One Loop subdivision. Edges shared by two labels stay a crisp, smooth curve."""
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    pairs, inverse, count = np.unique(edges, axis=0, return_inverse=True, return_counts=True)
+    inverse, tags = inverse.ravel(), np.tile(label, 3)
+    low, high = np.full(len(pairs), 1 << 30), np.full(len(pairs), -1)
+    np.minimum.at(low, inverse, tags)
+    np.maximum.at(high, inverse, tags)
+    crease = (low != high) | (count != 2)
+    opposite = np.zeros((len(pairs), 3))
+    np.add.at(opposite, inverse, xyz[np.r_[faces[:, 2], faces[:, 0], faces[:, 1]]])
+    ends = xyz[pairs].sum(axis=1)
+    middle = np.where(crease[:, None], ends * .5, ends * .375 + opposite * .125)
+
+    def neighbours(rows):
+        n, total = np.zeros(len(xyz)), np.zeros((len(xyz), 3))
+        for a, b in ((0, 1), (1, 0)):
+            np.add.at(n, rows[:, a], 1)
+            np.add.at(total, rows[:, a], xyz[rows[:, b]])
+        return n, total
+    n, total = neighbours(pairs)
+    beta = np.where(n <= 3, 3 / 16, 3 / (8 * np.maximum(n, 1)))[:, None]
+    moved = xyz * (1 - n[:, None] * beta) + total * beta
+    n, total = neighbours(pairs[crease])
+    moved[n == 2] = .75 * xyz[n == 2] + total[n == 2] / 8
+    fixed = (n > 0) & (n != 2)
+    moved[fixed] = xyz[fixed]
+    ab, bc, ca = np.split(len(xyz) + inverse, 3)
+    a, b, c = faces.T
+    faces = np.concatenate([np.c_[a, ab, ca], np.c_[ab, b, bc], np.c_[ca, bc, c], np.c_[ab, bc, ca]])
+    return np.concatenate([moved, middle]), faces, np.tile(label, 4)
+
+
+def split(xyz, faces, side):
+    """Cut every triangle that crosses side == 0, so a part ends on a clean line."""
+    above = side > 0
+    corners = above[faces]
+    mixed = corners.any(axis=1) & ~corners.all(axis=1)
+    cut_faces, tags = faces[mixed], corners[mixed]
+    lone = np.where(tags.sum(axis=1) == 1, tags.argmax(axis=1), (~tags).argmax(axis=1))
+    row = np.arange(len(cut_faces))
+    a, b, c = (cut_faces[row, (lone + i) % 3] for i in range(3))
+    pairs, inverse = np.unique(np.sort(np.c_[np.r_[a, a], np.r_[b, c]], axis=1), axis=0, return_inverse=True)
+    w = np.clip(side[pairs[:, 0]] / (side[pairs[:, 0]] - side[pairs[:, 1]]), .02, .98)[:, None]
+    p, q = np.split(len(xyz) + inverse.ravel(), 2)
+    return (np.concatenate([xyz, xyz[pairs[:, 0]] * (1 - w) + xyz[pairs[:, 1]] * w]),
+            np.concatenate([faces[~mixed], np.c_[a, p, q], np.c_[p, b, c], np.c_[p, c, q]]))
+
+
+def polygon_side(xy, polygon):
+    """Distance to a closed polygon, positive inside."""
+    polygon, best, inside = np.asarray(polygon, dtype='f8'), np.full(len(xy), np.inf), np.zeros(len(xy), dtype=bool)
+    for a, b in zip(polygon, np.roll(polygon, -1, axis=0)):
+        e = b - a
+        t = np.clip((xy - a) @ e / (e @ e), 0, 1)[:, None]
+        best = np.minimum(best, np.linalg.norm(xy - a - t * e, axis=1))
+        crosses = (a[1] > xy[:, 1]) != (b[1] > xy[:, 1])
+        with np.errstate(divide='ignore', invalid='ignore'):
+            inside ^= crosses & (xy[:, 0] < e[0] * (xy[:, 1] - a[1]) / e[1] + a[0])
+    return np.where(inside, best, -best)
+
+
+def pieces(faces, count):
+    """Connected piece number of every triangle."""
+    p = np.arange(count)
+    while True:
+        old = p.copy()
+        for a, b in ((0, 1), (1, 2)):
+            low = np.minimum(p[faces[:, a]], p[faces[:, b]])
+            np.minimum.at(p, faces[:, a], low)
+            np.minimum.at(p, faces[:, b], low)
+        p = p[p]
+        if (p == old).all():
+            return p[faces[:, 0]]
+
+
+def renal_kidney_section(_src=None):
+    """Kidney section (jude, 2026-12-31): payoman's "Kidney", CC BY 4.0. Set KIDNEY_GLB to that file (pinned by SHA-256).
+    The artist's shapes are kept. The coarse outer shell is smoothed, and the collecting system and inner wall are
+    divided into the structures taught in REN 123."""
+    path = Path(os.environ['KIDNEY_GLB'])
+    if hashlib.sha256(path.read_bytes()).hexdigest() != PAYOMAN_KIDNEY_SHA256:
+        raise SystemExit(f'{path.name}: SHA-256 mismatch')
+    doc, binary = unpack(path.read_bytes())
+    source = {}
+
+    def walk(index, matrix):
+        node = doc['nodes'][index]
+        local = np.eye(4)
+        if 'matrix' in node:
+            local = np.array(node['matrix']).reshape(4, 4).T
+        else:
+            x, y, z, w = node.get('rotation', [0, 0, 0, 1])
+            local[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * node.get('scale', [1, 1, 1])
+            local[:3, 3] = node.get('translation', [0, 0, 0])
+        matrix = matrix @ local
+        if 'mesh' in node:
+            for primitive in doc['meshes'][node['mesh']]['primitives']:
+                xyz = read_accessor(doc, binary, primitive['attributes']['POSITION']).astype('f8')
+                source[doc['materials'][primitive['material']]['name']] = (
+                    xyz @ matrix[:3, :3].T + matrix[:3, 3],
+                    read_accessor(doc, binary, primitive['indices']).reshape(-1, 3).astype('i8'))
+        for child in node.get('children', []):
+            walk(child, matrix)
+    for root in doc['scenes'][0]['nodes']:
+        walk(root, np.eye(4))
+
+    parts = []
+    # Outer shell: the capsule outside, the cut cortex around the edge and the wall behind the pyramids.
+    shell, rim = source['Rion'], source['kidneyEdge']
+    xyz, faces = merge(shell, rim)
+    label = np.r_[np.zeros(len(shell[1]), dtype=int), np.full(len(rim[1]), 2)]
+    # Not weld(): the labels must lose the same collapsed triangles.
+    key = np.round(xyz / (np.ptp(xyz, axis=0).max() * 2e-4))
+    _, first, inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    xyz, faces = xyz[first], inverse.ravel()[faces]
+    keep = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])
+    faces, label = faces[keep], label[keep]
+    walls = faces[label == 0]
+    piece = pieces(walls, len(xyz))
+    size = {p: np.ptp(xyz[walls[piece == p]].reshape(-1, 3), axis=0).prod() for p in np.unique(piece)}
+    label[label == 0] = np.where(piece == max(size, key=size.get), 0, 1)
+    for _ in range(2):
+        xyz, faces, label = loop_subdivide(xyz, faces, label)
+
+    # Pyramids, numbered from the upper pole round to the lower pole.
+    p_xyz, p_faces = weld(*source['PiramideRenal'], 1e-4)
+    piece = pieces(p_faces, len(p_xyz))
+    centre = np.array([20., -30.])
+    order = sorted(np.unique(piece), key=lambda p: (math.atan2(*(p_xyz[p_faces[piece == p]].mean(axis=(0, 1))[:2] - centre)[::-1]) - .3) % (2 * math.pi))
+    c_xyz, c_faces = weld(*source['tronco'], 1e-4)
+    # Each pyramid's papilla is its point nearest the collecting system.
+    tips = []
+    for p in order:
+        points = p_xyz[np.unique(p_faces[piece == p])]
+        gap = np.linalg.norm(points[:, None] - c_xyz[None, ::3], axis=2).min(axis=1)
+        tips.append(points[gap.argsort()[:12]].mean(axis=0))
+    tips = np.array(tips)
+
+    # The wall is seen between the pyramids (renal columns) and behind the collecting system (renal sinus).
+    sinus = np.concatenate([tips[:, :2], [[45, -100], [45, -20], [40, 10]]])
+    w_xyz, w_faces = split(xyz, faces[label == 1], polygon_side(xyz[:, :2], sinus))
+    inside = polygon_side(w_xyz[w_faces].mean(axis=1)[:, :2], sinus) > 0
+    parts.append(('fibrous-capsule', *weld(xyz, faces[label == 0]), KIDNEY))
+    parts.append(('renal-cortex', *weld(xyz, faces[label == 2]), KIDNEY))
+    parts.append(('medullary-background', *weld(w_xyz, w_faces[~inside]), KIDNEY))
+    parts.append(('renal-sinus', *weld(w_xyz, w_faces[inside]), KIDNEY))
+    for i, p in enumerate(order, 1):
+        parts.append((f'medullary-pyramid-{i}', *weld(p_xyz, p_faces[piece == p]), DEEP_RED))
+
+    pelvis = [(10, 1), (17, 6), (30, 10), (50, -9), (56, -20), (52, -33), (41, -38), (18, -34), (22, -20)]
+    reach = 14
+    near = lambda points: np.linalg.norm(points[:, None] - tips[None], axis=2)
+    c_xyz, c_faces = split(c_xyz, c_faces, polygon_side(c_xyz[:, :2], pelvis))
+    c_xyz, c_faces = split(c_xyz, c_faces, reach - near(c_xyz).min(axis=1))
+    middle = c_xyz[c_faces].mean(axis=1)
+    distance = near(middle)
+    names = np.where(middle[:, 1] > -32, 'upper-major-calyx', 'lower-major-calyx').astype('<U24')
+    names[(middle[:, 0] > 48) & (middle[:, 1] < 0) & (middle[:, 1] > -60)] = 'ureter'
+    names[polygon_side(middle[:, :2], pelvis) > 0] = 'renal-pelvis'
+    minor = distance.min(axis=1) < reach
+    names[minor] = np.char.add('minor-calyx-', (distance.argmin(axis=1) + 1).astype(str))[minor]
+    collecting = ['renal-pelvis', 'ureter', 'upper-major-calyx', 'lower-major-calyx'] + [f'minor-calyx-{i}' for i in range(1, 13)]
+    for name in collecting:
+        parts.append((name, *weld(c_xyz, c_faces[names == name]), URETER))
+    parts.append(('renal-artery', *simplify(*weld(*source['arterias'], 1e-4), 14000), RED))
+    parts.append(('renal-vein', *simplify(*weld(*source['venas'], 1e-4), 14000), BLUE))
+    labels = {name: name.replace('-', ' ').capitalize() for name, *_ in parts}
+    labels['medullary-background'] = 'Renal columns'
+    write('renal-kidney-section', fit(parts, 2.75), 'Kidney by payoman (sketchfab.com/payoman), CC BY 4.0, adapted', labels)
+
+
 BUILDERS = {'mediastinum': mediastinum, 'renal-vessels': renal_vessels, 'renal-relations': renal_relations,
             'intercostal-space': intercostal_space, 'nose': nose,
             'renal-posterior-wall-pelvis': renal_posterior_wall_pelvis, 'renal-nephron': renal_nephron,
-            'renal-posterior-wall-ql': renal_posterior_wall_ql}
+            'renal-posterior-wall-ql': renal_posterior_wall_ql, 'renal-kidney-section': renal_kidney_section}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
