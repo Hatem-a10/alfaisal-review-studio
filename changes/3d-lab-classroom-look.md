@@ -1,0 +1,1 @@
+Changed: the 3D Lab has a new look: smooth, clear organs like a classroom model, names with lines beside the model (Labels button to hide them), a new kidney section, and a cream background in light mode for the 3D Lab and the Microscope Lab.

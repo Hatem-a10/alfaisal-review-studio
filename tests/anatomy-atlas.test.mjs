@@ -143,7 +143,7 @@ test('renal complete model combines the gross renal models in one frame, each st
  assert.match(renal,/^[\s\S]*?<button class="atlas-card atlas-featured"[^>]*data-atlas-model="renal-complete"/);
  assert.equal((renal.match(/atlas-featured/g)||[]).length,1);
  const layout=JSON.parse(readModel('renal-complete.json'));
- // The kidney section and nephron are schematics at their own scale; the lumbar spine model repeats the posterior wall.
+ // The kidney section and nephron have their own scale; the lumbar spine model repeats the posterior wall.
  assert.deepEqual(Object.keys(layout).sort(),['renal-iliac-bed','renal-lower-tract','renal-posterior-wall','renal-relations','renal-urinary','renal-vessels']);
  const composite=[];
  for(const [key,placement] of Object.entries(layout)){

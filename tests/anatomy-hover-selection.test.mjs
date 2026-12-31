@@ -49,7 +49,7 @@ test('the nephron shows the arterioles and the juxtaglomerular apparatus at the 
  const n=JSON.parse(read('public/anatomy-models/structures.json'))['renal-nephron'];
  for(const id of ['afferent-arteriole','efferent-arteriole','macula-densa','juxtaglomerular-cells','extraglomerular-mesangial-cells','distal-tubule','glomerular-capsule'])assert.ok(n[id],id);
  assert.match(atlas,/'Renal corpuscle, arterioles & juxtaglomerular apparatus':\/\^glomerular\|arteriole\$\|macula\|juxtaglomerular\|mesangial\//);
- assert.match(atlas,/'renal-nephron':4\}/);
+ assert.match(atlas,/'renal-nephron':4,/);
  // Builder keeps the macula densa in contact with the vascular pole, between the arterioles.
  assert.match(read('scripts/build-lecture-models.py'),/md = np\.array\(\[pole \+ \[0, md_y, zz\] for zz in np\.linspace\(-\.17, \.17, 12\)\]\)/);
 });

@@ -38,9 +38,14 @@ Additional REN 123 models
 - Native iliac fossa: FJ3464–3466, FJ3468, FJ3484, FJ3565–3569,
   FJ1422/1422M, FJ3149, FJ3152, FJ3288 and FJ3393. The scene shows the native
   iliac landmarks. It does not display a graft or a particular operative technique.
-- Kidney section: original Alfaisal.Review schematic based on the REN 123 kidney
-  deck (pp. 19–22). The illustration uses selected pyramids and calyces to show
-  the connections. It is not a patient scan, and the geometry is not to scale.
+- Kidney section (replaced 2026-12-31): "Kidney" by payoman (https://sketchfab.com/payoman),
+  https://sketchfab.com/3d-models/kidney-337f06a149e24f05a9d639b161f8f3e9, licensed CC BY 4.0
+  (http://creativecommons.org/licenses/by/4.0/). Source file SHA-256
+  f9af7f50a5cd8412c80dd574b7af143f3d593002dd3b020aa01f8c0027abd3e1.
+  Changes: recoloured; the coarse outer shell smoothed; the two vessel meshes simplified; the collecting system
+  divided into ureter, renal pelvis, major and minor calyces, and the inner wall into renal columns and renal
+  sinus. It is a simplified teaching model, not a patient scan, and it is not to scale.
+  Built by scripts/build-lecture-models.py renal-kidney-section.
 
 - Renal vessels (rebuilt 2026-12): FJ3145, FJ3147, FJ3129–3130, FJ3144, FJ3146, FJ3421,
   FJ3427, FJ3441–3442, FJ3464–3465, FJ3476–3478, FJ3480, FJ3532–3533, FJ3565–3566,
@@ -78,5 +83,5 @@ Complete Model (renal)
 A teaching composite of the posterior abdominal wall, urinary tract, renal vessels,
 kidney relations, male lower urinary tract and iliac vessel models. They share one
 BodyParts3D coordinate frame, so each scene was rescaled and moved back into it and
-every structure is shown once. The kidney section and the nephron are schematics at
+every structure is shown once. The kidney section and the nephron have
 their own scale and are not part of the composite.
