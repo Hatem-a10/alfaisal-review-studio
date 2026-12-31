@@ -43,7 +43,7 @@ const AnatomyAtlas=(()=>{
   imported.set(model.id,model);
   models[model.id]=[model.title,'Anatomy',model.credit,code,'#53b8df'];
  };
- const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=7';
+ const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=8';
  const galleryCourse=()=>globalThis.reviewArchiveScope?.()||(
   globalThis.reviewViewingArchive?.()?'CVP':'GIT');
  Object.assign(models,renalModels,gitModels);
