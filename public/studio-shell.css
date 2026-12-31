@@ -109,7 +109,7 @@ body.ln-reading:not(.xp-exam-active) .ln-reader-crumbs [data-ln-lecture]{max-wid
 body:not(.xp-exam-active) .ln-band-text{display:grid;gap:4px;min-width:0}
 body:not(.xp-exam-active) .ln-band-text p{margin:0;color:rgb(255 255 255/.82);font-size:.95rem}
 body:not(.xp-exam-active) .ln-level{margin-top:0}
-body:not(.xp-exam-active) .ln-icon-code{font:750 .95rem/1 var(--rs-display,inherit);letter-spacing:-.01em;color:color-mix(in srgb,hsl(var(--ln-h) 62% 46%) 60%,var(--ink))}
+body:not(.xp-exam-active) .ln-icon-code{font:750 .95rem/1 var(--rs-display,inherit);letter-spacing:-.01em;color:color-mix(in srgb,hsl(var(--ln-h) 62% 46%) 50%,var(--ink))}
 body:not(.xp-exam-active) .ln-subject.mastered .ln-icon-code::after{content:"✓";margin-left:2px;font-size:.8em}
 body:not(.xp-exam-active) .ln-empty-nest .ln-icon{opacity:.6}
 body:not(.xp-exam-active) a.ln-link{text-decoration:none}
