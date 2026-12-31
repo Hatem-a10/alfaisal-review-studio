@@ -12,6 +12,7 @@ test('Better Auth and privacy pages use the shared icon and describe email codes
 test('the privacy policy covers the required topics, links its sections and is linked from sign-in',async()=>{
  const privacy=await privacyPage().text();
  for(const text of ['Who runs this site','What we collect','Why we use it','How long we keep it','Your rights','outside Saudi Arabia','no opt-out'])assert.ok(privacy.includes(text),text);
+ assert.match(privacy,/run by Jude/);assert.match(privacy,/href="mailto:[^"@]+@[^"]+"/);assert.doesNotMatch(privacy,/to be added/);
  for(const [,id] of privacy.matchAll(/href="#([a-z]+)"/g))assert.ok(privacy.includes(`<section id="${id}">`),id);
  assert.match(await managedPage(env).text(),/<a href="\/auth\/privacy">Privacy Policy<\/a>/);
 });
