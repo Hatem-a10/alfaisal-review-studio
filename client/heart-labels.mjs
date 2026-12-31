@@ -5,6 +5,9 @@ const NS='http://www.w3.org/2000/svg',ROW=21;
 export function atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,isGhost}){
  const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','lab3d-labels');svg.setAttribute('aria-hidden','true');stage.append(svg);
  const map=new THREE.WebGLRenderTarget(4,4,{samples:0}),paint=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{n:{value:0}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float n;void main(){gl_FragColor=vec4(n,0.,0.,1.);}'}),ray=new THREE.Raycaster(),v=new THREE.Vector3();
+ // Twelve pyramids need not all be named at once: a long numbered set shows every third name, and a chosen one always shows its own.
+ const stem=id=>/^(.*-)(\d+)$/.exec(id),sets=new Map();for(const m of meshes){const [,name]=stem(m.userData.structure)||[];if(name)sets.set(name,(sets.get(name)||0)+1)}
+ let marked=new Set();const spare=id=>{const [,name,n]=stem(id)||[];return sets.get(name)>7&&n%3!==1&&!marked.has(id)};
  const rows=new Map();let on=false,frame=0,timer=0,edges=null,width=1,height=1,seenAt=0;
  function row(id){
   let item=rows.get(id);if(item)return item;
@@ -33,7 +36,7 @@ export function atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,is
   for(let i=0;i<ids.length;i++){const b=best.get(ids[i]);if(!b||deep[i]<b.d*.7)continue;const score=-Math.hypot(i%W-b.x/b.area,Math.floor(i/W)-b.y/b.area);if(score>b.score){b.score=score;b.i=i}}
   edges={W,H,left,right};for(const item of rows.values())item.seen=false;
   for(const [n,{i,area}] of best){
-   const mesh=shown[n-1];if(!mesh||area<5)continue;const name=nameOf?.(mesh.userData.structure);if(!name)continue;
+   const mesh=shown[n-1];if(!mesh||area<5||spare(mesh.userData.structure))continue;const name=nameOf?.(mesh.userData.structure);if(!name)continue;
    v.set((i%W+.5)/W*2-1,1-(Math.floor(i/W)+.5)/H*2,0);ray.setFromCamera(v,camera);const hit=ray.intersectObject(mesh,false)[0];if(!hit)continue;
    const item=row(mesh.userData.structure);item.anchor.copy(hit.point);item.area=area;item.seen=true;
    if(item.name!==name){item.name=item.text.textContent=name;item.w=item.text.getComputedTextLength()}
@@ -79,7 +82,7 @@ export function atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,is
   follow(){if(!on)return;place();if(!timer)timer=setTimeout(look,Math.max(60,220-(performance.now()-seenAt)))},
   set(value){on=value;svg.style.display=on?'':'none';if(on)look();else{clearTimeout(timer);timer=0}},
   get on(){return on},
-  mark(ids){for(const item of rows.values())item.text.classList.toggle('on',ids.has(item.id))},
+  mark(ids){marked=ids;for(const item of rows.values())item.text.classList.toggle('on',ids.has(item.id))},
   dispose(){on=false;clearTimeout(timer);cancelAnimationFrame(frame);map.dispose();paint.dispose();svg.remove()}
  };
 }

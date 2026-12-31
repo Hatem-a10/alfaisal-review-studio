@@ -15,16 +15,16 @@ function vivid(color){const rgb=color.clone().convertLinearToSRGB(),chroma=Math.
 // Structures whose colour is the lesson (nephron segments, lung segments, the safe needle path) keep a distinct but
 // natural set of tones. Values are display colours; rough = surface roughness (higher is more matte).
 const TISSUE={
- artery:{c:0xa82b26,r:.6},vein:{c:0x55779f,r:.6},pulmonaryArtery:{c:0x6671a4,r:.6},nerve:{c:0xdcc062,r:.7},lymph:{c:0x9cb067,r:.7},
- bone:{c:0xe6dbb9,r:.9,t:'bone'},cartilage:{c:0xc3d0d0,r:.75},ligament:{c:0xd8d3c3,r:.8},muscle:{c:0x8d2f27,r:.8},
- heart:{c:0x8f3e35,r:.72},kidney:{c:0x8a4a3a,r:.68},cortex:{c:0xb87a5e,r:.75},medulla:{c:0x86382f,r:.78},capsule:{c:0xddd0c0,r:.7},
- collecting:{c:0xe2d3ae,r:.7},adrenal:{c:0xcfa455,r:.75},bladder:{c:0xcb9a84,r:.7},prostate:{c:0xb98369,r:.75},
- seminal:{c:0xcaa381,r:.75},rectum:{c:0xad7062,r:.7},liver:{c:0x7f3a2c,r:.6},gallbladder:{c:0x6d8a4b,r:.6},
- stomach:{c:0xc98d7c,r:.7},spleen:{c:0x6f3547,r:.62},pancreas:{c:0xd6ae7c,r:.8},bowel:{c:0xcf9c86,r:.7},
- esophagus:{c:0xba7d6e,r:.7},airway:{c:0xd6c9b3,r:.72},thyroid:{c:0x9b4a49,r:.7},thymus:{c:0xd8b89e,r:.78},
- gland:{c:0xc99283,r:.75},lung:{c:0xd69f96,r:.78},tongue:{c:0xb76a63,r:.75},mucosa:{c:0xc68c84,r:.7},air:{c:0x9fc2d6,r:.6},pleura:{c:0xcfd7da,r:.7},
+ artery:{c:0xd8302a,r:.6},vein:{c:0x3f6fc4,r:.6},pulmonaryArtery:{c:0x6f78c8,r:.6},nerve:{c:0xf0cf58,r:.7},lymph:{c:0xa6c46a,r:.7},
+ bone:{c:0xe6dbb9,r:.9,t:'bone'},cartilage:{c:0xc6dde2,r:.75},ligament:{c:0xe8dfc8,r:.8},muscle:{c:0x8d2f27,r:.8},
+ heart:{c:0xb8483c,r:.72},kidney:{c:0xb8483c,r:.68},cortex:{c:0xd9705c,r:.75},columns:{c:0xf0a990,r:.75},medulla:{c:0xc33f3a,r:.78},capsule:{c:0xf0dcc4,r:.7},
+ collecting:{c:0xf6dc9a,r:.7},adrenal:{c:0xe9b858,r:.75},bladder:{c:0xe9a78e,r:.7},prostate:{c:0xcf8a6c,r:.75},
+ seminal:{c:0xe6b98c,r:.75},rectum:{c:0xcc7c6c,r:.7},liver:{c:0xa34a38,r:.6},gallbladder:{c:0x86ae52,r:.6},
+ stomach:{c:0xe59c88,r:.7},spleen:{c:0x93405c,r:.62},pancreas:{c:0xf0c27c,r:.8},bowel:{c:0xeba88e,r:.7},
+ esophagus:{c:0xd6836f,r:.7},airway:{c:0xeedfc2,r:.72},thyroid:{c:0xbd4f4b,r:.7},thymus:{c:0xeec6a6,r:.78},
+ gland:{c:0xe6a08c,r:.75},lung:{c:0xeba79c,r:.78},tongue:{c:0xd46f66,r:.75},mucosa:{c:0xe39a8e,r:.7},air:{c:0x9fcbe6,r:.6},pleura:{c:0xd9e4e8,r:.7},
 };
-const LUNG_SHADES=[0xd69f96,0xc08a82,0xe0b4a8,0xc9938a,0xb57f77,0xdba79c];
+const LUNG_SHADES=[0xeba79c,0xd98d82,0xf3bfb0,0xe0988c,0xcc8075,0xefb0a2];
 const NEPHRON={'glomerular-capillaries':0xb3342b,'glomerular-capsule':0xddd0c0,'proximal-tubule':0xd88a5a,'thick-descending-limb':0xf0b070,'thin-ascending-limb':0x9ad0c2,'connecting-tubule':0xc77dba,'medullary-collecting-duct':0xb8912e,'descending-limb':0x5aa58f,'ascending-limb':0x3f7f9e,'distal-tubule':0x8e74b8,'collecting-duct':0xd8b54a,
  'afferent-arteriole':0xd81f2e,'efferent-arteriole':0x9c2440,'juxtaglomerular-cells':0xff6fa0,'macula-densa':0x35c6e8,'extraglomerular-mesangial-cells':0xbfc7d5};
 const ELEMENT_COLORS={carbon:0x414853,hydrogen:0xf4f6fa,nitrogen:0x325be8,oxygen:0xe62b2b,phosphorus:0xff8822,sulfur:0xf4d12b,bonds:0x9da6b4};
@@ -42,11 +42,11 @@ function tissueOf(id){
   [/nerve|vagus|phrenic|branch$/,'nerve'],
   [/cartilage|epiglottis|corniculate|cuneiform/,'cartilage'],
   [/linea-alba|mesentery|ligament|membrane|conus-elasticus|raphe|fascia|pleura/,'ligament'],
-  [/sinus|ethmoid-cells|nasal-cavity/,'air'],
+  [/(?<!renal-)sinus|ethmoid-cells|nasal-cavity/,'air'],
   [/nasopharynx/,'mucosa'],
   [/mandible|(^|-)(bone|bones|rib|ribs)$|rib-|vertebra|femur|sternum|manubrium|xiphoid|sacrum|^atlas$|^axis$|vomer|conchae|maxillae|^ethmoid$|hyoid|^frontal-bone$|^sphenoid-bone$/,'bone'],
   [/external-oblique|genioglossus|anal-sphincter|puborectalis|pubococcygeus|iliococcygeus|muscle|constrictor|pharyngeus|palatini|uvulae|psoas|iliacus|intercostal|diaphragm|crico-arytenoid|thyro-arytenoid|vocalis/,'muscle'],
-  [/^heart$/,'heart'],[/fibrous-capsule|glomerular-capsule/,'capsule'],[/renal-cortex|renal-column|medullary-background/,'cortex'],
+  [/^heart$/,'heart'],[/glomerular-capsule/,'capsule'],[/fibrous-capsule/,'kidney'],[/renal-cortex/,'cortex'],[/medullary-background|renal-sinus/,'columns'],
   [/medullary|papilla|pyramid/,'medulla'],[/calyx|renal-pelvis|ureter/,'collecting'],[/kidney/,'kidney'],[/adrenal/,'adrenal'],
   [/gallbladder|hepatic-duct|cystic-duct|bile-duct/,'gallbladder'],[/bladder|urethra/,'bladder'],[/prostate/,'prostate'],[/seminal/,'seminal'],[/rectum/,'rectum'],
   [/liver/,'liver'],[/stomach/,'stomach'],[/spleen/,'spleen'],[/pancreas/,'pancreas'],
@@ -55,7 +55,7 @@ function tissueOf(id){
  ].find(([re])=>re.test(id));
  return t?TISSUE[t[1]]:null;
 }
-// Surface detail: photographs of real tissue, packed as red = muscle fibres, green = organ surface, blue = bone.
+// Surface detail for muscle and bone: red = muscle fibres, green = plain muscle surface, blue = bone.
 async function detailImage(){
  const texture=await new THREE.TextureLoader().loadAsync('/anatomy-models/tissue-detail.webp?v=1').catch(()=>new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1));
  texture.wrapS=texture.wrapT=THREE.MirroredRepeatWrapping;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.anisotropy=4;texture.needsUpdate=true;return texture;
@@ -120,7 +120,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    const chosen=any&&highlighted.has(mesh.userData.structure),base=mesh.userData.base||mesh.material.color;
    mesh.material.color.copy(base);
    if(any&&!chosen)mesh.material.color.lerp(grey,.9).multiplyScalar(night()?.42:.95);
-   mesh.material.emissive.copy(!chosen?new THREE.Color(0):mesh.userData.tissueKind==='painted'?new THREE.Color(0x7a4a35):base);mesh.material.emissiveIntensity=chosen?.22:0;
+   mesh.material.emissive.copy(chosen?base:new THREE.Color(0));mesh.material.emissiveIntensity=chosen?.22:0;
    if(chosen)outlineFor(mesh).visible=true;else if(mesh.userData.outline)mesh.userData.outline.visible=false;
   }
   names?.mark(any?highlighted:new Set());
@@ -164,12 +164,9 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    if(omitted.has(id)){skipped.push(mesh);return;}
    mesh.userData.structure=key?key+'/'+id:id;
    mesh.material=mesh.material.clone();
-   // A model painted by its artist keeps that artist's own colours.
-   const painted=!(modelLabel==='heart'||key==='heart')&&!!mesh.geometry.attributes.color;
    const palette={tricuspid:0xd09a5c,mitral:0x8cb7bd,pulmonary:0x9c83c9,aortic:0xe8bf79,rv:0xb87783,lv:0xb87783};
    const tint=modelLabel==='heart'||key==='heart'?palette[id.split('-')[0]]:undefined;
-   if(painted){mesh.material.color.set(0xffffff);mesh.material.vertexColors=true;mesh.material.roughness=.6;mesh.material.metalness=0;mesh.userData.tissue=true}
-   else if(tint!==undefined&&/leaflet|papillary|^(aortic|pulmonary)-(?!arch$|trunk$)/.test(id))mesh.material.color.set(tint);
+   if(tint!==undefined&&/leaflet|papillary|^(aortic|pulmonary)-(?!arch$|trunk$)/.test(id))mesh.material.color.set(tint);
    // The lecture and atlas models store display (sRGB) colours where glTF expects linear ones, which made every
    // structure pale. Read them as display colours; the private heart model keeps its own colours.
    else if(!(modelLabel==='heart'||key==='heart')){
@@ -181,7 +178,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    // Structures without an atlas colour (and the private heart model) get the extra vibrancy (owner, 2026-12-05);
    // atlas colours are already final.
    if(!mesh.userData.tissue)vivid(mesh.material.color);
-   mesh.userData.base=mesh.material.color.clone();mesh.userData.tissueKind=painted?'painted':Object.keys(TISSUE).find(name=>TISSUE[name]===tissueOf(id))||(/leaflet|chord/.test(id)?'ligament':'heart');
+   mesh.userData.base=mesh.material.color.clone();mesh.userData.tissueKind=Object.keys(TISSUE).find(name=>TISSUE[name]===tissueOf(id))||(/leaflet|chord/.test(id)?'ligament':'heart');
    mesh.material.side=THREE.DoubleSide;meshes.push(mesh);
   });
   for(const mesh of skipped)mesh.removeFromParent();
@@ -207,7 +204,7 @@ export async function mountHeart(stage,{onPick,onMiss,nameOf,onReady,onError,onV
    model.position.sub(box.getCenter(new THREE.Vector3()));
    const detail=await detailImage();if(disposed||signal?.aborted)return {dispose(){}};
    scene.add(model);model.updateMatrixWorld(true);modelSize=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).length();setDetail(detail,modelSize);
-   meshes.forEach((mesh,i)=>inkMaterial(mesh,mesh.userData.structure,mesh.userData.tissueKind==='painted'&&!/arter|vein/.test(mesh.userData.structure)?1:(i+1)/255,mesh.userData.tissueKind));
+   meshes.forEach((mesh,i)=>inkMaterial(mesh,mesh.userData.structure,i,mesh.userData.tissueKind));
    names=atlasLabels(stage,{renderer,scene,camera,meshes,nameOf,onPick,isGhost:mesh=>lit.length?!lit.includes(mesh.userData.structure):mesh.material.opacity<.35});names.set(labels);
    showAll();loaded=true;if(!lost)onReady?.(readyIds());render();
   }
