@@ -76,7 +76,7 @@
    if(k==='office')return '<div class="office-viewer slide-viewer" role="region" aria-label="'+esc(doc.title||'File')+'" tabindex="0"><p class="slide-viewer-status" role="status">Opening '+esc(doc.title||'file')+'…</p></div>';
    // Transcripts are drawn as readable text in the page's own colours (a plain-text frame showed blank in dark mode).
    if(k==='text')return '<div class="doc-text" role="document" aria-label="'+esc(doc.title||'Transcript')+'" tabindex="0"><p class="slide-viewer-status" role="status">Opening transcript…</p></div>';
-   if(k==='slides')return '<div class="slide-viewer" role="region" aria-label="Slides" tabindex="0"><p class="slide-viewer-status" role="status">Opening slides…</p></div>';
+   if(k==='slides')return '<div class="slide-viewer" role="region" aria-label="'+(doc.role==='transcript'?'Transcript':'Slides')+'" tabindex="0"><p class="slide-viewer-status" role="status">'+(doc.role==='transcript'?'Opening transcript…':'Opening slides…')+'</p></div>';
    const allow=k==='video'?' allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"':'';
    return '<iframe class="doc-panel-frame doc-panel-'+k+'" src="'+esc(doc.url)+'" title="'+esc(doc.title)+'"'+allow+'></iframe>';
   }
