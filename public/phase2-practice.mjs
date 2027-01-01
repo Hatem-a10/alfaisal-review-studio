@@ -191,7 +191,7 @@ function attemptRows(options){
   const id=originalAttemptId(run);
   if(known.has(id))continue;
   const set=ORIGINAL_EXAMS.sets.find(item=>item.id===run.setId);
-  if(set&&(!visibleAttemptCourse(catalogCourse(set))||!['past','tbl'].includes(catalogKind(set))))continue;
+  if(set&&(!visibleAttemptCourse(catalogCourse(set))||catalogKind(set)==='other'))continue;
   if(!set&&!visibleAttemptCourse(catalogCourse({id:run.setId})))continue;
   const grade=originalGrade(run);
   rows.push({id,at:run.finishedAt,title:set?examSetTitle(set):run.setId,kind:'Previous paper',run,grade:grade.total===run.ids.length?grade:null});
@@ -203,7 +203,7 @@ function attemptRows(options){
   if(!setId||isAdaptedAjrSet(setId)&&!canStudyAdaptedAjr())continue;
   const set=ORIGINAL_EXAMS.sets.find(item=>item.id===setId);
   if(!visibleAttemptCourse(catalogCourse(set||{id:setId})))continue;
-  if(set?!['past','tbl'].includes(catalogKind(set)):!termCourse(catalogCourse({id:setId}))&&(!/(?:tbl|exam|final|midterm|collection)/i.test(setId)||/(?:ospe|saq|mock)/i.test(setId)))continue;
+  if(set?catalogKind(set)==='other':!termCourse(catalogCourse({id:setId}))&&(!/(?:tbl|exam|final|midterm|collection)/i.test(setId)||/mock/i.test(setId)))continue;
   rows.push({id:receipt.id,at:receipt.at,title:set?examSetTitle(set):setId,kind:'Previous paper',
    grade:{correct:receipt.correct,answered:receipt.scored??receipt.questions.filter(q=>q.key!==null&&Number.isInteger(q.selected)).length},
    run:{setId,startedAt,finishedAt:receipt.at,receipt,ids:receipt.questions.map(q=>q.id)}});

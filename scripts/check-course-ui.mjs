@@ -203,8 +203,24 @@ export async function checkCourseUI(page,label){
    await click('#originalClose');
    await click(open);
    assert.equal(await answer.inputValue(),kind+' response');
+   // Retry must keep the finished attempt in Your Attempts.
+   await click('#originalSubmit');
+   // An attempt finished before it was recorded must be recorded by Retry.
+   await page.evaluate(()=>{const o=storeOptions(),history={...o.originalAttemptHistory};delete history['original:'+originalRun.setId+':'+originalRun.startedAt];saveOptions({...o,originalAttemptHistory:history})});
+   await click('#originalRetry');
+   assert.equal(await answer.inputValue(),'');
    await click('#originalClose');
   }
+  await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
+  await click('[data-term-tool=previous]');
+  for(const [kind,name] of [['saq','SAQs'],['ospe','OSPE']]){
+   const attempt=content.locator('.attempt-history article').filter({hasText:'16th Batch Final Exam · '+name});
+   await attempt.locator('[data-attempt-review]').click();
+   await attempt.getByText('Your answer · '+kind+' response').waitFor({state:'visible'});
+   await attempt.locator('[data-attempt-review]').click();
+  }
+  await click('[data-practice-home]');
+  await click('[data-term-tool=original]');
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');
   await page.locator('#xpExam').waitFor({state:'visible'});
   await fits();
