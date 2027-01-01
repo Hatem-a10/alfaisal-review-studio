@@ -454,7 +454,7 @@
   if(current){current.tabIndex=-1;current.focus({preventScroll:true})}
   return true;
  }
- function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);r.list[examAt.get(r.key)].scrollTop=0}
+ function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);const el=r.list[examAt.get(r.key)];el.scrollTop=0;el.tabIndex=-1;el.focus({preventScroll:true})}
  document.addEventListener('click',e=>{
   const check=e.target.closest?.('[data-ex-check]');
   if(check){const r=examRun();if(r?.kind==='original')confirmPaper(r,r.list[examAt.get(r.key)||0]);return}
