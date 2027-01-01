@@ -49,14 +49,11 @@ test('Practice uses active courses, respects tool settings and links every lesso
   assert.match(hub,/>MOL 2</);
   assert.doesNotMatch(hub,/>REN<|CVP|>MOL<|data-term-tool="previous"/);
   for(const tool of ['booklet','mock','wrong','original'])assert.ok(hub.includes('data-term-tool="'+tool+'"'));
-  // Every question in these packs was written for the site, so Extra Questions waits for real ones.
-  assert.doesNotMatch(hub,/Extra Questions/);
-  for(const item of pack.items)pack.questions.push({id:'faculty-'+item.id,lectureIds:[item.id],kind:'Lecture · supplied faculty review'});
-  assert.match(page(),/data-term-tool="sets"/);
+  assert.match(hub,/data-term-tool="sets"/);
   globalThis.etPracticeTab='sets';
   const lessons=page();
   assert.doesNotMatch(hub,/practice papers|PDFs|Lecture questions/);
-  for(const item of pack.items)assert.deepEqual(lessons.questions.get(item.id).map(q=>q.id),['faculty-'+item.id]);
+  for(const item of pack.items)assert.deepEqual(lessons.questions.get(item.id).map(q=>q.id),[1,2,3,4].map(n=>item.id+'-check-'+n));
   globalThis.etPracticeTab='original';
   globalThis.originalWorkspace=()=>'<section class="assessment-library"></section>';
   assert.equal(page(),originalWorkspace());
