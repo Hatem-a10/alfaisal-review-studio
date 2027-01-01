@@ -1,16 +1,15 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readFileSync,rmSync,symlinkSync} from 'node:fs';import {execFileSync,execSync} from 'node:child_process';
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readdirSync,readFileSync,rmSync,symlinkSync} from 'node:fs';import {execFileSync,execSync} from 'node:child_process';
 import {tmpdir} from 'node:os';import path from 'node:path';import ts from 'typescript';
 
 const {scripts,devDependencies}=JSON.parse(readFileSync('package.json','utf8')),native='Version '+devDependencies['@typescript/native'].split('@').at(-1);
 
-test('tsc is the pinned native compiler while tests and lint keep the TypeScript 6 API',()=>{
- assert.equal(execFileSync('node_modules/.bin/tsc',['--version'],{encoding:'utf8'}).trim(),native);
+test('tests and lint keep the TypeScript 6 API',()=>{
  assert.match(ts.version,/^6\./);
  assert.equal(typeof ts.transpileModule,'function');
 });
 
-// Both TypeScripts ship a `tsc` and npm links only one: `npm rebuild typescript` silently switches it to version 6.
-test('the typecheck command and CI stay on the native compiler when npm relinks tsc to TypeScript 6',()=>{
+// Both TypeScripts ship a `tsc` and npm links only one: `npm rebuild typescript` switches it to version 6, so nothing may rely on it.
+test('the typecheck command and CI run the pinned native compiler, whichever tsc npm linked',()=>{
  const bin=mkdtempSync(path.join(tmpdir(),'relinked-tsc-'));
  try{
   symlinkSync(path.resolve('node_modules/typescript/bin/tsc'),path.join(bin,'tsc'));
@@ -18,7 +17,9 @@ test('the typecheck command and CI stay on the native compiler when npm relinks 
   assert.equal(run('tsc'),'Version '+ts.version);
   assert.equal(run(scripts.typecheck),native);
  }finally{rmSync(bin,{recursive:true})}
- assert.match(readFileSync('.github/workflows/cloudflare-staging-check.yml','utf8'),/run: npm run typecheck\n/);
+ const workflows=readdirSync('.github/workflows').map(file=>readFileSync('.github/workflows/'+file,'utf8'));
+ assert.match(readFileSync('.github/workflows/cloudflare-staging-check.yml','utf8'),/^ +run: npm run typecheck$/m);
+ for(const text of [...Object.values(scripts),...workflows])assert.doesNotMatch(text,/(?<![\w/])tsc\b/);
 });
 
 test('editors that use the project TypeScript can start its language server',()=>{
