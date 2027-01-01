@@ -829,7 +829,25 @@ export function mount(host,{initialSlide,author}={}){
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
     return;
    }
-   list.innerHTML=groups.map(microscopeCards).join('');
+   const origin=course==='GIT'&&selectedCourse==='MOL125'?'<p class="study-hint">Showing GIT slides. MOL 2 has no microscope collection here.</p>':'';
+   list.innerHTML=origin+'<label class="scope-search">Search slides <input type="search" placeholder="Specimen, lecture or scan" autocomplete="off"></label><p role="status" class="study-hint" data-slide-count></p>'+groups.map(microscopeCards).join('');
+   const cards=[...list.querySelectorAll('.microscope-cards')].map(grid=>({
+    grid,heading:grid.previousElementSibling,
+    rows:[...grid.children].map(card=>({card,text:(grid.previousElementSibling.textContent+' '+card.textContent).toLowerCase()}))
+   }));
+   list.querySelector('input').oninput=event=>{
+    const query=event.target.value.trim().toLowerCase(),terms=query.split(/\s+/);
+    let count=0;
+    for(const {grid,heading,rows} of cards){
+     const start=count;
+     for(const {card,text} of rows){
+      card.hidden=!terms.every(term=>text.includes(term));
+      if(!card.hidden)count++;
+     }
+     grid.hidden=heading.hidden=count===start;
+    }
+    list.querySelector('[data-slide-count]').textContent=!query?'':count?count+(count===1?' match':' matches'):'No slides match. Try another specimen or lecture.';
+   };
    reopen=at=>{
     if(!at.slide&&host.dataset.picker!=='on')host.querySelector('[data-scope-slides]').click();
     else if(at.slide&&(at.slide!==shownSlide||host.dataset.picker==='on'))[...list.querySelectorAll('[data-slide]')].find(b=>b.dataset.slide===at.slide)?.click();

@@ -32,11 +32,12 @@ planner=function(){
   <label>Planning day <input type="date" id="planSelectedDay" value="${esc(day)}"></label>
   <button type="button" data-plan-offset="1" aria-label="Next planning day">→</button><button type="button" data-plan-today>Today</button></section>
   <div class="study-plan-layout"><section class="panel plan-checklist"><h2>Review checklist</h2>
+  <p class="study-hint">These are scheduled lecture passes. Spaced review cards are counted separately on Home and in Statistics.${typeof today==='function'&&day!==today()?' The planning day follows the selected schedule date. Choose Today to reset it.':''}</p>
   <nav class="plan-status-tabs" aria-label="Review status">${groups.map(([id,label,rows])=>`<button type="button" data-plan-tab="${id}" aria-pressed="${planTab===id}">${label} <b>${rows.length}</b></button>`).join('')}<button type="button" data-plan-tab="tracker">Lesson Checklist</button></nav>
   ${studyPlanRows(current[2])}</section>
-  <div class="plan-side"><section class="panel"><h2>Selected day</h2><strong>${complete.length} / ${total} reviews complete</strong>
+  <div class="plan-side"><section class="panel"><h2>Selected day</h2>${total?`<strong>${complete.length} / ${total} reviews complete</strong>
   <progress max="${Math.max(total,1)}" value="${complete.length}" aria-label="Review completion"></progress>
-  <p>${estimate} min estimated for remaining reviews</p></section>
+  <p>${estimate} min estimated for remaining reviews</p>`:'<p>No lecture passes scheduled for this day.</p>'}</section>
   <section class="panel"><h2>Next 7 days</h2>${Object.keys(upcoming).length?Object.entries(upcoming).map(([date,count])=>`<button type="button" data-plan-date="${date}"><span>${esc(fmt(date))}</span><strong>${count} ${count===1?'review':'reviews'}</strong></button>`).join(''):'<p class="muted">No reviews scheduled.</p>'}</section>
   </div></div></div>`;
 };
