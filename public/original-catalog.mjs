@@ -24,6 +24,7 @@ export function catalogCourse(set){
  const builder=/^sb-([A-Z][A-Z0-9]{1,9})-[a-f0-9]{16}$/.exec(set.id);
  if(builder)return builder[1];
  // History can be restored before the private course bank is loaded.
+ if(/^fnd111-f\d{3}$/.test(set.id))return 'FND';
  if(/^git113-x\d{3}$/.test(set.id))return 'GIT';
  if(/^mol125-m\d{3}$/.test(set.id))return 'MOL125';
  return /^ren(?:al)?[-_]/i.test(set.id||'')?'REN':/\bMOL\b|^mol[-_]/i.test((set.id||'')+' '+(set.title||''))?'MOL':'CVP'}

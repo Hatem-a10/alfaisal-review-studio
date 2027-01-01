@@ -18,8 +18,8 @@ const courseChoices=()=>allCourseEntries.map(([id])=>id).filter(id=>id!=='CVP'||
 // so a course added later still appears by itself. "also" keeps an open course listed while it is unticked.
 function shownCourses(also=null){
  const picked=typeof storeOptions==='function'&&storeOptions()?.learnCourses||{};
- const shown=courseChoices().filter(id=>picked[id]??!courses[id]?.archived);
- const list=shown.length?shown:Object.keys(currentCourses);
+ const shown=courseChoices().filter(id=>picked[id]??!(courses[id]||currentCourses[id])?.archived);
+ const list=shown.length?shown:Object.keys(currentCourses).filter(id=>!currentCourses[id].archived);
  return courseChoices().filter(id=>list.includes(id)||id===also);
 }
 window.reviewCourseChoices=()=>enabled()?courseChoices():[];

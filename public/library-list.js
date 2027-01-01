@@ -258,6 +258,7 @@ function libraryLectureLists() {
  const search=(staff&&!term)||typeof sourceSearch!=='string'?[]:sourceSearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const disciplines=[
   ...(globalThis.reviewCourseConfig?.(scope)?.builder?[[scope+'-',globalThis.reviewCourseConfig(scope).label,'molecular']]:[]),
+  ['FND-','Foundation Block','molecular'],
   ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
   ['MOL125-','Molecular Medicine','molecular'],
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],
@@ -289,7 +290,7 @@ function libraryLectureLists() {
  });
 
  const links={batch:[],course:[],external:[]};
- const categories=['Finals','Midterms','TBLs','Booklet','Lab materials','Practical exams','Annotations','Guides','Summaries'];
+ const categories=['Finals','Midterms','TBLs','Booklet','Lab materials','Practical exams','Annotations','Guides','Summaries','Practice questions','Checklists'];
  const termGroups=categories.map((name,i)=>['term-'+i,name==='Booklet'?'Booklets':name]);
  const bookletId=termGroups[categories.indexOf('Booklet')][0];
  if(term)for(const [id] of termGroups)links[id]=[];

@@ -9,7 +9,7 @@ const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
 test('every registered course has a place in teaching order, and nothing else does',()=>{
  assert.deepEqual([...courseOrder].sort(),Object.keys({...courses,...currentCourses}).sort());
- assert.deepEqual(Object.values(allCourses).map(course=>course.label),['MOL','CVP','REN','GIT','MOL 2']);
+ assert.deepEqual(Object.values(allCourses).map(course=>course.label),['FND','MOL','CVP','REN','GIT','MOL 2']);
 });
 test('Learn shows current courses until the student changes the checklist, always in teaching order',()=>{
  const source=read('public/course-workspace.mjs'),start=source.indexOf('// The courses a student can tick'),end=source.indexOf('const legacyGo=');
@@ -18,6 +18,7 @@ test('Learn shows current courses until the student changes the checklist, alway
  runInNewContext(source.slice(start,end),{window,courses,currentCourses,allCourseEntries:Object.entries(allCourses),enabled:()=>true,archiveEnabled:()=>cvp,storeOptions:()=>saved,saveOptions:value=>{saved=value}});
  const shown=also=>[...window.reviewShownCourses(also)];
  assert.deepEqual(shown(),['GIT','MOL125']);
+ assert.deepEqual(shown('FND'),['FND','GIT','MOL125']);
  assert.deepEqual(shown('MOL'),['MOL','GIT','MOL125'],'an open course stays listed while it is unticked');
  for(const id of ['REN','CVP'])window.reviewShowCourse(id,true);
  window.reviewShowCourse('GIT',false);

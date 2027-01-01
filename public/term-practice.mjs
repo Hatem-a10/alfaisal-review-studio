@@ -21,20 +21,20 @@ function load(course){
   requests.set(course,request);
   return request;
  }
- const folder=course==='GIT'?'git113':'mol125';
- const path='/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json';
+ const root='/api/site-assets/'+currentCourses[course].assessmentPath.replace(/[^/]+$/,'');
+ const path=root+'practice-'+course.toLowerCase()+'.json';
  const request=Promise.all([fetch(path).then(response=>{
   if(!response.ok)throw Error('Booklet unavailable');
   return response.json();
- }),fetch('/booklet-explanations-'+course.toLowerCase()+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([{questions,source},notes])=>{
+ }),course==='FND'?{}:fetch('/booklet-explanations-'+course.toLowerCase()+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([{questions,source},notes])=>{
   const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,...explained(q,notes[q.id]),
-   sourceUrl:'/api/site-assets/materials/'+folder+'/18/'+source+'.pdf#page='+q.page}));
+   sourceUrl:root+(course==='FND'&&/^f0[5-8]\d$/.test(q.source)?q.source:source)+'.pdf#page='+q.page}));
   if(!loaded.length||loaded.some(q=>!q.id.startsWith(course+'-print-')||!ExamEngine.usable(q)))throw Error('Invalid booklet');
   const pack=window.reviewTermPack(course);
   const pdf=pack.sources.find(s=>s.kind==='Booklet'&&s.url.endsWith('/'+source+'.pdf'));
   if(!pdf)throw Error('Missing source');
   await window.reviewQuestionEdits?.ready;
-  banks.set(course,{...bookletChapters(pack,loaded),loaded,pool:loaded,pdf});
+  banks.set(course,{...bookletChapters(pack,loaded),loaded,pool:loaded,pdf:course==='FND'?null:pdf});
  }).catch(()=>failed.add(course)).finally(()=>{
   requests.delete(course);
   if(view==='practice'&&window.reviewCourseScope===course&&['start','booklet','mock'].includes(etPracticeTab)&&!running(course))render();
@@ -133,7 +133,7 @@ function picker(course,pack,progress){
  const label=currentCourses[course].label,done=completed(pool);
  if(!pool.length)return '<p>No booklet questions yet.</p>';
  const url=escape(pdf?.url||'');
- const info='<div class="term-booklet-info"><span>'+label+' · '+done+' of '+pool.length+' answered'+(currentCourses[course].builder?'':' · Printed keys pending review')+'</span>'+(pdf?
+ const info='<div class="term-booklet-info"><span>'+label+(course==='FND'?' · Committee practice questions':'')+' · '+done+' of '+pool.length+' answered'+(currentCourses[course].builder?'':' · Printed keys pending review')+'</span>'+(pdf?
   '<a class="material-action" data-doc="'+url+'" data-doc-title="'+escape(pdf.name)+'" href="'+url+'" target="_blank" rel="noopener">Booklet PDF ↗</a>':'')+
   '<button data-term-mixed>Mixed practice · 20</button></div>';
  if(progressCourse===course){

@@ -62,6 +62,7 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
 }
 export async function loadTermTeaching(course){
  if(globalThis.reviewCourseConfig?.(course)?.builder)return (await import('./subject-runtime.mjs')).loadSubject(course);
+ if(course==='FND')return (await import('./fnd111.mjs')).foundationPack();
  if(!termLessons.some(item=>item.course===course))throw Error('Unknown course');
  const data=course==='GIT'?await import('./git-early.mjs'):await import('./mol125-early.mjs');
  return termTeachingPack(course,data,data.replacements);
