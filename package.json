@@ -42,7 +42,7 @@
     "eslint-config-next": "16.5.3",
     "miniflare": "4.20260730.0",
     "react-server-dom-webpack": "19.3.1",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vinext": "1.4.9",
     "vite": "8.4.6",
     "wrangler": "4.177.0"
