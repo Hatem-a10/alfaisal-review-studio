@@ -166,6 +166,57 @@ const materials=[
  ["f188.pdf", "Lab materials", "Joints", ["L09"]]
 ];
 
+const studyGoals={
+ L01:["Describe how body systems maintain a stable internal environment", [["f027", 4]]],
+ L02:["Use anatomical planes to describe a section through the body", [["f005", 7], ["f128", 7]]],
+ L03:["Relate organelle structure to cell function", [["f129", 2]]],
+ L04:["Trace a negative feedback loop from stimulus to response", [["f037", 2], ["f130", 5]]],
+ L05:["Sequence fertilization, cleavage and implantation", [["f001", 25], ["f131", 16]]],
+ L06:["Compare intracellular and extracellular fluid composition", [["f038", 3], ["f132", 3]]],
+ L07:["Identify the components of the cytoskeleton", [["f017", 3], ["f133", 4]]],
+ L08:["Compare simple diffusion with carrier-mediated transport", [["f047", 2], ["f134", 2]]],
+ L09:["Classify joints by their structure and movement", [["f006", 1], ["f135", 1]]],
+ L10:["Trace the path of blood through the heart", [["f127", 9]]],
+ L11:["Explain how potassium permeability influences resting potential", [["f040", 9], ["f136", 3]]],
+ L12:["Classify epithelia by cell shape and number of layers", [["f018", 21], ["f137", 20]]],
+ L13:["Trace depolarization and repolarization on a graph", [["f042", 5], ["f138", 9]]],
+ L14:["Distinguish the routes of glandular secretion", [["f019", 2], ["f139", 2]]],
+ L15:["Trace the changes from zygote to blastocyst", [["f001", 16], ["f140", 2]]],
+ L16:["Relate calcium release to sarcomere contraction", [["f141", 2]]],
+ L17:["Distinguish connective tissue fibers from the cells that produce them", [["f021", 2], ["f142", 2]]],
+ L18:["Explain the plateau of a cardiac action potential", [["f043", 1], ["f143", 1]]],
+ L19:["Trace the role of calcium in smooth muscle contraction", [["f044", 2], ["f146", 2]]],
+ L20:["Compare the microscopic appearance of the three muscle types", [["f020", 2], ["f144", 2]]],
+ L21:["Compare the membranes surrounding the heart and abdominal organs", [["f145", 2]]],
+ L22:["Separate the formed elements of blood from plasma", [["f028", 2], ["f147", 3]]],
+ L23:["Compare cartilage types by matrix and location", [["f022", 30], ["f148", 12]]],
+ L24:["Compare sympathetic and parasympathetic pathways", [["f039", 3], ["f045", 2], ["f149", 1]]],
+ L25:["Identify the germ layers formed during gastrulation", [["f150", 2]]],
+ L26:["Distinguish neuronal processes from supporting cells", [["f023", 2], ["f151", 2]]],
+ L27:["Locate lymphocytes within lymphoid tissue", [["f024", 2], ["f152", 4]]],
+ L28:["Relate red cell shape to membrane structure", [["f029", 2], ["f046", 2], ["f153", 2]]],
+ L29:["Track blood cell production from fetal life to adulthood", [["f009", 3], ["f154", 4]]],
+ L30:["Trace absorbed iron from transport to storage", [["f030", 6], ["f155", 3]]],
+ L31:["Compare the absorption of folate and vitamin B12", [["f031", 1], ["f156", 3]]],
+ L32:["Identify the cavities and membranes around the developing embryo", [["f157", 2]]],
+ L33:["Identify the stages of blood cell maturation", [["f009", 3], ["f158", 5]]],
+ L34:["Predict how a shift in the dissociation curve affects oxygen delivery", [["f026", 1], ["f159", 1]]],
+ L35:["Compare lymph node and spleen architecture", [["f016", 2], ["f160", 1]]],
+ L36:["Trace neutrophil movement to a site of inflammation", [["f033", 14], ["f161", 11]]],
+ L37:["Interpret red cell indices in a blood count", [["f032", 7], ["f162", 3]]],
+ L38:["Compare antibody and cell-mediated responses", [["f034", 5], ["f163", 1]]],
+ L39:["Trace heme breakdown to bilirubin excretion", [["f025", 2], ["f164", 1]]],
+ L40:["Distinguish platelet adhesion from aggregation", [["f035", 3], ["f165", 5]]],
+ L41:["Compare hemoglobin patterns on electrophoresis", [["f012", 1], ["f166", 1]]],
+ L42:["Identify the fetal and maternal contributions to the placenta", [["f167", 1]]],
+ L43:["Classify white cells using nuclear shape and granules", [["f013", 2], ["f168", 2]]],
+ L44:["Distinguish relative percentages from absolute counts in a differential leukocyte count", [["f169", 3]]],
+ L45:["Trace the formation of a fibrin clot", [["f036", 2], ["f170", 2]]],
+ L46:["Distinguish primary from secondary hemostasis", [["f015", 3], ["f171", 3]]],
+ L47:["Determine compatibility using blood group antigens", [["f011", 2], ["f014", 2], ["f172", 2]]],
+ MORPH:["Identify abnormal red cell shapes on a blood film", [["f010", 2], ["f173", 2]]]
+};
+
 export function foundationPack(){
  const items=termLessons.filter(x=>x.course==='FND');
  const sources=materials.map(([file,kind,name,codes])=>{
@@ -178,11 +229,12 @@ export function foundationPack(){
   const linked=sources.filter(s=>s.lectureIds.includes(id));
   const primary=linked.filter(s=>s.kind==='Original lecture'||s.kind==='Lecture transcript');
   if(!primary.length)throw Error('No source for '+id);
-  const references=primary.map(s=>({source:s.id,page:1}));
+  const [goal,locations]=studyGoals[id.slice(4)];
+  const references=locations.map(([file,page])=>({source:'fnd-'+file,page}));
   const scope=group+' · 19th Batch · '+title;
   const sections=primary.map((s,i)=>({id:id+'-material-'+i,concept:id+'-material-'+i,title:s.kind,
-   references:[references[i]],body:[s.displayName],concepts:[]}));
-  guides[id]={overview:scope,objectives:[],sections,summary:[]};
+   references:[references.find(r=>r.source===s.id)||{source:s.id,page:1}],body:[i===0?goal+'.':s.displayName],concepts:[]}));
+  guides[id]={overview:scope,objectives:[goal],sections,summary:[]};
   return {id,scope,references,batch:19,facts:[]};
  });
  return {items,lessons,sources,guides,questions:[]};

@@ -29,6 +29,7 @@ test('Foundation registers only Batch 19 resources and resolves all lecture link
   assert.ok(s.lectureIds.every(id=>ids.has(id)));
  }
  for(const l of pack.lessons){
+  assert.ok(pack.guides[l.id].objectives[0]);
   assert.equal(progressLectureCourses.get(l.id),currentCourses.FND);
   assert.ok(l.references.length&&l.references.every(r=>pack.sources.some(s=>s.id===r.source&&s.lectureIds.includes(l.id))));
  }

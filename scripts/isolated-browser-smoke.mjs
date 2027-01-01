@@ -499,9 +499,9 @@ try{
    // Edit lists every course in teaching order; a ticked previous course joins the Learn switch in that order.
    const editCourses=page.locator('#content [data-ln-courses-edit]'),courseTick=course=>page.locator('#content [data-tp-learn-course="'+course+'"]');
    await editCourses.click();
-   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['MOL','REN','GIT','MOL125']);
+   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['FND','MOL','REN','GIT','MOL125']);
    await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
-   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['MOL','CVP','REN','GIT','MOL125']);
+   assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['FND','MOL','CVP','REN','GIT','MOL125']);
    for(const course of ['REN','MOL'])await courseTick(course).check({force:true});
    await courseTick('MOL125').uncheck({force:true});
    await page.locator('#content [data-ln-courses-done]').click();
