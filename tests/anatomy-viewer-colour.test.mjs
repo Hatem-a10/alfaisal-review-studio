@@ -24,7 +24,7 @@ test('every lecture and atlas structure gets an atlas colour by tissue, with a m
  assert.equal(kind('left-vagus-nerve'),'nerve');assert.equal(kind('right-iliacus'),'muscle');assert.equal(kind('left-hip-bone'),'bone');
  assert.equal(kind('thyroid-cartilage'),'cartilage');assert.equal(kind('gallbladder'),'gallbladder');assert.equal(kind('urinary-bladder'),'bladder');
  assert.equal(kind('medullary-pyramid-3'),'medulla');assert.equal(kind('medullary-background'),'columns');assert.equal(kind('renal-sinus'),'columns');assert.equal(kind('maxillary-sinuses'),'air');assert.equal(kind('fibrous-capsule'),'kidney');assert.equal(kind('minor-calyx-2'),'collecting');assert.equal(kind('ethmoid'),'bone');assert.equal(kind('anterior-ethmoid-cells'),'air');
- assert.equal(kind('right-femur'),'bone');assert.equal(kind('left-hip-bone'),'bone');assert.equal(tissueOf('safe-needle-path'),null);
+ assert.equal(kind('right-femur'),'bone');assert.equal(kind('right-medial-cuneiform-bone'),'bone');assert.equal(kind('left-hip-bone'),'bone');assert.equal(tissueOf('safe-needle-path'),null);
  // Every structure in the shipped models is covered except the needle-path guide.
  const d=JSON.parse(readFileSync(new URL('../public/anatomy-models/structures.json',import.meta.url),'utf8'));
  const missing=Object.values(d).flatMap(v=>Object.keys(v)).filter(id=>!tissueOf(id)&&id!=='safe-needle-path');
