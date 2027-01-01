@@ -108,7 +108,7 @@
  function next(){run.feedback=null;run.index++;if(run.index>=run.ids.length)finish(false);else prepareTarget()}
  function finish(expired){if(!run||run.finished)return;clearInterval(timer);run.finished=true;run.expired=expired;if(mode==='practical')for(const row of run.answers)if(row?.answer){const structure=structures.find(s=>s.id===row.structure);if(structure)bankHeart(structure,row.correct);}for(let i=0;i<run.ids.length;i++)run.answers[i]??={structure:run.ids[i],correct:false,answer:''};const correct=run.answers.filter(a=>a.correct).length;run.saved=mode==='label'||correct/run.ids.length>=.15;if(mode==='practical'&&run.saved)for(const a of run.answers)saveAttempt(structures.find(s=>s.id===a.structure),a.correct,'practical',a.answer);paintActivity();document.querySelector('#heartKnown').textContent=stats().known+' / '+structures.length;viewer?.setQuiz('',false)}
  function tick(){const e=document.querySelector('#heartCountdown');if(e&&run?.deadline){const t=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));e.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)finish(true)}}
- const loadAnatomyViewer=window.reviewLoadAtlasViewer=()=>import('/heart-viewer.mjs?v=a92be232968fac61');
+ const loadAnatomyViewer=window.reviewLoadAtlasViewer=()=>import('/heart-viewer.mjs?v=879f31b262673f0d');
  window.reviewMountLessonModel=(host,{id,part,orientation,author})=>{
   if(!author&&(AnatomyAtlas.modelCourse(id)==='CVP'||AnatomyAtlas.isComposite(id)))throw Error('Unknown lesson model');
   host.innerHTML=AnatomyAtlas.page(id,{inLesson:true});
@@ -117,7 +117,9 @@
 
  async function mount(){modelRequest?.abort();modelRequest=new AbortController();const generation=++loadGeneration;ready=false;paintActivity();try{const rendererModule=await loadAnatomyViewer();if(generation!==loadGeneration||view!=='anatomy')return;viewer=await rendererModule.mountHeart(document.querySelector('#heartStage'),{signal:modelRequest.signal,localModelURL:MODEL_URL,visibleIds:visibleParts(),labels:AnatomyAtlas.labelsOn(),onViewChange:value=>{const select=document.querySelector('#heartView');if(select)select.value=value},nameOf:id=>mode==='explore'?structures.find(s=>s.id===id)?.name||'':'',onMiss:()=>{if(mode==='explore'&&picked){picked=false;paintSelection()}},onPick:id=>{if(mode==='explore'){if(pinned.has(id)){pinned.delete(id);paintSelection();return}picked=!(picked&&selected===id&&!pinned.size);describe(id)}else if(mode==='practical')answer(id)},onReady:ids=>{const missing=structures.filter(s=>!ids.includes(s.id));if(missing.length)throw Error('Model part mapping is incomplete');ready=true;document.querySelector('#heartLoad').hidden=true;describe(selected);paintActivity()},onError:message=>{if(generation!==loadGeneration||view!=='anatomy')return;ready=false;run=null;clearInterval(timer);paintActivity();const el=document.querySelector('#heartLoad');if(el){el.hidden=false;el.innerHTML=esc(message)+' <button id="heartReload">Retry model</button>'}}});if(view!=='anatomy'||generation!==loadGeneration)viewer?.dispose();else{viewer?.setParts(visibleParts());viewer?.setView(models[modelKind].view);describe(selected)}}catch(e){const el=document.querySelector('#heartLoad');if(el)el.textContent='Unable to start 3D: '+e.message}finally{loading=false}}
  function cleanup(){loadGeneration++;modelRequest?.abort();viewer?.dispose();viewer=null;ready=false;run=null;clearInterval(timer)}
- let atlasModel=null, stopAtlas=null;
+ let atlasModel=null, stopAtlas=null, drawnPicker='';
+ // The gallery's course selector can arrive after the gallery on a reload, so a change to it also redraws.
+ const picker=()=>window.reviewCourseSelector?.('anatomy')||'';
  function resetAtlas(){stopAtlas?.();stopAtlas=null;cleanup();pinned.clear();hiddenParts.clear();isolating=false}
  function renderAtlas(){
   if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse()){resetAtlas();atlasModel=null}
@@ -126,6 +128,7 @@
   // Model switches rebuild #content outside the normal route render.
   // Restore the Labs return link before measuring the available stage height.
   window.mountOtherTools?.();
+  drawnPicker=picker();
   if(atlasModel==='heart')mount();
   else if(atlasModel)stopAtlas=AnatomyAtlas.mount(atlasModel,loadAnatomyViewer,structures);
  }
@@ -145,7 +148,7 @@
    select.value=returnModel.region;filterModels(select);
    const card=[...document.querySelectorAll('.atlas-card')].find(el=>el.dataset.atlasModel===returnModel.id);
    returnModel=null;
-   if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});return;}
+   if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});window.reviewPlaces?.track();return;}
   }
   const target=document.querySelector(id?'[data-atlas-back]':'.atlas-card');
   target?.focus({preventScroll:true});
@@ -156,7 +159,7 @@
  // The model that Back, Forward or a refresh should open.
  const wantedModel=()=>{const id=window.reviewPlaces?.wanted('anatomy')?.model;return id==='heart'||id&&Object.hasOwn(AnatomyAtlas.models,id)?id:null};
  const previousRender=render;render=function(){if(view==='anatomy'){const gallery=document.querySelector('.atlas-gallery');
-  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse())renderAtlas();else if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse():!document.querySelector('#atlasExplorer,#heartStage')){if(!atlasModel)atlasModel=wantedModel();renderAtlas()}window.reviewPlaces?.track();return}return previousRender()};
+  if(atlasModel&&AnatomyAtlas.modelCourse(atlasModel)!==AnatomyAtlas.galleryCourse())renderAtlas();else if(gallery?gallery.dataset.atlasCourse!==AnatomyAtlas.galleryCourse()||picker()!==drawnPicker:!document.querySelector('#atlasExplorer,#heartStage')){if(!atlasModel)atlasModel=wantedModel();renderAtlas()}window.reviewPlaces?.track();return}return previousRender()};
  const previousGo=go;go=function(v){if(view==='anatomy'&&v!=='anatomy'){resetAtlas();atlasModel=null;}if(v==='anatomy'){view=v;if(location.hash!=='#anatomy')history.pushState(null,'','#anatomy');render();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='anatomy'));return}return previousGo(v)};
  window.addEventListener('popstate',()=>{if(view==='anatomy'&&window.reviewPlaces?.wanted('anatomy')){if(wantedModel()!==atlasModel)openAtlas(wantedModel());return}if(location.hash==='#anatomy'){view='anatomy';resetAtlas();atlasModel=null;render()}else {resetAtlas();atlasModel=null;}});
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

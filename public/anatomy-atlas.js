@@ -238,7 +238,7 @@ const AnatomyAtlas=(()=>{
  function gallery(){
   const course=galleryCourse();
   return intro((course==='MSK'?'MSK':course==='GIT'?'GIT':course==='REN'?'REN':'CVP'),'3D Anatomy Lab','Tags show related lecture codes. Open a model, drag to rotate, scroll to zoom and select a structure to inspect it.')+
-   '<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
+   (globalThis.reviewCourseSelector?.('anatomy')||'')+'<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
     <span class="atlas-art"><span class="atlas-category">${isMsk(id)?'MSK · ':isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${cover(id)}" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>

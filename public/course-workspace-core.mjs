@@ -2,6 +2,8 @@ import {courses,currentCourses} from './course-registry.mjs';
 
 export const archiveViews=['learning','booklet','practice','labs','ospe','library'];
 export const renalViews=['dashboard',...archiveViews];
+// Courses with models in the 3D Lab or slides in the Microscope Lab. CVP has no slides.
+export const labCourses={anatomy:['CVP','REN','GIT','MSK'],microscope:['REN','GIT']};
 const bySlug=new Map(Object.entries({...courses,...currentCourses}).map(([id,course])=>[course.slug,[id,course]]));
 // CVP links saved before its address changed keep opening.
 bySlug.set('archive',['CVP',courses.CVP]);
@@ -15,8 +17,7 @@ export function workspaceRoute(hash){
  if(Object.hasOwn(currentCourses,course)){
   return ['learning','practice','library','booklet'].includes(view)||['labs','anatomy'].includes(view)&&course==='MSK'||view==='ospe'&&!config.noOspe?{course,view}:null;
  }
- if(view==='microscope')return course==='REN'?{course,view}:null;
- if(view==='anatomy')return ['REN','CVP'].includes(course)?{course,view}:null;
+ if(Object.hasOwn(labCourses,view))return labCourses[view].includes(course)?{course,view}:null;
  if(archiveViews.includes(view)&&!(view==='ospe'&&config.noOspe)||view==='dashboard'&&course==='REN')return {course,view};
  return null;
 }
