@@ -497,12 +497,12 @@ async function coverFor(scans,title,detail){
 // author: Creator Studio's question maker. It gets the clicked places and draws its own pointers; labels and quiz stay off.
 export function mount(host,{initialSlide,author}={}){
  const selectedCourse=window.reviewScopeLesson?.split('-')[0]||globalThis.reviewLearnCourse?.();
- const custom=globalThis.reviewCourseConfig?.(selectedCourse);
+ const course=initialSlide?null:globalThis.reviewLabCourse?.('microscope',selectedCourse)||'GIT';
+ const custom=globalThis.reviewCourseConfig?.(course);
  const groupsForCourse=custom?.builder?custom.lectures.map(l=>{
-  const lectureId=selectedCourse+'-'+l.id.toUpperCase();
+  const lectureId=course+'-'+l.id.toUpperCase();
   return {lectureId,title:l.code+' · '+l.title,slides:custom.labs.filter(s=>s.lectureId===lectureId&&s.type==='slide')};
  }).filter(g=>g.slides.length):[];
- const course=initialSlide?null:groupsForCourse.length?selectedCourse:globalThis.reviewArchiveScope?.()||'GIT';
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
  const from=groupsForCourse.length?window.reviewScopeLesson:course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
@@ -539,7 +539,7 @@ export function mount(host,{initialSlide,author}={}){
     <div class="microscope-insight" data-structure-insight aria-live="polite" hidden></div>
    </section>
   </section>
-  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
+  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>${initialSlide?'':globalThis.reviewCourseSelector?.('microscope')||''}
    <div data-slide-library role="group" aria-label="${escape(course||(digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;

@@ -110,8 +110,10 @@
   if(planRoute(view)&&!canOpenMore()||view==='creator'&&!canCreate()){view='dashboard';history.replaceState(null,'','#dashboard')}
   const active=document.querySelector('#microscopeWorkspace');
   if(view==='microscope'){
-   if(!active){
-    const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
+   const course=window.reviewLabCourse?.('microscope')||'';
+   if(!active||active.dataset.course!==course){
+    try{microscopeCleanup?.()}catch(error){console.warn('Microscope Lab cleanup failed',error)}microscopeCleanup=null;
+    const host=document.createElement('section');host.id='microscopeWorkspace';host.dataset.course=course;host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
     import('./microscope-lab.mjs?v=19').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }
