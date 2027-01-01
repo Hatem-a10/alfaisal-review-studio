@@ -55,7 +55,7 @@ function wrongFacultyAccess(q){
 // Wrong answers holds booklet questions only, answered in Practice or in a lecture (jude, 2026-12-23).
 // Entries saved earlier from anywhere else are hidden, not deleted.
 function wrongBankTakes(q){
- return wrongFacultyAccess(q)&&(/^Booklet\b|^(?:Written|OSPE) · self-check$|corrected 19th booklet$/.test(q.kind||'')||/^(?:GIT|MOL125)-print-/.test(q.id));
+ return wrongFacultyAccess(q)&&(/^Booklet\b|^(?:Written|OSPE) · self-check$|corrected 19th booklet$/.test(q.kind||'')||/^(?:GIT|MOL125|MSK)-print-/.test(q.id));
 }
 function saveMissedExam(exam){
  if(exam?.finishedAt)recordWrongResults(exam.questions,exam.answers,{at:exam.finishedAt,id:exam.id,exam:true});

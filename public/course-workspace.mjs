@@ -256,7 +256,7 @@ go=function(next){
  }
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
  // The labs and stations belong to the course being studied, when it has them.
- if(['anatomy','microscope','ospe'].includes(next)){
+ if(['anatomy','microscope','ospe','labs'].includes(next)){
   const course=context?.course||learnChoice(),slug=allCourses[course].slug;
   if(workspaceRoute('#'+slug+'/'+next))return open(slug,next);
  }

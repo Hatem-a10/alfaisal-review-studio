@@ -39,7 +39,8 @@ function resources(course,pack){
  papers.questions.push({...question,id:ids[0],source:mixed});
  for(const [i,type] of ['ospe','saq'].entries())papers.questions.push({...question,id:ids[i+1],source:mixed,type,
   question:'Write the '+type+' response.',options:[],letters:[],answer:null,printedAnswer:'Example'});
- return {mixed,files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
+ const extras=course==='MSK'?[[folder+'/extra-msk.json',{questions:pack.items.map((item,i)=>({...question,id:course+'-extra-'+i,question:question.question+' '+i,lectureIds:[item.id],reasons:['','','',''],explanation:'One comes first.'}))}]]:[];
+ return {mixed,files:new Map([...extras,[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
 }
 
 export async function checkCourseUI(page,label){

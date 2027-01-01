@@ -1,3 +1,4 @@
+import {mskLabs} from './msk-labs.mjs';
 import {renalLabs} from './renal-labs.mjs';
 'use strict';
 (()=>{
@@ -12,7 +13,7 @@ import {renalLabs} from './renal-labs.mjs';
  p.sources.push(...renal.sources);
  }pack=p;for(const s of p.sources)if(!LEARNING.sources.some(v=>v.id===s.id||s.course==='REN'&&v.url===s.url))LEARNING.sources.push(s);const last=p.modules.find(m=>m.id===data().lastView?.module);if(last){moduleId=last.id;course=last.course}moduleId??=p.modules.find(m=>m.course===course)?.id;restore()}).catch(e=>error=e.message).finally(()=>{loading=null;if(view==='labs')render()})}
  // Read-only hooks for the nested Learn (OSPE practicals): the loaded curriculum and a way to load it.
- window.reviewLabPack=()=>pack;
+ window.reviewLabPack=()=>{const msk=window.reviewTermPack?.("MSK");if(pack&&msk&&!pack.modules.some(m=>m.course==="MSK"))pack.modules.push(...mskLabs(msk));return pack};
  window.reviewLabLoad=()=>{load();return loading||Promise.resolve()};
  function fresh(t){return {id:crypto.randomUUID(),topic:t.id,answers:{},at:new Date().toISOString(),submitted:false}}
  function restoreRun(topic) {return LabCore.restoreDraft(topic,data().drafts[topic.id],fresh(topic))}
@@ -42,6 +43,8 @@ import {renalLabs} from './renal-labs.mjs';
  function catalog(modules,d){return courseCategories().map(([id,title])=>{const rows=modules.filter(m=>categoryOf(m)===id);return rows.length?'<section class="lab-category-group"><h3>'+title+'</h3>'+rows.map(l=>{const complete=l.topics.filter(t=>LabCore.mastered(d,t)).length;return '<button data-lab-module="'+l.id+'" class="'+(moduleId===l.id?'chosen':'')+' '+(complete===l.topics.length?'lab-mastered':'')+'"><strong>'+esc(l.title)+'</strong><small>'+(complete||hasQuestions(l)?complete+' / '+l.topics.length+' topics stable'+(complete===l.topics.length?' ✓':''):l.topics.length+' topics')+'</small></button>'}).join('')+'</section>':''}).join('')}
  function page(){if(!pack){if(!error)load();return tabs('labs')+intro('LEARNING / PRACTICALS','Your lab bench','Independent practicals for both courses.')+'<section class="panel" role="status">'+(error?esc(error)+' <button data-lab-reload>Retry</button>':'Opening the lab curriculum…')+'</section>'}
   const scope=window.reviewCourseScope;
+  const msk=scope==='MSK'&&window.reviewTermPack?.('MSK');
+  if(msk&&!pack.modules.some(m=>m.course==='MSK'))pack.modules.push(...mskLabs(msk));
   if(scope&&scope!==course){course=scope;category='all';const candidates=pack.modules.filter(m=>m.course===scope);
    const latest=data().navigation;
    moduleId=candidates.find(m=>m.id===data().lastView?.module)?.id||

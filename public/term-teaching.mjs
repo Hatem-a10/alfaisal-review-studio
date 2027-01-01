@@ -1,3 +1,4 @@
+import {currentCourses} from './offline-catalog.mjs';
 import {termLessons} from './term-lessons.mjs';
 
 // Replace one complete lesson at a time. A newer edition may change the source,
@@ -13,7 +14,7 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
   const id=course.toLowerCase()+'-'+batch+'-'+key.toLowerCase();
   const present=sources.find(s=>s.id===id);
   if(present)return present;
-  const folder=course==='GIT'?'git113':'mol125';
+  const folder=currentCourses[course].assessmentPath.split('/')[1];
   const source={id,course,name:['Finals','Midterms','TBLs','Booklet','Practical exams'].includes(kind)?name+'.pdf':name+' · '+batch+'th Batch.pdf',kind,unit:kind==='Original lecture'?'slide':'page',
    lectureIds,lectureRanges:[],pages:[],url:'/api/site-assets/materials/'+folder+'/'+batch+'/'+key.toLowerCase()+'.pdf'};
   sources.push(source);
@@ -63,6 +64,12 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
 export async function loadTermTeaching(course){
  if(globalThis.reviewCourseConfig?.(course)?.builder)return (await import('./subject-runtime.mjs')).loadSubject(course);
  if(!termLessons.some(item=>item.course===course))throw Error('Unknown course');
- const data=course==='GIT'?await import('./git-early.mjs'):await import('./mol125-early.mjs');
- return termTeachingPack(course,data,data.replacements);
+ const data=course==='MSK'?await import('./msk-early.mjs'):course==='GIT'?await import('./git-early.mjs'):await import('./mol125-early.mjs');
+ const pack=termTeachingPack(course,data,data.replacements);
+ if(course==='MSK'&&typeof window!=='undefined'){
+  const response=await fetch('/api/site-assets/materials/msk112/18/extra-msk.json');
+  if(!response.ok)throw Error('MSK question collection unavailable');
+  pack.questions=(await response.json()).questions;
+ }
+ return pack;
 }

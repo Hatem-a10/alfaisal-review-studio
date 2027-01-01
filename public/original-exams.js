@@ -15,7 +15,7 @@ function deferredOriginalQuestion(setId,id){
   setId=section[1];
  }
  if(/^sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16}$/.test(setId))return id.startsWith(setId+'-')&&/^[a-f0-9]{16}$/.test(id.slice(setId.length+1));
- if(/^(?:git113-x|mol125-m)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
+ if(/^(?:git113-x|mol125-m|msk112-s)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  if(setId==='ren-19-anzhelika-practice')return /^ren-19-anzhelika-\d+-[a-f0-9]{16}$/.test(id);
  if(/^ren-(?:14|16|17|18)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs)-[1-9]\d*$/.test(id.slice(setId.length+1));
  const renalFinal=setId.match(/^(ren-(?:12|14|16|17)-final)(?:-(saq|ospe))?$/);
@@ -165,7 +165,7 @@ function loadCourseAssessments(course){
  }).then(async data=>{
   if(config.builder&&data.sets?.length===0){assessmentLoads.set(course,'ready');return}
   if(data.version!==1||!data.sets?.length||!data.questions?.length||!data.sources?.length)throw Error('Assessments were incomplete.');
-  if(config.builder||course==='GIT'||course==='MOL125'){
+  if(config.builder||course==='GIT'||course==='MOL125'||course==='MSK'){
    const byId=new Map(data.questions.map(q=>[q.id,q]));
    for(const set of data.sets){
     if(set.course!==course||!set.pastAssessment||!set.ids?.length||
@@ -220,7 +220,7 @@ function availableOriginalRun(){
  const set=ORIGINAL_EXAMS.sets.find(s=>s.id===originalRun?.setId);
  if(!originalRun||!set||originalSetHidden(set))return false;
  const scope=globalThis.reviewCourseScope;
- if(globalThis.reviewCourseConfig?.(scope)?.builder||globalThis.reviewCourseConfig?.(set.course)?.builder||['REN','GIT','MOL125'].includes(set.course)||['REN','GIT','MOL125'].includes(scope))return scope===set.course;
+ if(globalThis.reviewCourseConfig?.(scope)?.builder||globalThis.reviewCourseConfig?.(set.course)?.builder||['REN','GIT','MOL125','MSK'].includes(set.course)||['REN','GIT','MOL125','MSK'].includes(scope))return scope===set.course;
  if(scope==='CVP')return globalThis.reviewArchivedStudyItem?.(set)===true;
  return !globalThis.reviewArchivedStudyItem?.(set);
 }
@@ -382,7 +382,7 @@ function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
  if(course&&!assessmentLoads.has(course))loadCourseAssessments(course);
  const status=assessmentLoads.get(course);
- if((globalThis.reviewCourseConfig?.(course)?.builder||course==='GIT'||course==='MOL125')&&status!=='ready'){
+ if((globalThis.reviewCourseConfig?.(course)?.builder||course==='GIT'||course==='MOL125'||course==='MSK')&&status!=='ready'){
   if(status==='loading')return '<p role="status">Loading assessments…</p>';
   return '<p role="status">Assessments are unavailable. <button data-retry-assessments="'+course+'">Try again</button></p>';
  }

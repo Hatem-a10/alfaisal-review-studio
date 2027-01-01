@@ -1,9 +1,9 @@
 import {OspeCore as Core} from './ospe-core.mjs';
 export async function mount(course='CVP'){
- const renal=course==='REN',git=course==='GIT',cvp=!renal&&!git;
+ const renal=course==='REN',msk=course==='MSK',git=course==='GIT'||msk,cvp=!renal&&!git;
  const active=()=>view==='ospe'&&window.reviewOspeCourse()===course;
  const draftKey=cvp?'ospe-current':'ospe-current:'+course;
- const pack=renal?await import('./renal-ospe.mjs').then(module=>module.loadRenalOspe()):git?await import('./git-ospe.mjs').then(module=>module.loadGitOspe()):await loadCvpOspe();
+ const pack=msk?await import('./msk-ospe.mjs').then(module=>module.loadMskOspe()):renal?await import('./renal-ospe.mjs').then(module=>module.loadRenalOspe()):git?await import('./git-ospe.mjs').then(module=>module.loadGitOspe()):await loadCvpOspe();
  const stationPageSize=16;
  let stationLimit=stationPageSize;
  let peek=-1,focus='all',category='all',week='all',mock=false,query='',stationId=null,revealed=false,marks={},answers={},run=null,reviewIndex=0,lastIndex=-1;
