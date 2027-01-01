@@ -9,9 +9,9 @@ function saveOriginalRun(){if(originalRun)originalRun.updatedAt=new Date().toISO
 // Validate saved IDs before the private assessment pack is fetched.
 function deferredOriginalQuestion(setId,id){
  if(typeof setId!=='string'||typeof id!=='string')return false;
- const section=/^((?:git113-x|mol125-m)\d{3}|mol-\d+-final|mol-19-midterm|sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16})-(saq|ospe|mcq)$/.exec(setId);
+ const section=/^((?:git113-x|mol125-m|msk112-s)\d{3}|mol-\d+-final|mol-19-midterm|sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16})-(saq|ospe|mcq)$/.exec(setId);
  if(section){
-  if(section[2]!=='mcq'&&/^(?:git113-x|mol125-m)/.test(setId)&&id.startsWith(setId+'-item')&&/^[1-9]\d*$/.test(id.slice(setId.length+5)))return true;
+  if(section[2]!=='mcq'&&/^(?:git113-x|mol125-m|msk112-s)/.test(setId)&&id.startsWith(setId+'-item')&&/^[1-9]\d*$/.test(id.slice(setId.length+5)))return true;
   setId=section[1];
  }
  if(/^sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16}$/.test(setId))return id.startsWith(setId+'-')&&/^[a-f0-9]{16}$/.test(id.slice(setId.length+1));

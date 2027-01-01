@@ -65,7 +65,7 @@
  function termModels(item){
   const c=window.reviewCourseConfig?.(item.course);
   if(c?.builder)return c.labs.filter(l=>l.type==='model'&&l.lectureId===item.id).map(({id})=>({kind:'model',id}));
-  if(item.course!=='GIT'||subjectOf(item)!=='Anatomy'||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
+  if((item.course!=='MSK'&&(item.course!=='GIT'||subjectOf(item)!=='Anatomy'))||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
   return Object.entries(AnatomyAtlas.models).filter(([id,model])=>AnatomyAtlas.modelCourse(id)===item.course&&model[3].split(' ').includes(item.id.split('-')[1])).map(([id])=>({kind:'model',id}));
  }
  const visualIcons={
