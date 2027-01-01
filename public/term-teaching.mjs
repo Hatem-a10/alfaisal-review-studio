@@ -22,8 +22,11 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
  }
  for(const item of items){
   const {id}=item;
-  const {deck,start,overview,sections:titles,concepts:rows,batch=18,figures={}}=revised.get(id)||byId.get(id);
+  const {deck,start,overview,sections:titles,checks,concepts:facts,batch=18,figures={},checkIds}=revised.get(id)||byId.get(id);
+  // MSK lessons list facts without prompts; its questions come from the private Extra bank.
+  const rows=checks||facts?.map(([page,term,reason])=>[page,term,null,reason]);
   if(!deck||!Number.isInteger(start)||start<1||rows.length!==4||titles.length!==2||new Set(rows.map(row=>row[1])).size!==4)throw Error('Incomplete teaching for '+id);
+  if(batch===19&&(!checkIds||checkIds.length!==4||new Set(checkIds).size!==4||checkIds.some(key=>!key?.startsWith(id+'-'))))throw Error('Supply stable question IDs for '+id);
   const deckSource=sourceFor(deck,item.title,'Original lecture',batch);
   deckSource.lectureIds.push(id);
   deckSource.lectureRanges.push({lectureId:id,start});
@@ -33,7 +36,15 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
    const concept=id+'-topic-'+(i+1);
    const block=rows.slice(i*2,i*2+2);
    const references=[...new Set(block.map(row=>row[0]))].map(cite);
-   const concepts=block.map(([page,term,reason])=>({title:term,text:reason,objective:title,references:[cite(page)]}));
+   const concepts=block.map(([page,term,prompt,reason],offset)=>{
+    const n=i*2+offset;
+    // Option order is derived from the position, so saved answers keep pointing at the same choice.
+    const order=rows.map((_,j)=>(j+2*n+id.length)%rows.length);
+    if(checks)questions.push({id:checkIds?.[n]||id+'-check-'+(n+1),lectureIds:[id],concept,objectiveTitle:title,
+     kind:batch+'th Batch · Study check',question:prompt,options:order.map(j=>rows[j][1]),
+     answer:order.indexOf(n),explanation:reason,reasons:order.map(j=>rows[j][3]),references:[cite(page)]});
+    return {title:term,text:reason,objective:title,references:[cite(page)]};
+   });
    const core={id:concept,concept,title,body:i===0?[overview]:[],concepts,references,
     ...(figures[i]?{figure:{...figures[i],source:deckSource.id}}:{})};
    if(depth){
@@ -48,7 +59,7 @@ export function termTeachingPack(course,{lectures,resources,applications={},walk
   const references=[cite(start)];
   const scope=batch===18?'Early study · 18th Batch. The 19th Batch lecture may differ.':'Updated for the 19th Batch.';
   const application=batch===18?applications[id]:revised.get(id)?.application;
-  guides[id]={application,units:batch===18?studyUnits[id]:undefined,overview:scope+' '+overview,objectives:depth?depth.slice(0,2).map(d=>d[0]):titles,sections,summary:rows.map(([,term,reason])=>reason.toLowerCase().includes(term.toLowerCase())?reason:term+': '+reason)};
+  guides[id]={application,units:batch===18?studyUnits[id]:undefined,overview:scope+' '+overview,objectives:depth?depth.slice(0,2).map(d=>d[0]):titles,sections,summary:rows.map(([,term,,reason])=>reason.toLowerCase().includes(term.toLowerCase())?reason:term+': '+reason)};
   lessons.push({id,scope:overview,references,batch,facts:sections.map(t=>({id:t.id,concept:t.title,prompt:t.title,
    answer:t.concepts.map(c=>c.title).join(' / '),teach:t.concepts.map(c=>c.text).join(' '),references:t.references}))});
  }

@@ -302,8 +302,11 @@ export async function checkCourseUI(page,label){
    await attempt.getByText('Your answer · '+kind+' response').waitFor({state:'visible'});
    await attempt.locator('[data-attempt-review]').click();
   }
-  await checkPdfSectionReview(page,course,{open,click,visible,content,files});
-  await click('[data-term-tool=previous]');
+  // Only some courses have PDF paper sections; without one the page is already on Your Attempts.
+  if(pdfPapers[course]){
+   await checkPdfSectionReview(page,course,{open,click,visible,content,files});
+   await click('[data-term-tool=previous]');
+  }
   await click('[data-practice-home]');
   await click('[data-term-tool=original]');
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');

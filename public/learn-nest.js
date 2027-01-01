@@ -431,8 +431,8 @@
  // Anzhelika teaches REN physiology only; her practice set is already split by lecture (learning-practice-sources.mjs).
  const hasAnzhelika=x=>x?.course==='REN'&&/^REN-P[1-8]$/.test(x.id||'');
  // Bite-sized questions took the place of Lecture questions (owner, 2026-12-22). A lecture keeps its Lecture questions
- // only when past-paper or faculty questions remain in them.
- const hasLectureQuestions=x=>{const l=typeof lessonById==='function'&&lessonById(x.id);return !!l&&practiceTopics(l).some(t=>t.questions.length)};
+ // only when past-paper or faculty questions remain in them. The GIT and MOL 2 study checks belong to Extra Questions only.
+ const hasLectureQuestions=x=>{const l=typeof lessonById==='function'&&lessonById(x.id);return !!l&&practiceTopics(l).some(t=>t.questions.some(q=>!/Study check$/.test(q.kind)))};
  const questionSets=x=>(window.reviewTermPack?.(x.course)?['lectureq']:isTbl(x)?[...(PAST_TBL.has(x.id)?['pasttbl']:[]),'lectureq']:QUESTION_SETS.filter(k=>k!=='anzhelika'||hasAnzhelika(x)))
   .flatMap(k=>k==='lectureq'?[...(hasLectureQuestions(x)?[k]:[]),'bquestions']:[k]);
  const fmtTime=s=>{s=Number(s)||0;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
