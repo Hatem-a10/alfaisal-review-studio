@@ -1,0 +1,1 @@
+- Internal: Node type definitions now match the Node 24 runtime used by builds and releases.
