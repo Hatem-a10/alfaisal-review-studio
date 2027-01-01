@@ -30,6 +30,9 @@ async function checkPdfSectionReview(page,course,{open,click,visible,content,fil
  files.set(pdf,{syntheticSha:sha});
  await page.route('**/vendor/pdf.min.mjs*',route=>route.fulfill({contentType:'text/javascript',body:fakePdfLib}));
  const reload=async()=>{
+  // A reload returns to the page the student was on, so leave from the Practice hub.
+  await page.evaluate(()=>{window.reviewPracticePage('main');etPracticeTab='start';render()});
+  await visible('[data-term-tool=original]');
   await page.reload();
   await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});
   await page.evaluate(()=>{
