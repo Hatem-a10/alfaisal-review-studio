@@ -140,6 +140,7 @@ export async function checkCourseUI(page,label){
   const open=async view=>page.evaluate(({course,view})=>window.reviewOpenCourse(course,view),{course,view});
   // This synthetic student has every practice tool enabled.
   await page.evaluate(()=>{window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;window.reviewManagedFlags={...window.reviewManagedFlags,hiddenPracticeTiles:[]}});
+  if(currentCourses[course].archived)await page.evaluate(id=>window.reviewShowCourse(id,true),course);
   await open('library');
   await visible('.document-lecture-code');
   await count('.document-lecture-code',pack.items.length);
@@ -301,7 +302,9 @@ export async function checkCourseUI(page,label){
    await attempt.getByText('Your answer · '+kind+' response').waitFor({state:'visible'});
    await attempt.locator('[data-attempt-review]').click();
   }
-  await checkPdfSectionReview(page,course,{open,click,visible,content,files});
+  // FND has structured written sets only. The two pinned PDF editions also exercise extraction.
+  if(pdfPapers[course])await checkPdfSectionReview(page,course,{open,click,visible,content,files});
+  else await click('[data-practice-home]');
   await click('[data-term-tool=previous]');
   await click('[data-practice-home]');
   await click('[data-term-tool=original]');

@@ -31,16 +31,21 @@ function check(url){
  return files.get(path);
 }
 for(const src of pack.sources)check(src.url);
-for(const src of sources)assert.equal(check(src.web).sha,src.sha256);
+for(const src of sources)assert.equal(check(src.url).sha,src.sha256);
 assert.deepEqual(sets.map(s=>s.ids.length).sort((a,b)=>a-b),[5,12,13,14,20,90]);
 assert.deepEqual(sets.flatMap(s=>s.ids).sort(),questions.map(q=>q.id).sort());
 const ids=new Set();
 for(const q of questions){
  assert.ok(!ids.has(q.id)&&q.question.trim()&&sets.some(s=>s.id===q.source&&s.ids.includes(q.id)),q.id);
  ids.add(q.id);
- if(q.type==='mcq')assert.ok(Number.isInteger(q.answer)&&q.options[q.answer],q.id);
+ if(q.options.length)assert.ok(Number.isInteger(q.answer)&&q.options[q.answer],q.id);
  for(const f of q.figures)check(f.image);
 }
+const {registerPaperSections}=await import('../public/paper-sections.mjs');
+const bank=read('interactive-assessments.json');
+registerPaperSections(bank);
+assert.deepEqual(bank.sets.map(s=>[s.category,s.ids.length]),sets.map(s=>[s.category,s.ids.length]));
+assert.equal(questions.filter(q=>q.type==='mcq'&&q.answer===null).length,4);
 const engine=runInNewContext(readFileSync(new URL('../public/exam-engine.js',import.meta.url),'utf8')+';ExamEngine');
 for(const q of practice.questions){
  assert.ok(!ids.has(q.id)&&engine.usable({...q,...explained(q)}),q.id);
@@ -50,3 +55,22 @@ for(const q of practice.questions){
 }
 assert.deepEqual(used,new Set(files.keys()));
 console.log(files.size,'assets,',questions.length,'assessment items,',practice.questions.length,'practice questions verified.');
+
+// Exercise the actual client loader with local data and no network or account.
+globalThis.ExamEngine=engine;
+globalThis.view='learning';
+globalThis.window={reviewTermPack:()=>pack};
+globalThis.fetch=async path=>{
+ assert.equal(path,'/api/site-assets/'+prefix+'practice-fnd.json');
+ return Response.json(practice);
+};
+const {loadTermBooklet}=await import('../public/term-practice.mjs');
+const result=await loadTermBooklet('FND');
+assert.equal(result.questions.length,practice.questions.length);
+for(const q of result.questions)assert.equal(q.sourceUrl,'/api/site-assets/'+prefix+q.source+'.pdf#page='+q.page);
+const script=readFileSync(new URL('../public/original-exams.js',import.meta.url),'utf8');
+const accepts=runInNewContext(script.slice(script.indexOf('function deferredOriginalQuestion('),script.indexOf('function examSetTitle('))+';deferredOriginalQuestion');
+for(const q of questions){
+ assert.ok(accepts(q.source,q.id),q.id);
+ assert.ok(q.sourceIssue,q.id);
+}
