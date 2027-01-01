@@ -226,6 +226,14 @@ export async function checkCourseUI(page,label){
   await reload();
   await page.locator('#xpExam').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>originalRun.setId),tbl,'Refresh opened another exam');
+  // Back from Examplify returns to the list and Forward to the exam, without losing either step.
+  // Read what Back itself draws: a later redraw can hide a wrong first screen.
+  const list=await page.evaluate(()=>new Promise(done=>{addEventListener('popstate',()=>done(etPracticeTab==='original'&&!openPaperId()),{once:true});history.back()}));
+  assert.ok(list,'Back from Examplify skipped the list');
+  await visible('.assessment-paper-card[data-paper-state=active]');
+  await page.goForward();
+  await page.locator('#xpExam').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>originalRun.setId),tbl,'Forward opened another exam');
   await fits();
   await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
   console.log('PASS',label,course,'Learn, Library, Practice, saved answers, official papers and Examplify');

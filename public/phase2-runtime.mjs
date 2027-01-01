@@ -66,6 +66,8 @@ window.reviewPlaces?.add('practice',{
  read:()=>({tab:etPracticeTab,page:window.reviewPracticePage?.()||'main',step:window.reviewPickerStep?.(etPracticeTab)||null,run:!!etSet,
   ...(etPracticeTab==='original'&&{paper:openPaperId()}),...(etPracticeTab==='mock'&&{landing:etMockLanding})}),
  write(at){
+  // Back does not leave a running timed mock.
+  if(etPracticeTab==='mock'&&document.body.classList.contains('xp-exam-active'))return;
   // Leaving a running set keeps it for Resume.
   if(!at.run&&etSet){parkPracticeSet();etSet=null;savePracticeDraft()}
   if(at.tab==='original')restoreOpenPaper(at.paper);
