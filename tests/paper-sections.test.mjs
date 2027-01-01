@@ -77,3 +77,14 @@ test('printed written sections preserve imported IDs and take precedence over MC
  registerPaperSections(mol,{prepare:q=>q,finalPractice:q=>({...q,type:'mcq'})});
  assert.deepEqual(visibleCatalogSets(mol.sets,'saq','MOL')[0].ids,[ids[0]]);
 });
+
+test('12th batch MOL final lists its printed short answers, and a paper without MCQs keeps its old attempt link',()=>{
+ const ids=['mol-12-final-p2-item7','mol-12-final-p8-item1','mol-12-final-p9-item1','mol-12-final-p9-item2'];
+ const mol={questions:ids.map(id=>({id,type:'short'})),sources:[],sets:[{...exam,id:'mol-12-final',course:'MOL',ids}]};
+ registerPaperSections(mol,{prepare:q=>q,finalPractice:q=>({...q,type:'mcq'})});
+ assert.deepEqual(visibleCatalogSets(mol.sets,'saq','MOL')[0].ids,ids.slice(1,3));
+ const bank=fixture(['saq','ospe']);
+ const old=bank.sets[0].id;
+ registerPaperSections(bank);
+ assert.deepEqual(bank.sets.filter(s=>s.legacyPaper).map(s=>[s.category,s.legacyPaper]),[['saq',old]]);
+});
