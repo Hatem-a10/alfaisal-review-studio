@@ -71,3 +71,15 @@ test('a course with no lab of its own opens a course the student has added',()=>
  w.window.reviewShowCourse('MOL',true);w.window.reviewShowCourse('REN',true);w.learn('MOL');
  w.ctx.go('microscope');assert.equal(w.ctx.location.hash,'#renal/microscope');
 });
+
+test('the 3D gallery drawn before the course selector exists, as on a reload, gets it on the next render',()=>{
+ let draws=0;const noop=()=>{},gallery={dataset:{atlasCourse:'GIT'}};
+ const content={set innerHTML(_){draws++}},window={addEventListener:noop};
+ const ctx={window,view:'anatomy',render:noop,go:noop,document:{addEventListener:noop,querySelector:s=>s==='#content'?content:draws&&s==='.atlas-gallery'?gallery:null},
+  AnatomyAtlas:{modelCourse:()=>'GIT',galleryCourse:()=>'GIT',gallery:()=>'',models:{}}};
+ const source=readFileSync(new URL('../public/anatomy-lab.js',import.meta.url),'utf8');
+ runInNewContext(source.slice(source.indexOf(' let atlasModel='),source.lastIndexOf(" document.addEventListener('click'")),ctx);
+ ctx.render();ctx.render();assert.equal(draws,1);
+ window.reviewCourseSelector=()=>'<select>';
+ ctx.render();ctx.render();assert.equal(draws,2);
+});
