@@ -3,8 +3,8 @@
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
  const COURSE_KEY='learn-nest-course';
- const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',REN:'REN',MOL:'MOL',CVP:'CVP'};
- const COURSE_TITLES={GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
+ const COURSE_NAMES={FND:'FND',GIT:'GIT',MOL125:'MOL 2',REN:'REN',MOL:'MOL',CVP:'CVP'};
+ const COURSE_TITLES={FND:'Foundation Block',GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={
@@ -35,6 +35,7 @@
   MOL:{hue:268,icon:SUBJECTS['DNA, RNA & genes'].icon},
   CVP:{hue:350,icon:svg('<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/>')},
   REN:{hue:22,icon:svg('<path d="M14 4c4 0 6 3.6 6 8s-2 8-6 8c-2.6 0-3.6-1.7-3-3.6.5-1.6 1.6-2.6 1.6-4.4S11.5 9.2 11 7.6C10.4 5.7 11.4 4 14 4zM12.6 12H8a3 3 0 0 0-3 3v5"/>')},
+  FND:{hue:218,icon:svg('<path d="M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14"/>')},
   GIT:{hue:42,icon:svg('<path d="M7.5 2v4.5c0 3 1.7 4 1.7 6.2 0 1.8-1.4 2.6-3 2.6-2.2 0-3.7 1.2-3.7 3.4V21M11 2v3c.8-1.4 2.3-2.2 4.2-2.2 3.5 0 6.3 2.8 6.3 7.2 0 6.5-4.5 11-9.3 11-2.7 0-3.7-1.8-5.2-1.8-.7 0-1 .4-1 1V21"/>')},
   // Glucose: a six-membered ring with its oxygen, CH2OH arm and four OH bonds.
   MOL125:{hue:168,icon:svg('<path d="m14.6 8.4-2.6-1.5-5.6 3.2v6.4l5.6 3.2 5.6-3.2v-3.7M12 6.9V3.7L9 2M6.4 10.1 3.5 8.4M6.4 16.5l-2.9 1.7M12 19.7v2.8M17.6 16.5l2.9 1.7"/><circle cx="17.2" cy="9.9" r="2.6"/>')},

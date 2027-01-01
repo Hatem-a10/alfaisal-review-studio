@@ -2,6 +2,7 @@
 export const currentCourses = {
  GIT: {slug:'git',unscheduled:true, label:'GIT',title:'Gastrointestinal system',assessmentPath:'materials/git113/18/interactive-assessments.json'},
  MOL125: {slug:'mol125',unscheduled:true,noOspe:true, label:'MOL 2',title:'Molecular medicine',assessmentPath:'materials/mol125/18/interactive-assessments.json'},
+ FND: {slug:'fnd',label:'FND',title:'Foundation Block',batch:19,archived:true,unscheduled:true,assessmentPath:'materials/fnd111/19/interactive-assessments.json'},
 };
 
 export const roots=Object.freeze({
