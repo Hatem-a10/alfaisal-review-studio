@@ -195,16 +195,6 @@ export async function checkCourseUI(page,label){
   await click(start+':not([data-launch-paper])');
   await count('[data-original-answer]:checked',1);
   await click('#originalClose');
-  for(const kind of ['saq','ospe']){
-   const open='[data-original-start="'+mixed+'-'+kind+'"]:not([data-launch-paper])';
-   await click(open);
-   const answer=content.locator('[data-original-written]');
-   await answer.fill(kind+' response');
-   await click('#originalClose');
-   await click(open);
-   assert.equal(await answer.inputValue(),kind+' response');
-   await click('#originalClose');
-  }
   // Refresh stays where the student was: on the list despite unfinished papers, or inside the open one.
   const reload=async()=>{
    await page.reload();
@@ -221,6 +211,16 @@ export async function checkCourseUI(page,label){
   assert.equal(await page.evaluate(()=>originalRun.setId),exam,'Refresh opened another exam');
   await count('[data-original-answer]:checked',1);
   await click('#originalClose');
+  for(const kind of ['saq','ospe']){
+   const open='[data-original-start="'+mixed+'-'+kind+'"]:not([data-launch-paper])';
+   await click(open);
+   const answer=content.locator('[data-original-written]');
+   await answer.fill(kind+' response');
+   await click('#originalClose');
+   await click(open);
+   assert.equal(await answer.inputValue(),kind+' response');
+   await click('#originalClose');
+  }
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');
   await page.locator('#xpExam').waitFor({state:'visible'});
   await reload();
