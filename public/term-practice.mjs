@@ -224,6 +224,12 @@ export function installTermPractice(){
    render();return;
   }
  });
+ window.reviewStatsBooklet=async course=>{
+  if(!currentCourses[course])return [];
+  if(!window.reviewTermPack(course))await window.reviewEnsureCourses([course]);
+  await load(course);
+  return bankFor(course)?.pool||[];
+ };
  window.reviewTermBookletPool=course=>bankFor(course)?.pool||[];
  document.addEventListener('input',event=>{
   const form=event.target.closest?.('[data-term-mock]');if(!form)return;

@@ -1,0 +1,1 @@
+Fixed: past papers can be finished on phones and tablets, a finished lecture set shows its score first and the whole explanation, a mock that runs out while you are elsewhere tells you, leaving an OSPE circuit early asks first, timed mocks move keyboard focus with the question, and faint text and the question counter are readable on small screens.

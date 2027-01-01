@@ -264,31 +264,7 @@
   return {left:mix(from.left,to.left,right?rear:front),right:mix(from.right,to.right,right?front:rear),
    top:mix(from.top,to.top,front),bottom:mix(from.bottom,to.bottom,front)};
  }
- const GLIDE_MS=460;let glide=null;
- const pillBox=b=>({left:b.offsetLeft,top:b.offsetTop,right:b.offsetLeft+b.offsetWidth,bottom:b.offsetTop+b.offsetHeight});
- // The moving pill is a copy of the switch in its selected colours, clipped to the pill, so each letter changes colour as the edge passes.
- function playGlide(){
-  if(performance.now()-glide.start>=GLIDE_MS){glide=null;return}
-  const track=document.querySelector('#content .ln-pills'),target=track?.querySelector('.selected');
-  if(!target||track.querySelector('.ln-pill-glide')||target.textContent===glide.name)return;
-  // Time counts from the first redraw, so a slow one doesn't skip the start of the slide.
-  if(!glide.shown){glide.shown=true;glide.start=performance.now()}
-  const elapsed=performance.now()-glide.start,from=glide.from,to=pillBox(target),w=track.clientWidth,h=track.clientHeight,copy=track.cloneNode(true);
-  copy.className='ln-pills ln-pill-glide';copy.setAttribute('aria-hidden','true');copy.inert=true;copy.removeAttribute('role');
-  for(const b of copy.children){for(const name of b.getAttributeNames())b.removeAttribute(name);b.className='selected';b.style.cssText='border-radius:0!important;box-shadow:none!important'}
-  track.append(copy);track.classList.add('is-gliding');
-  const steps=Array.from({length:31},(_,i)=>{const e=pillGlide(from,to,i/30);return {clipPath:`inset(${e.top}px ${w-e.right}px ${h-e.bottom}px ${e.left}px round 999px)`}});
-  const run=copy.animate(steps,{duration:GLIDE_MS,fill:'forwards'});run.currentTime=elapsed;
-  // The real pill fades its colours in under the copy, so the copy leaves only after that.
-  run.onfinish=()=>{track.classList.remove('is-gliding');setTimeout(()=>copy.remove(),220)};
- }
- window.addEventListener('click',e=>{
-  const pill=e.target.closest?.('#content .ln-pills>button'),old=pill?.parentElement.querySelector(':scope>.selected');
-  if(!old||old===pill||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  glide={from:pillBox(old),name:old.textContent,start:performance.now()};
- },true);
- // A course that is still loading redraws the page, so the slide resumes where it was in the new switch.
- new MutationObserver(()=>{if(glide)playGlide()}).observe(document.getElementById('content'),{childList:true,subtree:true});
+ // Course pills share the navigation indicator in interactions.js.
  function subjectCard(c,s,map){
   const m=meta(s.name),st=stats(s.list,map),single=false;
   return '<button type="button" class="ln-subject" data-ln-course="'+esc(c)+'" data-ln-subject="'+esc(s.name)+'" style="--ln-h:'+m.hue+'">'
@@ -357,6 +333,7 @@
    title:lectureTitle(tbl),sub:'11 objectives · 60 practice questions · Closes Dec 6 at 9:50 a.m. Riyadh time',
   }):'';
   return (where==='home'?'':studioPageHeading('Learn',COURSE_TITLES[c]||c,pills(c)))+'<section class="ln-browser" data-ln-where="'+where+'">'+(where==='home'?'<div class="ln-band"><h2>Learn</h2>'+pills(c)+(window.reviewCourseChoices?.().length?'<button type="button" class="tp-progress" data-ln-courses-edit aria-label="Edit courses in Learn">Edit</button>':'')+'</div>':'')
+   +'<p class="study-hint">Review opens spaced cards from past questions. The number shows how many are due now.</p>'
    +'<div class="ln-subjects">'+upcoming+list.map(s=>withReview(subjectCard(c,s,map),'subject|'+c+'|'+s.name,s.name)).join('')+(hasOspe(c)?ospeCard(c):'')+'</div></section>';
  }
  // ---- Every level below the course uses the same band + card list ----
@@ -371,7 +348,7 @@
  const lectureTitle=x=>x.isGroup||typeof title!=='function'?x.title:title(x);
  const codeOf=x=>x.course==='CVP'?'CVP '+x.code:x.code;
  const homeCrumb={label:'Home',attrs:'data-ln-home'};
- const courseCrumb=c=>({label:COURSE_TITLES[c]||c,attrs:'data-ln-up="course" data-ln-for="'+esc(c)+'"'});
+ const courseCrumb=c=>({label:(COURSE_TITLES[c]||c)+' · Back to subjects',attrs:'data-ln-up="course" data-ln-for="'+esc(c)+'"'});
  const subjectCrumb=(c,name)=>({label:name,attrs:'data-ln-up="subject" data-ln-for="'+esc(c)+'" data-ln-subject-name="'+esc(name)+'"'});
  // A course with one subject (MOL) shows one crumb that opens its lecture list.
  const upCrumbs=x=>{const name=subjectOf(x);return subjects(x.course).length===1?[homeCrumb,{label:COURSE_TITLES[x.course]||x.course,attrs:subjectCrumb(x.course,name).attrs}]:[homeCrumb,courseCrumb(x.course),subjectCrumb(x.course,name)]};
@@ -404,7 +381,7 @@
   lectureq:{title:'Lecture questions',icon:svg('<path d="M10 6h10M10 12h10M10 18h10M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/>')},
   pasttbl:{title:'Past TBL 2 questions',icon:svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M10.5 20a5.5 5.5 0 0 1 11 0"/>')},
   anzhelika:{title:'Anzhelika’s questions',icon:svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0M17.5 3.5l1 1.5 1.7.3-1.2 1.2.3 1.7-1.8-.8"/>')},
-  slides:{title:'Presentation',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
+  slides:{title:'Materials',icon:svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h4"/>')},
   // A bitten cookie: "bite-sized", and no longer the Previous exams page icon.
   summary:{title:'Bite-sized lecture',icon:svg('<path d="M21 12a9 9 0 1 1-9-9 3 3 0 0 0 4 4 3 3 0 0 0 5 5zM8.5 10h.01M10 15h.01M15 14.5h.01"/>')}
  };
@@ -656,7 +633,7 @@
   const path=upCrumbs(x),parent=path.at(-1);
   const compact=parent?.attrs?'<nav class="ln-compact" aria-label="Lesson navigation"><button type="button" '+parent.attrs+'>‹ Back</button><details><summary>'+esc(x.code)+' ▾</summary>'+crumbs([...path,{label:x.code}])+'</details>'+step+'</nav>':'';
   return compact+crumbs([...path,{label:x.code}],step)+'<section class="ln-browser ln-level" style="--ln-h:'+meta(name).hue+'">'
-   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+passDone(x,p)+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
+   +band(codeOf(x)+' · '+lectureTitle(x),x.placeholder?'Lesson notes are being prepared':p+' of '+3*(x.parts?.length||1)+' review passes')+passDone(x,p)+(x.placeholder?'':'<p class="study-hint">A pass is one review of this lecture. Mark each pass yourself after studying. Answering cards does not mark a pass.</p>')+'<div class="ln-subjects">'+nestCards(x)+'</div></section>';
  }
  document.addEventListener('toggle',e=>{
   if(e.target.matches?.('details[data-reading]'))studyPageModule?.connectReading(e.target);

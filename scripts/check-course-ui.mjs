@@ -15,6 +15,72 @@ export function subjectIds(current=currentCourses,legacy=courses,order=courseOrd
  return ids;
 }
 
+// Real past papers pinned by sha, faked end to end: a stub PDF reader and a digest that reports the pinned sha.
+const pdfPapers={GIT:{folder:'git113',code:'x011',sha:'2443ae8f2d3ff33ef627c2745808d48be48c9da1721878868fc1dc618113341a'},
+ MOL125:{folder:'mol125',code:'m030',sha:'c4c97a538ea7cfea436e53fd718594bb71d4bf6a8d4b5d00d80148702d07991c'}};
+const fakePdfLib=`export const GlobalWorkerOptions={},OPS={};
+const page={getTextContent:async()=>({items:Array.from({length:200},(_,i)=>({str:'word'+i}))}),
+ getViewport:()=>({}),getOperatorList:async()=>({fnArray:[]}),render:()=>({promise:Promise.resolve()})};
+export const getDocument=()=>({promise:Promise.resolve({getPage:async()=>page}),destroy:async()=>{}});`;
+
+// A PDF section finished earlier, with no saved copy, must still open for review after a reload.
+async function checkPdfSectionReview(page,course,{open,click,visible,content,files}){
+ const {folder,code,sha}=pdfPapers[course],paper=folder+'-'+code,section=paper+'-ospe';
+ const pdf='/api/site-assets/materials/'+folder+'/18/'+code+'.pdf';
+ files.set(pdf,{syntheticSha:sha});
+ await page.route('**/vendor/pdf.min.mjs*',route=>route.fulfill({contentType:'text/javascript',body:fakePdfLib}));
+ const reload=async()=>{
+  // A reload returns to the page the student was on, so leave from the Practice hub.
+  await page.evaluate(()=>{window.reviewPracticePage('main');etPracticeTab='start';render()});
+  await visible('[data-term-tool=original]');
+  await page.reload();
+  await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});
+  await page.evaluate(()=>{
+   window.reviewAsk=async()=>true;window.REVIEW_STUDIO_FRESH_ACCOUNTS=true;
+   window.reviewManagedFlags={...window.reviewManagedFlags,hiddenPracticeTiles:[]};
+   const digest=crypto.subtle.digest.bind(crypto.subtle);
+   crypto.subtle.digest=(name,data)=>{
+    const fake=/"syntheticSha":"([0-9a-f]{64})"/.exec(new TextDecoder().decode(data.slice(0,100)));
+    return fake?Promise.resolve(Uint8Array.from(fake[1].match(/../g),hex=>parseInt(hex,16)).buffer):digest(name,data);
+   };
+  });
+  await open('practice');
+ };
+ const addPaper=()=>page.evaluate(({course,paper,sha})=>{
+  const id=paper+'-p1-item1';
+  ORIGINAL_EXAMS.sources.push({id:paper,title:'Synthetic PDF paper',sha256:sha});
+  ORIGINAL_EXAMS.sets.push({id:paper,course,batch:15,category:'exam',pastAssessment:true,sourceInAssessment:true,title:'Synthetic PDF paper',ids:[id]});
+  ORIGINAL_EXAMS.questions.push({id,source:paper,course,type:'mcq',number:'1',page:1,question:'Pick one',options:['A','B'],letters:['A','B'],answer:0,figures:[]});
+ },{course,paper,sha});
+
+ await reload();
+ await click('[data-term-tool=original]');
+ await visible('.assessment-paper-card');
+ await addPaper();
+ await page.evaluate(()=>render());
+ await page.waitForFunction(id=>ORIGINAL_EXAMS.sets.some(set=>set.id===id),section);
+ await page.evaluate(id=>openOriginalPaper(ORIGINAL_EXAMS.sets.find(set=>set.id===id)),section);
+ await content.locator('[data-original-written]').first().fill('pdf response');
+ await click('#originalSubmit');
+ await page.evaluate(()=>{
+  const o=storeOptions(),history={...o.originalAttemptHistory};delete history['original:'+originalRun.setId+':'+originalRun.startedAt];
+  saveOptions({...o,originalAttemptHistory:history});
+  originalRun=null;localStorage.removeItem(originalRunKey);etPracticeTab='start';render();
+ });
+ await reload();
+ await addPaper();
+ await click('[data-term-tool=previous]');
+ assert.deepEqual(await page.evaluate(id=>[ORIGINAL_EXAMS.questions.some(q=>q.id.startsWith(id)),
+  Object.values(storeOptions().originalAttemptHistory||{}).some(entry=>entry.run.setId===id)],section),[false,false],
+  'Start with neither the questions nor a saved copy');
+ const attempt=content.locator('.attempt-history article').first();
+ await attempt.locator('[data-attempt-review]').click();
+ await attempt.getByText('Your answer · pdf response').waitFor({state:'visible'});
+ await reload();
+ await page.unroute('**/vendor/pdf.min.mjs*');
+ files.delete(pdf);
+}
+
 // Exercise the app's private JSON loaders without copying real papers or answer keys.
 function resources(course,pack){
  const path='/api/site-assets/'+currentCourses[course].assessmentPath;
@@ -32,7 +98,14 @@ function resources(course,pack){
   return {id,course,title:currentCourses[course].label+' · '+batch+'th Batch '+title,category:i===1?'tbl':'exam',batch,pastAssessment:true,ids:[id+'-p1-item1']};
  });
  const papers={version:1,sets,questions:sets.map(s=>({...question,id:s.ids[0],source:s.id})),sources:sets.map(({id,title})=>({id,title}))};
- return {files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
+ const mixed=prefix+'996';
+ const ids=[1,2,3].map(n=>mixed+'-p1-item'+n);
+ sets.push({id:mixed,course,title:'16th Batch Final Exam',batch:16,category:'exam',pastAssessment:true,ids});
+ papers.sources.push({id:mixed,title:'16th Batch Final Exam'});
+ papers.questions.push({...question,id:ids[0],source:mixed});
+ for(const [i,type] of ['ospe','saq'].entries())papers.questions.push({...question,id:ids[i+1],source:mixed,type,
+  question:'Write the '+type+' response.',options:[],letters:[],answer:null,printedAnswer:'Example'});
+ return {mixed,files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
 }
 
 export async function checkCourseUI(page,label){
@@ -59,7 +132,7 @@ export async function checkCourseUI(page,label){
  for(const course of subjectIds()){
   console.log('Checking',label,course);
   const pack=await loadTermTeaching(course);
-  const {files:fixtures,exam,tbl}=resources(course,pack);
+  const {files:fixtures,exam,tbl,mixed}=resources(course,pack);
   for(const [path,data] of fixtures){
    assert.ok(!files.has(path),'Shared assessment or booklet URL '+path);
    files.set(path,data);
@@ -164,8 +237,8 @@ export async function checkCourseUI(page,label){
   await click('[data-term-tool=original]');
   await visible('.assessment-paper-card');
   await visible('.ln-band.assessment-library-band:visible, .assessment-library [data-paper-filters]:visible');
-  await count('.assessment-paper-card',2);
-  await count('[data-launch-paper]',2);
+  await count('.assessment-paper-card',5);
+  await count('[data-launch-paper]',5);
   await count('a[href*=".pdf" i], [data-doc]',0);
   assert.equal(await content.locator('[data-workspace-course=practice]').inputValue(),course);
   await fits();
@@ -188,8 +261,63 @@ export async function checkCourseUI(page,label){
   await click(start+':not([data-launch-paper])');
   await count('[data-original-answer]:checked',1);
   await click('#originalClose');
+  // Refresh stays where the student was: on the list despite unfinished papers, or inside the open one.
+  const reload=async()=>{
+   await page.reload();
+   await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});
+   await page.evaluate(()=>{window.reviewAsk=async()=>true;window.reviewManagedFlags={...window.reviewManagedFlags,hiddenPracticeTiles:[]}});
+  };
+  await reload();
+  await visible('.assessment-paper-card[data-paper-state=active]');
+  await count('.instructor-viewer',0);
+  await click(start+':not([data-launch-paper])');
+  await visible('.instructor-viewer');
+  await reload();
+  await visible('.instructor-viewer');
+  assert.equal(await page.evaluate(()=>originalRun.setId),exam,'Refresh opened another exam');
+  await count('[data-original-answer]:checked',1);
+  await click('#originalClose');
+  for(const kind of ['saq','ospe']){
+   const open='[data-original-start="'+mixed+'-'+kind+'"]:not([data-launch-paper])';
+   await click(open);
+   const answer=content.locator('[data-original-written]');
+   await answer.fill(kind+' response');
+   await click('#originalClose');
+   await click(open);
+   assert.equal(await answer.inputValue(),kind+' response');
+   // Retry must keep the finished attempt in Your Attempts.
+   await click('#originalSubmit');
+   // An attempt finished before it was recorded must be recorded by Retry.
+   await page.evaluate(()=>{const o=storeOptions(),history={...o.originalAttemptHistory};delete history['original:'+originalRun.setId+':'+originalRun.startedAt];saveOptions({...o,originalAttemptHistory:history})});
+   await click('#originalRetry');
+   assert.equal(await answer.inputValue(),'');
+   await click('#originalClose');
+  }
+  await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
+  await click('[data-term-tool=previous]');
+  for(const [kind,name] of [['saq','SAQs'],['ospe','OSPE']]){
+   const attempt=content.locator('.attempt-history article').filter({hasText:'16th Batch Final Exam · '+name});
+   await attempt.locator('[data-attempt-review]').click();
+   await attempt.getByText('Your answer · '+kind+' response').waitFor({state:'visible'});
+   await attempt.locator('[data-attempt-review]').click();
+  }
+  await checkPdfSectionReview(page,course,{open,click,visible,content,files});
+  await click('[data-term-tool=previous]');
+  await click('[data-practice-home]');
+  await click('[data-term-tool=original]');
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');
   await page.locator('#xpExam').waitFor({state:'visible'});
+  await reload();
+  await page.locator('#xpExam').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>originalRun.setId),tbl,'Refresh opened another exam');
+  // Back from Examplify returns to the list and Forward to the exam, without losing either step.
+  // Read what Back itself draws: a later redraw can hide a wrong first screen.
+  const list=await page.evaluate(()=>new Promise(done=>{addEventListener('popstate',()=>done(etPracticeTab==='original'&&!openPaperId()),{once:true});history.back()}));
+  assert.ok(list,'Back from Examplify skipped the list');
+  await visible('.assessment-paper-card[data-paper-state=active]');
+  await page.goForward();
+  await page.locator('#xpExam').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>originalRun.setId),tbl,'Forward opened another exam');
   await fits();
   await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
   console.log('PASS',label,course,'Learn, Library, Practice, saved answers, official papers and Examplify');

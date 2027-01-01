@@ -46,6 +46,9 @@
   button.setAttribute('aria-label',label);button.title=label;
   return button;
  });
+ const homeLink=document.createElement('button');
+ homeLink.type='button';homeLink.dataset.view='dashboard';homeLink.title='Home';
+ homeLink.innerHTML=homeIcon+'<span>Home</span>';desktop.unshift(homeLink);
  nav.classList.add('simple-desktop-nav');nav.replaceChildren(...desktop,labs,library,creator,other);
  let selected=ids.has('activity')?'activity':tools[0]?.id;
  try{const saved=localStorage.getItem('studio-other-tab');if(ids.has(saved))selected=saved}catch{}
@@ -87,19 +90,30 @@
     if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
    }
   }
-  const desktopCurrent=(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
+  const desktopCurrent=(view==='lab-selector'||labRoutes.has(view))?labs:routeButton(nav,primaryView==='countdowns'?'calendar':primaryView)||(staff&&!mobileRoutes.includes(primaryView)?other:null);
   // The dock has no Learn or Upcoming dates tab: those pages belong to Home and Schedule.
   const mobileTarget=labRoutes.has(view)?'lab-selector':({learning:'dashboard',countdowns:'calendar'})[primaryView]||primaryView;
   const mobileCurrent=(mobileNav||document).querySelector('button[data-view="'+mobileTarget+'"]:not([hidden])');
   markCurrent(nav,desktopCurrent);
   markCurrent(mobileNav,mobileCurrent||(staff&&!mobileRoutes.includes(primaryView)?document.getElementById('mobileMoreTools'):null));
  };
+ let previousScreen;
  const before=render;render=function(...args){let result;
+  if(view!==previousScreen){
+   previousScreen=view;
+   if(['dashboard','grades','activity','planner','countdowns','calendar','lab-selector','creator'].includes(view)){
+    for(const panel of Object.values(window.reviewDocPanel?.panels||{})){
+     if(panel.state==='open'&&panel.current?.kind==='slides')panel.minimise();
+    }
+   }
+  }
   if(planRoute(view)&&!canOpenMore()||view==='creator'&&!canCreate()){view='dashboard';history.replaceState(null,'','#dashboard')}
   const active=document.querySelector('#microscopeWorkspace');
   if(view==='microscope'){
-   if(!active){
-    const host=document.createElement('section');host.id='microscopeWorkspace';host.textContent='Opening Microscope Lab…';
+   const course=window.reviewLabCourse?.('microscope')||'';
+   if(!active||active.dataset.course!==course){
+    try{microscopeCleanup?.()}catch(error){console.warn('Microscope Lab cleanup failed',error)}microscopeCleanup=null;
+    const host=document.createElement('section');host.id='microscopeWorkspace';host.dataset.course=course;host.textContent='Opening Microscope Lab…';
     document.getElementById('content').replaceChildren(host);
     import('./microscope-lab.mjs?v=19').then(module=>{if(host.isConnected&&view==='microscope')microscopeCleanup=module.mount(host)}).catch(()=>{if(host.isConnected)host.textContent='Microscope Lab could not load. Reopen the tool to retry.'});
    }

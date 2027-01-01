@@ -278,13 +278,16 @@
  }
  function go(n){
   const b=batch(),root=box();if(!b||!root)return;
+  const previous=b.qfAt;
   recordSoFar(b);clear();b.qfHl=null;
   if(b.renderOneQuestion){
    if(b.wrongReview&&b.qfAt!==n)b.wrongPositionAt=new Date().toISOString();
    b.qfAt=Math.max(0,Math.min(b.questions.length-1,n));apply();
   }else show(b,root,articles(root),n,true);
   if(typeof etSet!=='undefined'&&b===etSet)queuePracticeDraftSave();
-  root.querySelector('.qf-current')?.focus?.({preventScroll:true});
+  const current=root.querySelector('.qf-current');
+  current?.focus?.({preventScroll:true});
+  if(current&&previous!==b.qfAt)window.reviewQuestionMove?.(current,Math.sign(b.qfAt-previous));
  }
  document.addEventListener('submit',e=>{
   if(!e.target.matches?.('[data-qf-jump]'))return;
@@ -454,7 +457,7 @@
   if(current){current.tabIndex=-1;current.focus({preventScroll:true})}
   return true;
  }
- function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);r.list[examAt.get(r.key)].scrollTop=0}
+ function examGo(n){clearTimeout(examTimer);const r=examRun(),box=r?.root.querySelector(':scope>.ex-batch');if(!box)return;examShow(r,box,n);const el=r.list[examAt.get(r.key)];el.scrollTop=0;el.tabIndex=-1;el.focus({preventScroll:true})}
  document.addEventListener('click',e=>{
   const check=e.target.closest?.('[data-ex-check]');
   if(check){const r=examRun();if(r?.kind==='original')confirmPaper(r,r.list[examAt.get(r.key)||0]);return}

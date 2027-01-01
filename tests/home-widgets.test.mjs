@@ -31,6 +31,10 @@ test('My Study Plan uses saved review dates directly and keeps classes on Home',
  assert.match(html,/data-plan-tab="overdue" aria-pressed="false">Overdue <b>1<\/b>/);
  assert.match(html,/data-plan-tab="tracker">Lesson Checklist/);
  assert.match(html,/1 \/ 2 reviews complete/);
+ const empty=runInNewContext(focus.slice(start,end)+';planner()',{...context,tasks:()=>[],today:()=>'2026-12-11'});
+ assert.match(empty,/No lecture passes scheduled/);
+ assert.match(empty,/Choose Today/);
+ assert.doesNotMatch(empty,/<progress|0 \/ 0/);
  const tracker=runInNewContext(focus.slice(start,end)+";planTab='tracker';planner()",{...context});
  assert.match(tracker,/<h1>My Study Plan<\/h1>.*<h2>Lesson Checklist<\/h2>.*id="results"/);
  assert.match(html,/data-fixture-pass="0">REN-A1/);
@@ -70,7 +74,7 @@ test('English classes stop after the English final; closed courses leave the gra
  assert.match(hub,/\['REN','CVP','MOL',[^\]]*\)\]\.filter\(c=>!globalThis\.reviewCourseClosed\?\.\(c\)\)/);
  assert.doesNotMatch(read('profile-entry.js')+read('student-profile.mjs')+app,/reviewQueueHidden/);
 });
-test('lecture nests: Questions, Presentation, and Videos once there is one, with Bite-sized lecture first only when its site setting is on; TBLs have no Presentation',()=>{
+test('lecture nests: Questions, Materials, and Videos once there is one, with Bite-sized lecture first only when its site setting is on; TBLs have no Materials',()=>{
  assert.match(nest,/const NEST_ORDER=\['summary','questions','slides','videos'\];/);
  const code=nest.slice(nest.indexOf('const NEST_ORDER='),nest.indexOf(';',nest.indexOf('const nestOrder='))+1);
  const window={reviewTermPack:c=>c==='GIT'||c==='MOL125'};
@@ -89,7 +93,7 @@ test('lecture nests: Questions, Presentation, and Videos once there is one, with
  assert.deepEqual([...order({course:'GIT',id:'GIT-P2'})],['summary','questions','slides']);
  assert.deepEqual([...order({course:'GIT',id:'GIT-P1'})],['summary','questions','slides','videos']);
  assert.match(nest,/const QUESTION_SETS=\['booklet','lectureq','anzhelika'\];/);
- assert.match(nest,/slides:\{title:'Presentation',/);
+ assert.match(nest,/slides:\{title:'Materials',/);
  assert.match(nest,/summary:\{title:'Bite-sized lecture',/);
  assert.match(nest,/NESTS\.bquestions=\{title:'Bite-sized questions'/);
  // Practicals keep their own names.

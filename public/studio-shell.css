@@ -109,10 +109,9 @@ body.ln-reading:not(.xp-exam-active) .ln-reader-crumbs [data-ln-lecture]{max-wid
 body:not(.xp-exam-active) .ln-band-text{display:grid;gap:4px;min-width:0}
 body:not(.xp-exam-active) .ln-band-text p{margin:0;color:rgb(255 255 255/.82);font-size:.95rem}
 body:not(.xp-exam-active) .ln-level{margin-top:0}
-body:not(.xp-exam-active) .ln-icon-code{font:750 .95rem/1 var(--rs-display,inherit);letter-spacing:-.01em}
+body:not(.xp-exam-active) .ln-icon-code{font:750 .95rem/1 var(--rs-display,inherit);letter-spacing:-.01em;color:color-mix(in srgb,hsl(var(--ln-h) 62% 46%) 50%,var(--ink))}
 body:not(.xp-exam-active) .ln-subject.mastered .ln-icon-code::after{content:"✓";margin-left:2px;font-size:.8em}
-body:not(.xp-exam-active) .ln-empty-nest{opacity:.72}
-body:not(.xp-exam-active) .ln-empty-nest:hover{opacity:1}
+body:not(.xp-exam-active) .ln-empty-nest .ln-icon{opacity:.6}
 body:not(.xp-exam-active) a.ln-link{text-decoration:none}
 body:not(.xp-exam-active) .ln-subjects>.ln-block{padding:10px 8px 0}
 body:not(.xp-exam-active) .ln-panel{margin:14px;padding:22px 24px;border:1px solid var(--rs-line,#e3e6eb);border-radius:16px;background:var(--rs-surface,#fff)}
@@ -367,6 +366,7 @@ html:root body:not(.xp-exam-active) .qf-paged>.practice-result{flex:none;margin:
 html:root body:not(.xp-exam-active) .set-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;margin:0 0 14px;padding:14px 18px}
 .set-result .practice-result{margin:0}
 .set-result-actions{display:flex;flex-wrap:wrap;gap:10px}
+html:root body:not(.xp-exam-active) .concept-batch-header>.set-result{margin:0;padding:0;outline:none}
 html:root body:not(.xp-exam-active) .qf-paged.set-finished{height:auto;overflow:visible;padding-bottom:14px}
 html:root body:not(.xp-exam-active) .qf-paged.set-finished>.concept-question.qf-current,html:root body:not(.xp-exam-active) .qf-paged.set-finished>.concept-question.qf-current>.answer-feedback{flex:none;max-height:none;overflow:visible}
 /* "Answers": a small two-way switch. */
@@ -421,7 +421,7 @@ html:root[data-ui=modern] body:not(.xp-exam-active) .qf-foot .batch-submit-bar b
  html:root body:not(.xp-exam-active) .qf-keys{display:none}
  html:root body:not(.xp-exam-active) .qf-paged{padding:10px 14px 0}
  html:root body:not(.xp-exam-active) .qf-foot{margin:6px -14px 0;padding:6px 14px;justify-content:flex-end;min-height:0}
- html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar)){display:none}
+ html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar,.original-submit)){display:none}
  html:root body:not(.xp-exam-active) .qf-paged>.concept-question>h3{padding-right:0;margin-top:30px;font-size:1.05rem}
 }
 /* Use the height: the question sits in the middle of the space and grows with the screen. */
@@ -925,7 +925,7 @@ html[data-ui=modern] #labSelector .lab-choice :is(strong,small,svg){color:#fff}
  html:root body #mobileToolsMenu .mobile-tools-grid{grid-template-columns:minmax(0,1fr)}
  html:root body:not(.xp-exam-active) .qf-paged{min-height:180px}
  html:root body:not(.xp-exam-active) .qf-keys{display:none}
- html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar:not([hidden]))){display:none}
+ html:root body:not(.xp-exam-active) .qf-foot:not(:has(.batch-submit-bar:not([hidden]),.original-submit)){display:none}
  html[data-ui=modern] #labSelector{gap:8px}
  #labSelector .lab-choice-copy{padding:12px}
  #labSelector .lab-choice-copy strong{font-size:clamp(1.05rem,3vw,1.7rem)}
@@ -1104,6 +1104,14 @@ body:not(.xp-exam-active) .paper-player .original-submit #originalAnswered {
   margin-inline-start: auto;
   color: var(--rs-muted);
 }
+/* Small screens: keep the finish row to one or two lines so the question keeps the space. */
+@media(max-width:899px) {
+ body:not(.xp-exam-active) .paper-player .original-submit button {padding:8px 12px;font-size:14px}
+ body:not(.xp-exam-active) .paper-player #originalSubmit {margin-inline-start:auto}
+}
+@media(max-width:510px),(orientation:landscape) and (max-height:550px) and (any-pointer:coarse) {
+ body:not(.xp-exam-active) .paper-player .original-submit #originalAnswered {display:none}
+}
 
 
 /* A calendar is one keyboard stop. Keep the current date reachable in a short first week. */
@@ -1226,6 +1234,9 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
  #content .paper-session-bar .paper-clock {width:30px}
 }
 @media(max-width:365px) {
+ html:root body:not(.xp-exam-active) .qf-bar:has(.qf-booklet-filters) {gap:6px}
+ .qf-bar:has(.qf-booklet-filters) .qf-nav-next span {display:none}
+ .qf-bar .qf-progress {min-width:max-content}
  #content .paper-session-bar {grid-template-columns:101px minmax(0,1fr) 101px}
  #content .paper-session-bar h1 {font-size:13px}
  #content .paper-launch-slot {gap:2px}
@@ -1265,3 +1276,19 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
 }
 /* The top-right button lines up with the sidebar button. */
 @media(min-width:761px){html:root body:not(.xp-exam-active) #hubTopControls{margin-top:9px}}
+
+/* Keep both lab titles in view on shorter laptop screens. */
+@media (min-width: 700px){
+ html[data-ui=modern] #labSelector .lab-selector-grid{flex:0 1 clamp(225px,52svh,490px)}
+}
+html[data-ui=modern] #content :is(.study-hint,.ln-metric small,.ss-card-head>span,.ms-note,.scope-search,.atlas-description){
+ font-size:max(.9rem,14px);line-height:1.45;color:var(--rs-ink,var(--text));opacity:1
+}
+#content .study-hint{margin:.55rem 0 .85rem}
+#content .scope-search{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+#content .scope-search input{flex:1;min-width:10rem;max-width:100%;font:inherit;min-height:42px}
+#content [data-slide-library] [hidden],#content [data-slide-count]:empty{display:none!important}
+#content .atlas-arrow{flex:none}
+#content .atlas-codes{min-width:0}
+#content .atlas-codes span{font-size:.82rem}
+#content .tool-summary-strip:has([role=status]){flex-wrap:wrap;gap:8px 16px;font-size:.9rem;color:var(--rs-ink)}

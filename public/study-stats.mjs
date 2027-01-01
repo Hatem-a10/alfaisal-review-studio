@@ -53,8 +53,47 @@ function scopedPractice(practice){
   return {...a,questions:keep.map(i=>a.questions[i]),answers:keep.map(i=>a.answers?.[i]),xp:{...a.xp,answeredAt:keep.map(i=>a.xp?.answeredAt?.[i])}};
  };
  return {...practice,
-  booklet:Object.fromEntries(Object.entries(practice.booklet||{}).filter(([id])=>String(id).toUpperCase().startsWith(course))),
+  booklet:Object.fromEntries(Object.entries(practice.booklet||{}).filter(([id])=>String(id).toUpperCase().startsWith(course+'-'))),
   mocks:(practice.mocks||[]).filter(Boolean).map(m=>Array.isArray(m.attempts)?{...m,attempts:m.attempts.map(cut)}:{...m,snapshot:cut(m.snapshot)})};
+}
+
+// Older booklet results contain only the question ID. Resolve their lecture
+// references on demand, once per course, without storing question content.
+const bookletIndexes=new Map();
+function bookletIndex(code){
+ if(bookletIndexes.has(code))return bookletIndexes.get(code);
+ const index=new Map();
+ const add=questions=>{
+  for(const q of questions||[])index.set(q.id,q.lectureIds?.length?q.lectureIds:[q.lectureId]);
+ };
+ const archive=['REN','MOL','CVP'].includes(code);
+ const load=archive?window.reviewLoadMockBooklet:window.reviewStatsBooklet;
+ if(!load)return index;
+ bookletIndexes.set(code,index);
+ Promise.resolve().then(()=>load(code)).then(data=>{
+  add(archive?data?.questions:data);
+  if(typeof view!=='undefined'&&view==='activity')render();
+ }).catch(()=>bookletIndexes.delete(code));
+ return index;
+}
+export function accuracyGroups(lectures,entries){
+ const subjects=new Map(),byId=new Map(lectures.map(r=>[r.x.id,r.subject]));
+ const add=(name,n,c)=>{
+  const row=subjects.get(name)||{name,n:0,c:0};
+  row.n+=n;row.c+=c;subjects.set(name,row);
+ };
+ for(const r of lectures)if(r.answered)add(r.subject,r.answered,r.correct);
+ let unresolved=0;
+ const courses=new Set(lectures.map(r=>r.x.course));
+ for(const [id,a] of entries){
+  const code=id.split('-')[0].toUpperCase();
+  const refs=a.lectureIds?.length?a.lectureIds:courses.has(code)?bookletIndex(code).get(id):null;
+  const names=new Set(refs?.map(key=>byId.get(key)).filter(Boolean));
+  // A cross-subject question cannot be attributed to one subject reliably.
+  if(names.size===1)add([...names][0],1,Number(a.correct));
+  else unresolved++;
+ }
+ return {subjects,unresolved};
 }
 
 // ---- Gather ----
@@ -84,14 +123,15 @@ export function gather(){
   return {x,subject:subjectOf(x),answered,correct,prevAnswered,prevCorrect,passes,minutes,last};
  });
  // Booklet page answers (not tied to a lecture), counted in the totals when no course filter applies or the ID matches.
+ const entries=[];
  let bookAnswered=0,bookCorrect=0,prevBookAnswered=0,prevBookCorrect=0;
  for(const[id,a]of Object.entries(options.phase2Practice?.booklet||{})){
-  if(!a||typeof a.correct!=='boolean'||course&&!String(id).toUpperCase().startsWith(course))continue;
-  const d=dayOf(a.at);if(inP(d)){bookAnswered++;bookCorrect+=a.correct?1:0}else if(inPrev(d)){prevBookAnswered++;prevBookCorrect+=a.correct?1:0}
+  if(!a||typeof a.correct!=='boolean'||course&&!String(id).toUpperCase().startsWith(course+'-'))continue;
+  const d=dayOf(a.at);if(inP(d)){entries.push([id,a]);bookAnswered++;bookCorrect+=a.correct?1:0}else if(inPrev(d)){prevBookAnswered++;prevBookCorrect+=a.correct?1:0}
  }
  // Spaced review cards for these lectures, with their due times.
  const now=Date.now(),cards=window.reviewSpaced?.scheduled?.(items)||Object.fromEntries(Object.entries(options.spacedReview?.cards||{}).filter(([,c])=>ids.has(c?.l)));
- return {options,date,start,n,days,lectures,book:{answered:bookAnswered,correct:bookCorrect,prevAnswered:prevBookAnswered,prevCorrect:prevBookCorrect},cards:Object.values(cards).filter(Boolean),now};
+ return {options,date,start,n,days,lectures,book:{entries,answered:bookAnswered,correct:bookCorrect,prevAnswered:prevBookAnswered,prevCorrect:prevBookCorrect},cards:Object.values(cards).filter(Boolean),now};
 }
 
 // ---- Tooltip ----
@@ -138,7 +178,7 @@ function bars(rows){
 // One whole split into parts (tall segmented bar), legend in block order.
 function segments(parts,total,label){
  if(!total)return '';
- return '<div class="ss-seg" role="img" aria-label="'+e(label+': '+parts.map(p=>p.name+' '+p.value).join(', '))+'">'+parts.filter(p=>p.value).map(p=>{const share=Math.round(p.value/total*100);return '<span class="ss-hit" tabindex="0" data-tone="'+p.tone+'" style="flex:'+p.value+'" data-tip="'+e(p.value+' ('+share+'%)\n'+p.name)+'">'+(share>=12?share+'%':'')+'</span>'}).join('')+'</div>'
+ return '<div class="ss-seg" role="img" aria-label="'+e(label+': '+parts.map(p=>p.name+' '+p.value).join(', '))+'">'+parts.filter(p=>p.value).map(p=>{const share=Math.round(p.value/total*100);return '<span class="ss-hit" tabindex="0" data-tone="'+p.tone+'" style="flex:'+p.value+'" data-tip="'+e(p.value+' ('+share+'%)\n'+p.name)+'">'+(share===100&&p.value===total?share+'% '+e(p.name):share>=12?share+'%':'')+'</span>'}).join('')+'</div>'
   +'<ul class="ss-legend">'+parts.map(p=>'<li><i data-tone="'+p.tone+'"></i>'+e(p.name)+' <b>'+p.value.toLocaleString('en-GB')+'</b></li>').join('')+'</ul>';
 }
 function donut(parts,total,center,label){
@@ -225,8 +265,7 @@ export function statsView(){
  let best=0,run=0,prev=null;for(const d of [...active].sort()){run=prev&&addDays(prev,1)===d?run+1:1;best=Math.max(best,run);prev=d}
  const daily=dailyRows(g);
  // Accuracy by subject, in the period.
- const subjects=new Map();for(const r of lectures){if(!r.answered)continue;const s=subjects.get(r.subject)||{name:r.subject,n:0,c:0};s.n+=r.answered;s.c+=r.correct;subjects.set(r.subject,s)}
- if(book.answered)subjects.set('Booklet page',{name:'Booklet page',n:book.answered,c:book.correct});
+ const {subjects,unresolved}=accuracyGroups(lectures,book.entries);
  const order=window.reviewSubjectOrder||[],subjectRows=[...subjects.values()].map(s=>({name:s.name,n:s.n,value:pct(s.c,s.n)})).sort((a,b)=>(order.indexOf(a.name)+1||99)-(order.indexOf(b.name)+1||99));
  // Review passes across lectures in scope (lectures with lessons only).
  const lessons=lectures.filter(r=>!r.x.isGroup),passCounts=[0,1,2,3].map(p=>lessons.filter(r=>r.passes===p).length);
@@ -247,13 +286,13 @@ export function statsView(){
   +tile('Study streak',plural(streak,'day'),'Best: '+plural(best,'day')))
   +'</section>'
   +'<section class="ss-card ss-trend"><div class="ss-card-head"><h2>Questions answered</h2><span>'+(n?'per day':'per week')+'</span></div>'+(daily.some(r=>r.value)?columns(daily,{height:94,label:'Questions answered '+(n?'per day':'per week'),unit:' questions'}):'<p class="ss-empty">'+(empty?'Your daily totals will appear after your first session.':'No questions answered in this period.')+'</p>')+'</section>'
-  +'<div class="ss-grid2"><section class="ss-card"><div class="ss-card-head"><h2>Accuracy by subject</h2><span>'+(n?'last '+e(label):'all time')+'</span></div>'+(subjectRows.length?bars(subjectRows):'<p class="ss-empty">Answer some questions to see where you are strongest.</p>')+'</section>'
+  +'<div class="ss-grid2"><section class="ss-card"><div class="ss-card-head"><h2>Accuracy by subject</h2><span>'+(n?'last '+e(label):'all time')+'</span></div>'+(subjectRows.length?bars(subjectRows):'<p class="ss-empty">No answers linked to a subject yet.</p>')+(unresolved?'<p class="study-hint">'+plural(unresolved,'answer')+' included in overall accuracy only. No single subject could be confirmed.</p>':'')+'</section>'
   +'<section class="ss-card"><div class="ss-card-head"><h2>Review passes</h2><span>'+plural(lessons.length,'lecture')+'</span></div>'
   +(empty?'<p class="ss-empty">Finish a lecture review to track your passes.</p>':lessons.length?'<p class="ss-big">'+pct(passCounts[3],lessons.length)+'%<small>of lectures have all three passes</small></p>'+segments([{name:'All 3 passes',value:passCounts[3],tone:'3'},{name:'2 passes',value:passCounts[2],tone:'2'},{name:'1 pass',value:passCounts[1],tone:'1'},{name:'Not started',value:passCounts[0],tone:'0'}],lessons.length,'Lectures by review passes'):'<p class="ss-empty">No lectures in this course yet.</p>')+'</section>'
-  +'<section class="ss-card"><div class="ss-card-head"><h2>Spaced review</h2><span>'+plural(cards.length,'card')+'</span></div>'
-  +(cards.length?'<div class="ss-donut-wrap">'+donut([{name:'Mature (3+ weeks)',value:mature,tone:'3'},{name:'Young',value:young,tone:'2'},{name:'Learning',value:learning,tone:'1'}],cards.length,[String(due),due===1?'due now':'due now'],'Spaced review cards')
+  +'<section class="ss-card"><div class="ss-card-head"><h2>Spaced review cards</h2><span>'+plural(cards.length,'card')+'</span></div>'
+  +(cards.length?'<div class="ss-donut-wrap">'+donut([{name:'Mature (3+ weeks)',value:mature,tone:'3'},{name:'Young',value:young,tone:'2'},{name:'Learning',value:learning,tone:'1'}],cards.length,[String(due),due===1?'card due':'cards due'],'Spaced review cards')
    +'<ul class="ss-legend ss-legend-col"><li><i data-tone="3"></i>Mature (3+ weeks) <b>'+mature+'</b></li><li><i data-tone="2"></i>Young <b>'+young+'</b></li><li><i data-tone="1"></i>Learning <b>'+learning+'</b></li></ul></div>':'<p class="ss-empty">Questions join spaced review after you answer them in a lecture.</p>')+'</section>'
-  +'<section class="ss-card"><div class="ss-card-head"><h2>Reviews coming up</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:80,label:'Spaced reviews due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
+  +'<section class="ss-card"><div class="ss-card-head"><h2>Cards coming due</h2><span>next 14 days</span></div>'+(cards.length?columns(forecast,{height:80,label:'Spaced cards due per day',unit:' due'}):'<p class="ss-empty">Nothing scheduled yet.</p>')+'</section>'
   +'</div>'
   +'<section class="ss-card ss-calendar"><div class="ss-card-head ss-cal-head"><h2>Activity calendar</h2><span class="ss-best">Longest streak <b>'+plural(best,'day')+'</b></span><label class="ss-select"><span>Show</span><select id="ssMeasure">'+MEASURES.map(([v,t])=>'<option value="'+v+'"'+(measure===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
   +'<div class="ss-heat-row">'+heat(g,26,streak)+dayDetail(g)+'</div></section>'

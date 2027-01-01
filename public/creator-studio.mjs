@@ -265,7 +265,7 @@ const options=(select,entries,value)=>{select.replaceChildren(...entries.map(([i
 
 function lecturePicker(chosen){
  const course=h('select',{name:'course',required:true}),subject=h('select',{name:'subject',required:true}),lecture=h('select',{name:'lectureId',required:true});
- const courses=nest()?.courses()||[],from=courses.find(c=>lecturesOf(c).some(({x})=>x.id===chosen))||window.reviewCourseScope||courses[0];
+ const courses=nest()?.courses()||[],from=courses.find(c=>lecturesOf(c).some(({x})=>x.id===chosen))||[window.reviewCourseScope,window.reviewToolCourse?.()||window.reviewLearnCourse?.()].find(c=>courses.includes(c))||courses[0];
  const pickLectures=value=>options(lecture,[['','Choose a lecture'],...lecturesOf(course.value).filter(l=>l.subject===subject.value).map(({x})=>[x.id,x.code+' · '+x.title])],value||'');
  const pickSubjects=value=>{options(subject,(nest()?.subjects(course.value)||[]).map(s=>[s.name,s.name]),lecturesOf(course.value).find(({x})=>x.id===value)?.subject);pickLectures(value)};
  options(course,courses.map(c=>[c,courseName(c)]),from);pickSubjects(chosen);
@@ -414,7 +414,7 @@ async function newQuestions(){
  const kind=h('select',{},h('option',{value:'slide'},'Microscope Lab slide'),h('option',{value:'model'},'3D Anatomy Lab model'));
  const course=h('select',{}),item=h('select',{required:true}),note=h('p',{class:'cs-note',role:'status'},'Loading the slides…');
  const pickItems=()=>options(item,choices[kind.value].filter(x=>x.course===course.value).map(x=>[x.id,x.name]));
- const pickCourses=()=>{const found=[...new Set(choices[kind.value].map(x=>x.course))];options(course,found.map(c=>[c,COURSES[c]||c]),found.includes(course.value)?course.value:found[0]);pickItems()};
+ const pickCourses=()=>{const found=[...new Set(choices[kind.value].map(x=>x.course))];options(course,found.map(c=>[c,COURSES[c]||c]),[course.value,window.reviewToolCourse?.()||window.reviewLearnCourse?.()].find(c=>found.includes(c))||found[0]);pickItems()};
  kind.onchange=pickCourses;course.onchange=pickItems;
  dialog('New lab questions',h('div',{class:'cs-fields'},label('Lab',kind),h('div',{class:'cs-lecture'},label('Course',course),label('Slide or model',item)),note),'Write questions',async()=>{
   const chosen=choices[kind.value].find(x=>x.id===item.value);

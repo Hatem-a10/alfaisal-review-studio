@@ -19,6 +19,7 @@ export function catalogKind(set){
 }
 export function isBookletSet(set){return /^cvp19-(?!tbl)/.test(set.id||'')||/corrected\s+booklet/i.test(set.title||'')||set.source==='cvp19-corrected'}
 export function catalogCourse(set){
+ if(set?.id&&/-(?:mcq|saq|ospe)$/.test(set.id))set={...set,id:set.id.replace(/-(?:mcq|saq|ospe)$/,'')};
  if(Object.hasOwn(currentCourses,set.course)||Object.hasOwn(courses,set.course))return set.course;
  const builder=/^sb-([A-Z][A-Z0-9]{1,9})-[a-f0-9]{16}$/.exec(set.id);
  if(builder)return builder[1];
@@ -28,7 +29,7 @@ export function catalogCourse(set){
  if(/^mol125-m\d{3}$/.test(set.id))return 'MOL125';
  return /^ren(?:al)?[-_]/i.test(set.id||'')?'REN':/\bMOL\b|^mol[-_]/i.test((set.id||'')+' '+(set.title||''))?'MOL':'CVP'}
 export function visibleCatalogSets(sets,kind='all',course=selectedCourse){return (sets||[]).filter(set=>
- (!Object.hasOwn(currentCourses,course)||set.course===course&&set.pastAssessment===true&&
+ !set.combinedPaper&&(!Object.hasOwn(currentCourses,course)||set.course===course&&set.pastAssessment===true&&
   ['exam','tbl','ospe','saq'].includes(set.category)&&set.ids?.length&&!set.adapted&&!set.sourceLedger&&!/practice|mock|\.pdf/i.test(set.title))&&
  !isBookletSet(set)&&(!isAdaptedAjrSet(set.id)||canStudyAdaptedAjr())&&catalogCourse(set)===course&&(course!=='REN'||!set.facultyGroup||set.facultyGroup==='olena-vlad')&&!(course==='REN'&&catalogKind(set)==='tbl'&&assessmentFamily(set,'tbl').number===3)&&!['other','topics'].includes(batchFor(set))&&(kind==='all'||catalogKind(set)===kind))}
 export function batchFor(set) {
@@ -91,6 +92,7 @@ function paperCard(set) {
    ${progress.state==='active'?`<div class="assessment-progress"><span class="ln-bar" role="progressbar" aria-label="Saved responses" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.answered}"><i style="width:${progress.total?100*progress.answered/progress.total:0}%"></i></span><small>${progress.answered} of ${progress.total} saved</small></div>`:''}
   </div>
   <div class="assessment-paper-actions">
+   ${set.legacyPaper&&originalRuns[set.legacyPaper]?`<button type="button" data-original-start="${esc(set.legacyPaper)}">${originalRuns[set.legacyPaper].finishedAt?'View previous combined result':'Resume previous combined attempt'}</button>`:''}
    ${set.sourceLedger?`<a class="assessment-source-link" href="${esc(set.sourceLedger)}" target="_blank" rel="noopener noreferrer">Question ledger ↗</a>`:''}
    <button type="button" class="assessment-practice-action" data-original-start="${esc(set.id)}" aria-label="${esc(action+' — '+title)}">${action}<span aria-hidden="true">›</span></button>
    ${progress.state==='finished'?'':`<button type="button" class="assessment-exam-action" data-original-start="${esc(set.id)}" data-launch-paper aria-label="${esc(examplify+' — '+title)}">${navGlyph('exam')}${examplify}</button>`}

@@ -497,12 +497,12 @@ async function coverFor(scans,title,detail){
 // author: Creator Studio's question maker. It gets the clicked places and draws its own pointers; labels and quiz stay off.
 export function mount(host,{initialSlide,author}={}){
  const selectedCourse=window.reviewScopeLesson?.split('-')[0]||globalThis.reviewLearnCourse?.();
- const custom=globalThis.reviewCourseConfig?.(selectedCourse);
+ const course=initialSlide?null:globalThis.reviewLabCourse?.('microscope',selectedCourse)||'GIT';
+ const custom=globalThis.reviewCourseConfig?.(course);
  const groupsForCourse=custom?.builder?custom.lectures.map(l=>{
-  const lectureId=selectedCourse+'-'+l.id.toUpperCase();
+  const lectureId=course+'-'+l.id.toUpperCase();
   return {lectureId,title:l.code+' · '+l.title,slides:custom.labs.filter(s=>s.lectureId===lectureId&&s.type==='slide')};
  }).filter(g=>g.slides.length):[];
- const course=initialSlide?null:groupsForCourse.length?selectedCourse:globalThis.reviewArchiveScope?.()||'GIT';
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
  const from=groupsForCourse.length?window.reviewScopeLesson:course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
@@ -539,7 +539,7 @@ export function mount(host,{initialSlide,author}={}){
     <div class="microscope-insight" data-structure-insight aria-live="polite" hidden></div>
    </section>
   </section>
-  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>
+  <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>${initialSlide?'':globalThis.reviewCourseSelector?.('microscope')||''}
    <div data-slide-library role="group" aria-label="${escape(course||(digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
@@ -829,7 +829,25 @@ export function mount(host,{initialSlide,author}={}){
     open(displayName(slide),()=>sharedSlide(slide),slide.id);
     return;
    }
-   list.innerHTML=groups.map(microscopeCards).join('');
+   const origin=course==='GIT'&&selectedCourse==='MOL125'?'<p class="study-hint">Showing GIT slides. MOL 2 has no microscope collection here.</p>':'';
+   list.innerHTML=origin+'<label class="scope-search">Search slides <input type="search" placeholder="Specimen, lecture or scan" autocomplete="off"></label><p role="status" class="study-hint" data-slide-count></p>'+groups.map(microscopeCards).join('');
+   const cards=[...list.querySelectorAll('.microscope-cards')].map(grid=>({
+    grid,heading:grid.previousElementSibling,
+    rows:[...grid.children].map(card=>({card,text:(grid.previousElementSibling.textContent+' '+card.textContent).toLowerCase()}))
+   }));
+   list.querySelector('input').oninput=event=>{
+    const query=event.target.value.trim().toLowerCase(),terms=query.split(/\s+/);
+    let count=0;
+    for(const {grid,heading,rows} of cards){
+     const start=count;
+     for(const {card,text} of rows){
+      card.hidden=!terms.every(term=>text.includes(term));
+      if(!card.hidden)count++;
+     }
+     grid.hidden=heading.hidden=count===start;
+    }
+    list.querySelector('[data-slide-count]').textContent=!query?'':count?count+(count===1?' match':' matches'):'No slides match. Try another specimen or lecture.';
+   };
    reopen=at=>{
     if(!at.slide&&host.dataset.picker!=='on')host.querySelector('[data-scope-slides]').click();
     else if(at.slide&&(at.slide!==shownSlide||host.dataset.picker==='on'))[...list.querySelectorAll('[data-slide]')].find(b=>b.dataset.slide===at.slide)?.click();

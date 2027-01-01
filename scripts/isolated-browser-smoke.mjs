@@ -20,7 +20,9 @@ try{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await staging.ready(context);
    const anonymous=await context.request.get(origin+'/api/progress',{headers:{'oai-authenticated-user-id':'forged'}});assert.equal(anonymous.status(),401);
-   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+   const page=await context.newPage(),errors=[];
+   // WebKit reports the progress sync that a refresh cancels as a page error. Nothing else is ignored.
+   page.on('pageerror',error=>{if(!/^\/localhost:\d+\/api\/progress(\?since=\d+)? due to access control checks\.$/.test(error.message))errors.push(error.message)});
    let timetableRequests=0;
    if(!courseUI)await page.route('**/group-timetables.json',route=>++timetableRequests===1?route.fulfill({status:503}):route.continue());
    let lessonPageRequests=0;
