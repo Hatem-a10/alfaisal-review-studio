@@ -88,7 +88,7 @@ const printedIds={
 };
 // The MOL 114 practice adapter turns some written questions into MCQs.
 // Use the printed section before applying that adapter, preserving old attempt formats.
-const writtenFinal=/^mol-(?:16-final-(?:p2-item[1-5]|p3-item1)|17-final-p(?:33|34)-item[1-9]\d*|18-final-p1-item[3-6]|14-final-p2-item[1-7])$/;
+const writtenFinal=/^mol-(?:16-final-(?:p2-item[1-5]|p3-item1)|17-final-p(?:33|34)-item[1-9]\d*|18-final-p1-item[3-6]|14-final-p2-item[1-7]|12-final-(?:p8-item[1-5]|p9-item1))$/;
 const sectionLabel={mcq:'MCQs',saq:'SAQs',ospe:'OSPE'};
 function kindOf(q,format,set){
  const type=String(q.sectionType||q.section||q.type||'').toLowerCase();
@@ -145,6 +145,7 @@ export function registerPaperSections(bank,format){
   // Keep the combined record available to older saved runs. Only its new cards are listed.
   const split=groups.mcq.length!==set.ids.length;
   if(split)set.combinedPaper=true;
+  const first=['mcq','saq','ospe'].find(kind=>recovered?.[kind]||groups[kind].length);
   for(const kind of ['mcq','saq','ospe']){
    if(kind==='mcq'&&!split)continue;
    const id=set.id+'-'+kind;
@@ -155,7 +156,7 @@ export function registerPaperSections(bank,format){
    const selfCheckCount=entries?ids.length:ids.filter(key=>!Number.isInteger(byId.get(key).answer)).length;
    bank.sets.push({...set,id,ids,title:set.title+' · '+sectionLabel[kind],parentPaper:set.id,
     category:kind==='mcq'?set.category:kind,combinedPaper:false,selfCheckCount,
-    ...(entries?{sectionSource:code}:{}),...(split&&kind==='mcq'?{legacyPaper:set.id}:{})});
+    ...(entries?{sectionSource:code}:{}),...(split&&kind===first?{legacyPaper:set.id}:{})});
    known.add(id);
   }
  }
