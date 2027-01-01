@@ -205,8 +205,27 @@ export async function checkCourseUI(page,label){
    assert.equal(await answer.inputValue(),kind+' response');
    await click('#originalClose');
   }
+  // Refresh stays where the student was: on the list despite unfinished papers, or inside the open one.
+  const reload=async()=>{
+   await page.reload();
+   await page.locator('html[data-boot="ready"]').waitFor({timeout:60000});
+   await page.evaluate(()=>{window.reviewAsk=async()=>true;window.reviewManagedFlags={...window.reviewManagedFlags,hiddenPracticeTiles:[]}});
+  };
+  await reload();
+  await visible('.assessment-paper-card[data-paper-state=active]');
+  await count('.instructor-viewer',0);
+  await click(start+':not([data-launch-paper])');
+  await visible('.instructor-viewer');
+  await reload();
+  await visible('.instructor-viewer');
+  assert.equal(await page.evaluate(()=>originalRun.setId),exam,'Refresh opened another exam');
+  await count('[data-original-answer]:checked',1);
+  await click('#originalClose');
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');
   await page.locator('#xpExam').waitFor({state:'visible'});
+  await reload();
+  await page.locator('#xpExam').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>originalRun.setId),tbl,'Refresh opened another exam');
   await fits();
   await page.evaluate(()=>{originalRun=null;etPracticeTab='start';render()});
   console.log('PASS',label,course,'Learn, Library, Practice, saved answers, official papers and Examplify');

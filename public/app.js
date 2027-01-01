@@ -276,7 +276,7 @@ window.reviewPlaces=(()=>{
   wanted:name=>wanted?.view===name?wanted.at:null,
   apply(){if(wanted?.view===view&&views[view]&&!busy())views[view].write(wanted.at)},
   track(){
-   if(!views[view]||busy())return;
+   if(!views[view])return;
    const at=views[view].read();if(!at)return;
    const place={view,at},old=history.state?.place;
    if(JSON.stringify(old)===JSON.stringify(place))return;

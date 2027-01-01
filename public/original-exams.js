@@ -378,6 +378,15 @@ function openOriginalPaper(set,examplify){
  saveOriginalRun();render();
  if(examplify)document.querySelector('[data-xp-action="enter-original"]')?.click();
 }
+// Refresh and Back return to the exam that was open, or to the list, and not to whichever exam was saved last.
+function openPaperId(){return openingSection?.set.id||(originalBrowseOnly?null:originalRun?.setId||null)}
+function restoreOpenPaper(id){
+ if(openingSection&&openingSection.set.id===id)return;
+ openingSection=null;
+ const run=originalRun?.setId===id?originalRun:originalRuns[id];
+ originalBrowseOnly=!run;
+ if(run)originalRun=run;
+}
 function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
  if(course&&!assessmentLoads.has(course))loadCourseAssessments(course);

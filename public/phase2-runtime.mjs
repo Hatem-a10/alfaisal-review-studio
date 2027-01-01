@@ -1,7 +1,7 @@
 import {questionHistory,historyDates} from './activity-metrics.mjs';
 import * as studyStatsModule from './study-stats.mjs?v=12';
 const studyStats={view:studyStatsModule.statsView};studyStatsModule.install();
-/* global render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
+/* global openPaperId, restoreOpenPaper, etMockLanding:writable, render, go, view, today, tasks, state, storeOptions, saveOptions, HubDomain, day, etExam, etMockResults, wrongBankPanel, wrongBank, wrongBankKey, toast, esc, title */
 import {pacingSummary} from './phase2-pacing.mjs';
 import {clearUnanswered} from './phase2-bank.mjs';
 import {installImageZoom} from './phase2-image-zoom.mjs';
@@ -63,10 +63,13 @@ window.reviewOpenPracticeWrong=()=>openPracticeDestination('wrong',globalThis.re
 window.reviewOpenPracticeSet=openPracticeDestination;
 const oldGo=go;go=function(next){if(next==='practice'&&view!=='practice'&&!enteringPracticeDestination)etPracticeTab=etPracticeEntryTab();return oldGo(next)};
 window.reviewPlaces?.add('practice',{
- read:()=>({tab:etPracticeTab,page:window.reviewPracticePage?.()||'main',step:window.reviewPickerStep?.(etPracticeTab)||null,run:!!etSet}),
+ read:()=>({tab:etPracticeTab,page:window.reviewPracticePage?.()||'main',step:window.reviewPickerStep?.(etPracticeTab)||null,run:!!etSet,
+  ...(etPracticeTab==='original'&&{paper:openPaperId()}),...(etPracticeTab==='mock'&&{landing:etMockLanding})}),
  write(at){
   // Leaving a running set keeps it for Resume.
   if(!at.run&&etSet){parkPracticeSet();etSet=null;savePracticeDraft()}
+  if(at.tab==='original')restoreOpenPaper(at.paper);
+  if(at.tab==='mock')etMockLanding=!!at.landing;
   etPracticeTab=at.tab;window.reviewPracticePage?.(at.page);if(at.step)window.reviewPickerStep?.(at.tab,at.step);
  }
 });
