@@ -24,7 +24,7 @@ jobs:
       - name: Check authored browser JavaScript
         run: npm run lint:public
       - name: Type check
-        run: npx --no-install tsc --noEmit
+        run: npm run typecheck
       - name: vinext compatibility report
         run: npx --no-install vinext check | tee vinext-compatibility.log
       - name: Full test suite (about a minute)

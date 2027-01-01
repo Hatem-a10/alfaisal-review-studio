@@ -1,5 +1,5 @@
 /* global DATA, campusWeekEvents, tasks, go, view, render, lessonId, lessonCourse:writable, learnTab:writable, etExam, originalRun, etScope:writable, etMockScope:writable, etAccurate:writable, etLecture, storeOptions, saveOptions, intro, libraryTab:writable, documentId:writable, sourceSearch:writable, sourceLecture:writable, applyTheme, paintProfile */
-import {renalViews,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
+import {renalViews,labCourses,workspaceRoute,isCvpStudyItem,createPracticeCoursePreference} from './course-workspace-core.mjs';
 import {courses,currentCourses,allCourses,termLessons,progressCourse,validProgressDates} from './course-registry.mjs';
 import {renalCatalog,loadRenalModule} from './renal-catalog.mjs';
 import {termPage} from './term-catalog.mjs';
@@ -147,14 +147,38 @@ function learnChoice(){
  return courseChoices().includes(active)?active:'GIT';
 }
 const defaultWorkspaceCourse=route=>termViews.has(route)?learnChoice():'REN';
-// Library and the current courses' past papers switch course from their heading; everything else uses Learn's switch.
+// The labs show one course at a time. Courses without a lab address of their own (GIT, Course Builder ones) share #anatomy and #microscope.
+let sharedLabCourse=null;
+const hasLab=(id,lab)=>labCourses[lab].includes(id)||lab==='microscope'&&!!currentCourses[id]?.builder&&currentCourses[id].labs.some(l=>l.type==='slide');
+window.reviewLabCourse=(lab,preferred=learnChoice())=>{
+ if(archiveScope())return archiveScope();
+ const course=sharedLabCourse||preferred;
+ return currentCourses[course]&&hasLab(course,lab)?course:'GIT';
+};
+function openLab(lab,course){
+ const shown=shownCourses().filter(id=>hasLab(id,lab));
+ if(!hasLab(course,lab))course=shown.includes('GIT')?'GIT':shown[0]||'GIT';
+ const slug=allCourses[course].slug;
+ if(workspaceRoute('#'+slug+'/'+lab))return open(slug,lab);
+ sharedLabCourse=course;
+ window.reviewPlaces?.clear();
+ show(null);
+ return legacyGo(lab);
+}
+// Library, past papers and the labs switch course from their heading; everything else uses Learn's switch.
 function courseSelector(route){
- const active=enabled()&&context?.course;
+ if(!enabled())return '';
+ if(Object.hasOwn(labCourses,route)){
+  const active=window.reviewLabCourse(route),list=shownCourses(active).filter(id=>hasLab(id,route)||!allCourses[id].builder);
+  return list.length<2?'':'<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'
+   +list.map(id=>'<option value="'+id+'" '+(id===active?'selected':hasLab(id,route)?'':'disabled')+'>'+allCourses[id].label+(hasLab(id,route)?'':route==='anatomy'?' · no models':' · no slides')+'</option>').join('')+'</select></label>';
+ }
+ const active=context?.course;
  if(!active)return '';
- const papers=route==='practice'&&etPracticeTab==='original'&&currentCourses[active];
+ const papers=route==='practice'&&etPracticeTab==='original';
  if(route!=='library'&&!papers||papers&&document.querySelector('#etMockScope,#etScope,#content .paper-session-bar,#content .practice-hub'))return '';
  return '<label class="workspace-course-select">Course <select aria-label="Course" data-workspace-course="'+route+'">'
-  +shownCourses(active).filter(id=>!papers||currentCourses[id]).map(id=>
+  +shownCourses(active).map(id=>
    '<option value="'+id+'" '+(id===active?'selected':'')+'>'+allCourses[id].label+'</option>').join('')+'</select></label>';
 }
 
@@ -256,8 +280,9 @@ go=function(next){
  }
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
  // The labs and stations belong to the course being studied, when it has them.
- if(['anatomy','microscope','ospe'].includes(next)){
-  const course=context?.course||learnChoice(),slug=allCourses[course].slug;
+ if(Object.hasOwn(labCourses,next))return openLab(next,context?.course||learnChoice());
+ if(next==='ospe'){
+  const {slug}=allCourses[context?.course||learnChoice()];
   if(workspaceRoute('#'+slug+'/'+next))return open(slug,next);
  }
 
@@ -362,8 +387,8 @@ render=function(...args){
   resetDeepLearning();
  }
  const value=legacyRender(...args);
- for(const selector of content.querySelectorAll(':scope > .workspace-course-select'))selector.remove();
- if(view==='practice'&&currentCourses[context?.course]&&content.querySelector('.assessment-library')){
+ if(view==='practice')for(const selector of content.querySelectorAll(':scope > .workspace-course-select'))selector.remove();
+ if(view==='practice'&&content.querySelector('.original-library,[data-retry-assessments]')){
   content.insertAdjacentHTML('afterbegin',courseSelector('practice'));
  }
  window.mountOtherTools?.();
@@ -400,11 +425,13 @@ document.addEventListener('change',event=>{
   open(target.value==='REN'?'renal':'mol','practice');
  }
  if(target.matches?.('[data-workspace-course]')){
-  const course=window.reviewCourseConfig(target.value)?.slug;
+  const course=window.reviewCourseConfig(target.value)?.slug,route=target.dataset.workspaceCourse;
   if(course){
-   const papers=target.dataset.workspaceCourse==='practice'&&etPracticeTab==='original'&&currentCourses[target.value];
+   const papers=route==='practice'&&etPracticeTab==='original';
    if(papers)resetOriginalView();
-   open(course,target.dataset.workspaceCourse,null,!!papers);
+   if(Object.hasOwn(labCourses,route))openLab(route,target.value);
+   else open(course,route,null,papers);
+   document.querySelector('[data-workspace-course="'+route+'"]')?.focus();
   }
  }
  if(!enabled()||target.id!=='lessonCourse'||context?.course==='CVP')return;
