@@ -1,0 +1,56 @@
+# Squash-merges owner-labelled PRs into cloudflare-staging. Lives on main so a PR cannot change the
+# rules that merge it. Never targets another branch. How to use and stop it: docs/STAGING-AUTO-MERGE.md.
+name: Staging auto-merge
+
+on:
+  pull_request_target:
+    branches: [cloudflare-staging]
+    types: [labeled, unlabeled, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [Cloudflare staging checks, Isolated browser smoke, Screenshot diff, Change note]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only report what would merge
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  # Binds the label to the exact commit it was put on. No concurrency group: a queued run must never drop a stamp.
+  mark:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7 # main only, never the PR's code
+      - run: node .github/scripts/staging-auto-merge.mjs mark
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  merge:
+    needs: mark
+    if: ${{ !cancelled() && needs.mark.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: staging-auto-merge
+      cancel-in-progress: false
+    permissions:
+      contents: write # merge
+      pull-requests: write
+      checks: read
+      statuses: write
+      actions: write # start staging checks: a merge made with GITHUB_TOKEN triggers no push workflows
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/scripts/staging-auto-merge.mjs merge
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
