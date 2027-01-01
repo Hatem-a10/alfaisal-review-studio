@@ -274,9 +274,10 @@ window.reviewPlaces=(()=>{
   clear,
   add(name,place){views[name]=place},
   wanted:name=>wanted?.view===name?wanted.at:null,
-  apply(){if(wanted?.view===view&&views[view]&&!busy())views[view].write(wanted.at)},
+  apply(){if(wanted?.view===view&&views[view])views[view].write(wanted.at)},
   track(){
-   if(!views[view]||busy())return;
+   // Back can leave an exam on screen. The step it passed keeps its own place.
+   if(!views[view]||wanted&&busy())return;
    const at=views[view].read();if(!at)return;
    const place={view,at},old=history.state?.place;
    if(JSON.stringify(old)===JSON.stringify(place))return;
