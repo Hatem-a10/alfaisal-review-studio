@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readdirSync,readFileSync,rmSync,symlinkSync} from 'node:fs';import {execFileSync,execSync} from 'node:child_process';
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';import {execFileSync,execSync} from 'node:child_process';
 import {tmpdir} from 'node:os';import path from 'node:path';import ts from 'typescript';
 
 const {scripts,devDependencies}=JSON.parse(readFileSync('package.json','utf8')),native='Version '+devDependencies['@typescript/native'].split('@').at(-1);
@@ -12,7 +12,10 @@ test('tests and lint keep the TypeScript 6 API',()=>{
 test('the typecheck command and CI run the pinned native compiler, whichever tsc npm linked',()=>{
  const bin=mkdtempSync(path.join(tmpdir(),'relinked-tsc-'));
  try{
-  symlinkSync(path.resolve('node_modules/typescript/bin/tsc'),path.join(bin,'tsc'));
+  // Same pair of launchers npm writes on Windows: links need extra rights there, and cmd only runs the .cmd one.
+  const tsc6=path.resolve('node_modules/typescript/bin/tsc');
+  writeFileSync(path.join(bin,'tsc'),`#!/bin/sh\nexec node "${tsc6}" "$@"\n`,{mode:0o755});
+  writeFileSync(path.join(bin,'tsc.cmd'),`@node "${tsc6}" %*\r\n`);
   const env={...process.env,PATH:bin+path.delimiter+process.env.PATH},run=command=>execSync(command+' --version',{env,encoding:'utf8'}).trim();
   assert.equal(run('tsc'),'Version '+ts.version);
   assert.equal(run(scripts.typecheck),native);
