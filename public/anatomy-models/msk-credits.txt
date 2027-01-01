@@ -1,4 +1,4 @@
-MSK 112 • Right shoulder, elbow and knee
+MSK 112 • Right upper and lower limbs
 BodyParts3D / Anatomography 4.3, © The Database Center for Life Science.
 https://doi.org/10.18908/lsdba.nbdc00837-000
 Source mirror https://github.com/olivercase/body_parts_3d_api

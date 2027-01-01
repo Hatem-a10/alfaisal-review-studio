@@ -29,6 +29,12 @@ const AnatomyAtlas=(()=>{
  const mskModels={
   'msk-shoulder':['Shoulder girdle and rotator cuff','Right upper limb','Rotate the scapula to compare the anterior subscapularis with the posterior cuff.','A1 A3 A5 A21 A22','#bd7954'],
   'msk-elbow':['Elbow and brachialis','Right upper limb','Trace brachialis to the ulna. Isolate the radial head and compare its position with the trochlear notch.','A8 A9 A12 A15','#b77c52'],
+  'msk-forearm':['Forearm compartments','Right upper limb','Compare the flexors and extensors around the radius and ulna. Isolate supinator to see its course.','A8 A12 A15 A21','#b77c52'],
+  'msk-wrist':['Wrist and hand bones','Right upper limb','Follow the two rows of carpals from the thumb side, then identify the five metacarpals.','A17 A19 A20','#bd8750'],
+  'msk-hip':['Hip and gluteal region','Right lower limb','Hide the superficial gluteal muscles and locate piriformis behind the hip joint.','A23 A26 A32 A33','#bd7954'],
+  'msk-thigh':['Thigh compartments','Right lower limb','Rotate around the femur and compare the anterior and medial muscle groups.','A23 A24 A25','#b77c52'],
+  'msk-leg':['Leg compartments','Right lower limb','Use the tibia and fibula as landmarks while comparing muscles on each side of the leg.','A28 A29 A32','#bd7954'],
+  'msk-foot':['Foot and arches','Right lower limb','Trace the tarsal and metatarsal bones along the medial and lateral arches.','A29 A30 A33','#bd8750'],
   'msk-knee':['Knee and thigh muscles','Right lower limb','Locate the patella from the front, then rotate behind the knee to find popliteus.','A24 A25 A28 A33','#bd8750']
  };
  const isMsk=id=>Object.hasOwn(mskModels,id);
@@ -58,6 +64,15 @@ const AnatomyAtlas=(()=>{
 
  const airwayParts=['FMA7394','FMA26661','FMA26662'];
  const layers={
+  'msk-shoulder':{Bones:/scapula$|clavicle|humerus/,'Rotator cuff':/spinatus|subscapularis|teres-minor/},
+  'msk-elbow':{Bones:/humerus|radius|ulna/,Brachialis:/brachialis/},
+  'msk-forearm':{Bones:/radius|ulna$/,Flexors:/flexor/,Extensors:/extensor/,Supinator:/supinator/},
+  'msk-wrist':{'Proximal row':/scaphoid|lunate|triquetral|pisiform/,'Distal row':/trapezium|trapezoid|capitate|hamate/,Metacarpals:/metacarpal/},
+  'msk-hip':{Bones:/hip-bone|femur/,Gluteals:/gluteus/,'Other muscles':/piriformis|iliacus/},
+  'msk-thigh':{Bones:/hip-bone|femur|patella/,'Anterior thigh':/rectus|vastus|sartorius/,'Medial thigh':/gracilis|adductor/},
+  'msk-knee':{Bones:/femur|tibia|fibula|patella/,Quadriceps:/rectus|vastus/,Popliteus:/popliteus/},
+  'msk-leg':{Bones:/tibia$|fibula$|talus|calcaneus/,Anterior:/anterior|tertius/,Lateral:/brevis|longus/,Posterior:/soleus|posterior/},
+  'msk-foot':{Hindfoot:/talus|calcaneus/,Midfoot:/navicular|cuboid|cuneiform/,Metatarsals:/metatarsal/},
   'git-wall':{'Wall':/oblique|alba/,'Groin':/ligament/,'Vessels':/artery/,'Pelvis':/bone/},
   'git-oral':{'Bones':/mandible|bone/,'Glands':/glands/,'Tongue and floor of mouth':/tongue|glossus|hyoid$/,'Pharynx':/constrictor/},
   'git-foregut':{'Upper GI tract':/esophagus|stomach|duodenum/,'Pancreas and spleen':/pancreas|spleen/,'Arteries':/artery|trunk/,'Veins':/vein/},

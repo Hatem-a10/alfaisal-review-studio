@@ -263,22 +263,23 @@ test('native Olympus tiles keep their original zero-overlap grid and read across
  await assert.rejects(slideSource(bad.read,bad.size),/Invalid slide layout/);
 });
 
-test('GIT microscope inventory contains only its catalog and contiguous whole-slide parts',async()=>{
+for(const [course,folder,total] of [['git','git113',19],['msk','msk112',13]])
+test(course.toUpperCase()+' microscope inventory contains only its catalog and contiguous whole-slide parts',async()=>{
  const {readFile}=await import('node:fs/promises');
- const prefix='materials/git113/microscope/';
+ const prefix='materials/'+folder+'/microscope/';
  const assets=JSON.parse(await readFile(new URL('../lib/microscope-assets.json',import.meta.url)));
  const scans=new Map();
  let catalogs=0;
  for(const {path,size} of assets.filter(row=>row.path.startsWith(prefix))){
   if(path===prefix+'catalog-v1.json'){catalogs++;continue}
-  const match=/^(git-[a-z0-9-]+)-(\d{3})\.rslide$/.exec(path.slice(prefix.length));
-  assert.ok(match,path);
+  const match=/^([a-z]+-[a-z0-9-]+)-(\d{3})\.rslide$/.exec(path.slice(prefix.length));
+  assert.ok(match&&match[1].startsWith(course+'-'),path);
   assert.ok(size>0&&size<=64*1024*1024,path);
   if(!scans.has(match[1]))scans.set(match[1],[]);
   scans.get(match[1]).push(Number(match[2]));
  }
  assert.equal(catalogs,1);
- assert.equal(scans.size,19);
+ assert.equal(scans.size,total);
  for(const [id,parts] of scans)assert.deepEqual(parts.sort((a,b)=>a-b),Array.from({length:parts.length},(_,i)=>i+1),id);
 });
 

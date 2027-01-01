@@ -152,7 +152,7 @@ let sharedLabCourse=null;
 const hasLab=(id,lab)=>labCourses[lab].includes(id)||lab==='microscope'&&!!currentCourses[id]?.builder&&currentCourses[id].labs.some(l=>l.type==='slide');
 window.reviewLabCourse=(lab,preferred=learnChoice())=>{
  if(archiveScope())return archiveScope();
- const course=sharedLabCourse||preferred;
+ const course=context?.view===lab&&context.course||sharedLabCourse||preferred;
  return currentCourses[course]&&hasLab(course,lab)?course:'GIT';
 };
 function openLab(lab,course){

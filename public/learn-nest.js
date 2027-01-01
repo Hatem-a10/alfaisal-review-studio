@@ -601,7 +601,7 @@
   const label={videos:videos===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
   const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
   const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
-  const specimen=/^GIT-H[1-5]$/.test(x.id)||window.reviewCourseConfig?.(x.course)?.labs?.some(l=>l.type==='slide'&&l.lectureId===x.id);
+  const specimen=/^MSK-A(?:2|6|11|13|16)$/.test(x.id)||/^GIT-H[1-5]$/.test(x.id)||window.reviewCourseConfig?.(x.course)?.labs?.some(l=>l.type==='slide'&&l.lectureId===x.id);
   const models=termModels(x);
   const labCard=(kind,title,sub)=>card({attrs:'data-lesson-lab="'+kind+'"'+(kind==='model'?' aria-haspopup="dialog"':''),hue:m.hue,icon:visualIcons[kind],title,sub});
   const visualCards=(specimen?labCard('slide','Microscope Lab','Open whole-slide specimens'):'')+

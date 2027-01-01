@@ -18,10 +18,14 @@ test('every gallery card has a thumbnail, lesson mapping and a deferred model',(
  const archive=atlas.gallery();
  app.reviewViewingArchive=undefined;
  const git=atlas.gallery();
+ app.reviewCourseScope='MSK';
+ const msk=atlas.gallery();
+ app.reviewCourseScope=undefined;
+ assert.equal((msk.match(/data-atlas-model="/g)||[]).length,9);
  assert.ok(!Object.keys(atlas.models).some(id=>id.startsWith('mol125-')));
  for(const [id,model] of Object.entries(atlas.models)){
   const pattern=new RegExp('data-atlas-model="'+id+'"');
-  for(const [course,html] of Object.entries({GIT:git,REN:renal,CVP:archive}))assert.equal(pattern.test(html),course===atlas.modelCourse(id),id);
+  for(const [course,html] of Object.entries({GIT:git,REN:renal,CVP:archive,MSK:msk}))assert.equal(pattern.test(html),course===atlas.modelCourse(id),id);
   assert.match(model[3],/^[APEH]\d+( [APEH]\d+)*$/);
   assert.equal(readModel(id+'.webp').toString('ascii',8,12),'WEBP');
   if(!['heart','complete','renal-complete'].includes(id))assert.ok(labels[model[5]||id]);
@@ -257,4 +261,12 @@ test('early model shortcuts resolve to real lessons and cover GIT only',async()=
   }
  }
  assert.deepEqual(linked,ids);
+});
+
+test('each MSK structure belongs to exactly one selectable group',()=>{
+ for(const [id,parts] of Object.entries(labels).filter(([key])=>key.startsWith('msk-'))){
+  const ids=Object.keys(parts),groups=atlas.groupParts(id,ids);
+  assert.ok(groups.length>=2&&!groups.some(([name])=>name==='Other structures'),id);
+  assert.deepEqual(Array.from(groups).flatMap(([,keys])=>keys).sort(),ids.sort(),id);
+ }
 });

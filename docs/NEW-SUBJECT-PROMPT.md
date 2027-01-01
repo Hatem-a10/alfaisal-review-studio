@@ -20,6 +20,7 @@ Review every lecture and practical for relevant specimens and anatomy, even if I
 
 **Microscope Lab**
 
+- Inspect embedded hyperlinks and visible URLs in slides, PDFs, presentations and guides, including links split across lines. Follow authorized OneDrive and SharePoint folders and check nested folders for scan companions. Report access denials and incomplete scans separately. Keep private links out of the app and repository.
 - Use the actual full-resolution Olympus OLYVIA scans. Keep each original `.vsi` file with its companion folder and all `.ets` files. Follow docs/MICROSCOPE-LAB.md to verify the tissue series and convert it to a zoomable `.rslide` pyramid. Keep the originals, catalog and tiles in approved private storage.
 - Load the scans in the shared in-app microscope. Generate previews from the actual tissue. Screenshots, label thumbnails, PDF pages and links cannot substitute for scans. Match each specimen to the correct lecture and check any labels and quiz pins against the slide.
 - On staging, open each specimen and verify that tissue detail loads at high magnification. Test pan, pinch, zoom, fit, labels and return navigation. Report missing or incomplete scan pairs by specimen.

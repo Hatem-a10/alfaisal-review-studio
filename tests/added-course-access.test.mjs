@@ -62,7 +62,9 @@ test('added courses open in the 3D Lab and Microscope Lab, whichever course Lear
  w.pick('anatomy','MSK');assert.equal(w.ctx.location.hash,'#msk/anatomy');assert.equal(w.window.reviewCourseScope,'MSK');
  w.pick('anatomy','GIT');assert.equal(w.ctx.location.hash,'#anatomy');
  w.ctx.go('microscope');
- assert.deepEqual(w.choices('microscope'),['CVP:disabled','REN','GIT:selected','MOL125:disabled','MSK:disabled']);
+ assert.deepEqual(w.choices('microscope'),['CVP:disabled','REN','GIT:selected','MOL125:disabled','MSK']);
+ w.pick('microscope','MSK');assert.equal(w.ctx.location.hash,'#msk/microscope');assert.equal(w.window.reviewLabCourse('microscope'),'MSK');
+ assert.ok(w.choices('microscope').includes('MSK:selected'));
  w.pick('microscope','REN');assert.equal(w.ctx.location.hash,'#renal/microscope');assert.equal(w.window.reviewLabCourse('microscope'),'REN');
  w.pick('microscope','GIT');assert.equal(w.ctx.location.hash,'#microscope');assert.equal(w.window.reviewLabCourse('microscope'),'GIT');
 });

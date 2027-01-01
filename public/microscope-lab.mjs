@@ -2,6 +2,7 @@ import {escapeHTML as escape} from './html-escape.mjs';
 import {NAME_IT,labQuestions,matchesAny,pointerArt} from './lab-questions.mjs';
 
 const archivePath='/api/site-assets/materials/ren123/microscope/catalog-v4.json';
+const mskPath='/api/site-assets/materials/msk112/microscope/catalog-v1.json';
 const digestivePath='/api/site-assets/materials/git113/microscope/catalog-v1.json';
 const libraries=new Map();
 const labelsPath='/microscope-labels.json?v=2';
@@ -95,7 +96,7 @@ function catalog(path){
 
 // Every slide a creator can write questions for.
 export async function slideChoices(){
- const found=(await Promise.all([digestivePath,archivePath].map(path=>catalog(path).catch(()=>[])))).flat();
+ const found=(await Promise.all([digestivePath,archivePath,mskPath].map(path=>catalog(path).catch(()=>[])))).flat();
  if(!found.length)throw Error('The slide library could not load.');
  const seen=new Map();
  return libraryGroups(found).flatMap(group=>group.slides).filter(slide=>!isLabelScan(slide)).map(slide=>{
@@ -104,10 +105,11 @@ export async function slideChoices(){
  });
 }
 
-// A lesson shortcut puts its own specimens first without removing the other GIT stations.
+// A lesson shortcut puts its own specimens first without removing the other stations.
 export function courseSlides(groups,course,from){
  const scoped=libraryGroups(groups).map(group=>({...group,slides:group.slides.filter(slide=>
   (slide.course||'REN')===course)})).filter(group=>group.slides.length);
+ if(course==='MSK'&&from==='MSK-A6')from='MSK-A2';
  if(from)scoped.sort((a,b)=>Number(b.lectureId===from)-Number(a.lectureId===from));
  return scoped;
 }
@@ -281,7 +283,9 @@ export function reusableRanges(read,limit=4194304){
 }
 function slideReader(slide){
  const valid=url=>slide.id?.startsWith('sb-')
-  ?/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.tile$/.test(url):slide.course==='GIT'
+  ?/^\/api\/control-center\/student\/subjects\/[A-Z][A-Z0-9]{1,9}\/[a-f0-9]{32}\.tile$/.test(url):slide.course==='MSK'
+  ?/^[/]api[/]site-assets[/]materials[/]msk112[/]microscope[/]msk-[a-z0-9-]+[.]rslide$/.test(url)
+  :slide.course==='GIT'
   ?/^[/]api[/]site-assets[/]materials[/]git113[/]microscope[/]git-[a-z0-9-]+[.]rslide$/.test(url)
   :/^[/]api[/]site-assets[/]materials[/]ren123[/]microscope[/][a-z0-9-]+[.]rslide$/.test(url);
  if(valid(slide.url))return (offset,length,signal)=>readRange(slide.url,offset,length,signal);
@@ -438,8 +442,8 @@ async function coverFor(scans,title,detail){
  const storageKey='microscope-cover-v1:'+key+':'+scans.map(slide=>slide.size).join('-');
  try{const saved=sessionStorage.getItem(storageKey);if(saved?.startsWith('data:image/jpeg')){coverCache.set(key,Promise.resolve(saved));return saved}}catch{}
  const result=(async()=>{
-  // GIT has a single tissue scan per specimen. Its accession is printed below the preview.
-  if(scans[0].course==='GIT'||scans[0].id.startsWith('sb-'))return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
+  // MSK and GIT have a single tissue scan per specimen. Its accession is printed below the preview.
+  if(scans[0].course==='MSK'||scans[0].course==='GIT'||scans[0].id.startsWith('sb-'))return previewCrop(await overviewTile(scans[0])).toDataURL('image/jpeg',.92);
   const sources=await Promise.all(scans.map(slide=>sharedSlide(slide).then(source=>({slide,source})).catch(()=>null)));
   const usable=sources.filter(Boolean);
   // A square-ish Scan 1 is the photographed paper label. Wide scans show the glass slide and tissue.
@@ -503,8 +507,12 @@ export function mount(host,{initialSlide,author}={}){
   const lectureId=course+'-'+l.id.toUpperCase();
   return {lectureId,title:l.code+' · '+l.title,slides:custom.labs.filter(s=>s.lectureId===lectureId&&s.type==='slide')};
  }).filter(g=>g.slides.length):[];
+ const msk=course==='MSK'||initialSlide?.startsWith('msk-');
  const digestive=course==='GIT'||initialSlide?.startsWith('git-');
- const from=groupsForCourse.length?window.reviewScopeLesson:course==='GIT'&&/^GIT-H[1-5]$/.test(window.reviewScopeLesson)?window.reviewScopeLesson:null;
+ const lesson=window.reviewScopeLesson;
+ const related=groupsForCourse.length||(msk&&/^MSK-A(?:2|6|11|13|16)$/.test(lesson))||
+  (course==='GIT'&&/^GIT-H[1-5]$/.test(lesson));
+ const from=related?lesson:null;
  if(!initialSlide)window.reviewScopeLesson=null;
  let viewer=null,generation=0,shownSlide=null,reopen=null;
  // Back and Forward move between the slide library and the slides opened from it.
@@ -512,7 +520,7 @@ export function mount(host,{initialSlide,author}={}){
  places?.add('microscope',{read:()=>reopen&&{slide:host.dataset.picker==='on'?null:shownSlide},write:at=>reopen?.(at)});
  const controller=new AbortController();
  host.classList.toggle('lesson-microscope',Boolean(initialSlide));
- host.classList.toggle('git-scope',digestive);
+ host.classList.toggle('git-scope',digestive||msk);
  // Standalone page = the 3D Lab look (owner, 2026-12-10): slide fills the page, controls float over it on glass.
  host.classList.toggle('scope3d',!initialSlide);host.dataset.side='open';host.dataset.slides='closed';host.dataset.picker=initialSlide?'off':'on';
  host.innerHTML=`<div class="anatomy-layout microscope-layout">
@@ -540,7 +548,7 @@ export function mount(host,{initialSlide,author}={}){
    </section>
   </section>
   <section id="scopeLibrary" class="panel microscope-library" ${initialSlide?'hidden':''}><h2 tabindex="-1">Slide library</h2>${initialSlide?'':globalThis.reviewCourseSelector?.('microscope')||''}
-   <div data-slide-library role="group" aria-label="${escape(course||(digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
+   <div data-slide-library role="group" aria-label="${escape(course||(msk?'MSK':digestive?'GIT':'REN'))} microscope slides"><p>Opening the slide library…</p></div>
   </section>
  </div>`;
  if(from)host.querySelector('[data-reopen-specimen-lesson]').addEventListener('click',()=>window.reviewReopenLecture(from),{signal:controller.signal});
@@ -550,7 +558,7 @@ export function mount(host,{initialSlide,author}={}){
  const structures=host.querySelector('[data-structures]'),structureList=host.querySelector('[data-structure-list]'),labelNote=host.querySelector('[data-label-note]');
  const insightBox=host.querySelector('[data-structure-insight]');
  let insightMap=null;
- if(!digestive)insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
+ if(!digestive&&!msk)insights().then(map=>{if(controller.signal.aborted)return;insightMap=map;refreshPins();if(quiz?.result)renderQuizCard()});
  if(!initialSlide){
   const [slidesButton,sideButton,fullButton]=['slides','side','full'].map(key=>host.querySelector('[data-scope-'+key+']'));
   const fold=(key,button,open)=>{host.dataset[key]=open?'open':'closed';button.setAttribute('aria-expanded',String(open))};
@@ -793,7 +801,7 @@ export function mount(host,{initialSlide,author}={}){
       if(fly)flyTo({...quizItem(question),id:''});
      };
     }else{
-     const [doc,written]=slideId?await Promise.all([labels(digestive),labQuestions('slide:'+slideId)]):[];
+     const [doc,written]=slideId?await Promise.all([msk?null:labels(digestive),labQuestions('slide:'+slideId)]):[];
      if(revision!==generation||!viewer)return;
      // Approved questions replace every built-in label and question of this slide.
      const own=(written||[]).filter(q=>q.answers.length&&q.width===size.width&&q.height===size.height).map(quizItem);
@@ -818,7 +826,7 @@ export function mount(host,{initialSlide,author}={}){
   }catch(error){if(revision===generation)status.textContent=error.message}
  }
  function loadLibrary(){
-  (groupsForCourse.length&&!initialSlide?Promise.resolve(groupsForCourse):catalog(digestive?digestivePath:archivePath)).then(groups=>{
+  (groupsForCourse.length&&!initialSlide?Promise.resolve(groupsForCourse):catalog(msk?mskPath:digestive?digestivePath:archivePath)).then(groups=>{
    if(controller.signal.aborted)return;
    groups=initialSlide?libraryGroups(groups):courseSlides(groups,course,from);
    if(!groups.length)throw Error('No microscope slides available for this course.');
