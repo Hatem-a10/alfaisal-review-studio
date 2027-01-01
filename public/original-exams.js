@@ -17,7 +17,12 @@ function deferredOriginalQuestion(setId,id){
  if(/^sb-[A-Z][A-Z0-9]{1,9}-[a-f0-9]{16}$/.test(setId))return id.startsWith(setId+'-')&&/^[a-f0-9]{16}$/.test(id.slice(setId.length+1));
  if(/^(?:git113-x|mol125-m)\d{3}$/.test(setId))return id.startsWith(setId+'-')&&/^p[1-9]\d*-item[1-9]\d*$/.test(id.slice(setId.length+1));
  if(setId==='ren-19-anzhelika-practice')return /^ren-19-anzhelika-\d+-[a-f0-9]{16}$/.test(id);
- if(/^ren-(?:14|16|17|18)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs)-[1-9]\d*$/.test(id.slice(setId.length+1));
+ if(/^ren-(?:14|16|17|18|19)-tbl-[1-3]$/.test(setId))return id.startsWith(setId+'-')&&/^(?:mcq|cs|saq)-[1-9]\d*$/.test(id.slice(setId.length+1));
+ // A saved run whose set is not listed here is dropped at startup, so every lazily loaded bank needs a line.
+ if(setId==='ren-19-high-yield-bank')return /^ren-hy-(?:(?:mcq|ospe)-[1-9]\d*|saq-[1-9]\d*-[1-9]\d*)$/.test(id);
+ if(setId==='ren-ajr-review-original')return /^ren-ajr-review-(?:mcq|written)-[1-9]\d*$/.test(id);
+ if(setId==='ren-ajr-review-adapted')return /^ren-ajr-review-adapted-[1-9]\d*$/.test(id);
+ if(/^ren-faculty-[a-z-]+$/.test(setId))return /^ren-faculty-(?:forms|ren)-[A-Za-z0-9_-]+$/.test(id);
  const renalFinal=setId.match(/^(ren-(?:12|14|16|17)-final)(?:-(saq|ospe))?$/);
  if(renalFinal){
   const [,paper,part='mcq']=renalFinal;
@@ -377,6 +382,15 @@ function openOriginalPaper(set,examplify){
  }
  saveOriginalRun();render();
  if(examplify)document.querySelector('[data-xp-action="enter-original"]')?.click();
+}
+// Refresh and Back return to the exam that was open, or to the list, and not to whichever exam was saved last.
+function openPaperId(){return openingSection?.set.id||(originalBrowseOnly?null:originalRun?.setId||null)}
+function restoreOpenPaper(id){
+ if(openingSection&&openingSection.set.id===id)return;
+ openingSection=null;
+ const run=originalRun?.setId===id?originalRun:originalRuns[id];
+ originalBrowseOnly=!run;
+ if(run)originalRun=run;
 }
 function originalWorkspace(){
  const course=globalThis.reviewCourseScope||(globalThis.reviewCvpArchived?.()?'MOL':null);
