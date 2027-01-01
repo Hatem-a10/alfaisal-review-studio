@@ -145,7 +145,7 @@
    select.value=returnModel.region;filterModels(select);
    const card=[...document.querySelectorAll('.atlas-card')].find(el=>el.dataset.atlasModel===returnModel.id);
    returnModel=null;
-   if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});return;}
+   if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});window.reviewPlaces?.track();return;}
   }
   const target=document.querySelector(id?'[data-atlas-back]':'.atlas-card');
   target?.focus({preventScroll:true});
