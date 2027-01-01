@@ -547,9 +547,9 @@ test('booklet progress is scoped, audited and returns only totals from synced da
  const save=value=>h.sqlite.prepare('INSERT OR REPLACE INTO study_snapshots(user_id,snapshot,updated_at) VALUES(?,?,?)').run(student.id,JSON.stringify(value),'2026-12-12');
  save(snapshot);
  const result=await (await get()).json();
- assert.deepEqual(result.booklets.map(row=>row.course),['GIT','MOL125','REN','MOL','CVP']);
- assert.deepEqual(result.booklets[2],{course:'REN',attempted:2,solved:1,total:3,selfChecked:1});
- assert.ok(result.booklets[2].total>0);
+ assert.deepEqual(result.booklets.map(row=>row.course),['GIT','MOL125','MSK','REN','MOL','CVP']);
+ assert.deepEqual(result.booklets[3],{course:'REN',attempted:2,solved:1,total:3,selfChecked:1});
+ assert.ok(result.booklets[3].total>0);
  const streamed=await h.call(route+'&stream=1',owner,undefined,{loadBooklet});
  assert.match(streamed.headers.get('content-type'),/ndjson/);
  const [summary,...rows]=(await streamed.text()).trim().split('\n').map(line=>JSON.parse(line));
