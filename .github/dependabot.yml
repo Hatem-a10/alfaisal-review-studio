@@ -6,6 +6,13 @@ updates:
     target-branch: cloudflare-staging
     schedule: {interval: weekly, day: saturday, time: "06:00", timezone: Asia/Riyadh}
     open-pull-requests-limit: 3
+    ignore:
+      # Node types follow .node-version (Node 24); lift this when the runtime moves.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Tests and lint need the TypeScript 6 API; type checks use @typescript/native.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
