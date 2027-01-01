@@ -504,11 +504,18 @@ try{
    assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['FND','MOL','REN','GIT','MOL125']);
    await page.evaluate(()=>{window.reviewManagedFlags={...window.reviewManagedFlags,archiveCvp:true};render()});
    assert.deepEqual(await page.locator('#content [data-tp-learn-course]').evaluateAll(nodes=>nodes.map(node=>node.dataset.tpLearnCourse)),['FND','MOL','CVP','REN','GIT','MOL125']);
-   for(const course of ['REN','MOL'])await courseTick(course).check({force:true});
-   await courseTick('MOL125').uncheck({force:true});
+   // Keep the checkbox clear of the sticky Done bar on shorter screens.
+   const setCourse=async(id,on)=>{
+    const input=courseTick(id);
+    await input.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    if(await input.isChecked()!==on)await input.locator('..').click();
+    assert.equal(await input.isChecked(),on,id+' course selection');
+   };
+   for(const course of ['REN','MOL','FND'])await setCourse(course,true);
+   await setCourse('MOL125',false);
    await page.locator('#content [data-ln-courses-done]').click();
-   assert.deepEqual(await learnPills(),['MOL','REN','GIT']);
-   await editCourses.click();await courseTick('MOL125').check({force:true});await page.locator('#content [data-ln-courses-done]').click();
+   assert.deepEqual(await learnPills(),['FND','MOL','REN','GIT']);
+   await editCourses.click();await setCourse('FND',false);await setCourse('MOL125',true);await page.locator('#content [data-ln-courses-done]').click();
    assert.deepEqual(await learnPills(),['MOL','REN','GIT','MOL125']);
    // The removed archive address opens Home.
    await page.evaluate(()=>{location.hash='archive'});
