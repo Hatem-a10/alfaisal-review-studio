@@ -32,7 +32,14 @@ function resources(course,pack){
   return {id,course,title:currentCourses[course].label+' · '+batch+'th Batch '+title,category:i===1?'tbl':'exam',batch,pastAssessment:true,ids:[id+'-p1-item1']};
  });
  const papers={version:1,sets,questions:sets.map(s=>({...question,id:s.ids[0],source:s.id})),sources:sets.map(({id,title})=>({id,title}))};
- return {files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
+ const mixed=prefix+'996';
+ const ids=[1,2,3].map(n=>mixed+'-p1-item'+n);
+ sets.push({id:mixed,course,title:'16th Batch Final Exam',batch:16,category:'exam',pastAssessment:true,ids});
+ papers.sources.push({id:mixed,title:'16th Batch Final Exam'});
+ papers.questions.push({...question,id:ids[0],source:mixed});
+ for(const [i,type] of ['ospe','saq'].entries())papers.questions.push({...question,id:ids[i+1],source:mixed,type,
+  question:'Write the '+type+' response.',options:[],letters:[],answer:null,printedAnswer:'Example'});
+ return {mixed,files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
 }
 
 export async function checkCourseUI(page,label){
@@ -59,7 +66,7 @@ export async function checkCourseUI(page,label){
  for(const course of subjectIds()){
   console.log('Checking',label,course);
   const pack=await loadTermTeaching(course);
-  const {files:fixtures,exam,tbl}=resources(course,pack);
+  const {files:fixtures,exam,tbl,mixed}=resources(course,pack);
   for(const [path,data] of fixtures){
    assert.ok(!files.has(path),'Shared assessment or booklet URL '+path);
    files.set(path,data);
@@ -164,8 +171,8 @@ export async function checkCourseUI(page,label){
   await click('[data-term-tool=original]');
   await visible('.assessment-paper-card');
   await visible('.ln-band.assessment-library-band:visible, .assessment-library [data-paper-filters]:visible');
-  await count('.assessment-paper-card',2);
-  await count('[data-launch-paper]',2);
+  await count('.assessment-paper-card',5);
+  await count('[data-launch-paper]',5);
   await count('a[href*=".pdf" i], [data-doc]',0);
   assert.equal(await content.locator('[data-workspace-course=practice]').inputValue(),course);
   await fits();
@@ -188,6 +195,16 @@ export async function checkCourseUI(page,label){
   await click(start+':not([data-launch-paper])');
   await count('[data-original-answer]:checked',1);
   await click('#originalClose');
+  for(const kind of ['saq','ospe']){
+   const open='[data-original-start="'+mixed+'-'+kind+'"]:not([data-launch-paper])';
+   await click(open);
+   const answer=content.locator('[data-original-written]');
+   await answer.fill(kind+' response');
+   await click('#originalClose');
+   await click(open);
+   assert.equal(await answer.inputValue(),kind+' response');
+   await click('#originalClose');
+  }
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');
   await page.locator('#xpExam').waitFor({state:'visible'});
   await fits();
