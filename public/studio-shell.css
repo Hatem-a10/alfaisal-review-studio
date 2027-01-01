@@ -1277,10 +1277,6 @@ body:has(#content .paper-session-bar)>main>header {display:none!important}
 /* The top-right button lines up with the sidebar button. */
 @media(min-width:761px){html:root body:not(.xp-exam-active) #hubTopControls{margin-top:9px}}
 
-/* Keep both lab titles in view on shorter laptop screens. */
-@media (min-width: 700px){
- html[data-ui=modern] #labSelector .lab-selector-grid{flex:0 1 clamp(225px,52svh,490px)}
-}
 html[data-ui=modern] #content :is(.study-hint,.ln-metric small,.ss-card-head>span,.ms-note,.scope-search,.atlas-description){
  font-size:max(.9rem,14px);line-height:1.45;color:var(--rs-ink,var(--text));opacity:1
 }
