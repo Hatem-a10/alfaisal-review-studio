@@ -482,6 +482,12 @@ export function install(){if(installed)return;installed=true;
     mock.registerCvpMock(ORIGINAL_EXAMS);papers.registerCvpPapers(ORIGINAL_EXAMS);
    }catch(error){console.error(error);}
   }else await loadCourseAssessments(course);
+  // Sections read from a PDF have no questions in memory until they are loaded.
+  try{const sections=await import('./paper-sections.mjs');
+   sections.registerPaperSections(ORIGINAL_EXAMS,OriginalQuestionFormat);
+   const section=ORIGINAL_EXAMS.sets.find(item=>item.id===row.run.setId);
+   if(section?.sectionSource)await sections.loadPaperSection(ORIGINAL_EXAMS,section);
+  }catch(error){console.error(error);}
   attemptReviewLoading=false;
   if(view==='practice'&&(selected==='previous'||etPracticeTab==='previous'))render();
  });
