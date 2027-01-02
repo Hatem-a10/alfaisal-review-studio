@@ -1,8 +1,8 @@
 [
   {
     "path": "materials/msk112/18/extra-msk.json",
-    "sha": "9d41ec852cc033fdfd239b36887fecbef25165d5055f910bd1d3ff6cf8c244a3",
-    "size": 2641917
+    "sha": "614bf676ec020faf3f8f12d773c54612f80d580d2c49ba61026cd9757778fc76",
+    "size": 3349743
   },
   {
     "path": "materials/msk112/18/figures-msk-a1.json",
@@ -216,8 +216,8 @@
   },
   {
     "path": "materials/msk112/18/interactive-assessments.json",
-    "sha": "dd32733e425e639aafd977169d15beff733bc5f0ebef41b1a9d9f153bc90f4ea",
-    "size": 679488
+    "sha": "8a7e82d758292421d1c7e032731a3b7d6e3aa63dc259ee6a179c572bf42843a2",
+    "size": 1039550
   },
   {
     "path": "materials/msk112/18/ospe.json",
@@ -226,8 +226,8 @@
   },
   {
     "path": "materials/msk112/18/practice-msk.json",
-    "sha": "8e71a8fdd4d266eafb1a07e6f1da60164466a509ee6cb64f017e895edb587f63",
-    "size": 982085
+    "sha": "0f2bb6a817d7bf5491361de1c4663a3423848efba39882d8531cc80178d95717",
+    "size": 1180063
   },
   {
     "path": "materials/msk112/18/read-msk-a1.json",
