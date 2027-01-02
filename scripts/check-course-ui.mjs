@@ -105,7 +105,8 @@ function resources(course,pack){
  papers.questions.push({...question,id:ids[0],source:mixed});
  for(const [i,type] of ['ospe','saq'].entries())papers.questions.push({...question,id:ids[i+1],source:mixed,type,
   question:'Write the '+type+' response.',options:[],letters:[],answer:null,printedAnswer:'Example'});
- return {mixed,files:new Map([[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
+ const extras=course==='MSK'?[[folder+'/extra-msk.json',{questions:pack.items.map((item,i)=>({...question,id:course+'-extra-'+i,question:question.question+' '+i,lectureIds:[item.id],reasons:['','','',''],explanation:'One comes first.'}))}]]:[];
+ return {mixed,files:new Map([...extras,[path,papers],[folder+'/practice-'+course.toLowerCase()+'.json',book]]),exam:sets[0].id,tbl:sets[1].id};
 }
 
 export async function checkCourseUI(page,label){
@@ -301,8 +302,11 @@ export async function checkCourseUI(page,label){
    await attempt.getByText('Your answer · '+kind+' response').waitFor({state:'visible'});
    await attempt.locator('[data-attempt-review]').click();
   }
-  await checkPdfSectionReview(page,course,{open,click,visible,content,files});
-  await click('[data-term-tool=previous]');
+  // Only some courses have PDF paper sections; without one the page is already on Your Attempts.
+  if(pdfPapers[course]){
+   await checkPdfSectionReview(page,course,{open,click,visible,content,files});
+   await click('[data-term-tool=previous]');
+  }
   await click('[data-practice-home]');
   await click('[data-term-tool=original]');
   await click('[data-original-start="'+tbl+'"][data-launch-paper]');

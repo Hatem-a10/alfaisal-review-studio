@@ -3,8 +3,8 @@
 (()=>{
  if(typeof learning!=='function'||typeof dashboard!=='function'||typeof render!=='function')return;
  const COURSE_KEY='learn-nest-course';
- const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',REN:'REN',MOL:'MOL',CVP:'CVP'};
- const COURSE_TITLES={GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
+ const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',MSK:'MSK',REN:'REN',MOL:'MOL',CVP:'CVP'};
+ const COURSE_TITLES={GIT:'GIT',MOL125:'MOL 2',MSK:'Musculoskeletal system',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular & Pulmonary'};
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  // Subject order, tint (hue) and icon. Unknown groups fall back to the last entry.
  const SUBJECTS={
@@ -37,6 +37,7 @@
   REN:{hue:22,icon:svg('<path d="M14 4c4 0 6 3.6 6 8s-2 8-6 8c-2.6 0-3.6-1.7-3-3.6.5-1.6 1.6-2.6 1.6-4.4S11.5 9.2 11 7.6C10.4 5.7 11.4 4 14 4zM12.6 12H8a3 3 0 0 0-3 3v5"/>')},
   GIT:{hue:42,icon:svg('<path d="M7.5 2v4.5c0 3 1.7 4 1.7 6.2 0 1.8-1.4 2.6-3 2.6-2.2 0-3.7 1.2-3.7 3.4V21M11 2v3c.8-1.4 2.3-2.2 4.2-2.2 3.5 0 6.3 2.8 6.3 7.2 0 6.5-4.5 11-9.3 11-2.7 0-3.7-1.8-5.2-1.8-.7 0-1 .4-1 1V21"/>')},
   // Glucose: a six-membered ring with its oxygen, CH2OH arm and four OH bonds.
+  MSK:{hue:205,icon:svg('<path d="M7 5a3 3 0 1 0-3 4l11 11a3 3 0 1 0 5-3 3 3 0 1 0-1-5L12 5a3 3 0 1 0-5 0Z"/>')},
   MOL125:{hue:168,icon:svg('<path d="m14.6 8.4-2.6-1.5-5.6 3.2v6.4l5.6 3.2 5.6-3.2v-3.7M12 6.9V3.7L9 2M6.4 10.1 3.5 8.4M6.4 16.5l-2.9 1.7M12 19.7v2.8M17.6 16.5l2.9 1.7"/><circle cx="17.2" cy="9.9" r="2.6"/>')},
  };
  const ORDER=Object.keys(SUBJECTS);
@@ -64,7 +65,7 @@
  function termModels(item){
   const c=window.reviewCourseConfig?.(item.course);
   if(c?.builder)return c.labs.filter(l=>l.type==='model'&&l.lectureId===item.id).map(({id})=>({kind:'model',id}));
-  if(item.course!=='GIT'||subjectOf(item)!=='Anatomy'||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
+  if((item.course!=='MSK'&&(item.course!=='GIT'||subjectOf(item)!=='Anatomy'))||!window.reviewTermPack?.(item.course)||typeof AnatomyAtlas==='undefined')return [];
   return Object.entries(AnatomyAtlas.models).filter(([id,model])=>AnatomyAtlas.modelCourse(id)===item.course&&model[3].split(' ').includes(item.id.split('-')[1])).map(([id])=>({kind:'model',id}));
  }
  const visualIcons={
@@ -600,7 +601,7 @@
   const label={videos:videos===1?'video':'videos',slides:sl.slides.length+sl.transcripts.length===1?'file':'files',summary:topics===1?'topic':'topics'};
   const visuals=(x.parts||[x]).filter(part=>lessonVisual(part.id));
   const model=visuals.find(part=>lessonVisual(part.id).kind==='model');
-  const specimen=/^GIT-H[1-5]$/.test(x.id)||window.reviewCourseConfig?.(x.course)?.labs?.some(l=>l.type==='slide'&&l.lectureId===x.id);
+  const specimen=/^MSK-A(?:2|6|11|13|16)$/.test(x.id)||/^GIT-H[1-5]$/.test(x.id)||window.reviewCourseConfig?.(x.course)?.labs?.some(l=>l.type==='slide'&&l.lectureId===x.id);
   const models=termModels(x);
   const labCard=(kind,title,sub)=>card({attrs:'data-lesson-lab="'+kind+'"'+(kind==='model'?' aria-haspopup="dialog"':''),hue:m.hue,icon:visualIcons[kind],title,sub});
   const visualCards=(specimen?labCard('slide','Microscope Lab','Open whole-slide specimens'):'')+

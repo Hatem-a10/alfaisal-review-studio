@@ -27,10 +27,10 @@ function workspace({archiveCvp=true}={}){
 test('courses added on Home can be chosen in Previous exams, and the page stays on past papers',()=>{
  const w=workspace();
  w.window.reviewOpenCourse('GIT','practice');w.ctx.etPracticeTab='original';
- assert.deepEqual(w.choices('practice'),['GIT:selected','MOL125']);
+ assert.deepEqual(w.choices('practice'),['GIT:selected','MOL125','MSK']);
  w.window.reviewShowCourse('CVP',true);w.window.reviewShowCourse('REN',true);
  const saved=JSON.stringify(w.options());
- assert.deepEqual(w.choices('practice'),['CVP','REN','GIT:selected','MOL125']);
+ assert.deepEqual(w.choices('practice'),['CVP','REN','GIT:selected','MOL125','MSK']);
  for(const [course,hash] of [['REN','#renal/practice'],['CVP','#cvp/practice'],['GIT','#git/practice'],['REN','#renal/practice']]){
   w.pick('practice',course);
   assert.equal(w.ctx.location.hash,hash);
@@ -46,7 +46,7 @@ test('a course the owner turned off is not offered, even when it was ticked befo
  const w=workspace({archiveCvp:false});
  w.window.reviewShowCourse('CVP',true);
  w.window.reviewOpenCourse('GIT','practice');w.ctx.etPracticeTab='original';
- assert.deepEqual(w.choices('practice'),['GIT:selected','MOL125']);
+ assert.deepEqual(w.choices('practice'),['GIT:selected','MOL125','MSK']);
  w.pick('practice','CVP');
  assert.equal(w.ctx.location.hash,'#git/practice');
 });
@@ -55,19 +55,23 @@ test('added courses open in the 3D Lab and Microscope Lab, whichever course Lear
  const w=workspace();
  w.window.reviewShowCourse('CVP',true);w.window.reviewShowCourse('REN',true);
  w.ctx.go('anatomy');
- assert.deepEqual(w.choices('anatomy'),['CVP','REN','GIT:selected','MOL125:disabled']);
+ assert.deepEqual(w.choices('anatomy'),['CVP','REN','GIT:selected','MOL125:disabled','MSK']);
  w.pick('anatomy','CVP');assert.equal(w.ctx.location.hash,'#cvp/anatomy');assert.equal(w.window.reviewArchiveScope(),'CVP');
  w.pick('anatomy','REN');assert.equal(w.ctx.location.hash,'#renal/anatomy');assert.equal(w.window.reviewArchiveScope(),'REN');
  w.pick('anatomy','GIT');assert.equal(w.ctx.location.hash,'#anatomy');assert.equal(w.window.reviewArchiveScope(),null);
+ w.pick('anatomy','MSK');assert.equal(w.ctx.location.hash,'#msk/anatomy');assert.equal(w.window.reviewCourseScope,'MSK');
+ w.pick('anatomy','GIT');assert.equal(w.ctx.location.hash,'#anatomy');
  w.ctx.go('microscope');
- assert.deepEqual(w.choices('microscope'),['CVP:disabled','REN','GIT:selected','MOL125:disabled']);
+ assert.deepEqual(w.choices('microscope'),['CVP:disabled','REN','GIT:selected','MOL125:disabled','MSK']);
+ w.pick('microscope','MSK');assert.equal(w.ctx.location.hash,'#msk/microscope');assert.equal(w.window.reviewLabCourse('microscope'),'MSK');
+ assert.ok(w.choices('microscope').includes('MSK:selected'));
  w.pick('microscope','REN');assert.equal(w.ctx.location.hash,'#renal/microscope');assert.equal(w.window.reviewLabCourse('microscope'),'REN');
  w.pick('microscope','GIT');assert.equal(w.ctx.location.hash,'#microscope');assert.equal(w.window.reviewLabCourse('microscope'),'GIT');
 });
 
 test('a course with no lab of its own opens a course the student has added',()=>{
  const w=workspace();
- for(const id of ['GIT','MOL125'])w.window.reviewShowCourse(id,false);
+ for(const id of ['GIT','MOL125','MSK'])w.window.reviewShowCourse(id,false);
  w.window.reviewShowCourse('MOL',true);w.window.reviewShowCourse('REN',true);w.learn('MOL');
  w.ctx.go('microscope');assert.equal(w.ctx.location.hash,'#renal/microscope');
 });

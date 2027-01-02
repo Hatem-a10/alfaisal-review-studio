@@ -12,7 +12,7 @@ export const courses = {
 
 // Every course in the order it was taught (owner, 2026-12-22): Learn's switch and its course checklist both follow this.
 // F&D goes first if it is ever added; each new course goes at the end.
-export const courseOrder = ['MOL','CVP','REN','GIT','MOL125'];
+export const courseOrder = ['MOL','CVP','REN','GIT','MOL125','MSK'];
 export const allCourses = Object.fromEntries(courseOrder.map(id => [id, courses[id] ?? currentCourses[id]]));
 
 // Letter grade boundaries from each course syllabus's "Grading Scale" table (Alfaisal College of Medicine scale),

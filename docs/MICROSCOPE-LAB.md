@@ -1,6 +1,14 @@
 # Microscope Lab
 
-Labs → Microscope Lab opens GIT 113. The five histology lesson shortcuts put the relevant group first and include a return to the lesson. The Renal catalog opens when REN 123 is the course chosen in Learn. OpenSeadragon loads on first use and reads the tiles needed at the current magnification from authenticated, range-enabled storage.
+Labs → Microscope Lab follows the selected course. GIT 113 is the default. The five histology lesson shortcuts put the relevant group first and include a return to the lesson. The Renal catalog opens when REN 123 is the course chosen in Learn. OpenSeadragon loads on first use and reads the tiles needed at the current magnification from authenticated, range-enabled storage.
+
+## MSK 112
+
+The 18th Batch lab presentations contain embedded OneDrive links. Follow these links during intake and inspect the companion directories before deciding whether a scan is available. Never include private share URLs in the app.
+
+The private `materials/msk112/microscope/catalog-v1.json` contains 13 scan views. A2 and A6 share skeletal muscle. A11 covers cartilage, A13 covers bone structure and A16 covers ossification and related specimens. The two transverse compact bone scans show the same section under different acquisition settings. The stacked scan uses its central focal plane. The disc uses the full-resolution single-plane series. The viewer supports zoom and pan on one plane per view.
+
+The special-stain elastic cartilage scan captured a narrow strip without identifiable tissue at high resolution. Two other bone files lacked matching companion folders. The separate skin collection requires additional access. Recheck these sources before adding further cards.
 
 ## GIT 113
 

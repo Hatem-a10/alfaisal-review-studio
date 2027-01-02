@@ -1,9 +1,10 @@
+import {currentCourses} from './offline-catalog.mjs';
 import {escapeHTML as escape} from './html-escape.mjs';
 
 const pending=new Map();
 export function loadReading(id){
  if(!pending.has(id)){
-  const folder=id.startsWith('GIT-')?'git113':'mol125';
+  const folder=currentCourses[id.split('-')[0]].assessmentPath.split('/')[1];
   const url='/api/site-assets/materials/'+folder+'/18/read-'+id.toLowerCase()+'.json';
   pending.set(id,fetch(url).then(r=>{
    if(!r.ok)throw Error('Unavailable reading');

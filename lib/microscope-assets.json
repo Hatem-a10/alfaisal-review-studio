@@ -1748,5 +1748,380 @@
     "path": "materials/git113/microscope/git-hhs-67-gall-bladder-004.rslide",
     "size": 42579193,
     "sha": "f487f43df957ec14ad97cd969057a0fb299a8bd17749a6ead8a9f2fbde888300"
+  },
+  {
+    "path": "materials/msk112/microscope/catalog-v1.json",
+    "size": 10398,
+    "sha": "bbd92b37f0fce22d9aae2953280d3e3a088d350c845a143cb2a1f889a74dce26"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-16-fibrous-cartilage-001.rslide",
+    "size": 67108864,
+    "sha": "00eed90176d3c9f06ee9d7995d1e0e2da8cf6eabbe6977e0129db4c37336d4bf"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-16-fibrous-cartilage-002.rslide",
+    "size": 67108864,
+    "sha": "43fe4d9243908d19a4a25b0ace5c71305d1d484aab6d4aa1bc2cd092a8fa09cd"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-16-fibrous-cartilage-003.rslide",
+    "size": 67108864,
+    "sha": "7639be88adf423fe585e8da152aa4f83c089048e0c9ac7d10543debfb9e61a97"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-16-fibrous-cartilage-004.rslide",
+    "size": 43342022,
+    "sha": "c9575bb47fbe4205fd942f3a5cf12660301f570ae3d5e2d11188fd9b3ac75470"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-001.rslide",
+    "size": 67108864,
+    "sha": "15dd99da2ff5000604fd74d63d430d23f14827b94d78f0ab88d37cfdfc39b229"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-002.rslide",
+    "size": 67108864,
+    "sha": "1f8f8ef83ea50e13e998ec67aa0613f5d1daa8b0798001c07ae4849c3ec62d01"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-003.rslide",
+    "size": 67108864,
+    "sha": "35476926a5d6d380454e6c4620203e8609f47268acf1563af361bb116cce1fc1"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-004.rslide",
+    "size": 67108864,
+    "sha": "1ad8728ccd84de50cbb88cfcccae75dc972297be6cc90f696f19267c8700dea4"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-005.rslide",
+    "size": 67108864,
+    "sha": "955b9c360486ba4c7e6dcaa3671e48a05678e03234cd2a4315bec0ff55779a8c"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-006.rslide",
+    "size": 67108864,
+    "sha": "dcfaf449539d1ee02ef7b9f3486c050802b79ef9f13555e8d863fa68bd042f65"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-007.rslide",
+    "size": 67108864,
+    "sha": "dd2a98c673d966c88e74f4dd925158b22ec3edbdb1c9804be686463301ff881d"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-17-elastic-cartilage-008.rslide",
+    "size": 48758538,
+    "sha": "ff7de89ec8f269d2b3d5194305a77911f5cad090deb2cda50afbfb32b9c6abb1"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-22-skeletal-muscle-h-e-prep-001.rslide",
+    "size": 67108864,
+    "sha": "2760bf682fdb2dfd2420e84aefe94b885f3337af6bab39253a3cd4bef29d8c8a"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hhs-22-skeletal-muscle-h-e-prep-002.rslide",
+    "size": 53401238,
+    "sha": "3487ad0f3993b77b5719c9120a00067a78674eca0e714b7949217e80c85efb8b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hss-21-skeletal-muscle-h-stain-001.rslide",
+    "size": 67108864,
+    "sha": "f5d25558b28c1cebd41016c274aa63583af16a0ff2c238813a14035cda7dc7c8"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hss-21-skeletal-muscle-h-stain-002.rslide",
+    "size": 67108864,
+    "sha": "abb3f72fb35a58e878863c90d5e79d116d5d5b74604ae6735ac30c2a56133760"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hss-21-skeletal-muscle-h-stain-003.rslide",
+    "size": 67108864,
+    "sha": "aa71b1d12057622147bf62bf246e5c18b7165ff6906b9baf36582b1a52dc384a"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hss-21-skeletal-muscle-h-stain-004.rslide",
+    "size": 67108864,
+    "sha": "b752dc1814b0268f062179bb05d09306f5eac67d403ba1dc086b15ff58a9467d"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hss-21-skeletal-muscle-h-stain-005.rslide",
+    "size": 61995225,
+    "sha": "8da33f6d2ebd92a67ef593409e74d85d99f92167cfea4d8a2908c9a079b89d66"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-001.rslide",
+    "size": 67108864,
+    "sha": "8739018210833aa310021c88fcd39012327ecce3f2a1f08eb4c7a1b357747d7e"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-002.rslide",
+    "size": 67108864,
+    "sha": "937013f133ef13a071abeada04e49ef61bc5064dd0bf1c9759049d07ce9762e4"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-003.rslide",
+    "size": 67108864,
+    "sha": "39e9ec029e9e29f712dfca8ea167167c986076a3843013be2b5b79370c1d77e9"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-004.rslide",
+    "size": 67108864,
+    "sha": "c0917f88a34c50309d2c4066eb4446e06c8ae9d42703353f9e1ed9a7e0c0ca26"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-005.rslide",
+    "size": 67108864,
+    "sha": "893563189d452eacc2f9db615761d0050ea92bf13e488ad3ed636ab6b756fe49"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-006.rslide",
+    "size": 67108864,
+    "sha": "ca49ad0787c3ec0a48acc3335b7b2c8f673b2263fb8e2b61a0ea77155fd360df"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-007.rslide",
+    "size": 67108864,
+    "sha": "bf6c5be5bd7e042080dfbc4af9abb3d9c672068570df8b168473488edd994a61"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-human-spongy-bone-008.rslide",
+    "size": 60884630,
+    "sha": "4451332304e661f9480969f0cd1a8f74e7e00f30dc93e17629f57879c8a29e58"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-hyaline-cartilage-trachea-001.rslide",
+    "size": 42827152,
+    "sha": "4577257ca893f08af77707757d57f1513c2b1235942b44dade4d72967dca531a"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-intramembranous-ossification-developing-bone-001.rslide",
+    "size": 28846899,
+    "sha": "027054dd00c59e5e0f08ddeeaf681991a4c8d2fcb320b90429d194696b12186d"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ivd-old-blue-001.rslide",
+    "size": 67108864,
+    "sha": "a1ecf117cd6a7ab0c370e9d9ccdef85117f486d05782ab8176e7b2c72d3b794f"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ivd-old-blue-002.rslide",
+    "size": 67108864,
+    "sha": "d98af49fc79d636cba4750d828dc19895def12c81ce81311d34e67e4b9aa5262"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ivd-old-blue-003.rslide",
+    "size": 67108864,
+    "sha": "9265cf2af5e9077e39ceea746c9de473581c83ffca49024aa8a6c98381cbfbbd"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ivd-old-blue-004.rslide",
+    "size": 17176425,
+    "sha": "f8275c95f9d56f73015ce39ac4cacb697550b72f2480de176af646bf2a478bc6"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mamalcompact-bone-ls-001.rslide",
+    "size": 67108864,
+    "sha": "fb35b21362b67a705d17bd0965cba9a766e7865ef75654d3ffcdfde6c7656acc"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mamalcompact-bone-ls-002.rslide",
+    "size": 67108864,
+    "sha": "39f447781208045a2aa1ae4e97ae6a5d8d3309a9ff1d505f5c40d01ae8bf69b6"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mamalcompact-bone-ls-003.rslide",
+    "size": 67108864,
+    "sha": "c839661fde0150b97ca7ce81f9d1e5e8f736893a587dea0c3458927778fb9af6"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mamalcompact-bone-ls-004.rslide",
+    "size": 19454465,
+    "sha": "aaf4f0c0c116ab610f2b0e51da7d4adcade04189124b25fe2842524abe293b7a"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-001.rslide",
+    "size": 67108864,
+    "sha": "e1c8b1a49516079200701b7d4ad640cea1ed604f00617c32cd06ec9cd32ed1e1"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-002.rslide",
+    "size": 67108864,
+    "sha": "cf13188dfd8d2a92c4e4a2adb724ff820a32e037a6830fb6c291e4ce89c2a583"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-003.rslide",
+    "size": 67108864,
+    "sha": "cdf2f5cddc4634ab9dab99b93d5d6d1c289875de22b02e776dbe603f115a1c7d"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-004.rslide",
+    "size": 67108864,
+    "sha": "8c1f5f1f9b747a46c6d33c9f8df6016ef9eb66203c589d8ae15abb4d20838114"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-005.rslide",
+    "size": 67108864,
+    "sha": "91b9bc1c1c3f5e060e40acc294914374a6cc74fa6d87ddfe4f13d7ccbd9417ff"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-mammal-compact-bone-ts-006.rslide",
+    "size": 33830917,
+    "sha": "ca59815f93b27c12c6bf97245e404c798d113025d28d3711e0ecd6cd80579cd6"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-parathyroid-gland-001.rslide",
+    "size": 30295372,
+    "sha": "80d6b9ff42367d527504e2c269a3ddde775927289a73c9d8681ac2dc54e3b2b8"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-001.rslide",
+    "size": 67108864,
+    "sha": "f5d33164c8b00fbd6b3a01734adf1924886199a12d93e3345aa2920221feb0f6"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-002.rslide",
+    "size": 67108864,
+    "sha": "cf1607dc9c4602bee5c39d9e146af0dd1b6f9ca48776bf7c77d423895f51e98b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-003.rslide",
+    "size": 67108864,
+    "sha": "ef8dfaeca1f50a4cd67c1bd78acb8a41b0f2198a62ad070aed96d4b4abd85288"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-004.rslide",
+    "size": 67108864,
+    "sha": "2387634dd426ac3f930b555c883c37463148542ed58007b9e2e7fddcd78cda5f"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-005.rslide",
+    "size": 67108864,
+    "sha": "7fc797b08080b27973cc152216a50947c92dc3a4450e34a4045e6c0b30cd1f4f"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-006.rslide",
+    "size": 67108864,
+    "sha": "b0cab0b2efef2a3b1661b9614a29ac16ba6ff825b398b5c7a2fbd9ce17e7e44a"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-007.rslide",
+    "size": 67108864,
+    "sha": "df1c592768f282b538eb9d66bdb592c70b7b4e98bc62e5b15eec57874594d2b9"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-008.rslide",
+    "size": 67108864,
+    "sha": "aad08b2691e0c1e9e4807a6f2a7fbbbaa44009d12f89d33a244d2ffd8e0a09bf"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-009.rslide",
+    "size": 67108864,
+    "sha": "d672721dc4d825d98829ad643134849d3e46d6d5a68ea16973ea941dfb2a269d"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-010.rslide",
+    "size": 67108864,
+    "sha": "56a4507fbb3d3fc9310242ad93922d6ae000f13010c9a3ec4a83e91d0a1eeea7"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-011.rslide",
+    "size": 67108864,
+    "sha": "ee2620d50be4aa5a38013a38f027f7460321ae0ea90ce377591e61c74fe6cb12"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-012.rslide",
+    "size": 67108864,
+    "sha": "54a8eee3006b09dd9e4188a493a36cc4ad29635098d68e1a53cd3ea3605d3e96"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-013.rslide",
+    "size": 67108864,
+    "sha": "1e384928623aa68264b63162ae611e6389d482011503bd5b87fd4de86fcdbc7b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-014.rslide",
+    "size": 67108864,
+    "sha": "8c67aa4f106fe01783d2a35b9a67177cfba34cafe6fc412eb711237b0d7a8be5"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-015.rslide",
+    "size": 67108864,
+    "sha": "bd6c9157a82b4cdffe377a9d7243bac5bd6c3feebe42d9e9677e7ba603c384da"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-016.rslide",
+    "size": 67108864,
+    "sha": "1de354658cb7ab83f35a8b8c90494d8432c41bd22840776a3c3790d7233d161c"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-017.rslide",
+    "size": 67108864,
+    "sha": "55f1aacef20052192310e22279253603e5a0efc684b19a24b7d413987d4a4a48"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-018.rslide",
+    "size": 67108864,
+    "sha": "5d24801f957647b4e2320fb3da15dbe40c7af7e81fb2ec3f97a735e4a8ca476b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-019.rslide",
+    "size": 67108864,
+    "sha": "47b64bd74b987c751dd90ca67b3b3b1f6c7b69868f551e4acf591b05b90b819e"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-020.rslide",
+    "size": 67108864,
+    "sha": "95750c1ee8bab188039a691ec2328f2a5a482ea3f40718299526bf10037378c0"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-021.rslide",
+    "size": 67108864,
+    "sha": "753023c243bef0d3ab621845cf961d9cd1f4e15d7758eac8b2244df623ea7f9b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-022.rslide",
+    "size": 67108864,
+    "sha": "e25a8ac54052d8e76af2fbbabaf39b13db9d805051af3095690c8858a8c32f63"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-023.rslide",
+    "size": 67108864,
+    "sha": "e5af73a03e632b786d138d2639f42ea8df8286b3222512edf05f550701639169"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-toe-joint-024.rslide",
+    "size": 31770155,
+    "sha": "974b1bcf1cf549bd1d8055fceaaf72ac87ec5179a7bdb9221e8809f4ebe71895"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-001.rslide",
+    "size": 67108864,
+    "sha": "f214d48b6058098053dd907c51e1d87fd5dcd2b94d3c081e42b64a664422f8ab"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-002.rslide",
+    "size": 67108864,
+    "sha": "15586a3e919b920d7ae8c8b78414f859e9f4402bf6385b700969c8707331d6a1"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-003.rslide",
+    "size": 67108864,
+    "sha": "717bdf49d626f3e01d594348d540ff99fbd799b3e7d2246d75689722f6e70197"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-004.rslide",
+    "size": 67108864,
+    "sha": "a4dd4a8e312ea025139a3cdad3c92fb216e9581d8aae79073a2f50bf1cae499f"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-005.rslide",
+    "size": 67108864,
+    "sha": "54d44f99ff1e40561999dbc777a6dd32408cb491c0b49e4f67f7ff0b5ef6a94b"
+  },
+  {
+    "path": "materials/msk112/microscope/msk-ts-compact-bone-006.rslide",
+    "size": 51971123,
+    "sha": "a12104fff6f2e840baa4b20b257532748a5977d2dfd13546a7424deaa2bb4102"
   }
 ]

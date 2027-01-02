@@ -1,9 +1,10 @@
+import {currentCourses} from './offline-catalog.mjs';
 import {escapeHTML as escape} from './html-escape.mjs';
 import {loadReading} from './term-reading.mjs';
 
 // Each range is one complete JSON value. Never preload a whole course of images.
 export async function readUnitPart(id,key,[start,end],request=fetch){
- const folder=id.startsWith('GIT-')?'git113':'mol125';
+ const folder=currentCourses[id.split('-')[0]].assessmentPath.split('/')[1];
  const url='/api/site-assets/materials/'+folder+'/18/figures-'+id.toLowerCase()+'.json';
  const response=await request(url,{headers:{Range:'bytes='+start+'-'+end}});
  if(!response.ok)throw Error('Lecture resource unavailable');

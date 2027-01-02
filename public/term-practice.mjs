@@ -21,13 +21,13 @@ function load(course){
   requests.set(course,request);
   return request;
  }
- const folder=course==='GIT'?'git113':'mol125';
+ const folder=currentCourses[course].assessmentPath.split('/')[1];
  const path='/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json';
  const request=Promise.all([fetch(path).then(response=>{
   if(!response.ok)throw Error('Booklet unavailable');
   return response.json();
- }),fetch('/booklet-explanations-'+course.toLowerCase()+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([{questions,source},notes])=>{
-  const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,...explained(q,notes[q.id]),
+ }),course==='MSK'?{}:fetch('/booklet-explanations-'+course.toLowerCase()+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([{questions,source},notes])=>{
+  const loaded=questions.map(q=>({...q,type:'mcq',preserveOptionOrder:true,...(course==='MSK'&&q.reasons?{}:explained(q,notes[q.id])),
    sourceUrl:'/api/site-assets/materials/'+folder+'/18/'+source+'.pdf#page='+q.page}));
   if(!loaded.length||loaded.some(q=>!q.id.startsWith(course+'-print-')||!ExamEngine.usable(q)))throw Error('Invalid booklet');
   const pack=window.reviewTermPack(course);

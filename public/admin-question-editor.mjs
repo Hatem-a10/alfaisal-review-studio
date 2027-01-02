@@ -10,8 +10,8 @@ import {controlRequest} from './admin-control-center.mjs';
 
 const SETS={lectureq:'Lecture questions',booklet:'Booklet',anzhelika:'Anzhelika’s',pasttbl:'Past TBL 2',bitesized:'Bite-sized'};
 const CONCEPT={booklet:'__booklet',anzhelika:'__instructor',pasttbl:'__pasttbl',bitesized:'__bitesized'};
-const COURSE_ORDER=['GIT','MOL125','REN','MOL','CVP'];
-const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular (archive)'};
+const COURSE_ORDER=['GIT','MOL125','MSK','REN','MOL','CVP'];
+const COURSE_NAMES={GIT:'GIT',MOL125:'MOL 2',MSK:'MSK',REN:'Renal',MOL:'Molecular Medicine',CVP:'Cardiovascular (archive)'};
 const letter=i=>String.fromCharCode(65+i);
 const qe=()=>window.reviewQuestionEdits;
 const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));

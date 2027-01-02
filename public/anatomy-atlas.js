@@ -26,6 +26,18 @@ const AnatomyAtlas=(()=>{
   'renal-lower-tract':['Bladder, prostate & urethra','Male pelvis','Trace the distal ureters to the bladder, then compare the prostate, urethra and rectum.','A3','#625f9e'],
   'renal-iliac-bed':['Iliac vessels & renal graft bed','Clinical anatomy','Trace the iliac branches and locate the iliac fossa on a native pelvis.','A1 A4','#596a9a'],
  };
+ const mskModels={
+  'msk-shoulder':['Shoulder girdle and rotator cuff','Right upper limb','Rotate the scapula to compare the anterior subscapularis with the posterior cuff.','A1 A3 A5 A21 A22','#bd7954'],
+  'msk-elbow':['Elbow and brachialis','Right upper limb','Trace brachialis to the ulna. Isolate the radial head and compare its position with the trochlear notch.','A8 A9 A12 A15','#b77c52'],
+  'msk-forearm':['Forearm compartments','Right upper limb','Compare the flexors and extensors around the radius and ulna. Isolate supinator to see its course.','A8 A12 A15 A21','#b77c52'],
+  'msk-wrist':['Wrist and hand bones','Right upper limb','Follow the two rows of carpals from the thumb side, then identify the five metacarpals.','A17 A19 A20','#bd8750'],
+  'msk-hip':['Hip and gluteal region','Right lower limb','Hide the superficial gluteal muscles and locate piriformis behind the hip joint.','A23 A26 A32 A33','#bd7954'],
+  'msk-thigh':['Thigh compartments','Right lower limb','Rotate around the femur and compare the anterior and medial muscle groups.','A23 A24 A25','#b77c52'],
+  'msk-leg':['Leg compartments','Right lower limb','Use the tibia and fibula as landmarks while comparing muscles on each side of the leg.','A28 A29 A32','#bd7954'],
+  'msk-foot':['Foot and arches','Right lower limb','Trace the tarsal and metatarsal bones along the medial and lateral arches.','A29 A30 A33','#bd8750'],
+  'msk-knee':['Knee and thigh muscles','Right lower limb','Locate the patella from the front, then rotate behind the knee to find popliteus.','A24 A25 A28 A33','#bd8750']
+ };
+ const isMsk=id=>Object.hasOwn(mskModels,id);
  const gitModels={
   'git-wall':['Abdominal wall and groin','Abdominal wall','Trace the inguinal ligaments and inferior epigastric arteries against the external obliques and pelvis.','A1 A2','#995a56'],
   'git-oral':['Oral cavity and pharynx','Head and neck','Hide the mandible to find the tongue, salivary glands and pharyngeal constrictors.','A4 H1 P3 P4','#846088'],
@@ -45,13 +57,22 @@ const AnatomyAtlas=(()=>{
  };
  const cover=id=>imported.get(id)?.cover||root+id+'.webp?v=8';
  const galleryCourse=()=>globalThis.reviewArchiveScope?.()||(
-  globalThis.reviewViewingArchive?.()?'CVP':'GIT');
- Object.assign(models,renalModels,gitModels);
- const modelCourse=id=>imported.get(id)?.course||(isGit(id)?'GIT':isRenal(id)?'REN':'CVP');
+  globalThis.reviewViewingArchive?.()?'CVP':globalThis.reviewCourseScope==='MSK'?'MSK':'GIT');
+ Object.assign(models,renalModels,gitModels,mskModels);
+ const modelCourse=id=>imported.get(id)?.course||(isMsk(id)?'MSK':isGit(id)?'GIT':isRenal(id)?'REN':'CVP');
  const galleryModels=()=>Object.entries(models).filter(([id])=>modelCourse(id)===galleryCourse());
 
  const airwayParts=['FMA7394','FMA26661','FMA26662'];
  const layers={
+  'msk-shoulder':{Bones:/scapula$|clavicle|humerus/,'Rotator cuff':/spinatus|subscapularis|teres-minor/},
+  'msk-elbow':{Bones:/humerus|radius|ulna/,Brachialis:/brachialis/},
+  'msk-forearm':{Bones:/radius|ulna$/,Flexors:/flexor/,Extensors:/extensor/,Supinator:/supinator/},
+  'msk-wrist':{'Proximal row':/scaphoid|lunate|triquetral|pisiform/,'Distal row':/trapezium|trapezoid|capitate|hamate/,Metacarpals:/metacarpal/},
+  'msk-hip':{Bones:/hip-bone|femur/,Gluteals:/gluteus/,'Other muscles':/piriformis|iliacus/},
+  'msk-thigh':{Bones:/hip-bone|femur|patella/,'Anterior thigh':/rectus|vastus|sartorius/,'Medial thigh':/gracilis|adductor/},
+  'msk-knee':{Bones:/femur|tibia|fibula|patella/,Quadriceps:/rectus|vastus/,Popliteus:/popliteus/},
+  'msk-leg':{Bones:/tibia$|fibula$|talus|calcaneus/,Anterior:/anterior|tertius/,Lateral:/brevis|longus/,Posterior:/soleus|posterior/},
+  'msk-foot':{Hindfoot:/talus|calcaneus/,Midfoot:/navicular|cuboid|cuneiform/,Metatarsals:/metatarsal/},
   'git-wall':{'Wall':/oblique|alba/,'Groin':/ligament/,'Vessels':/artery/,'Pelvis':/bone/},
   'git-oral':{'Bones':/mandible|bone/,'Glands':/glands/,'Tongue and floor of mouth':/tongue|glossus|hyoid$/,'Pharynx':/constrictor/},
   'git-foregut':{'Upper GI tract':/esophagus|stomach|duodenum/,'Pancreas and spleen':/pancreas|spleen/,'Arteries':/artery|trunk/,'Veins':/vein/},
@@ -231,11 +252,11 @@ const AnatomyAtlas=(()=>{
  const codes=items=>items.split(' ').map(code=>'<span>'+code+'</span>').join('');
  function gallery(){
   const course=galleryCourse();
-  return intro((course==='GIT'?'GIT':course==='REN'?'REN':'CVP'),'3D Anatomy Lab','Tags show related lecture codes. Open a model, drag to rotate, scroll to zoom and select a structure to inspect it.')+
+  return intro((course==='MSK'?'MSK':course==='GIT'?'GIT':course==='REN'?'REN':'CVP'),'3D Anatomy Lab','Tags show related lecture codes. Open a model, drag to rotate, scroll to zoom and select a structure to inspect it.')+
    (globalThis.reviewCourseSelector?.('anatomy')||'')+'<label class="atlas-region">Region <select data-atlas-region><option value="">All regions</option>'+[...new Set(galleryModels().map(([,model])=>model[1]))].map(group=>`<option>${group}</option>`).join('')+'</select></label>'+
    '<section class="atlas-gallery" data-atlas-course="'+course+'" aria-label="Anatomy models">'+galleryModels().map(([id,[title,group,note,lessons,tone]],index)=>
    `<button class="atlas-card${isComposite(id)?' atlas-featured':''}" type="button" style="--atlas-tone:${tone}" data-atlas-model="${id}" data-region="${group}">
-    <span class="atlas-art"><span class="atlas-category">${isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${cover(id)}" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
+    <span class="atlas-art"><span class="atlas-category">${isMsk(id)?'MSK · ':isGit(id)?'GIT · ':isRenal(id)?'REN · ':''}${group}</span>${isComposite(id)?'<span class="atlas-flag">All models in one</span>':''}<img src="${cover(id)}" alt="" width="760" height="520" ${index>2?'loading="lazy"':''}></span>
     <span class="atlas-copy"><strong>${title}</strong><span class="atlas-description">${note}</span>
     <span class="atlas-card-footer"><span class="atlas-codes" aria-label="Lectures">${codes(isGit(id)?lessons.split(' ').map(code=>globalThis.reviewTermCode?.('GIT-'+code)||code).join(' '):lessons)}</span><span class="atlas-arrow" aria-hidden="true">Open <span>→</span></span></span></span>
    </button>`).join('')+'</section><details class="panel"><summary>Model attribution</summary>'+galleryModels().map(([id])=>attribution(id)).join('')+'</details>';
@@ -285,7 +306,7 @@ const AnatomyAtlas=(()=>{
    asset==='renal-kidney-section'?'“Kidney” by payoman (sketchfab.com/payoman) · CC BY 4.0. Alfaisal.Review recoloured it, smoothed the outer shell and named its parts.':
    asset==='mediastinum'?'BodyParts3D / Anatomography, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan). The right phrenic nerve and thoracic duct are Alfaisal.Review schematics.':
    id==='renal-posterior-wall'||id==='renal-complete'?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan; quadratus lumborum from Z-Anatomy · CC BY-SA 4.0':
-   isRenal(id)||isGit(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
+   isRenal(id)||isGit(id)||isMsk(id)?'BodyParts3D / Anatomography 4.3, © The Database Center for Life Science · CC BY-SA 2.1 Japan':
    official?'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International':
    asset==='nose'?'Z-Anatomy and BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 4.0':
    'BodyParts3D / Anatomography, © DBCLS · adapted by OrganUI · CC BY-SA 2.1 Japan';
@@ -293,7 +314,7 @@ const AnatomyAtlas=(()=>{
       ${id==='renal-complete'?'<p>Teaching composite of the REN gross anatomy models, placed in their shared BodyParts3D coordinate frame. The kidney section and nephron have their own scale, so they stay separate models.</p><p>'+credit+'</p>':id==='complete'?'<p>Teaching composite assembled from independently prepared reference meshes. Registration is approximate, especially at the diaphragm and upper airway. Use the individual models and lecture images for fine relationships.</p><p>BodyParts3D, © The Database Center for Life Science (CC BY 4.0 and CC BY-SA 2.1 Japan); OrganUI adaptations; Z-Anatomy (CC BY-SA 4.0).</p>':'<p>'+credit+'</p>'}
       <p>Colors distinguish structures. These are selected teaching meshes with simplified boundaries.</p>
       ${asset==='nose'?'<p>The maxillary sinuses are illustrative reconstructions.</p>':''}
-      ${isGit(id)?'<a href="'+root+'git-credits.txt" target="_blank" rel="noopener">Source and limitations ↗</a>':isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
+      ${isGit(id)||isMsk(id)?'<a href="'+root+(isMsk(id)?'msk':'git')+'-credits.txt" target="_blank" rel="noopener">Source and limitations ↗</a>':isRenal(id)?'<a href="'+root+'renal-credits.txt" target="_blank" rel="noopener">Model source and limitations ↗</a>':id==='complete'?'<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D license ↗</a> · <a href="https://organui.com/docs/licences" target="_blank" rel="noopener">OrganUI credits and licenses ↗</a>':`<a href="${official?'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html':root+asset+'-credits.txt'}" target="_blank" rel="noopener">Source and attribution ↗</a>${asset==='intercostal-space'?'':` ·
       <a href="${official?'https://creativecommons.org/licenses/by/4.0/':asset==='nose'?'https://creativecommons.org/licenses/by-sa/4.0/':'https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en'}" target="_blank" rel="noopener">License ↗</a>`}`}</details>`;
  }
  // Sample distinct displayed names, including in composite models with duplicate anatomy.
@@ -557,7 +578,7 @@ const AnatomyAtlas=(()=>{
   });
   function fitModel(){
    viewer?.setView(defaultView,true);
-   if((isGit(id))&&get('atlasStage').clientWidth<480){
+   if((isGit(id)||isMsk(id))&&get('atlasStage').clientWidth<480){
     const canvas=get('atlasStage').querySelector('canvas');
     for(let i=0;i<2;i++)canvas?.dispatchEvent(new KeyboardEvent('keydown',{key:'-'}));
    }
@@ -778,7 +799,7 @@ const AnatomyAtlas=(()=>{
   async function load(){
    try{
     const [response,module,layoutResponse,lab]=await Promise.all([
-     imported.has(id)?null:fetch(root+'structures.json?v=11',{signal}),loadViewer(),
+     imported.has(id)?null:fetch(root+'structures.json?v=12',{signal}),loadViewer(),
      isComposite(id)?fetch(root+id+'.json?v=2',{signal}):null,
      author?null:import('/lab-questions.mjs').then(async lab=>({matchesAny:lab.matchesAny,questions:await lab.labQuestions('model:'+id)})).catch(()=>null)
     ]);
@@ -828,7 +849,7 @@ const AnatomyAtlas=(()=>{
     });
     if(signal.aborted){instance?.dispose();return;}
     viewer=instance;enableStudy();
-    if(isGit(id))fitModel();else viewer?.setView(defaultView);
+    if(isGit(id)||isMsk(id))fitModel();else viewer?.setView(defaultView);
     for(const button of quizModes)if(button.dataset.atlasMode!=='explore')button.disabled=!ready;
     if(author)author.show=(question,fly)=>{
      pinned.clear();current=null;isolated=false;

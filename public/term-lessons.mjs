@@ -1,3 +1,257 @@
+const mskLessons=[
+ [
+  "MSK",
+  "A1",
+  "Shoulder girdle and proximal humerus",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A2",
+  "Skeletal muscle histology I",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A3",
+  "Joints of the shoulder region",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A4",
+  "Limb development",
+  "Embryology"
+ ],
+ [
+  "MSK",
+  "A5",
+  "Pectoral region and axilla",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A6",
+  "Skeletal muscle histology II",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A7",
+  "Brachial plexus",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A8",
+  "Forearm bones and elbow joint",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A9",
+  "Arm and cubital fossa",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A11",
+  "Cartilage histology",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A12",
+  "Flexor compartment of the forearm",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A13",
+  "Bone histology I",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A14",
+  "Clinical limb development",
+  "Embryology"
+ ],
+ [
+  "MSK",
+  "A15",
+  "Extensor compartment of the forearm",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A16",
+  "Bone histology II",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A17",
+  "Wrist and hand osteology",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A18",
+  "Skin histology I",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A19",
+  "Hand I",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A20",
+  "Hand II",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A21",
+  "Upper limb nerve injuries",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A22",
+  "Clinical anatomy of the upper limb",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "A23",
+  "Pelvic girdle and hip",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A24",
+  "Knee joint",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A25",
+  "Thigh region",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A26",
+  "Gluteal region",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A27",
+  "Skin histology II",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A28",
+  "Popliteal fossa and leg",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A29",
+  "Ankle and foot",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A30",
+  "Arches of the foot",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A31",
+  "Kinesiology I",
+  "Kinesiology"
+ ],
+ [
+  "MSK",
+  "A32",
+  "Lower limb nerve injuries",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A33",
+  "Clinical anatomy of the lower limb",
+  "Lower limb"
+ ],
+ [
+  "MSK",
+  "A34",
+  "Skin histology III",
+  "Histology"
+ ],
+ [
+  "MSK",
+  "A35",
+  "Kinesiology II",
+  "Kinesiology"
+ ],
+ [
+  "MSK",
+  "P1",
+  "Skeletal muscle structure and innervation",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "P2",
+  "Neuromuscular transmission",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "P3",
+  "Excitation and contraction coupling",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "P4",
+  "Mechanics of contraction",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "P5",
+  "Muscle energetics",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "C1",
+  "Mineral homeostasis and bone hormones I",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "C2",
+  "Mineral homeostasis and bone hormones II",
+  "Upper limb"
+ ],
+ [
+  "MSK",
+  "C3",
+  "Investigation of metabolic bone disease",
+  "Upper limb"
+ ]
+];
 // Stable progress keys are independent of the edition used for teaching.
 // Committee numbers are for display. The first early-study IDs stay fixed for saved work.
 const committeeCodes={"A1": "A15", "A2": "A16", "A3": "A5", "A4": "A1", "A5": "A3", "A6": "A4", "A7": "A6", "A8": "A8", "A9": "A11", "A10": "A14", "A11": "A20", "A12": "A19", "H1": "A2", "H2": "A7", "H3": "A9", "H4": "A17", "H5": "A21", "E1": "A10", "E2": "A23", "E3": "A12 / A13", "E4": "A22"};
@@ -59,5 +313,6 @@ export const termLessons=[
  ["MOL125", "22", "Specialized amino acid products", "Amino acids"],
  ["MOL125", "23", "Branched-chain and sulfur amino acids", "Amino acids"],
  ["MOL125", "24", "Purine nucleotides", "Nucleotides"],
- ["MOL125", "25", "Pyrimidine nucleotides", "Nucleotides"]
+ ["MOL125", "25", "Pyrimidine nucleotides", "Nucleotides"],
+ ...mskLessons
 ].map(([course,code,title,group])=>({course,code:course==='GIT'?committeeCodes[code]||code:code,title,group,id:course+'-'+code,dates:[]}));

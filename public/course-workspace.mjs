@@ -152,7 +152,7 @@ let sharedLabCourse=null;
 const hasLab=(id,lab)=>labCourses[lab].includes(id)||lab==='microscope'&&!!currentCourses[id]?.builder&&currentCourses[id].labs.some(l=>l.type==='slide');
 window.reviewLabCourse=(lab,preferred=learnChoice())=>{
  if(archiveScope())return archiveScope();
- const course=sharedLabCourse||preferred;
+ const course=context?.view===lab&&context.course||sharedLabCourse||preferred;
  return currentCourses[course]&&hasLab(course,lab)?course:'GIT';
 };
 function openLab(lab,course){
@@ -281,7 +281,7 @@ go=function(next){
  if(archiveScope()&&['library','booklet','labs','ospe','practice'].includes(next))return open(courses[context.course].slug,next);
  // The labs and stations belong to the course being studied, when it has them.
  if(Object.hasOwn(labCourses,next))return openLab(next,context?.course||learnChoice());
- if(next==='ospe'){
+ if(next==='ospe'||next==='labs'){
   const {slug}=allCourses[context?.course||learnChoice()];
   if(workspaceRoute('#'+slug+'/'+next))return open(slug,next);
  }

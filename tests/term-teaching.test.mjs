@@ -5,13 +5,14 @@ import {termTeachingPack,loadTermTeaching} from '../public/term-teaching.mjs';
 import {lectureCourses,currentCourses} from '../public/course-registry.mjs';
 import * as mol from '../public/mol125-early.mjs';
 
-const assets=JSON.parse(readFileSync(new URL('../lib/early-study-assets.json',import.meta.url)));
+const assets=['early-study-assets','msk-assets'].flatMap(file=>JSON.parse(readFileSync(new URL('../lib/'+file+'.json',import.meta.url))));
 const paths=new Set(assets.map(a=>'/api/site-assets/'+a.path));
-for(const [course,total] of [['GIT',33],['MOL125',25]]){
+for(const [course,total] of [['GIT',33],['MOL125',25],['MSK',42]]){
  test(course+' early study links registered lessons to private slides and explained questions',async()=>{
   const pack=await loadTermTeaching(course);
   assert.equal(pack.items.length,total);
-  assert.equal(new Set(pack.questions.map(q=>q.id)).size,total*4);
+  const own=course==='MSK'?0:1; // MSK questions come from the private Extra bank
+  assert.equal(new Set(pack.questions.map(q=>q.id)).size,total*4*own);
   for(const source of pack.sources){
    assert.ok(paths.has(source.url),source.url);
    assert.equal(source.course,course);
@@ -33,7 +34,7 @@ for(const [course,total] of [['GIT',33],['MOL125',25]]){
      assert.ok(section.references.some(r=>r.page===section.figure.page&&r.source===section.figure.source));
     }
     const checks=pack.questions.filter(q=>q.concept===section.id);
-    assert.equal(checks.length,2);
+    assert.equal(checks.length,2*own);
     for(const q of checks){
      assert.equal(new Set(q.options).size,4);
      assert.equal(q.reasons.length,4);
@@ -67,7 +68,7 @@ test('a reviewed 19th Batch lecture can replace one unit independently',()=>{
 test('the term library exposes only selected materials and excludes still microscope fields',async()=>{
  const linked=new Set(['/api/site-assets/materials/git113/18/ospe.json']),prompts=new Set();
  for(const course of Object.values(currentCourses))linked.add('/api/site-assets/'+course.assessmentPath);
- for(const course of ['GIT','MOL125']){
+ for(const course of ['GIT','MOL125','MSK']){
   const pack=await loadTermTeaching(course);
   for(const source of pack.sources){
    assert.doesNotMatch(source.name+' '+source.kind,/\bnotes\b/i);
@@ -80,14 +81,15 @@ test('the term library exposes only selected materials and excludes still micros
    assert.ok(answer.trim()&&!prompts.has(prompt));
    prompts.add(prompt);
    for(const section of guide.sections)if(section.figure)linked.add(section.figure.image);
-   const folder=course==='GIT'?'git113':'mol125';
+   const folder=currentCourses[course].assessmentPath.split('/')[1];
    linked.add('/api/site-assets/materials/'+folder+'/18/figures-'+id.toLowerCase()+'.json');
    linked.add('/api/site-assets/materials/'+folder+'/18/read-'+id.toLowerCase()+'.json');
    linked.add('/api/site-assets/materials/'+folder+'/18/practice-'+course.toLowerCase()+'.json');
   }
  }
  assert.ok(![...paths].some(path=>/\/git-(?:lab|h\d)/.test(path)));
- assert.equal(prompts.size,58);
+ for(const file of ['extra-msk','ospe'])linked.add('/api/site-assets/materials/msk112/18/'+file+'.json');
+ assert.equal(prompts.size,100);
  assert.equal(paths.size,assets.length);
  assert.deepEqual([...linked].sort(),[...paths].sort());
  for(const asset of assets){
@@ -99,7 +101,7 @@ test('the term library exposes only selected materials and excludes still micros
 test('topic pages cover the assigned intervals in order, with independent recall and registered private ranges',async()=>{
  const {unitMarkup}=await import('../public/term-unit-reader.mjs');
  const questions=new Set();
- for(const [course,expectedPages,expectedUnits] of [['GIT',827,160],['MOL125',811,152]]){
+ for(const [course,expectedPages,expectedUnits] of [['GIT',827,160],['MOL125',811,152],['MSK',1076,84]]){
   const pack=await loadTermTeaching(course);
   let pages=0,count=0;
   for(const lesson of pack.lessons){

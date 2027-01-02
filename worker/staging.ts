@@ -164,7 +164,7 @@ const stagingWorker = {
      if(!result.ok)throw Error('Booklet unavailable');
      return result.json();
     }
-    const early:Record<string,string>={GIT:'materials/git113/18/practice-git.json',MOL125:'materials/mol125/18/practice-mol125.json'};
+    const early:Record<string,string>={GIT:'materials/git113/18/practice-git.json',MOL125:'materials/mol125/18/practice-mol125.json',MSK:'materials/msk112/18/practice-msk.json'};
     if(early[course]){
      const pack=await readCourseJson(courseStorage(env.BUCKET,environment==='staging'?env.PUBLISHED_COURSE_FILES:undefined),early[course]);
      if(!pack)throw Error('Booklet unavailable');

@@ -259,6 +259,7 @@ function libraryLectureLists() {
  const disciplines=[
   ...(globalThis.reviewCourseConfig?.(scope)?.builder?[[scope+'-',globalThis.reviewCourseConfig(scope).label,'molecular']]:[]),
   ['GIT-A','Anatomy','anatomy'],['GIT-E','Embryology','embryology'],['GIT-H','Histology','histology'],['GIT-P','Physiology','physiology'],
+  ['MSK-A','Anatomy, histology & embryology','anatomy'],['MSK-P','Physiology','physiology'],['MSK-C','Cell biology','molecular'],
   ['MOL125-','Molecular Medicine','molecular'],
   ['CVP-A','Anatomy & Histology','anatomy'],['CVP-P','Physiology','physiology'],
   ['MOL-','Molecular Medicine','molecular'],['REN-A','Anatomy & Histology','anatomy'],['REN-P','Physiology','physiology'],['REN-TBL','Team-Based Learning','team-based-learning']
